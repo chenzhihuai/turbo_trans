@@ -1,0 +1,51 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compileSdkVersion": 19,
+        "targetSdkVersion": 19,
+        "compatibleSdkVersion": 19,
+        "runtimeOS": "OpenHarmony",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "HMSerializationSample",
+      "srcPath": "./HMSerializationSample",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HMSerializationCore",
+      "srcPath": "./HMSerializationCore"
+    },
+    {
+      "name": "HMSerializationJSON",
+      "srcPath": "./HMSerializationJSON",
+    }
+  ]
+}
