@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { SerialDescriptor } from './SerialDescriptor';
+import { SerializeStrategy } from './Serializer';
+
+/**
+ * todo by 叶宁 补充该文件的注释
+ */
+export interface Encoder {
+
+  readonly serializersModule: object; // todo by 叶宁 改成具体的类型
+
+  encodeNull(): void;
+
+  encodeUndefined(): void;
+
+  encodeBoolean(value: boolean): void;
+
+  encodeNumber(value: number): void;
+
+  encodeString(value: string): void;
+
+  encodeEnum(enumDescriptor: SerialDescriptor, index: number): void;
+
+  beginStructure(descriptor: SerialDescriptor): CompositeEncoder;
+
+  beginCollection(descriptor: SerialDescriptor, collectionSize: number): CompositeEncoder;
+
+  encodeSerializableValue<T extends object>(serializer: SerializeStrategy<T>, value: T): void;
+
+}
+
+export interface CompositeEncoder {
+
+  readonly serializersModule: object; // todo by 叶宁 改成具体的类型
+
+  endStructure(descriptor: SerialDescriptor): void;
+
+  encodeBooleanElement(descriptor: SerialDescriptor, index: number, value: boolean): void;
+
+  encodeNumberElement(descriptor: SerialDescriptor, index: number, value: number): void;
+
+  encodeStringElement(descriptor: SerialDescriptor, index: number, value: string): void;
+
+  encodeSerializableElement<T extends object>(descriptor: SerialDescriptor, index: number,
+    serializer: SerializeStrategy<T>, value: T): void;
+
+}
+

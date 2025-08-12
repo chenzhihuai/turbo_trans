@@ -6,6 +6,7 @@
   "author": "",
   "license": "Apache-2.0",
   "dependencies": {
-    "libhmserializationjson.so": "file:./src/main/cpp/types/libhmserializationjson"
+    "libhmserializationjson.so": "file:./src/main/cpp/types/libhmserializationjson",
+    "@hadss/hmserialization-core": "file:../HMSerializationCore"
   }
 }

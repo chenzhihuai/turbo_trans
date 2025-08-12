@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { lang } from '@kit.ArkTS';
+import { ClassAndPropertyDecorator } from './DecoratorTypes';
+
+/**
+ * @Brief The main entry point to the serialization process.
+ * When applied to a class, it means the serialization plugin will automatically generate Serializer and SerializerFactory classes for the class,
+ * and thus the class gain the ability to serialize and deserialize with strategy under instructions of decorators and options.
+ * When applied to property, it means // todo by 叶宁 后面补充完整.
+ * @see {@link Serializer}.         // todo by 叶宁 补齐正确的类型链接.
+ * @see {@link SerializerFactory}.  // todo by 叶宁 补齐正确的类型链接.
+ */
+export function Serializable(options: SerializableOptions = {}): ClassAndPropertyDecorator {
+  return () => {
+  };
+}
+
+/**
+ * @brief Options for {@link Serializable}.
+ */
+export interface SerializableOptions {
+  /**
+   * Specifies the serializer factory to use.
+   * Default: auto-generated serializer factory.
+   */
+  with?: object; // todo by 叶宁 替换为序列化工厂的类型
+  /**
+   * Specifies whether generates a sendable version class for the class or not.
+   * Only works when Serializable is applied to class.
+   * @example You can get sendable version class instance by following method:
+   *   const sendableVersionInstance = (originInstance as object as IHMSerializable).convertToSendable();
+   *   Type of sendableVersionInstance is ISendable
+   * @default false.
+   * @see {@link IHMSerializable}. // todo by 叶宁 补齐正确的类型链接.
+   * @see {@link lang.ISendable}.  // todo by 叶宁 考虑如何在不导入的前提下, 链接到ISendable.
+   */
+  generateSendable?: boolean;
+}
