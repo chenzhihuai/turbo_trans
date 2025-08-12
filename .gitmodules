@@ -1,0 +1,4 @@
+[submodule "HMSerializationJSON/src/main/cpp/yyjson"]
+	path = HMSerializationJSON/src/main/cpp/yyjson
+	url = https://github.com/ibireme/yyjson.git
+	branch = master
