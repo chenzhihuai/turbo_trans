@@ -1,5 +1,5 @@
 export { AbstractTask } from './core/AbstractTask'
-export { AbstractExecuteController } from './core/AvstractExecuteContriller'
+export { AbstractExecuteController } from './core/AbstractExecuteController'
 
 export { IExecuteController } from './interfaces/IExecuteController'
 export { IModuleContext } from './interfaces/IModuleContext'

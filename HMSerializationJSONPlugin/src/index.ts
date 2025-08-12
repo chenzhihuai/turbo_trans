@@ -1,8 +1,8 @@
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor'
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor'
 import { IExecuteController } from './framework/interfaces/IExecuteController'
-import { JSONExcuteController } from './json-generator/JSONExecuteController'
-import { SerializationJsonGeneratorOptions } from './json-generator/type'
+import { JSONExcuteController } from './json-plugin/JSONExecuteController'
+import { SerializationJsonGeneratorOptions } from './json-plugin/type'
 
 const PLUGIN_ID = 'serializationJsonGenerator'
 
