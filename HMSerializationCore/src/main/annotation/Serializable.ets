@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 import { lang } from '@kit.ArkTS';
+import { SerializerEntry } from '../interface/SerializerEntry';
 import { ClassAndPropertyDecorator } from './DecoratorTypes';
 
 /**
@@ -36,7 +37,8 @@ export interface SerializableOptions {
    * Specifies the serializer factory to use.
    * Default: auto-generated serializer factory.
    */
-  with?: object; // todo by 叶宁 替换为序列化工厂的类型
+  with?: SerializerEntry<object>;
+
   /**
    * Specifies whether generates a sendable version class for the class or not.
    * Only works when Serializable is applied to class.

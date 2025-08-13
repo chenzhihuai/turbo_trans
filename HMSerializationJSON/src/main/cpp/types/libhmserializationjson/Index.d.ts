@@ -19,7 +19,7 @@ export const parseInc: (json: ArrayBuffer) => ESObject;
 export const stringify: (obj: ESObject) => string;
 
 @Sendable
-export class JsonNode {
+export class RawJsonNode {
   constructor(inputJson?: ArrayBuffer | string);
   decodeFromArrayBuffer:() => void;
   at: (path: string) => JsonNode | null;

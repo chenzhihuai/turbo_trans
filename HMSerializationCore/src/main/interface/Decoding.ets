@@ -13,15 +13,16 @@
  * limitations under the License.
  */
 
-import { DeserializeStrategy, SerializeStrategy } from './Serializer';
 import { SerialDescriptor } from './SerialDescriptor';
+import { DeserializeStrategy, SerializeStrategy } from './Serializer';
+import { SerializersModule } from './SerializersModule';
 
 /**
  * todo by 叶宁 补充该文件的注释
  */
 export interface Decoder {
 
-  readonly serializersModule: object; // todo by 叶宁 改成具体的类型
+  readonly serializersModule: SerializersModule;
 
   decodeNull(): null | undefined;
 
@@ -43,7 +44,7 @@ export interface Decoder {
 
 export interface CompositeDecoder {
 
-  readonly serializersModule: object; // todo by 叶宁 改成具体的类型
+  readonly serializersModule: SerializersModule;
 
   endStructure(descriptor: SerialDescriptor): void;
 
