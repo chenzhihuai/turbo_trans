@@ -1,0 +1,56 @@
+//
+// Created on 2025/8/11.
+//
+// Node APIs are not fully supported. To solve the compilation error of the interface cannot be found,
+// please include "napi/native_api.h".
+
+#ifndef HMSERIALIZATION_MASTER_JSON_NODE_H
+#define HMSERIALIZATION_MASTER_JSON_NODE_H
+
+#include "napi/native_api.h"
+#include "yyjson.h"
+
+typedef enum JsonDataType {
+    JSON_DATA_TYPE_STRING,
+    JSON_DATA_TYPE_NUMBER,
+    JSON_DATA_TYPE_BIGINT,
+    JSON_DATA_TYPE_BOOLEAN,
+
+    JSON_DATA_TYPE_POINTER_OBJECT,
+    JSON_DATA_TYPE_BASIC_OBJECT,
+    JSON_DATA_TYPE_ARR_OBJECT
+} JsonDataType;
+
+class JsonNode {
+public:
+    static void Destructor(napi_env env, void *nativeObject, void *finalize_hint);
+    static napi_value Init(napi_env env, napi_value exports);
+
+private:
+    explicit JsonNode();
+    ~JsonNode();
+
+    static napi_value GetData(napi_env env, napi_callback_info info, JsonDataType dataType);
+    static napi_value GetDataObject(napi_env env, napi_callback_info info, JsonDataType dataType);
+
+    static void InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj);
+    static napi_value New(napi_env env, napi_callback_info info);
+
+    static napi_value DecodeFromArrayBuffer(napi_env env, napi_callback_info info);
+    static napi_value At(napi_env env, napi_callback_info info);
+    static napi_value Keys(napi_env env, napi_callback_info info);
+    static napi_value GetObject(napi_env env, napi_callback_info info);
+    static napi_value GetArray(napi_env env, napi_callback_info info);
+    static napi_value GetArrayValue(napi_env env, napi_callback_info info);
+    static napi_value GetString(napi_env env, napi_callback_info info);
+    static napi_value GetNumber(napi_env env, napi_callback_info info);
+    static napi_value GetBigInt(napi_env env, napi_callback_info info);
+    static napi_value GetBoolean(napi_env env, napi_callback_info info);
+
+    yyjson_doc *doc_;
+    yyjson_val *root_;
+    char *array_buffer_data_;
+    size_t array_buffer_length_;
+};
+
+#endif // HMSERIALIZATION_MASTER_JSON_NODE_H

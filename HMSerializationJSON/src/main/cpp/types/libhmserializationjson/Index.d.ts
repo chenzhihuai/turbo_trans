@@ -12,7 +12,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { List } from '@kit.ArkTS'
 
 export const parse: (json: string) => ESObject;
 export const parseInc: (json: ArrayBuffer) => ESObject;
 export const stringify: (obj: ESObject) => string;
+
+@Sendable
+export class JsonNode {
+  constructor(inputJson?: ArrayBuffer | string);
+  decodeFromArrayBuffer:() => void;
+  at: (path: string) => JsonNode | null;
+  keys:() => List<string>;
+  getObject: (key: string) => JsonNode | null;
+  getArray: (key: string) => JsonNode | null;
+  getArrayValue: (idx: number) => number | string | JsonNode | null;
+  getString: (key: string) => string | null;
+  getNumber: (key: string) => number | null;
+  getBigInt:(key: string) => bigint | null;
+  getBoolean:(key: string) => boolean | null;
+}

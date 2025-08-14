@@ -20,5 +20,7 @@ file(GLOB_RECURSE SOURCE_FILES
     "${NATIVERENDER_ROOT_PATH}/yyjson/src/yyjson.c"
 )
 
+add_definitions("-DLOG_TAG=\"testTag\"")
+
 add_library(hmserializationjson SHARED ${SOURCE_FILES})
-target_link_libraries(hmserializationjson PUBLIC libace_napi.z.so)
+target_link_libraries(hmserializationjson PUBLIC libace_napi.z.so libhilog_ndk.z.so)

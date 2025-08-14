@@ -15,6 +15,7 @@
 
 #include "napi/native_api.h"
 #include "include/json_utils.h"
+#include "json_node.h"
 
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports)
@@ -25,6 +26,9 @@ static napi_value Init(napi_env env, napi_value exports)
         {"stringify", nullptr, json_utils::Stringify, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
+
+    JsonNode::Init(env, exports);
+
     return exports;
 }
 EXTERN_C_END
