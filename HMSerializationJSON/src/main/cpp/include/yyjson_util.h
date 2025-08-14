@@ -20,6 +20,14 @@
 #include "../yyjson/src/yyjson.h"
 #include "napi/native_api.h"
 
+#if defined(__GNUC__) || defined(__clang__)
+#define likely(x)   __builtin_expect(!!(x), 1)
+#define unlikely(x) __builtin_expect(!!(x), 0)
+#else
+#define likely(x)   (x)
+#define unlikely(x) (x)
+#endif
+
 namespace yyjson_util {
 struct yyjson_doc_deleter {
     void operator()(yyjson_doc *doc) const {
@@ -51,27 +59,19 @@ struct FreeDeleter {
     }
 };
 
+struct CharPtrDeleter {
+    void operator()(char* p) const {
+        delete[] p;
+    }
+};
+
 using unique_yyjson_doc = std::unique_ptr<yyjson_doc, yyjson_doc_deleter>;
 
 using unique_yyjson_incr_state = std::unique_ptr<yyjson_incr_state, yyjson_incr_state_deleter>;
 
 using unique_yyjson_mut_doc = std::unique_ptr<yyjson_mut_doc, yyjson_mut_doc_deleter>;
 
-/**
- * 验证字符串是否为有效的正整数格式
- * @param val
- * @param len
- * @return
- */
-bool is_valid_integer(const char *val, size_t len);
-
-/**
- * 为字符串添加前缀"_YY_"
- * @param key_str
- * @param len
- * @return
- */
-char *add_prefix(const char *key_str, size_t len);
+using unique_char_ptr = std::unique_ptr<char[], CharPtrDeleter>;
 
 /**
  * 将yyjson值转换为Node-API值

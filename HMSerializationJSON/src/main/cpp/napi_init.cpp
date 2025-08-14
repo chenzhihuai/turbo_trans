@@ -18,6 +18,11 @@
 #include "json_node.h"
 
 EXTERN_C_START
+
+// 长生命周期的 bool 类型 napi_value
+napi_value g_napiTrue = nullptr;
+napi_value g_napiFalse = nullptr;
+
 static napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor desc[] = {
@@ -28,6 +33,9 @@ static napi_value Init(napi_env env, napi_value exports)
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
 
     JsonNode::Init(env, exports);
+    
+    napi_get_boolean(env, true, &g_napiTrue);
+    napi_get_boolean(env, false, &g_napiFalse);
 
     return exports;
 }

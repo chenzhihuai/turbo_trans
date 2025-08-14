@@ -19,7 +19,10 @@
 
 using namespace json_error;
 
-bool yyjson_util::is_valid_integer(const char *val, size_t len) {
+extern napi_value g_napiTrue;
+extern napi_value g_napiFalse;
+
+bool is_valid_integer(const char *val, size_t len) {
     bool is_positive_integer = true;
     if (val[0] != '\0') {
         // 检查第一个字符：不能为0（除非是单个字符'0'，但0不是正整数）
@@ -43,41 +46,69 @@ bool yyjson_util::is_valid_integer(const char *val, size_t len) {
     return is_positive_integer;
 }
 
-char* yyjson_util::add_prefix(const char *key_str, size_t len) {
-    char *new_key = new char[len + 5];
-    new_key[0] = '_';
-    new_key[1] = 'Y';
-    new_key[2] = 'Y';
-    new_key[3] = '_';
-    std::memcpy(new_key + 4, key_str, len + 1); // 复制原字符串+终止符
-    return new_key;
-}
-
 napi_value yyjson_util::yyjson_to_napi(struct napi_env__ *env, yyjson_val *val) {
     napi_value result = nullptr;
     // 根据类型处理值
     if (yyjson_is_obj(val)) {
-        // 准备属性描述符数组
-        std::vector<const char *> keys;
-        std::vector<napi_value> values;
-        keys.reserve(unsafe_yyjson_get_len(val));
-        values.reserve(keys.size());
+        size_t count = unsafe_yyjson_get_len(val);
+        
+        // 用于栈分配时管理内存
+        const char** keys_ptr;
+        napi_value* values_ptr;
+        
+        // 用于堆分配时管理内存
+        std::vector<const char*> keys_vec;
+        std::vector<napi_value> values_vec;
+        std::vector<unique_char_ptr> allocateKeys;
+        
+        size_t total_bytes = count * 2 * sizeof(void*); // keys + values 占用
+        const size_t STACK_LIMIT = 1024 * 1024 * 2;     // 占用栈空间不超过 2MB
+        bool use_stack = (total_bytes <= STACK_LIMIT);
+        
+        if (likely(use_stack)) {
+            keys_ptr   = (const char**)alloca(sizeof(const char*) * count);
+            values_ptr = (napi_value*)alloca(sizeof(napi_value) * count);
+        } else {
+            keys_vec.reserve(count);
+            values_vec.reserve(count);
+            allocateKeys.reserve(count);
+        }
+        
         size_t idx, max;
         yyjson_val *key, *value;
-
         yyjson_obj_foreach(val, idx, max, key, value) {
-            const char *key_str = unsafe_yyjson_get_str(key);
-            size_t len = strlen(key_str);
-            if (is_valid_integer(key_str, len)) {
-                char *new_key = add_prefix(key_str, len);
-                keys.push_back(new_key);
-            } else {
-                keys.push_back(key_str);
+            const char* key_str = unsafe_yyjson_get_str(key);
+            size_t len = unsafe_yyjson_get_len(key);
+            const char* final_key = key_str;
+            if (unlikely(is_valid_integer(key_str, len))) {
+                char* new_key;
+                if (likely(use_stack)) {
+                    new_key = (char*)alloca(len + 5);
+                } else {
+                    new_key = new char[len + 5];
+                    allocateKeys.emplace_back(new_key);
+                }
+                new_key[0] = '_';
+                new_key[1] = 'Y';
+                new_key[2] = 'Y';
+                new_key[3] = '_';
+                std::memcpy(new_key + 4, key_str, len);
+                new_key[4 + len] = '\0';
+                final_key = new_key;
             }
-            values.push_back(yyjson_to_napi(env, value));
+            if (likely(use_stack)) {
+                keys_ptr[idx] = final_key;
+                values_ptr[idx] = yyjson_to_napi(env, value);
+            } else {
+                keys_vec.push_back(final_key);
+                values_vec.push_back(yyjson_to_napi(env, value));
+            }
         }
-        handleNapiError(env, napi_create_object_with_named_properties(env, &result, keys.size(), 
-                                                                      keys.data(), values.data()));
+        if (likely(use_stack)) {
+            handleNapiError(env, napi_create_object_with_named_properties(env, &result, count, keys_ptr, values_ptr));
+        } else {
+            handleNapiError(env, napi_create_object_with_named_properties(env, &result, keys_vec.size(), keys_vec.data(), values_vec.data()));
+        }
     } else if (yyjson_is_arr(val)) {
         handleNapiError(env, napi_create_array_with_length(env, unsafe_yyjson_get_len(val), &result));
         size_t idx, max;
@@ -95,7 +126,7 @@ napi_value yyjson_util::yyjson_to_napi(struct napi_env__ *env, yyjson_val *val) 
     } else if (yyjson_is_num(val)) {
         handleNapiError(env, napi_create_double(env, unsafe_yyjson_get_num(val), &result));
     } else if (yyjson_is_bool(val)) {
-        handleNapiError(env, napi_get_boolean(env, unsafe_yyjson_get_bool(val), &result));
+        return unsafe_yyjson_get_bool(val) ? g_napiTrue : g_napiFalse;
     }
     return result;
 }
