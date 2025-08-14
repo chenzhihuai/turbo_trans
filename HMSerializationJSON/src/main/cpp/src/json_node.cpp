@@ -229,7 +229,7 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
             OH_LOG_WARN(LOG_APP, "GetDataObject, napi_get_reference_value failed(%{public}d).", status);
             break;
         }
-        napi_value instance;
+        napi_value instance = nullptr;
         status = napi_new_instance(env, cons, 0, nullptr, &instance);
         if (status != napi_ok) {
             OH_LOG_WARN(LOG_APP, "GetDataObject, napi_new_instance failed(%{public}d).", status);
@@ -242,6 +242,9 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
             break;
         }
         newObj->root_ = res;
+
+        delete[] data;
+        data = nullptr;
 
         OH_LOG_DEBUG(LOG_APP, "GetDataObject end");
 
@@ -384,6 +387,7 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
             OH_LOG_INFO(LOG_APP, "datatype(%{public}d) unknown.", dataType);
         }
     } while (0);
+
     delete[] keyData;
     keyData = nullptr;
 
@@ -459,14 +463,14 @@ napi_value JsonNode::GetArrayValue(napi_env env, napi_callback_info info) {
     if (yyjson_is_str(objValue)) {
         const char *str = yyjson_get_str(objValue);
         napi_create_string_utf8(env, str, strlen(str), &result);
-    } else if (yyjson_is_int(objValue)) {
-        napi_create_int32(env, yyjson_get_int(objValue), &result);
-    } else if (yyjson_is_num(objValue)) {
-        napi_create_double(env, yyjson_get_num(objValue), &result);
     } else if (yyjson_is_uint(objValue)) {
         napi_create_bigint_uint64(env, yyjson_get_uint(objValue), &result);
     } else if (yyjson_is_sint(objValue)) {
         napi_create_bigint_int64(env, yyjson_get_sint(objValue), &result);
+    } else if (yyjson_is_int(objValue)) {
+        napi_create_int32(env, yyjson_get_int(objValue), &result);
+    } else if (yyjson_is_num(objValue)) {
+        napi_create_double(env, yyjson_get_num(objValue), &result);
     } else if (yyjson_is_bool(objValue)) {
         napi_get_boolean(env, yyjson_get_bool(objValue), &result);
     } else if (yyjson_is_arr(objValue) || yyjson_is_obj(objValue)) {
