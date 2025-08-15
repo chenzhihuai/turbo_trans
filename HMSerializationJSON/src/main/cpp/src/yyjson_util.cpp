@@ -46,7 +46,7 @@ bool is_valid_integer(const char *val, size_t len) {
     return is_positive_integer;
 }
 
-napi_value yyjson_util::yyjson_to_napi(struct napi_env__ *env, yyjson_val *val) {
+napi_value yyjson_util::yyjson_to_napi(napi_env env, yyjson_val *val) {
     napi_value result = nullptr;
     // 根据类型处理值
     if (yyjson_is_obj(val)) {
@@ -133,91 +133,79 @@ napi_value yyjson_util::yyjson_to_napi(struct napi_env__ *env, yyjson_val *val) 
 
 yyjson_mut_val* yyjson_util::napi_to_yyjson(napi_env env, yyjson_mut_doc* doc, napi_value value) {
     napi_valuetype type;
-    napi_typeof(env, value, &type);
-
-    switch (type) {     
-        case napi_undefined:
-            return yyjson_mut_null(doc);
-        case napi_null:
-            return yyjson_mut_null(doc);
-        case napi_boolean: {
-            bool b;
-            handleNapiError(env, napi_get_value_bool(env, value, &b));
-            return yyjson_mut_bool(doc, b);
-        }
-        case napi_number: {
-            double num;
-            handleNapiError(env, napi_get_value_double(env, value, &num));
-            return yyjson_mut_real(doc, num);
-        }
-        case napi_bigint: {
-            bool lossless;
-            int64_t i64;
-            handleNapiError(env, napi_get_value_bigint_int64(env, value, &i64, &lossless));
-            if (lossless) {
-                return yyjson_mut_sint(doc, i64);
-            } else {
-                // If not lossless or conversion failed, convert to string representation
-                napi_value str_val;
-                handleNapiError(env, napi_coerce_to_string(env, value, &str_val));
-                
-                size_t len;
-                handleNapiError(env, napi_get_value_string_utf8(env, str_val, nullptr, 0, &len));
-                std::vector<char> buf(len + 1);
-                handleNapiError(env, napi_get_value_string_utf8(env, str_val, buf.data(), buf.size(), &len));
-                return yyjson_mut_strncpy(doc, buf.data(), len);
-            }
-        }
-        case napi_string: {
-            size_t len;
-            handleNapiError(env, napi_get_value_string_utf8(env, value, nullptr, 0, &len));
-            std::vector<char> buf(len + 1);
-            handleNapiError(env, napi_get_value_string_utf8(env, value, buf.data(), buf.size(), &len));
-            return yyjson_mut_strncpy(doc, buf.data(), len);
-        }
-        case napi_object: {
-            bool is_array;
-            handleNapiError(env, napi_is_array(env, value, &is_array));
+    handleNapiError(env, napi_typeof(env, value, &type));
+    if (type == napi_object) {
+        bool is_array;
+        handleNapiError(env, napi_is_array(env, value, &is_array));
+        if (!is_array) {
+            yyjson_mut_val* obj = yyjson_mut_obj(doc);
             
-            if (is_array) {
-                uint32_t length;
-                handleNapiError(env, napi_get_array_length(env, value, &length));
-                yyjson_mut_val* arr = yyjson_mut_arr(doc);
+            napi_value properties;
+            handleNapiError(env, napi_get_property_names(env, value, &properties));
+            uint32_t length;
+            handleNapiError(env, napi_get_array_length(env, properties, &length));
+
+            for (uint32_t i = 0; i < length; i++) {
+                napi_value key;
+                handleNapiError(env, napi_get_element(env, properties, i, &key));
                 
-                for (uint32_t i = 0; i < length; i++) {
-                    napi_value element;
-                    handleNapiError(env, napi_get_element(env, value, i, &element));
-                    yyjson_mut_val* val = napi_to_yyjson(env, doc, element);
-                    yyjson_mut_arr_append(arr, val);
-                }
-                return arr;
-            } else {
-                yyjson_mut_val* obj = yyjson_mut_obj(doc);
-                napi_value properties;
-                handleNapiError(env, napi_get_property_names(env, value, &properties));
-                
-                uint32_t length;
-                handleNapiError(env, napi_get_array_length(env, properties, &length));
-                
-                for (uint32_t i = 0; i < length; i++) {
-                    napi_value key;
-                    handleNapiError(env, napi_get_element(env, properties, i, &key));
-                    
-                    size_t key_len;
-                    handleNapiError(env, napi_get_value_string_utf8(env, key, nullptr, 0, &key_len));
-                    std::vector<char> key_buf(key_len + 1);
-                    handleNapiError(env, napi_get_value_string_utf8(env, key, key_buf.data(), key_buf.size(), &key_len));
-                    
-                    napi_value prop_value;
-                    handleNapiError(env, napi_get_property(env, value, key, &prop_value));
-                    
-                    yyjson_mut_val* val = napi_to_yyjson(env, doc, prop_value);
-                    yyjson_mut_obj_add(obj, yyjson_mut_strncpy(doc, key_buf.data(), key_len), val);
-                }
-                return obj;
+                // 这里预设 key 长度不会超过 128 字节，避免二轮遍历
+                constexpr size_t MAX_KEY_LEN = 128;
+                char* key_buf = (char*)alloca(MAX_KEY_LEN);
+                size_t key_len = 0;
+                handleNapiError(env, napi_get_value_string_utf8(env, key, key_buf, MAX_KEY_LEN, &key_len));
+
+                napi_value prop_value;
+                handleNapiError(env, napi_get_property(env, value, key, &prop_value));
+                yyjson_mut_val* val = napi_to_yyjson(env, doc, prop_value);
+                yyjson_mut_obj_add(obj, yyjson_mut_strncpy(doc, key_buf, key_len), val);
             }
+            return obj;
+        } else {
+            uint32_t length;
+            handleNapiError(env, napi_get_array_length(env, value, &length));
+            yyjson_mut_val* arr = yyjson_mut_arr(doc);
+            
+            for (uint32_t i = 0; i < length; i++) {
+                napi_value element;
+                handleNapiError(env, napi_get_element(env, value, i, &element));
+                yyjson_mut_val* val = napi_to_yyjson(env, doc, element);
+                yyjson_mut_arr_append(arr, val);
+            }
+            return arr;
         }
-        default:
-            return yyjson_mut_null(doc);
+    } else if (type == napi_string) {
+        // 这里预设 string 长度不会超过 1024 字节，避免二轮遍历
+        constexpr size_t MAX_STR_LEN = 1024;
+        char* buf = (char*)alloca(MAX_STR_LEN);
+        size_t len;
+        handleNapiError(env, napi_get_value_string_utf8(env, value, buf, MAX_STR_LEN, &len));
+        return yyjson_mut_strncpy(doc, buf, len);
+    } else if (type == napi_number) {
+        double num;
+        handleNapiError(env, napi_get_value_double(env, value, &num));
+        return yyjson_mut_real(doc, num);
+    } else if (type == napi_bigint) {
+        bool lossless;
+        int64_t i64;
+        handleNapiError(env, napi_get_value_bigint_int64(env, value, &i64, &lossless));
+        if (likely(lossless)) {
+            return yyjson_mut_sint(doc, i64);
+        } else {
+            // If not lossless or conversion failed, convert to string representation
+            napi_value str_val;
+            handleNapiError(env, napi_coerce_to_string(env, value, &str_val));
+            // 这里预设 bignumber 长度不会超过 256，避免二轮遍历
+            constexpr size_t MAX_BIGNUM_LEN = 256;
+            char* buf = (char*)alloca(MAX_BIGNUM_LEN);
+            size_t len = 0;
+            handleNapiError(env, napi_get_value_string_utf8(env, str_val, buf, MAX_BIGNUM_LEN, &len));
+            return yyjson_mut_strncpy(doc, buf, len);
+        }
+    } else if (type == napi_boolean) {
+        bool b;
+        handleNapiError(env, napi_get_value_bool(env, value, &b));
+        return yyjson_mut_bool(doc, b);
     }
+    return yyjson_mut_null(doc);
 }

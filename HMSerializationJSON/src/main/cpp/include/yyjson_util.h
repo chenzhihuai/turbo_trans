@@ -79,7 +79,7 @@ using unique_char_ptr = std::unique_ptr<char[], CharPtrDeleter>;
  * @param val
  * @return
  */
-napi_value yyjson_to_napi(struct napi_env__ *env, yyjson_val *val);
+napi_value yyjson_to_napi(napi_env env, yyjson_val *val);
 
 /**
  * 将Node-API值转换为yyjson可变值
