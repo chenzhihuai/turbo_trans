@@ -1,25 +1,27 @@
-export { Required } from './src/main/annotation/Required';
+export { Required } from './src/main/ets/annotation/Required';
 
-export { Serializable, SerializableOptions } from './src/main/annotation/Serializable';
+export { Serializable, SerializableOptions } from './src/main/ets/annotation/Serializable';
 
-export { SerialName, SerialNameOptions } from './src/main/annotation/SerialName';
+export { SerialName, SerialNameOptions } from './src/main/ets/annotation/SerialName';
 
-export { Transient } from './src/main/annotation/Transient';
+export { Transient } from './src/main/ets/annotation/Transient';
 
-export { TypeKey, SingleTypeKey, ClassKey, GenericClassKey, UnionTypeKey } from './src/main/interface/TypeKey';
+export { TypeKey, SingleTypeKey, ClassKey, GenericClassKey, UnionTypeKey } from './src/main/ets/interface/TypeKey';
 
-export { Serializer, SerializeStrategy, DeserializeStrategy } from './src/main/interface/Serializer';
+export { Serializer, SerializeStrategy, DeserializeStrategy } from './src/main/ets/interface/Serializer';
 
-export { SerializerFactory } from './src/main/interface/SerializerFactory';
+export { SerializerFactory } from './src/main/ets/interface/SerializerFactory';
 
-export { SerializerEntry } from './src/main/interface/SerializerEntry';
+export { SerializerEntry } from './src/main/ets/interface/SerializerEntry';
 
-export { SerialDescriptor } from './src/main/interface/SerialDescriptor';
+export { SerialDescriptor } from './src/main/ets/interface/SerialDescriptor';
 
-export { SerialKind, PrimitiveKind, StructureKind } from './src/main/interface/SerialKind';
+export { SerialKind, PrimitiveKind, StructureKind } from './src/main/ets/interface/SerialKind';
 
-export { Encoder, CompositeEncoder } from './src/main/interface/Encoding';
+export { Encoder, CompositeEncoder } from './src/main/ets/interface/Encoding';
 
-export { Decoder, CompositeDecoder } from './src/main/interface/Decoding';
+export { Decoder, CompositeDecoder } from './src/main/ets/interface/Decoding';
 
-export { SerializersModule, SerializersModuleBuilder, serializersModule } from './src/main/interface/SerializersModule';
+export { SerializersModule,
+  SerializersModuleBuilder,
+  serializersModule } from './src/main/ets/interface/SerializersModule';
