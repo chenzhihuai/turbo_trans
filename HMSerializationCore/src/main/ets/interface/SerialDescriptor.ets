@@ -12,9 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { Annotation } from '../annotation/Annotation';
 import { SerialKind } from './SerialKind';
-
-type Annotation = object; // FIXME by 叶宁 尚不明确装饰器在运行时应该怎么表示，待明确
 
 /**
  * todo by 叶宁 补充该文件的注释
@@ -22,21 +21,21 @@ type Annotation = object; // FIXME by 叶宁 尚不明确装饰器在运行时�
 export interface SerialDescriptor {
   readonly serialName: string;
   readonly kind: SerialKind;
+  readonly annotations: readonly Annotation[];
   readonly elementsCount: number;
-  readonly annotations: Annotation[];
 
   getElementName(index: number): string;
 
-  getElementIndex(name: string): number;
-
-  getElementAnnotations(index: number): Annotation[];
-
   getElementDescriptor(index: number): SerialDescriptor;
+
+  getElementAnnotations(index: number): readonly Annotation[];
 
   isElementOptional(index: number): boolean;
 
-  get ElementNames(): string[];
+  getElementIndex(name: string): number;
 
-  get elementDescriptors(): SerialDescriptor[];
+  get elementNames(): readonly string[];
+
+  get elementDescriptors(): readonly SerialDescriptor[];
 
 }

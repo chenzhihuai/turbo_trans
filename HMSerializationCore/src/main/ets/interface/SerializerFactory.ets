@@ -17,8 +17,6 @@ import { Serializer } from './Serializer';
 /**
  * todo by 叶宁 补充注释
  */
-export interface SerializerFactory<T extends object> {
-
-  getSerializer(...genericArgumentsSerializers: Serializer<object>[]): Serializer<T>;
-
+export abstract class SerializerFactory<T extends object> {
+  abstract getSerializer(...genericArgumentsSerializers: Serializer<object>[]): Serializer<T>;
 }

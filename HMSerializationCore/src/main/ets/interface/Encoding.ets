@@ -37,7 +37,15 @@ export interface Encoder {
 
   beginStructure(descriptor: SerialDescriptor): CompositeEncoder;
 
+  encodeStructure(descriptor: SerialDescriptor, block: (encoder: CompositeEncoder) => void): void;
+
   beginCollection(descriptor: SerialDescriptor, collectionSize: number): CompositeEncoder;
+
+  encodeCollection(
+    descriptor: SerialDescriptor,
+    collectionSize: number,
+    block: (encoder: CompositeEncoder) => void
+  ): void;
 
   encodeSerializableValue<T extends object>(serializer: SerializeStrategy<T>, value: T): void;
 
@@ -47,8 +55,6 @@ export interface CompositeEncoder {
 
   readonly serializersModule: SerializersModule;
 
-  endStructure(descriptor: SerialDescriptor): void;
-
   encodeBooleanElement(descriptor: SerialDescriptor, index: number, value: boolean): void;
 
   encodeNumberElement(descriptor: SerialDescriptor, index: number, value: number): void;
@@ -57,6 +63,8 @@ export interface CompositeEncoder {
 
   encodeSerializableElement<T extends object>(descriptor: SerialDescriptor, index: number,
     serializer: SerializeStrategy<T>, value: T): void;
+
+  endStructure(descriptor: SerialDescriptor): void;
 
 }
 

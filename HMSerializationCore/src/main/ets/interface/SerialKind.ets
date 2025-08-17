@@ -16,11 +16,14 @@
 /**
  * todo by 叶宁 补充该文件的注释
  */
-export interface SerialKind {}
+export interface SerialKind {
+  readonly name: string;
+}
 
 export namespace SerialKind {
   export class EnumKind implements SerialKind {
     static readonly INSTANCE = new EnumKind();
+    readonly name = 'Enum';
 
     private constructor() {
 
@@ -31,6 +34,7 @@ export namespace SerialKind {
 
   export class ContextualKind implements SerialKind {
     static readonly INSTANCE = new ContextualKind();
+    readonly name = 'Contextual';
 
     private constructor() {
 
@@ -41,6 +45,7 @@ export namespace SerialKind {
 
   export class PolymorphicKind implements SerialKind {
     static readonly INSTANCE = new PolymorphicKind();
+    readonly name = 'Polymorphic';
 
     private constructor() {
     }
@@ -49,13 +54,15 @@ export namespace SerialKind {
   export const POLYMORPHIC: PolymorphicKind = PolymorphicKind.INSTANCE;
 }
 
-export class PrimitiveKind implements SerialKind {
+export abstract class PrimitiveKind implements SerialKind {
+  abstract readonly name: string;
 }
 
 export namespace PrimitiveKind {
 
   export class BooleanKind extends PrimitiveKind {
     static readonly INSTANCE = new BooleanKind();
+    readonly name = 'Boolean';
 
     private constructor() {
       super();
@@ -66,16 +73,18 @@ export namespace PrimitiveKind {
 
   export class NumberKind extends PrimitiveKind {
     static readonly INSTANCE = new NumberKind();
+    readonly name = 'Number';
 
     private constructor() {
       super();
     }
   }
 
-  export const Number: NumberKind = NumberKind.INSTANCE;
+  export const NUMBER: NumberKind = NumberKind.INSTANCE;
 
   export class StringKind extends PrimitiveKind {
     static readonly INSTANCE = new StringKind();
+    readonly name = 'String';
 
     private constructor() {
       super();
@@ -86,13 +95,15 @@ export namespace PrimitiveKind {
 
 }
 
-export class StructureKind implements SerialKind {
+export abstract class StructureKind implements SerialKind {
+  abstract readonly name: string;
 }
 
 export namespace StructureKind {
 
   export class ClassKind extends StructureKind {
     static readonly INSTANCE = new ClassKind();
+    readonly name = 'Class';
 
     private constructor() {
       super();
@@ -103,6 +114,7 @@ export namespace StructureKind {
 
   export class ArrayKind extends StructureKind {
     static readonly INSTANCE = new ArrayKind();
+    readonly name = 'Array';
 
     private constructor() {
       super();
@@ -113,6 +125,7 @@ export namespace StructureKind {
 
   export class MapKind extends StructureKind {
     static readonly INSTANCE = new MapKind();
+    readonly name = 'Map';
 
     private constructor() {
       super();
@@ -121,4 +134,7 @@ export namespace StructureKind {
 
   export const MAP: MapKind = MapKind.INSTANCE;
 
+  export function isStructureKind(kind: SerialKind): boolean {
+    return kind instanceof StructureKind;
+  }
 }

@@ -5,5 +5,8 @@
   "main": "",
   "author": "",
   "license": "",
-  "dependencies": {}
+  "dependencies": {
+    "@hadss/hmserialization-core": "file:../HMSerializationCore",
+    "@hadss/hmserialization-json": "file:../HMSerializationJSON"
+  }
 }

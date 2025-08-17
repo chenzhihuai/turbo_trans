@@ -24,21 +24,49 @@ export interface Decoder {
 
   readonly serializersModule: SerializersModule;
 
-  decodeNull(): null | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeNull(): null;
 
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
   decodeUndefined(): undefined;
 
-  decodeBoolean(): boolean | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeBoolean(): boolean;
 
-  decodeNumber(): number | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeNumber(): number;
 
-  decodeString(): string | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeString(): string;
 
-  decodeEnum(enumDescriptor: SerialDescriptor): number | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeEnum(enumDescriptor: SerialDescriptor): number;
 
   beginStructure(descriptor: SerialDescriptor): CompositeDecoder;
 
-  decodeSerializableValue<T extends object>(deserializer: DeserializeStrategy<T>): T | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeSerializableValue<T extends object>(deserializer: DeserializeStrategy<T>): T;
 
 }
 
@@ -46,26 +74,42 @@ export interface CompositeDecoder {
 
   readonly serializersModule: SerializersModule;
 
-  endStructure(descriptor: SerialDescriptor): void;
-
   decodeSequentially(): boolean;
 
   decodeElementIndex(descriptor: SerialDescriptor): number;
 
   decodeCollectionSize(descriptor: SerialDescriptor): number;
 
-  decodeBooleanElement(descriptor: SerialDescriptor, index: number): boolean | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeBooleanElement(descriptor: SerialDescriptor, index: number): boolean;
 
-  decodeNumberElement(descriptor: SerialDescriptor, index: number): number | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeNumberElement(descriptor: SerialDescriptor, index: number): number;
 
-  decodeStringElement(descriptor: SerialDescriptor, index: number): string | undefined;
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeStringElement(descriptor: SerialDescriptor, index: number): string;
 
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
   decodeSerializableElement<T extends object>(
     descriptor: SerialDescriptor,
     index: number,
     deserializer: SerializeStrategy<T>,
     previousValue: T | undefined
-  ): T | undefined;
+  ): T;
+
+  endStructure(descriptor: SerialDescriptor): void;
 
 }
 

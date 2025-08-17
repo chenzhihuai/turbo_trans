@@ -15,6 +15,7 @@
 
 import { SerializersModule, TypeKey } from '@hadss/hmserialization-core';
 import { lang } from '@kit.ArkTS';
+import { HMJSONImpl } from '../implementation/production/HMJSONImpl';
 
 type JsonNode = object; // todo by 叶宁 修改为实际的类型
 
@@ -42,7 +43,7 @@ export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修�
 export const HMJSON: IHMJSON = json();
 
 export function json(options: HMJSONOptions = {}): IHMJSON {
-  throw new Error('Method not implemented.');
+  return new HMJSONImpl(options);
 }
 
 export interface HMJSONOptions {

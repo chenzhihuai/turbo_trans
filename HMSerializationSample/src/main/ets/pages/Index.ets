@@ -1,23 +1,29 @@
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { SampleConstants } from '../constants/SampleConstants';
+
+/**
+ * Hilog tag used in this page.
+ */
+const TAG = 'index page';
+
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Hello World';
-
   build() {
-    RelativeContainer() {
-      Text(this.message)
-        .id('HelloWorld')
-        .fontSize($r('app.float.page_text_font_size'))
-        .fontWeight(FontWeight.Bold)
-        .alignRules({
-          center: { anchor: '__container__', align: VerticalAlign.Center },
-          middle: { anchor: '__container__', align: HorizontalAlign.Center }
-        })
-        .onClick(() => {
-          this.message = 'Welcome';
-        })
+    Column({ space: 10 }) {
+      Button('Manual register example')
+        .onClick(() => this.pushUrl('pages/ManualRegisterExample'));
     }
     .height('100%')
-    .width('100%')
+    .width('100%');
+  }
+
+  async pushUrl(url: string): Promise<void> {
+    try {
+      await this.getUIContext().getRouter().pushUrl({ url: url });
+      hilog.info(SampleConstants.DOMAIN, TAG, `push url success: ${url}`);
+    } catch (e) {
+      hilog.error(SampleConstants.DOMAIN, TAG, `push url failed: ${e}`);
+    }
   }
 }

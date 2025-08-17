@@ -12,19 +12,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { SerialDescriptor } from './SerialDescriptor';
 import { Decoder } from './Decoding';
 import { Encoder } from './Encoding';
+import { SerialDescriptor } from './SerialDescriptor';
 
 /**
  * todo by 叶宁 补充该文件的注释
  */
-export interface Serializer<T extends object> extends SerializeStrategy<T>, DeserializeStrategy<T> {
-  readonly serialDescriptor: SerialDescriptor;
+export abstract class Serializer<T extends object> implements SerializeStrategy<T>, DeserializeStrategy<T> {
+  abstract readonly serialDescriptor: SerialDescriptor;
+
+  abstract serialize(encoder: Encoder, value: T): void;
+
+  abstract deserialize(decoder: Decoder): T;
 }
 
 export interface SerializeStrategy<T extends object> {
-  serialize(encoder: Encoder, value: T): string;
+  serialize(encoder: Encoder, value: T): void;
 }
 
 export interface DeserializeStrategy<T extends object> {

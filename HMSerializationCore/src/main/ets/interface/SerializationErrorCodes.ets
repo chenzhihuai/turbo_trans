@@ -1,0 +1,58 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * @brief Serialization error codes.
+ */
+export namespace SerializationErrorCodes {
+
+  // fixme by 叶宁 error code的取值有没有标准？
+
+  /**
+   * Error: Internal error, this usually means that the serialization library has a bug.
+   */
+  export const INTERNAL_ERROR = '-1';
+
+  /**
+   * Error: Encoder/Decoder.beginStructure() called on a non-structure kind.
+   */
+  export const BEGIN_STRUCTURE_ON_NONE_STRUCTURE_KIND_REJECTED = '-2';
+
+  /**
+   * Error: CompositeEncoder/CompositeDecoder was ended (endStructure() called), but further operations were attempted.
+   */
+  export const ENDED_COMPOSITE_CODEC_OPERATION_REJECTED = '-3';
+
+  /**
+   * Error: Encode a non-string key.
+   */
+  export const INVALID_MAP_KEY_TYPE = '-4';
+
+  /**
+   * Error: Encoding a map value without its corresponding key.
+   */
+  export const MAP_ENTRY_INCOMPLETE = '-5';
+
+  /**
+   * Error: The serializer entry for specific type is not registered.
+   */
+  export const SERIALIZER_ENTRY_NOT_REGISTERED = '-6';
+
+  /**
+   * Error: Duplicate serial descriptor element name detected during registration.
+   */
+  export const DUPLICATE_SERIAL_DESCRIPTOR_ELEMENT_NAME = '-7';
+
+}
