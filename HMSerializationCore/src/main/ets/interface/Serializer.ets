@@ -19,7 +19,7 @@ import { SerialDescriptor } from './SerialDescriptor';
 /**
  * todo by 叶宁 补充该文件的注释
  */
-export abstract class Serializer<T extends object> implements SerializeStrategy<T>, DeserializeStrategy<T> {
+export abstract class Serializer<T> implements SerializeStrategy<T>, DeserializeStrategy<T> {
   abstract readonly serialDescriptor: SerialDescriptor;
 
   abstract serialize(encoder: Encoder, value: T): void;
@@ -27,11 +27,11 @@ export abstract class Serializer<T extends object> implements SerializeStrategy<
   abstract deserialize(decoder: Decoder): T;
 }
 
-export interface SerializeStrategy<T extends object> {
+export interface SerializeStrategy<T> {
   serialize(encoder: Encoder, value: T): void;
 }
 
-export interface DeserializeStrategy<T extends object> {
+export interface DeserializeStrategy<T> {
   deserialize(decoder: Decoder): T;
 }
 

@@ -24,17 +24,17 @@ type JsonNode = object; // todo by 叶宁 修改为实际的类型
  * todo by 叶宁 补充该文件的注释
  */
 export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修改
-  encodeToString<T extends object>(value: T, typeKey?: TypeKey<T>): string;
+  encodeToString<T>(value: T, typeKey?: TypeKey<T>): string;
 
-  decodeFromString<T extends object>(jsonString: string, typeKey: TypeKey<T>): T;
+  decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T;
 
-  decodeFromBuffer<T extends object>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T;
+  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T;
 
   parseToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode;
 
-  decodeFromNode<T extends object>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
+  decodeFromNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
 
-  toOrigin<T extends object>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T>): T;
+  toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T>): T;
 }
 
 /**

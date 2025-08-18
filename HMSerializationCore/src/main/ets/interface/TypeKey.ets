@@ -16,15 +16,35 @@
 /**
  * todo by 叶宁 补充该文件的注释
  */
-export type TypeKey<T extends object> = SingleTypeKey<T> | UnionTypeKey<T>;
+export type TypeKey<T> = SingleTypeKey<T> | UnionTypeKey<T>;
 
-export type SingleTypeKey<T extends object> = ClassKey<T> | GenericClassKey<T>;
+export type SingleTypeKey<T> = FixedTypeKey<T> | GenericClassKey<T>;
 
-export type ClassKey<T extends object> = Function; // todo by 叶宁 看看有没有更具体一点的类型可以使用
+export type FixedTypeKey<T> = PrimitiveKey<T> | ClassKey<T>;
 
-export interface GenericClassKey<T extends object> {
+export type PrimitiveKey<T> = 'undefined' | 'null' | 'boolean' | 'number' | 'string' | 'bigint';
+
+export type ClassKey<T> = Function;
+
+export interface GenericClassKey<T> {
   classKey: ClassKey<T>;
-  genericTypes: TypeKey<object>[];
+  genericTypes: TypeKey<ESObject>[];
 }
 
-export type UnionTypeKey<T extends object> = SingleTypeKey<T>[];
+export type UnionTypeKey<T> = SingleTypeKey<T>[];
+
+export namespace PrimitiveTypeKey {
+
+  export const UNDEFINED = 'undefined';
+
+  export const NULL = 'null';
+
+  export const BOOLEAN = 'boolean';
+
+  export const NUMBER = 'number';
+
+  export const STRING = 'string';
+
+  export const BIGINT = 'bigint';
+
+}

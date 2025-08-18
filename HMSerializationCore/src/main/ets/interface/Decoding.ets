@@ -14,7 +14,7 @@
  */
 
 import { SerialDescriptor } from './SerialDescriptor';
-import { DeserializeStrategy, SerializeStrategy } from './Serializer';
+import { DeserializeStrategy } from './Serializer';
 import { SerializersModule } from './SerializersModule';
 
 /**
@@ -28,13 +28,13 @@ export interface Decoder {
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeNull(): null;
+  decodeUndefined(): undefined;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeUndefined(): undefined;
+  decodeNull(): null;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
@@ -52,6 +52,12 @@ export interface Decoder {
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
+  decodeBigint(): bigint;
+
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
   decodeString(): string;
 
   /**
@@ -62,11 +68,13 @@ export interface Decoder {
 
   beginStructure(descriptor: SerialDescriptor): CompositeDecoder;
 
+  decodeStructure<T>(descriptor: SerialDescriptor, block: (compositeDecoder: CompositeDecoder) => T): T;
+
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeSerializableValue<T extends object>(deserializer: DeserializeStrategy<T>): T;
+  decodeSerializableValue<T>(deserializer: DeserializeStrategy<T>): T;
 
 }
 
@@ -102,10 +110,16 @@ export interface CompositeDecoder {
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeSerializableElement<T extends object>(
+  decodeBigintElement(descriptor: SerialDescriptor, index: number): bigint;
+
+  /**
+   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
+   * @returns
+   */
+  decodeSerializableElement<T>(
     descriptor: SerialDescriptor,
     index: number,
-    deserializer: SerializeStrategy<T>,
+    deserializer: DeserializeStrategy<T>,
     previousValue: T | undefined
   ): T;
 

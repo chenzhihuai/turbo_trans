@@ -93,6 +93,17 @@ export namespace PrimitiveKind {
 
   export const STRING: StringKind = StringKind.INSTANCE;
 
+  export class BigintKind extends PrimitiveKind {
+    static readonly INSTANCE = new BigintKind();
+    readonly name = 'Bigint';
+
+    private constructor() {
+      super();
+    }
+  }
+
+  export const BIGINT: BigintKind = BigintKind.INSTANCE;
+
 }
 
 export abstract class StructureKind implements SerialKind {

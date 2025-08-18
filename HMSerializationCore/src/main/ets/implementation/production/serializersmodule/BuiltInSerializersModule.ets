@@ -12,8 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Serializer } from '../../../interface/Serializer';
 import { serializersModule } from '../../../interface/SerializersModule';
+import { PrimitiveTypeKey } from '../../../interface/TypeKey';
+import { BigintSerializer } from '../serializer/BigintSerializer';
 import { BooleanSerializer } from '../serializer/BooleanSerializer';
 import { NumberSerializer } from '../serializer/NumberSerializer';
 import { StringSerializer } from '../serializer/StringSerializer';
@@ -22,9 +23,10 @@ import { StringSerializer } from '../serializer/StringSerializer';
  * @Brief SerializersModule that contains primitive types serializers.
  */
 const PRIMITIVE_SERIALIZERS_MODULE = serializersModule(builder => {
-  builder.contextual(Boolean, BooleanSerializer.INSTANCE as Serializer<Boolean>);
-  builder.contextual(Number, NumberSerializer.INSTANCE as Serializer<Number>);
-  builder.contextual(String, StringSerializer.INSTANCE as Serializer<String>);
+  builder.contextual(PrimitiveTypeKey.BOOLEAN, BooleanSerializer.INSTANCE);
+  builder.contextual(PrimitiveTypeKey.NUMBER, NumberSerializer.INSTANCE);
+  builder.contextual(PrimitiveTypeKey.STRING, StringSerializer.INSTANCE);
+  builder.contextual(PrimitiveTypeKey.BIGINT, BigintSerializer.INSTANCE);
 });
 
 /**

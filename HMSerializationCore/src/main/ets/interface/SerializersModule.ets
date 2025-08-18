@@ -18,26 +18,26 @@ import {
 import { SerializersModuleImpl } from '../implementation/production/serializersmodule/SerializersModuleImpl';
 import { DeserializeStrategy, Serializer, SerializeStrategy } from './Serializer';
 import { SerializerEntry } from './SerializerEntry';
-import { ClassKey, TypeKey } from './TypeKey';
+import { ClassKey, FixedTypeKey, TypeKey } from './TypeKey';
 
 /**
  * todo by 叶宁 补充注释
  */
 export interface SerializersModule {
 
-  resolveSerializer<T extends object>(typeKey: TypeKey<T>): Serializer<T>;
+  resolveSerializer<T>(typeKey: TypeKey<T>): Serializer<T>;
 
-  getContextual<T extends object>(
-    classKey: ClassKey<T>,
-    ...genericArgumentsSerializers: Serializer<object>[]
+  getContextual<T>(
+    fixedTypeKey: FixedTypeKey<T>,
+    ...genericArgumentsSerializers: Serializer<ESObject>[]
   ): Serializer<T> | undefined;
 
-  getPolymorphicSerializer<T extends object>(
+  getPolymorphicSerializer<T>(
     baseClassKey: ClassKey<T>,
     value: T
   ): SerializeStrategy<T> | undefined;
 
-  getPolymorphicDeserializer<T extends object>(
+  getPolymorphicDeserializer<T>(
     baseClassKey: ClassKey<T>,
     serializedClassName: string | undefined
   ): DeserializeStrategy<T> | undefined;
@@ -48,9 +48,9 @@ export interface SerializersModule {
 
 export interface SerializersModuleBuilder {
 
-  contextual<T extends object>(classKey: ClassKey<T>, entry: SerializerEntry<T>): void;
+  contextual<T>(fixedTpeKey: FixedTypeKey<T>, entry: SerializerEntry<T>): void;
 
-  polymorphic<T extends object, U extends T>(baseClassKey: ClassKey<T>, derivedClassKey: ClassKey<U>): void;
+  polymorphic<T, U extends T>(baseClassKey: ClassKey<T>, derivedClassKey: ClassKey<U>): void;
 
   include(module: SerializersModule): void;
 

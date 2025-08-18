@@ -8,7 +8,15 @@ export { Transient } from './src/main/ets/annotation/Transient';
 
 export { Annotation } from './src/main/ets/annotation/Annotation';
 
-export { TypeKey, SingleTypeKey, ClassKey, GenericClassKey, UnionTypeKey } from './src/main/ets/interface/TypeKey';
+export { TypeKey,
+  SingleTypeKey,
+  FixedTypeKey,
+  PrimitiveKey,
+  ClassKey,
+  GenericClassKey,
+  UnionTypeKey,
+  PrimitiveTypeKey
+} from './src/main/ets/interface/TypeKey';
 
 export { Serializer, SerializeStrategy, DeserializeStrategy } from './src/main/ets/interface/Serializer';
 
@@ -50,4 +58,8 @@ export { NumberSerializer } from './src/main/ets/implementation/production/seria
 
 export { StringSerializer } from './src/main/ets/implementation/production/serializer/StringSerializer';
 
+export { BigintSerializer } from './src/main/ets/implementation/production/serializer/BigintSerializer';
+
 export { PlainJsonEncoder } from './src/main/ets/implementation/production/encoding/PlainJsonEncoding';
+
+export { PlainJsonDecoder } from './src/main/ets/implementation/production/decoding/PlainJsonDecoding';

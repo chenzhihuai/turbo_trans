@@ -26,11 +26,13 @@ export class Person {
   public gender: boolean;
   public age: number;
   public name: string;
+  public money: bigint;
 
-  constructor(gender: boolean, age: number, name: string) {
+  constructor(gender: boolean, age: number, name: string, money: bigint) {
     this.gender = gender;
     this.age = age;
     this.name = name;
+    this.money = money;
   }
 }
 

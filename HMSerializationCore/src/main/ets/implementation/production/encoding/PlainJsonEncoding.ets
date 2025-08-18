@@ -33,12 +33,12 @@ export class PlainJsonEncoder implements Encoder {
     this.plainJson = undefined;
   }
 
-  encodeNull(): void {
-    this.plainJson = null;
-  }
-
   encodeUndefined(): void {
     this.plainJson = undefined;
+  }
+
+  encodeNull(): void {
+    this.plainJson = null;
   }
 
   encodeBoolean(value: boolean): void {
@@ -53,6 +53,14 @@ export class PlainJsonEncoder implements Encoder {
     this.plainJson = value;
   }
 
+  encodeBigint(value: bigint): void {
+    if (shouldSerializeBigintAsString()) {
+      this.encodeString(value.toString());
+    } else {
+      this.plainJson = value;
+    }
+  }
+
   encodeEnum(enumDescriptor: SerialDescriptor, index: number): void {
     const enumValueName = enumDescriptor.getElementName(index);
     this.encodeString(enumValueName);
@@ -63,6 +71,7 @@ export class PlainJsonEncoder implements Encoder {
       case PrimitiveKind.BOOLEAN:
       case PrimitiveKind.NUMBER:
       case PrimitiveKind.STRING:
+      case PrimitiveKind.BIGINT:
       case SerialKind.ENUM:
       case SerialKind.CONTEXTUAL:
       case SerialKind.POLYMORPHIC:
@@ -153,7 +162,7 @@ export class PlainJsonEncoder implements Encoder {
     compositeEncoder.endStructure(descriptor);
   }
 
-  encodeSerializableValue<T extends object>(serializer: SerializeStrategy<T>, value: T): void {
+  encodeSerializableValue<T>(serializer: SerializeStrategy<T>, value: T): void {
     serializer.serialize(this, value);
   }
 
@@ -162,7 +171,7 @@ export class PlainJsonEncoder implements Encoder {
   }
 }
 
-abstract class AbsCompositeEncoder<T extends object> implements CompositeEncoder {
+abstract class AbsCompositeEncoder<T> implements CompositeEncoder {
   readonly serializersModule: SerializersModule;
   private readonly onEnd: (output: T) => void;
   private readonly output: T;
@@ -211,7 +220,16 @@ abstract class AbsCompositeEncoder<T extends object> implements CompositeEncoder
     this.encodeElement(this.output, descriptor, index, value);
   }
 
-  encodeSerializableElement<T extends object>(
+  encodeBigintElement(descriptor: SerialDescriptor, index: number, value: bigint): void {
+    this.ensureNotEnded('encode bigint element');
+    if (shouldSerializeBigintAsString()) {
+      this.encodeElement(this.output, descriptor, index, value.toString());
+    } else {
+      this.encodeElement(this.output, descriptor, index, value);
+    }
+  }
+
+  encodeSerializableElement<T>(
     descriptor: SerialDescriptor,
     index: number,
     serializer: SerializeStrategy<T>,
@@ -276,7 +294,7 @@ class PlainJsonArrayCompositeEncoder extends AbsCompositeEncoder<ESObject[]> {
   }
 }
 
-abstract class AbsMapCompositeEncoder<T extends object> extends AbsCompositeEncoder<T> {
+abstract class AbsMapCompositeEncoder<T> extends AbsCompositeEncoder<T> {
   private hasPreEncodedKey = false;
   private preEncodedKey: ESObject | undefined = undefined;
 
@@ -371,4 +389,10 @@ class MapAsPlainJsonArrayCompositeEncoder extends AbsMapCompositeEncoder<ESObjec
     output.push(key);
     output.push(value);
   }
+}
+
+function shouldSerializeBigintAsString(): boolean {
+  // todo by 叶宁 可能需要新增配置项: 确认一下, 使用yyjson序列化和反序列化的时候, bigint需要设计该选项吗? 还是跟ohos.util.json一样, 会使用number表示, 导致丢失精度?
+  // todo by 叶宁 读取配置项 in 6.1
+  return false;
 }

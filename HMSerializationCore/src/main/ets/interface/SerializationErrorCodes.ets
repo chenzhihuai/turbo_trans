@@ -55,4 +55,18 @@ export namespace SerializationErrorCodes {
    */
   export const DUPLICATE_SERIAL_DESCRIPTOR_ELEMENT_NAME = '-7';
 
+  /**
+   * Error: Indicating that the decoding value's type does not match the expected type.
+   */
+  export const DECODE_TYPE_MISMATCH = '-8';
+
+  /**
+   * Error: Incomplete type information during serialization.
+   *
+   * Occurs when:
+   * - No type information was provided for type without a constructor (e.g. primitive types) during serialization, or
+   * - Generic type parameters are missing (e.g. Array<T> without T) during both serialization and deserialization.
+   */
+  export const TYPE_INFO_INCOMPLETE = '-9';
+
 }

@@ -23,15 +23,17 @@ export interface Encoder {
 
   readonly serializersModule: SerializersModule;
 
-  encodeNull(): void;
-
   encodeUndefined(): void;
+
+  encodeNull(): void;
 
   encodeBoolean(value: boolean): void;
 
   encodeNumber(value: number): void;
 
   encodeString(value: string): void;
+
+  encodeBigint(value: bigint): void;
 
   encodeEnum(enumDescriptor: SerialDescriptor, index: number): void;
 
@@ -47,7 +49,7 @@ export interface Encoder {
     block: (encoder: CompositeEncoder) => void
   ): void;
 
-  encodeSerializableValue<T extends object>(serializer: SerializeStrategy<T>, value: T): void;
+  encodeSerializableValue<T>(serializer: SerializeStrategy<T>, value: T): void;
 
 }
 
@@ -61,8 +63,14 @@ export interface CompositeEncoder {
 
   encodeStringElement(descriptor: SerialDescriptor, index: number, value: string): void;
 
-  encodeSerializableElement<T extends object>(descriptor: SerialDescriptor, index: number,
-    serializer: SerializeStrategy<T>, value: T): void;
+  encodeBigintElement(descriptor: SerialDescriptor, index: number, value: bigint): void;
+
+  encodeSerializableElement<T>(
+    descriptor: SerialDescriptor,
+    index: number,
+    serializer: SerializeStrategy<T>,
+    value: T
+  ): void;
 
   endStructure(descriptor: SerialDescriptor): void;
 

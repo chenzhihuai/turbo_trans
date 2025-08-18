@@ -24,4 +24,5 @@ export class PersonWithDefaults {
   public gender: boolean = false;
   public age: number = 0;
   public name: string = 'Unnamed';
+  public money: bigint = 0n;
 }

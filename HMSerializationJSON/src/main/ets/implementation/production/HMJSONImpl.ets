@@ -17,11 +17,14 @@ import {
   AUTO_GENERATED_SERIALIZERS_MODULE,
   BUILT_IN_SERIALIZERS_MODULE,
   emptySerializersModule,
+  PlainJsonDecoder,
   PlainJsonEncoder,
+  SerializationError,
   serializersModule,
   SerializersModule,
   TypeKey
 } from '@hadss/hmserialization-core';
+import { SerializationErrorCodes } from '@hadss/hmserialization-core/src/main/ets/interface/SerializationErrorCodes';
 import { HMJSONOptions, IHMJSON } from '../../interface/HMJSON';
 import { JsonTransformer } from '../../interface/internal/JsonTransformer';
 import { JsonTransformerImpl } from './JsonTransformerImpl';
@@ -48,18 +51,36 @@ export class HMJSONImpl implements IHMJSON {
     });
   }
 
-  encodeToString<T extends object>(value: T, typeKey?: TypeKey<T> | undefined): string {
-    const serializer = this.serializersModule.resolveSerializer(typeKey ?? value.constructor);
+  encodeToString<T>(value: T, typeKey?: TypeKey<T> | undefined): string {
+    const completeTypeKey = this.completeTypeKeyForSerialization<T>(value, typeKey);
+    const serializer = this.serializersModule.resolveSerializer(completeTypeKey);
     const encoder = new PlainJsonEncoder(this.serializersModule);
     serializer.serialize(encoder, value);
     return this.transformer.plainJsonObjectToString(encoder.getOutput());
   }
 
-  decodeFromString<T extends object>(jsonString: string, typeKey: TypeKey<T>): T {
-    throw new Error('Method not implemented.');
+  private completeTypeKeyForSerialization<T>(value: T, typeKey: TypeKey<T> | undefined): TypeKey<T> {
+    if (!this.isObject(value) && typeKey === undefined) {
+      throw new SerializationError(
+        SerializationErrorCodes.TYPE_INFO_INCOMPLETE,
+        'TypeKey parameter must be set when serialize an object without constructor.'
+      );
+    }
+    return typeKey ?? (value as object).constructor;
   }
 
-  decodeFromBuffer<T extends object>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T {
+  private isObject(value: ESObject): boolean {
+    return value !== null && typeof value === 'object';
+  }
+
+  decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T {
+    const plainJsonObject: ESObject = this.transformer.stringToPlainJsonObject(jsonString);
+    const serializer = this.serializersModule.resolveSerializer(typeKey);
+    const decoder = new PlainJsonDecoder(this.serializersModule, plainJsonObject);
+    return serializer.deserialize(decoder);
+  }
+
+  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T {
     throw new Error('Method not implemented.');
   }
 
@@ -67,11 +88,11 @@ export class HMJSONImpl implements IHMJSON {
     throw new Error('Method not implemented.');
   }
 
-  decodeFromNode<T extends object>(jsonNode: object, typeKey: TypeKey<T>): T {
+  decodeFromNode<T>(jsonNode: object, typeKey: TypeKey<T>): T {
     throw new Error('Method not implemented.');
   }
 
-  toOrigin<T extends object>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T> | undefined): T {
+  toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T> | undefined): T {
     throw new Error('Method not implemented.');
   }
 }

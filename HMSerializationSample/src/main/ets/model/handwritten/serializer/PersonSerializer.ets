@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 import {
+  BigintSerializer,
   BooleanSerializer,
   buildClassSerialDescriptor,
   Decoder,
@@ -35,6 +36,7 @@ export class PersonSerializer extends Serializer<Person> {
       builder.element({ elementName: 'gender', descriptor: BooleanSerializer.INSTANCE.serialDescriptor });
       builder.element({ elementName: 'age', descriptor: NumberSerializer.INSTANCE.serialDescriptor });
       builder.element({ elementName: 'name', descriptor: StringSerializer.INSTANCE.serialDescriptor });
+      builder.element({ elementName: 'money', descriptor: BigintSerializer.INSTANCE.serialDescriptor });
     }
   );
 
@@ -47,10 +49,18 @@ export class PersonSerializer extends Serializer<Person> {
       compositeEncoder.encodeBooleanElement(this.serialDescriptor, 0, value.gender);
       compositeEncoder.encodeNumberElement(this.serialDescriptor, 1, value.age);
       compositeEncoder.encodeStringElement(this.serialDescriptor, 2, value.name);
+      compositeEncoder.encodeBigintElement(this.serialDescriptor, 3, value.money);
     });
   }
 
   deserialize(decoder: Decoder): Person {
-    throw new Error('Method not implemented.');
+    return decoder.decodeStructure(this.serialDescriptor, compositeDecoder => {
+      return new Person(
+        compositeDecoder.decodeBooleanElement(this.serialDescriptor, 0),
+        compositeDecoder.decodeNumberElement(this.serialDescriptor, 1),
+        compositeDecoder.decodeStringElement(this.serialDescriptor, 2),
+        compositeDecoder.decodeBigintElement(this.serialDescriptor, 3)
+      );
+    });
   }
 }

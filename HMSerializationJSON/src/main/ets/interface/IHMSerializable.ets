@@ -22,7 +22,7 @@ export interface IHMSerializable {
 
   getType(): ClassKey<object>;
 
-  toJson<T extends object>(typeKey?: TypeKey<T>): string;
+  toJson<T>(typeKey?: TypeKey<T>): string;
 
   convertToSendable(): lang.ISendable;
 

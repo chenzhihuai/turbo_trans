@@ -22,7 +22,7 @@ import { PrimitiveSerialDescriptor } from '../descriptor/PrimitiveSerialDescript
 /**
  * todo by 叶宁 补充注释
  */
-export class BooleanSerializer extends Serializer<Boolean> {
+export class BooleanSerializer extends Serializer<boolean> {
   static readonly INSTANCE = new BooleanSerializer();
   readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     'boolean',

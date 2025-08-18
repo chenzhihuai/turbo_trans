@@ -22,7 +22,7 @@ import { PrimitiveSerialDescriptor } from '../descriptor/PrimitiveSerialDescript
 /**
  * todo by 叶宁 补充注释
  */
-export class StringSerializer extends Serializer<String> {
+export class StringSerializer extends Serializer<string> {
   static readonly INSTANCE = new StringSerializer();
   readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     'string',

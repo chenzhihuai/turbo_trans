@@ -14,20 +14,20 @@
  */
 import { SerializerEntry } from '../../../interface/SerializerEntry';
 import { SerializersModule, SerializersModuleBuilder } from '../../../interface/SerializersModule';
-import { ClassKey } from '../../../interface/TypeKey';
+import { ClassKey, FixedTypeKey } from '../../../interface/TypeKey';
 import { SerializersModuleImpl } from './SerializersModuleImpl';
 
 /**
  * todo by 叶宁 补充注释
  */
 export class SerializersModuleBuilderImpl implements SerializersModuleBuilder {
-  private serializersEntryMap: Map<ClassKey<object>, SerializerEntry<object>> = new Map();
+  private serializersEntryMap: Map<FixedTypeKey<ESObject>, SerializerEntry<ESObject>> = new Map();
 
-  contextual<T extends object>(classKey: ClassKey<T>, entry: SerializerEntry<T>): void {
+  contextual<T>(classKey: FixedTypeKey<T>, entry: SerializerEntry<T>): void {
     this.serializersEntryMap.set(classKey, entry);
   }
 
-  polymorphic<T extends object, U extends T>(baseClassKey: ClassKey<T>, derivedClassKey: ClassKey<U>): void {
+  polymorphic<T, U extends T>(baseClassKey: ClassKey<T>, derivedClassKey: ClassKey<U>): void {
     throw new Error('Method not implemented.');
   }
 

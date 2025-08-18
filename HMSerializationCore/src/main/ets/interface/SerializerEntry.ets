@@ -22,4 +22,4 @@ import { SerializerFactory } from './SerializerFactory';
  *
  * @param <T> The type this serializer can handle.
  */
-export type SerializerEntry<T extends object> = Serializer<T> | SerializerFactory<T>;
+export type SerializerEntry<T> = Serializer<T> | SerializerFactory<T>;
