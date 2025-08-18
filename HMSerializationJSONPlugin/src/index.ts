@@ -1,14 +1,20 @@
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor'
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor'
 import { IExecuteController } from './framework/interfaces/IExecuteController'
-import { JSONExcuteController } from './json-plugin/JSONExecuteController'
+import { JSONExecuteController } from './json-plugin/JSONExecuteController'
 import { SerializationJsonGeneratorOptions } from './json-plugin/type'
+import { PathConstants } from './json-plugin/constants/PathConstants'
 
-const PLUGIN_ID = 'serializationJsonGenerator'
+const PLUGIN_ID = 'serializationJsonPlugin'
+const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = { 
+  ignoreModuleNames: [], 
+  scanDir: PathConstants.DEFAULT_SCAN_DIRS, 
+  saveGeneratedFile: false,
+}
 
 export function serializationJsonGenerator(
   hvigor: Hvigor,
-  options: SerializationJsonGeneratorOptions = { ignoreModuleNames: [], scanDir: ['src/main/ets'] }
+  options: SerializationJsonGeneratorOptions = DEFAULT_OPTIONS
 ): HvigorPlugin {
   return {
     pluginId: PLUGIN_ID,
@@ -39,7 +45,7 @@ class SerializationPluginManager {
       if (options.ignoreModuleNames.includes(subNodeName)) {
         return
       }
-      const executeController = new JSONExcuteController(subNode, options)
+      const executeController = new JSONExecuteController(subNode, options)
       this.moduleExecuteControllers.add(executeController)
     })
   }

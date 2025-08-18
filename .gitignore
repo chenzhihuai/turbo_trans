@@ -16,4 +16,5 @@
 **/.DS_Store
 **/**/*package-lock.json*
 **/**/BuildProfile.ets
-
+.plugin-build.lock
+**/src/generated

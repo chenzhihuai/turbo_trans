@@ -123,9 +123,10 @@ function checkIfNeedsBuild(pluginDir) {
   const packageJson = resolve(pluginDir, 'package.json');
   const tsConfig = resolve(pluginDir, 'tsconfig.json');
   
-  // 如果dist目录不存在，需要构建
+  // 如果dist目录不存在，清理可能存在的锁文件并需要构建
   if (!existsSync(distDir)) {
     console.log('dist 目录不存在，需要构建插件');
+    clearLock(); // 清理可能残留的锁文件
     return true;
   }
   
@@ -149,6 +150,7 @@ function checkIfNeedsBuild(pluginDir) {
       } else if (fileStat.isFile() && filePath.endsWith('.ts')) {
         if (fileStat.mtime.getTime() > distTime) {
           console.log(`源文件 ${filePath} 比 dist 更新，需要重新构建`);
+          clearLock(); // 清理锁文件，因为需要重新构建
           return true;
         }
       }
@@ -162,6 +164,7 @@ function checkIfNeedsBuild(pluginDir) {
       const fileStat = statSync(file);
       if (fileStat.mtime.getTime() > distTime) {
         console.log(`配置文件 ${file} 更新，需要重新构建`);
+        clearLock(); // 清理锁文件，因为需要重新构建
         return true;
       }
     }
@@ -231,34 +234,36 @@ function main() {
     return;
   }
   
-  try {
-    // 生成锁文件
-    generateBuildLock();
-    console.log('🔒 已创建构建锁文件');
-    
-    // 定义需要构建的插件目录
-    const pluginDir = resolve(projectDir, 'HMSerializationJSONPlugin');
-    
-    if (!existsSync(pluginDir)) {
-      console.log(`⚠️  警告: 插件目录 ${pluginDir} 不存在`);
-      return;
-    }
-    
-    // 检查是否需要构建
-    if (checkIfNeedsBuild(pluginDir)) {
+  // 定义需要构建的插件目录
+  const pluginDir = resolve(projectDir, 'HMSerializationJSONPlugin');
+  
+  if (!existsSync(pluginDir)) {
+    console.log(`⚠️  警告: 插件目录 ${pluginDir} 不存在`);
+    return;
+  }
+  
+  // 检查是否需要构建
+  if (checkIfNeedsBuild(pluginDir)) {
+    try {
+      // 生成锁文件（只在需要构建时创建）
+      generateBuildLock();
+      console.log('🔒 已创建构建锁文件');
+      
       buildPlugin(pluginDir);
       console.log('🎉 所有插件构建完成！');
-    } else {
-      console.log('✅ 无需构建，所有插件都是最新的');
+      
+      // 构建成功后保留锁文件，表示构建完成且是最新的
+      console.log('🔒 保留构建锁文件，标记构建完成');
+      
+    } catch (error) {
+      console.error('💥 构建过程中发生错误:', error.message);
+      // 构建失败时清理锁文件，允许下次重试
+      clearLock();
+      console.log('🔓 构建失败，已清理锁文件');
+      process.exit(1);
     }
-    
-  } catch (error) {
-    console.error('💥 构建过程中发生错误:', error.message);
-    process.exit(1);
-  } finally {
-    // 清理锁文件
-    clearLock();
-    console.log('🔓 已清理构建锁文件');
+  } else {
+    console.log('✅ 无需构建，所有插件都是最新的');
   }
 }
 

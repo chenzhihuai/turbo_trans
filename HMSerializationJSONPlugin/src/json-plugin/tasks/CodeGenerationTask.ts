@@ -1,39 +1,26 @@
-import { HvigorLogger } from '@ohos/hvigor'
-import { AbstractTask, ITargetContext } from '../../framework'
+import { Project, QuoteKind } from 'ts-morph'
+import { EnhancedAnalysisResult, EnhancedPropertyInfo, PropertyKind } from '../type'
+import { AbstractTask, ITargetContext, Logger } from '../../framework'
 import { TaskConstants } from '../constants/TaskConstants'
+import { PathConstants } from '../constants/PathConstants'
+import { SerializableMethodGenerator } from '../generators/SerializableMethodGenerator'
+import { SendableClassGenerator } from '../generators/SendableClassGenerator'
+import { ImportManager } from '../utils/ImportManager'
 import fs from 'fs'
 import path from 'path'
-import { Project, QuoteKind, Scope } from 'ts-morph'
 
-type PropertyInfo = {
-  name: string
-  kind: 'string' | 'number' | 'boolean' | 'array' | 'object' | 'unknown'
-  isOptional: boolean
-}
-
-type AnalysisResult = {
-  classNames: string
-  requiredNames: string[]
-  transientNames: string[]
-  serialNameMap: Map<string, string>
-  sourceFilePathAbs: string
-  properties: PropertyInfo[]
-}
-
-/**
- * 代码生成任务
- * 负责内容：
- *  1. 生成序列化代码
- *  2. 生成反序列化代码
- */
 export class CodeGenerationTask extends AbstractTask {
   readonly taskName: string = TaskConstants.CODE_GENERATION_TASK
   readonly dependencies: string[] = [TaskConstants.CODE_ANALYSIS_TASK]
   readonly postDependencies: string[] = [TaskConstants.PRE_BUILD_TASK]
+  
+  private readonly serializableMethodGenerator = new SerializableMethodGenerator()
+  private readonly sendableClassGenerator = new SendableClassGenerator()
+
   run(context: ITargetContext): void {
-    const analysisResults = context.getTaskData<Map<string, AnalysisResult>>('analysisResults')
+    const analysisResults = context.getTaskData<Map<string, EnhancedAnalysisResult>>('analysisResults')
     if (!analysisResults || analysisResults.size === 0) {
-      HvigorLogger.getLogger().info('No analysis results found, skip code generation')
+      Logger.info('No analysis results found, skip code generation')
       return
     }
 
@@ -41,8 +28,8 @@ export class CodeGenerationTask extends AbstractTask {
     const project = new Project()
     project.manipulationSettings.set({ quoteKind: QuoteKind.Single })
 
-    // 按源文件分组，保持输出与源文件一一对应（仅根目录切到 src/genetated）
-    const bySource = new Map<string, AnalysisResult[]>()
+    // 按源文件分组，保持输出与源文件一一对应
+    const bySource = new Map<string, EnhancedAnalysisResult[]>()
     for (const [, result] of analysisResults) {
       const arr = bySource.get(result.sourceFilePathAbs) ?? []
       arr.push(result)
@@ -55,19 +42,7 @@ export class CodeGenerationTask extends AbstractTask {
 
     // 保存所有生成文件
     project.saveSync()
-  }
-
-  private encoderMethodFor(kind: PropertyInfo['kind']): { encode: string; decode: string } {
-    switch (kind) {
-      case 'string':
-        return { encode: 'encodeString', decode: 'decodeString' }
-      case 'number':
-        return { encode: 'encodeNumber', decode: 'decodeNumber' }
-      case 'boolean':
-        return { encode: 'encodeBoolean', decode: 'decodeBoolean' }
-      default:
-        return { encode: 'encodeAny', decode: 'decodeAny' }
-    }
+    Logger.info(`已生成 ${bySource.size} 个序列化器文件`)
   }
 
   private ensureDirExists(dirPath: string) {
@@ -76,106 +51,265 @@ export class CodeGenerationTask extends AbstractTask {
     }
   }
 
-  private generateForSourceFile(project: Project, sourceFileAbs: string, results: AnalysisResult[], context: ITargetContext): void {
-    // 输出文件路径与源文件完全一致（仅根目录替换为 src/genetated）
+  private generateForSourceFile(project: Project, sourceFileAbs: string, results: EnhancedAnalysisResult[], context: ITargetContext): void {
+    // 输出文件路径与源文件完全一致（仅根目录替换为 src/generated）
     const outAbsPath = context.mapToGeneratedPath(sourceFileAbs)
     const dirAbs = path.dirname(outAbsPath)
     this.ensureDirExists(dirAbs)
 
     const sf = project.createSourceFile(outAbsPath, '', { overwrite: true })
 
-    // 运行时导入（根据实际模块调整）
-    sf.addImportDeclaration({
-      moduleSpecifier: '@hadss/hmserialization-json',
-      namedImports: ['Encoder', 'Decoder', 'Serializer', 'SerializerFactory', 'HMJSONHelper']
-    })
+    // 使用 ImportManager 智能管理导入
+    const importManager = new ImportManager()
+    importManager.addImportsToSourceFile(sf, results)
 
-    // 从原始源文件导入所有类
-    const relToSource = path.relative(dirAbs, sourceFileAbs)
-    const noExt = relToSource.replace(/\.[^.]+$/, '')
-    const normalized = noExt.split(path.sep).join('/')
-    const moduleSpecifier = normalized.startsWith('.') || normalized.startsWith('..') ? normalized : `./${normalized}`
-    sf.addImportDeclaration({
-      moduleSpecifier,
-      namedImports: results.map(r => r.classNames)
-    })
-
-    // 为该源文件中的每个类生成 Serializer / Factory 与注册语句
+    // 首先生成去除注解的原始类定义
     for (const result of results) {
-      const className = result.classNames
+      this.generateClassDefinition(sf, result)
+    }
 
-      const serializerClass = sf.addClass({
-        name: `${className}Serializer`,
-        isExported: true,
-        implements: [`Serializer<${className}>`]
-      })
+    // 生成 Sendable 类（如果需要）
+    for (const result of results) {
+      if (this.shouldGenerateSendableClass(result)) {
+        this.generateSendableClass(sf, result)
+      }
+    }
 
-      serializerClass.addMethod({
-        name: 'serialize',
-        parameters: [
-          { name: 'encoder', type: 'Encoder' },
-          { name: 'value', type: className }
-        ],
-        returnType: 'void',
-        scope: Scope.Public,
-        statements: writer => {
-          writer.writeLine('const objectEncoder = encoder.beginObject();')
-          for (const prop of result.properties) {
-            if (result.transientNames.includes(prop.name)) continue
-            const { encode } = this.encoderMethodFor(prop.kind)
-            const finalKey = result.serialNameMap.get(prop.name) ?? prop.name
-            writer.writeLine(`objectEncoder.${encode}('${finalKey}', value.${prop.name});`)
-          }
-          writer.writeLine('objectEncoder.endObject();')
-        }
-      })
-
-      serializerClass.addMethod({
-        name: 'deserialize',
-        parameters: [{ name: 'decoder', type: 'Decoder' }],
-        returnType: className,
-        scope: Scope.Public,
-        statements: writer => {
-          writer.writeLine('const objectDecoder = decoder.decodeObject();')
-          writer.writeLine("if (!objectDecoder) { throw new Error('decodeObject() returned null'); }")
-
-          for (const prop of result.properties) {
-            if (result.transientNames.includes(prop.name)) continue
-            const { decode } = this.encoderMethodFor(prop.kind)
-            const finalKey = result.serialNameMap.get(prop.name) ?? prop.name
-            writer.writeLine(`const ${prop.name} = objectDecoder.${decode}('${finalKey}');`)
-            if (result.requiredNames.includes(prop.name)) {
-              writer.writeLine(`if (${prop.name} === undefined) { throw new Error('Missing required: ${finalKey}'); }`)
-            }
-          }
-
-          // 避免构造器签名不匹配：基于原型创建实例
-          writer.writeLine(`const obj = Object.create(${className}.prototype) as ${className};`)
-          for (const prop of result.properties) {
-            if (result.transientNames.includes(prop.name)) continue
-            writer.writeLine(`obj.${prop.name} = ${prop.name} as any;`)
-          }
-          writer.writeLine('return obj;')
-        }
-      })
-
-      // Factory class
-      sf.addClass({
-        name: `${className}SerializerFactory`,
-        isExported: true,
-        implements: [`SerializerFactory<${className}>`],
-        methods: [{
-          name: 'getSerializer',
-          parameters: [{ name: '...genericSerializers', type: 'Serializer<object>[]' }],
-          returnType: `Serializer<${className}>`,
-          statements: [`return new ${className}Serializer();`]
-        }]
-      })
-
-      // 注册
-      sf.addStatements([
-        `HMJSONHelper.serializerFactoryMap.set(${className}, new ${className}SerializerFactory());`
-      ])
+    // 最后为每个类生成序列化器
+    for (const result of results) {
+      this.generateSerializerForClass(sf, result, context)
     }
   }
+
+  /**
+   * 生成去除注解的原始类定义
+   */
+  private generateClassDefinition(sf: any, result: EnhancedAnalysisResult): void {
+    const className = result.classNames
+    Logger.info(`正在生成类定义：${className}`)
+    
+    const classCode = this.buildClassDefinition(result)
+    sf.insertText(sf.getFullText().length, '\n' + classCode + '\n')
+  }
+
+  /**
+   * 构建去除注解的类定义代码
+   */
+  private buildClassDefinition(result: EnhancedAnalysisResult): string {
+    const className = result.classNames
+    const properties = result.properties
+
+    // 构建属性声明（去除注解，@Transient字段保留但需要默认值）
+    const propertyDeclarations = properties.map(prop => {
+        let declaration = `  ${prop.name}: ${prop.tsTypeText}`
+        
+        // 如果有默认值，添加默认值
+        if (prop.hasDefaultValue && prop.defaultValue !== undefined) {
+          declaration += ` = ${prop.defaultValue}`
+        } else if (prop.isTransient) {
+          // @Transient 字段必须有默认值
+          declaration += ` = ${this.getDefaultValueForType(prop.tsTypeText)}`
+        }
+        
+        return declaration + ';'
+      }).join('\n')
+
+    // 构建构造函数（如果原始类有构造函数）
+    let constructorCode = ''
+    if (result.hasConstructor && result.constructorParams && result.constructorParams.length > 0) {
+      const params = result.constructorParams.map(param => 
+        `${param.name}: ${param.type}`
+      ).join(', ')
+      
+      const assignments = result.constructorParams.map(param => 
+        `    this.${param.name} = ${param.name};`
+      ).join('\n')
+
+      constructorCode = `
+
+  constructor(${params}) {
+${assignments}
+  }`
+    }
+
+    // 生成 IHMSerializable 接口方法
+    const serializableMethods = this.serializableMethodGenerator.generateAllMethods(result);
+
+    return `/**
+ * AUTO-GENERATED CLASS DEFINITION - DO NOT MODIFY MANUALLY.
+ * 原始类的去注解版本，用于序列化器类型引用
+ */
+export class ${className} implements IHMSerializable {
+${propertyDeclarations}${constructorCode}${serializableMethods}
+}`
+  }
+
+  /**
+   * 判断是否应该生成 Sendable 类
+   */
+  private shouldGenerateSendableClass(result: EnhancedAnalysisResult): boolean {
+    const hasGenerateSendableOption = result.serializableOptions?.generateSendable === true;
+    const canGenerate = this.sendableClassGenerator.canGenerateSendableClass(result);
+    
+    if (hasGenerateSendableOption && !canGenerate) {
+      const incompatibleProps = this.sendableClassGenerator.getIncompatibleProperties(result.properties);
+      Logger.warn(
+        `类 ${result.classNames} 标记了 generateSendable: true，但包含不兼容的属性类型: ${
+          incompatibleProps.map(p => `${p.name}(${p.kind})`).join(', ')
+        }`
+      );
+    }
+    
+    return hasGenerateSendableOption && canGenerate;
+  }
+
+  /**
+   * 生成 Sendable 类
+   */
+  private generateSendableClass(sf: any, result: EnhancedAnalysisResult): void {
+    const className = result.classNames;
+    Logger.info(`正在为类 ${className} 生成 Sendable 版本`);
+    
+    const sendableClassCode = this.sendableClassGenerator.generateSendableClass(result);
+    sf.insertText(sf.getFullText().length, '\n' + sendableClassCode + '\n');
+  }
+
+  /**
+   * 为指定类生成序列化器
+   */
+  private generateSerializerForClass(sf: any, result: EnhancedAnalysisResult, context: ITargetContext): void {
+    const className = result.classNames
+    const effectiveProps = result.properties.filter(p => !p.isTransient)
+    const serializerClassName = `${className}Serializer`
+
+    Logger.info(`正在为类 ${className} 生成序列化器 ${serializerClassName}`)
+    
+    // 调试：打印属性类型信息
+    effectiveProps.forEach((prop, index) => {
+      Logger.debug(`属性 ${index}: ${prop.name} (${prop.tsTypeText}) -> kind: ${prop.kind}`)
+    })
+
+    // 生成序列化器类代码
+    const serializerCode = this.buildSerializerClass(className, serializerClassName, effectiveProps, result, context)
+    sf.insertText(sf.getFullText().length, '\n' + serializerCode + '\n')
+  }
+
+  /**
+   * 构建完整的序列化器类代码
+   */
+  private buildSerializerClass(
+    className: string, 
+    serializerClassName: string, 
+    properties: EnhancedPropertyInfo[], 
+    result: EnhancedAnalysisResult,
+    context: ITargetContext
+  ): string {
+    const classPath = this.generateClassPath(result.sourceFilePathAbs, className, context)
+    
+    return `/**
+ * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
+ */
+export class ${serializerClassName} extends Serializer<${className}> {
+  static readonly INSTANCE = new ${serializerClassName}();
+  serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
+    '${classPath}',
+    builder => {
+${this.generateDescriptorElements(properties)}
+    }
+  );
+
+  private constructor() {
+    super();
+  }
+
+  serialize(encoder: Encoder, value: ${className}): void {
+    encoder.encodeStructure(this.serialDescriptor, compositeEncoder => {
+${this.generateSerializeElements(properties)}
+    });
+  }
+
+  deserialize(decoder: Decoder): ${className} {
+    throw new Error('Method not implemented.');
+  }
+}`
+  }
+
+  /**
+   * 生成SerialDescriptor的element声明
+   */
+  private generateDescriptorElements(properties: EnhancedPropertyInfo[]): string {
+    return properties.map(prop => {
+      const elementName = prop.serialName || prop.name
+      const serializerType = this.getSerializerForType(prop.kind)
+      return `      builder.element({ elementName: '${elementName}', descriptor: ${serializerType}.INSTANCE.serialDescriptor });`
+    }).join('\n')
+  }
+
+  /**
+   * 生成serialize方法中的encodeElement调用
+   */
+  private generateSerializeElements(properties: EnhancedPropertyInfo[]): string {
+    return properties.map((prop, index) => {
+      const encodeMethod = this.getEncodeMethod(prop.kind)
+      return `      compositeEncoder.${encodeMethod}(this.serialDescriptor, ${index}, value.${prop.name});`
+    }).join('\n')
+  }
+
+  /**
+   * 根据属性类型获取对应的序列化器类名
+   */
+  private getSerializerForType(kind: PropertyKind): string {
+    switch (kind) {
+      case PropertyKind.BOOLEAN: return 'BooleanSerializer'
+      case PropertyKind.NUMBER: return 'NumberSerializer' 
+      case PropertyKind.STRING: return 'StringSerializer'
+      default:
+        Logger.warn(`未知类型 ${kind}，使用StringSerializer作为默认值`)
+        return 'StringSerializer'
+    }
+  }
+
+  /**
+   * 根据属性类型获取对应的编码方法名
+   */
+  private getEncodeMethod(kind: PropertyKind): string {
+    switch (kind) {
+      case PropertyKind.BOOLEAN: return 'encodeBooleanElement'
+      case PropertyKind.NUMBER: return 'encodeNumberElement'
+      case PropertyKind.STRING: return 'encodeStringElement'
+      default:
+        Logger.warn(`未知类型 ${kind}，使用encodeStringElement作为默认值`)
+        return 'encodeStringElement'
+    }
+  }
+
+  /**
+   * 生成类路径标识符（包含模块名避免冲突）
+   */
+  private generateClassPath(sourceFileAbs: string, className: string, context: ITargetContext): string {
+    // 获取模块名
+    const moduleName = context.context.node.getNodeName().toLowerCase()
+    
+    // 提取相对于项目的路径
+    const relativePath = sourceFileAbs.replace(/.*\/src\/main\//, '')
+    const pathWithoutExt = relativePath.replace(/\.[^.]+$/, '')
+    
+    // 格式: 'modulename/ets/models/SimpleObjectExample/Person/Person.class'
+    return `${moduleName}/${pathWithoutExt}/${className}/${className}.class`
+  }
+
+  /**
+   * 根据TypeScript类型获取默认值
+   */
+  private getDefaultValueForType(tsTypeText: string): string {
+    const cleanType = tsTypeText.trim().toLowerCase()
+    
+    switch (cleanType) {
+      case 'boolean': return 'false'
+      case 'number': return '0'  
+      case 'string': return "''"
+      default: return 'undefined'
+    }
+  }
+
 }

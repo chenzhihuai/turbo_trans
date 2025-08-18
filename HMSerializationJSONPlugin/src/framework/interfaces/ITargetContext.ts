@@ -25,13 +25,13 @@ export interface ITargetContext {
   getTaskData<T = unknown>(key: string): T | undefined
 
   /**
-   * 获取当前目标的生成根目录的绝对路径（默认: <module>/src/genetated）
+   * 获取当前目标的生成根目录的绝对路径（默认: <module>/src/generated）
    */
   getGeneratedRootDir(): string
 
   /**
    * 将一个源文件的绝对路径映射到生成目录中的对应绝对路径（保持相对目录结构不变）
-   * 例如：<module>/src/main/ets/models/a.ets -> <module>/src/genetated/ets/models/a.ets
+   * 例如：<module>/src/main/ets/models/a.ets -> <module>/src/generated/ets/models/a.ets
    */
   mapToGeneratedPath(absSourceFile: string): string
 }

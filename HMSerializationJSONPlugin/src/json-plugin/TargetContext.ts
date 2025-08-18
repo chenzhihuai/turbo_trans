@@ -1,6 +1,7 @@
 import { Target } from '@ohos/hvigor-ohos-plugin'
 import { IModuleContext, ITargetContext } from '../framework'
 import { ModuleBuildProfile } from '@ohos/hvigor-ohos-plugin/src/options/build/module-build-profile'
+import { PathConstants } from './constants/PathConstants'
 import path from 'path'
 
 export class TargetContextImpl implements ITargetContext {
@@ -8,24 +9,24 @@ export class TargetContextImpl implements ITargetContext {
   readonly context: IModuleContext
   private readonly targetOpt: ModuleBuildProfile.ModuleTargetBuildOpt
 
-  private readonly DEFAULE_SOURCE_ROOT = './src/main'
-  private readonly GENERATED_ROOT = './src/genetated'
+  private readonly DEFAULT_SOURCE_ROOT = PathConstants.DEFAULT_SOURCE_ROOT
+  private readonly GENERATED_ROOT = PathConstants.GENERATED_ROOT
 
   private readonly taskDataStore: Map<string, unknown> = new Map()
 
   constructor(target: Target, context: IModuleContext) {
     this.target = target
     this.context = context
-    this.targetOpt = context.buildProfileOpt.targets?.find(item => item.name === target.getTargetName())!
+    this.targetOpt = context.buildProfileOpt.targets?.find((item: any) => item.name === target.getTargetName())!
   }
 
   get targetSourcRoots(): string[] {
     if (!this.targetOpt.source?.sourceRoots) {
-      return [this.DEFAULE_SOURCE_ROOT]
+      return [this.DEFAULT_SOURCE_ROOT]
     }
     // 检查默认路径是否已包含在sourceRoots中
-    if (!this.targetOpt.source.sourceRoots.includes(this.DEFAULE_SOURCE_ROOT)) {
-      return [this.DEFAULE_SOURCE_ROOT, ...this.targetOpt.source.sourceRoots]
+    if (!this.targetOpt.source.sourceRoots.includes(this.DEFAULT_SOURCE_ROOT)) {
+      return [this.DEFAULT_SOURCE_ROOT, ...this.targetOpt.source.sourceRoots]
     }
     return this.targetOpt.source.sourceRoots
   }
@@ -93,7 +94,7 @@ export class TargetContextImpl implements ITargetContext {
   mapToGeneratedPath(absSourceFile: string): string {
     const normalizedFilePath = path.normalize(absSourceFile)
     const moduleRoot = this.context.moduleContext.getModulePath()
-    const srcMainAbs = path.normalize(path.resolve(moduleRoot, this.DEFAULE_SOURCE_ROOT))
+    const srcMainAbs = path.normalize(path.resolve(moduleRoot, this.DEFAULT_SOURCE_ROOT))
     const generatedRootAbs = this.getGeneratedRootDir()
 
     // 优先基于 src/main 做路径映射

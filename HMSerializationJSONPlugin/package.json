@@ -2,10 +2,11 @@
   "name": "@hadss/hmserialization-json-plugin",
   "version": "1.0.0",
   "description": "HMSerialzation Compiler Plugin",
-  "main": "dist/Index.js",
+  "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "dev": "tsc --watch"
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist"
   },
   "keywords": [],
   "author": "DTSE",
@@ -15,13 +16,11 @@
     "registry": "https://registry.npmjs.org"
   },
   "dependencies": {
-    "ejs": "^3.1.10",
     "ts-morph": "^26.0.0"
   },
   "devDependencies": {
     "@ohos/hvigor": "^6.0.0",
     "@ohos/hvigor-ohos-plugin": "^6.0.0",
-    "@types/ejs": "^3.1.5",
     "@types/node": "^24.2.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"

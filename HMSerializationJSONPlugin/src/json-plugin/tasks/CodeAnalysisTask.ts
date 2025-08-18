@@ -2,19 +2,8 @@ import { ClassDeclaration, Decorator, Project, PropertyDeclaration, ScriptTarget
 import { AbstractTask, ITargetContext } from '../../framework'
 import { TaskConstants } from '../constants/TaskConstants'
 import { DecoratorConstants } from '../constants/DecoratorConstants'
-
-interface AnalysisResult {
-  classNames: string
-  requiredNames: string[]
-  transientNames: string[]
-  serialNameMap: Map<string, string>
-  sourceFilePathAbs: string
-  properties: Array<{
-    name: string
-    kind: 'string' | 'number' | 'boolean' | 'array' | 'object' | 'unknown'
-    isOptional: boolean
-  }>
-}
+import { EnhancedAnalysisResult, EnhancedPropertyInfo, SerializableOptions } from '../type'
+import { TypeAnalyzer } from '../utils/TypeAnalyzer'
 
 /**
  * 代码分析任务
@@ -28,7 +17,8 @@ export class CodeAnalysisTask extends AbstractTask {
   readonly postDependencies: string[] = [TaskConstants.PRE_BUILD_TASK]
 
   private readonly project: Project = new Project({ compilerOptions: { target: ScriptTarget.ES2021 } })
-  private readonly analysisResults: Map<string, AnalysisResult> = new Map()
+  private readonly analysisResults: Map<string, EnhancedAnalysisResult> = new Map()
+  private readonly typeAnalyzer: TypeAnalyzer = new TypeAnalyzer()
 
   run(context: ITargetContext): void {
     const scanFiles = context.getCurrentTargetScanFiles()
@@ -55,6 +45,11 @@ export class CodeAnalysisTask extends AbstractTask {
     decorators.forEach(decorator => {
       if (decorator.getName() === DecoratorConstants.SERIALIZABLE) {
         const analysisResult = this.createAnalysisResult(cls)
+        
+        // 解析 @Serializable 注解的参数
+        const serializableOptions = this.parseSerializableOptions(decorator)
+        analysisResult.serializableOptions = serializableOptions
+        
         this.analyzeClassProperties(cls, analysisResult)
         this.analysisResults.set(analysisResult.classNames, analysisResult)
       }
@@ -64,51 +59,48 @@ export class CodeAnalysisTask extends AbstractTask {
   /**
    * 创建分析结果对象
    */
-  private createAnalysisResult(cls: ClassDeclaration): AnalysisResult {
+  private createAnalysisResult(cls: ClassDeclaration): EnhancedAnalysisResult {
+    const className = cls.getName()
+    if (!className) {
+      throw new Error(`Class name is undefined in ${cls.getSourceFile().getFilePath()}`)
+    }
+    
+    // 分析构造函数
+    const constructorInfo = this.typeAnalyzer.analyzeConstructor(cls)
+    
     return {
-      classNames: cls.getName()!,
+      classNames: className,
       requiredNames: [],
       transientNames: [],
       serialNameMap: new Map(),
       sourceFilePathAbs: cls.getSourceFile().getFilePath(),
-      properties: []
+      properties: [],
+      hasConstructor: constructorInfo.hasConstructor,
+      constructorParams: constructorInfo.constructorParams
     }
   }
 
   /**
    * 分析类的属性
    */
-  private analyzeClassProperties(cls: ClassDeclaration, analysisResult: AnalysisResult): void {
+  private analyzeClassProperties(cls: ClassDeclaration, analysisResult: EnhancedAnalysisResult): void {
     const props = cls.getProperties()
     props.forEach(prop => {
-      // 收集基本属性信息
-      const tsType: Type = prop.getType()
-      const kind = tsType.isString() ? 'string'
-        : tsType.isNumber() ? 'number'
-        : tsType.isBoolean() ? 'boolean'
-        : tsType.isArray() ? 'array'
-        : tsType.isObject() ? 'object'
-        : 'unknown'
-
-      const isOptional = typeof (prop as any).hasQuestionToken === 'function'
-        ? (prop as any).hasQuestionToken()
-        : false
-
-      analysisResult.properties.push({
-        name: prop.getName(),
-        kind,
-        isOptional
-      })
-
-      // 解析装饰器
-      this.analyzePropertyDecorators(prop, analysisResult)
+      // 使用 TypeAnalyzer 分析属性
+      const propertyInfo = this.typeAnalyzer.analyzeProperty(prop)
+      
+      // 解析装饰器并更新属性信息
+      this.analyzePropertyDecorators(prop, analysisResult, propertyInfo)
+      
+      // 添加到结果中
+      analysisResult.properties.push(propertyInfo)
     })
   }
 
   /**
    * 分析属性的装饰器
    */
-  private analyzePropertyDecorators(prop: PropertyDeclaration, analysisResult: AnalysisResult): void {
+  private analyzePropertyDecorators(prop: PropertyDeclaration, analysisResult: EnhancedAnalysisResult, propertyInfo: EnhancedPropertyInfo): void {
     const decorators = prop.getDecorators()
     decorators.forEach(decorator => {
       const name = decorator.getName()
@@ -116,16 +108,22 @@ export class CodeAnalysisTask extends AbstractTask {
 
       switch (name) {
         case DecoratorConstants.SERIAL_NAME:
-          const serialName = this.parseSerialNameArgument(decorator)
+          const serialName = this.parseSerialNameOptions(decorator)
           if (serialName) {
             analysisResult.serialNameMap.set(propName, serialName)
+            propertyInfo.serialName = serialName
           }
           break
         case DecoratorConstants.REQUIRED:
           analysisResult.requiredNames.push(propName)
+          propertyInfo.isRequired = true
           break
         case DecoratorConstants.TRANSIENT:
           analysisResult.transientNames.push(propName)
+          propertyInfo.isTransient = true
+          break
+        default:
+          // 忽略未知装饰器
           break
       }
     })
@@ -133,11 +131,10 @@ export class CodeAnalysisTask extends AbstractTask {
 
   /**
    * 解析 @SerialName 装饰器的参数
-   * 支持两种形式：
-   * 1. @SerialName('name') - 直接字符串
-   * 2. @SerialName({key: 'name'}) - 对象形式
+   * 支持 @SerialName({ name: 'value' }) 形式
+   * 基于实际的 SerialNameOptions 接口定义
    */
-  private parseSerialNameArgument(decorator: Decorator): string | null {
+  private parseSerialNameOptions(decorator: Decorator): string | null {
     const args = decorator.getArguments()
     if (args.length === 0) {
       return null
@@ -145,19 +142,13 @@ export class CodeAnalysisTask extends AbstractTask {
 
     const firstArg = args[0]
 
-    // 处理字符串形式：@SerialName('xxx')
-    if (firstArg.getKind() === SyntaxKind.StringLiteral) {
-      const stringLiteral = firstArg.asKindOrThrow(SyntaxKind.StringLiteral)
-      return stringLiteral.getLiteralValue()
-    }
-
-    // 处理对象形式：@SerialName({key: 'xxx'})
+    // 处理对象形式：@SerialName({ name: 'xxx' })
     if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
       const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties()
       for (const prop of properties) {
         if (prop.getKind() === SyntaxKind.PropertyAssignment) {
           const name = prop.asKindOrThrow(SyntaxKind.PropertyAssignment).getName()
-          if (name === 'key') {
+          if (name === 'name') {
             const initializer = prop.asKindOrThrow(SyntaxKind.PropertyAssignment).getInitializer()
             if (initializer && initializer.getKind() === SyntaxKind.StringLiteral) {
               const stringLiteral = initializer.asKindOrThrow(SyntaxKind.StringLiteral)
@@ -169,5 +160,44 @@ export class CodeAnalysisTask extends AbstractTask {
     }
 
     return null
+  }
+
+  /**
+   * 解析 @Serializable 装饰器的参数
+   * 支持 @Serializable({ generateSendable: true }) 形式
+   */
+  private parseSerializableOptions(decorator: Decorator): SerializableOptions | undefined {
+    const args = decorator.getArguments()
+    if (args.length === 0) {
+      return undefined
+    }
+
+    const firstArg = args[0]
+
+    // 处理对象形式：@Serializable({ generateSendable: true })
+    if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
+      const options: SerializableOptions = {}
+      const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties()
+      
+      for (const prop of properties) {
+        if (prop.getKind() === SyntaxKind.PropertyAssignment) {
+          const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment)
+          const propertyName = propAssignment.getName()
+          const initializer = propAssignment.getInitializer()
+          
+          if (propertyName === 'generateSendable' && initializer) {
+            if (initializer.getKind() === SyntaxKind.TrueKeyword) {
+              options.generateSendable = true
+            } else if (initializer.getKind() === SyntaxKind.FalseKeyword) {
+              options.generateSendable = false
+            }
+          }
+        }
+      }
+      
+      return Object.keys(options).length > 0 ? options : undefined
+    }
+
+    return undefined
   }
 }
