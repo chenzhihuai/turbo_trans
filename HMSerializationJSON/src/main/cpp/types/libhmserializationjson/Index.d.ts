@@ -22,11 +22,11 @@ export const stringify: (obj: ESObject) => string;
 export class RawJsonNode {
   constructor(inputJson?: ArrayBuffer | string);
   decodeFromArrayBuffer:() => void;
-  at: (path: string) => JsonNode | null;
+  at: (path: string) => RawJsonNode | null;
   keys:() => List<string>;
-  getObject: (key: string) => JsonNode | null;
-  getArray: (key: string) => JsonNode | null;
-  getArrayValue: (idx: number) => number | string | bigint | boolean | JsonNode | null;
+  getObject: (key: string) => RawJsonNode | null;
+  getArray: (key: string) => RawJsonNode | null;
+  getArrayValue: (idx: number) => number | string | bigint | boolean | RawJsonNode | null;
   getString: (key: string) => string | null;
   getNumber: (key: string) => number | null;
   getBigInt:(key: string) => bigint | null;

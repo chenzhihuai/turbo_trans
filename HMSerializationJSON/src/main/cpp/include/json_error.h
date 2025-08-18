@@ -16,7 +16,9 @@
 #ifndef HMSERIALIZATION_ERROR_H
 #define HMSERIALIZATION_ERROR_H
 
+#include "yyjson.h"
 #include <napi/native_api.h>
+#include <string>
 
 namespace json_error {
 /**
@@ -37,14 +39,32 @@ typedef enum {
 } yyjson_errno;
 
 struct Napi_Error {
-    const char* code;
-    const char* msg;
+    const char *code;
+    const char *msg;
 };
 
 void handleNapiError(napi_env env, size_t err);
 
 void handleYYJSONError(napi_env env, size_t err);
-}
 
+typedef enum JsonErrorCode {
+    //*************---yyjson error code begin---*************************//
+    YYJSON_ERROR_DEFAULT = 10000000,
+    //*************---yyjson error code end---*************************//
 
-#endif //HMSERIALIZATION_ERROR_H
+    //*************--no yyjson error code begin---*************************//
+    NO_YYJSON_ERROR_DEFAULT = 20010000,
+    NO_YYJSON_ERROR_JSON_STR_INVALID = 20010001,
+    NO_YYJSON_ERROR_PARAM_INVALID = 20010002,
+    NO_YYJSON_ERROR_MEMORY_FAILED = 20010003
+    //*************---no yyjson error code end---*************************//
+} JsonErrorCode;
+
+void JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const char *jsonStr, size_t jsonStrLen,
+                     yyjson_read_err &err);
+
+void JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const std::string &errorDescStr);
+
+} // namespace json_error
+
+#endif // HMSERIALIZATION_ERROR_H

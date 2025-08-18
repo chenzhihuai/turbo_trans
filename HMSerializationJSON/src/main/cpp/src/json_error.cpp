@@ -16,6 +16,11 @@
 #include "json_error.h"
 #include <unordered_map>
 
+#define JSON_ERROR_CODE_STR_LEN 32
+#define LINE_COLUMN_INFO_LEN 128
+#define JSON_RETAIN_STR_INFO_LEN 512
+#define JSON_ERROR_STR_SEPARATOR "\n"
+
 using namespace json_error;
 
 std::unordered_map<size_t, Napi_Error> NapiErrorMessages = {
@@ -38,14 +43,15 @@ std::unordered_map<size_t, Napi_Error> NapiErrorMessages = {
     {napi_bigint_expected, {"napi_bigint_expected", "Expected BigInt but got different type."}},
     {napi_date_expected, {"napi_date_expected", "Expected Date object but got different type."}},
     {napi_arraybuffer_expected, {"napi_arraybuffer_expected", "Expected ArrayBuffer but got different type."}},
-    {napi_detachable_arraybuffer_expected, {"napi_detachable_arraybuffer_expected", "Expected detachable ArrayBuffer."}},
+    {napi_detachable_arraybuffer_expected,
+     {"napi_detachable_arraybuffer_expected", "Expected detachable ArrayBuffer."}},
     {napi_would_deadlock, {"napi_would_deadlock", "Operation would cause deadlock."}},
-    {napi_create_ark_runtime_too_many_envs, {"napi_create_ark_runtime_too_many_envs", 
-                                                "Exceeded maximum allowed environments."}},
-    {napi_create_ark_runtime_only_one_env_per_thread, {"napi_create_ark_runtime_only_one_env_per_thread", 
-                                                            "Only one environment per thread allowed."}},
-    {napi_destroy_ark_runtime_env_not_exist, {"napi_destroy_ark_runtime_env_not_mnexist", 
-                                                "Environment does not exist for destruction."}},
+    {napi_create_ark_runtime_too_many_envs,
+     {"napi_create_ark_runtime_too_many_envs", "Exceeded maximum allowed environments."}},
+    {napi_create_ark_runtime_only_one_env_per_thread,
+     {"napi_create_ark_runtime_only_one_env_per_thread", "Only one environment per thread allowed."}},
+    {napi_destroy_ark_runtime_env_not_exist,
+     {"napi_destroy_ark_runtime_env_not_mnexist", "Environment does not exist for destruction."}},
     {napi_param_number_error, {"napi_param_number_error", "Native input param number error."}},
     {napi_param_type_error, {"napi_param_type_error", "Expected param type error."}},
 };
@@ -64,4 +70,36 @@ void json_error::handleNapiError(napi_env env, size_t err) {
 
 void json_error::handleYYJSONError(napi_env env, size_t err) {
     napi_throw_error(env, YYJSONErrorMessages[err].code, YYJSONErrorMessages[err].msg);
+}
+
+void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const char *jsonStr, size_t jsonStrLen,
+                                 yyjson_read_err &err) {
+    char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'};
+    sprintf(errorCodeStr, "%d", errorCode);
+
+    std::string str = err.msg;
+    if ((jsonStr != nullptr) && (jsonStrLen != 0)) {
+        size_t line = 0, col = 0, chr = 0;
+        if (yyjson_locate_pos(jsonStr, jsonStrLen, err.pos, &line, &col, &chr)) {
+            char lineColumnStr[LINE_COLUMN_INFO_LEN] = {'\0'};
+            sprintf(lineColumnStr, "error at:(line:%lu, column:%lu)", line, col);
+            str += JSON_ERROR_STR_SEPARATOR;
+            str += lineColumnStr;
+        }
+        if (err.pos < jsonStrLen) {
+            char retainJsonStr[JSON_RETAIN_STR_INFO_LEN] = {'\0'};
+            strncpy(retainJsonStr, jsonStr + err.pos, JSON_RETAIN_STR_INFO_LEN - 1);
+            str += JSON_ERROR_STR_SEPARATOR;
+            str += retainJsonStr;
+        }
+    }
+
+    napi_throw_error(env, errorCodeStr, str.c_str());
+}
+
+void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const std::string &errorDescStr) {
+    char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'};
+    sprintf(errorCodeStr, "%d", errorCode);
+
+    napi_throw_error(env, errorCodeStr, errorDescStr.c_str());
 }
