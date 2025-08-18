@@ -127,6 +127,8 @@ export class TypeAnalyzer {
         return PropertyKind.NUMBER;
       case 'boolean':
         return PropertyKind.BOOLEAN;
+      case 'bigint':
+        return PropertyKind.BIGINT;
     }
     
     // 数组类型检测
@@ -219,6 +221,8 @@ export class TypeAnalyzer {
         return PropertyKind.NUMBER;
       case 'boolean':
         return PropertyKind.BOOLEAN;
+      case 'bigint':
+        return PropertyKind.BIGINT;
     }
     
     // 数组类型检测
@@ -235,6 +239,9 @@ export class TypeAnalyzer {
     }
     if (cleanText.includes('boolean')) {
       return PropertyKind.BOOLEAN;
+    }
+    if (cleanText.includes('bigint')) {
+      return PropertyKind.BIGINT;
     }
     
     return PropertyKind.ANY;
@@ -289,7 +296,8 @@ export class TypeAnalyzer {
     const sendableTypes = [
       PropertyKind.STRING,
       PropertyKind.NUMBER,
-      PropertyKind.BOOLEAN
+      PropertyKind.BOOLEAN,
+      PropertyKind.BIGINT
     ];
     
     return sendableTypes.includes(prop.kind);
@@ -303,6 +311,7 @@ export class TypeAnalyzer {
       [PropertyKind.STRING, 'PrimitiveKind.STRING'],
       [PropertyKind.NUMBER, 'PrimitiveKind.Number'],
       [PropertyKind.BOOLEAN, 'PrimitiveKind.BOOLEAN'],
+      [PropertyKind.BIGINT, 'PrimitiveKind.BIGINT'],
       [PropertyKind.OBJECT, 'StructureKind.CLASS'],
       [PropertyKind.ARRAY, 'StructureKind.ARRAY'],
       [PropertyKind.ANY, 'StructureKind.CLASS'] // 未知类型默认为 CLASS

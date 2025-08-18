@@ -11,6 +11,7 @@ export enum PropertyKind {
   STRING = 'string',
   NUMBER = 'number', 
   BOOLEAN = 'boolean',
+  BIGINT = 'bigint',      // BigInt 类型
   OBJECT = 'object',      // 嵌套对象
   ARRAY = 'array',        // 数组类型
   ANY = 'any'             // 未知类型

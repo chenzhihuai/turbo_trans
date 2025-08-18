@@ -17,6 +17,8 @@ export class ImportManager {
     // 基础导入（总是需要的）
     this.addCoreImports();
     this.addJsonImports();
+    // convertToSendable 方法总是需要 lang 导入
+    this.addArkTSImports();
 
     // 根据生成内容分析需要的导入
     for (const result of results) {
@@ -78,6 +80,7 @@ export class ImportManager {
       case PropertyKind.BOOLEAN: return 'BooleanSerializer';
       case PropertyKind.NUMBER: return 'NumberSerializer';
       case PropertyKind.STRING: return 'StringSerializer';
+      case PropertyKind.BIGINT: return 'BigintSerializer';
       default: return null;
     }
   }

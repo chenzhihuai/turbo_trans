@@ -229,7 +229,9 @@ ${this.generateSerializeElements(properties)}
   }
 
   deserialize(decoder: Decoder): ${className} {
-    throw new Error('Method not implemented.');
+    return decoder.decodeStructure(this.serialDescriptor, compositeDecoder => {
+${this.generateDeserializeLogic(className, properties, result)}
+    });
   }
 }`
   }
@@ -263,6 +265,7 @@ ${this.generateSerializeElements(properties)}
       case PropertyKind.BOOLEAN: return 'BooleanSerializer'
       case PropertyKind.NUMBER: return 'NumberSerializer' 
       case PropertyKind.STRING: return 'StringSerializer'
+      case PropertyKind.BIGINT: return 'BigintSerializer'
       default:
         Logger.warn(`未知类型 ${kind}，使用StringSerializer作为默认值`)
         return 'StringSerializer'
@@ -277,6 +280,7 @@ ${this.generateSerializeElements(properties)}
       case PropertyKind.BOOLEAN: return 'encodeBooleanElement'
       case PropertyKind.NUMBER: return 'encodeNumberElement'
       case PropertyKind.STRING: return 'encodeStringElement'
+      case PropertyKind.BIGINT: return 'encodeBigintElement'
       default:
         Logger.warn(`未知类型 ${kind}，使用encodeStringElement作为默认值`)
         return 'encodeStringElement'
@@ -308,7 +312,76 @@ ${this.generateSerializeElements(properties)}
       case 'boolean': return 'false'
       case 'number': return '0'  
       case 'string': return "''"
+      case 'bigint': return '0n'
       default: return 'undefined'
+    }
+  }
+
+  /**
+   * 生成反序列化逻辑
+   */
+  private generateDeserializeLogic(
+    className: string, 
+    properties: EnhancedPropertyInfo[], 
+    result: EnhancedAnalysisResult
+  ): string {
+    // 判断是否有构造函数且需要使用构造函数初始化
+    const hasConstructorParams = result.hasConstructor && result.constructorParams && result.constructorParams.length > 0;
+    
+    if (hasConstructorParams) {
+      // 使用构造函数的方式（如 Person 类）
+      return this.generateConstructorDeserialization(className, properties);
+    } else {
+      // 使用默认构造函数 + 属性赋值的方式（如 PersonWithDefaults 类）
+      return this.generateDefaultConstructorDeserialization(className, properties);
+    }
+  }
+
+  /**
+   * 生成使用构造函数的反序列化逻辑
+   */
+  private generateConstructorDeserialization(className: string, properties: EnhancedPropertyInfo[]): string {
+    const decodeStatements = properties.map((prop, index) => {
+      const decodeMethod = this.getDecodeMethod(prop.kind);
+      return `        compositeDecoder.${decodeMethod}(this.serialDescriptor, ${index})`;
+    }).join(',\n');
+
+    return `      return new ${className}(
+${decodeStatements}
+      );`;
+  }
+
+  /**
+   * 生成使用默认构造函数的反序列化逻辑
+   */
+  private generateDefaultConstructorDeserialization(className: string, properties: EnhancedPropertyInfo[]): string {
+    const decodeStatements = properties.map((prop, index) => {
+      const decodeMethod = this.getDecodeMethod(prop.kind);
+      return `      const ${prop.name} = compositeDecoder.${decodeMethod}(this.serialDescriptor, ${index});`;
+    }).join('\n');
+
+    const assignmentStatements = properties.map(prop => {
+      return `      result.${prop.name} = ${prop.name};`;
+    }).join('\n');
+
+    return `${decodeStatements}
+      const result = new ${className}();
+${assignmentStatements}
+      return result;`;
+  }
+
+  /**
+   * 根据属性类型获取对应的解码方法名
+   */
+  private getDecodeMethod(kind: PropertyKind): string {
+    switch (kind) {
+      case PropertyKind.BOOLEAN: return 'decodeBooleanElement'
+      case PropertyKind.NUMBER: return 'decodeNumberElement'
+      case PropertyKind.STRING: return 'decodeStringElement'
+      case PropertyKind.BIGINT: return 'decodeBigintElement'
+      default:
+        Logger.warn(`未知类型 ${kind}，使用decodeStringElement作为默认值`)
+        return 'decodeStringElement'
     }
   }
 
