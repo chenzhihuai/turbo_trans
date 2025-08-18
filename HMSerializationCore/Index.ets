@@ -72,3 +72,5 @@ export { MapSerializer } from './src/main/ets/implementation/production/serializ
 export { PlainJsonEncoder } from './src/main/ets/implementation/production/encoding/PlainJsonEncoding';
 
 export { PlainJsonDecoder } from './src/main/ets/implementation/production/decoding/PlainJsonDecoding';
+
+export { ObjectUtils } from './src/main/ets/util/ObjectUtils';
