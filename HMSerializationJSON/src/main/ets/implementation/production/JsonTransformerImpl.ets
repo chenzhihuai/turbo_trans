@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { JSON } from '@kit.ArkTS';
+import { parse, stringify } from 'libhmserializationjson.so';
 import {
   JsonTransformer
 } from '../../interface/internal/JsonTransformer';
@@ -26,14 +26,12 @@ export class JsonTransformerImpl implements JsonTransformer {
   plainJsonObjectToString(
     plainJsonObject: ESObject,
   ): string {
-    // todo by 叶宁 改为对接yyjson的napi
-    return JSON.stringify(plainJsonObject);
+    return stringify(plainJsonObject);
   }
 
   stringToPlainJsonObject(
     jsonString: string,
   ): ESObject {
-    // todo by 叶宁 改为对接yyjson的napi
-    return JSON.parse(jsonString);
+    return parse(jsonString);
   }
 }

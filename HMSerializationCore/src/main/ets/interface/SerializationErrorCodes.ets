@@ -69,4 +69,9 @@ export namespace SerializationErrorCodes {
    */
   export const TYPE_INFO_INCOMPLETE = '-9';
 
+  /**
+   * Error: Required property is missing in the serialized data during serialization.
+   */
+  export const REQUIRED_PROPERTY_MISSING = '-10';
+
 }

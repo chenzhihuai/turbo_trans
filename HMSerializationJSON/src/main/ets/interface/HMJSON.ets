@@ -47,7 +47,6 @@ export function json(options: HMJSONOptions = {}): IHMJSON {
 }
 
 export interface HMJSONOptions {
-  encodeDefaults?: boolean;
   explicitNulls?: boolean;
   ignoreUnkownKeys?: boolean;
   coerceInputValues?: boolean;

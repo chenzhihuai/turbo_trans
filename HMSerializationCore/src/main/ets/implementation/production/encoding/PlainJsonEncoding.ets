@@ -54,11 +54,7 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeBigint(value: bigint): void {
-    if (shouldSerializeBigintAsString()) {
-      this.encodeString(value.toString());
-    } else {
-      this.plainJson = value;
-    }
+    this.plainJson = value;
   }
 
   encodeEnum(enumDescriptor: SerialDescriptor, index: number): void {
@@ -222,11 +218,7 @@ abstract class AbsCompositeEncoder<T> implements CompositeEncoder {
 
   encodeBigintElement(descriptor: SerialDescriptor, index: number, value: bigint): void {
     this.ensureNotEnded('encode bigint element');
-    if (shouldSerializeBigintAsString()) {
-      this.encodeElement(this.output, descriptor, index, value.toString());
-    } else {
-      this.encodeElement(this.output, descriptor, index, value);
-    }
+    this.encodeElement(this.output, descriptor, index, value);
   }
 
   encodeSerializableElement<T>(
@@ -389,10 +381,4 @@ class MapAsPlainJsonArrayCompositeEncoder extends AbsMapCompositeEncoder<ESObjec
     output.push(key);
     output.push(value);
   }
-}
-
-function shouldSerializeBigintAsString(): boolean {
-  // todo by 叶宁 可能需要新增配置项: 确认一下, 使用yyjson序列化和反序列化的时候, bigint需要设计该选项吗? 还是跟ohos.util.json一样, 会使用number表示, 导致丢失精度?
-  // todo by 叶宁 读取配置项 in 6.1
-  return false;
 }

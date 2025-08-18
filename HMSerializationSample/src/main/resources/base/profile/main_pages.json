@@ -1,6 +1,8 @@
 {
   "src": [
     "pages/Index",
-    "pages/ManualRegisterExample"
+    "pages/ManualRegisterExample",
+    "pages/GenericSerializationExample",
+    "pages/RequiredExample"
   ]
 }

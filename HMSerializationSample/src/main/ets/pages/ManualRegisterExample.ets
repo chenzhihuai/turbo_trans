@@ -1,9 +1,8 @@
 import { serializersModule } from '@hadss/hmserialization-core';
 import { IHMJSON, json } from '@hadss/hmserialization-json';
-import { PersonSerializer } from '../model/handwritten/serializer/PersonSerializer';
-import { PersonWithDefaultsSerializer } from '../model/handwritten/serializer/PersonWithDefaultsSerializer';
-import { Person } from '../model/Person';
-import { PersonWithDefaults } from '../model/PersonWithDefaults';
+import { Person, PersonSerializer } from '../model/Person';
+import { PersonWithDefaults, PersonWithDefaultsSerializer } from '../model/PersonWithDefaults';
+import { jsonStringifyCompat } from '../util/JSONCompat';
 
 /**
  * Hilog tag used in this page.
@@ -36,7 +35,7 @@ struct ManualRegisterExample {
           this.personJsonString = this.hmjson.encodeToString(new Person(true, 18, 'Tom', 1_000_000n));
         });
 
-      Text(`Deserialized Person: ${this.jsonStringifyCompat(this.personObject)}`);
+      Text(`Deserialized Person: ${jsonStringifyCompat(this.personObject)}`);
 
       Button('Deserialize Person')
         .onClick(() => {
@@ -46,7 +45,7 @@ struct ManualRegisterExample {
           );
         });
 
-      Text(`Deserialized PersonWithDefaults: ${this.jsonStringifyCompat(this.personWithDefaultObject)}`);
+      Text(`Deserialized PersonWithDefaults: ${jsonStringifyCompat(this.personWithDefaultObject)}`);
 
       Button('Deserialize PersonWithDefaults')
         .onClick(() => {
@@ -58,14 +57,5 @@ struct ManualRegisterExample {
     }
     .height('100%')
     .width('100%');
-  }
-
-  private jsonStringifyCompat(value: object): string {
-    return JSON.stringify(value, (_key, value: Object | null | undefined) => {
-      if (typeof value === 'bigint') {
-        return value.toString();
-      }
-      return value as Object | null | undefined;
-    });
   }
 }

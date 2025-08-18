@@ -14,7 +14,6 @@
  */
 import lang from '@arkts.lang';
 import {
-  AUTO_GENERATED_SERIALIZERS_MODULE,
   BUILT_IN_SERIALIZERS_MODULE,
   emptySerializersModule,
   PlainJsonDecoder,
@@ -46,7 +45,6 @@ export class HMJSONImpl implements IHMJSON {
   private buildSerializersModule(): SerializersModule {
     return serializersModule(builder => {
       builder.include(BUILT_IN_SERIALIZERS_MODULE);
-      builder.include(AUTO_GENERATED_SERIALIZERS_MODULE);
       builder.include(this.options.serializersModule ?? emptySerializersModule());
     });
   }

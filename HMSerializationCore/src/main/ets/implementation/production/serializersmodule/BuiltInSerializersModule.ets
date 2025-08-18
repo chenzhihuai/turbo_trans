@@ -14,8 +14,10 @@
  */
 import { serializersModule } from '../../../interface/SerializersModule';
 import { PrimitiveTypeKey } from '../../../interface/TypeKey';
+import { ArraySerializerFactory } from '../serializer/ArraySerializer';
 import { BigintSerializer } from '../serializer/BigintSerializer';
 import { BooleanSerializer } from '../serializer/BooleanSerializer';
+import { MapSerializerFactory } from '../serializer/MapSerializer';
 import { NumberSerializer } from '../serializer/NumberSerializer';
 import { StringSerializer } from '../serializer/StringSerializer';
 
@@ -34,4 +36,6 @@ const PRIMITIVE_SERIALIZERS_MODULE = serializersModule(builder => {
  */
 export const BUILT_IN_SERIALIZERS_MODULE = serializersModule(builder => {
   builder.include(PRIMITIVE_SERIALIZERS_MODULE);
+  builder.contextual(Array, new ArraySerializerFactory());
+  builder.contextual(Map, new MapSerializerFactory());
 });

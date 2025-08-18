@@ -37,8 +37,8 @@ export class PlainJsonDecoder implements Decoder {
     return this.inputPlainJson;
   }
 
-  private verifyType(expectType: JsType, expectTypeName: string = expectType): void {
-    verifyValueType(this.inputPlainJson, expectType, expectTypeName);
+  private verifyType(expectedType: JsType | [JsType, ...JsType[]], expectedTypeName?: string): void {
+    verifyValueType(this.inputPlainJson, expectedType, expectedTypeName);
   }
 
   decodeNull(): null {
@@ -52,8 +52,8 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeNumber(): number {
-    this.verifyType('number');
-    return this.inputPlainJson;
+    this.verifyType(['number', 'bigint']);
+    return Number(this.inputPlainJson);
   }
 
   decodeString(): string {
@@ -62,13 +62,8 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeBigint(): bigint {
-    if (shouldDeserializeBigintAsString()) {
-      this.verifyType('string', 'bigint');
-      return BigInt(this.inputPlainJson);
-    } else {
-      this.verifyType('number', 'bigint');
-      return BigInt(this.inputPlainJson);
-    }
+    this.verifyType(['number', 'string', 'bigint']);
+    return BigInt(this.inputPlainJson);
   }
 
   decodeEnum(enumDescriptor: SerialDescriptor): number {
@@ -113,12 +108,9 @@ export class PlainJsonDecoder implements Decoder {
     return new PlainJsonArrayCompositeDecoder(this.serializersModule, this.inputPlainJson);
   }
 
-  private verifyArrayType(expectTypeName: string = 'array'): void {
+  private verifyArrayType(expectedTypeName: string = 'array'): void {
     if (!Array.isArray(this.inputPlainJson)) {
-      throw new SerializationError(
-        SerializationErrorCodes.DECODE_TYPE_MISMATCH,
-        `Expect ${expectTypeName}, but got ${getTypeCompat(this.inputPlainJson)} instead.`
-      );
+      throwTypeMismatchError(expectedTypeName, getTypeCompat(this.inputPlainJson));
     }
   }
 
@@ -191,8 +183,10 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
   }
 
   decodeCollectionSize(descriptor: SerialDescriptor): number {
-    throw new Error('Method not implemented.');
+    return this.getCollectionSize(descriptor, this.input);
   }
+
+  protected abstract getCollectionSize(descriptor: SerialDescriptor, input: T): number;
 
   decodeBooleanElement(descriptor: SerialDescriptor, index: number): boolean {
     this.ensureNotEnded('decode boolean element');
@@ -211,15 +205,16 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
 
   protected abstract getElementValue(input: T, descriptor: SerialDescriptor, index: number): ESObject;
 
-  private verifyAndAs<U>(value: ESObject, expectType: JsType, expectTypeName: string = expectType): U {
-    verifyValueType(value, expectType, expectTypeName);
+  private verifyAndAs<U>(value: ESObject, expectedType: JsType | [JsType, ...JsType[]], expectedTypeName?: string): U {
+    verifyValueType(value, expectedType, expectedTypeName);
     return value as U;
   }
 
   decodeNumberElement(descriptor: SerialDescriptor, index: number): number {
     this.ensureNotEnded('decode number element');
     const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
-    return this.verifyAndAs<number>(elementValue, 'number');
+    const verifiedValue = this.verifyAndAs<number | bigint>(elementValue, ['number', 'bigint']);
+    return Number(verifiedValue);
   }
 
   decodeStringElement(descriptor: SerialDescriptor, index: number): string {
@@ -231,11 +226,8 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
   decodeBigintElement(descriptor: SerialDescriptor, index: number): bigint {
     this.ensureNotEnded('decode bigint element');
     const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
-    if (shouldDeserializeBigintAsString()) {
-      return BigInt(this.verifyAndAs<string>(elementValue, 'string', 'bigint'));
-    } else {
-      return BigInt(this.verifyAndAs<number>(elementValue, 'number', 'bigint'));
-    }
+    const verifiedValue = this.verifyAndAs<number | string | bigint>(elementValue, ['number', 'string', 'bigint']);
+    return BigInt(verifiedValue);
   }
 
   decodeSerializableElement<T>(
@@ -261,6 +253,10 @@ class PlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
     super(serializersModule, input);
   }
 
+  protected getCollectionSize(_descriptor: SerialDescriptor, input: object): number {
+    return Object.keys(input).length;
+  }
+
   protected getElementValue(input: object, descriptor: SerialDescriptor, index: number): ESObject {
     return input[descriptor.getElementName(index)];
   }
@@ -269,6 +265,10 @@ class PlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
 class PlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]> {
   constructor(serializersModule: SerializersModule, input: ESObject[]) {
     super(serializersModule, input);
+  }
+
+  protected getCollectionSize(_descriptor: SerialDescriptor, input: ESObject[]): number {
+    return input.length;
   }
 
   protected getElementValue(input: ESObject[], _descriptor: SerialDescriptor, index: number): ESObject {
@@ -281,12 +281,16 @@ class MapAsPlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
     super(serializersModule, input);
   }
 
-  protected getElementValue(input: object, descriptor: SerialDescriptor, index: number): ESObject {
+  protected getCollectionSize(_descriptor: SerialDescriptor, input: object): number {
+    return Object.keys(input).length * 2;
+  }
+
+  protected getElementValue(input: object, _descriptor: SerialDescriptor, index: number): ESObject {
     const isKey = (index & 1) === 0;
     if (isKey) {
-      return Object.keys(descriptor)[index];
+      return Object.keys(input)[index >>> 1];
     } else {
-      const key = Object.keys(descriptor)[index - 1];
+      const key = Object.keys(input)[index >>> 1];
       return input[key];
     }
   }
@@ -297,6 +301,10 @@ class MapAsPlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]
     super(serializersModule, input);
   }
 
+  protected getCollectionSize(_descriptor: SerialDescriptor, input: ESObject[]): number {
+    return input.length * 2;
+  }
+
   protected getElementValue(input: ESObject[], _descriptor: SerialDescriptor, index: number): ESObject {
     return input[index];
   }
@@ -304,10 +312,15 @@ class MapAsPlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]
 
 type JsType = 'null' | 'undefined' | 'boolean' | 'number' | 'string' | 'bigint' | 'symbol' | 'object' | 'function';
 
-function verifyValueType(value: ESObject, expectType: JsType, expectTypeName: string = expectType): void {
+function verifyValueType(
+  value: ESObject,
+  expectedType: JsType | [JsType, ...JsType[]],
+  expectedTypeName?: string
+): void {
   const actualType = getTypeCompat(value);
-  if (actualType !== expectType) {
-    throwTypeMismatchError(expectTypeName, actualType);
+  const expectedTypeArray = Array.isArray(expectedType) ? expectedType : [expectedType];
+  if (!expectedTypeArray.includes(actualType)) {
+    throwTypeMismatchError(expectedTypeName ?? expectedTypeArray[0], actualType);
   }
 }
 
@@ -319,15 +332,9 @@ function getTypeCompat(value: ESObject): JsType {
   return typeof value;
 }
 
-function throwTypeMismatchError(exceptedTypeName: string, actualType: JsType): void {
+function throwTypeMismatchError(expectedTypeName: string, actualType: JsType): never {
   throw new SerializationError(
     SerializationErrorCodes.DECODE_TYPE_MISMATCH,
-    `Expect ${exceptedTypeName}, but got ${actualType} instead.`
+    `Expect ${expectedTypeName}, but got ${actualType} instead.`
   );
-}
-
-function shouldDeserializeBigintAsString(): boolean {
-  // todo by 叶宁 可能需要新增配置项: 确认一下, 使用yyjson序列化和反序列化的时候, bigint需要设计该选项吗? 还是跟ohos.util.json一样, 会使用number表示, 导致丢失精度?
-  // todo by 叶宁 读取配置项 in 6.1
-  return false;
 }

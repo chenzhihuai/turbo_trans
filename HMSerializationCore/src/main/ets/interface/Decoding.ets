@@ -120,7 +120,7 @@ export interface CompositeDecoder {
     descriptor: SerialDescriptor,
     index: number,
     deserializer: DeserializeStrategy<T>,
-    previousValue: T | undefined
+    previousValue?: T | undefined
   ): T;
 
   endStructure(descriptor: SerialDescriptor): void;

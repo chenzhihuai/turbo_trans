@@ -13,6 +13,12 @@ struct Index {
     Column({ space: 10 }) {
       Button('Manual register example')
         .onClick(() => this.pushUrl('pages/ManualRegisterExample'));
+
+      Button('Generic serialization example')
+        .onClick(() => this.pushUrl('pages/GenericSerializationExample'));
+
+      Button('RequiredExample')
+        .onClick(() => this.pushUrl('pages/RequiredExample'));
     }
     .height('100%')
     .width('100%');
