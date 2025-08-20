@@ -14,6 +14,8 @@ export enum PropertyKind {
   BIGINT = 'bigint',      // BigInt 类型
   OBJECT = 'object',      // 嵌套对象
   ARRAY = 'array',        // 数组类型
+  MAP = 'map',            // Map 类型
+  GENERIC = 'generic',    // 泛型类型
   ANY = 'any'             // 未知类型
 }
 

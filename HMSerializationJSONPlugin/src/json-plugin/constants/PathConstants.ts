@@ -16,4 +16,6 @@ export class PathConstants {
   
   /** 核心模块导入路径 */
   static readonly CORE_MODULE_SPECIFIER = '@hadss/hmserialization-core'
+  static readonly JSON_MODULE_SPECIFIER = '@hadss/hmserialization-json'
+  static readonly ARKTS_KIT_SPECIFIER = '@kit.ArkTS'
 }

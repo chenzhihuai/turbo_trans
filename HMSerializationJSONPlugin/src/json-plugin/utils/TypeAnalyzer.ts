@@ -1,5 +1,7 @@
 import { PropertyDeclaration, Type, TypeFormatFlags, ClassDeclaration } from 'ts-morph';
 import { PropertyKind, EnhancedPropertyInfo, ConstructorParam } from '../type';
+import { TypeMappingUtils } from './TypeMappingUtils';
+import { StringConstants } from '../constants/StringConstants';
 
 /**
  * 类型分析器工具类
@@ -23,12 +25,12 @@ export class TypeAnalyzer {
     } else {
       // 如果没有类型注解，根据属性类型推断
       const typeName = tsType.getSymbol()?.getName();
-      if (typeName === 'Boolean' || tsType.isBoolean()) {
-        tsTypeText = 'boolean';
-      } else if (typeName === 'Number' || tsType.isNumber()) {
-        tsTypeText = 'number';
-      } else if (typeName === 'String' || tsType.isString()) {
-        tsTypeText = 'string';
+      if (typeName === StringConstants.BOOLEAN_WRAPPER || tsType.isBoolean()) {
+        tsTypeText = StringConstants.TYPE_BOOLEAN;
+      } else if (typeName === StringConstants.NUMBER_WRAPPER || tsType.isNumber()) {
+        tsTypeText = StringConstants.TYPE_NUMBER;
+      } else if (typeName === StringConstants.STRING_WRAPPER || tsType.isString()) {
+        tsTypeText = StringConstants.TYPE_STRING;
       } else {
         tsTypeText = tsType.getText(prop, TypeFormatFlags.UseAliasDefinedOutsideCurrentScope);
       }
@@ -99,7 +101,7 @@ export class TypeAnalyzer {
     
     const constructorParams: ConstructorParam[] = parameters.map(param => ({
       name: param.getName(),
-      type: param.getTypeNode()?.getText() || 'any'
+      type: param.getTypeNode()?.getText() || StringConstants.TYPE_ANY
     }));
     
     return {
@@ -119,21 +121,35 @@ export class TypeAnalyzer {
     
     const typeText = typeNode.getText().trim();
     
-    // 精确匹配
+    // 精确匹配基础类型
     switch (typeText) {
-      case 'string':
+      case StringConstants.TYPE_STRING:
         return PropertyKind.STRING;
-      case 'number':
+      case StringConstants.TYPE_NUMBER:
         return PropertyKind.NUMBER;
-      case 'boolean':
+      case StringConstants.TYPE_BOOLEAN:
         return PropertyKind.BOOLEAN;
-      case 'bigint':
+      case StringConstants.TYPE_BIGINT:
         return PropertyKind.BIGINT;
     }
     
-    // 数组类型检测
-    if (typeText.endsWith('[]')) {
+    // 复杂类型检测
+    if (TypeMappingUtils.isArrayType(typeText)) {
       return PropertyKind.ARRAY;
+    }
+    
+    if (TypeMappingUtils.isMapType(typeText)) {
+      return PropertyKind.MAP;
+    }
+    
+    // 泛型类型检测（包含<>的类型）
+    if (typeText.includes('<') && typeText.includes('>')) {
+      return PropertyKind.GENERIC;
+    }
+    
+    // 如果不是基础类型且不包含特殊字符，可能是自定义对象类型
+    if (!/^(string|number|boolean|bigint|any|unknown|void|null|undefined)$/i.test(typeText)) {
+      return PropertyKind.OBJECT;
     }
     
     return PropertyKind.ANY;
@@ -165,7 +181,7 @@ export class TypeAnalyzer {
           kind: PropertyKind.ARRAY,
           isArray: true,
           elementType: {
-            name: 'element',
+            name: StringConstants.TEMPLATE_ELEMENT_NAME,
             tsTypeText: elementTypeText,
             kind: elementTypeInfo.kind,
             isOptional: false,
@@ -215,32 +231,32 @@ export class TypeAnalyzer {
     
     // 精确匹配基础类型
     switch (cleanText) {
-      case 'string':
+      case StringConstants.TYPE_STRING:
         return PropertyKind.STRING;
-      case 'number':
+      case StringConstants.TYPE_NUMBER:
         return PropertyKind.NUMBER;
-      case 'boolean':
+      case StringConstants.TYPE_BOOLEAN:
         return PropertyKind.BOOLEAN;
-      case 'bigint':
+      case StringConstants.TYPE_BIGINT:
         return PropertyKind.BIGINT;
     }
     
     // 数组类型检测
-    if (cleanText.endsWith('[]') || cleanText.includes('array<')) {
+    if (cleanText.endsWith(StringConstants.ARRAY_SUFFIX) || cleanText.includes(StringConstants.ARRAY_PREFIX)) {
       return PropertyKind.ARRAY;
     }
     
     // 如果包含基础类型关键字
-    if (cleanText.includes('string')) {
+    if (cleanText.includes(StringConstants.TYPE_STRING)) {
       return PropertyKind.STRING;
     }
-    if (cleanText.includes('number')) {
+    if (cleanText.includes(StringConstants.TYPE_NUMBER)) {
       return PropertyKind.NUMBER;
     }
-    if (cleanText.includes('boolean')) {
+    if (cleanText.includes(StringConstants.TYPE_BOOLEAN)) {
       return PropertyKind.BOOLEAN;
     }
-    if (cleanText.includes('bigint')) {
+    if (cleanText.includes(StringConstants.TYPE_BIGINT)) {
       return PropertyKind.BIGINT;
     }
     
@@ -254,18 +270,7 @@ export class TypeAnalyzer {
     const typeText = tsType.getText();
     
     // 常见的基础对象类型
-    const primitiveObjectTypes = [
-      'Date',
-      'RegExp',
-      'Error',
-      'Map',
-      'Set',
-      'WeakMap',
-      'WeakSet',
-      'Promise',
-      'ArrayBuffer',
-      'DataView'
-    ];
+    const primitiveObjectTypes = StringConstants.UNSUPPORTED_TYPES;
     
     return primitiveObjectTypes.some(primitiveType => 
       typeText.includes(primitiveType)
@@ -292,29 +297,13 @@ export class TypeAnalyzer {
    * Sendable 只支持基础类型和其他 Sendable 对象
    */
   isSendableCompatible(prop: EnhancedPropertyInfo): boolean {
-    // 基础类型都是 Sendable 兼容的
-    const sendableTypes = [
-      PropertyKind.STRING,
-      PropertyKind.NUMBER,
-      PropertyKind.BOOLEAN,
-      PropertyKind.BIGINT
-    ];
-    
-    return sendableTypes.includes(prop.kind);
+    return TypeMappingUtils.isSendableCompatible(prop.kind);
   }
 
   /**
    * 创建 TypeScript 类型到 SerialKind 的映射
    */
   static createTypeKindMapping(): Map<PropertyKind, string> {
-    return new Map([
-      [PropertyKind.STRING, 'PrimitiveKind.STRING'],
-      [PropertyKind.NUMBER, 'PrimitiveKind.Number'],
-      [PropertyKind.BOOLEAN, 'PrimitiveKind.BOOLEAN'],
-      [PropertyKind.BIGINT, 'PrimitiveKind.BIGINT'],
-      [PropertyKind.OBJECT, 'StructureKind.CLASS'],
-      [PropertyKind.ARRAY, 'StructureKind.ARRAY'],
-      [PropertyKind.ANY, 'StructureKind.CLASS'] // 未知类型默认为 CLASS
-    ]);
+    return TypeMappingUtils.createTypeKindMapping();
   }
 }

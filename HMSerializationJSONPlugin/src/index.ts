@@ -4,8 +4,9 @@ import { IExecuteController } from './framework/interfaces/IExecuteController'
 import { JSONExecuteController } from './json-plugin/JSONExecuteController'
 import { SerializationJsonGeneratorOptions } from './json-plugin/type'
 import { PathConstants } from './json-plugin/constants/PathConstants'
+import { StringConstants } from './json-plugin/constants/StringConstants'
 
-const PLUGIN_ID = 'serializationJsonPlugin'
+const PLUGIN_ID = StringConstants.PLUGIN_ID
 const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = { 
   ignoreModuleNames: [], 
   scanDir: PathConstants.DEFAULT_SCAN_DIRS, 
