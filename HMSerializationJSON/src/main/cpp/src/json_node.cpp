@@ -41,16 +41,16 @@ void JsonNode::InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj) {
     size_t byte_length = 0;
     napi_valuetype type = napi_undefined;
     if (napi_typeof(env, args[0], &type) != napi_ok) {
-        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Init Object Json Value, napi type of failed");
+        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Init object json value, napi type of failed");
         return;
     }
 
     if (type == napi_string) {
-        OH_LOG_DEBUG(LOG_APP, "Init Object Json Value,type is string");
+        OH_LOG_DEBUG(LOG_APP, "Init object json value,type is string");
         napi_get_value_string_utf8(env, args[0], nullptr, 0, &byte_length);
         obj->array_buffer_data_ = new char[byte_length + YYJSON_PADDING_SIZE]();
         if (obj->array_buffer_data_ == nullptr) {
-            JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Init Object Json Value, malloc failed");
+            JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Init object json value, malloc failed");
             return;
         }
         napi_get_value_string_utf8(env, args[0], obj->array_buffer_data_, byte_length + YYJSON_PADDING_SIZE,
@@ -59,22 +59,22 @@ void JsonNode::InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj) {
         bool isArrayBuffer = false;
         napi_is_arraybuffer(env, args[0], &isArrayBuffer);
         if (!isArrayBuffer) {
-            OH_LOG_WARN(LOG_APP, "Init Object Json Value, Json data str is not array buffer");
+            OH_LOG_WARN(LOG_APP, "Init object json value, json data str is not array buffer");
             JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Argument must be an ArrayBuffer");
             return;
         }
-        OH_LOG_DEBUG(LOG_APP, "type == arrayBuffer");
+        OH_LOG_DEBUG(LOG_APP, "Type is not arrayBuffer");
 
         void *data = nullptr;
         napi_status status = napi_get_arraybuffer_info(env, args[0], &data, &byte_length);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "napi get arraybuffer info failed.");
-            JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "napi get array buffer info failed");
+            OH_LOG_WARN(LOG_APP, "Napi get arraybuffer info failed.");
+            JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Napi get array buffer info failed");
             return;
         }
         obj->array_buffer_data_ = new char[byte_length + YYJSON_PADDING_SIZE]();
         if (obj->array_buffer_data_ == nullptr) {
-            JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Init Object Json Value, malloc failed");
+            JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Init object Json Value, malloc failed");
             return;
         }
         memcpy(obj->array_buffer_data_, data, byte_length);
@@ -91,7 +91,7 @@ napi_value JsonNode::New(napi_env env, napi_callback_info info) {
 
     JsonNode *obj = new JsonNode();
     if (obj == nullptr) {
-        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "create object, malloc failed");
+        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Create object, malloc failed");
         return nullptr;
     }
     napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
@@ -125,7 +125,7 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
     napi_unwrap_sendable(env, jsThis, reinterpret_cast<void **>(&obj));
     if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
         OH_LOG_WARN(LOG_APP, "Decode json str, array buffer data is null");
-        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "array buffer data is null");
+        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Array buffer data is null");
         return nullptr;
     }
     yyjson_read_flag flg = YYJSON_READ_INSITU;
@@ -149,7 +149,7 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
 
     yyjson_incr_free(state);
 
-    OH_LOG_DEBUG(LOG_APP, "byteLength:%{public}zu, read_so_far:%{public}zu, count:%{public}d",
+    OH_LOG_DEBUG(LOG_APP, "ByteLength:%{public}zu, read length:%{public}zu, count:%{public}d",
                  obj->array_buffer_length_, read_so_far, count);
 
     napi_value result = nullptr;
@@ -174,78 +174,78 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
     napi_value args[1];
     napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
     if (argc < 1) {
-        OH_LOG_WARN(LOG_APP, "Get Data Object, para is null.");
+        OH_LOG_WARN(LOG_APP, "Get data object, para is null.");
         return nullptr;
     }
 
     size_t path_len = 0;
     napi_status status = napi_get_value_string_utf8(env, args[0], nullptr, 0, &path_len);
     if (status != napi_ok) {
-        OH_LOG_WARN(LOG_APP, "Get Data Object, get pointer data len failed(%{public}d).", status);
+        OH_LOG_WARN(LOG_APP, "Get data object, get pointer data len failed(%{public}d).", status);
         return nullptr;
     }
 
-    OH_LOG_DEBUG(LOG_APP, "Get Data Object path_len：%{public}zu", path_len);
+    OH_LOG_DEBUG(LOG_APP, "Get data object path_len：%{public}zu", path_len);
     char *data = new char[path_len + 1]();
     if (data == nullptr) {
-        OH_LOG_WARN(LOG_APP, "Get Data Object, data is null.");
-        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Get Data Object, new failed");
+        OH_LOG_WARN(LOG_APP, "Get data object, data is null.");
+        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Get data object, new failed");
         return nullptr;
     }
     do {
         status = napi_get_value_string_utf8(env, args[0], data, path_len + 1, &path_len);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Data Object, get pointer data failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get data object, get pointer data failed(%{public}d).", status);
             break;
         }
-        OH_LOG_DEBUG(LOG_APP, "Get Data Object key：%{public}s", data);
+        OH_LOG_DEBUG(LOG_APP, "Get data object key：%{public}s", data);
 
         JsonNode *obj = nullptr;
         status = napi_unwrap_sendable(env, jsThis, (void **)&obj);
         if ((status != napi_ok) || (obj == nullptr) || (obj->root_ == nullptr)) {
-            OH_LOG_WARN(LOG_APP, "Get Data Object, napi unwrap failed(%{public}d)", status);
+            OH_LOG_WARN(LOG_APP, "Get data object, napi unwrap failed(%{public}d)", status);
             break;
         }
         yyjson_val *res = nullptr;
         if (dataType == JSON_DATA_TYPE_POINTER_OBJECT) {
             res = yyjson_ptr_get(obj->root_, data);
             if (res == nullptr) {
-                OH_LOG_WARN(LOG_APP, "Get Data Object, yyjson ptr get failed.");
+                OH_LOG_WARN(LOG_APP, "Get data object, yyjson ptr get failed.");
                 break;
             }
         } else if (dataType == JSON_DATA_TYPE_BASIC_OBJECT) {
             res = yyjson_obj_get(obj->root_, data);
             if (!yyjson_is_obj(res)) {
-                OH_LOG_WARN(LOG_APP, "Get Data Object, yyjson is not object.");
+                OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not object.");
                 break;
             }
         } else if (dataType == JSON_DATA_TYPE_ARR_OBJECT) {
             res = yyjson_obj_get(obj->root_, data);
             if (!yyjson_is_arr(res)) {
-                OH_LOG_WARN(LOG_APP, "Get Data Object, yyjson is not array.");
+                OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not array.");
                 break;
             }
         } else {
-            OH_LOG_INFO(LOG_APP, "Get Data Object, data type(%{public}d) unknown.", dataType);
+            OH_LOG_WARN(LOG_APP, "Get data object, data type(%{public}d) unknown.", dataType);
             break;
         }
 
         napi_value cons;
         status = napi_get_reference_value(env, g_ref, &cons);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Data Object, napi get reference value failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get data object, napi get reference value failed(%{public}d).", status);
             break;
         }
         napi_value instance = nullptr;
         status = napi_new_instance(env, cons, 0, nullptr, &instance);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Data Object, napi new instance failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get data object, napi new instance failed(%{public}d).", status);
             break;
         }
         JsonNode *newObj = nullptr;
         status = napi_unwrap_sendable(env, instance, (void **)&newObj);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Data Object, new object unwrap failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get data object, new object unwrap failed(%{public}d).", status);
             break;
         }
         newObj->root_ = res;
@@ -253,7 +253,7 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
         delete[] data;
         data = nullptr;
 
-        OH_LOG_DEBUG(LOG_APP, "Get Data Object end");
+        OH_LOG_DEBUG(LOG_APP, "Get data object end");
 
         return instance;
     } while (0);
@@ -306,7 +306,7 @@ napi_value JsonNode::Keys(napi_env env, napi_callback_info info) {
 }
 
 napi_value JsonNode::GetObject(napi_env env, napi_callback_info info) {
-    OH_LOG_DEBUG(LOG_APP, "Get Object start.");
+    OH_LOG_DEBUG(LOG_APP, "Get object start.");
 
     napi_value instance = GetDataObject(env, info, JSON_DATA_TYPE_BASIC_OBJECT);
 
@@ -328,27 +328,27 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
 
     napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
     if (argc < 1) {
-        OH_LOG_WARN(LOG_APP, "Get Data, para is null.");
+        OH_LOG_WARN(LOG_APP, "Get data, para is null.");
         return nullptr;
     }
     JsonNode *obj = nullptr;
     napi_unwrap_sendable(env, jsThis, (void **)&obj);
     if ((obj == nullptr) || (obj->root_ == nullptr)) {
-        OH_LOG_INFO(LOG_APP, "Get Data, napi unwrap fail");
+        OH_LOG_INFO(LOG_APP, "Get data, napi unwrap fail");
         return nullptr;
     }
     size_t key_len = 0;
     napi_status status = napi_get_value_string_utf8(env, args[0], nullptr, 0, &key_len);
     if (status != napi_ok) {
-        OH_LOG_WARN(LOG_APP, "Get Data, get pointer data len failed(%{public}d).", status);
+        OH_LOG_WARN(LOG_APP, "Get data, get pointer data len failed(%{public}d).", status);
         return nullptr;
     }
 
-    OH_LOG_DEBUG(LOG_APP, "Get Data key_len：%{public}zu", key_len);
+    OH_LOG_DEBUG(LOG_APP, "Get data key len：%{public}zu", key_len);
     char *keyData = new char[key_len + 1]();
     if (keyData == nullptr) {
-        OH_LOG_WARN(LOG_APP, "Get Data, data is null.");
-        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Get Data, malloc failed");
+        OH_LOG_WARN(LOG_APP, "Get data, data is null.");
+        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Get data, malloc failed");
         return nullptr;
     }
 
@@ -356,10 +356,10 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
     do {
         status = napi_get_value_string_utf8(env, args[0], keyData, key_len + 1, &key_len);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Data, get pointer data failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get data, get pointer data failed(%{public}d).", status);
             break;
         }
-        OH_LOG_DEBUG(LOG_APP, "Get Data, key Data：%{public}s", keyData);
+        OH_LOG_DEBUG(LOG_APP, "Get data, key data：%{public}s", keyData);
 
         yyjson_val *objValue = yyjson_obj_get(obj->root_, keyData);
         if (dataType == JSON_DATA_TYPE_STRING) {
@@ -367,7 +367,7 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
                 const char *str = yyjson_get_str(objValue);
                 napi_create_string_utf8(env, str, strlen(str), &result);
             } else {
-                OH_LOG_INFO(LOG_APP, "Get Data, obj is not string.");
+                OH_LOG_INFO(LOG_APP, "Get data, obj is not string.");
             }
         } else if (dataType == JSON_DATA_TYPE_NUMBER) {
             if (yyjson_is_int(objValue)) {
@@ -375,7 +375,7 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
             } else if (yyjson_is_num(objValue)) {
                 napi_create_double(env, yyjson_get_num(objValue), &result);
             } else {
-                OH_LOG_INFO(LOG_APP, "Get Data, obj is not number(%{public}d).", yyjson_get_type(objValue));
+                OH_LOG_INFO(LOG_APP, "Get data, obj is not number(%{public}d).", yyjson_get_type(objValue));
             }
         } else if (dataType == JSON_DATA_TYPE_BIGINT) {
             if (yyjson_is_uint(objValue)) {
@@ -383,16 +383,16 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
             } else if (yyjson_is_sint(objValue)) {
                 napi_create_bigint_int64(env, yyjson_get_sint(objValue), &result);
             } else {
-                OH_LOG_INFO(LOG_APP, "Get Data, obj is not bigint(%{public}d).", yyjson_get_type(objValue));
+                OH_LOG_INFO(LOG_APP, "Get data, obj is not bigint(%{public}d).", yyjson_get_type(objValue));
             };
         } else if (dataType == JSON_DATA_TYPE_BOOLEAN) {
             if (yyjson_is_bool(objValue)) {
                 napi_get_boolean(env, yyjson_get_bool(objValue), &result);
             } else {
-                OH_LOG_INFO(LOG_APP, "Get Data, obj is not bool(%{public}d).", yyjson_get_type(objValue));
+                OH_LOG_INFO(LOG_APP, "Get data, obj is not bool(%{public}d).", yyjson_get_type(objValue));
             }
         } else {
-            OH_LOG_INFO(LOG_APP, "Get Data, data type(%{public}d) unknown.", dataType);
+            OH_LOG_WARN(LOG_APP, "Get data, data type(%{public}d) unknown.", dataType);
         }
     } while (0);
 
@@ -403,7 +403,7 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
 }
 
 napi_value JsonNode::GetString(napi_env env, napi_callback_info info) {
-    OH_LOG_INFO(LOG_APP, "Get string start");
+    OH_LOG_DEBUG(LOG_APP, "Get string start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_STRING);
 
@@ -411,7 +411,7 @@ napi_value JsonNode::GetString(napi_env env, napi_callback_info info) {
 }
 
 napi_value JsonNode::GetNumber(napi_env env, napi_callback_info info) {
-    OH_LOG_INFO(LOG_APP, "Get number start");
+    OH_LOG_DEBUG(LOG_APP, "Get number start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_NUMBER);
 
@@ -419,7 +419,7 @@ napi_value JsonNode::GetNumber(napi_env env, napi_callback_info info) {
 }
 
 napi_value JsonNode::GetBigInt(napi_env env, napi_callback_info info) {
-    OH_LOG_INFO(LOG_APP, "Get BigInt start");
+    OH_LOG_DEBUG(LOG_APP, "Get bigint start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_BIGINT);
 
@@ -427,7 +427,7 @@ napi_value JsonNode::GetBigInt(napi_env env, napi_callback_info info) {
 }
 
 napi_value JsonNode::GetBoolean(napi_env env, napi_callback_info info) {
-    OH_LOG_INFO(LOG_APP, "Get bool start");
+    OH_LOG_DEBUG(LOG_APP, "Get bool start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_BOOLEAN);
 
@@ -435,35 +435,34 @@ napi_value JsonNode::GetBoolean(napi_env env, napi_callback_info info) {
 }
 
 napi_value JsonNode::GetArrayValue(napi_env env, napi_callback_info info) {
-    OH_LOG_INFO(LOG_APP, "Get Array Value start");
+    OH_LOG_DEBUG(LOG_APP, "Get array value start");
 
     napi_value jsThis;
     size_t argc = 1;
     napi_value args[1];
 
     napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
-    napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
     if (argc < 1) {
-        OH_LOG_WARN(LOG_APP, "Get Array Value, para is null.");
+        OH_LOG_WARN(LOG_APP, "Get array value, para is null.");
         return nullptr;
     }
     JsonNode *obj = nullptr;
     napi_unwrap_sendable(env, jsThis, (void **)&obj);
     if ((obj == nullptr) || (obj->root_ == nullptr)) {
-        OH_LOG_WARN(LOG_APP, "Get Array Value, napi unwrap fail");
+        OH_LOG_WARN(LOG_APP, "Get array value, napi unwrap fail");
         return nullptr;
     }
 
     uint32_t index = 0;
     if (napi_get_value_uint32(env, args[0], &index) != napi_ok) {
-        OH_LOG_WARN(LOG_APP, "Get Array Value, para is not uint32.");
+        OH_LOG_WARN(LOG_APP, "Get array value, para is not uint32.");
         return nullptr;
     }
-    OH_LOG_DEBUG(LOG_APP, "Get Array Value index：%{public}u", index);
+    OH_LOG_DEBUG(LOG_APP, "Get array value index：%{public}u", index);
 
     size_t arrSize = yyjson_arr_size(obj->root_);
     if (index >= arrSize) {
-        OH_LOG_WARN(LOG_APP, "Get Array Value, index >= arrSize(%{public}u)", arrSize);
+        OH_LOG_WARN(LOG_APP, "Get array value, index >= arrSize(%{public}u)", arrSize);
         return nullptr;
     }
 
@@ -486,25 +485,195 @@ napi_value JsonNode::GetArrayValue(napi_env env, napi_callback_info info) {
         napi_value cons;
         napi_status status = napi_get_reference_value(env, g_ref, &cons);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Array Value, napi get reference value failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get array value, napi get reference value failed(%{public}d).", status);
             return nullptr;
         }
         status = napi_new_instance(env, cons, 0, nullptr, &result);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Array Value, napi new instance failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get array value, napi new instance failed(%{public}d).", status);
             return nullptr;
         }
         JsonNode *newObj = nullptr;
         status = napi_unwrap_sendable(env, result, (void **)&newObj);
         if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get Array Value, newObj napi unwrap failed(%{public}d).", status);
+            OH_LOG_WARN(LOG_APP, "Get array value, newObj napi unwrap failed(%{public}d).", status);
             return nullptr;
         }
         newObj->root_ = objValue;
 
-        OH_LOG_DEBUG(LOG_APP, "Get Array Value end");
+        OH_LOG_DEBUG(LOG_APP, "Get array value end");
     } else {
-        OH_LOG_INFO(LOG_APP, "Get Array Value, obj is not bigint(%{public}d).", yyjson_get_type(objValue));
+        OH_LOG_WARN(LOG_APP, "Get array value, obj is not bigint(%{public}d).", yyjson_get_type(objValue));
+    }
+
+    return result;
+}
+
+napi_value JsonNode::GetLength(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get node length start");
+
+    napi_value jsThis;
+    napi_get_cb_info(env, info, 0, nullptr, &jsThis, nullptr);
+
+    napi_value result = nullptr;
+    size_t length = 0;
+
+    JsonNode *obj = nullptr;
+    napi_unwrap_sendable(env, jsThis, (void **)&obj);
+    if ((obj == nullptr) || (obj->root_ == nullptr)) {
+        OH_LOG_WARN(LOG_APP, "Get node length, napi unwrap fail");
+        return nullptr;
+    }
+
+    if (yyjson_is_arr(obj->root_)) {
+        length = yyjson_arr_size(obj->root_);
+    } else if (yyjson_is_obj(obj->root_)) {
+        length = yyjson_obj_size(obj->root_);
+    } else {
+        OH_LOG_WARN(LOG_APP, "Get node length, it is not array or object");
+    }
+    napi_create_uint32(env, length, &result);
+
+    return result;
+}
+
+JsonNodeType JsonNode::GetValType(yyjson_val *val) {
+    JsonNodeType type = JSON_NODE_TYPE_INVALID;
+    if (yyjson_is_arr(val)) {
+        type = JSON_NODE_TYPE_ARRAY;
+    } else if (yyjson_is_obj(val)) {
+        type = JSON_NODE_TYPE_OBJECT;
+    } else if (yyjson_is_str(val)) {
+        type = JSON_NODE_TYPE_STRING;
+    } else if (yyjson_is_uint(val)) {
+        type = JSON_NODE_TYPE_UBIGINT;
+    } else if (yyjson_is_sint(val)) {
+        type = JSON_NODE_TYPE_BIGINT;
+    } else if (yyjson_is_int(val)) {
+        type = JSON_NODE_TYPE_INT;
+    } else if (yyjson_is_num(val)) {
+        type = JSON_NODE_TYPE_DOUBLE;
+    } else if (yyjson_is_bool(val)) {
+        type = JSON_NODE_TYPE_BOOLEAN;
+    } else {
+    }
+
+    return type;
+}
+
+napi_value JsonNode::GetType(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get node type start");
+
+    napi_value jsThis;
+    napi_get_cb_info(env, info, 0, nullptr, &jsThis, nullptr);
+
+    JsonNode *obj = nullptr;
+    napi_unwrap_sendable(env, jsThis, (void **)&obj);
+    if ((obj == nullptr) || (obj->root_ == nullptr)) {
+        OH_LOG_WARN(LOG_APP, "Get node type, napi unwrap fail");
+        return nullptr;
+    }
+
+    napi_value result = nullptr;
+    JsonNodeType type = GetValType(obj->root_);
+    napi_create_int32(env, type, &result);
+
+    return result;
+}
+
+napi_value JsonNode::GetKeyValueType(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get key value type start");
+
+    napi_value jsThis;
+    size_t argc = 1;
+    napi_value args[1];
+
+    napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
+    if (argc < 1) {
+        OH_LOG_WARN(LOG_APP, "Get key value type, para is null.");
+        return nullptr;
+    }
+    JsonNode *obj = nullptr;
+    napi_unwrap_sendable(env, jsThis, (void **)&obj);
+    if ((obj == nullptr) || (obj->root_ == nullptr)) {
+        OH_LOG_WARN(LOG_APP, "Get key value type, napi unwrap fail");
+        return nullptr;
+    }
+    size_t key_len = 0;
+    napi_status status = napi_get_value_string_utf8(env, args[0], nullptr, 0, &key_len);
+    if (status != napi_ok) {
+        OH_LOG_WARN(LOG_APP, "Get key value type, get pointer data len failed(%{public}d).", status);
+        return nullptr;
+    }
+
+    OH_LOG_DEBUG(LOG_APP, "Get key value type key_len：%{public}zu", key_len);
+    char *keyData = new char[key_len + 1]();
+    if (keyData == nullptr) {
+        OH_LOG_WARN(LOG_APP, "Get key value type, data is null.");
+        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Get key value type, malloc failed");
+        return nullptr;
+    }
+
+    napi_value result = nullptr;
+    do {
+        status = napi_get_value_string_utf8(env, args[0], keyData, key_len + 1, &key_len);
+        if (status != napi_ok) {
+            OH_LOG_WARN(LOG_APP, "Get key value type, get pointer data failed(%{public}d).", status);
+            break;
+        }
+        OH_LOG_DEBUG(LOG_APP, "Get key value type, key data：%{public}s", keyData);
+
+        yyjson_val *objValue = yyjson_obj_get(obj->root_, keyData);
+        if (objValue == nullptr) {
+            OH_LOG_WARN(LOG_APP, "Get key value type, yyjson obj get failed(%{public}d).", status);
+            break;
+        }
+        JsonNodeType type = GetValType(objValue);
+        napi_create_int32(env, type, &result);
+    } while (0);
+
+    delete[] keyData;
+    keyData = nullptr;
+
+    return result;
+}
+
+napi_value JsonNode::GetArrayValueType(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get array value type start");
+
+    napi_value jsThis;
+    size_t argc = 1;
+    napi_value args[1];
+
+    napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
+    if (argc < 1) {
+        OH_LOG_WARN(LOG_APP, "Get array value type, para is null.");
+        return nullptr;
+    }
+    JsonNode *obj = nullptr;
+    napi_unwrap_sendable(env, jsThis, (void **)&obj);
+    if ((obj == nullptr) || (obj->root_ == nullptr)) {
+        OH_LOG_WARN(LOG_APP, "Get array value type, napi unwrap fail");
+        return nullptr;
+    }
+
+    uint32_t index = 0;
+    if (napi_get_value_uint32(env, args[0], &index) != napi_ok) {
+        OH_LOG_WARN(LOG_APP, "Get array value type, para is not uint32.");
+        return nullptr;
+    }
+    OH_LOG_DEBUG(LOG_APP, "Get array value type index：%{public}u", index);
+
+    size_t arrSize = yyjson_arr_size(obj->root_);
+    if (index >= arrSize) {
+        OH_LOG_WARN(LOG_APP, "Get array value type, index >= arrSize(%{public}u)", arrSize);
+        return nullptr;
+    }
+    napi_value result = nullptr;
+    yyjson_val *objValue = yyjson_arr_get(obj->root_, index);
+    if (objValue != nullptr) {
+        JsonNodeType type = GetValType(objValue);
+        napi_create_int32(env, type, &result);
     }
 
     return result;
@@ -521,7 +690,11 @@ napi_value JsonNode::Init(napi_env env, napi_value exports) {
         {"getString", nullptr, GetString, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getNumber", nullptr, GetNumber, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getBigInt", nullptr, GetBigInt, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"getBoolean", nullptr, GetBoolean, nullptr, nullptr, nullptr, napi_default, nullptr}};
+        {"getBoolean", nullptr, GetBoolean, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getLength", nullptr, GetLength, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getType", nullptr, GetType, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getKeyValueType", nullptr, GetKeyValueType, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getArrayValueType", nullptr, GetArrayValueType, nullptr, nullptr, nullptr, napi_default, nullptr}};
 
     napi_value cons;
     napi_define_sendable_class(env, "RawJsonNode", NAPI_AUTO_LENGTH, New, nullptr,

@@ -21,14 +21,19 @@ export const stringify: (obj: ESObject) => string;
 @Sendable
 export class RawJsonNode {
   constructor(inputJson?: ArrayBuffer | string);
-  decodeFromArrayBuffer:() => void;
+
+  decodeFromArrayBuffer: () => void;
   at: (path: string) => RawJsonNode | null;
-  keys:() => List<string>;
+  keys: () => List<string>;
   getObject: (key: string) => RawJsonNode | null;
   getArray: (key: string) => RawJsonNode | null;
   getArrayValue: (idx: number) => number | string | bigint | boolean | RawJsonNode | null;
   getString: (key: string) => string | null;
   getNumber: (key: string) => number | null;
-  getBigInt:(key: string) => bigint | null;
-  getBoolean:(key: string) => boolean | null;
+  getBigInt: (key: string) => bigint | null;
+  getBoolean: (key: string) => boolean | null;
+  getLength: () => number | null;
+  getType: () => number | null; // JsonNodeType
+  getKeyValueType: (key: string) => number | null;
+  getArrayValueType: (idx: number) => number | null;
 }

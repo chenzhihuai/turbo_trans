@@ -21,6 +21,19 @@ typedef enum JsonDataType {
     JSON_DATA_TYPE_ARR_OBJECT
 } JsonDataType;
 
+typedef enum JsonNodeType {
+    JSON_NODE_TYPE_STRING,
+    JSON_NODE_TYPE_INT,
+    JSON_NODE_TYPE_UBIGINT,
+    JSON_NODE_TYPE_BIGINT,
+    JSON_NODE_TYPE_DOUBLE,
+    JSON_NODE_TYPE_BOOLEAN,
+    JSON_NODE_TYPE_ARRAY,
+    JSON_NODE_TYPE_OBJECT,
+
+    JSON_NODE_TYPE_INVALID = 255
+} JsonNodeType;
+
 class JsonNode {
 public:
     static void Destructor(napi_env env, void *nativeObject, void *finalize_hint);
@@ -46,6 +59,12 @@ private:
     static napi_value GetNumber(napi_env env, napi_callback_info info);
     static napi_value GetBigInt(napi_env env, napi_callback_info info);
     static napi_value GetBoolean(napi_env env, napi_callback_info info);
+
+    static napi_value GetLength(napi_env env, napi_callback_info info);
+    static napi_value GetType(napi_env env, napi_callback_info info);
+    static napi_value GetKeyValueType(napi_env env, napi_callback_info info);
+    static JsonNodeType GetValType(yyjson_val *val);
+    static napi_value GetArrayValueType(napi_env env, napi_callback_info info);
 
     yyjson_doc *doc_;
     yyjson_val *root_;
