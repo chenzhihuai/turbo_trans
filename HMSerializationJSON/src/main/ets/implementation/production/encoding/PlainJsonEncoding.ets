@@ -12,24 +12,36 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import {
+  CompositeEncoder,
+  Encoder,
+  PolymorphicSerializer,
+  PrimitiveKind,
+  SerialDescriptor,
+  SerializationError,
+  SerializationErrorCodes,
+  SerializersModule,
+  SerializeStrategy,
+  SerialKind,
+  StructureKind,
+  UnionTypeSerializer
+} from '@hadss/hmserialization-core';
+import { IHMJSON } from '../../../interface/HMJSON';
 
-import { CompositeEncoder, Encoder } from '../../../interface/Encoding';
-import { SerialDescriptor } from '../../../interface/SerialDescriptor';
-import { SerializationError } from '../../../interface/SerializationError';
-import { SerializationErrorCodes } from '../../../interface/SerializationErrorCodes';
-import { SerializeStrategy } from '../../../interface/Serializer';
-import { SerializersModule } from '../../../interface/SerializersModule';
-import { PrimitiveKind, SerialKind, StructureKind } from '../../../interface/SerialKind';
 
 /**
  * todo by 叶宁 补充注释
  */
 export class PlainJsonEncoder implements Encoder {
+  readonly hmjson: IHMJSON;
   readonly serializersModule: SerializersModule;
   private plainJson: ESObject;
+  private unionTypeMark: TypeMark | undefined = undefined;
+  private polymorphicTypeMark: TypeMark | undefined = undefined;
 
-  constructor(serializersModule: SerializersModule) {
-    this.serializersModule = serializersModule;
+  constructor(hmjson: IHMJSON) {
+    this.hmjson = hmjson;
+    this.serializersModule = this.hmjson.serializersModule;
     this.plainJson = undefined;
   }
 
@@ -91,14 +103,16 @@ export class PlainJsonEncoder implements Encoder {
 
   private createClassCompositeEncoder(): CompositeEncoder {
     return new PlainJsonObjectCompositeEncoder(
-      this.serializersModule,
+      this.hmjson,
+      this.unionTypeMark,
+      this.polymorphicTypeMark,
       (plainJsonObject: object) => this.plainJson = plainJsonObject
     );
   }
 
   private createArrayCompositeEncoder(): CompositeEncoder {
     return new PlainJsonArrayCompositeEncoder(
-      this.serializersModule,
+      this.hmjson,
       (plainJsonArray: ESObject[]) => this.plainJson = plainJsonArray
     );
   }
@@ -122,7 +136,7 @@ export class PlainJsonEncoder implements Encoder {
       );
     }
     return new MapAsPlainJsonArrayCompositeEncoder(
-      this.serializersModule,
+      this.hmjson,
       (plainJsonArray: ESObject[]) => this.plainJson = plainJsonArray
     );
   }
@@ -132,8 +146,9 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   private createMapCompositeEncoderForNoneStructureKey(): CompositeEncoder {
+    // todo by 叶宁 添加标记
     return new MapAsPlainJsonObjectCompositeEncoder(
-      this.serializersModule,
+      this.hmjson,
       (plainJsonObject: object) => this.plainJson = plainJsonObject
     );
   }
@@ -159,7 +174,46 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeSerializableValue<T>(serializer: SerializeStrategy<T>, value: T): void {
-    serializer.serialize(this, value);
+    const unionTypeAnalysis = this.analyseUnionType<T>(serializer, value);
+    this.unionTypeMark = unionTypeAnalysis[0];
+
+    const polymorphicTypeAnalyse = this.analysePolymorphicType(unionTypeAnalysis[1], value);
+    this.polymorphicTypeMark = polymorphicTypeAnalyse[0];
+
+    polymorphicTypeAnalyse[1].serialize(this, value);
+  }
+
+  private analyseUnionType<T>(
+    serializer: SerializeStrategy<T>,
+    value: T,
+  ): [TypeMark | undefined, SerializeStrategy<T>] {
+    if (!(serializer instanceof UnionTypeSerializer)) {
+      return [undefined, serializer];
+    }
+    const actualSerializer = this.serializersModule.getConcreteUnionTypeSerializer<T>(
+      serializer.unionTypeKey, value);
+    const typeMark: TypeMark = { key: 'union_type', value: actualSerializer.serialDescriptor.serialName };
+    return [typeMark, actualSerializer];
+  }
+
+  private analysePolymorphicType<T>(
+    serializer: SerializeStrategy<T>,
+    value: T,
+  ): [TypeMark | undefined, SerializeStrategy<T>] {
+    if (!(serializer instanceof PolymorphicSerializer)) {
+      return [undefined, serializer];
+    }
+    const actualSerializer = this.serializersModule.getConcretePolymorphicSerializer(
+      serializer.baseClassKey, value, serializer.genericTypes);
+    // todo by 叶宁 移到begin structure去， 支持map
+    if (actualSerializer.serialDescriptor.kind !== StructureKind.CLASS) {
+      throw new SerializationError(
+        SerializationErrorCodes.POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA,
+        `Cannot add polymorphic type mark for base class ${serializer.baseClassKey.name} on ${actualSerializer.serialDescriptor.kind} kind serialized data during serialization.`
+      );
+    }
+    const typeMark: TypeMark = { key: 'polymorphic_type', value: actualSerializer.serialDescriptor.serialName };
+    return [typeMark, actualSerializer];
   }
 
   getOutput(): ESObject {
@@ -167,23 +221,34 @@ export class PlainJsonEncoder implements Encoder {
   }
 }
 
+interface TypeMark {
+  readonly key: string;
+  readonly value: string;
+}
+
 abstract class AbsCompositeEncoder<T> implements CompositeEncoder {
+  readonly hmjson: IHMJSON;
   readonly serializersModule: SerializersModule;
   private readonly onEnd: (output: T) => void;
   private readonly output: T;
   private ended: boolean = false;
 
   constructor(
-    serializersModule: SerializersModule,
+    hmjson: IHMJSON,
     onEnd: (output: T) => void
   ) {
-    this.serializersModule = serializersModule;
+    this.hmjson = hmjson;
+    this.serializersModule = this.hmjson.serializersModule;
     this.onEnd = onEnd;
     this.output = this.newOutput();
     this.ended = false;
   }
 
   protected abstract newOutput(): T;
+
+  protected getOutput(): T {
+    return this.output;
+  }
 
   encodeBooleanElement(descriptor: SerialDescriptor, index: number, value: boolean): void {
     this.ensureNotEnded('encode boolean element');
@@ -228,7 +293,7 @@ abstract class AbsCompositeEncoder<T> implements CompositeEncoder {
     value: T
   ): void {
     this.ensureNotEnded('encode serializable element');
-    const elementEncoder = new PlainJsonEncoder(this.serializersModule);
+    const elementEncoder = new PlainJsonEncoder(this.hmjson);
     serializer.serialize(elementEncoder, value);
     this.encodeElement(this.output, descriptor, index, elementEncoder.getOutput());
   }
@@ -241,11 +306,29 @@ abstract class AbsCompositeEncoder<T> implements CompositeEncoder {
 }
 
 class PlainJsonObjectCompositeEncoder extends AbsCompositeEncoder<object> {
+  private readonly unionTypeMark: TypeMark | undefined;
+  private readonly polymorphicTypeMark: TypeMark | undefined;
+
   constructor(
-    serializersModule: SerializersModule,
+    hmjson: IHMJSON,
+    unionTypeMark: TypeMark | undefined,
+    polymorphicTypeMark: TypeMark | undefined,
     onEnd: (plainJsonObject: object) => void
   ) {
-    super(serializersModule, onEnd);
+    super(hmjson, onEnd);
+    this.unionTypeMark = unionTypeMark;
+    this.polymorphicTypeMark = polymorphicTypeMark;
+    this.encodeTypeMarks();
+  }
+
+  private encodeTypeMarks(): void {
+    const myOutput = this.getOutput();
+    if (this.unionTypeMark) {
+      myOutput[this.unionTypeMark.key] = this.unionTypeMark.value;
+    }
+    if (this.polymorphicTypeMark) {
+      myOutput[this.polymorphicTypeMark.key] = this.polymorphicTypeMark.value;
+    }
   }
 
   protected newOutput(): object {
@@ -265,10 +348,10 @@ class PlainJsonObjectCompositeEncoder extends AbsCompositeEncoder<object> {
 
 class PlainJsonArrayCompositeEncoder extends AbsCompositeEncoder<ESObject[]> {
   constructor(
-    serializersModule: SerializersModule,
+    hmjson: IHMJSON,
     onEnd: (plainJsonArray: ESObject[]) => void
   ) {
-    super(serializersModule, onEnd);
+    super(hmjson, onEnd);
   }
 
   protected newOutput(): ESObject[] {
@@ -291,10 +374,10 @@ abstract class AbsMapCompositeEncoder<T> extends AbsCompositeEncoder<T> {
   private preEncodedKey: ESObject | undefined = undefined;
 
   constructor(
-    serializersModule: SerializersModule,
+    hmjson: IHMJSON,
     onEnd: (output: T) => void
   ) {
-    super(serializersModule, onEnd);
+    super(hmjson, onEnd);
   }
 
   protected encodeElement(
@@ -337,10 +420,10 @@ abstract class AbsMapCompositeEncoder<T> extends AbsCompositeEncoder<T> {
 
 class MapAsPlainJsonObjectCompositeEncoder extends AbsMapCompositeEncoder<object> {
   constructor(
-    serializersModule: SerializersModule,
+    hmjson: IHMJSON,
     onEnd: (plainJsonObject: object) => void
   ) {
-    super(serializersModule, onEnd);
+    super(hmjson, onEnd);
   }
 
   protected newOutput(): object {
@@ -363,10 +446,10 @@ class MapAsPlainJsonObjectCompositeEncoder extends AbsMapCompositeEncoder<object
 
 class MapAsPlainJsonArrayCompositeEncoder extends AbsMapCompositeEncoder<ESObject[]> {
   constructor(
-    serializersModule: SerializersModule,
+    hmjson: IHMJSON,
     onEnd: (plainJsonArray: ESObject[]) => void
   ) {
-    super(serializersModule, onEnd);
+    super(hmjson, onEnd);
   }
 
   protected newOutput(): ESObject[] {

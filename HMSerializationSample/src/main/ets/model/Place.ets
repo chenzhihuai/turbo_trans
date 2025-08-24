@@ -49,10 +49,17 @@ export class Place {
 /**
  * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
  */
+// todo by 叶宁，这样定的好不好，注意没加main!
+const SERIAL_NAME = 'hmserializationsample/ets/model/Place/Place.class';
+
+/**
+ * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
+ */
 export class PlaceSerializer extends Serializer<Place> {
   static readonly INSTANCE = new PlaceSerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
-    'hmserializationsample/ets/model/Place/Place.class', // todo by 叶宁，这样定的好不好，注意没加main!
+    SERIAL_NAME,
     builder => {
       builder.element({ elementName: 'country', descriptor: StringSerializer.INSTANCE.serialDescriptor });
       builder.element({ elementName: 'province', descriptor: StringSerializer.INSTANCE.serialDescriptor });

@@ -12,49 +12,53 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Decoder } from '../../../interface/Decoding';
-import { Encoder } from '../../../interface/Encoding';
 import { SerialDescriptor } from '../../../interface/SerialDescriptor';
 import { SerializationError } from '../../../interface/SerializationError';
 import { SerializationErrorCodes } from '../../../interface/SerializationErrorCodes';
 import { Serializer } from '../../../interface/Serializer';
 import { SerializerFactory } from '../../../interface/SerializerFactory';
-import { ArraySerializerDescriptor } from '../descriptor/CollectionDescriptors';
+import { ArraySerialDescriptor } from '../descriptor/CollectionDescriptors';
+import { ArrayLikeSerializer } from './ArrayLikeSerializer';
 
 /**
- * todo by 叶宁 补充注释
+ * The serial name for array type.
  */
-export class ArraySerializer<T> extends Serializer<Array<T>> {
-  private readonly elementSerializer: Serializer<T>;
+const SERIAL_NAME = 'Array';
+
+/**
+ * @brief The serializer for array type.
+ */
+export class ArraySerializer<T> extends ArrayLikeSerializer<Array<T>, T> {
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor;
 
   constructor(elementSerializer: Serializer<T>) {
-    super();
-    this.elementSerializer = elementSerializer;
-    this.serialDescriptor = new ArraySerializerDescriptor(this.elementSerializer.serialDescriptor);
+    super(elementSerializer);
+    this.serialDescriptor = new ArraySerialDescriptor(SERIAL_NAME, elementSerializer.serialDescriptor);
   }
 
-  serialize(encoder: Encoder, value: Array<T>): void {
-    encoder.encodeCollection(this.serialDescriptor, value.length, compositeEncoder => {
-      value.forEach((item, index) => {
-        return compositeEncoder.encodeSerializableElement(this.serialDescriptor, index, this.elementSerializer, item);
-      });
-    });
+  protected getCollectionSize(collection: T[]): number {
+    return collection.length;
   }
 
-  deserialize(decoder: Decoder): Array<T> {
-    return decoder.decodeStructure(this.serialDescriptor, compositeDecoder => {
-      const size = compositeDecoder.decodeCollectionSize(this.serialDescriptor);
-      const result: Array<T> = [];
-      for (let i = 0; i < size; i++) {
-        result.push(compositeDecoder.decodeSerializableElement(this.serialDescriptor, i, this.elementSerializer));
-      }
-      return result;
-    });
+  protected getIterable(collection: T[]): Iterable<T> {
+    return collection[Symbol.iterator]();
+  }
+
+  protected newCollection(): T[] {
+    return [];
+  }
+
+  protected push(collection: T[], item: T): void {
+    collection.push(item);
   }
 }
 
+/**
+ * @brief The serializer factory for array type.
+ */
 export class ArraySerializerFactory extends SerializerFactory<Array<ESObject>> {
+  readonly serialName = SERIAL_NAME;
   private static readonly REQUIRED_SERIALIZERS = 1;
 
   getSerializer(...genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<Array<ESObject>> {

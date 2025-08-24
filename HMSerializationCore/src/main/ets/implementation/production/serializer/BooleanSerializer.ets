@@ -20,12 +20,21 @@ import { PrimitiveKind } from '../../../interface/SerialKind';
 import { PrimitiveSerialDescriptor } from '../descriptor/PrimitiveSerialDescriptor';
 
 /**
- * todo by 叶宁 补充注释
+ * The serial name for boolean type.
+ */
+const SERIAL_NAME = 'Boolean';
+
+/**
+ * @brief The serializer for boolean type.
  */
 export class BooleanSerializer extends Serializer<boolean> {
+  /**
+   * The single instance.
+   */
   static readonly INSTANCE = new BooleanSerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
-    'boolean',
+    SERIAL_NAME,
     PrimitiveKind.BOOLEAN
   );
 

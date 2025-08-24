@@ -74,4 +74,54 @@ export namespace SerializationErrorCodes {
    */
   export const REQUIRED_PROPERTY_MISSING = '-10';
 
+  /**
+   * Error: Sub type is not registered within the scope of polymorphic root type.
+   */
+  export const UNREGISTERED_SUBTYPE = '-11';
+
+  /**
+   * Error: Polymorphic type mark is missing in the serialized data.
+   */
+  export const POLYMORPHIC_TYPE_MARK_MISSING = '-11';
+
+  /**
+   * Error: Polymorphic type mark is not valid.
+   */
+  export const INVALID_POLYMORPHIC_TYPE_MARK = '-12';
+
+  /**
+   * Error: Duplicate serial name detected during contextual registration.
+   */
+  export const DUPLICATE_SERIAL_NAME = '-13';
+
+  /**
+   * Error: Invalid union type value detected during serialization or deserialization.
+   * For now, we can only handle primitive type and non-generic class type.
+   */
+  export const INVALID_UNION_TYPE_VALUE = '-14';
+
+  /**
+   * Error: Cannot process with any member of the union type during serialization or deserialization.
+   */
+  export const NO_VALID_UNION_TYPE_MEMBER = '-15';
+
+  /**
+   * Error: Union type mark is missing in the serialized data.
+   */
+  export const UNION_TYPE_MARK_MISSING = '-16';
+
+  /**
+   * Error: Union type mark value is not valid in the serialized data.
+   */
+  export const INVALID_UNION_TYPE_MARK_VALUE = '-17';
+
+  /**
+   * Error: Cannot add polymorphic type mark on non-class serialized data during serialization.
+   */
+  export const POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA = '-18';
+
+  /**
+   * Error: Encountered unsupported type, e.g. symbol.
+   */
+  export const UNSUPPORTED_TYPE = '-19';
 }

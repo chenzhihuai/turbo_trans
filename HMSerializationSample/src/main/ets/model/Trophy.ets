@@ -39,10 +39,17 @@ export class Trophy {
 /**
  * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
  */
+// todo by 叶宁，这样定的好不好，注意没加main!
+const SERIAL_NAME = 'hmserializationsample/ets/model/Trophy/Trophy.class';
+
+/**
+ * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
+ */
 export class TrophySerializer extends Serializer<Trophy> {
   static readonly INSTANCE = new TrophySerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
-    'hmserializationsample/ets/model/Trophy/Trophy.class',
+    SERIAL_NAME,
     builder => {
       builder.element({ elementName: 'name', descriptor: StringSerializer.INSTANCE.serialDescriptor });
     }

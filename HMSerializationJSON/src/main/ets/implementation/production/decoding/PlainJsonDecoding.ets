@@ -12,23 +12,37 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { CompositeDecoder, Decoder } from '../../../interface/Decoding';
-import { SerialDescriptor } from '../../../interface/SerialDescriptor';
-import { SerializationError } from '../../../interface/SerializationError';
-import { SerializationErrorCodes } from '../../../interface/SerializationErrorCodes';
-import { DeserializeStrategy } from '../../../interface/Serializer';
-import { SerializersModule } from '../../../interface/SerializersModule';
-import { PrimitiveKind, SerialKind, StructureKind } from '../../../interface/SerialKind';
+import {
+  buildClassSerialDescriptor,
+  CompositeDecoder,
+  Decoder,
+  DeserializeStrategy,
+  PolymorphicSerializer,
+  PrimitiveKind,
+  SerialDescriptor,
+  SerializationError,
+  SerializationErrorCodes,
+  SerializersModule,
+  SerialKind,
+  StringSerializer,
+  StructureKind,
+  TypeUtils,
+  UnionTypeSerializer
+} from '@hadss/hmserialization-core';
+import { IHMJSON } from '../../../interface/HMJSON';
+
 
 /**
  * todo by 叶宁 补充注释
  */
 export class PlainJsonDecoder implements Decoder {
+  readonly hmjson: IHMJSON;
   readonly serializersModule: SerializersModule;
   private inputPlainJson: ESObject;
 
-  constructor(serializersModule: SerializersModule, plainJson: ESObject) {
-    this.serializersModule = serializersModule;
+  constructor(hmjson: IHMJSON, plainJson: ESObject) {
+    this.hmjson = hmjson;
+    this.serializersModule = this.hmjson.serializersModule;
     this.inputPlainJson = plainJson;
   }
 
@@ -37,7 +51,10 @@ export class PlainJsonDecoder implements Decoder {
     return this.inputPlainJson;
   }
 
-  private verifyType(expectedType: JsType | [JsType, ...JsType[]], expectedTypeName?: string): void {
+  private verifyType(
+    expectedType: TypeUtils.JsType | [TypeUtils.JsType, ...TypeUtils.JsType[]],
+    expectedTypeName?: string
+  ): void {
     verifyValueType(this.inputPlainJson, expectedType, expectedTypeName);
   }
 
@@ -100,17 +117,17 @@ export class PlainJsonDecoder implements Decoder {
 
   private createClassCompositeDecoder(): CompositeDecoder {
     this.verifyType('object');
-    return new PlainJsonObjectCompositeDecoder(this.serializersModule, this.inputPlainJson);
+    return new PlainJsonObjectCompositeDecoder(this.hmjson, this.inputPlainJson);
   }
 
   private createArrayCompositeDecoder(): CompositeDecoder {
     this.verifyArrayType();
-    return new PlainJsonArrayCompositeDecoder(this.serializersModule, this.inputPlainJson);
+    return new PlainJsonArrayCompositeDecoder(this.hmjson, this.inputPlainJson);
   }
 
   private verifyArrayType(expectedTypeName: string = 'array'): void {
     if (!Array.isArray(this.inputPlainJson)) {
-      throwTypeMismatchError(expectedTypeName, getTypeCompat(this.inputPlainJson));
+      throwTypeMismatchError(expectedTypeName, TypeUtils.getJsTypeCompat(this.inputPlainJson));
     }
   }
 
@@ -133,7 +150,7 @@ export class PlainJsonDecoder implements Decoder {
       );
     }
     this.verifyArrayType('map');
-    return new MapAsPlainJsonArrayCompositeDecoder(this.serializersModule, this.inputPlainJson);
+    return new MapAsPlainJsonArrayCompositeDecoder(this.hmjson, this.inputPlainJson);
   }
 
   private allowStructureMapKey(): boolean {
@@ -142,7 +159,7 @@ export class PlainJsonDecoder implements Decoder {
 
   private createMapCompositeDecoderForNoneStructureKey(): CompositeDecoder {
     this.verifyType('object', 'map');
-    return new MapAsPlainJsonObjectCompositeDecoder(this.serializersModule, this.inputPlainJson);
+    return new MapAsPlainJsonObjectCompositeDecoder(this.hmjson, this.inputPlainJson);
   }
 
   decodeStructure<T>(
@@ -156,20 +173,105 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeSerializableValue<T>(deserializer: DeserializeStrategy<T>): T {
-    return deserializer.deserialize(this);
+    const continueDeserializer = this.analyseUnionType<T>(deserializer);
+    const actualDeserializer = this.analysePolymorphicType<T>(continueDeserializer);
+    return actualDeserializer.deserialize(this);
+  }
+
+  private analyseUnionType<T>(deserializer: DeserializeStrategy<T>): DeserializeStrategy<T> {
+    if (!(deserializer instanceof UnionTypeSerializer)) {
+      return deserializer;
+    }
+    const typeMarkValue = this.peekUnionTypeMarkValue<T>(deserializer);
+    const actualSerializer = this.serializersModule.getConcreteUnionTypeDeserializer<T>(
+      deserializer.unionTypeKey, typeMarkValue);
+    return actualSerializer;
+  }
+
+  private peekUnionTypeMarkValue<T>(deserializer: UnionTypeSerializer<T>): string {
+    const jsType = TypeUtils.getJsTypeCompat(this.inputPlainJson);
+    switch (jsType) {
+      case 'undefined':
+      case 'null':
+      case 'boolean':
+      case 'number':
+      case 'string':
+      case 'bigint':
+        return jsType;
+      case 'object':
+        return this.peekUnionTypeMarkValueViaObject<T>(deserializer);
+      case 'function':
+      case 'symbol':
+        throw new SerializationError(
+          SerializationErrorCodes.INVALID_UNION_TYPE_VALUE,
+          `Invalid union type value ${TypeUtils.getDisplayNameOfValue(this.inputPlainJson)}.`
+        );
+    }
+  }
+
+  private peekUnionTypeMarkValueViaObject<T>(deserializer: UnionTypeSerializer<T>): string {
+    const descriptorForPeek = buildClassSerialDescriptor('any serial name', builder => {
+      builder.element({
+        elementName: 'union_type',
+        descriptor: StringSerializer.INSTANCE.serialDescriptor,
+      });
+      // The rest property doesn't matter.
+    });
+    try {
+      return this.decodeStructure<string>(descriptorForPeek, compositeDecoder => {
+        return compositeDecoder.decodeStringElement(descriptorForPeek, 0);
+      });
+    } catch (e) {
+      throw new SerializationError(
+        SerializationErrorCodes.UNION_TYPE_MARK_MISSING,
+        `Union type mark is missing in the serialized data of union type ${TypeUtils.getDisplayName(deserializer.unionTypeKey)}.`
+      );
+    }
+  }
+
+  private analysePolymorphicType<T>(deserializer: DeserializeStrategy<T>): DeserializeStrategy<T> {
+    if (!(deserializer instanceof PolymorphicSerializer)) {
+      return deserializer;
+    }
+    const typeMarkValue = this.peekPolymorphicTypeMarkValue<T>(deserializer);
+    const actualDeserializer = this.serializersModule.getConcretePolymorphicDeserializer<T>(
+      deserializer.baseClassKey, typeMarkValue, deserializer.genericTypes);
+    return actualDeserializer;
+  }
+
+  private peekPolymorphicTypeMarkValue<T>(deserializer: PolymorphicSerializer<T>): string {
+    const descriptorForPeek = buildClassSerialDescriptor('any serial name', builder => {
+      builder.element({
+        elementName: 'polymorphic_type',
+        descriptor: StringSerializer.INSTANCE.serialDescriptor,
+      });
+      // The rest property doesn't matter.
+    });
+    try {
+      return this.decodeStructure<string>(descriptorForPeek, compositeDecoder => {
+        return compositeDecoder.decodeStringElement(descriptorForPeek, 0);
+      });
+    } catch (e) {
+      throw new SerializationError(
+        SerializationErrorCodes.POLYMORPHIC_TYPE_MARK_MISSING,
+        `Polymorphic type mark is missing in the serialized data of base class ${deserializer.baseClassKey.name}.`
+      );
+    }
   }
 }
 
 abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
+  readonly hmjson: IHMJSON;
   readonly serializersModule: SerializersModule;
   private readonly input: T;
   private ended: boolean = false;
 
   constructor(
-    serializersModule: SerializersModule,
+    hmjson: IHMJSON,
     input: T,
   ) {
-    this.serializersModule = serializersModule;
+    this.hmjson = hmjson;
+    this.serializersModule = this.hmjson.serializersModule;
     this.input = input;
     this.ended = false;
   }
@@ -205,7 +307,11 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
 
   protected abstract getElementValue(input: T, descriptor: SerialDescriptor, index: number): ESObject;
 
-  private verifyAndAs<U>(value: ESObject, expectedType: JsType | [JsType, ...JsType[]], expectedTypeName?: string): U {
+  private verifyAndAs<U>(
+    value: ESObject,
+    expectedType: TypeUtils.JsType | [TypeUtils.JsType, ...TypeUtils.JsType[]],
+    expectedTypeName?: string
+  ): U {
     verifyValueType(value, expectedType, expectedTypeName);
     return value as U;
   }
@@ -238,7 +344,7 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
   ): T {
     this.ensureNotEnded('decode serializable element');
     const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
-    const elementDecoder = new PlainJsonDecoder(this.serializersModule, elementValue);
+    const elementDecoder = new PlainJsonDecoder(this.hmjson, elementValue);
     return deserializer.deserialize(elementDecoder);
   }
 
@@ -249,8 +355,8 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
 }
 
 class PlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
-  constructor(serializersModule: SerializersModule, input: object) {
-    super(serializersModule, input);
+  constructor(hmjson: IHMJSON, input: object) {
+    super(hmjson, input);
   }
 
   protected getCollectionSize(_descriptor: SerialDescriptor, input: object): number {
@@ -263,8 +369,8 @@ class PlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
 }
 
 class PlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]> {
-  constructor(serializersModule: SerializersModule, input: ESObject[]) {
-    super(serializersModule, input);
+  constructor(hmjson: IHMJSON, input: ESObject[]) {
+    super(hmjson, input);
   }
 
   protected getCollectionSize(_descriptor: SerialDescriptor, input: ESObject[]): number {
@@ -277,8 +383,8 @@ class PlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]> {
 }
 
 class MapAsPlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
-  constructor(serializersModule: SerializersModule, input: object) {
-    super(serializersModule, input);
+  constructor(hmjson: IHMJSON, input: object) {
+    super(hmjson, input);
   }
 
   protected getCollectionSize(_descriptor: SerialDescriptor, input: object): number {
@@ -297,8 +403,8 @@ class MapAsPlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
 }
 
 class MapAsPlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]> {
-  constructor(serializersModule: SerializersModule, input: ESObject[]) {
-    super(serializersModule, input);
+  constructor(hmjson: IHMJSON, input: ESObject[]) {
+    super(hmjson, input);
   }
 
   protected getCollectionSize(_descriptor: SerialDescriptor, input: ESObject[]): number {
@@ -310,29 +416,20 @@ class MapAsPlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]
   }
 }
 
-type JsType = 'null' | 'undefined' | 'boolean' | 'number' | 'string' | 'bigint' | 'symbol' | 'object' | 'function';
-
 function verifyValueType(
   value: ESObject,
-  expectedType: JsType | [JsType, ...JsType[]],
+  expectedType: TypeUtils.JsType | [TypeUtils.JsType, ...TypeUtils.JsType[]],
   expectedTypeName?: string
 ): void {
-  const actualType = getTypeCompat(value);
+  const actualType = TypeUtils.getJsTypeCompat(value);
   const expectedTypeArray = Array.isArray(expectedType) ? expectedType : [expectedType];
   if (!expectedTypeArray.includes(actualType)) {
     throwTypeMismatchError(expectedTypeName ?? expectedTypeArray[0], actualType);
   }
 }
 
-function getTypeCompat(value: ESObject): JsType {
-  if (value === null) {
-    // notice typeof null is 'object' in JS.
-    return 'null';
-  }
-  return typeof value;
-}
 
-function throwTypeMismatchError(expectedTypeName: string, actualType: JsType): never {
+function throwTypeMismatchError(expectedTypeName: string, actualType: TypeUtils.JsType): never {
   throw new SerializationError(
     SerializationErrorCodes.DECODE_TYPE_MISMATCH,
     `Expect ${expectedTypeName}, but got ${actualType} instead.`

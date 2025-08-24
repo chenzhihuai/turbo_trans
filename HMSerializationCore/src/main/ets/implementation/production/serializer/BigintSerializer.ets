@@ -20,12 +20,21 @@ import { PrimitiveKind } from '../../../interface/SerialKind';
 import { PrimitiveSerialDescriptor } from '../descriptor/PrimitiveSerialDescriptor';
 
 /**
- * todo by 叶宁 补充注释
+ * The serial name for bigint type.
+ */
+const SERIAL_NAME = 'bigint';
+
+/**
+ * @brief The serializer for bigint type.
  */
 export class BigintSerializer extends Serializer<bigint> {
+  /**
+   * The single instance.
+   */
   static readonly INSTANCE = new BigintSerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
-    'bigint',
+    SERIAL_NAME,
     PrimitiveKind.BIGINT,
   );
 

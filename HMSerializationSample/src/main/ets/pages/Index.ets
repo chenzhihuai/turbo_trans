@@ -32,11 +32,17 @@ struct Index {
       Button('Generic serialization example')
         .onClick(() => this.pushUrl('pages/GenericSerializationExample'));
 
-      Button('RequiredExample')
+      Button('@Required Example')
         .onClick(() => this.pushUrl('pages/RequiredExample'));
 
       Button('JsonNodeTest')
         .onClick(() => this.pushUrl('pages/JsonNodeTest'));
+
+      Button('Polymorphic Example')
+        .onClick(() => this.pushUrl('pages/PolymorphicExample'));
+
+      Button('Union type Example')
+        .onClick(() => this.pushUrl('pages/UnionTypeExample'));
     }
     .height('100%')
     .width('100%');

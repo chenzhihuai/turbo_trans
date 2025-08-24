@@ -18,17 +18,22 @@ import { ClassKey, FixedTypeKey } from '../../../interface/TypeKey';
 import { SerializersModuleImpl } from './SerializersModuleImpl';
 
 /**
- * todo by 叶宁 补充注释
+ * The implementation class of SerializersModuleBuilder.
+ * @note This class is internal to the serialization library.
  */
 export class SerializersModuleBuilderImpl implements SerializersModuleBuilder {
-  private serializersEntryMap: Map<FixedTypeKey<ESObject>, SerializerEntry<ESObject>> = new Map();
+  private readonly serializersEntryMap: Map<FixedTypeKey<ESObject>, SerializerEntry<ESObject>> = new Map();
+  private readonly polymorphicMap: Map<ClassKey<ESObject>, Set<ClassKey<ESObject>>> = new Map();
 
-  contextual<T>(classKey: FixedTypeKey<T>, entry: SerializerEntry<T>): void {
-    this.serializersEntryMap.set(classKey, entry);
+  contextual<T>(fixedTypeKey: FixedTypeKey<T>, entry: SerializerEntry<T>): void {
+    this.serializersEntryMap.set(fixedTypeKey, entry);
   }
 
   polymorphic<T, U extends T>(baseClassKey: ClassKey<T>, derivedClassKey: ClassKey<U>): void {
-    throw new Error('Method not implemented.');
+    if (!this.polymorphicMap.has(baseClassKey)) {
+      this.polymorphicMap.set(baseClassKey, new Set());
+    }
+    this.polymorphicMap.get(baseClassKey)!.add(derivedClassKey);
   }
 
   include(module: SerializersModule): void {
@@ -36,6 +41,6 @@ export class SerializersModuleBuilderImpl implements SerializersModuleBuilder {
   }
 
   build(): SerializersModule {
-    return new SerializersModuleImpl(this.serializersEntryMap);
+    return new SerializersModuleImpl(this.serializersEntryMap, this.polymorphicMap);
   }
 }

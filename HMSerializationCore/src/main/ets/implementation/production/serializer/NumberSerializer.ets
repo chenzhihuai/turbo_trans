@@ -20,12 +20,21 @@ import { PrimitiveKind } from '../../../interface/SerialKind';
 import { PrimitiveSerialDescriptor } from '../descriptor/PrimitiveSerialDescriptor';
 
 /**
- * todo by 叶宁 补充注释
+ * The serial name for number type.
+ */
+const SERIAL_NAME = 'number';
+
+/**
+ * @brief The serializer for number type.
  */
 export class NumberSerializer extends Serializer<number> {
+  /**
+   * The single instance.
+   */
   static readonly INSTANCE = new NumberSerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
-    'number',
+    SERIAL_NAME,
     PrimitiveKind.NUMBER
   );
 

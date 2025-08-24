@@ -28,7 +28,7 @@ export type ClassKey<T> = Function;
 
 export interface GenericClassKey<T> {
   classKey: ClassKey<T>;
-  genericTypes: TypeKey<ESObject>[];
+  genericTypes: readonly TypeKey<ESObject>[];
 }
 
 export type UnionTypeKey<T> = SingleTypeKey<T>[];

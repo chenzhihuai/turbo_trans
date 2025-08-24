@@ -16,8 +16,6 @@ import lang from '@arkts.lang';
 import {
   BUILT_IN_SERIALIZERS_MODULE,
   emptySerializersModule,
-  PlainJsonDecoder,
-  PlainJsonEncoder,
   SerializationError,
   serializersModule,
   SerializersModule,
@@ -27,6 +25,8 @@ import { SerializationErrorCodes } from '@hadss/hmserialization-core/src/main/et
 import { RawJsonNode } from '../../../../../Index';
 import { HMJSONOptions, IHMJSON } from '../../interface/HMJSON';
 import { JsonTransformer } from '../../interface/internal/JsonTransformer';
+import { PlainJsonDecoder } from './decoding/PlainJsonDecoding';
+import { PlainJsonEncoder } from './encoding/PlainJsonEncoding';
 import { JsonNode } from '../../interface/JsonNode';
 import { JsonNodeImpl } from './JsonNodeImpl';
 import { JsonTransformerImpl } from './JsonTransformerImpl';
@@ -35,8 +35,8 @@ import { JsonTransformerImpl } from './JsonTransformerImpl';
  * todo by 叶宁 补充注释
  */
 export class HMJSONImpl implements IHMJSON {
-  private readonly options: HMJSONOptions;
-  private readonly serializersModule: SerializersModule;
+  readonly options: HMJSONOptions;
+  readonly serializersModule: SerializersModule;
   private readonly transformer: JsonTransformer;
 
   constructor(options?: HMJSONOptions) {
@@ -55,8 +55,8 @@ export class HMJSONImpl implements IHMJSON {
   encodeToString<T>(value: T, typeKey?: TypeKey<T> | undefined): string {
     const completeTypeKey = this.completeTypeKeyForSerialization<T>(value, typeKey);
     const serializer = this.serializersModule.resolveSerializer(completeTypeKey);
-    const encoder = new PlainJsonEncoder(this.serializersModule);
-    serializer.serialize(encoder, value);
+    const encoder = new PlainJsonEncoder(this);
+    encoder.encodeSerializableValue(serializer, value);
     return this.transformer.plainJsonObjectToString(encoder.getOutput());
   }
 
@@ -77,8 +77,8 @@ export class HMJSONImpl implements IHMJSON {
   decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T {
     const plainJsonObject: ESObject = this.transformer.stringToPlainJsonObject(jsonString);
     const serializer = this.serializersModule.resolveSerializer(typeKey);
-    const decoder = new PlainJsonDecoder(this.serializersModule, plainJsonObject);
-    return serializer.deserialize(decoder);
+    const decoder = new PlainJsonDecoder(this, plainJsonObject);
+    return decoder.decodeSerializableValue(serializer);
   }
 
   decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T {

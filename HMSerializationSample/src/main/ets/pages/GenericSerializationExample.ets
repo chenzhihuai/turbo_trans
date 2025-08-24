@@ -45,8 +45,16 @@ struct GenericSerializationExample {
       new Person(true, 28, 'Member 1', 100_000n),
       new Person(false, 48, 'EliteMember 4', 1_000_000_000n),
     ];
+    const bar = this.createToEncodeBar();
     const foo = this.createToEncodeFoo();
-    return new GroupOwner(owner, group, group, foo);
+    return new GroupOwner(owner, group, group, bar, foo);
+  }
+
+  private createToEncodeBar(): Set<Person> {
+    const bar = new Set<Person>();
+    bar.add(new Person(true, 8, 'Friend 1', 5n));
+    bar.add(new Person(true, 8, 'Friend 1', 5n));
+    return bar;
   }
 
   private createToEncodeFoo(): Map<string, Place> {
@@ -66,77 +74,81 @@ struct GenericSerializationExample {
   }
 
   private getToDecode(): string {
-    return '{"owner":{"gender":true,"age":5,"name":"Boss","money":50},"group":[{"gender":true,"age":1,"name":"Minion 1","money":"5"}],"group2":[{"gender":false,"age":2,"name":"Stronger minion 2","money":10}],"foo":{"dungeon":{"city":"dungeon","country":""},"castle":{"city":"magic castle","province":"magic land","country":"magic world"}}}';
+    return '{"owner":{"gender":true,"age":5,"name":"Boss","money":50},"group":[{"gender":true,"age":1,"name":"Minion 1","money":"5"}],"group2":[{"gender":false,"age":2,"name":"Stronger minion 2","money":10}],"bar":[{"gender":true,"age":45,"name":"Father","money":500000},{"gender":true,"age":45,"name":"Father","money":500000}],"foo":{"dungeon":{"city":"dungeon","country":""},"castle":{"city":"magic castle","province":"magic land","country":"magic world"}}}';
   }
 
   build() {
-    Column({ space: 10 }) {
-      Text(`Case 1 result: ${this.encoded1}`);
+    Scroll() {
+      Column({ space: 10 }) {
+        Text(`Case 1 result: ${this.encoded1}`);
 
-      Button('Case 1: serialize without type info, will crash.')
-        .onClick(() => {
-          this.encoded1 = this.hmjson.encodeToString(this.toEncode);
-        });
-
-      Text(`Case 2 result: ${this.encoded2}`);
-
-      Button('Case 2: serialize without generic type info, will crash.')
-        .onClick(() => {
-          this.encoded2 = this.hmjson.encodeToString(this.toEncode, GroupOwner);
-        });
-
-      Text(`Case 3 result: ${this.encoded3}`);
-
-      Button('Case 3: serialize with 1 generic type info, will crash.')
-        .onClick(() => {
-          this.encoded3 = this.hmjson.encodeToString(this.toEncode, {
-            classKey: GroupOwner,
-            genericTypes: [PersonWithDefaults]
+        Button('Case 1: serialize without type info, will crash.')
+          .onClick(() => {
+            this.encoded1 = this.hmjson.encodeToString(this.toEncode);
           });
-        });
 
-      Text(`Case 4 result: ${this.encoded4}`);
+        Text(`Case 2 result: ${this.encoded2}`);
 
-      Button('Case 4: serialize with 2 generic type info, will success.')
-        .onClick(() => {
-          this.encoded4 = this.hmjson.encodeToString(this.toEncode, {
-            classKey: GroupOwner,
-            genericTypes: [PersonWithDefaults, Person]
+        Button('Case 2: serialize without generic type info, will crash.')
+          .onClick(() => {
+            this.encoded2 = this.hmjson.encodeToString(this.toEncode, GroupOwner);
           });
-        });
 
-      Text(`Case 5 result: ${jsonStringifyCompat(this.decoded1)}`);
+        Text(`Case 3 result: ${this.encoded3}`);
 
-      Button('Case 5: deserialize without generic type info, will crash.')
-        .onClick(() => {
-          this.decoded1 = this.hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
-            this.toDecode,
-            GroupOwner
-          );
-        });
+        Button('Case 3: serialize with 1 generic type info, will crash.')
+          .onClick(() => {
+            this.encoded3 = this.hmjson.encodeToString(this.toEncode, {
+              classKey: GroupOwner,
+              genericTypes: [PersonWithDefaults]
+            });
+          });
 
-      Text(`Case 6 result: ${jsonStringifyCompat(this.decoded2)}`);
+        Text(`Case 4 result: ${this.encoded4}`);
 
-      Button('Case 6: deserialize with 1 generic type info, will crash.')
-        .onClick(() => {
-          this.decoded2 = this.hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
-            this.toDecode,
-            { classKey: GroupOwner, genericTypes: [PersonWithDefaults] }
-          );
-        });
+        Button('Case 4: serialize with 2 generic type info, will success.')
+          .onClick(() => {
+            this.encoded4 = this.hmjson.encodeToString(this.toEncode, {
+              classKey: GroupOwner,
+              genericTypes: [PersonWithDefaults, Person]
+            });
+          });
 
-      Text(`Case 7 result: ${jsonStringifyCompat(this.decoded3)}`);
+        Text(`Case 5 result: ${jsonStringifyCompat(this.decoded1)}`);
 
-      Button('Case 7: deserialize with 2 generic type info, will success.')
-        .onClick(() => {
-          this.decoded3 = this.hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
-            this.toDecode,
-            { classKey: GroupOwner, genericTypes: [PersonWithDefaults, Person] }
-          );
-        });
+        Button('Case 5: deserialize without generic type info, will crash.')
+          .onClick(() => {
+            this.decoded1 = this.hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
+              this.toDecode,
+              GroupOwner
+            );
+          });
 
+        Text(`Case 6 result: ${jsonStringifyCompat(this.decoded2)}`);
+
+        Button('Case 6: deserialize with 1 generic type info, will crash.')
+          .onClick(() => {
+            this.decoded2 = this.hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
+              this.toDecode,
+              { classKey: GroupOwner, genericTypes: [PersonWithDefaults] }
+            );
+          });
+
+        Text(`Case 7 result: ${jsonStringifyCompat(this.decoded3)}`);
+
+        Button('Case 7: deserialize with 2 generic type info, will success.')
+          .onClick(() => {
+            this.decoded3 = this.hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
+              this.toDecode,
+              { classKey: GroupOwner, genericTypes: [PersonWithDefaults, Person] }
+            );
+          });
+
+      }
+      .width('100%');
     }
-    .height('100%')
-    .width('100%');
+    .align(Alignment.Top)
+    .width('100%')
+    .height('100%');
   }
 }

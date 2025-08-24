@@ -25,8 +25,10 @@ import {
   SerializationErrorCodes,
   Serializer,
   SerializerFactory,
+  SetSerializer,
   StringSerializer
 } from '@hadss/hmserialization-core';
+import { Person, PersonSerializer } from './Person';
 import { Place, PlaceSerializer } from './Place';
 
 /**
@@ -53,15 +55,26 @@ export class GroupOwner<T, U> {
   /**
    * Some property for demonstration purpose, has no real meaning.
    */
+  bar: Set<Person>;
+  /**
+   * Some property for demonstration purpose, has no real meaning.
+   */
   foo: Map<string, Place>;
 
-  constructor(owner: T, group: Array<U>, group2: U[], foo: Map<string, Place>) {
+  constructor(owner: T, group: Array<U>, group2: U[], bar: Set<Person>, foo: Map<string, Place>) {
     this.owner = owner;
     this.group = group;
     this.group2 = group2;
+    this.bar = bar;
     this.foo = foo;
   }
 }
+
+/**
+ * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
+ */
+// todo by 叶宁，这样定的好不好，注意没加main!
+const SERIAL_NAME = 'hmserializationsample/ets/model/GroupOwner/GroupOwner.class';
 
 /**
  * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
@@ -70,7 +83,9 @@ export class GroupOwnerSerializer<T, U> extends Serializer<GroupOwner<T, U>> {
   private readonly ownerSerializer: Serializer<T>;
   private readonly groupsSerializer: Serializer<Array<U>>;
   private readonly groups2Serializer: Serializer<U[]>;
+  private readonly barSerializer: Serializer<Set<Person>>;
   private readonly fooSerializer: Serializer<Map<string, Place>>;
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor;
 
   constructor(ownerSerializer: Serializer<T>, elementSerializer: Serializer<U>) {
@@ -78,13 +93,15 @@ export class GroupOwnerSerializer<T, U> extends Serializer<GroupOwner<T, U>> {
     this.ownerSerializer = ownerSerializer;
     this.groupsSerializer = new ArraySerializer<U>(elementSerializer);
     this.groups2Serializer = new ArraySerializer<U>(elementSerializer);
+    this.barSerializer = new SetSerializer(PersonSerializer.INSTANCE);
     this.fooSerializer = new MapSerializer(StringSerializer.INSTANCE, PlaceSerializer.INSTANCE);
     this.serialDescriptor = buildClassSerialDescriptor(
-      'hmserializationsample/ets/model/GroupOwner/GroupOwner.class',
+      SERIAL_NAME,
       builder => {
         builder.element({ elementName: 'owner', descriptor: this.ownerSerializer.serialDescriptor });
         builder.element({ elementName: 'group', descriptor: this.groupsSerializer.serialDescriptor });
         builder.element({ elementName: 'group2', descriptor: this.groups2Serializer.serialDescriptor });
+        builder.element({ elementName: 'bar', descriptor: this.barSerializer.serialDescriptor });
         builder.element({ elementName: 'foo', descriptor: this.fooSerializer.serialDescriptor });
       }
     );
@@ -95,7 +112,8 @@ export class GroupOwnerSerializer<T, U> extends Serializer<GroupOwner<T, U>> {
       compositeEncoder.encodeSerializableElement(this.serialDescriptor, 0, this.ownerSerializer, value.owner);
       compositeEncoder.encodeSerializableElement(this.serialDescriptor, 1, this.groupsSerializer, value.group);
       compositeEncoder.encodeSerializableElement(this.serialDescriptor, 2, this.groups2Serializer, value.group2);
-      compositeEncoder.encodeSerializableElement(this.serialDescriptor, 3, this.fooSerializer, value.foo);
+      compositeEncoder.encodeSerializableElement(this.serialDescriptor, 3, this.barSerializer, value.bar);
+      compositeEncoder.encodeSerializableElement(this.serialDescriptor, 4, this.fooSerializer, value.foo);
     });
   }
 
@@ -105,7 +123,8 @@ export class GroupOwnerSerializer<T, U> extends Serializer<GroupOwner<T, U>> {
         compositeDecoder.decodeSerializableElement(this.serialDescriptor, 0, this.ownerSerializer),
         compositeDecoder.decodeSerializableElement(this.serialDescriptor, 1, this.groupsSerializer),
         compositeDecoder.decodeSerializableElement(this.serialDescriptor, 2, this.groups2Serializer),
-        compositeDecoder.decodeSerializableElement(this.serialDescriptor, 3, this.fooSerializer)
+        compositeDecoder.decodeSerializableElement(this.serialDescriptor, 3, this.barSerializer),
+        compositeDecoder.decodeSerializableElement(this.serialDescriptor, 4, this.fooSerializer)
       );
     });
   }
@@ -116,6 +135,7 @@ export class GroupOwnerSerializer<T, U> extends Serializer<GroupOwner<T, U>> {
  */
 export class GroupOwnerSerializerFactory extends SerializerFactory<GroupOwner<ESObject, ESObject>> {
   private static readonly REQUIRED_SERIALIZERS = 2;
+  readonly serialName: string = SERIAL_NAME;
 
   getSerializer(...genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<GroupOwner<ESObject, ESObject>> {
     this.validateSerializers(genericArgumentsSerializers);
