@@ -30,6 +30,7 @@ typedef enum JsonNodeType {
     JSON_NODE_TYPE_BOOLEAN,
     JSON_NODE_TYPE_ARRAY,
     JSON_NODE_TYPE_OBJECT,
+    JSON_NODE_TYPE_NULL,
 
     JSON_NODE_TYPE_INVALID = 255
 } JsonNodeType;
@@ -65,6 +66,12 @@ private:
     static napi_value GetKeyValueType(napi_env env, napi_callback_info info);
     static JsonNodeType GetValType(yyjson_val *val);
     static napi_value GetArrayValueType(napi_env env, napi_callback_info info);
+    static napi_value HasKey(napi_env env, napi_callback_info info);
+    static napi_value ToString(napi_env env, napi_callback_info info);
+    static napi_value GetValue(napi_env env, napi_callback_info info);
+    static napi_value GetValues(napi_env env, napi_callback_info info);
+    static yyjson_val *GetValueByKey(napi_env env, napi_callback_info info);
+    static napi_value CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue);
 
     yyjson_doc *doc_;
     yyjson_val *root_;

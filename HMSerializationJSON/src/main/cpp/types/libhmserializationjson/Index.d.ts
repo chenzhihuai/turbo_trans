@@ -32,8 +32,12 @@ export class RawJsonNode {
   getNumber: (key: string) => number | null;
   getBigInt: (key: string) => bigint | null;
   getBoolean: (key: string) => boolean | null;
-  getLength: () => number | null;
+  elementCount: () => number | null;
   getType: () => number | null; // JsonNodeType
-  getKeyValueType: (key: string) => number | null;
-  getArrayValueType: (idx: number) => number | null;
+  getValueTypeByKey: (key: string) => number | null;
+  getValueTypeByIndex: (idx: number) => number | null;
+  hasKey: (key: string) => boolean;
+  toString: () => string | null;
+  getValue: (key: string | null) => number | string | bigint | boolean | RawJsonNode | null;
+  values: () => List<number | string | bigint | boolean | RawJsonNode | null>;
 }
