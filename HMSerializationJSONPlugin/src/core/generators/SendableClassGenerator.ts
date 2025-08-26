@@ -1,4 +1,4 @@
-import { EnhancedAnalysisResult, EnhancedPropertyInfo, PropertyKind } from '../type';
+import { EnhancedAnalysisResult, EnhancedPropertyInfo, PropertyKind } from '../types/AnalysisTypes';
 
 /**
  * Sendable 类生成器

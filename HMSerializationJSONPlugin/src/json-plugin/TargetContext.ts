@@ -1,7 +1,8 @@
 import { Target } from '@ohos/hvigor-ohos-plugin'
-import { IModuleContext, ITargetContext } from '../framework'
 import { ModuleBuildProfile } from '@ohos/hvigor-ohos-plugin/src/options/build/module-build-profile'
-import { PathConstants } from './constants/PathConstants'
+import { PathConstants } from '../core'
+import { IModuleContext } from './interfaces/IModuleContext'
+import { ITargetContext } from './interfaces/ITargetContext'
 import path from 'path'
 
 export class TargetContextImpl implements ITargetContext {

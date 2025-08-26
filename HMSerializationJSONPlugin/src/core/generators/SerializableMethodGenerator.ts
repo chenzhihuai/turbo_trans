@@ -1,4 +1,4 @@
-import { EnhancedAnalysisResult, EnhancedPropertyInfo } from '../type';
+import { EnhancedAnalysisResult, EnhancedPropertyInfo } from '../types/AnalysisTypes';
 
 /**
  * IHMSerializable 接口方法生成器

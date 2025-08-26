@@ -1,8 +1,7 @@
-import { EnhancedAnalysisResult, EnhancedPropertyInfo, PropertyKind } from '../type';
-import { PathConstants } from '../constants/PathConstants';
-import { StringConstants } from '../constants/StringConstants';
-import { TypeMappingUtils } from './TypeMappingUtils';
-import { ITargetContext } from '../../framework';
+import { EnhancedAnalysisResult, EnhancedPropertyInfo, PropertyKind } from '../types/AnalysisTypes';
+import { PathConstants } from '../constants';
+import { StringConstants } from '../constants';
+import { TypeMappingUtils } from '../utils';
 
 /**
  * 智能导入管理器
@@ -17,7 +16,7 @@ export class ImportManager {
   /**
    * 根据分析结果分析所需的导入
    */
-  analyzeImports(results: EnhancedAnalysisResult[], context?: ITargetContext): void {
+  analyzeImports(results: EnhancedAnalysisResult[], moduleName?: string, allResults?: EnhancedAnalysisResult[]): void {
     // 基础导入（总是需要的）
     this.addCoreImports();
     this.addJsonImports();
@@ -25,8 +24,10 @@ export class ImportManager {
     this.addArkTSImports();
 
     // 根据生成内容分析需要的导入
+    // 使用allResults来判断类型是否为生成类型，如果没有提供则用results
+    const allResultsForAnalysis = allResults || results;
     for (const result of results) {
-      this.analyzeResultImports(result, results, context);
+      this.analyzeResultImports(result, allResultsForAnalysis, moduleName);
     }
   }
 
@@ -72,11 +73,11 @@ export class ImportManager {
   /**
    * 分析单个结果需要的导入
    */
-  private analyzeResultImports(result: EnhancedAnalysisResult, allResults: EnhancedAnalysisResult[], context?: ITargetContext): void {
+  private analyzeResultImports(result: EnhancedAnalysisResult, allResults: EnhancedAnalysisResult[], moduleName?: string): void {
     // 根据属性类型添加序列化器导入
     for (const prop of result.properties) {
       if (!prop.isTransient) {
-        this.analyzePropertyImports(prop, allResults, context);
+        this.analyzePropertyImports(prop, allResults, moduleName);
       }
     }
 
@@ -89,7 +90,7 @@ export class ImportManager {
   /**
    * 分析单个属性所需的导入
    */
-  private analyzePropertyImports(prop: EnhancedPropertyInfo, allResults: EnhancedAnalysisResult[], context?: ITargetContext): void {
+  private analyzePropertyImports(prop: EnhancedPropertyInfo, allResults: EnhancedAnalysisResult[], moduleName?: string): void {
     if (TypeMappingUtils.isPrimitiveType(prop.kind)) {
       const serializerType = this.getSerializerForType(prop.kind);
       if (serializerType) {
@@ -97,35 +98,35 @@ export class ImportManager {
       }
     } else if (TypeMappingUtils.isComplexType(prop.kind)) {
       // 复杂类型需要添加相应的序列化器导入
-      this.analyzeComplexTypeImports(prop, allResults, context);
+      this.analyzeComplexTypeImports(prop, allResults, moduleName);
     }
   }
 
   /**
    * 分析复杂类型所需的导入
    */
-  private analyzeComplexTypeImports(prop: EnhancedPropertyInfo, allResults: EnhancedAnalysisResult[], context?: ITargetContext): void {
+  private analyzeComplexTypeImports(prop: EnhancedPropertyInfo, allResults: EnhancedAnalysisResult[], moduleName?: string): void {
     if (prop.kind === PropertyKind.ARRAY) {
       this.coreImports.add(StringConstants.ARRAY_SERIALIZER);
       // 数组元素类型的序列化器也需要导入
       const elementType = TypeMappingUtils.extractBaseTypeName(prop.tsTypeText);
-      this.addElementTypeImports(elementType, allResults, context);
+      this.addElementTypeImports(elementType, allResults, moduleName);
     } else if (prop.kind === PropertyKind.MAP) {
       this.coreImports.add(StringConstants.MAP_SERIALIZER);
       // Map的键值类型序列化器也需要导入
       const typeParams = TypeMappingUtils.extractGenericTypeParameters(prop.tsTypeText);
-      typeParams.forEach((param: string) => this.addElementTypeImports(param, allResults, context));
+      typeParams.forEach((param: string) => this.addElementTypeImports(param, allResults, moduleName));
     } else if (prop.kind === PropertyKind.OBJECT) {
       // 自定义对象类型需要添加类型和序列化器导入
       const baseType = TypeMappingUtils.extractBaseTypeName(prop.tsTypeText);
-      this.addCustomTypeImports(baseType, allResults, context);
+      this.addCustomTypeImports(baseType, allResults, moduleName);
     }
   }
 
   /**
    * 添加自定义类型导入（类型 + 序列化器）
    */
-  private addCustomTypeImports(typeName: string, allResults: EnhancedAnalysisResult[], context?: ITargetContext): void {
+  private addCustomTypeImports(typeName: string, allResults: EnhancedAnalysisResult[], moduleName?: string): void {
     // 跳过泛型参数（如 T, U 等单个字母的类型）
     if (/^[A-Z]$/.test(typeName.trim())) {
       return;
@@ -139,15 +140,15 @@ export class ImportManager {
       this.localImports.add(`${typeName}|generated`);
     } else {
       // 如果不是生成的类型，使用 sourceRoots 路径导入
-      const moduleName = context?.context?.node?.getNodeName()?.toLowerCase() || 'unknown';
-      this.localImports.add(`${typeName}|source|${moduleName}`);
+      const moduleNameLower = moduleName?.toLowerCase() || 'unknown';
+      this.localImports.add(`${typeName}|source|${moduleNameLower}`);
     }
   }
 
   /**
    * 添加元素类型相关的导入
    */
-  private addElementTypeImports(typeName: string, allResults: EnhancedAnalysisResult[], context?: ITargetContext): void {
+  private addElementTypeImports(typeName: string, allResults: EnhancedAnalysisResult[], moduleName?: string): void {
     // 检查是否为基础类型
     const lowerType = typeName.toLowerCase().trim();
     switch (lowerType) {
@@ -165,7 +166,7 @@ export class ImportManager {
         break;
       default:
         // 对于自定义类型，添加类型和序列化器导入
-        this.addCustomTypeImports(typeName, allResults, context);
+        this.addCustomTypeImports(typeName, allResults, moduleName);
         break;
     }
   }
@@ -265,9 +266,9 @@ export class ImportManager {
   /**
    * 将导入语句添加到源文件
    */
-  addImportsToSourceFile(sf: any, results: EnhancedAnalysisResult[], context?: ITargetContext): void {
-    // 分析所需导入
-    this.analyzeImports(results, context);
+  addImportsToSourceFile(sf: any, results: EnhancedAnalysisResult[], moduleName?: string, allResults?: EnhancedAnalysisResult[]): void {
+    // 分析所需导入，如果提供了allResults，则用它来判断类型是否为生成类型
+    this.analyzeImports(results, moduleName, allResults);
     
     // 生成并添加导入语句
     const importStatements = this.generateImportStatements();

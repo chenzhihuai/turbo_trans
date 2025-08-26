@@ -4,9 +4,11 @@ import { serializationJsonGenerator } from "./HMSerializationJSONPlugin/dist/ind
 
 export default {
   system: appTasks,
-  plugins: [serializationJsonGenerator(hvigor, {
-    ignoreModuleNames: ['HMSerializationJSON', 'HMSerializationCore'],
-    scanDir: ['src/main/ets'],
-    saveGeneratedFile: false
-  })]
+  plugins: [
+    serializationJsonGenerator(hvigor, {
+      ignoreModuleNames: ['HMSerializationJSON', 'HMSerializationCore'],
+      scanDir: ['src/main/ets'],
+      saveGeneratedFile: false
+    })
+  ]
 }

@@ -16,11 +16,15 @@
     "registry": "https://registry.npmjs.org"
   },
   "dependencies": {
+    "@types/glob": "^8.1.0",
+    "chokidar": "^4.0.3",
+    "glob": "^10.4.5",
     "ts-morph": "^26.0.0"
   },
   "devDependencies": {
     "@ohos/hvigor": "^6.0.0",
     "@ohos/hvigor-ohos-plugin": "^6.0.0",
+    "@types/chokidar": "^2.1.7",
     "@types/node": "^24.2.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"

@@ -1,7 +1,7 @@
 import { PropertyDeclaration, Type, TypeFormatFlags, ClassDeclaration } from 'ts-morph';
-import { PropertyKind, EnhancedPropertyInfo, ConstructorParam } from '../type';
-import { TypeMappingUtils } from './TypeMappingUtils';
-import { StringConstants } from '../constants/StringConstants';
+import { PropertyKind, EnhancedPropertyInfo, ConstructorParam } from '../types/AnalysisTypes';
+import { TypeMappingUtils } from '../utils';
+import { StringConstants } from '../constants';
 
 /**
  * 类型分析器工具类

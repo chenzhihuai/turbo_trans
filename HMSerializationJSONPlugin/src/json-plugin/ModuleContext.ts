@@ -1,5 +1,5 @@
 import { FileUtil, HvigorNode } from '@ohos/hvigor'
-import { IModuleContext } from '../framework'
+import { IModuleContext } from './interfaces/IModuleContext'
 import fs from 'fs'
 
 export class ModuleContextImpl implements IModuleContext {
@@ -34,7 +34,10 @@ export class ModuleContextImpl implements IModuleContext {
         this.deepScan(resolvePath, file, scanFiles)
       })
     } else {
-      scanFiles.push(resolvePath)
+      // 只扫描.ets文件
+      if (resolvePath.endsWith('.ets')) {
+        scanFiles.push(resolvePath)
+      }
     }
   }
 }

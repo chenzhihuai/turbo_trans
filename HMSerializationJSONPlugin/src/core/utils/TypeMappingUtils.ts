@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-import { PropertyKind } from '../type';
-import { Logger } from '../../framework';
-import { StringConstants } from '../constants/StringConstants';
+import { PropertyKind } from '../types/AnalysisTypes';
+import { Logger } from './Logger';
+import { StringConstants } from '../constants';
 
 /**
  * 类型映射工具类

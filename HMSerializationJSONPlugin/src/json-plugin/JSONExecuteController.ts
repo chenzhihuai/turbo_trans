@@ -1,10 +1,12 @@
 import { HvigorNode } from '@ohos/hvigor'
 import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin'
+import { PathConstants, Logger } from '../core'
 import { TargetContextImpl } from './TargetContext'
 import { ModuleContextImpl } from './ModuleContext'
 import { SerializationJsonGeneratorOptions } from './type'
-import { PathConstants } from './constants/PathConstants'
-import { AbstractExecuteController, IModuleContext, ITask, Logger } from '../framework'
+import { AbstractExecuteController } from './base/AbstractExecuteController'
+import { ITask } from './interfaces/ITask'
+import { IModuleContext } from './interfaces/IModuleContext'
 import { CodeAnalysisTask, CodeGenerationTask } from './tasks'
 import fs from 'fs'
 import path from 'path'
@@ -51,7 +53,8 @@ export class JSONExecuteController extends AbstractExecuteController {
 
       if (fs.existsSync(generatedRootAbs) && !this.options.saveGeneratedFile) {
         Logger.info(`Cleaning generated directory: ${generatedRootAbs}`)
-        fs.rmSync(generatedRootAbs, { recursive: true, force: true })
+        // TODO: 暂定为不删除生成代码，使用hvigorw cleanGeneration命令进行删除
+        // fs.rmSync(generatedRootAbs, { recursive: true, force: true })
       } else {
         Logger.info(`No generated directory to clean: ${generatedRootAbs}, saveGeneratedFile: ${this.options.saveGeneratedFile}`)
       }
@@ -71,12 +74,17 @@ export class JSONExecuteController extends AbstractExecuteController {
     this.tasks.forEach(task => {
       this.node.registerTask({
         name: `${target.getTargetName()}@${task.taskName}`,
-        run: () => {
+        run: async () => {
           try {
-            task.run(targetContext)
+            const result = task.run(targetContext)
+            // 处理可能的Promise返回值
+            if (result instanceof Promise) {
+              await result
+            }
           } catch (e: unknown) {
             const error = e instanceof Error ? e : new Error(String(e))
             task.onError?.(error, targetContext)
+            throw error // 重新抛出错误以确保任务失败
           }
         },
         dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
