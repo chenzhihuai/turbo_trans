@@ -3,6 +3,7 @@
     "pages/Index",
     "pages/ManualRegisterExample",
     "pages/GenericSerializationExample",
-    "pages/RequiredExample"
+    "pages/RequiredExample",
+    "pages/JsonNodeTest"
   ]
 }

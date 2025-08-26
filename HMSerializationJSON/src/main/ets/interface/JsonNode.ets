@@ -13,6 +13,14 @@
  * limitations under the License.
  */
 
+export enum JsonNodeType {
+  JSON_OBJECT,
+  JSON_ARRAY,
+  JSON_PRIMITIVE,
+  JSON_NULL,
+  JSON_UNDEFINED
+};
+
 /**
  * todo by 叶宁 补充注释
  */
@@ -30,7 +38,18 @@ export interface JsonNode {
   jsonNull(): JsonNull;
 
   jsonUndefined(): JsonUndefined;
+
+  jsonType(): JsonNodeType;
+
+  toString(): string;
 }
+
+export enum PrimitiveType {
+  PRIMITIVE_STRING,
+  PRIMITIVE_NUMBER,
+  PRIMITIVE_BIGINT,
+  PRIMITIVE_BOOLEAN
+};
 
 export interface JsonPrimitive extends JsonNode {
   boolean(defaultValue?: boolean): boolean;
@@ -56,12 +75,22 @@ export interface JsonPrimitive extends JsonNode {
   bigint(defaultValue: undefined): bigint | undefined;
 
   bigint(defaultValue: null): bigint | null;
+
+  PrimitiveType(): PrimitiveType;
 }
 
 export interface JsonObject extends JsonNode, ReadonlyMap<string, JsonNode> {}
 
-export interface JsonArray extends JsonNode, ReadonlyArray<JsonNode> {}
+export interface JsonArray extends JsonNode {
+  get(index: number): JsonNode | null;
 
-export interface JsonNull extends JsonPrimitive {}
+  getCapacity(): number;
 
-export interface JsonUndefined extends JsonPrimitive {}
+  values(): IterableIterator<JsonNode>;
+
+  entries(): IterableIterator<[number, JsonNode]>;
+}
+
+export interface JsonNull extends JsonNode {}
+
+export interface JsonUndefined extends JsonNode {}

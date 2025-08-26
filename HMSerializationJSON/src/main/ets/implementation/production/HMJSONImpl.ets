@@ -24,8 +24,11 @@ import {
   TypeKey
 } from '@hadss/hmserialization-core';
 import { SerializationErrorCodes } from '@hadss/hmserialization-core/src/main/ets/interface/SerializationErrorCodes';
+import { RawJsonNode } from '../../../../../Index';
 import { HMJSONOptions, IHMJSON } from '../../interface/HMJSON';
 import { JsonTransformer } from '../../interface/internal/JsonTransformer';
+import { JsonNode } from '../../interface/JsonNode';
+import { JsonNodeImpl } from './JsonNodeImpl';
 import { JsonTransformerImpl } from './JsonTransformerImpl';
 
 /**
@@ -82,8 +85,9 @@ export class HMJSONImpl implements IHMJSON {
     throw new Error('Method not implemented.');
   }
 
-  parseToJsonNodeFromBuffer(buffer: ArrayBuffer): object {
-    throw new Error('Method not implemented.');
+  parseToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
+    const rawJsonNode = new RawJsonNode(buffer);
+    return new JsonNodeImpl(rawJsonNode, false);
   }
 
   decodeFromNode<T>(jsonNode: object, typeKey: TypeKey<T>): T {

@@ -16,8 +16,7 @@
 import { SerializersModule, TypeKey } from '@hadss/hmserialization-core';
 import { lang } from '@kit.ArkTS';
 import { HMJSONImpl } from '../implementation/production/HMJSONImpl';
-
-type JsonNode = object; // todo by 叶宁 修改为实际的类型
+import { JsonNode } from './JsonNode';
 
 /**
  * @brief HMSerialization entry interface for JSON serialization.
