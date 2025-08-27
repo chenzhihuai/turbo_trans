@@ -1,9 +1,10 @@
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor'
+import { IExecuteController } from './core'
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor'
-import { IExecuteController } from './json-plugin/interfaces/IExecuteController'
 import { JSONExecuteController } from './json-plugin/JSONExecuteController'
 import { SerializationJsonGeneratorOptions } from './json-plugin/type'
 import { PathConstants, StringConstants } from './core'
+import { CliExecuteController } from './cli/CliExecuteController'
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID
 const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = {
@@ -94,10 +95,9 @@ class CLIPluginManager {
         return
       }
       // 为每个子模块创建简化CLI插件实例
-      // TODO: cli环境待实现
-      // const cliPlugin = new SimpleCLICodeGenerationPlugin()
+      const cliPlugin = new CliExecuteController(subNode, options)
       // 注册任务但不需要apply到node，因为CLI是独立运行的
-      // cliPlugin.registerTasks()
+      cliPlugin.execute()
     })
   }
 }

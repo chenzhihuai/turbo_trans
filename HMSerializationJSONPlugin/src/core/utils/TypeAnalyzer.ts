@@ -99,10 +99,22 @@ export class TypeAnalyzer {
       return { hasConstructor: true, constructorParams: [] };
     }
     
-    const constructorParams: ConstructorParam[] = parameters.map(param => ({
-      name: param.getName(),
-      type: param.getTypeNode()?.getText() || StringConstants.TYPE_ANY
-    }));
+    const constructorParams: ConstructorParam[] = parameters.map(param => {
+      const paramName = param.getName();
+      const typeNode = param.getTypeNode();
+      const typeText = typeNode?.getText() || StringConstants.TYPE_ANY;
+      const isOptional = param.hasQuestionToken() || param.hasInitializer();
+      const hasDefault = param.hasInitializer();
+      const defaultValue = hasDefault ? param.getInitializer()?.getText() : undefined;
+
+      return {
+        name: paramName,
+        type: typeText,
+        isOptional,
+        hasDefault,
+        defaultValue
+      };
+    });
     
     return {
       hasConstructor: true,

@@ -1,15 +1,61 @@
-import { EnhancedAnalysisResult, EnhancedPropertyInfo, PropertyKind } from '../types/AnalysisTypes';
+import { EnhancedAnalysisResult, EnhancedPropertyInfo, PropertyKind } from '../types/AnalysisTypes'
+import { GenerationContext } from '../types/GenerationContext'
+import { ICodeGenerator } from '../interfaces/ICodeGenerator'
+import { Logger } from '../utils'
 
 /**
  * Sendable 类生成器
+ * 
  * 负责生成支持跨线程传递的 Sendable 版本类
+ * 实现 ICodeGenerator 接口，集成到组合模式架构中
+ * 
+ * 核心职责：
+ * 1. 判断类是否适合生成 Sendable 版本
+ * 2. 生成 Sendable 兼容的类定义
+ * 3. 提供原始对象转换方法
+ * 4. 处理 @Transient 字段的默认值
+ * 
+ * 设计特点：
+ * - 只处理 @Serializable(generateSendable: true) 的类
+ * - 只包含 Sendable 兼容的属性
+ * - 提供与原始类的双向转换
  */
-export class SendableClassGenerator {
+export class SendableClassGenerator implements ICodeGenerator {
 
   /**
-   * 生成 Sendable 版本的类
+   * 判断是否可以处理指定的分析结果
+   * 
+   * 只处理标记了 generateSendable: true 且包含 Sendable 兼容属性的类
+   *
+   * @param result 分析结果
+   * @returns 如果需要生成 Sendable 类返回 true
    */
-  generateSendableClass(result: EnhancedAnalysisResult): string {
+  canHandle(result: EnhancedAnalysisResult): boolean {
+    return this.shouldGenerateSendableClass(result)
+  }
+
+  /**
+   * 生成 Sendable 类代码
+   *
+   * @param sourceFile ts-morph 源文件对象
+   * @param result 分析结果
+   * @param context 生成上下文
+   */
+  generate(sourceFile: any, result: EnhancedAnalysisResult, context: GenerationContext): void {
+    const className = result.classNames
+    Logger.debug(`正在为类 ${className} 生成 Sendable 版本`)
+
+    const sendableClassCode = this.generateSendableClass(result)
+    sourceFile.insertText(sourceFile.getFullText().length, '\n' + sendableClassCode + '\n')
+  }
+
+  /**
+   * 生成 Sendable 版本的类代码
+   * 
+   * @param result 分析结果
+   * @returns Sendable 类代码字符串
+   */
+  private generateSendableClass(result: EnhancedAnalysisResult): string {
     const className = result.classNames;
     const sendableClassName = `Sendable${className}`;
     const sendableProperties = this.getSendableCompatibleProperties(result.properties);
@@ -112,12 +158,38 @@ ${assignments}
   }
 
   /**
+   * 判断是否应该生成 Sendable 类
+   * 
+   * 需要同时满足：
+   * 1. @Serializable 注解中 generateSendable: true
+   * 2. 类至少有一个 Sendable 兼容的属性
+   *
+   * @param result 分析结果
+   * @returns 是否应该生成 Sendable 类
+   */
+  private shouldGenerateSendableClass(result: EnhancedAnalysisResult): boolean {
+    const hasGenerateSendableOption = result.serializableOptions?.generateSendable === true
+    const canGenerate = this.canGenerateSendableClass(result)
+
+    if (hasGenerateSendableOption && !canGenerate) {
+      const incompatibleProps = this.getIncompatibleProperties(result.properties)
+      Logger.warn(
+        `类 ${result.classNames} 标记了 generateSendable: true，但包含不兼容的属性类型: ${incompatibleProps
+          .map(p => `${p.name}(${p.kind})`)
+          .join(', ')}`
+      )
+    }
+
+    return hasGenerateSendableOption && canGenerate
+  }
+
+  /**
    * 检查类是否可以生成 Sendable 版本
    * 类必须至少有一个 Sendable 兼容的非 @Transient 属性
    */
   canGenerateSendableClass(result: EnhancedAnalysisResult): boolean {
-    const compatibleProps = this.getSendableCompatibleProperties(result.properties);
-    return compatibleProps.length > 0;
+    const compatibleProps = this.getSendableCompatibleProperties(result.properties)
+    return compatibleProps.length > 0
   }
 
   /**
@@ -126,6 +198,13 @@ ${assignments}
   getIncompatibleProperties(properties: EnhancedPropertyInfo[]): EnhancedPropertyInfo[] {
     return properties.filter(prop => 
       !this.isSendableCompatible(prop)
-    );
+    )
+  }
+
+  /**
+   * 清理资源（可选实现）
+   */
+  dispose(): void {
+    Logger.debug('SendableClassGenerator 清理完成')
   }
 }

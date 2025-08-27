@@ -16,9 +16,7 @@
     "registry": "https://registry.npmjs.org"
   },
   "dependencies": {
-    "@types/glob": "^8.1.0",
     "chokidar": "^4.0.3",
-    "glob": "^10.4.5",
     "ts-morph": "^26.0.0"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 import { Logger } from '../../core'
-import { AbstractTask } from '../base/AbstractTask'
+import { AbstractTask } from '../../core'
 import { ITargetContext } from '../interfaces/ITargetContext'
 import { TaskConstants } from '../constants/TaskConstants'
 import { UnifiedCodeGenerationEngine } from '../../core/services/UnifiedCodeGenerationEngine'

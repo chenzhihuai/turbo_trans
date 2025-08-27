@@ -4,8 +4,7 @@ import { PathConstants, Logger } from '../core'
 import { TargetContextImpl } from './TargetContext'
 import { ModuleContextImpl } from './ModuleContext'
 import { SerializationJsonGeneratorOptions } from './type'
-import { AbstractExecuteController } from './base/AbstractExecuteController'
-import { ITask } from './interfaces/ITask'
+import { AbstractExecuteController, ITask } from '../core'
 import { IModuleContext } from './interfaces/IModuleContext'
 import { CodeAnalysisTask, CodeGenerationTask } from './tasks'
 import fs from 'fs'
@@ -76,11 +75,7 @@ export class JSONExecuteController extends AbstractExecuteController {
         name: `${target.getTargetName()}@${task.taskName}`,
         run: async () => {
           try {
-            const result = task.run(targetContext)
-            // 处理可能的Promise返回值
-            if (result instanceof Promise) {
-              await result
-            }
+            task.run(targetContext)
           } catch (e: unknown) {
             const error = e instanceof Error ? e : new Error(String(e))
             task.onError?.(error, targetContext)

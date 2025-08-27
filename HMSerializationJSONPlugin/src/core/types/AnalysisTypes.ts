@@ -35,6 +35,9 @@ export interface SerializableOptions {
 export interface ConstructorParam {
   name: string;
   type: string;
+  isOptional?: boolean;      // 是否为可选参数
+  hasDefault?: boolean;      // 是否有默认值
+  defaultValue?: string;     // 默认值（如果有）
 }
 
 /**
