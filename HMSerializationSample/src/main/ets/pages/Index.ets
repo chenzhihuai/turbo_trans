@@ -13,41 +13,36 @@
  * limitations under the License.
  */
 
-import { hilog } from '@kit.PerformanceAnalysisKit';
-import { SampleConstants } from '../constants/SampleConstants';
+import { HMDefaultGlobalAnimator, HMNavigation } from '@hadss/hmrouter';
+import { AttributeUpdater } from '@kit.ArkUI';
+import { NavigationConstants } from '../common/constants/NavigationConstants';
+import { PageRouteConstants } from '../common/constants/PageRouteConstants';
 
-/**
- * Hilog tag used in this page.
- */
-const TAG = 'index page';
+
+class MyNavModifier extends AttributeUpdater<NavigationAttribute> {
+  initializeModifier(instance: NavigationAttribute): void {
+    instance.hideNavBar(true);
+  }
+}
 
 @Entry
 @Component
 struct Index {
+  modifier: MyNavModifier = new MyNavModifier();
+
   build() {
-    Column({ space: 10 }) {
-      Button('Manual register example')
-        .onClick(() => this.pushUrl('pages/ManualRegisterExample'));
-
-      Button('Generic serialization example')
-        .onClick(() => this.pushUrl('pages/GenericSerializationExample'));
-
-      Button('RequiredExample')
-        .onClick(() => this.pushUrl('pages/RequiredExample'));
-
-      Button('JsonNodeTest')
-        .onClick(() => this.pushUrl('pages/JsonNodeTest'));
+    Column() {
+      HMNavigation({
+        navigationId: NavigationConstants.MAIN_NAVIGATION_ID,
+        homePageUrl: PageRouteConstants.MAIN_PAGE,
+        options: {
+          modifier: this.modifier,
+          standardAnimator: HMDefaultGlobalAnimator.STANDARD_ANIMATOR
+        }
+      });
     }
     .height('100%')
-    .width('100%');
-  }
-
-  async pushUrl(url: string): Promise<void> {
-    try {
-      await this.getUIContext().getRouter().pushUrl({ url: url });
-      hilog.info(SampleConstants.DOMAIN, TAG, `push url success: ${url}`);
-    } catch (e) {
-      hilog.error(SampleConstants.DOMAIN, TAG, `push url failed: ${e}`);
-    }
+    .width('100%')
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM]);
   }
 }

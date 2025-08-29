@@ -3,6 +3,186 @@
     {
       "name": "page_text_font_size",
       "value": "50fp"
+    },
+    {
+      "name": "vp_04",
+      "value": "-4vp"
+    },
+    {
+      "name": "vp_2",
+      "value": "2vp"
+    },
+    {
+      "name": "vp_8",
+      "value": "8vp"
+    },
+    {
+      "name": "vp_12",
+      "value": "12vp"
+    },
+    {
+      "name": "vp_16",
+      "value": "16vp"
+    },
+    {
+      "name": "vp_40",
+      "value": "40vp"
+    },
+    {
+      "name": "cell_min_height",
+      "value": "48vp"
+    },
+    {
+      "name": "font_title",
+      "value": "20vp"
+    },
+    {
+      "name": "font_lg",
+      "value": "18vp"
+    },
+    {
+      "name": "font_md",
+      "value": "16vp"
+    },
+    {
+      "name": "font_sm",
+      "value": "14vp"
+    },
+    {
+      "name": "title_margin_top",
+      "value": "18vp"
+    },
+    {
+      "name": "title_margin_bottom",
+      "value": "8vp"
+    },
+    {
+      "name": "desc_line_height",
+      "value": "28vp"
+    },
+    {
+      "name": "cell_title_line_height",
+      "value": "22vp"
+    },
+    {
+      "name": "cell_description_line_height",
+      "value": "20vp"
+    },
+    {
+      "name": "link_margin_left",
+      "value": "20vp"
+    },
+    {
+      "name": "build_dialog_title_font_size",
+      "value": "20fp"
+    },
+    {
+      "name": "build_dialog_title_line_height",
+      "value": "27vp"
+    },
+    {
+      "name": "build_dialog_title_margin_bottom",
+      "value": "15vp"
+    },
+    {
+      "name": "build_dialog_subtitle_font_size",
+      "value": "14fp"
+    },
+    {
+      "name": "build_dialog_subtitle_line_height",
+      "value": "19vp"
+    },
+    {
+      "name": "build_dialog_subtitle_margin_bottom",
+      "value": "8vp"
+    },
+    {
+      "name": "cancel_line_height",
+      "value": "40vp"
+    },
+    {
+      "name": "divider_height",
+      "value": "24vp"
+    },
+    {
+      "name": "divider_margin_top",
+      "value": "12vp"
+    },
+    {
+      "name": "exit_text_line_height",
+      "value": "40vp"
+    },
+    {
+      "name": "build_dialog_padding_top",
+      "value": "15vp"
+    },
+    {
+      "name": "build_dialog_padding_bottom",
+      "value": "15vp"
+    },
+    {
+      "name": "build_dialog_padding_left",
+      "value": "25vp"
+    },
+    {
+      "name": "build_dialog_padding_right",
+      "value": "25vp"
+    },
+    {
+      "name": "build_dialog_border_radius",
+      "value": "32vp"
+    },
+    {
+      "name": "log_display_area_column_space",
+      "value": "12vp"
+    },
+    {
+      "name": "log_display_area_margin_top",
+      "value": "18vp"
+    },
+    {
+      "name": "log_display_area_margin_bottom",
+      "value": "8vp"
+    },
+    {
+      "name": "log_display_area_line_height",
+      "value": "26vp"
+    },
+    {
+      "name": "log_display_area_min_height",
+      "value": "120vp"
+    },
+    {
+      "name": "log_display_area_max_height",
+      "value": "300vp"
+    },
+    {
+      "name": "log_display_area_margin",
+      "value": "16vp"
+    },
+    {
+      "name": "back_image_width",
+      "value": "40vp"
+    },
+    {
+      "name": "back_image_height",
+      "value": "40vp"
+    },
+    {
+      "name": "navBar_title_height",
+      "value": "56vp"
+    },
+    {
+      "name": "developer_scenario_case_font_size",
+      "value": "30fp"
+    },
+    {
+      "name": "developer_scenario_case_margin_top",
+      "value": "68vp"
+    },
+    {
+      "name": "developer_scenario_case_margin_bottom",
+      "value": "18vp"
     }
   ]
 }

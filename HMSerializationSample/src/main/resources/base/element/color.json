@@ -3,6 +3,58 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "main_content_background",
+      "value": "#F1F3F5"
+    },
+    {
+      "name": "tab_selected",
+      "value": "#0A59F7"
+    },
+    {
+      "name": "tab_normal",
+      "value": "#8A8A8A"
+    },
+    {
+      "name": "load_font",
+      "value": "#999999"
+    },
+    {
+      "name": "background_primary",
+      "value": "#FFf1f3f5"
+    },
+    {
+      "name": "text_primary",
+      "value": "#E6000000"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#99000000"
+    },
+    {
+      "name": "text_red",
+      "value": "#FFE84026"
+    },
+    {
+      "name": "text_blue",
+      "value": "#FF0A59f7"
+    },
+    {
+      "name": "comp_background_tertiary",
+      "value": "#0D000000"
+    },
+    {
+      "name": "color_white",
+      "value": "#FFFFFFFF"
+    },
+    {
+      "name": "cell_border_color",
+      "value": "#0D000000"
+    },
+    {
+      "name": "divider_color",
+      "value": "#0000000C"
     }
   ]
 }
