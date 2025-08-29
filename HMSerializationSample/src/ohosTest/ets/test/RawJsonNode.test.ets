@@ -150,8 +150,10 @@ export default function RawJsonNodeTest() {
       let atObj = node.at('/object');
       expect(atObj instanceof JsonNode).assertEqual(true);
       if (atObj != null) {
-        let obj1Value = atObj.getString("obj1");
-        expect(obj1Value == "objVal1").assertEqual(true);
+        if (atObj instanceof JsonNode) {
+          let obj1Value = atObj.getString("obj1");
+          expect(obj1Value == "objVal1").assertEqual(true);
+        }
       }
 
       let obj = node.getObject('object');
@@ -181,7 +183,7 @@ export default function RawJsonNodeTest() {
       let dbl = node.getNumber('double');
       expect(dbl == 5.5).assertEqual(true);
 
-      let bigIntValue: bigint | null = node.getBigInt('bigInt');
+      let bigIntValue: bigint | null | undefined = node.getBigInt('bigInt');
       let bigIntStr = bigIntValue?.toString();
       if (bigIntStr != '9223372036854775807') {
         expect(false).assertEqual(true);
@@ -303,6 +305,70 @@ export default function RawJsonNodeTest() {
           expect(val == 456).assertEqual(true);
         }
       }
+    })
+
+    it('jsonTest8', 0, () => {
+      let inputStr: string = '{"a":null}';
+      let node: JsonNode = new JsonNode(inputStr);
+      node.decodeFromArrayBuffer();
+
+      let value = node.getValue(null);
+      expect(value instanceof JsonNode).assertEqual(true);
+      if (value instanceof JsonNode) {
+        expect(value.hasKey('a')).assertEqual(true);
+        expect(value.getValue('a') == null).assertEqual(true);
+      }
+    })
+
+    it('jsonTest9', 0, () => {
+      let inputStr: string = '{"a":123}';
+      let node: JsonNode = new JsonNode(inputStr);
+      node.decodeFromArrayBuffer();
+
+      let value = node.getValue(null);
+      expect(value instanceof JsonNode).assertEqual(true);
+      if (value instanceof JsonNode) {
+        expect(value.hasKey('a')).assertEqual(true);
+        expect(value.getValue('a')?.toString() == "123").assertEqual(true);
+      }
+    })
+
+    it('jsonTest10', 0, () => {
+      let inputStr: string =
+        '{"arr":[1,true,5.5,18446744073709551615,[2,null]], "object":{"str":"hello world","ubigint":1,"bigint":-2,"dbl":5.5,"bool":true,"arr":[6,7,8],"obj":{"numInt":995,"a1":"av1"},"nul":null}}';
+      let node: JsonNode = new JsonNode(inputStr);
+      node.decodeFromArrayBuffer();
+
+      let value = node.at("/arr");
+      expect(value instanceof JsonNode).assertEqual(true);
+
+      value = node.at("/arr/0");
+      expect(value?.toString() == "1").assertEqual(true);
+      value = node.at("/arr/1");
+      expect(value).assertEqual(true);
+      value = node.at("/arr/2");
+      expect(value == 5.5).assertEqual(true);
+      value = node.at("/arr/3");
+      expect(value?.toString() == "18446744073709551615").assertEqual(true);
+      value = node.at("/arr/4");
+      expect(value instanceof JsonNode).assertEqual(true);
+      value = node.at("/arr/4/0");
+      expect(value?.toString() == "2").assertEqual(true);
+      value = node.at("/arr/4/1");
+      expect(value == null).assertEqual(true);
+
+      value = node.at("/object");
+      expect(value instanceof JsonNode).assertEqual(true);
+      value = node.at("/object/str");
+      expect(value == "hello world").assertEqual(true);
+      value = node.at("/object/bigint");
+      expect(value?.toString() == "-2").assertEqual(true);
+      value = node.at("/object/bool");
+      expect(value).assertEqual(true);
+      value = node.at("/object/arr");
+      expect(value instanceof JsonNode).assertEqual(true);
+      value = node.at("/object/arr/0");
+      expect(value?.toString() == "6").assertEqual(true);
     })
   })
 }

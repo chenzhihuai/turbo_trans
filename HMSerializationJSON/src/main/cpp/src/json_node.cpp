@@ -192,6 +192,7 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
         JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Get data object, new failed");
         return nullptr;
     }
+    napi_value result = nullptr;
     do {
         status = napi_get_value_string_utf8(env, args[0], data, path_len + 1, &path_len);
         if (status != napi_ok) {
@@ -230,38 +231,15 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
             break;
         }
 
-        napi_value cons;
-        status = napi_get_reference_value(env, g_ref, &cons);
-        if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get data object, napi get reference value failed(%{public}d).", status);
-            break;
-        }
-        napi_value instance = nullptr;
-        status = napi_new_instance(env, cons, 0, nullptr, &instance);
-        if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get data object, napi new instance failed(%{public}d).", status);
-            break;
-        }
-        JsonNode *newObj = nullptr;
-        status = napi_unwrap_sendable(env, instance, (void **)&newObj);
-        if (status != napi_ok) {
-            OH_LOG_WARN(LOG_APP, "Get data object, new object unwrap failed(%{public}d).", status);
-            break;
-        }
-        newObj->root_ = res;
-
-        delete[] data;
-        data = nullptr;
+        result = CreateNapiValueByJsonValue(env, res);
 
         OH_LOG_DEBUG(LOG_APP, "Get data object end");
-
-        return instance;
     } while (0);
 
     delete[] data;
     data = nullptr;
 
-    return nullptr;
+    return result;
 }
 
 napi_value JsonNode::At(napi_env env, napi_callback_info info) {
@@ -523,8 +501,37 @@ napi_value JsonNode::GetArrayValue(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetLength(napi_env env, napi_callback_info info) {
-    OH_LOG_DEBUG(LOG_APP, "Get node length start");
+napi_value JsonNode::GetArrayValues(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get array values start");
+
+    napi_value jsThis;
+    napi_get_cb_info(env, info, 0, nullptr, &jsThis, nullptr);
+
+    napi_value arrKeys = nullptr;
+    napi_create_array(env, &arrKeys);
+
+    JsonNode *obj = nullptr;
+    napi_unwrap_sendable(env, jsThis, (void **)&obj);
+    if ((obj == nullptr) || (obj->root_ == nullptr)) {
+        OH_LOG_INFO(LOG_APP, "Get array values, napi unwrap fail");
+        return arrKeys;
+    }
+
+    size_t arrSize = yyjson_arr_size(obj->root_);
+    for (size_t index = 0; index < arrSize; index++) {
+        yyjson_val *objValue = yyjson_arr_get(obj->root_, index);
+        napi_value napiValue = CreateNapiValueByJsonValue(env, objValue);
+        if (napiValue == nullptr) {
+            OH_LOG_INFO(LOG_APP, "Get values value failed");
+        }
+        napi_set_element(env, arrKeys, index, napiValue);
+    }
+
+    return arrKeys;
+}
+
+napi_value JsonNode::ElementCount(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get node element count start");
 
     napi_value jsThis;
     napi_get_cb_info(env, info, 0, nullptr, &jsThis, nullptr);
@@ -535,7 +542,7 @@ napi_value JsonNode::GetLength(napi_env env, napi_callback_info info) {
     JsonNode *obj = nullptr;
     napi_unwrap_sendable(env, jsThis, (void **)&obj);
     if ((obj == nullptr) || (obj->root_ == nullptr)) {
-        OH_LOG_WARN(LOG_APP, "Get node length, napi unwrap fail");
+        OH_LOG_WARN(LOG_APP, "Get node element count, napi unwrap fail");
         return nullptr;
     }
 
@@ -544,7 +551,7 @@ napi_value JsonNode::GetLength(napi_env env, napi_callback_info info) {
     } else if (yyjson_is_obj(obj->root_)) {
         length = yyjson_obj_size(obj->root_);
     } else {
-        OH_LOG_WARN(LOG_APP, "Get node length, it is not array or object");
+        OH_LOG_WARN(LOG_APP, "Get node element count, it is not array or object");
     }
     napi_create_uint32(env, length, &result);
 
@@ -654,8 +661,8 @@ yyjson_val *JsonNode::GetValueByKey(napi_env env, napi_callback_info info) {
     return objValue;
 }
 
-napi_value JsonNode::GetKeyValueType(napi_env env, napi_callback_info info) {
-    OH_LOG_DEBUG(LOG_APP, "Get key value type start");
+napi_value JsonNode::GetValueTypeByKey(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get value type by key to start");
 
     napi_value result = nullptr;
     yyjson_val *objValue = GetValueByKey(env, info);
@@ -666,8 +673,8 @@ napi_value JsonNode::GetKeyValueType(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetArrayValueType(napi_env env, napi_callback_info info) {
-    OH_LOG_DEBUG(LOG_APP, "Get array value type start");
+napi_value JsonNode::GetValueTypeByIndex(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "Get array value type by index to start");
 
     napi_value jsThis;
     size_t argc = 1;
@@ -675,26 +682,26 @@ napi_value JsonNode::GetArrayValueType(napi_env env, napi_callback_info info) {
 
     napi_get_cb_info(env, info, &argc, args, &jsThis, nullptr);
     if (argc < 1) {
-        OH_LOG_WARN(LOG_APP, "Get array value type, para is null.");
+        OH_LOG_WARN(LOG_APP, "Get array value type by index, para is null.");
         return nullptr;
     }
     JsonNode *obj = nullptr;
     napi_unwrap_sendable(env, jsThis, (void **)&obj);
     if ((obj == nullptr) || (obj->root_ == nullptr)) {
-        OH_LOG_WARN(LOG_APP, "Get array value type, napi unwrap fail");
+        OH_LOG_WARN(LOG_APP, "Get array value type by index, napi unwrap fail");
         return nullptr;
     }
 
     uint32_t index = 0;
     if (napi_get_value_uint32(env, args[0], &index) != napi_ok) {
-        OH_LOG_WARN(LOG_APP, "Get array value type, para is not uint32.");
+        OH_LOG_WARN(LOG_APP, "Get array value type by index, para is not uint32.");
         return nullptr;
     }
     OH_LOG_DEBUG(LOG_APP, "Get array value type index：%{public}u", index);
 
     size_t arrSize = yyjson_arr_size(obj->root_);
     if (index >= arrSize) {
-        OH_LOG_WARN(LOG_APP, "Get array value type, index >= arrSize(%{public}u)", arrSize);
+        OH_LOG_WARN(LOG_APP, "Get array value by index, index >= arrSize(%{public}u)", arrSize);
         return nullptr;
     }
     napi_value result = nullptr;
@@ -822,14 +829,15 @@ napi_value JsonNode::Init(napi_env env, napi_value exports) {
         {"getObject", nullptr, GetObject, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getArray", nullptr, GetArray, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getArrayValue", nullptr, GetArrayValue, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getArrayValues", nullptr, GetArrayValues, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getString", nullptr, GetString, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getNumber", nullptr, GetNumber, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getBigInt", nullptr, GetBigInt, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getBoolean", nullptr, GetBoolean, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"elementCount", nullptr, GetLength, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"elementCount", nullptr, ElementCount, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getType", nullptr, GetType, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"getValueTypeByKey", nullptr, GetKeyValueType, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"getValueTypeByIndex", nullptr, GetArrayValueType, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getValueTypeByKey", nullptr, GetValueTypeByKey, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"getValueTypeByIndex", nullptr, GetValueTypeByIndex, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"hasKey", nullptr, HasKey, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toString", nullptr, ToString, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getValue", nullptr, GetValue, nullptr, nullptr, nullptr, napi_default, nullptr},

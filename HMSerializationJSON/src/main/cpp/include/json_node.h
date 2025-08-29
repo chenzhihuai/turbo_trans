@@ -23,7 +23,7 @@ typedef enum JsonDataType {
 
 typedef enum JsonNodeType {
     JSON_NODE_TYPE_STRING,
-    JSON_NODE_TYPE_INT,
+    JSON_NODE_TYPE_INT, // retain
     JSON_NODE_TYPE_UBIGINT,
     JSON_NODE_TYPE_BIGINT,
     JSON_NODE_TYPE_DOUBLE,
@@ -56,16 +56,17 @@ private:
     static napi_value GetObject(napi_env env, napi_callback_info info);
     static napi_value GetArray(napi_env env, napi_callback_info info);
     static napi_value GetArrayValue(napi_env env, napi_callback_info info);
+    static napi_value GetArrayValues(napi_env env, napi_callback_info info);
     static napi_value GetString(napi_env env, napi_callback_info info);
     static napi_value GetNumber(napi_env env, napi_callback_info info);
     static napi_value GetBigInt(napi_env env, napi_callback_info info);
     static napi_value GetBoolean(napi_env env, napi_callback_info info);
 
-    static napi_value GetLength(napi_env env, napi_callback_info info);
+    static napi_value ElementCount(napi_env env, napi_callback_info info);
     static napi_value GetType(napi_env env, napi_callback_info info);
-    static napi_value GetKeyValueType(napi_env env, napi_callback_info info);
+    static napi_value GetValueTypeByKey(napi_env env, napi_callback_info info);
     static JsonNodeType GetValType(yyjson_val *val);
-    static napi_value GetArrayValueType(napi_env env, napi_callback_info info);
+    static napi_value GetValueTypeByIndex(napi_env env, napi_callback_info info);
     static napi_value HasKey(napi_env env, napi_callback_info info);
     static napi_value ToString(napi_env env, napi_callback_info info);
     static napi_value GetValue(napi_env env, napi_callback_info info);
