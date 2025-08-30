@@ -60,9 +60,31 @@ export abstract class PrimitiveKind implements SerialKind {
 
 export namespace PrimitiveKind {
 
+  export class UndefinedKind extends PrimitiveKind {
+    static readonly INSTANCE = new UndefinedKind();
+    readonly name = 'undefined';
+
+    private constructor() {
+      super();
+    }
+  }
+
+  export const UNDEFINED: UndefinedKind = UndefinedKind.INSTANCE;
+
+  export class NullKind extends PrimitiveKind {
+    static readonly INSTANCE = new NullKind();
+    readonly name = 'null';
+
+    private constructor() {
+      super();
+    }
+  }
+
+  export const NULL: NullKind = NullKind.INSTANCE;
+
   export class BooleanKind extends PrimitiveKind {
     static readonly INSTANCE = new BooleanKind();
-    readonly name = 'Boolean';
+    readonly name = 'boolean';
 
     private constructor() {
       super();
@@ -73,7 +95,7 @@ export namespace PrimitiveKind {
 
   export class NumberKind extends PrimitiveKind {
     static readonly INSTANCE = new NumberKind();
-    readonly name = 'Number';
+    readonly name = 'number';
 
     private constructor() {
       super();
@@ -84,7 +106,7 @@ export namespace PrimitiveKind {
 
   export class StringKind extends PrimitiveKind {
     static readonly INSTANCE = new StringKind();
-    readonly name = 'String';
+    readonly name = 'string';
 
     private constructor() {
       super();
@@ -95,7 +117,7 @@ export namespace PrimitiveKind {
 
   export class BigintKind extends PrimitiveKind {
     static readonly INSTANCE = new BigintKind();
-    readonly name = 'Bigint';
+    readonly name = 'bigint';
 
     private constructor() {
       super();

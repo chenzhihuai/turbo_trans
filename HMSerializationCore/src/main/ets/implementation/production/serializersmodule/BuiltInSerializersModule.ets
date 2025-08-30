@@ -18,13 +18,18 @@ import { ArraySerializerFactory } from '../serializer/ArraySerializer';
 import { BigintSerializer } from '../serializer/BigintSerializer';
 import { BooleanSerializer } from '../serializer/BooleanSerializer';
 import { MapSerializerFactory } from '../serializer/MapSerializer';
+import { NullSerializer } from '../serializer/NullSerializer';
 import { NumberSerializer } from '../serializer/NumberSerializer';
+import { SetSerializerFactory } from '../serializer/SetSerializer';
 import { StringSerializer } from '../serializer/StringSerializer';
+import { UndefinedSerializer } from '../serializer/UndefinedSerializer';
 
 /**
  * @Brief SerializersModule that contains primitive types serializers.
  */
 const PRIMITIVE_SERIALIZERS_MODULE = serializersModule(builder => {
+  builder.contextual(PrimitiveTypeKey.UNDEFINED, UndefinedSerializer.INSTANCE);
+  builder.contextual(PrimitiveTypeKey.NULL, NullSerializer.INSTANCE);
   builder.contextual(PrimitiveTypeKey.BOOLEAN, BooleanSerializer.INSTANCE);
   builder.contextual(PrimitiveTypeKey.NUMBER, NumberSerializer.INSTANCE);
   builder.contextual(PrimitiveTypeKey.STRING, StringSerializer.INSTANCE);
@@ -37,5 +42,6 @@ const PRIMITIVE_SERIALIZERS_MODULE = serializersModule(builder => {
 export const BUILT_IN_SERIALIZERS_MODULE = serializersModule(builder => {
   builder.include(PRIMITIVE_SERIALIZERS_MODULE);
   builder.contextual(Array, new ArraySerializerFactory());
+  builder.contextual(Set, new SetSerializerFactory());
   builder.contextual(Map, new MapSerializerFactory());
 });

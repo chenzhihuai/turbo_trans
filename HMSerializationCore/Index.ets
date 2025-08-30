@@ -48,7 +48,7 @@ export { buildClassSerialDescriptor,
   SerialDescriptorBuilder,
   ClassElement } from './src/main/ets/implementation/production/descriptor/ClassSerialDescriptor';
 
-export { ArraySerializerDescriptor } from './src/main/ets/implementation/production/descriptor/CollectionDescriptors';
+export { ArraySerialDescriptor } from './src/main/ets/implementation/production/descriptor/CollectionDescriptors';
 
 export { BUILT_IN_SERIALIZERS_MODULE
 } from './src/main/ets/implementation/production/serializersmodule/BuiltInSerializersModule';
@@ -67,10 +67,14 @@ export { BigintSerializer } from './src/main/ets/implementation/production/seria
 
 export { ArraySerializer } from './src/main/ets/implementation/production/serializer/ArraySerializer';
 
+export { SetSerializer } from './src/main/ets/implementation/production/serializer/SetSerializer';
+
 export { MapSerializer } from './src/main/ets/implementation/production/serializer/MapSerializer';
 
-export { PlainJsonEncoder } from './src/main/ets/implementation/production/encoding/PlainJsonEncoding';
+export { PolymorphicSerializer } from './src/main/ets/implementation/production/serializer/PolymorphicSerializer';
 
-export { PlainJsonDecoder } from './src/main/ets/implementation/production/decoding/PlainJsonDecoding';
+export { UnionTypeSerializer } from './src/main/ets/implementation/production/serializer/UnionTypeSerializer';
 
 export { ObjectUtils } from './src/main/ets/util/ObjectUtils';
+
+export { TypeUtils } from './src/main/ets/util/TypeUtils';

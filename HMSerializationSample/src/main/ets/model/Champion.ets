@@ -55,10 +55,16 @@ export class Champion {
 /**
  * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
  */
+const SERIAL_NAME = 'hmserializationsample/ets/model/Champion/Champion.class';
+
+/**
+ * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
+ */
 export class ChampionSerializer extends Serializer<Champion> {
   static readonly INSTANCE = new ChampionSerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
-    'hmserializationsample/ets/model/Champion/Champion.class',
+    SERIAL_NAME,
     builder => {
       builder.element({ elementName: 'winner', descriptor: PersonSerializer.INSTANCE.serialDescriptor });
       builder.element({ elementName: 'cashPrize', descriptor: BigintSerializer.INSTANCE.serialDescriptor });

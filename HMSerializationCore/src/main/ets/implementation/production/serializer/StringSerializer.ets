@@ -20,12 +20,21 @@ import { PrimitiveKind } from '../../../interface/SerialKind';
 import { PrimitiveSerialDescriptor } from '../descriptor/PrimitiveSerialDescriptor';
 
 /**
- * todo by 叶宁 补充注释
+ * The serial name for string type.
+ */
+const SERIAL_NAME = 'string';
+
+/**
+ * @brief The serializer for string type.
  */
 export class StringSerializer extends Serializer<string> {
+  /**
+   * The single instance.
+   */
   static readonly INSTANCE = new StringSerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
-    'string',
+    this.serialName,
     PrimitiveKind.STRING,
   );
 

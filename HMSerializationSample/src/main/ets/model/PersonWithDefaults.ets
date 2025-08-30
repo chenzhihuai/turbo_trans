@@ -42,10 +42,17 @@ export class PersonWithDefaults {
 /**
  * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
  */
+// todo by 叶宁，这样定的好不好，注意没加main!
+const SERIAL_NAME = 'hmserializationsample/ets/model/PersonWithDefaults/PersonWithDefaults.class';
+
+/**
+ * AUTO-GENERATED CONTENT - DO NOT MODIFY MANUALLY.
+ */
 export class PersonWithDefaultsSerializer extends Serializer<PersonWithDefaults> {
   static readonly INSTANCE = new PersonWithDefaultsSerializer();
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
-    'hmserializationsample/ets/model/PersonWithDefaults/PersonWithDefaults.class', // todo by 叶宁，这样定的好不好，注意没加main!
+    SERIAL_NAME,
     builder => {
       builder.element({ elementName: 'gender', descriptor: BooleanSerializer.INSTANCE.serialDescriptor });
       builder.element({ elementName: 'age', descriptor: NumberSerializer.INSTANCE.serialDescriptor });

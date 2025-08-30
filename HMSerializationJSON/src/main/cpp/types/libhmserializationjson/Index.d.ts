@@ -23,21 +23,22 @@ export class RawJsonNode {
   constructor(inputJson?: ArrayBuffer | string);
 
   decodeFromArrayBuffer: () => void;
-  at: (path: string) => RawJsonNode | null;
+  at: (path: string) => number | string | bigint | boolean | RawJsonNode | null | undefined;
   keys: () => List<string>;
-  getObject: (key: string) => RawJsonNode | null;
-  getArray: (key: string) => RawJsonNode | null;
-  getArrayValue: (idx: number) => number | string | bigint | boolean | RawJsonNode | null;
-  getString: (key: string) => string | null;
-  getNumber: (key: string) => number | null;
-  getBigInt: (key: string) => bigint | null;
-  getBoolean: (key: string) => boolean | null;
-  elementCount: () => number | null;
-  getType: () => number | null; // JsonNodeType
-  getValueTypeByKey: (key: string) => number | null;
-  getValueTypeByIndex: (idx: number) => number | null;
+  values: () => List<number | string | bigint | boolean | RawJsonNode | null | undefined>;
+  getObject: (key: string) => RawJsonNode | null | undefined;
+  getArray: (key: string) => RawJsonNode | null | undefined;
+  getArrayValue: (idx: number) => number | string | bigint | boolean | RawJsonNode | null | undefined;
+  getArrayValues: () => List<number | string | bigint | boolean | RawJsonNode | null | undefined>;
+  getString: (key: string) => string | null | undefined;
+  getNumber: (key: string) => number | null | undefined;
+  getBigInt: (key: string) => bigint | null | undefined;
+  getBoolean: (key: string) => boolean | null | undefined;
+  elementCount: () => number | null | undefined;
+  getType: () => number | null | undefined; // JsonNodeType
+  getValueTypeByKey: (key: string) => number | null | undefined;
+  getValueTypeByIndex: (idx: number) => number | null | undefined;
   hasKey: (key: string) => boolean;
-  toString: () => string | null;
-  getValue: (key: string | null) => number | string | bigint | boolean | RawJsonNode | null;
-  values: () => List<number | string | bigint | boolean | RawJsonNode | null>;
+  toString: () => string | null | undefined;
+  getValue: (key: string | null) => number | string | bigint | boolean | RawJsonNode | null | undefined;
 }

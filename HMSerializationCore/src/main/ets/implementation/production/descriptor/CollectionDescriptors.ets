@@ -12,33 +12,49 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { SerialDescriptor } from "../../../interface/SerialDescriptor";
-import { ArrayLikeSerialDescriptor } from "./ArrayLikeDescriptor";
-import { MapLikeSerialDescriptor } from "./MapLikeDescriptor";
+import { SerialDescriptor } from '../../../interface/SerialDescriptor';
+import { ArrayLikeSerialDescriptor } from './ArrayLikeDescriptor';
+import { MapLikeSerialDescriptor } from './MapLikeDescriptor';
 
 /**
- * @Brief Serial descriptor for array type.
+ * @brief Serial descriptor for array type.
  */
-export class ArraySerializerDescriptor extends ArrayLikeSerialDescriptor {
+export class ArraySerialDescriptor extends ArrayLikeSerialDescriptor {
   /**
    * constructor.
+   * @param serialName The serial name for the array type.
    * @param elementDescriptor element descriptor.
    */
-  constructor(elementDescriptor: SerialDescriptor) {
-    super('Array', elementDescriptor);
+  constructor(serialName: string, elementDescriptor: SerialDescriptor) {
+    super(serialName, elementDescriptor);
   }
 }
 
 /**
- * @Brief Serial descriptor for map type.
+ * @brief Serial descriptor for set type.
+ */
+export class SetSerialDescriptor extends ArrayLikeSerialDescriptor {
+  /**
+   * constructor.
+   * @param serialName The serial name for the set type.
+   * @param elementDescriptor element descriptor.
+   */
+  constructor(serialName: string, elementDescriptor: SerialDescriptor) {
+    super(serialName, elementDescriptor);
+  }
+}
+
+/**
+ * @brief Serial descriptor for map type.
  */
 export class MapSerialDescriptor extends MapLikeSerialDescriptor {
   /**
    * constructor.
+   * @param serialName The serial name for the map type.
    * @param keyDescriptor key descriptor.
    * @param valueDescriptor value descriptor.
    */
-  constructor(keyDescriptor: SerialDescriptor, valueDescriptor: SerialDescriptor) {
-    super('Map', keyDescriptor, valueDescriptor);
+  constructor(serialName: string, keyDescriptor: SerialDescriptor, valueDescriptor: SerialDescriptor) {
+    super(serialName, keyDescriptor, valueDescriptor);
   }
 }

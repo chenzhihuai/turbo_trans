@@ -4,6 +4,8 @@
     "pages/ManualRegisterExample",
     "pages/GenericSerializationExample",
     "pages/RequiredExample",
-    "pages/JsonNodeTest"
+    "pages/JsonNodeTest",
+    "pages/PolymorphicExample",
+    "pages/UnionTypeExample"
   ]
 }

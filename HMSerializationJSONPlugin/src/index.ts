@@ -1,26 +1,24 @@
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor'
+import { IExecuteController } from './core'
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor'
-import { IExecuteController } from './framework/interfaces/IExecuteController'
 import { JSONExecuteController } from './json-plugin/JSONExecuteController'
 import { SerializationJsonGeneratorOptions } from './json-plugin/type'
-import { PathConstants } from './json-plugin/constants/PathConstants'
-import { StringConstants } from './json-plugin/constants/StringConstants'
+import { PathConstants, StringConstants } from './core'
+import { CliExecuteController } from './cli/CliExecuteController'
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID
-const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = { 
-  ignoreModuleNames: [], 
-  scanDir: PathConstants.DEFAULT_SCAN_DIRS, 
-  saveGeneratedFile: false,
+const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = {
+  ignoreModuleNames: [],
+  scanDir: PathConstants.DEFAULT_SCAN_DIRS,
+  saveGeneratedFile: false
 }
 
-export function serializationJsonGenerator(
-  hvigor: Hvigor,
-  options: SerializationJsonGeneratorOptions = DEFAULT_OPTIONS
-): HvigorPlugin {
+export function serializationJsonGenerator(hvigor: Hvigor, options: SerializationJsonGeneratorOptions = DEFAULT_OPTIONS): HvigorPlugin {
   return {
     pluginId: PLUGIN_ID,
     apply(node: HvigorNode) {
       SerializationPluginManager.getInstance(hvigor).initialization(node, options)
+      CLIPluginManager.getInstance(hvigor).initialization(node, options)
     }
   }
 }
@@ -73,5 +71,33 @@ class SerializationPluginManager {
     })
     this.moduleExecuteControllers.clear()
     SerializationPluginManager.instance = null
+  }
+}
+
+class CLIPluginManager {
+  private static instance: CLIPluginManager | null
+
+  private constructor(hvigor: Hvigor) {
+    // CLI插件不需要Hvigor生命周期钩子，它是独立运行的
+  }
+
+  static getInstance(hvigor: Hvigor): CLIPluginManager {
+    if (!CLIPluginManager.instance) {
+      CLIPluginManager.instance = new CLIPluginManager(hvigor)
+    }
+    return CLIPluginManager.instance
+  }
+
+  public initialization(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
+    node.subNodes(subNode => {
+      const subNodeName = subNode.getNodeName()
+      if (options.ignoreModuleNames.includes(subNodeName)) {
+        return
+      }
+      // 为每个子模块创建简化CLI插件实例
+      const cliPlugin = new CliExecuteController(subNode, options)
+      // 注册任务但不需要apply到node，因为CLI是独立运行的
+      cliPlugin.execute()
+    })
   }
 }

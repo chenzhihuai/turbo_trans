@@ -23,6 +23,10 @@ import { JsonNode } from './JsonNode';
  * todo by 叶宁 补充该文件的注释
  */
 export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修改
+
+  readonly options: HMJSONOptions;
+  readonly serializersModule: SerializersModule;
+
   encodeToString<T>(value: T, typeKey?: TypeKey<T>): string;
 
   decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T;

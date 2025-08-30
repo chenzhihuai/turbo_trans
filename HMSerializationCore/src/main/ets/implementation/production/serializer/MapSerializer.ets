@@ -22,11 +22,17 @@ import { SerializerFactory } from '../../../interface/SerializerFactory';
 import { MapSerialDescriptor } from '../descriptor/CollectionDescriptors';
 
 /**
- * todo by 叶宁 补充注释
+ * The serial name for map type.
+ */
+const SERIAL_NAME = 'Map';
+
+/**
+ * @brief The serializer for map type.
  */
 export class MapSerializer<K, V> extends Serializer<Map<K, V>> {
   private readonly keySerializer: Serializer<K>;
   private readonly valueSerializer: Serializer<V>;
+  readonly serialName: string = SERIAL_NAME;
   readonly serialDescriptor: SerialDescriptor;
 
   constructor(keySerializer: Serializer<K>, valueSerializer: Serializer<V>) {
@@ -34,6 +40,7 @@ export class MapSerializer<K, V> extends Serializer<Map<K, V>> {
     this.keySerializer = keySerializer;
     this.valueSerializer = valueSerializer;
     this.serialDescriptor = new MapSerialDescriptor(
+      SERIAL_NAME,
       this.keySerializer.serialDescriptor,
       this.valueSerializer.serialDescriptor
     );
@@ -63,7 +70,11 @@ export class MapSerializer<K, V> extends Serializer<Map<K, V>> {
   }
 }
 
+/**
+ * @brief The serializer factory for map type.
+ */
 export class MapSerializerFactory extends SerializerFactory<Map<ESObject, ESObject>> {
+  readonly serialName: string = SERIAL_NAME;
   private static readonly REQUIRED_SERIALIZERS = 2;
 
   getSerializer(...genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<Map<ESObject, ESObject>> {
