@@ -6,6 +6,9 @@
     "pages/RequiredExample",
     "pages/JsonNodeTest",
     "pages/PolymorphicExample",
-    "pages/UnionTypeExample"
+    "pages/UnionTypeExample",
+    "pages/SerialNameExample",
+    "pages/UndefinedExample",
+    "pages/WithCustomEntryExample"
   ]
 }

@@ -20,6 +20,7 @@ import { SerializationErrorCodes } from '../../../interface/SerializationErrorCo
 import { Serializer } from '../../../interface/Serializer';
 import { SerializersModule } from '../../../interface/SerializersModule';
 import { ClassKey, TypeKey } from '../../../interface/TypeKey';
+import { TypeUtils } from '../../../util/TypeUtils';
 import { buildClassSerialDescriptor } from '../descriptor/ClassSerialDescriptor';
 import { StringSerializer } from './StringSerializer';
 
@@ -48,9 +49,10 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
         builder.element({
           elementName: 'value',
           // todo by 叶宁 这里基本上只是把kotlin-serialization的写法搬过来了, 但是还不清楚这个descriptor有什么作用.
-          descriptor: buildClassSerialDescriptor(`.Polymorphic<${this.baseClassKey.name}>`, () => {
+          descriptor: buildClassSerialDescriptor(`.Polymorphic<${TypeUtils.getDisplayName<T>(this.baseClassKey)}>`,
+            () => {
 
-          })
+            })
         });
       }
     );
@@ -62,7 +64,7 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
     if (serializer === undefined) {
       throw new SerializationError(
         SerializationErrorCodes.UNREGISTERED_SUBTYPE,
-        `Sub type ${(value as object).constructor.name} is not found within ${this.baseClassKey.name} scope.`,
+        `Sub type ${(value as object).constructor.name} is not found within ${TypeUtils.getDisplayName<T>(this.baseClassKey)} scope.`,
       );
     }
     encoder.encodeStructure(this.serialDescriptor, compositeEncoder => {
@@ -79,7 +81,7 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
       } catch (e) {
         throw new SerializationError(
           SerializationErrorCodes.POLYMORPHIC_TYPE_MARK_MISSING,
-          `Type mark is missing in the serialized data of base class ${this.baseClassKey.name}.`,
+          `Type mark is missing in the serialized data of base class ${TypeUtils.getDisplayName<T>(this.baseClassKey)}.`,
         );
       }
       const deserializer = decoder.serializersModule.getConcretePolymorphicDeserializer<T>(
@@ -87,7 +89,7 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
       if (deserializer === undefined) {
         throw new SerializationError(
           SerializationErrorCodes.UNREGISTERED_SUBTYPE,
-          `Sub type ${typeMarkValue} is not found within ${this.baseClassKey.name} scope.`,
+          `Sub type ${typeMarkValue} is not found within ${TypeUtils.getDisplayName<T>(this.baseClassKey)} scope.`,
         );
       }
       return compositeDecoder.decodeSerializableElement<T>(this.serialDescriptor, 1, deserializer);

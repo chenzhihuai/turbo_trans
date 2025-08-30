@@ -61,8 +61,16 @@ export class PlaceSerializer extends Serializer<Place> {
   readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
     SERIAL_NAME,
     builder => {
-      builder.element({ elementName: 'country', descriptor: StringSerializer.INSTANCE.serialDescriptor });
-      builder.element({ elementName: 'province', descriptor: StringSerializer.INSTANCE.serialDescriptor });
+      builder.element({
+        elementName: 'country',
+        descriptor: StringSerializer.INSTANCE.serialDescriptor,
+        isOptional: true
+      });
+      builder.element({
+        elementName: 'province',
+        descriptor: StringSerializer.INSTANCE.serialDescriptor,
+        isOptional: true
+      });
       builder.element({ elementName: 'city', descriptor: StringSerializer.INSTANCE.serialDescriptor });
     }
   );

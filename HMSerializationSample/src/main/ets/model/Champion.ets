@@ -67,8 +67,16 @@ export class ChampionSerializer extends Serializer<Champion> {
     SERIAL_NAME,
     builder => {
       builder.element({ elementName: 'winner', descriptor: PersonSerializer.INSTANCE.serialDescriptor });
-      builder.element({ elementName: 'cashPrize', descriptor: BigintSerializer.INSTANCE.serialDescriptor });
-      builder.element({ elementName: 'trophy', descriptor: TrophySerializer.INSTANCE.serialDescriptor });
+      builder.element({
+        elementName: 'cashPrize',
+        descriptor: BigintSerializer.INSTANCE.serialDescriptor,
+        isOptional: true
+      });
+      builder.element({
+        elementName: 'trophy',
+        descriptor: TrophySerializer.INSTANCE.serialDescriptor,
+        isOptional: true
+      });
     }
   );
 

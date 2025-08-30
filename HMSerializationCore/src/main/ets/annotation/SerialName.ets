@@ -12,11 +12,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { ClassAndPropertyDecorator } from './DecoratorTypes';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief Specifies an alternative name for a class or property during serialization and deserialization.
+ *
+ * When applied to a class:
+ * - Serves as the type discriminator value in union types and polymorphic serialization
+ * - Defaults to the class auto-generated full path and name if not specified
+ * - Must be unique
+ *
+ * When applied to a property:
+ * - Defines the JSON property name used instead of the TypeScript property name
+ * - Useful for mapping to different JSON naming conventions (e.g., snake_case vs camelCase)
+ * - Maintains the original property name in TypeScript code
+ *
+ * @note Changing the serial name breaks backward compatibility with existing serialized data
+ *
+ * @see {@link SerialDiscriminator} for customizing the discriminator field name
  */
-export function SerialName(options: SerialNameOptions): PropertyDecorator {
+export function SerialName(options: SerialNameOptions): ClassAndPropertyDecorator {
   return () => {
   };
 }

@@ -37,7 +37,7 @@ export interface SerializableOptions {
    * Specifies the serializer factory to use.
    * Default: auto-generated serializer factory.
    */
-  with?: SerializerEntry<object>;
+  with?: SerializerEntry<ESObject>;
 
   /**
    * Specifies whether generates a sendable version class for the class or not.

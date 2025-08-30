@@ -19,15 +19,16 @@ import {
   SerializationError,
   serializersModule,
   SerializersModule,
-  TypeKey
+  TypeKey,
+  TypeUtils
 } from '@hadss/hmserialization-core';
 import { SerializationErrorCodes } from '@hadss/hmserialization-core/src/main/ets/interface/SerializationErrorCodes';
 import { RawJsonNode } from '../../../../../Index';
 import { HMJSONOptions, IHMJSON } from '../../interface/HMJSON';
 import { JsonTransformer } from '../../interface/internal/JsonTransformer';
+import { JsonNode } from '../../interface/JsonNode';
 import { PlainJsonDecoder } from './decoding/PlainJsonDecoding';
 import { PlainJsonEncoder } from './encoding/PlainJsonEncoding';
-import { JsonNode } from '../../interface/JsonNode';
 import { JsonNodeImpl } from './JsonNodeImpl';
 import { JsonTransformerImpl } from './JsonTransformerImpl';
 
@@ -35,12 +36,17 @@ import { JsonTransformerImpl } from './JsonTransformerImpl';
  * todo by 叶宁 补充注释
  */
 export class HMJSONImpl implements IHMJSON {
-  readonly options: HMJSONOptions;
+  readonly options: Required<HMJSONOptions>;
   readonly serializersModule: SerializersModule;
   private readonly transformer: JsonTransformer;
 
   constructor(options?: HMJSONOptions) {
-    this.options = options ?? {};
+    this.options = {
+      explicitNulls: options?.explicitNulls ?? true,
+      ignoreUnkownKeys: options?.ignoreUnkownKeys ?? false,
+      coerceInputValues: options?.coerceInputValues ?? false,
+      serializersModule: options?.serializersModule ?? emptySerializersModule()
+    };
     this.serializersModule = this.buildSerializersModule();
     this.transformer = new JsonTransformerImpl();
   }
@@ -48,7 +54,7 @@ export class HMJSONImpl implements IHMJSON {
   private buildSerializersModule(): SerializersModule {
     return serializersModule(builder => {
       builder.include(BUILT_IN_SERIALIZERS_MODULE);
-      builder.include(this.options.serializersModule ?? emptySerializersModule());
+      builder.include(this.options.serializersModule);
     });
   }
 
@@ -61,17 +67,13 @@ export class HMJSONImpl implements IHMJSON {
   }
 
   private completeTypeKeyForSerialization<T>(value: T, typeKey: TypeKey<T> | undefined): TypeKey<T> {
-    if (!this.isObject(value) && typeKey === undefined) {
+    if (!TypeUtils.isObject(value) && typeKey === undefined) {
       throw new SerializationError(
         SerializationErrorCodes.TYPE_INFO_INCOMPLETE,
         'TypeKey parameter must be set when serialize an object without constructor.'
       );
     }
-    return typeKey ?? (value as object).constructor;
-  }
-
-  private isObject(value: ESObject): boolean {
-    return value !== null && typeof value === 'object';
+    return typeKey ?? TypeUtils.getClassKey<T>(value as object);
   }
 
   decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T {

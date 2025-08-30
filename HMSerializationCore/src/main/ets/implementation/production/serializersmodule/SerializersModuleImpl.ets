@@ -55,7 +55,8 @@ export class SerializersModuleImpl implements SerializersModule {
   private buildSerialNameToClassKeyMap(): ReadonlyMap<string, ClassKey<ESObject>> {
     const result = new Map<string, ClassKey<ESObject>>();
     this.serializerEntryMap.forEach((entry, fixedTypeKey) => {
-      if (typeof fixedTypeKey === 'function') {
+      if (TypeUtils.isClassKey(fixedTypeKey)) {
+        fixedTypeKey = fixedTypeKey as ClassKey<ESObject>;
         if (result.has(entry.serialName)) {
           throw new SerializationError(
             SerializationErrorCodes.DUPLICATE_SERIAL_NAME,
@@ -76,7 +77,7 @@ export class SerializersModuleImpl implements SerializersModule {
       return new UnionTypeSerializer(typeKey);
     }
     if (typeof typeKey === 'string') {
-      // Primitive types.
+      // Built-in types including Primitive types and Array etc.
       return this.getSerializerFromEntryMap<T>(typeKey);
     }
     const classKey: ClassKey<T> = typeof typeKey === 'function' ? typeKey : typeKey.classKey;
@@ -149,7 +150,7 @@ export class SerializersModuleImpl implements SerializersModule {
     if (value === null || typeof value !== 'object') {
       throw new SerializationError(
         SerializationErrorCodes.POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA,
-        `Cannot add polymorphic type mark for base class ${baseClassKey.name} for primitive value during serialization.`
+        `Cannot add polymorphic type mark for base class ${TypeUtils.getDisplayName<T>(baseClassKey)} for primitive value during serialization.`
       );
     }
     const valueClassKey: ClassKey<T> = value.constructor;
@@ -157,7 +158,7 @@ export class SerializersModuleImpl implements SerializersModule {
     if (subTypeClassKey === undefined) {
       throw new SerializationError(
         SerializationErrorCodes.UNREGISTERED_SUBTYPE,
-        `Sub type ${TypeUtils.getDisplayNameOfValue(value)} is not found within ${baseClassKey.name} scope.`
+        `Sub type ${TypeUtils.getDisplayNameOfValue(value)} is not found within ${TypeUtils.getDisplayName<T>(baseClassKey)} scope.`
       );
     }
     return this.getSerializerFromEntryMap(subTypeClassKey, ...genericTypes);
@@ -165,7 +166,7 @@ export class SerializersModuleImpl implements SerializersModule {
 
   private verifyPolymorphicRoot<T>(baseClassKey: ClassKey<T>): void {
     if (!this.isPolymorphicRoot(baseClassKey)) {
-      throw new Error(`Base class ${baseClassKey.name} is somehow not a polymorphic root, this maybe a serialization library bug.`);
+      throw new Error(`Base class ${TypeUtils.getDisplayName<T>(baseClassKey)} is somehow not a polymorphic root, this maybe a serialization library bug.`);
     }
   }
 
@@ -206,7 +207,7 @@ export class SerializersModuleImpl implements SerializersModule {
     if (subTypeClassKey === undefined) {
       throw new SerializationError(
         SerializationErrorCodes.UNREGISTERED_SUBTYPE,
-        `Sub type ${TypeUtils.getDisplayName<T>(valueClassKey)} is not found within ${baseClassKey.name} scope.`
+        `Sub type ${TypeUtils.getDisplayName<T>(valueClassKey)} is not found within ${TypeUtils.getDisplayName<T>(baseClassKey)} scope.`
       );
     }
     return this.getSerializerFromEntryMap(subTypeClassKey, ...genericTypes);
@@ -218,13 +219,14 @@ export class SerializersModuleImpl implements SerializersModule {
   }
 
   getConcreteUnionTypeSerializer<T>(unionTypeKey: UnionTypeKey<T>, value: T): SerializeStrategy<T> {
-    const valueTypeKey = this.getUnionTypeValueTypeKey(value);
-    if (valueTypeKey === undefined || (typeof valueTypeKey !== 'string' && typeof valueTypeKey !== 'function')) {
+    let valueTypeKey = this.getUnionTypeValueTypeKey(value);
+    if (valueTypeKey === undefined || !this.checkUnionTypeMember(valueTypeKey)) {
       throw new SerializationError(
         SerializationErrorCodes.INVALID_UNION_TYPE_VALUE,
         `Invalid union type value ${TypeUtils.getDisplayNameOfValue(value)}.`
       );
     }
+    valueTypeKey = valueTypeKey as PrimitiveKey<T> | ClassKey<T>;
     for (const member of unionTypeKey) {
       if (this.matchUnionTypeMemberWithValueType(member, valueTypeKey)) {
         return this.resolveSerializer(member);
@@ -249,7 +251,7 @@ export class SerializersModuleImpl implements SerializersModule {
       case 'symbol':
         return undefined;
       case 'object':
-        return (value as object).constructor;
+        return TypeUtils.getClassKey<T>(value as object);
       case 'function':
         return undefined;
     }
@@ -278,16 +280,17 @@ export class SerializersModuleImpl implements SerializersModule {
 
   private checkUnionTypeMember(typeKey: TypeKey<ESObject>): boolean {
     // For now, we can only handle primitive and non-generic class type.
-    return typeof typeKey === 'string' || typeof typeKey === 'function';
+    return TypeUtils.isPrimitiveType(typeKey) || TypeUtils.isClassKey(typeKey);
   }
 
   private matchUnionTypeMemberWithNonGenericClassValue<T>(
     member: ClassKey<T>,
     valueClassKey: PrimitiveKey<T> | ClassKey<T>
   ): boolean {
-    if (typeof valueClassKey === 'string') {
+    if (TypeUtils.isPrimitiveType(valueClassKey)) {
       return false;
     }
+    valueClassKey = valueClassKey as ClassKey<T>;
     const isPolymorphicRoot = this.isPolymorphicRoot(member);
     if (!isPolymorphicRoot && member === valueClassKey) {
       // member is not polymorphic root and valueClassKey equals member.

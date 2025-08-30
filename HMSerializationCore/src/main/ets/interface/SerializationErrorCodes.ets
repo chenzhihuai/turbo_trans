@@ -124,4 +124,9 @@ export namespace SerializationErrorCodes {
    * Error: Encountered unsupported type, e.g. symbol.
    */
   export const UNSUPPORTED_TYPE = '-19';
+
+  /**
+   * Error: Encountered unknown key during deserialization.
+   */
+  export const ENCOUNTER_UNKNOWN_KEY = '-20';
 }

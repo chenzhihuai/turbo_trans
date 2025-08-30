@@ -57,6 +57,10 @@ export interface CompositeEncoder {
 
   readonly serializersModule: SerializersModule;
 
+  encodeUndefinedElement(descriptor: SerialDescriptor, index: number): void;
+
+  encodeNullElement(descriptor: SerialDescriptor, index: number): void;
+
   encodeBooleanElement(descriptor: SerialDescriptor, index: number, value: boolean): void;
 
   encodeNumberElement(descriptor: SerialDescriptor, index: number, value: number): void;

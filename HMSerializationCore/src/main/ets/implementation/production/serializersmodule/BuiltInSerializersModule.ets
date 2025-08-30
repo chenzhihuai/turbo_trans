@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { serializersModule } from '../../../interface/SerializersModule';
-import { PrimitiveTypeKey } from '../../../interface/TypeKey';
+import { BuiltInTypeKey } from '../../../interface/TypeKey';
 import { ArraySerializerFactory } from '../serializer/ArraySerializer';
 import { BigintSerializer } from '../serializer/BigintSerializer';
 import { BooleanSerializer } from '../serializer/BooleanSerializer';
@@ -28,12 +28,12 @@ import { UndefinedSerializer } from '../serializer/UndefinedSerializer';
  * @Brief SerializersModule that contains primitive types serializers.
  */
 const PRIMITIVE_SERIALIZERS_MODULE = serializersModule(builder => {
-  builder.contextual(PrimitiveTypeKey.UNDEFINED, UndefinedSerializer.INSTANCE);
-  builder.contextual(PrimitiveTypeKey.NULL, NullSerializer.INSTANCE);
-  builder.contextual(PrimitiveTypeKey.BOOLEAN, BooleanSerializer.INSTANCE);
-  builder.contextual(PrimitiveTypeKey.NUMBER, NumberSerializer.INSTANCE);
-  builder.contextual(PrimitiveTypeKey.STRING, StringSerializer.INSTANCE);
-  builder.contextual(PrimitiveTypeKey.BIGINT, BigintSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.UNDEFINED, UndefinedSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.NULL, NullSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.BOOLEAN, BooleanSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.NUMBER, NumberSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.STRING, StringSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.BIGINT, BigintSerializer.INSTANCE);
 });
 
 /**
@@ -41,7 +41,7 @@ const PRIMITIVE_SERIALIZERS_MODULE = serializersModule(builder => {
  */
 export const BUILT_IN_SERIALIZERS_MODULE = serializersModule(builder => {
   builder.include(PRIMITIVE_SERIALIZERS_MODULE);
-  builder.contextual(Array, new ArraySerializerFactory());
-  builder.contextual(Set, new SetSerializerFactory());
-  builder.contextual(Map, new MapSerializerFactory());
+  builder.contextual(BuiltInTypeKey.ARRAY, new ArraySerializerFactory());
+  builder.contextual(BuiltInTypeKey.SET, new SetSerializerFactory());
+  builder.contextual(BuiltInTypeKey.MAP, new MapSerializerFactory());
 });

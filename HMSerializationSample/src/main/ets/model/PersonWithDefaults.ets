@@ -54,10 +54,22 @@ export class PersonWithDefaultsSerializer extends Serializer<PersonWithDefaults>
   readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
     SERIAL_NAME,
     builder => {
-      builder.element({ elementName: 'gender', descriptor: BooleanSerializer.INSTANCE.serialDescriptor });
-      builder.element({ elementName: 'age', descriptor: NumberSerializer.INSTANCE.serialDescriptor });
-      builder.element({ elementName: 'name', descriptor: StringSerializer.INSTANCE.serialDescriptor });
-      builder.element({ elementName: 'money', descriptor: BigintSerializer.INSTANCE.serialDescriptor });
+      builder.element({
+        elementName: 'gender',
+        descriptor: BooleanSerializer.INSTANCE.serialDescriptor,
+        isOptional: true
+      });
+      builder.element({ elementName: 'age', descriptor: NumberSerializer.INSTANCE.serialDescriptor, isOptional: true });
+      builder.element({
+        elementName: 'name',
+        descriptor: StringSerializer.INSTANCE.serialDescriptor,
+        isOptional: true
+      });
+      builder.element({
+        elementName: 'money',
+        descriptor: BigintSerializer.INSTANCE.serialDescriptor,
+        isOptional: true
+      });
     }
   );
 

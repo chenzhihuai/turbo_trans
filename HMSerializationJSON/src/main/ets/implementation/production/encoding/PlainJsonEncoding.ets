@@ -24,6 +24,7 @@ import {
   SerializeStrategy,
   SerialKind,
   StructureKind,
+  TypeUtils,
   UnionTypeSerializer
 } from '@hadss/hmserialization-core';
 import { IHMJSON } from '../../../interface/HMJSON';
@@ -46,7 +47,8 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeUndefined(): void {
-    this.plainJson = undefined;
+    // We intentionally replace undefined with null, this is not a mistake.
+    this.plainJson = null;
   }
 
   encodeNull(): void {
@@ -209,7 +211,7 @@ export class PlainJsonEncoder implements Encoder {
     if (actualSerializer.serialDescriptor.kind !== StructureKind.CLASS) {
       throw new SerializationError(
         SerializationErrorCodes.POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA,
-        `Cannot add polymorphic type mark for base class ${serializer.baseClassKey.name} on ${actualSerializer.serialDescriptor.kind} kind serialized data during serialization.`
+        `Cannot add polymorphic type mark for base class ${TypeUtils.getDisplayName<T>(serializer.baseClassKey)} on ${actualSerializer.serialDescriptor.kind} kind serialized data during serialization.`
       );
     }
     const typeMark: TypeMark = { key: 'polymorphic_type', value: actualSerializer.serialDescriptor.serialName };
@@ -248,6 +250,19 @@ abstract class AbsCompositeEncoder<T> implements CompositeEncoder {
 
   protected getOutput(): T {
     return this.output;
+  }
+
+  encodeUndefinedElement(_descriptor: SerialDescriptor, _index: number): void {
+    this.ensureNotEnded('encode boolean element');
+    // We intentionally encode nothing here in respect of hidden option explictUndefined = false.
+  }
+
+  encodeNullElement(descriptor: SerialDescriptor, index: number): void {
+    this.ensureNotEnded('encode boolean element');
+    // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
+    if (this.hmjson.options.explicitNulls) {
+      this.encodeElement(this.output, descriptor, index, null);
+    }
   }
 
   encodeBooleanElement(descriptor: SerialDescriptor, index: number, value: boolean): void {
@@ -294,8 +309,19 @@ abstract class AbsCompositeEncoder<T> implements CompositeEncoder {
   ): void {
     this.ensureNotEnded('encode serializable element');
     const elementEncoder = new PlainJsonEncoder(this.hmjson);
-    serializer.serialize(elementEncoder, value);
-    this.encodeElement(this.output, descriptor, index, elementEncoder.getOutput());
+    elementEncoder.encodeSerializableValue(serializer, value);
+    const elementOutput: ESObject = elementEncoder.getOutput();
+    // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
+    if (elementOutput === undefined) {
+      return;
+    }
+    if (elementOutput === null) {
+      if (this.hmjson.options.explicitNulls) {
+        this.encodeElement(this.output, descriptor, index, elementOutput);
+      }
+      return;
+    }
+    this.encodeElement(this.output, descriptor, index, elementOutput);
   }
 
   endStructure(_descriptor: SerialDescriptor): void {

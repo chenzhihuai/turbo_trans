@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { TypeKey } from '../interface/TypeKey';
+import { BuiltInTypeKey, ClassKey, TypeKey } from '../interface/TypeKey';
 
 /**
  * @brief Utilities namespace for type.
@@ -40,6 +40,15 @@ export namespace TypeUtils {
   }
 
   /**
+   * Check if a value is an object.
+   * @param value The value.
+   * @returns true if the value is an object, false otherwise.
+   */
+  export function isObject(value: ESObject): boolean {
+    return value !== null && typeof value === 'object';
+  }
+
+  /**
    * Get the name of a type key for display.
    * @param typeKey The type key.
    * @returns The name for display.
@@ -54,7 +63,7 @@ export namespace TypeUtils {
     if (typeof typeKey === 'function') {
       return typeKey.name;
     }
-    return `${typeKey.classKey.name}<${typeKey.genericTypes.map(getDisplayName).join(', ')}>`;
+    return `${getDisplayName<T>(typeKey.classKey)}<${typeKey.genericTypes.map(getDisplayName).join(', ')}>`;
   }
 
   /**
@@ -78,6 +87,51 @@ export namespace TypeUtils {
       case 'function':
         return jsType;
     }
+  }
+
+  /**
+   * Check if a type key is a primitive type key.
+   * @param typeKey The type key.
+   * @returns true if the type key is a primitive type key, false otherwise.
+   */
+  export function isPrimitiveType(typeKey: TypeKey<ESObject>): boolean {
+    return typeKey === BuiltInTypeKey.UNDEFINED ||
+      typeKey === BuiltInTypeKey.NULL ||
+      typeKey === BuiltInTypeKey.BOOLEAN ||
+      typeKey === BuiltInTypeKey.NUMBER ||
+      typeKey === BuiltInTypeKey.STRING ||
+      typeKey === BuiltInTypeKey.BIGINT;
+  }
+
+  /**
+   * Check if a type key is a class key.
+   * @param typeKey The type key.
+   * @returns true if the type key is a class key, false otherwise.
+   */
+  export function isClassKey(typeKey: TypeKey<ESObject>): boolean {
+    return typeof typeKey === 'function' ||
+      typeKey === BuiltInTypeKey.ARRAY ||
+      typeKey === BuiltInTypeKey.SET ||
+      typeKey === BuiltInTypeKey.MAP;
+  }
+
+  /**
+   * Get the class key of an object value.
+   * @param value The object value.
+   * @returns The class key of the object value.
+   */
+  export function getClassKey<T>(value: object): ClassKey<T> {
+    const valueConstructor: Function = value.constructor;
+    if (valueConstructor === Array) {
+      return BuiltInTypeKey.ARRAY;
+    }
+    if (valueConstructor === Set) {
+      return BuiltInTypeKey.SET;
+    }
+    if (valueConstructor === Map) {
+      return BuiltInTypeKey.MAP;
+    }
+    return valueConstructor;
   }
 
 }

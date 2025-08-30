@@ -24,7 +24,7 @@ export type FixedTypeKey<T> = PrimitiveKey<T> | ClassKey<T>;
 
 export type PrimitiveKey<T> = 'undefined' | 'null' | 'boolean' | 'number' | 'string' | 'bigint';
 
-export type ClassKey<T> = Function;
+export type ClassKey<T> = Function | 'Array' | 'Set' | 'Map';
 
 export interface GenericClassKey<T> {
   classKey: ClassKey<T>;
@@ -33,7 +33,7 @@ export interface GenericClassKey<T> {
 
 export type UnionTypeKey<T> = SingleTypeKey<T>[];
 
-export namespace PrimitiveTypeKey {
+export namespace BuiltInTypeKey {
 
   export const UNDEFINED = 'undefined';
 
@@ -47,4 +47,9 @@ export namespace PrimitiveTypeKey {
 
   export const BIGINT = 'bigint';
 
+  export const ARRAY = 'Array';
+
+  export const SET = 'Set';
+
+  export const MAP = 'Map';
 }

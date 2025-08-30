@@ -88,6 +88,10 @@ export interface CompositeDecoder {
 
   decodeCollectionSize(descriptor: SerialDescriptor): number;
 
+  decodeUndefinedElement(descriptor: SerialDescriptor, index: number): undefined;
+
+  decodeNullElement(descriptor: SerialDescriptor, index: number): null;
+
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns

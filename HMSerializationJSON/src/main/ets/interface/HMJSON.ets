@@ -24,7 +24,7 @@ import { JsonNode } from './JsonNode';
  */
 export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修改
 
-  readonly options: HMJSONOptions;
+  readonly options: Required<HMJSONOptions>;
   readonly serializersModule: SerializersModule;
 
   encodeToString<T>(value: T, typeKey?: TypeKey<T>): string;

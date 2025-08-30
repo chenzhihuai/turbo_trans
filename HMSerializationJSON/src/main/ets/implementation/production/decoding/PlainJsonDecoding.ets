@@ -47,7 +47,8 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeUndefined(): undefined {
-    this.verifyType('undefined');
+    // We intentionally replace undefined with null, this is not a mistake.
+    this.verifyType('null');
     return this.inputPlainJson;
   }
 
@@ -254,7 +255,7 @@ export class PlainJsonDecoder implements Decoder {
     } catch (e) {
       throw new SerializationError(
         SerializationErrorCodes.POLYMORPHIC_TYPE_MARK_MISSING,
-        `Polymorphic type mark is missing in the serialized data of base class ${deserializer.baseClassKey.name}.`
+        `Polymorphic type mark is missing in the serialized data of base class ${TypeUtils.getDisplayName<T>(deserializer.baseClassKey)}.`
       );
     }
   }
@@ -276,19 +277,35 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
     this.ended = false;
   }
 
-  decodeSequentially(): boolean {
-    throw new Error('Method not implemented.');
+  protected getInput(): T {
+    return this.input;
   }
 
-  decodeElementIndex(descriptor: SerialDescriptor): number {
-    throw new Error('Method not implemented.');
+  decodeSequentially(): boolean {
+    return false;
   }
+
+  abstract decodeElementIndex(descriptor: SerialDescriptor): number;
 
   decodeCollectionSize(descriptor: SerialDescriptor): number {
     return this.getCollectionSize(descriptor, this.input);
   }
 
   protected abstract getCollectionSize(descriptor: SerialDescriptor, input: T): number;
+
+  decodeUndefinedElement(descriptor: SerialDescriptor, index: number): undefined {
+    this.ensureNotEnded('decode undefined element');
+    const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
+    // We intentionally replace undefined with null, this is not a mistake.
+    this.verifyAndAs<null>(elementValue, 'null');
+    return undefined;
+  }
+
+  decodeNullElement(descriptor: SerialDescriptor, index: number): null {
+    this.ensureNotEnded('decode null element');
+    const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
+    return this.verifyAndAs<null>(elementValue, 'null');
+  }
 
   decodeBooleanElement(descriptor: SerialDescriptor, index: number): boolean {
     this.ensureNotEnded('decode boolean element');
@@ -345,7 +362,7 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
     this.ensureNotEnded('decode serializable element');
     const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
     const elementDecoder = new PlainJsonDecoder(this.hmjson, elementValue);
-    return deserializer.deserialize(elementDecoder);
+    return elementDecoder.decodeSerializableValue(deserializer);
   }
 
   endStructure(_descriptor: SerialDescriptor): void {
@@ -355,12 +372,39 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
 }
 
 class PlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
+  private readonly keys: readonly string[];
+  private size: number;
+  private nextDecodeIndex: number;
+
   constructor(hmjson: IHMJSON, input: object) {
     super(hmjson, input);
+    this.keys = Object.keys(this.getInput());
+    this.size = this.keys.length;
+    this.nextDecodeIndex = 0;
+  }
+
+  decodeElementIndex(descriptor: SerialDescriptor): number {
+    while (this.nextDecodeIndex < this.size) {
+      const key = this.keys[this.nextDecodeIndex++];
+      const index = descriptor.getElementIndex(key);
+
+      if (index === CompositeDecoder.DECODE_UNKNOWN_NAME) {
+        if (this.hmjson.options.ignoreUnkownKeys) {
+          // Unknown key is ignored per configuration, continue to next key.
+          continue;
+        }
+        // Return unknown key index, caller should handle the error.
+        return index;
+      }
+
+      return index; // Return valid element index.
+    }
+
+    return CompositeDecoder.DECODE_DONE; // All elements processed.
   }
 
   protected getCollectionSize(_descriptor: SerialDescriptor, input: object): number {
-    return Object.keys(input).length;
+    return this.size;
   }
 
   protected getElementValue(input: object, descriptor: SerialDescriptor, index: number): ESObject {
@@ -369,8 +413,20 @@ class PlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
 }
 
 class PlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]> {
+  private readonly size: number;
+  private nextDecodeIndex: number;
+
   constructor(hmjson: IHMJSON, input: ESObject[]) {
     super(hmjson, input);
+    this.size = this.getInput().length;
+    this.nextDecodeIndex = 0;
+  }
+
+  decodeElementIndex(_descriptor: SerialDescriptor): number {
+    if (this.nextDecodeIndex < this.size) {
+      return this.nextDecodeIndex++;
+    }
+    return CompositeDecoder.DECODE_DONE;
   }
 
   protected getCollectionSize(_descriptor: SerialDescriptor, input: ESObject[]): number {
@@ -383,32 +439,58 @@ class PlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]> {
 }
 
 class MapAsPlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
+  private readonly keys: readonly string[];
+  private readonly size: number;
+  private nextDecodeIndex: number;
+
   constructor(hmjson: IHMJSON, input: object) {
     super(hmjson, input);
+    this.keys = Object.keys(this.getInput());
+    this.size = this.keys.length * 2;
+    this.nextDecodeIndex = 0;
   }
 
-  protected getCollectionSize(_descriptor: SerialDescriptor, input: object): number {
-    return Object.keys(input).length * 2;
+  decodeElementIndex(_descriptor: SerialDescriptor): number {
+    if (this.nextDecodeIndex < this.size) {
+      return this.nextDecodeIndex++;
+    }
+    return CompositeDecoder.DECODE_DONE;
+  }
+
+  protected getCollectionSize(_descriptor: SerialDescriptor, _input: object): number {
+    return this.size;
   }
 
   protected getElementValue(input: object, _descriptor: SerialDescriptor, index: number): ESObject {
     const isKey = (index & 1) === 0;
     if (isKey) {
-      return Object.keys(input)[index >>> 1];
+      return this.keys[index >>> 1];
     } else {
-      const key = Object.keys(input)[index >>> 1];
+      const key = this.keys[index >>> 1];
       return input[key];
     }
   }
 }
 
 class MapAsPlainJsonArrayCompositeDecoder extends AbsCompositeDecoder<ESObject[]> {
+  private readonly size: number;
+  private nextDecodeIndex: number;
+
   constructor(hmjson: IHMJSON, input: ESObject[]) {
     super(hmjson, input);
+    this.size = this.getInput().length;
+    this.nextDecodeIndex = 0;
   }
 
-  protected getCollectionSize(_descriptor: SerialDescriptor, input: ESObject[]): number {
-    return input.length * 2;
+  decodeElementIndex(_descriptor: SerialDescriptor): number {
+    if (this.nextDecodeIndex < this.size) {
+      return this.nextDecodeIndex++;
+    }
+    return CompositeDecoder.DECODE_DONE;
+  }
+
+  protected getCollectionSize(_descriptor: SerialDescriptor, _input: ESObject[]): number {
+    return this.size;
   }
 
   protected getElementValue(input: ESObject[], _descriptor: SerialDescriptor, index: number): ESObject {
