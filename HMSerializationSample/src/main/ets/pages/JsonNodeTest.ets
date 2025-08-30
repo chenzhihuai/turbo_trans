@@ -21,7 +21,6 @@ import {
   JsonArray,
   JsonPrimitive,
   JsonNull,
-  JsonUndefined,
   PrimitiveType
 } from '@hadss/hmserialization-json';
 import { util } from '@kit.ArkTS';
@@ -50,7 +49,7 @@ function assertException(block: () => void, expectedMessage: string, methodName:
     block();
     assert(false, methodName);
   } catch (e) {
-    assert(e.message == expectedMessage, methodName);
+    assert(e.message === expectedMessage, methodName);
   }
 }
 
@@ -64,7 +63,6 @@ struct JsonNodeTest {
   private JsonArrayAPITestFlag = false;
   private JsonPrimitiveAPITestFlag = false;
   private JsonNullAPITestFlag = false;
-  private JsonUndefinedAPITestFlag = false;
 
   private JsonObjectAPITest(jsonObjectNode: JsonObject): void {
     if (this.JsonObjectAPITestFlag) {
@@ -72,11 +70,11 @@ struct JsonNodeTest {
     }
     this.JsonObjectAPITestFlag = true;
 
-    assert(jsonObjectNode.toString() != undefined, 'jsonObjectNode.toString()');
+    assert(jsonObjectNode.toString() !== undefined, 'jsonObjectNode.toString()');
 
-    assert(jsonObjectNode.exists() == true, 'jsonObjectNode.exists()');
+    assert(jsonObjectNode.exists() === true, 'jsonObjectNode.exists()');
 
-    assert(jsonObjectNode.jsonType() == JsonNodeType.JSON_OBJECT, 'jsonObjectNode.jsonType()');
+    assert(jsonObjectNode.jsonType() === JsonNodeType.JSON_OBJECT, 'jsonObjectNode.jsonType()');
 
     assertException(() => jsonObjectNode.jsonPrimitive(), 'Type Error.', 'jsonObjectNode.jsonPrimitive()');
 
@@ -84,28 +82,26 @@ struct JsonNodeTest {
 
     assertException(() => jsonObjectNode.jsonNull(), 'Type Error.', 'jsonObjectNode.jsonNull()');
 
-    assertException(() => jsonObjectNode.jsonUndefined(), 'Type Error.', 'jsonObjectNode.jsonUndefined()');
-
     const keys = jsonObjectNode.keys();
     let firstKey: string = keys.next().value;
     const errorKey: string = 'xxxx1356xxxdaddadsaxxx';
-    assert(firstKey != undefined, 'jsonObjectNode.keys()');
+    assert(firstKey !== undefined, 'jsonObjectNode.keys()');
 
-    assert(jsonObjectNode.has(firstKey) == true, 'jsonObjectNode.has(firstKey)');
+    assert(jsonObjectNode.has(firstKey) === true, 'jsonObjectNode.has(firstKey)');
 
-    assert(jsonObjectNode.has(errorKey) == false, 'jsonObjectNode.has(errorKey)');
+    assert(jsonObjectNode.has(errorKey) === false, 'jsonObjectNode.has(errorKey)');
 
-    assert(jsonObjectNode.at('/' + firstKey).toString() != 'undefined', 'jsonObjectNode.at(firstKey)');
+    assert(jsonObjectNode.at('/' + firstKey).toString() !== 'null', 'jsonObjectNode.at(firstKey)');
 
-    assert(jsonObjectNode.at(errorKey).toString() == 'undefined', 'jsonObjectNode.at(errorKey)');
+    assert(jsonObjectNode.at(errorKey).toString() === 'null', 'jsonObjectNode.at(errorKey)');
 
-    assert(jsonObjectNode.get(firstKey)?.toString() != 'undefined', 'jsonObjectNode.get(firstKey)');
+    assert(jsonObjectNode.get(firstKey)?.toString() !== 'null', 'jsonObjectNode.get(firstKey)');
 
-    assert(jsonObjectNode.get(errorKey)?.toString() == 'undefined', 'jsonObjectNode.get(errorKey)');
+    assert(jsonObjectNode.get(errorKey)?.toString() === 'null', 'jsonObjectNode.get(errorKey)');
 
     let valuesFlag = true;
     for (let value of jsonObjectNode.values()) {
-      if (value == undefined) {
+      if (value === undefined) {
         valuesFlag = false;
         break;
       }
@@ -114,12 +110,20 @@ struct JsonNodeTest {
 
     valuesFlag = true;
     for (let value of jsonObjectNode.entries()) {
-      if (value[0] == undefined || value[1] == undefined) {
+      if (value[0] === undefined || value[1] === undefined) {
         valuesFlag = false;
         break;
       }
     }
     assert(valuesFlag, 'jsonObjectNode.entries()');
+
+    valuesFlag = true;
+    jsonObjectNode.forEach((value: JsonNode, key: string) => {
+      if (value === undefined || key === undefined) {
+        valuesFlag = false;
+      }
+    });
+    assert(valuesFlag, 'jsonObjectNode.forEach()');
   }
 
   private ProcessJsonObject(jsonObjectNode: JsonObject, testType: TestType): void {
@@ -146,11 +150,11 @@ struct JsonNodeTest {
     }
     this.JsonArrayAPITestFlag = true;
 
-    assert(jsonArrayNode.toString() != undefined, 'jsonArrayNode.toString()');
+    assert(jsonArrayNode.toString() !== undefined, 'jsonArrayNode.toString()');
 
-    assert(jsonArrayNode.exists() == true, 'jsonArrayNode.exists()');
+    assert(jsonArrayNode.exists() === true, 'jsonArrayNode.exists()');
 
-    assert(jsonArrayNode.jsonType() == JsonNodeType.JSON_ARRAY, 'jsonArrayNode.jsonType()');
+    assert(jsonArrayNode.jsonType() === JsonNodeType.JSON_ARRAY, 'jsonArrayNode.jsonType()');
 
     assertException(() => jsonArrayNode.jsonPrimitive(), 'Type Error.', 'jsonArrayNode.jsonPrimitive()');
 
@@ -158,26 +162,24 @@ struct JsonNodeTest {
 
     assertException(() => jsonArrayNode.jsonNull(), 'Type Error.', 'jsonArrayNode.jsonNull()');
 
-    assertException(() => jsonArrayNode.jsonUndefined(), 'Type Error.', 'jsonArrayNode.jsonUndefined()');
-
     const elementCount = jsonArrayNode.getCapacity();
-    assert(elementCount != -1, 'jsonArrayNode.getCapacity()');
+    assert(elementCount !== -1, 'jsonArrayNode.getCapacity()');
 
-    if (elementCount != 0) {
-      assert(jsonArrayNode.get(0) != undefined, 'jsonArrayNode.get(0)');
+    if (elementCount !== 0) {
+      assert(jsonArrayNode.get(0) !== null, 'jsonArrayNode.get(0)');
     }
 
-    assert(jsonArrayNode.get(elementCount)?.jsonUndefined().toString() == 'undefined', 'jsonArrayNode.get(elementCount)');
+    assert(jsonArrayNode.get(elementCount)?.toString() === 'null', 'jsonArrayNode.get(elementCount)');
 
-    if (elementCount != 0) {
-      assert(jsonArrayNode.at('/[0]') != undefined, 'jsonArrayNode.at(\'/[0]\')');
+    if (elementCount !== 0) {
+      assert(jsonArrayNode.at('/[0]') !== null, 'jsonArrayNode.at(\'/[0]\')');
     }
 
-    assert(jsonArrayNode.at(`/[${elementCount}]`).jsonUndefined().toString() == 'undefined', 'jsonArrayNode.at(`/[$\{elementCount}]`');
+    assert(jsonArrayNode.at(`/[${elementCount}]`).toString() === 'null', 'jsonArrayNode.at(`/[$\{elementCount}]`');
 
     let valuesFlag = true;
     for (let value of jsonArrayNode.values()) {
-      if (value == undefined) {
+      if (value === undefined) {
         valuesFlag = false;
         break;
       }
@@ -186,12 +188,21 @@ struct JsonNodeTest {
 
     valuesFlag = true;
     for (let value of jsonArrayNode.entries()) {
-      if (value[0] == undefined || value[1] == undefined) {
+      if (value[0] === undefined || value[1] === undefined) {
         valuesFlag = false;
         break;
       }
     }
     assert(valuesFlag, 'jsonArrayNode.entries()');
+
+    valuesFlag = true;
+    jsonArrayNode.forEach((value: JsonNode, index: number) => {
+      if (value === undefined || index === undefined) {
+        valuesFlag = false;
+      }
+      console.log(`${index}: ${value.toString()}`);
+    });
+    assert(valuesFlag, 'jsonArrayNode.forEach()');
   }
 
   private ProcessJsonArray(jsonArrayNode: JsonArray, testType: TestType): void {
@@ -218,11 +229,11 @@ struct JsonNodeTest {
     }
     this.JsonPrimitiveAPITestFlag = true;
 
-    assert(jsonPrimitiveNode.toString() != null || jsonPrimitiveNode.toString() != undefined, 'jsonPrimitiveNode.toString()');
+    assert(jsonPrimitiveNode.toString() !== null || jsonPrimitiveNode.toString() !== undefined, 'jsonPrimitiveNode.toString()');
 
-    assert(jsonPrimitiveNode.exists() == true, 'jsonPrimitiveNode.exists()');
+    assert(jsonPrimitiveNode.exists() === true, 'jsonPrimitiveNode.exists()');
 
-    assert(jsonPrimitiveNode.jsonType() == JsonNodeType.JSON_PRIMITIVE, 'jsonPrimitiveNode.jsonType()');
+    assert(jsonPrimitiveNode.jsonType() === JsonNodeType.JSON_PRIMITIVE, 'jsonPrimitiveNode.jsonType()');
 
     assertException(() => jsonPrimitiveNode.jsonObject(), 'Type Error.', 'jsonPrimitiveNode.jsonObject()');
 
@@ -230,41 +241,39 @@ struct JsonNodeTest {
 
     assertException(() => jsonPrimitiveNode.jsonNull(), 'Type Error.', 'jsonPrimitiveNode.jsonNull()');
 
-    assertException(() => jsonPrimitiveNode.jsonUndefined(), 'Type Error.', 'jsonPrimitiveNode.jsonUndefined()');
-
     const type = jsonPrimitiveNode.PrimitiveType();
-    if (type == PrimitiveType.PRIMITIVE_STRING) {
-      assert(typeof jsonPrimitiveNode.string() == 'string', 'jsonPrimitiveNode.string()');
+    if (type === PrimitiveType.PRIMITIVE_STRING) {
+      assert(typeof jsonPrimitiveNode.string() === 'string', 'jsonPrimitiveNode.string()');
 
-      assert(jsonPrimitiveNode.number() == undefined, 'jsonPrimitiveNode.number()');
+      assert(jsonPrimitiveNode.number() === undefined, 'jsonPrimitiveNode.number()');
 
-      assert(jsonPrimitiveNode.bigint() == undefined, 'jsonPrimitiveNode.bigint()');
+      assert(jsonPrimitiveNode.bigint() === undefined, 'jsonPrimitiveNode.bigint()');
 
-      assert(jsonPrimitiveNode.boolean() == undefined, 'jsonPrimitiveNode.boolean()');
-    } else if (type == PrimitiveType.PRIMITIVE_NUMBER) {
-      assert(jsonPrimitiveNode.string() == undefined, 'jsonPrimitiveNode.string()');
+      assert(jsonPrimitiveNode.boolean() === undefined, 'jsonPrimitiveNode.boolean()');
+    } else if (type === PrimitiveType.PRIMITIVE_NUMBER) {
+      assert(jsonPrimitiveNode.string() === undefined, 'jsonPrimitiveNode.string()');
 
-      assert(typeof jsonPrimitiveNode.number() == 'number', 'jsonPrimitiveNode.number()');
+      assert(typeof jsonPrimitiveNode.number() === 'number', 'jsonPrimitiveNode.number()');
 
-      assert(jsonPrimitiveNode.bigint() == undefined, 'jsonPrimitiveNode.bigint()');
+      assert(jsonPrimitiveNode.bigint() === undefined, 'jsonPrimitiveNode.bigint()');
 
-      assert(jsonPrimitiveNode.boolean() == undefined, 'jsonPrimitiveNode.boolean()');
-    } else if (type == PrimitiveType.PRIMITIVE_BIGINT) {
-      assert(jsonPrimitiveNode.string() == undefined, 'jsonPrimitiveNode.string()');
+      assert(jsonPrimitiveNode.boolean() === undefined, 'jsonPrimitiveNode.boolean()');
+    } else if (type === PrimitiveType.PRIMITIVE_BIGINT) {
+      assert(jsonPrimitiveNode.string() === undefined, 'jsonPrimitiveNode.string()');
 
-      assert(jsonPrimitiveNode.number() == undefined, 'jsonPrimitiveNode.number()');
+      assert(jsonPrimitiveNode.number() === undefined, 'jsonPrimitiveNode.number()');
 
-      assert(typeof jsonPrimitiveNode.bigint() == 'bigint', 'jsonPrimitiveNode.bigint()');
+      assert(typeof jsonPrimitiveNode.bigint() === 'bigint', 'jsonPrimitiveNode.bigint()');
 
-      assert(jsonPrimitiveNode.boolean() == undefined, 'jsonPrimitiveNode.boolean()');
+      assert(jsonPrimitiveNode.boolean() === undefined, 'jsonPrimitiveNode.boolean()');
     } else {
-      assert(jsonPrimitiveNode.string() == undefined, 'jsonPrimitiveNode.string()');
+      assert(jsonPrimitiveNode.string() === undefined, 'jsonPrimitiveNode.string()');
 
-      assert(jsonPrimitiveNode.number() == undefined, 'jsonPrimitiveNode.number()');
+      assert(jsonPrimitiveNode.number() === undefined, 'jsonPrimitiveNode.number()');
 
-      assert(jsonPrimitiveNode.bigint() == undefined, 'jsonPrimitiveNode.bigint()');
+      assert(jsonPrimitiveNode.bigint() === undefined, 'jsonPrimitiveNode.bigint()');
 
-      assert(typeof jsonPrimitiveNode.boolean() == 'boolean', 'jsonPrimitiveNode.boolean()');
+      assert(typeof jsonPrimitiveNode.boolean() === 'boolean', 'jsonPrimitiveNode.boolean()');
     }
 
     assertException(() => jsonPrimitiveNode.at('/'), 'Type Error. Method not allowed to use.',
@@ -274,16 +283,16 @@ struct JsonNodeTest {
   private ProcessJsonPrimitive(jsonPrimitiveNode: JsonPrimitive, testType: TestType): void {
     switch (testType) {
       case TestType.TRAVEL: {
-        if (jsonPrimitiveNode.string() != undefined) {
+        if (jsonPrimitiveNode.string() !== undefined) {
           console.log(jsonPrimitiveNode.string());
         }
-        if (jsonPrimitiveNode.number() != undefined) {
+        if (jsonPrimitiveNode.number() !== undefined) {
           console.log(jsonPrimitiveNode.number().toString());
         }
-        if (jsonPrimitiveNode.boolean() != undefined) {
+        if (jsonPrimitiveNode.boolean() !== undefined) {
           console.log(jsonPrimitiveNode.boolean().toString());
         }
-        if (jsonPrimitiveNode.bigint() != undefined) {
+        if (jsonPrimitiveNode.bigint() !== undefined) {
           console.log(jsonPrimitiveNode.bigint().toString());
         }
         break;
@@ -301,11 +310,11 @@ struct JsonNodeTest {
     }
     this.JsonNullAPITestFlag = true;
 
-    assert(jsonNullNode.toString() == 'null', 'jsonNullNode.toString()');
+    assert(jsonNullNode.toString() === 'null', 'jsonNullNode.toString()');
 
-    assert(jsonNullNode.exists() == false, 'jsonNullNode.exists()');
+    assert(jsonNullNode.exists() === false, 'jsonNullNode.exists()');
 
-    assert(jsonNullNode.jsonType() == JsonNodeType.JSON_NULL, 'jsonNullNode.jsonType()');
+    assert(jsonNullNode.jsonType() === JsonNodeType.JSON_NULL, 'jsonNullNode.jsonType()');
 
     assertException(() => jsonNullNode.jsonObject(), 'Type Error.', 'jsonNullNode.jsonObject()');
 
@@ -330,41 +339,6 @@ struct JsonNodeTest {
     }
   }
 
-  private JsonUndefinedAPITest(jsonUndefinedNode: JsonUndefined): void {
-    if (this.JsonUndefinedAPITestFlag) {
-      return;
-    }
-    this.JsonUndefinedAPITestFlag = true;
-
-    assert(jsonUndefinedNode.toString() == 'undefined', 'jsonUndefinedNode.toString()');
-
-    assert(jsonUndefinedNode.exists() == false, 'jsonUndefinedNode.exists()');
-
-    assert(jsonUndefinedNode.jsonType() == JsonNodeType.JSON_UNDEFINED, 'jsonUndefinedNode.jsonType()');
-
-    assertException(() => jsonUndefinedNode.jsonObject(), 'Type Error.', 'jsonUndefinedNode.jsonObject()');
-
-    assertException(() => jsonUndefinedNode.jsonArray(), 'Type Error.', 'jsonUndefinedNode.jsonArray()');
-
-    assertException(() => jsonUndefinedNode.jsonPrimitive(), 'Type Error.', 'jsonUndefinedNode.jsonPrimitive()');
-
-    assertException(() => jsonUndefinedNode.at('/'), 'Type Error. Method not allowed to use.',
-      'jsonUndefinedNode.at(\'/\')');
-  }
-
-  private ProcessJsonUndefined(jsonUndefinedNode: JsonUndefined, testType: TestType): void {
-    switch (testType) {
-      case TestType.TRAVEL: {
-        console.log(jsonUndefinedNode.toString());
-        break;
-      }
-      case TestType.APITEST: {
-        this.JsonUndefinedAPITest(jsonUndefinedNode);
-        break;
-      }
-    }
-  }
-
   private GetTypeAndProcess(rootNode: JsonNode, testType: TestType): void {
     switch (rootNode.jsonType()) {
       case JsonNodeType.JSON_OBJECT: {
@@ -383,26 +357,29 @@ struct JsonNodeTest {
         this.ProcessJsonNull(rootNode.jsonNull(), testType);
         break;
       }
-      case JsonNodeType.JSON_UNDEFINED: {
-        this.ProcessJsonUndefined(rootNode.jsonUndefined(), testType);
-        break;
-      }
     }
   }
 
+  /**
+   * JsonNode 遍历测试
+   * @param rootNode
+   */
   private TravelTest(rootNode: JsonNode) {
     console.log("==============================begin TravelTest==============================");
     this.GetTypeAndProcess(rootNode, TestType.TRAVEL);
     console.log("==============================end TravelTest==============================");
   }
 
+  /**
+   * JsonNode API测试
+   * @param rootNode
+   */
   private APITest(rootNode: JsonNode) {
     console.log("==============================begin APITest==============================");
     this.JsonObjectAPITestFlag = false;
     this.JsonArrayAPITestFlag = false;
     this.JsonPrimitiveAPITestFlag = false;
     this.JsonNullAPITestFlag = false;
-    this.JsonUndefinedAPITestFlag = false;
     this.GetTypeAndProcess(rootNode, TestType.APITEST);
     console.log("==============================end APITest==============================");
   }

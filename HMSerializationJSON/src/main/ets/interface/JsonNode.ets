@@ -13,16 +13,28 @@
  * limitations under the License.
  */
 
+/**
+ * JsonNode 类型枚举
+ */
 export enum JsonNodeType {
   JSON_OBJECT,
   JSON_ARRAY,
   JSON_PRIMITIVE,
-  JSON_NULL,
-  JSON_UNDEFINED
+  JSON_NULL
 };
 
 /**
- * todo by 叶宁 补充注释
+ * JsonPrimitive 类型枚举
+ */
+export enum PrimitiveType {
+  PRIMITIVE_STRING,
+  PRIMITIVE_NUMBER,
+  PRIMITIVE_BIGINT,
+  PRIMITIVE_BOOLEAN
+};
+
+/**
+ * JsonNode 通用接口
  */
 export interface JsonNode {
   at(pointer: string): JsonNode;
@@ -37,20 +49,14 @@ export interface JsonNode {
 
   jsonNull(): JsonNull;
 
-  jsonUndefined(): JsonUndefined;
-
   jsonType(): JsonNodeType;
 
   toString(): string;
 }
 
-export enum PrimitiveType {
-  PRIMITIVE_STRING,
-  PRIMITIVE_NUMBER,
-  PRIMITIVE_BIGINT,
-  PRIMITIVE_BOOLEAN
-};
-
+/**
+ * JsonPrimitive 通用接口
+ */
 export interface JsonPrimitive extends JsonNode {
   boolean(defaultValue?: boolean): boolean;
 
@@ -79,18 +85,36 @@ export interface JsonPrimitive extends JsonNode {
   PrimitiveType(): PrimitiveType;
 }
 
-export interface JsonObject extends JsonNode, ReadonlyMap<string, JsonNode> {}
+/**
+ * JsonObject 通用接口
+ */
+export interface JsonObject extends JsonNode {
+  has(key: string): boolean;
 
+  get(key: string): JsonNode;
+
+  keys(): IterableIterator<string>;
+
+  values(): IterableIterator<JsonNode>;
+
+  entries(): IterableIterator<[string, JsonNode]>;
+
+  forEach(callbackfn: (value: JsonNode, key: string) => void): void;
+}
+
+/**
+ * JsonArray 通用接口
+ */
 export interface JsonArray extends JsonNode {
-  get(index: number): JsonNode | null;
+  get(index: number): JsonNode;
 
   getCapacity(): number;
 
   values(): IterableIterator<JsonNode>;
 
   entries(): IterableIterator<[number, JsonNode]>;
+
+  forEach(callbackfn: (value: JsonNode, index: number) => void): void;
 }
 
 export interface JsonNull extends JsonNode {}
-
-export interface JsonUndefined extends JsonNode {}

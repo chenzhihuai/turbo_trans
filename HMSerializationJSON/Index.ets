@@ -24,7 +24,6 @@ export {
   JsonObject,
   JsonArray,
   JsonNull,
-  JsonUndefined,
   PrimitiveType
 } from './src/main/ets/interface/JsonNode';
 

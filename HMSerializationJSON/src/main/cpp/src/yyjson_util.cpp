@@ -16,6 +16,8 @@
 #include "yyjson_util.h"
 #include "json_error.h"
 #include <vector>
+#include <cmath>
+#include <limits>
 
 using namespace json_error;
 
@@ -184,7 +186,18 @@ yyjson_mut_val* yyjson_util::napi_to_yyjson(napi_env env, yyjson_mut_doc* doc, n
     } else if (type == napi_number) {
         double num;
         handleNapiError(env, napi_get_value_double(env, value, &num));
-        return yyjson_mut_real(doc, num);
+        // 判断是否是整数（小数部分为 0）
+        if (std::floor(num) == num) {
+            // 检查是否在 long long 的范围内
+            if (likely(num >= LONG_LONG_MIN && num <= LONG_LONG_MAX)) {
+                return yyjson_mut_sint(doc, static_cast<long long>(num));
+            } else {
+                // 超出整数范围，只能存储为 double
+                return yyjson_mut_real(doc, num);
+            }
+        } else {
+            return yyjson_mut_real(doc, num);
+        }
     } else if (type == napi_bigint) {
         bool lossless;
         int64_t i64;

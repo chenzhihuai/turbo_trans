@@ -12,106 +12,97 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 import { List } from '@kit.ArkTS';
-
 import { RawJsonNode } from 'libhmserializationjson.so';
-
 import {
   JsonNode,
   JsonObject,
   JsonPrimitive,
   JsonArray,
   JsonNull,
-  JsonUndefined,
   JsonNodeType,
   PrimitiveType
 } from '../../interface/JsonNode'
 
 export class JsonNodeImpl implements JsonNode {
-  public rawValue: RawJsonNode | boolean | number | string | bigint | null | undefined;
+  public rawValue: RawJsonNode | boolean | number | string | bigint | null;
+  // 是否已经在 native 层解析
+  private alreadyInit: boolean = false;
 
-  constructor(rawValue: RawJsonNode | boolean | number | string | bigint | null | undefined,
-                alreadyInit: boolean = true) {
-    this.rawValue = rawValue;
-    if (!alreadyInit && this.rawValue instanceof RawJsonNode) {
+  private static JSONARRAY_TYPE = 6;
+  private static JSONOBJECT_TYPE = 7;
+
+  private init(): void {
+    if (this.rawValue instanceof RawJsonNode && !this.alreadyInit) {
       this.rawValue.decodeFromArrayBuffer();
+      this.alreadyInit = true;
     }
   }
 
+  constructor(rawValue: RawJsonNode | boolean | number | string | bigint | null, initFlag = true) {
+    this.rawValue = rawValue;
+    this.alreadyInit = initFlag;
+  }
+
   at(pointer: string): JsonNode {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
-      const newJsonNode = this.rawValue.at(pointer);
-      if (newJsonNode == null) {
-        // TODO，目前没能力区分二者，只能都处理为 undefined
-        return new JsonUndefinedImpl();
-      } else if (newJsonNode == undefined) {
-        return new JsonUndefinedImpl();
+      const value = this.rawValue.at(pointer);
+      if (value === null || value === undefined) {
+        return new JsonNullImpl();
+      } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
+                  typeof value === 'number') {
+        return new JsonPrimitiveImpl(value);
+      } else {
+        return new JsonNodeImpl(value);
       }
-      return new JsonNodeImpl(newJsonNode);
     }
     throw new Error('Type Error. Method not allowed to use.');
   }
 
   exists(): boolean {
-    return this.rawValue != null && this.rawValue != undefined;
+    return this.rawValue !== null;
   }
 
   jsonPrimitive(): JsonPrimitive {
-    if (typeof this.rawValue == 'string' || typeof this.rawValue == 'bigint' || typeof this.rawValue == 'boolean' ||
-          typeof this.rawValue == 'number') {
+    if (typeof this.rawValue === 'string' || typeof this.rawValue === 'bigint' || typeof this.rawValue === 'boolean' ||
+          typeof this.rawValue === 'number') {
       return new JsonPrimitiveImpl(this.rawValue);
     }
     throw new Error('Type Error.');
   }
 
   jsonObject(): JsonObject {
-    if (this.rawValue instanceof RawJsonNode) {
-      if (this.rawValue.getType() == 7) {
-        return new JsonObjectImpl(this.rawValue);
-      } else {
-        throw new Error('Type Error.');
-      }
+    this.init();
+    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === JsonNodeImpl.JSONOBJECT_TYPE) {
+      return new JsonObjectImpl(this.rawValue);
     }
     throw new Error('Type Error.');
   }
 
   jsonArray(): JsonArray {
-    if (this.rawValue instanceof RawJsonNode) {
-      if (this.rawValue.getType() == 6) {
+    this.init();
+    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === JsonNodeImpl.JSONARRAY_TYPE) {
         return new JsonArrayImpl(this.rawValue);
-      } else {
-        throw new Error('Type Error.');
-      }
     }
     throw new Error('Type Error.');
   }
 
   jsonNull(): JsonNull {
-    // undefined == null 为 true
-    if (this.rawValue == null) {
-      return new JsonNullImpl();
-    }
-    throw new Error('Type Error.');
-  }
-
-  jsonUndefined(): JsonUndefined {
-    if (this.rawValue == undefined) {
-      return new JsonUndefinedImpl();
+    if (this.rawValue === null) {
+      return this;
     }
     throw new Error('Type Error.');
   }
 
   getObjectValue(key: string): JsonNode {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const value = this.rawValue.getValue(key);
-      if (value == null) {
-        // TODO，目前没能力区分二者，只能都处理为 undefined
-        return new JsonUndefinedImpl();
-      } else if (value == undefined) {
-        return new JsonUndefinedImpl();
-      } else if (typeof value == 'string' || typeof value == 'bigint' || typeof value == 'boolean' ||
-                  typeof value == 'number') {
+      if (value === null || value === undefined) {
+        return new JsonNullImpl();
+      } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
+                  typeof value === 'number') {
         return new JsonPrimitiveImpl(value);
       } else {
         return new JsonNodeImpl(value);
@@ -121,15 +112,13 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   getArrayValue(index: number): JsonNode {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const value = this.rawValue.getArrayValue(index);
-      if (value == null) {
-        // TODO，目前没能力区分二者，只能都处理为 undefined
-        return new JsonUndefinedImpl();
-      } else if (value == undefined) {
-        return new JsonUndefinedImpl();
-      } else if (typeof value == 'string' || typeof value == 'bigint' || typeof value == 'boolean' ||
-                  typeof value == 'number') {
+      if (value === null || value === undefined) {
+        return new JsonNullImpl();
+      } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
+                  typeof value === 'number') {
         return new JsonPrimitiveImpl(value);
       } else {
         return new JsonNodeImpl(value);
@@ -138,28 +127,47 @@ export class JsonNodeImpl implements JsonNode {
     throw new Error('Type Error. Method not allowed to use.');
   }
 
-  keys(): List<string> {
+  getArrayValues(): List<JsonNode> {
+    this.init();
+    if (this.rawValue instanceof RawJsonNode) {
+      const valueList: List<JsonNode> = new List();
+      const values = this.rawValue.getArrayValues();
+      for (let value of values) {
+        if (value === null || value === undefined) {
+          valueList.add(new JsonNullImpl());
+        } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
+                    typeof value === 'number') {
+          valueList.add(new JsonPrimitiveImpl(value));
+        } else {
+          valueList.add(new JsonNodeImpl(value));
+        }
+      }
+      return valueList;
+    }
+    throw new Error('Type Error. Method not allowed to use.');
+  }
+
+  getKeys(): List<string> {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       return this.rawValue.keys();
     }
     throw new Error('Type Error. Method not allowed to use.');
   }
 
-  values(): List<JsonNode> {
+  getValues(): List<JsonNode> {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const valueList: List<JsonNode> = new List();
       const values = this.rawValue.values();
       for (let value of values) {
-        if (value instanceof RawJsonNode) {
-          valueList.add(new JsonNodeImpl(value, true));
-        } else if (typeof value == 'string' || typeof value == 'bigint' || typeof value == 'boolean' ||
-                    typeof value == 'number') {
+        if (value === null && value === undefined) {
+          valueList.add(new JsonNullImpl());
+        } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
+                    typeof value === 'number') {
           valueList.add(new JsonPrimitiveImpl(value));
-        } else if (value == null){
-          // TODO，目前没能力区分二者，只能都处理为 undefined
-          valueList.add(new JsonUndefinedImpl());
         } else {
-          valueList.add(new JsonUndefinedImpl());
+          valueList.add(new JsonNodeImpl(value));
         }
       }
       return valueList;
@@ -168,6 +176,7 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   hasKey(key: string): boolean {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       return this.rawValue.hasKey(key);
     }
@@ -175,9 +184,10 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   getElementCount(): number {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const elementCount = this.rawValue.elementCount();
-      if (elementCount == null) {
+      if (elementCount === null || elementCount === undefined) {
         return 0;
       } else {
         return elementCount;
@@ -187,40 +197,36 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   jsonType(): JsonNodeType {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const typeValue = this.rawValue.getType();
-      if (typeValue == 7) {
+      if (typeValue === JsonNodeImpl.JSONOBJECT_TYPE) {
         return JsonNodeType.JSON_OBJECT;
-      } else if (typeValue == 6) {
+      } else if (typeValue === JsonNodeImpl.JSONARRAY_TYPE) {
         return JsonNodeType.JSON_ARRAY;
-      } else {
-        return JsonNodeType.JSON_UNDEFINED;
       }
-    } else if (typeof this.rawValue == 'string' || typeof this.rawValue == 'bigint' ||
-      typeof this.rawValue == 'boolean' || typeof this.rawValue == 'number') {
+      throw new Error('Type Error.');
+    } else if (typeof this.rawValue === 'string' || typeof this.rawValue === 'bigint' ||
+                typeof this.rawValue === 'boolean' || typeof this.rawValue === 'number') {
       return JsonNodeType.JSON_PRIMITIVE;
-    } else if (this.rawValue == null) {
-      // TODO，目前没能力区分二者，只能都处理为 undefined
-      return JsonNodeType.JSON_UNDEFINED;
     } else {
-      return JsonNodeType.JSON_UNDEFINED;
+      return JsonNodeType.JSON_NULL;
     }
   }
 
   toString(): string {
+    this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const str = this.rawValue.toString();
-      if (str != null) {
+      if (str !== null && str !== undefined) {
         return str;
       }
       throw new Error('Error. toString failed.');
-    } else if (typeof this.rawValue == 'bigint' || typeof this.rawValue == 'boolean' ||
-      typeof this.rawValue == 'number') {
+    } else if (typeof this.rawValue === 'bigint' || typeof this.rawValue === 'boolean' ||
+                typeof this.rawValue === 'number') {
       return this.rawValue.toString();
-    } else if (typeof this.rawValue == 'string') {
+    } else if (typeof this.rawValue === 'string') {
       return this.rawValue;
-    } else if (this.rawValue == undefined) {
-      return 'undefined';
     } else {
       return 'null';
     }
@@ -253,44 +259,40 @@ class EntryIterator implements IterableIterator<[string, JsonNode]> {
   }
 }
 
-class JsonObjectImpl implements JsonObject {
-  private jsonNodeImpl: JsonNodeImpl;
-  elementCount: number = 0;
+class JsonObjectImpl extends JsonNodeImpl implements JsonObject {
   private keyList: List<string> = new List();
   private valueList: List<JsonNode> = new List();
+  elementCount: number = 0;
 
-  size: number = 0;   // 弃用
-
-  constructor(rawJsonnode: RawJsonNode, initFlag? : boolean) {
-    this.jsonNodeImpl = new JsonNodeImpl(rawJsonnode, initFlag);
+  constructor(rawJsonNode: RawJsonNode, initFlag? : boolean) {
+    super(rawJsonNode, initFlag);
   }
 
   get(key: string): JsonNode {
     // 如果从未获取过 keys 和 values
-    if (this.elementCount == 0) {
-      return this.jsonNodeImpl.getObjectValue(key);
+    if (this.elementCount === 0) {
+      return this.getObjectValue(key);
     } else {
       let index = -1;
       for (let i = 0; i < this.elementCount; i++) {
-        if (this.keyList[i] == key) {
+        if (this.keyList[i] === key) {
           index = i;
           break;
         }
       }
-      if (index == -1) {
-        // TODO，目前没能力区分二者，只能都处理为 undefined
-        return new JsonUndefinedImpl();
+      if (index === -1) {
+        return new JsonNullImpl();
       }
       return this.valueList[index];
     }
   }
 
   has(key: string): boolean {
-    if (this.keyList.length == 0) {
-      return this.jsonNodeImpl.hasKey(key);
+    if (this.keyList.length === 0) {
+      return this.hasKey(key);
     } else {
       for (let i = 0; i < this.keyList.length; i++) {
-        if (this.keyList[i] == key) {
+        if (this.keyList[i] === key) {
           return true;
         }
       }
@@ -299,47 +301,27 @@ class JsonObjectImpl implements JsonObject {
   }
 
   keys(): IterableIterator<string> {
-    if (this.keyList.length != 0) {
+    if (this.keyList.length !== 0) {
       return this.keyList[Symbol.iterator]();
     }
-
-    this.keyList = this.jsonNodeImpl.keys();
-    this.elementCount = this.keyList.length == this.valueList.length ? this.keyList.length : 0;
-    this.size = this.elementCount;
+    this.keyList = this.getKeys();
+    this.elementCount = this.keyList.length === this.valueList.length ? this.keyList.length : 0;
     return this.keyList[Symbol.iterator]();
   }
 
   values(): IterableIterator<JsonNode> {
-    if (this.valueList.length != 0) {
+    if (this.valueList.length !== 0) {
       return this.valueList[Symbol.iterator]();
     }
-    this.valueList = this.jsonNodeImpl.values();
-    this.elementCount = this.keyList.length == this.valueList.length ? this.keyList.length : 0;
-    this.size = this.elementCount;
+    this.valueList = this.getValues();
+    this.elementCount = this.keyList.length === this.valueList.length ? this.keyList.length : 0;
     return this.valueList[Symbol.iterator]();
   }
 
   private ensureKeyValueListsInitialized(): void {
-    if (this.elementCount == 0) {
+    if (this.elementCount === 0) {
       this.keys();
       this.values();
-    }
-  }
-
-  forEach(callbackfn: (value: JsonNode, key: string, map: ReadonlyMap<string, JsonNode>) => void, thisArg?: ESObject): void {
-    this.ensureKeyValueListsInitialized();
-
-    const map = new Map<string, JsonNode>();
-    for (let i = 0; i < this.elementCount; i++) {
-      map.set(this.keyList[i], this.valueList[i]);
-    }
-
-    for (let i = 0; i < this.elementCount; i++) {
-      if (thisArg) {
-        callbackfn.bind(thisArg)(this.valueList[i], this.keyList[i], map);
-      } else {
-        callbackfn(this.valueList[i], this.keyList[i], map);
-      }
     }
   }
 
@@ -348,47 +330,13 @@ class JsonObjectImpl implements JsonObject {
     return new EntryIterator(this.elementCount, this.keyList, this.valueList);
   }
 
-  [Symbol.iterator](): IterableIterator<[string, JsonNode]> {
-    return this.entries();
-  }
-
-  at(pointer: string): JsonNode {
-    return this.jsonNodeImpl.at(pointer);
-  }
-
-  exists(): boolean {
-    return this.jsonNodeImpl.exists();
-  }
-
-  jsonPrimitive(): JsonPrimitive {
-    return this.jsonNodeImpl.jsonPrimitive();
-  }
-
-  jsonObject(): JsonObject {
-    return this.jsonNodeImpl.jsonObject();
-  }
-
-  jsonArray(): JsonArray {
-    return this.jsonNodeImpl.jsonArray();
-  }
-
-  jsonNull(): JsonNull {
-    return this.jsonNodeImpl.jsonNull();
-  }
-
-  jsonUndefined(): JsonUndefined {
-    return this.jsonNodeImpl.jsonUndefined();
-  }
-
-  jsonType(): JsonNodeType {
-    return this.jsonNodeImpl.jsonType();
-  }
-
-  toString(): string {
-    return this.jsonNodeImpl.toString();
+  forEach(callbackfn: (value: JsonNode, key: string) => void): void {
+    this.ensureKeyValueListsInitialized();
+    for (let i = 0; i < this.elementCount; i++) {
+        callbackfn(this.valueList[i], this.keyList[i]);
+    }
   }
 }
-
 
 class ArrayEntryIterator implements IterableIterator<[number, JsonNode]> {
   private index: number;
@@ -414,104 +362,64 @@ class ArrayEntryIterator implements IterableIterator<[number, JsonNode]> {
   }
 }
 
-export class JsonArrayImpl extends Array<JsonNode> implements JsonArray {
-  private jsonNodeImpl: JsonNodeImpl;
-
+export class JsonArrayImpl extends JsonNodeImpl implements JsonArray {
+  valueList: List<JsonNode> = new List();
   elementCount: number = 0;
 
-  valueList: List<JsonNode> = new List();
-
   constructor(rawJsonNode: RawJsonNode, initFlag? : boolean) {
-    super();
-    this.jsonNodeImpl = new JsonNodeImpl(rawJsonNode, initFlag);
+    super(rawJsonNode, initFlag)
   }
 
   get(index: number): JsonNode {
     // 如果从未获取过 values
-    if (this.elementCount == 0 || this.valueList.length == 0) {
-      return this.jsonNodeImpl.getArrayValue(index);
+    if (this.elementCount === 0 || this.valueList.length === 0) {
+      return this.getArrayValue(index);
     } else {
       if (index < 0 || index >= this.elementCount) {
-        return new JsonUndefinedImpl();
+        return new JsonNullImpl();
       }
       return this.valueList[index];
     }
   }
 
   getCapacity(): number {
-    if (this.elementCount == 0) {
-      this.elementCount = this.jsonNodeImpl.getElementCount();
+    if (this.elementCount === 0) {
+      this.elementCount = this.getElementCount();
     }
     return this.elementCount;
   }
 
   values(): IterableIterator<JsonNode> {
-    if (this.valueList.length != 0) {
+    if (this.valueList.length !== 0) {
       return this.valueList[Symbol.iterator]();
     }
-
-    this.elementCount = this.jsonNodeImpl.getElementCount();
-    for (let i = 0; i < this.elementCount; i++) {
-      const value = this.jsonNodeImpl.getArrayValue(i);
-      this.valueList.add(value);
-    }
-
+    this.valueList = this.getArrayValues();
+    this.elementCount = this.valueList.length;
     return this.valueList[Symbol.iterator]();
   }
 
   private ensureValueListInitialized(): void {
-    if (this.elementCount == 0) {
+    if (this.elementCount === 0) {
       this.values();
     }
   }
 
   entries(): IterableIterator<[number, JsonNode]> {
     this.ensureValueListInitialized();
-    return new ArrayEntryIterator(this.length, this.valueList);
+    return new ArrayEntryIterator(this.elementCount, this.valueList);
   }
 
-  at(pointer: string): JsonNode {
-    return this.jsonNodeImpl.at(pointer);
-  }
-
-  exists(): boolean {
-    return this.jsonNodeImpl.exists();
-  }
-
-  jsonPrimitive(): JsonPrimitive {
-    return this.jsonNodeImpl.jsonPrimitive();
-  }
-
-  jsonObject(): JsonObject {
-    return this.jsonNodeImpl.jsonObject();
-  }
-
-  jsonArray(): JsonArray {
-    return this.jsonNodeImpl.jsonArray();
-  }
-
-  jsonNull(): JsonNull {
-    return this.jsonNodeImpl.jsonNull();
-  }
-
-  jsonUndefined(): JsonUndefined {
-    return this.jsonNodeImpl.jsonUndefined();
-  }
-
-  jsonType(): JsonNodeType {
-    return this.jsonNodeImpl.jsonType();
-  }
-
-  toString(): string {
-    return this.jsonNodeImpl.toString();
+  forEach(callbackfn: (value: JsonNode, index: number) => void): void {
+    this.ensureValueListInitialized();
+    for (let i = 0; i < this.elementCount; i++) {
+      callbackfn(this.valueList[i], i);
+    }
   }
 }
 
-export class JsonPrimitiveImpl implements JsonPrimitive {
-  private jsonNodeImpl: JsonNodeImpl;
-
+export class JsonPrimitiveImpl extends JsonNodeImpl implements JsonPrimitive {
   constructor(value: boolean | number | string | bigint) {
-    this.jsonNodeImpl = new JsonNodeImpl(value);
+    super(value);
   }
 
   boolean(defaultValue?: boolean | undefined): boolean;
@@ -521,8 +429,8 @@ export class JsonPrimitiveImpl implements JsonPrimitive {
   boolean(defaultValue: null): boolean | null;
 
   boolean(defaultValue?: (boolean | undefined) | undefined | null): boolean | null | undefined {
-    if (typeof this.jsonNodeImpl.rawValue == 'boolean') {
-      return this.jsonNodeImpl.rawValue;
+    if (typeof this.rawValue === 'boolean') {
+      return this.rawValue;
     } else {
       return defaultValue;
     }
@@ -535,8 +443,8 @@ export class JsonPrimitiveImpl implements JsonPrimitive {
   number(defaultValue: null): number | null;
 
   number(defaultValue?: (number | undefined) | undefined | null): number | null | undefined {
-    if (typeof this.jsonNodeImpl.rawValue == 'number') {
-      return this.jsonNodeImpl.rawValue;
+    if (typeof this.rawValue === 'number') {
+      return this.rawValue;
     } else {
       return defaultValue;
     }
@@ -549,8 +457,8 @@ export class JsonPrimitiveImpl implements JsonPrimitive {
   string(defaultValue: null): string | null;
 
   string(defaultValue?: (string | undefined) | undefined | null): string | null | undefined {
-    if (typeof this.jsonNodeImpl.rawValue == 'string') {
-      return this.jsonNodeImpl.rawValue;
+    if (typeof this.rawValue === 'string') {
+      return this.rawValue;
     } else {
       return defaultValue;
     }
@@ -563,148 +471,29 @@ export class JsonPrimitiveImpl implements JsonPrimitive {
   bigint(defaultValue: null): bigint | null;
 
   bigint(defaultValue?: (bigint | undefined) | undefined | null): bigint | null | undefined {
-    if (typeof this.jsonNodeImpl.rawValue == 'bigint') {
-      return this.jsonNodeImpl.rawValue;
+    if (typeof this.rawValue === 'bigint') {
+      return this.rawValue;
     } else {
       return defaultValue;
     }
   }
 
   PrimitiveType(): PrimitiveType {
-    if (typeof this.jsonNodeImpl.rawValue == 'string') {
+    if (typeof this.rawValue === 'string') {
       return PrimitiveType.PRIMITIVE_STRING;
-    } else if (typeof this.jsonNodeImpl.rawValue == 'number') {
+    } else if (typeof this.rawValue === 'number') {
       return PrimitiveType.PRIMITIVE_NUMBER;
-    } else if (typeof this.jsonNodeImpl.rawValue == 'bigint') {
+    } else if (typeof this.rawValue === 'bigint') {
       return PrimitiveType.PRIMITIVE_BIGINT;
-    } else if (typeof this.jsonNodeImpl.rawValue == 'boolean') {
+    } else if (typeof this.rawValue === 'boolean') {
       return PrimitiveType.PRIMITIVE_BOOLEAN;
     }
     throw new Error('Type Error. Method not allowed to use.');
   }
-
-  at(pointer: string): JsonNode {
-    return this.jsonNodeImpl.at(pointer);
-  }
-
-  exists(): boolean {
-    return this.jsonNodeImpl.exists();
-  }
-
-  jsonPrimitive(): JsonPrimitive {
-    return this.jsonNodeImpl.jsonPrimitive();
-  }
-
-  jsonObject(): JsonObject {
-    return this.jsonNodeImpl.jsonObject();
-  }
-
-  jsonArray(): JsonArray {
-    return this.jsonNodeImpl.jsonArray();
-  }
-
-  jsonNull(): JsonNull {
-    return this.jsonNodeImpl.jsonNull();
-  }
-
-  jsonUndefined(): JsonUndefined {
-    return this.jsonNodeImpl.jsonUndefined();
-  }
-
-  jsonType(): JsonNodeType {
-    return this.jsonNodeImpl.jsonType();
-  }
-
-  toString(): string {
-    return this.jsonNodeImpl.toString();
-  }
 }
 
-export class JsonNullImpl implements JsonNull {
-  private jsonNodeImpl: JsonNodeImpl;
-
+export class JsonNullImpl extends JsonNodeImpl implements JsonNull {
   constructor() {
-    this.jsonNodeImpl = new JsonNodeImpl(null);
-  }
-
-  at(pointer: string): JsonNode {
-    return this.jsonNodeImpl.at(pointer);
-  }
-
-  exists(): boolean {
-    return this.jsonNodeImpl.exists();
-  }
-
-  jsonPrimitive(): JsonPrimitive {
-    return this.jsonNodeImpl.jsonPrimitive();
-  }
-
-  jsonObject(): JsonObject {
-    return this.jsonNodeImpl.jsonObject();
-  }
-
-  jsonArray(): JsonArray {
-    return this.jsonNodeImpl.jsonArray();
-  }
-
-  jsonNull(): JsonNull {
-    return this.jsonNodeImpl.jsonNull();
-  }
-
-  jsonUndefined(): JsonUndefined {
-    return this.jsonNodeImpl.jsonUndefined();
-  }
-
-  jsonType(): JsonNodeType {
-    return this.jsonNodeImpl.jsonType();
-  }
-
-  toString(): string {
-    return this.jsonNodeImpl.toString();
-  }
-
-}
-
-export class JsonUndefinedImpl implements JsonUndefined {
-  private jsonNodeImpl: JsonNodeImpl;
-
-  constructor() {
-    this.jsonNodeImpl = new JsonNodeImpl(undefined);
-  }
-
-  at(pointer: string): JsonNode {
-    return this.jsonNodeImpl.at(pointer);
-  }
-
-  exists(): boolean {
-    return this.jsonNodeImpl.exists();
-  }
-
-  jsonPrimitive(): JsonPrimitive {
-    return this.jsonNodeImpl.jsonPrimitive();
-  }
-
-  jsonObject(): JsonObject {
-    return this.jsonNodeImpl.jsonObject();
-  }
-
-  jsonArray(): JsonArray {
-    return this.jsonNodeImpl.jsonArray();
-  }
-
-  jsonNull(): JsonNull {
-    return this.jsonNodeImpl.jsonNull();
-  }
-
-  jsonUndefined(): JsonUndefined {
-    return this.jsonNodeImpl.jsonUndefined();
-  }
-
-  jsonType(): JsonNodeType {
-    return this.jsonNodeImpl.jsonType();
-  }
-
-  toString(): string {
-    return this.jsonNodeImpl.toString();
+    super(null);
   }
 }
