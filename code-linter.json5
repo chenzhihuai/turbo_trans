@@ -9,7 +9,8 @@
     "**/node_modules/**/*",
     "**/oh_modules/**/*",
     "**/build/**/*",
-    "**/.preview/**/*"
+    "**/.preview/**/*",
+    "**/BuildProfile.ets"
   ],
   "ruleSet": [
     "plugin:@performance/recommended",
