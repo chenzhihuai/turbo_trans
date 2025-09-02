@@ -73,10 +73,12 @@ export class ModelWithUndefinedUnionTypePropertySerializer extends Serializer<Mo
   deserialize(decoder: Decoder): ModelWithUndefinedUnionTypeProperty {
     return decoder.decodeStructure(this.serialDescriptor, compositeDecoder => {
       let decoding = true;
+      let propertySeen = false;
       let property: string | undefined = undefined;
       while (decoding) {
         switch (compositeDecoder.decodeElementIndex(this.serialDescriptor)) {
           case 0:
+            propertySeen = true;
             property = compositeDecoder.decodeSerializableElement(this.serialDescriptor, 0, this.propertySerializer);
             break;
           case CompositeDecoder.DECODE_DONE:
@@ -90,7 +92,7 @@ export class ModelWithUndefinedUnionTypePropertySerializer extends Serializer<Mo
         }
       }
       const result = new ModelWithUndefinedUnionTypeProperty();
-      result.property = property ?? 'Hello world';
+      result.property = propertySeen ? property : 'Hello world';
       return result;
     });
   }

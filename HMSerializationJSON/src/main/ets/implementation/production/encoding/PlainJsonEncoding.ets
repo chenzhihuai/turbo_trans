@@ -47,8 +47,7 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeUndefined(): void {
-    // We intentionally replace undefined with null, this is not a mistake.
-    this.plainJson = null;
+    this.plainJson = undefined;
   }
 
   encodeNull(): void {

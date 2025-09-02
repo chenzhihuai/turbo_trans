@@ -129,4 +129,9 @@ export namespace SerializationErrorCodes {
    * Error: Encountered unknown key during deserialization.
    */
   export const ENCOUNTER_UNKNOWN_KEY = '-20';
+
+  /**
+   * Error: Required property is not found in serialized data during deserialization.
+   */
+  export const MISSING_REQUIRED_PROPERTY = '-21';
 }

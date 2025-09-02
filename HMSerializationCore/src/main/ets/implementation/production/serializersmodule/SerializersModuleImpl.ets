@@ -324,6 +324,13 @@ export class SerializersModuleImpl implements SerializersModule {
       );
     }
     valueTypeKey = valueTypeKey as PrimitiveKey<T> | ClassKey<T>;
+    // We handle null first, because null value can become null or undefined, and null is prior to undefined.
+    if (valueTypeKey === 'null' && unionTypeKey.indexOf('null') >= 0) {
+      return this.resolveSerializer('null');
+    }
+    if (valueTypeKey === 'null' && unionTypeKey.indexOf('undefined') >= 0) {
+      return this.resolveSerializer('undefined');
+    }
     for (const member of unionTypeKey) {
       if (this.matchUnionTypeMemberWithValueType<T>(member, valueTypeKey)) {
         return this.resolveSerializer(member);

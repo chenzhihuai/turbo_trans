@@ -43,11 +43,10 @@ export class UndefinedSerializer extends Serializer<undefined> {
   }
 
   serialize(encoder: Encoder, _value: undefined): void {
-    encoder.encodeNull();
+    encoder.encodeUndefined();
   }
 
   deserialize(decoder: Decoder): undefined {
-    decoder.decodeNull();
-    return undefined;
+    return decoder.decodeUndefined();
   }
 }
