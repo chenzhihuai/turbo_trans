@@ -36,6 +36,14 @@ napi_value Parse(napi_env env, napi_callback_info info);
 napi_value ParseInc(napi_env enc, napi_callback_info info);
 
 /**
+ * 异步操作：将ArrayBuffer中的JSON数据增量解析为ESObject对象
+ * @param enc
+ * @param info
+ * @return
+ */
+napi_value ParseIncAsync(napi_env enc, napi_callback_info info);
+
+/**
  * 将ESObject对象序列化为JSON字符串
  * @param env
  * @param info

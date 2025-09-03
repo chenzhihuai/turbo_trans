@@ -18,25 +18,35 @@
 #include "../yyjson/src/yyjson.h"
 #include "json_implement.h"
 #include <memory>
+#include "yyjson_util.h"
 
 using namespace json_error;
+
+struct AsyncData {
+    napi_deferred deferred;
+    char *data;
+    size_t byteLength;
+    yyjson_doc* doc;
+    bool success;
+    std::string error_msg;
+};
 
 napi_value json_utils::Parse(napi_env env, napi_callback_info info) {
     size_t argc = 1;
     napi_value args[1] = {nullptr};
     
-    handleNapiError(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
+    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < 1) {
-        handleNapiError(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, napi_param_number_error);
     }
     
     size_t strLen;
-    handleNapiError(env, napi_get_value_string_utf8(env, args[0], nullptr, 0, &strLen));
+    HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, args[0], nullptr, 0, &strLen));
     
     std::unique_ptr<char[]> jsonStr(new char[strLen + YYJSON_PADDING_SIZE]);
     memset(jsonStr.get(), 0, strLen + YYJSON_PADDING_SIZE);
-    handleNapiError(env, napi_get_value_string_utf8(env, args[0], jsonStr.get(), strLen + YYJSON_PADDING_SIZE, &strLen));
+    HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, args[0], jsonStr.get(), strLen + YYJSON_PADDING_SIZE, &strLen));
     
     return json_implement::ParseJson(env, jsonStr.get(), strLen);
 }
@@ -46,10 +56,10 @@ napi_value json_utils::Stringify(napi_env env, napi_callback_info info) {
     size_t argc = 1;
     napi_value args[1];
     
-    handleNapiError(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
+    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < 1) {
-        handleNapiError(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, napi_param_number_error);
     }
     
     return json_implement::Stringify(env, args[0]);
@@ -57,24 +67,114 @@ napi_value json_utils::Stringify(napi_env env, napi_callback_info info) {
 
 
 napi_value json_utils::ParseInc(napi_env env, napi_callback_info info) {
-    size_t argc = 2;
-    napi_value args[2];
+    size_t argc = 1;
+    napi_value args[1];
     
-    handleNapiError(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
+    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
-    if (argc < 2) {
-        handleNapiError(env, napi_param_number_error);
+    if (argc < 1) {
+        HANDLE_NAPI_ERROR(env, napi_param_number_error);
     }
     
     bool isArrayBuffer = false;
-    handleNapiError(env, napi_is_arraybuffer(env, args[0], &isArrayBuffer));
+    HANDLE_NAPI_ERROR(env, napi_is_arraybuffer(env, args[0], &isArrayBuffer));
     if (!isArrayBuffer) {
-        handleNapiError(env, napi_param_type_error);
+        HANDLE_NAPI_ERROR(env, napi_param_type_error);
     }
     
     void *data = nullptr;
     size_t byteLength = 0;
-    handleNapiError(env, napi_get_arraybuffer_info(env, args[0], &data, &byteLength));
+    HANDLE_NAPI_ERROR(env, napi_get_arraybuffer_info(env, args[0], &data, &byteLength));
     
     return json_implement::ParseInc(env, (char*)data, byteLength);
+}
+
+
+void parseIncAsync(napi_env env, void* data) {
+    AsyncData* async_data = static_cast<AsyncData*>(data);
+    yyjson_util::unique_yyjson_incr_state state(yyjson_incr_new(async_data->data, 
+        async_data->byteLength, YYJSON_READ_INSITU, nullptr));
+
+    if (state.get() == nullptr) {
+        async_data->error_msg = YYJSONErrorMessages.find(YYJSON_CREATE_STATE_FAILED)->second;
+        return;
+    }
+
+    yyjson_read_err err;
+    size_t readSoFar = 0;
+    size_t blockSize = yyjson_util::getBlockSize(async_data->byteLength);
+    yyjson_doc* doc = nullptr;
+    do {
+        readSoFar += blockSize;
+        if (readSoFar > async_data->byteLength) {
+            readSoFar = async_data->byteLength;
+        }
+        doc = yyjson_incr_read(state.get(), readSoFar, &err);
+        if (err.code == YYJSON_READ_SUCCESS) {
+            break;
+        }
+        if (err.code != YYJSON_READ_ERROR_MORE) {
+            async_data->error_msg = YYJSONErrorMessages.find(YYJSON_INCR_READ_FAILED)->second;
+            return;
+        }
+    } while (readSoFar < async_data->byteLength);
+
+    if (doc == nullptr) {
+        async_data->error_msg = YYJSONErrorMessages.find(YYJSON_CREATE_DOC_FAILED)->second;
+        return;
+    }
+
+    async_data->doc = doc;
+    async_data->success = true;
+}
+
+
+void parseIncAsyncCompleted(napi_env env, napi_status status, void* data) {
+    AsyncData* async_data = static_cast<AsyncData*>(data);
+    if (async_data->success && async_data->doc != nullptr) {
+        yyjson_val* root = yyjson_doc_get_root(async_data->doc);
+        napi_value result = yyjson_util::yyjson_to_napi(env, root);
+        napi_resolve_deferred(env, async_data->deferred, result);
+    } else {
+        napi_value error_msg;
+        napi_create_string_utf8(env, async_data->error_msg.c_str(), async_data->error_msg.length(), &error_msg);
+        napi_value error;
+        napi_create_error(env, nullptr, error_msg, &error);
+        napi_reject_deferred(env, async_data->deferred, error);
+    }
+    yyjson_doc_free(async_data->doc);
+    delete async_data;
+}
+
+
+napi_value json_utils::ParseIncAsync(napi_env env, napi_callback_info info) {
+    napi_deferred deferred;
+    napi_value promise;
+    HANDLE_NAPI_ERROR(env, napi_create_promise(env, &deferred, &promise));
+    
+    size_t argc = 1;
+    napi_value args[1];
+    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
+    if (argc < 1) {
+        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+    }
+    
+    bool isArrayBuffer = false;
+    HANDLE_NAPI_ERROR(env, napi_is_arraybuffer(env, args[0], &isArrayBuffer));
+    if (!isArrayBuffer) {
+        HANDLE_NAPI_ERROR(env, napi_param_type_error);
+    }
+    
+    void *data = nullptr;
+    size_t byteLength = 0;
+    HANDLE_NAPI_ERROR(env, napi_get_arraybuffer_info(env, args[0], &data, &byteLength));
+    
+    napi_value resource_name;
+    HANDLE_NAPI_ERROR(env, napi_create_string_utf8(env, "ParseIncAsync", NAPI_AUTO_LENGTH, &resource_name));
+    AsyncData* async_data = new AsyncData{deferred, static_cast<char*>(data), byteLength, nullptr, false, ""};
+    napi_async_work work;
+    HANDLE_NAPI_ERROR(env, napi_create_async_work(env, nullptr, resource_name, parseIncAsync, parseIncAsyncCompleted,
+                                                  async_data, &work));
+    HANDLE_NAPI_ERROR(env, napi_queue_async_work(env, work));
+    return promise;
 }

@@ -16,6 +16,7 @@ import { List } from '@kit.ArkTS'
 
 export const parse: (json: string) => ESObject;
 export const parseInc: (json: ArrayBuffer) => ESObject;
+export const parseIncAsync: (json: ArrayBuffer) => Promise<ESObject>;
 export const stringify: (obj: ESObject) => string;
 
 @Sendable

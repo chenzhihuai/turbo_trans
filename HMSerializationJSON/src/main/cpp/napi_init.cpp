@@ -28,6 +28,7 @@ static napi_value Init(napi_env env, napi_value exports)
     napi_property_descriptor desc[] = {
         {"parse", nullptr, json_utils::Parse, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"parseInc", nullptr, json_utils::ParseInc, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"parseIncAsync", nullptr, json_utils::ParseIncAsync, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"stringify", nullptr, json_utils::Stringify, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);

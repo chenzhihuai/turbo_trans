@@ -24,7 +24,7 @@ using namespace yyjson_util;
 napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t len) {
     unique_yyjson_doc doc(yyjson_read(jsonStr, len, YYJSON_READ_INSITU));
     if (doc.get() == nullptr) {
-        handleYYJSONError(env, YYJSON_CREATE_DOC_FAILED);
+        HANDLE_YYJSON_ERROR(env, YYJSON_CREATE_DOC_FAILED);
     }
     yyjson_val *root = yyjson_doc_get_root(doc.get());
     return yyjson_to_napi(env, root);
@@ -33,39 +33,29 @@ napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t l
 napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength) {
     unique_yyjson_incr_state state(yyjson_incr_new(data, byteLength, YYJSON_READ_INSITU, NULL));
     if (state.get() == nullptr) {
-        handleYYJSONError(env, YYJSON_CREATE_DOC_FAILED);
+        HANDLE_YYJSON_ERROR(env, YYJSON_CREATE_STATE_FAILED);
     }
     
     unique_yyjson_doc doc;
     yyjson_read_err err;
     size_t readSoFar = 0;
-    
-    // 测试 10MB、100MB、200MB 文件在不同 BLOCK_SIZE 大小下的时间，大概在 10 ~ 20 次循环附近最低
-    //          100kb   500kb   1mb     10mb    100mb   200mb
-    // 10MB     0.211   0.204   0.215   0.219
-    // 100MB    1.629   1.635   1.604   1.595   1.605
-    // 200MB    2.817   2.873   2.826   2.788   2.826   2.802
-    const size_t ROUND_TIME = 20;
-    size_t blockSize;
-    if (byteLength <= ROUND_TIME) {
-        blockSize = byteLength;
-    } else {
-        blockSize = byteLength / (ROUND_TIME - 1);
-    }
-    
+    size_t blockSize = yyjson_util::getBlockSize(byteLength);
     do {
         readSoFar += blockSize;
         if (readSoFar > byteLength) {
             readSoFar = byteLength;
         }
         doc.reset(yyjson_incr_read(state.get(), readSoFar, &err));
-        if (err.code != YYJSON_READ_SUCCESS) {
-            handleYYJSONError(env, err.code);
+        if (err.code == YYJSON_READ_SUCCESS) {
+            break;
+        }
+        if (err.code != YYJSON_READ_ERROR_MORE) {
+            HANDLE_YYJSON_ERROR(env, YYJSON_INCR_READ_FAILED);
         }
     } while (readSoFar < byteLength);
     
     if (doc.get() == nullptr) {
-        handleYYJSONError(env, YYJSON_CREATE_DOC_FAILED);
+        HANDLE_YYJSON_ERROR(env, YYJSON_CREATE_DOC_FAILED);
     }
     
     yyjson_val *root = yyjson_doc_get_root(doc.get());
@@ -80,10 +70,10 @@ napi_value json_implement::Stringify(napi_env env, napi_value value) {
     
     std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write(doc.get(), YYJSON_WRITE_NOFLAG, nullptr));
     if (json.get() == nullptr) {
-        handleYYJSONError(env, YYJSON_DOC_TO_JSON_ERROR);
+        HANDLE_YYJSON_ERROR(env, YYJSON_DOC_TO_JSON_ERROR);
     }
     
     napi_value result;
-    handleNapiError(env, napi_create_string_utf8(env, json.get(), NAPI_AUTO_LENGTH, &result));
+    HANDLE_NAPI_ERROR(env, napi_create_string_utf8(env, json.get(), NAPI_AUTO_LENGTH, &result));
     return result;
 }

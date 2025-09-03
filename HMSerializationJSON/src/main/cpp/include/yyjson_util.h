@@ -89,6 +89,13 @@ napi_value yyjson_to_napi(napi_env env, yyjson_val *val);
  * @return
  */
 yyjson_mut_val* napi_to_yyjson(napi_env env, yyjson_mut_doc* doc, napi_value value);
+
+/**
+ * 获取流式解析块大小
+ * @param byteLength
+ * @return
+ */
+size_t getBlockSize(size_t byteLength);
 }
 
 #endif //HMSERIALIZATION_YYJSON_UTIL_H
