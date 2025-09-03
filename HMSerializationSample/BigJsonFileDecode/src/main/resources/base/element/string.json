@@ -1,0 +1,8 @@
+{
+  "string": [
+    {
+      "name": "big_jsonfile_decode_desc",
+      "value": "提供解析大Json文件（>200MB）的功能，支持同步和异步操作。"
+    }
+  ]
+}

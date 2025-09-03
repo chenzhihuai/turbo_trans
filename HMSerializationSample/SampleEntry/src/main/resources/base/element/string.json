@@ -1,0 +1,8 @@
+{
+  "string": [
+    {
+      "name": "lazy_load_jsonnode_desc",
+      "value": "JsonNode提供一种直接处理Json数据流的便捷方式，开发者无需维护庞大数据流中对应的复杂业务对象。懒加载机制使得Json解析时机延迟到真正使用时。通过JsonNode维护Json数据流中关注的部分内容，节省了内存占用。"
+    }
+  ]
+}

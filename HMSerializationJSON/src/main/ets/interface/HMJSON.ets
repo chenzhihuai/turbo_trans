@@ -35,9 +35,15 @@ export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修�
 
   parseToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode;
 
+  parseToJsonNodeFromString(jsonStr: string): JsonNode;
+
   decodeFromNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
 
   toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T>): T;
+
+  streamDecode(buffer: ArrayBuffer): ESObject;
+
+  streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject>;
 }
 
 /**

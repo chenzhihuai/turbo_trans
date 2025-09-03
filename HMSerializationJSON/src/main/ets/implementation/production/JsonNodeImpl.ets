@@ -24,18 +24,48 @@ import {
   PrimitiveType
 } from '../../interface/JsonNode'
 
+enum NATIVE_TYPE {
+  JSON_NODE_TYPE_STRING,
+  JSON_NODE_TYPE_INT, // retain
+  JSON_NODE_TYPE_UBIGINT,
+  JSON_NODE_TYPE_BIGINT,
+  JSON_NODE_TYPE_DOUBLE,
+  JSON_NODE_TYPE_BOOLEAN,
+  JSON_NODE_TYPE_ARRAY,
+  JSON_NODE_TYPE_OBJECT,
+  JSON_NODE_TYPE_NULL,
+};
+
 export class JsonNodeImpl implements JsonNode {
   public rawValue: RawJsonNode | boolean | number | string | bigint | null;
   // 是否已经在 native 层解析
   private alreadyInit: boolean = false;
 
-  private static JSONARRAY_TYPE = 6;
-  private static JSONOBJECT_TYPE = 7;
+  private changeRawValue(): void {
+    if (this.rawValue instanceof RawJsonNode) {
+      const type = this.rawValue.getType();
+      if (type === null || type === undefined || type === NATIVE_TYPE.JSON_NODE_TYPE_NULL) {
+        this.rawValue = null;
+      } else if (type === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY || type === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
+        // 本身为object或array，保持rawValue类型为RawJsonNode
+      } else {
+        // 本身为基本类型，将rawValue转换为基本类型值
+        const value = this.rawValue.getValue(null);
+        if (value === null || value === undefined) {
+          this.rawValue = null;
+        } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
+                    typeof value === 'number') {
+          this.rawValue = value;
+        }
+      }
+    }
+  }
 
   private init(): void {
     if (this.rawValue instanceof RawJsonNode && !this.alreadyInit) {
       this.rawValue.decodeFromArrayBuffer();
       this.alreadyInit = true;
+      this.changeRawValue();
     }
   }
 
@@ -74,7 +104,7 @@ export class JsonNodeImpl implements JsonNode {
 
   jsonObject(): JsonObject {
     this.init();
-    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === JsonNodeImpl.JSONOBJECT_TYPE) {
+    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
       return new JsonObjectImpl(this.rawValue);
     }
     throw new Error('Type Error.');
@@ -82,7 +112,7 @@ export class JsonNodeImpl implements JsonNode {
 
   jsonArray(): JsonArray {
     this.init();
-    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === JsonNodeImpl.JSONARRAY_TYPE) {
+    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY) {
         return new JsonArrayImpl(this.rawValue);
     }
     throw new Error('Type Error.');
@@ -200,9 +230,9 @@ export class JsonNodeImpl implements JsonNode {
     this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const typeValue = this.rawValue.getType();
-      if (typeValue === JsonNodeImpl.JSONOBJECT_TYPE) {
+      if (typeValue === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
         return JsonNodeType.JSON_OBJECT;
-      } else if (typeValue === JsonNodeImpl.JSONARRAY_TYPE) {
+      } else if (typeValue === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY) {
         return JsonNodeType.JSON_ARRAY;
       }
       throw new Error('Type Error.');

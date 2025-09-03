@@ -92,11 +92,24 @@ export class HMJSONImpl implements IHMJSON {
     return new JsonNodeImpl(rawJsonNode, false);
   }
 
+  parseToJsonNodeFromString(jsonStr: string): JsonNode {
+    const rawJsonNode = new RawJsonNode(jsonStr);
+    return new JsonNodeImpl(rawJsonNode, false);
+  }
+
   decodeFromNode<T>(jsonNode: object, typeKey: TypeKey<T>): T {
     throw new Error('Method not implemented.');
   }
 
   toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T> | undefined): T {
     throw new Error('Method not implemented.');
+  }
+
+  streamDecode(buffer: ArrayBuffer): ESObject {
+    return this.transformer.bufferToPlainJsonObject(buffer);
+  }
+
+  streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject> {
+    return this.transformer.bufferToPlainJsonObjectAsync(buffer);
   }
 }

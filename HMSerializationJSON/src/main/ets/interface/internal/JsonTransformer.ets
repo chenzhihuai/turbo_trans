@@ -37,4 +37,8 @@ export interface JsonTransformer {
 
   stringToPlainJsonObject(jsonString: string): ESObject;
 
+  bufferToPlainJsonObject(buffer: ArrayBuffer): ESObject;
+
+  bufferToPlainJsonObjectAsync(buffer: ArrayBuffer): Promise<ESObject>;
+
 }

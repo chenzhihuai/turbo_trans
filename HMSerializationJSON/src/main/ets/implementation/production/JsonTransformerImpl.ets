@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { parse, stringify } from 'libhmserializationjson.so';
+import { parse, stringify, parseInc, parseIncAsync } from 'libhmserializationjson.so';
 import {
   JsonTransformer
 } from '../../interface/internal/JsonTransformer';
@@ -33,5 +33,17 @@ export class JsonTransformerImpl implements JsonTransformer {
     jsonString: string,
   ): ESObject {
     return parse(jsonString);
+  }
+
+  bufferToPlainJsonObject(
+    buffer: ArrayBuffer
+  ): ESObject {
+    return parseInc(buffer);
+  }
+
+  bufferToPlainJsonObjectAsync(
+    buffer: ArrayBuffer
+  ): Promise<ESObject> {
+    return parseIncAsync(buffer);
   }
 }

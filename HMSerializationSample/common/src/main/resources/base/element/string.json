@@ -1,0 +1,136 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "title_height",
+      "value": "78"
+    },
+    {
+      "name": "bottom_height",
+      "value": "78"
+    },
+    {
+      "name": "tab_basic_demo",
+      "value": "基础使用"
+    },
+    {
+      "name": "tab_integrated_demo",
+      "value": "集成使用"
+    },
+    {
+      "name": "tab_advanced_demo",
+      "value": "进阶使用"
+    },
+    {
+      "name": "main_title",
+      "value": "开发者示例场景"
+    },
+    {
+      "name": "serialization_case_title",
+      "value": "序列化场景"
+    },
+    {
+      "name": "basic_type_serialization",
+      "value": "基本类型序列化"
+    },
+    {
+      "name": "use_annotation_serialization",
+      "value": "使用注解序列化"
+    },
+    {
+      "name": "entity_class_serialization",
+      "value": "实体类序列化"
+    },
+    {
+      "name": "nested_type_serialization",
+      "value": "嵌套类型序列化"
+    },
+    {
+      "name": "array_map_set_type_serialization",
+      "value": "数组、Map、Set序列化"
+    },
+    {
+      "name": "generics_serialization",
+      "value": "泛型序列化"
+    },
+    {
+      "name": "polymorphic_serialization",
+      "value": "多态序列化"
+    },
+    {
+      "name": "union_type_serialization",
+      "value": "联合类型序列化"
+    },
+    {
+      "name": "high_level_use_scene",
+      "value": "高阶用法场景"
+    },
+    {
+      "name": "with_sendable_serialization",
+      "value": "结合sendable使用"
+    },
+    {
+      "name": "cooperate_with_state_variable_v2",
+      "value": "与状态变量v2协作"
+    },
+    {
+      "name": "custom_serializer",
+      "value": "自定义序列化器"
+    },
+    {
+      "name": "stream_data_decode",
+      "value": "JSON大文件解析"
+    },
+    {
+      "name": "lazy_load_JsonNode",
+      "value": "懒加载（JsonNode）"
+    },
+    {
+      "name": "case_description",
+      "value": "案例描述"
+    },
+    {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "exit",
+      "value": "退出"
+    },
+    {
+      "name": "confirm",
+      "value": "确定"
+    },
+    {
+      "name": "log_display_area",
+      "value": "日志展示区"
+    },
+    {
+      "name": "log_display_placeholder",
+      "value": "暂无相关日志展示"
+    },
+    {
+      "name": "developer_scenario_case",
+      "value": "开发者场景案例"
+    },
+    {
+      "name": "loading_state",
+      "value": "加载中..."
+    },
+    {
+      "name": "basic_demo",
+      "value": "基础演示"
+    }
+  ]
+}

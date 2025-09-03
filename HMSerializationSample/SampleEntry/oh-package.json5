@@ -1,0 +1,14 @@
+{
+  "name": "sampleentry",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "common": "file:../common",
+    "@hadss/hmserialization-core": "file:../../HMSerializationCore",
+    "@hadss/hmserialization-json": "file:../../HMSerializationJSON",
+    "@hadss/hmrouter": "^1.2.0-beta.1"
+  }
+}

@@ -28,16 +28,16 @@
   },
   "modules": [
     {
-      "name": "HMSerializationSample",
-      "srcPath": "./HMSerializationSample",
-      "targets": [
-        {
-          "name": "default",
-          "applyToProducts": [
-            "default"
-          ]
-        }
-      ]
+      "name": "SampleEntry",
+      "srcPath": "./HMSerializationSample/SampleEntry",
+    },
+    {
+      "name": "common",
+      "srcPath": "./HMSerializationSample/common",
+    },
+    {
+      "name": "BigJsonFileDecode",
+      "srcPath": "./HMSerializationSample/BigJsonFileDecode",
     },
     {
       "name": "HMSerializationCore",
