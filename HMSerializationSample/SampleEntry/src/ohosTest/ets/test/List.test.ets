@@ -14,11 +14,17 @@
  */
 
 import abilityTest from './Ability.test';
+import CoerceInputValuesTestSuite from './CoerceInputValuesTestSuite.test';
 import ComplexModelTestSuite from './ComplexModelTestSuite.test';
+import EnumTestSuite from './EnumTestSuite.test';
+import PrimitiveTestSuite from './PrimitiveTestSuite.test';
 import RawJsonNodeTest from './RawJsonNode.test';
 
 export default function testsuite() {
   abilityTest();
   RawJsonNodeTest();
+  PrimitiveTestSuite();
   ComplexModelTestSuite();
+  EnumTestSuite();
+  CoerceInputValuesTestSuite();
 }

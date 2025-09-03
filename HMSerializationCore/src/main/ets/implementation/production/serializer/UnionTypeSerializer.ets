@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { buildSerialDescriptor, NullSerializer, SerialKind, UndefinedSerializer } from '../../../../../../Index';
 import { Decoder } from '../../../interface/Decoding';
 import { Encoder } from '../../../interface/Encoding';
 import { SerialDescriptor } from '../../../interface/SerialDescriptor';
@@ -19,6 +20,7 @@ import { SerializationError } from '../../../interface/SerializationError';
 import { SerializationErrorCodes } from '../../../interface/SerializationErrorCodes';
 import { Serializer } from '../../../interface/Serializer';
 import { UnionTypeKey } from '../../../interface/TypeKey';
+import { TypeUtils } from '../../../util/TypeUtils';
 import { buildClassSerialDescriptor } from '../descriptor/ClassSerialDescriptor';
 import { StringSerializer } from './StringSerializer';
 
@@ -38,16 +40,31 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
   constructor(unionTypeKey: UnionTypeKey<T>) {
     super();
     this.unionTypeKey = unionTypeKey;
-    this.serialDescriptor = buildClassSerialDescriptor(
+    this.serialDescriptor = buildSerialDescriptor(
       this.serialName,
+      SerialKind.UNION_TYPE,
       builder => {
         builder.element({ elementName: 'type', descriptor: StringSerializer.INSTANCE.serialDescriptor });
         builder.element({
           elementName: 'value',
-          // todo by 叶宁 这里基本上只是把kotlin-serialization的写法搬过来了, 但是还不清楚这个descriptor有什么作用.
-          // todo by 叶宁 补充尖括号中的内容.
-          descriptor: buildClassSerialDescriptor(`.UnionType<>`, () => {
-
+          descriptor: buildClassSerialDescriptor(`.UnionType<${TypeUtils.getDisplayName(this.unionTypeKey)}>`, () => {
+            // 目前这里是不完整的, 只是因为coerceInputValues选项需要对联合类型中是否含有undefined、null进行判断,
+            // 所以仅仅把这两个类型的element注册了, 之所以没有全做, 是因为非基础类型的element注册的比较复杂,
+            // 需要依赖于serializersModule.resolveSerializer, 而目前无法获取serializersModule.
+            // 毕竟UnionTypeSerializer可能直接被非泛型类的序列化器使用(通常来说是个单例序列化器), 从而脱离了serializersModule环境.
+            this.unionTypeKey.forEach(singleValueKey => {
+              if (singleValueKey === 'undefined') {
+                builder.element({
+                  elementName: singleValueKey,
+                  descriptor: UndefinedSerializer.INSTANCE.serialDescriptor
+                });
+              } else if (singleValueKey === 'null') {
+                builder.element({
+                  elementName: singleValueKey,
+                  descriptor: NullSerializer.INSTANCE.serialDescriptor
+                });
+              }
+            });
           })
         });
       }

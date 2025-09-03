@@ -97,6 +97,7 @@ export class PlainJsonDecoder implements Decoder {
       case SerialKind.ENUM:
       case SerialKind.CONTEXTUAL:
       case SerialKind.POLYMORPHIC:
+      case SerialKind.UNION_TYPE:
         throw new SerializationError(
           SerializationErrorCodes.BEGIN_STRUCTURE_ON_NONE_STRUCTURE_KIND_REJECTED,
           `Can not begin structure on kind of ${descriptor.kind.name}。`
@@ -395,11 +396,38 @@ class PlainJsonObjectCompositeDecoder extends AbsCompositeDecoder<object> {
         // Return unknown key index, caller should handle the error.
         return index;
       }
-
+      if (this.hmjson.options.coerceInputValues && this.tryCoerceInputValues(descriptor, key, index)) {
+        // Valid element index but input value is coerced, as if the key is missing, so just skip this key.
+        continue;
+      }
       return index; // Return valid element index.
     }
 
     return CompositeDecoder.DECODE_DONE; // All elements processed.
+  }
+
+  private tryCoerceInputValues(descriptor: SerialDescriptor, key: string, index: number): boolean {
+    const value: ESObject = this.getInput()[key];
+    const elementDescriptor = descriptor.getElementDescriptor(index);
+    if (elementDescriptor.kind === SerialKind.ENUM) {
+      // We can only coerce enum value when value is a string.
+      return typeof value === 'string' &&
+        elementDescriptor.getElementIndex(value) === CompositeDecoder.DECODE_UNKNOWN_NAME;
+    }
+    if (value === undefined || value === null) {
+      if (elementDescriptor.kind === SerialKind.UNION_TYPE) {
+        const unionValueDescriptor = elementDescriptor.getElementDescriptor(1);
+        return unionValueDescriptor.elementDescriptors.every((unionTypeMemberDescriptor) => {
+          return !this.isUndefinedOrNullKind(unionTypeMemberDescriptor);
+        });
+      }
+      return !this.isUndefinedOrNullKind(elementDescriptor);
+    }
+    return false;
+  }
+
+  private isUndefinedOrNullKind(elementDescriptor: SerialDescriptor): boolean {
+    return elementDescriptor.kind === PrimitiveKind.UNDEFINED || elementDescriptor.kind === PrimitiveKind.NULL;
   }
 
   protected getCollectionSize(_descriptor: SerialDescriptor, input: object): number {

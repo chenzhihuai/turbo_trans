@@ -52,6 +52,16 @@ export namespace SerialKind {
   }
 
   export const POLYMORPHIC: PolymorphicKind = PolymorphicKind.INSTANCE;
+
+  export class UnionTypeKind implements SerialKind {
+    static readonly INSTANCE = new UnionTypeKind();
+    readonly name = 'UnionType';
+
+    private constructor() {
+    }
+  }
+
+  export const UNION_TYPE: UnionTypeKind = UnionTypeKind.INSTANCE;
 }
 
 export abstract class PrimitiveKind implements SerialKind {

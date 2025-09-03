@@ -134,4 +134,14 @@ export namespace SerializationErrorCodes {
    * Error: Required property is not found in serialized data during deserialization.
    */
   export const MISSING_REQUIRED_PROPERTY = '-21';
+
+  /**
+   * Error: Encounter invalid enum value during serialization.
+   */
+  export const INVALID_ENUM_VALUE = '-22';
+
+  /**
+   * Error: Encounter invalid enum member during deserialization.
+   */
+  export const INVALID_ENUM_MEMBER = '-23';
 }

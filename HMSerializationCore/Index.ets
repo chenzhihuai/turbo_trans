@@ -44,9 +44,11 @@ export { SerializationErrorCodes } from './src/main/ets/interface/SerializationE
 export { PrimitiveSerialDescriptor
 } from './src/main/ets/implementation/production/descriptor/PrimitiveSerialDescriptor';
 
-export { buildClassSerialDescriptor,
+export { buildClassSerialDescriptor } from './src/main/ets/implementation/production/descriptor/ClassSerialDescriptor';
+
+export { buildSerialDescriptor,
   SerialDescriptorBuilder,
-  ClassElement } from './src/main/ets/implementation/production/descriptor/ClassSerialDescriptor';
+  ClassElement } from './src/main/ets/implementation/production/descriptor/UniversalSerialDescriptor';
 
 export { ArraySerialDescriptor } from './src/main/ets/implementation/production/descriptor/CollectionDescriptors';
 
@@ -78,6 +80,8 @@ export { MapSerializer } from './src/main/ets/implementation/production/serializ
 export { PolymorphicSerializer } from './src/main/ets/implementation/production/serializer/PolymorphicSerializer';
 
 export { UnionTypeSerializer } from './src/main/ets/implementation/production/serializer/UnionTypeSerializer';
+
+export { EnumSerializer } from './src/main/ets/implementation/production/serializer/EnumSerializer';
 
 export { BaseSerializerFactory } from './src/main/ets/implementation/production/serializer/BaseSerializerFactory';
 

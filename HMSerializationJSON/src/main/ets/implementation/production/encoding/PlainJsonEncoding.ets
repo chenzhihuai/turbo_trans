@@ -84,6 +84,7 @@ export class PlainJsonEncoder implements Encoder {
       case SerialKind.ENUM:
       case SerialKind.CONTEXTUAL:
       case SerialKind.POLYMORPHIC:
+      case SerialKind.UNION_TYPE:
         throw new SerializationError(
           SerializationErrorCodes.BEGIN_STRUCTURE_ON_NONE_STRUCTURE_KIND_REJECTED,
           `Can not begin structure on kind of ${descriptor.kind.name}。`
