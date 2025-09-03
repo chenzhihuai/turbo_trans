@@ -48,7 +48,7 @@ export class PlainJsonDecoder implements Decoder {
 
   decodeUndefined(): undefined {
     this.verifyType(['undefined', 'null'], 'undefined');
-    return this.inputPlainJson;
+    return undefined;
   }
 
   private verifyType(
@@ -60,7 +60,7 @@ export class PlainJsonDecoder implements Decoder {
 
   decodeNull(): null {
     this.verifyType(['undefined', 'null'], 'null');
-    return this.inputPlainJson;
+    return null;
   }
 
   decodeBoolean(): boolean {
@@ -295,13 +295,15 @@ abstract class AbsCompositeDecoder<T> implements CompositeDecoder {
   decodeUndefinedElement(descriptor: SerialDescriptor, index: number): undefined {
     this.ensureNotEnded('decode undefined element');
     const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
-    return this.verifyAndAs<undefined>(elementValue, 'undefined');
+    verifyValueType(elementValue, ['undefined', 'null'], 'undefined');
+    return undefined;
   }
 
   decodeNullElement(descriptor: SerialDescriptor, index: number): null {
     this.ensureNotEnded('decode null element');
     const elementValue: ESObject = this.getElementValue(this.input, descriptor, index);
-    return this.verifyAndAs<null>(elementValue, ['undefined', 'null'], 'null');
+    verifyValueType(elementValue, ['undefined', 'null'], 'null');
+    return null;
   }
 
   decodeBooleanElement(descriptor: SerialDescriptor, index: number): boolean {

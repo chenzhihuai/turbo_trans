@@ -45,7 +45,7 @@ export class ComplexModel {
   @Transient()
   transientProperty2: string | undefined;
   @Transient()
-  transientProperty3: string | null;
+  transientProperty3: string | null = null;
   @Required()
   requiredProperty1: string = 'default value';
   @Required()
