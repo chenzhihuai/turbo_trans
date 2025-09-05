@@ -27,7 +27,7 @@ export default struct LazyLoadJsonnodePage {
   private desc: ResourceStr = $r('app.string.big_jsonfile_decode_desc');
   private jsonFiles: string[] = [
     // JSON文件下载URL https://sample.json-format.com/
-    '100MB_1.json',
+    'citylots.json',
     '200MB_1.json',
     '300MB_1.json',
   ]

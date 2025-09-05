@@ -24,27 +24,21 @@ extern napi_value g_napiTrue;
 extern napi_value g_napiFalse;
 
 bool is_valid_integer(const char *val, size_t len) {
-    bool is_positive_integer = true;
-    if (val[0] != '\0') {
-        // 检查第一个字符：不能为0（除非是单个字符'0'，但0不是正整数）
-        if (val[0] == '0' && len > 1) {
-            // 如果第一个字符是0且字符串长度>1，说明有前导0（如"012"），无效
-            // 或者字符串就是"0"，但0不是正整数
-            // 跳过处理
-            is_positive_integer = false;
-        } else {
-            // 遍历所有字符，确保都是数字（0-9）
-            for (const char *p = val; *p != '\0'; p++) {
-                if (*p < '0' || *p > '9') {
-                    is_positive_integer = false;
-                    break;
-                }
-            }
-        }
-    } else {
-        is_positive_integer = false;
+    if (len == 0) {
+        return false;
     }
-    return is_positive_integer;
+    
+    // 检查第一个字符：如果是'0'，则必须是唯一的字符（即"0"是有效的）
+    if (val[0] == '0') {
+        return len == 1;
+    }
+    
+    for (size_t i = 0; i < len; i++) {
+        if (val[i] < '0' || val[i] > '9') {
+            return false;
+        }
+    }
+    return true;
 }
 
 napi_value yyjson_util::yyjson_to_napi(napi_env env, yyjson_val *val) {
@@ -82,19 +76,19 @@ napi_value yyjson_util::yyjson_to_napi(napi_env env, yyjson_val *val) {
             size_t len = unsafe_yyjson_get_len(key);
             const char* final_key = key_str;
             if (unlikely(is_valid_integer(key_str, len))) {
+                static const char utf8_prefix[] = "\xF0\x9F\x80\x85";
+                static const size_t prefix_len = 4;
                 char* new_key;
+                size_t new_key_total_len = prefix_len + len + 1;
                 if (likely(use_stack)) {
-                    new_key = (char*)alloca(len + 5);
+                    new_key = (char*)alloca(new_key_total_len);
                 } else {
-                    new_key = new char[len + 5];
+                    new_key = new char[new_key_total_len];
                     allocateKeys.emplace_back(new_key);
                 }
-                new_key[0] = '_';
-                new_key[1] = 'Y';
-                new_key[2] = 'Y';
-                new_key[3] = '_';
-                std::memcpy(new_key + 4, key_str, len);
-                new_key[4 + len] = '\0';
+                std::memcpy(new_key, utf8_prefix, prefix_len);
+                std::memcpy(new_key + prefix_len, key_str, len);
+                new_key[new_key_total_len - 1] = '\0';
                 final_key = new_key;
             }
             if (likely(use_stack)) {
@@ -111,7 +105,7 @@ napi_value yyjson_util::yyjson_to_napi(napi_env env, yyjson_val *val) {
             HANDLE_NAPI_ERROR(env, napi_create_object_with_named_properties(env, &result, keys_vec.size(), keys_vec.data(), values_vec.data()));
         }
     } else if (yyjson_is_arr(val)) {
-        HANDLE_NAPI_ERROR(env, napi_create_array_with_length(env, unsafe_yyjson_get_len(val), &result));
+        HANDLE_NAPI_ERROR(env, napi_create_array(env, &result));
         size_t idx, max;
         yyjson_val *value;
         yyjson_arr_foreach(val, idx, max, value) {
