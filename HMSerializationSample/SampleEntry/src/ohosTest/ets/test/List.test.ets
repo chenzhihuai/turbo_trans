@@ -17,8 +17,10 @@ import abilityTest from './Ability.test';
 import CoerceInputValuesTestSuite from './CoerceInputValuesTestSuite.test';
 import ComplexModelTestSuite from './ComplexModelTestSuite.test';
 import EnumTestSuite from './EnumTestSuite.test';
+import JsonNodeTest from './JsonNode.test';
 import PrimitiveTestSuite from './PrimitiveTestSuite.test';
 import RawJsonNodeTest from './RawJsonNode.test';
+import SerializationTest from './Serialization.test'
 
 export default function testsuite() {
   abilityTest();
@@ -27,4 +29,6 @@ export default function testsuite() {
   ComplexModelTestSuite();
   EnumTestSuite();
   CoerceInputValuesTestSuite();
+  SerializationTest();
+  JsonNodeTest();
 }

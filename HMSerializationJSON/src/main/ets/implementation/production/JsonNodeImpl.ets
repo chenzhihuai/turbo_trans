@@ -91,10 +91,12 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   exists(): boolean {
+    this.init();
     return this.rawValue !== null;
   }
 
   jsonPrimitive(): JsonPrimitive {
+    this.init();
     if (typeof this.rawValue === 'string' || typeof this.rawValue === 'bigint' || typeof this.rawValue === 'boolean' ||
           typeof this.rawValue === 'number') {
       return new JsonPrimitiveImpl(this.rawValue);
@@ -119,6 +121,7 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   jsonNull(): JsonNull {
+    this.init();
     if (this.rawValue === null) {
       return this;
     }

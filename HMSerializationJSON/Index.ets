@@ -28,3 +28,5 @@ export {
 } from './src/main/ets/interface/JsonNode';
 
 export { RawJsonNode } from 'libhmserializationjson.so';
+
+export { parse, parseInc, parseIncAsync, stringify } from 'libhmserializationjson.so';
