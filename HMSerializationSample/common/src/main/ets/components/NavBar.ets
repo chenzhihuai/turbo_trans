@@ -12,13 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { HMRouterMgr } from "@hadss/hmrouter";
 
 @Component
 export struct NavBar {
   @Require title: string | Resource | undefined = '';
   private hideBackBtn: boolean = false;
   private backFunction?: () => void;
-  pageInfos: NavPathStack | undefined;
 
 
   build() {
@@ -32,7 +32,7 @@ export struct NavBar {
             if (this.backFunction) {
               this.backFunction();
             } else {
-              this.pageInfos?.pop()
+              HMRouterMgr.popAsync();
             }
           });
       }
