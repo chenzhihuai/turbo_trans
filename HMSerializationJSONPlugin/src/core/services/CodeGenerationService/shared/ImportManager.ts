@@ -1,0 +1,155 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { ImportInfo } from '../types/AnalysisTypes';
+import SerializationPathUtil from '../../../utils/SerializationPathUtil';
+import { ITaskContext } from '../../../interfaces';
+
+export class ImportManager {
+  private imports: Map<string, ImportInfo> = new Map();
+  // 跟踪类型名称到模块路径的映射，用于去重
+  private typeToModulePath: Map<string, string> = new Map();
+  // 路径映射器
+  private context: ITaskContext | null = null;
+
+  registerCoreImports(interfaceNames: string[]): void {
+    const coreModule = '@hadss/hmserialization-core';
+
+    for (const interfaceName of interfaceNames) {
+      this.registerCustomImport(coreModule, interfaceName);
+    }
+  }
+
+  registerJsonImports(names: string[]): void {
+    const jsonModule = '@hadss/hmserialization-json';
+
+    for (const name of names) {
+      this.registerCustomImport(jsonModule, name);
+    }
+  }
+
+  registerArkTSImports(names: string[]) {
+    const arkTSModle = '@kit.ArkTS';
+
+    for (const name of names) {
+      this.registerCustomImport(arkTSModle, name);
+    }
+  }
+
+  registerCustomImport(modulePath: string, importedName: string): void {
+    // 智能去重：检查是否已有同名类型的更好路径
+    if (this.typeToModulePath.has(importedName)) {
+      const existingModulePath = this.typeToModulePath.get(importedName)!;
+      
+      // 如果当前路径是模块化路径，而已存在的是相对路径，则替换
+      if (this.isModularPath(modulePath) && this.isRelativePath(existingModulePath)) {
+        // 移除旧的相对路径导入
+        this.removeImportFromModule(existingModulePath, importedName);
+        // 更新映射
+        this.typeToModulePath.set(importedName, modulePath);
+      } else if (this.isRelativePath(modulePath) && this.isModularPath(existingModulePath)) {
+        // 如果当前是相对路径，已存在的是模块化路径，则忽略当前注册
+        return;
+      }
+    } else {
+      // 首次注册该类型
+      this.typeToModulePath.set(importedName, modulePath);
+    }
+
+    if (this.imports.has(modulePath)) {
+      const existingInfo = this.imports.get(modulePath)!;
+      const names = new Set(existingInfo.importedNames);
+      names.add(importedName);
+
+      this.imports.set(modulePath, {
+        ...existingInfo,
+        importedNames: Array.from(names)
+      });
+    } else {
+      this.imports.set(modulePath, {
+        modulePath,
+        importedNames: [importedName],
+        isDefaultImport: false,
+        isNamespaceImport: false
+      });
+    }
+  }
+
+  /**
+   * 判断是否为模块化路径（不以 . 或 / 开头，不是 @开头的包名）
+   */
+  private isModularPath(modulePath: string): boolean {
+    return !modulePath.startsWith('.') && 
+           !modulePath.startsWith('/') && 
+           !modulePath.startsWith('@') &&
+           modulePath.includes('/');
+  }
+
+  private isRelativePath(modulePath: string): boolean {
+    return modulePath.startsWith('./') || modulePath.startsWith('../');
+  }
+
+  private removeImportFromModule(modulePath: string, importedName: string): void {
+    if (this.imports.has(modulePath)) {
+      const existingInfo = this.imports.get(modulePath)!;
+      const filteredNames = existingInfo.importedNames.filter(name => name !== importedName);
+      
+      if (filteredNames.length === 0) {
+        // 如果该模块没有其他导入，则删除整个模块
+        this.imports.delete(modulePath);
+      } else {
+        // 否则只更新导入列表
+        this.imports.set(modulePath, {
+          ...existingInfo,
+          importedNames: filteredNames
+        });
+      }
+    }
+  }
+
+  getImportDeclarations() {
+    const imports: Array<{ specifier: string, names: string[] }> = [];
+    for (const [specifier, infos] of this.imports) {
+      imports.push({ specifier: specifier, names: infos.importedNames });
+    }
+    return imports;
+  }
+
+  clear(): void {
+    this.imports.clear();
+    this.typeToModulePath.clear();
+  }
+
+  /**
+   * 设置路径映射器
+   *
+   * @param context 任务上下文
+   */
+  setContext(context: ITaskContext): void {
+    this.context = context;
+  }
+
+  /**
+   * 注册自定义类型导入（使用模块化路径）
+   * @param customTypeFilePath 自定义类型文件的绝对路径
+   * @param typeName 类型名称
+   */
+  registerCustomTypeImport(customTypeFilePath: string, typeName: string): void {
+    // 使用路径映射器计算模块化路径
+    const modularImportPath = SerializationPathUtil.calculateModularImportPath(customTypeFilePath, this.context!);
+    
+    this.registerCustomImport(modularImportPath, typeName);
+  }
+}

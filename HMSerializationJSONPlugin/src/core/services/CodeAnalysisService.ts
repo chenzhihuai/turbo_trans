@@ -1,32 +1,11 @@
-/**
- * CodeAnalysisService.ts - 核心代码分析服务
- *
- * 从现有的CodeAnalysisTask中提取的纯业务逻辑，完全环境无关
- * 负责分析TypeScript源文件中的@Serializable类和相关装饰器
- *
- * @version 1.0.0
- * @since 2025-08-22
- */
+import { ClassDeclaration, Decorator, ModuleKind, Project,
+  PropertyDeclaration, ScriptTarget, SourceFile, SyntaxKind} from 'ts-morph';
+import { Logger } from '..';
+import { DecoratorConstants } from '../constants';
+import { TypeAnalyzer } from './CodeGenerationService';
+import { AnalysisResult, PropertyInfo, InheritanceInfo, SerializableOptions } from '../Types';
+import SerializationPathUtil from '../utils/SerializationPathUtil';
 
-import { ClassDeclaration, Decorator, ModuleKind, Project, PropertyDeclaration, ScriptTarget, SourceFile, SyntaxKind } from 'ts-morph'
-import { EnhancedAnalysisResult, EnhancedPropertyInfo, SerializableOptions } from '../types/AnalysisTypes'
-import { DecoratorConstants } from '../constants'
-import { TypeAnalyzer, Logger } from '../utils'
-
-/**
- * 代码分析服务
- *
- * 核心职责：
- * 1. 分析TypeScript源文件中的@Serializable类
- * 2. 提取序列化相关的装饰器信息
- * 3. 分析类属性和构造函数信息
- * 4. 生成完整的分析结果
- *
- * 特点：
- * - 完全环境无关，不依赖特定的构建环境
- * - 纯函数式设计，便于测试和复用
- * - 详细的错误处理和统计信息
- */
 export class CodeAnalysisService {
   private readonly project: Project
   private readonly typeAnalyzer: TypeAnalyzer
@@ -40,67 +19,31 @@ export class CodeAnalysisService {
         strict: true
       }
     })
-    this.typeAnalyzer = new TypeAnalyzer()
+    this.typeAnalyzer = new TypeAnalyzer(this.project)
   }
 
-  /**
-   * 分析指定的源文件列表
-   *
-   * 这是核心的分析方法，替代原有的环境依赖调用
-   *
-   * @param scanFiles 源文件绝对路径数组
-   * @returns 分析结果映射（类名 -> 分析结果）
-   */
-  analyzeFiles(scanFiles: string[]): Map<string, EnhancedAnalysisResult> {
-    const analysisResults = new Map<string, EnhancedAnalysisResult>()
+  analyzeFile(filePath: string): AnalysisResult[] {
+    Logger.debug(`开始分析文件: ${filePath}`)
 
-    Logger.info(`开始分析 ${scanFiles.length} 个源文件`)
-
-    // 批量添加源文件到项目中
-    const sourceFiles = this.project.addSourceFilesAtPaths(scanFiles)
-
-    // 逐个分析源文件
-    for (const sourceFile of sourceFiles) {
-      const fileResults = this.analyzeSourceFile(sourceFile)
-
-      // 将文件的分析结果合并到总结果中
-      fileResults.forEach((result, className) => {
-        analysisResults.set(className, result)
-      })
-    }
-    Logger.info(`分析完成，发现 ${analysisResults.size} 个@Serializable类`)
-    return analysisResults
-  }
-
-  /**
-   * 分析单个源文件
-   *
-   * @param sourceFile ts-morph的SourceFile对象
-   * @returns 该文件中发现的分析结果
-   */
-  private analyzeSourceFile(sourceFile: SourceFile): Map<string, EnhancedAnalysisResult> {
-    const fileResults = new Map<string, EnhancedAnalysisResult>()
+    const sourceFile = this.project.addSourceFileAtPath(filePath)
     const classes = sourceFile.getClasses()
+    const results: AnalysisResult[] = []
 
     for (const cls of classes) {
       const analysisResult = this.analyzeClass(cls)
       if (analysisResult) {
-        fileResults.set(analysisResult.classNames, analysisResult)
+        results.push(analysisResult)
+      } else {
+        Logger.debug(`${cls.getName()}无@Serializable装饰器，跳过分析`)
       }
     }
 
-    return fileResults
+    Logger.debug(`文件分析完成: ${filePath}, 发现 ${results.length} 个@Serializable类`)
+
+    return results
   }
 
-  /**
-   * 分析类声明
-   *
-   * 检查类是否有@Serializable装饰器，如果有则进行完整分析
-   *
-   * @param cls ts-morph的ClassDeclaration对象
-   * @returns 分析结果，如果不是@Serializable类则返回null
-   */
-  private analyzeClass(cls: ClassDeclaration): EnhancedAnalysisResult | null {
+  private analyzeClass(cls: ClassDeclaration): AnalysisResult | null {
     const decorators = cls.getDecorators()
 
     for (const decorator of decorators) {
@@ -109,8 +52,7 @@ export class CodeAnalysisService {
         const analysisResult = this.createAnalysisResult(cls)
 
         // 解析@Serializable注解的参数
-        const serializableOptions = this.parseSerializableOptions(decorator)
-        analysisResult.serializableOptions = serializableOptions
+        analysisResult.serializableOptions = this.parseSerializableOptions(decorator);
 
         // 分析类的属性
         this.analyzeClassProperties(cls, analysisResult)
@@ -123,62 +65,74 @@ export class CodeAnalysisService {
     return null
   }
 
-  /**
-   * 创建分析结果对象
-   *
-   * @param cls 类声明
-   * @returns 初始化的分析结果对象
-   */
-  private createAnalysisResult(cls: ClassDeclaration): EnhancedAnalysisResult {
-    const className = cls.getName()
-    if (!className) {
-      throw new Error(`Class name is undefined in ${cls.getSourceFile().getFilePath()}`)
-    }
+  private createAnalysisResult(cls: ClassDeclaration): AnalysisResult {
+    const className = cls.getNameOrThrow(`Class name is undefined in ${cls.getSourceFile().getFilePath()}`)
 
     // 分析构造函数
-    const constructorInfo = this.typeAnalyzer.analyzeConstructor(cls)
+    const constructorParams = this.typeAnalyzer.analyzeConstructorParameters(cls);
+
+    // 分析继承信息
+    const inheritanceInfo = this.analyzeInheritanceInfo(cls);
 
     return {
-      classNames: className,
+      className: className,
       requiredNames: [],
       transientNames: [],
       serialNameMap: new Map(),
       sourceFilePathAbs: cls.getSourceFile().getFilePath(),
       properties: [],
-      hasConstructor: constructorInfo.hasConstructor,
-      constructorParams: constructorInfo.constructorParams
+      hasConstructor: constructorParams.length > 0,
+      constructorParams,
+      originalClass: cls, // 保存原始类声明引用
+      inheritanceInfo: inheritanceInfo, // 添加继承信息
+
+      isGenericClass(): boolean {
+        if (!this.originalClass) {
+          return false;
+        }
+        const typeParameters = this.originalClass.getTypeParameters();
+        return typeParameters.length > 0;
+      },
+
+      getGenericParameters(): string[] {
+        if (!this.originalClass) {
+          return [];
+        }
+        return this.originalClass.getTypeParameters().map(tp => tp.getName());
+      }
     }
   }
 
-  /**
-   * 分析类的属性
-   *
-   * @param cls 类声明
-   * @param analysisResult 分析结果对象（会被修改）
-   */
-  private analyzeClassProperties(cls: ClassDeclaration, analysisResult: EnhancedAnalysisResult): void {
+  private analyzeClassProperties(cls: ClassDeclaration, analysisResult: AnalysisResult): void {
+    // 1. 首先分析父类属性（如果有继承）
+    if (analysisResult.inheritanceInfo?.isInherited) {
+      this.analyzeAndMergeParentProperties(analysisResult);
+    }
+
+    // 2. 设置泛型参数上下文
+    const genericParams = analysisResult.getGenericParameters();
+    this.typeAnalyzer.setGenericParameters(genericParams);
+
+    // 3. 分析当前类的属性
     const props = cls.getProperties()
 
+    // 使用TypeAnalyzer分析当前类的所有属性
+    const currentClassProperties = this.typeAnalyzer.analyzeClassProperties(cls);
+
+    // 分析装饰器并更新当前类属性信息
     for (const prop of props) {
-      // 使用TypeAnalyzer分析属性类型
-      const propertyInfo = this.typeAnalyzer.analyzeProperty(prop)
+      const propertyInfo = currentClassProperties.find(p => p.name === prop.getName());
+      if (propertyInfo) {
+        // 解析装饰器并更新属性信息
+        this.analyzePropertyDecorators(prop, analysisResult, propertyInfo);
 
-      // 解析装饰器并更新属性信息
-      this.analyzePropertyDecorators(prop, analysisResult, propertyInfo)
-
-      // 添加到结果中
-      analysisResult.properties.push(propertyInfo)
+        // 添加到结果中
+        analysisResult.properties.push(propertyInfo);
+      }
     }
   }
 
-  /**
-   * 分析属性的装饰器
-   *
-   * @param prop 属性声明
-   * @param analysisResult 分析结果对象（会被修改）
-   * @param propertyInfo 属性信息对象（会被修改）
-   */
-  private analyzePropertyDecorators(prop: PropertyDeclaration, analysisResult: EnhancedAnalysisResult, propertyInfo: EnhancedPropertyInfo): void {
+  private analyzePropertyDecorators(prop: PropertyDeclaration, analysisResult: AnalysisResult, propertyInfo: PropertyInfo): void {
     const decorators = prop.getDecorators()
 
     decorators.forEach(decorator => {
@@ -211,14 +165,6 @@ export class CodeAnalysisService {
     })
   }
 
-  /**
-   * 解析@SerialName装饰器的参数
-   *
-   * 支持@SerialName({ name: 'value' })形式
-   *
-   * @param decorator 装饰器对象
-   * @returns 序列化名称，解析失败返回null
-   */
   private parseSerialNameOptions(decorator: Decorator): string | null {
     try {
       const args = decorator.getArguments()
@@ -255,14 +201,6 @@ export class CodeAnalysisService {
     }
   }
 
-  /**
-   * 解析@Serializable装饰器的参数
-   *
-   * 支持@Serializable({ generateSendable: true })形式
-   *
-   * @param decorator 装饰器对象
-   * @returns 序列化选项，解析失败返回undefined
-   */
   private parseSerializableOptions(decorator: Decorator): SerializableOptions | undefined {
     const args = decorator.getArguments()
     if (args.length === 0) {
@@ -288,6 +226,9 @@ export class CodeAnalysisService {
             } else if (initializer.getKind() === SyntaxKind.FalseKeyword) {
               options.generateSendable = false
             }
+          } else if (propertyName === 'with' && initializer) {
+            // 处理 with 参数，存储完整的表达式文本
+            options.with = initializer.getText();
           }
         }
       }
@@ -298,11 +239,341 @@ export class CodeAnalysisService {
     return undefined
   }
 
+  private analyzeInheritanceInfo(cls: ClassDeclaration): InheritanceInfo {
+    const baseClass = cls.getExtends();
+
+    if (!baseClass) {
+      return {
+        isInherited: false
+      };
+    }
+
+    const baseClassFullText = baseClass.getText(); // 可能包含泛型参数，如 "ChildWithAdditionalGenericParameter<Person>"
+    
+    // 提取不带泛型参数的基类名称
+    const baseClassName = this.extractBaseClassName(baseClassFullText);
+    const currentSourceFile = cls.getSourceFile();
+
+    // 三步走查找父类源文件路径
+    let baseClassSourceFile: string | undefined;
+
+    // 步骤1: 在当前文件中查找父类定义
+    baseClassSourceFile = this.findBaseClassInCurrentFile(baseClassName, currentSourceFile);
+
+    if (!baseClassSourceFile) {
+      // 步骤2: 根据导入语句查找本模块内的父类定义
+      baseClassSourceFile = this.findBaseClassInImports(baseClassName, currentSourceFile);
+    }
+
+    if (!baseClassSourceFile) {
+      // 步骤3: 查找oh_modules中的跨模块父类定义
+      // TODO: 实现跨模块父类查找逻辑
+      Logger.warn(`跨模块父类查找暂未实现: ${baseClassName}`);
+    }
+
+    return {
+      baseClassName,
+      baseClassSourceFile,
+      isInherited: true,
+      inheritanceChain: [baseClassName]
+    };
+  }
+
   /**
-   * 清理资源
-   *
-   * 清理ts-morph项目资源，避免内存泄漏
+   * 从泛型类型文本中提取基础类名
+   * 例如: "ChildWithAdditionalGenericParameter<Person>" => "ChildWithAdditionalGenericParameter"
    */
+  private extractBaseClassName(baseClassText: string): string {
+    const genericStart = baseClassText.indexOf('<');
+    if (genericStart !== -1) {
+      return baseClassText.substring(0, genericStart);
+    }
+    return baseClassText;
+  }
+
+  /**
+   * 步骤1: 在当前文件中查找父类定义
+   */
+  private findBaseClassInCurrentFile(baseClassName: string, sourceFile: SourceFile): string | undefined {
+    const classes = sourceFile.getClasses();
+    for (const classDecl of classes) {
+      if (classDecl.getName() === baseClassName) {
+        return sourceFile.getFilePath();
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * 步骤2: 根据导入语句查找本模块内的父类定义
+   */
+  private findBaseClassInImports(baseClassName: string, sourceFile: SourceFile): string | undefined {
+    const imports = sourceFile.getImportDeclarations();
+    
+    for (const importDecl of imports) {
+      const namedImports = importDecl.getNamedImports();
+      
+      // 检查是否在命名导入中找到了父类
+      for (const namedImport of namedImports) {
+        const importName = namedImport.getName();
+        if (importName === baseClassName) {
+          // 找到了导入的父类，现在需要解析文件路径
+          const moduleSpecifier = importDecl.getModuleSpecifierValue();
+          const resolvedPath = this.resolveImportPathForBaseClass(moduleSpecifier, sourceFile);
+          
+          if (resolvedPath && SerializationPathUtil.exist(resolvedPath)) {
+            // 验证目标文件中确实存在该父类
+            if (this.verifyBaseClassInFile(resolvedPath, baseClassName)) {
+              return resolvedPath;
+            }
+          }
+        }
+      }
+    }
+    
+    return undefined;
+  }
+
+  /**
+   * 解析导入路径为绝对路径（用于父类查找）
+   */
+  private resolveImportPathForBaseClass(moduleSpecifier: string, sourceFile: SourceFile): string | null {
+    const currentFilePath = sourceFile.getFilePath();
+    const currentDir = SerializationPathUtil.dirname(currentFilePath);
+    
+    // 处理相对路径导入
+    if (moduleSpecifier.startsWith('./') || moduleSpecifier.startsWith('../')) {
+      const resolvedPath = SerializationPathUtil.pathResolve(currentDir, moduleSpecifier);
+      
+      // 尝试不同的文件扩展名
+      const extensions = ['.ets', '.d.ets'];
+      for (const ext of extensions) {
+        const fullPath = resolvedPath + ext;
+        if (SerializationPathUtil.exist(fullPath)) {
+          return fullPath;
+        }
+      }
+      
+      // 尝试index文件
+      for (const ext of extensions) {
+        const indexPath = SerializationPathUtil.join(resolvedPath, 'index' + ext);
+        if (SerializationPathUtil.exist(indexPath)) {
+          return indexPath;
+        }
+      }
+    }
+    
+    return null;
+  }
+
+  /**
+   * 验证指定文件中是否存在指定的父类定义
+   */
+  private verifyBaseClassInFile(filePath: string, baseClassName: string): boolean {
+    // 使用现有Project加载文件
+    let sourceFile: SourceFile;
+
+    const existingFile = this.project.getSourceFile(filePath);
+    if (existingFile) {
+      sourceFile = existingFile;
+    } else {
+      sourceFile = this.project.addSourceFileAtPath(filePath);
+    }
+
+    // 查找类定义
+    const classes = sourceFile.getClasses();
+    for (const classDecl of classes) {
+      if (classDecl.getName() === baseClassName) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * 分析并合并父类属性到当前类的属性列表中 - 递归处理整个继承链
+   */
+  private analyzeAndMergeParentProperties(analysisResult: AnalysisResult): void {
+    const allParentProperties: PropertyInfo[] = [];
+    
+    // 递归收集整个继承链的属性，传递当前类用于泛型解析
+    this.collectParentPropertiesRecursively(
+      analysisResult.inheritanceInfo!.baseClassName!,
+      analysisResult.inheritanceInfo!.baseClassSourceFile!,
+      allParentProperties,
+      analysisResult.originalClass // 传递当前类用于泛型解析
+    );
+    
+    if (allParentProperties.length > 0) {
+      Logger.debug(`收集到 ${allParentProperties.length} 个继承链属性: ${allParentProperties.map(p => p.name).join(', ')}`);
+      
+      // 将所有父类属性添加到当前类属性列表的开头（保持继承顺序：Root -> Parent -> Child -> Current）
+      analysisResult.properties.unshift(...allParentProperties);
+    }
+  }
+
+  /**
+   * 递归收集继承链中的所有父类属性
+   * @param baseClassName 父类名称
+   * @param baseClassSourceFile 父类文件路径
+   * @param collectedProperties 收集到的属性数组（按继承顺序）
+   * @param childClass 子类声明（用于泛型参数解析）
+   */
+  private collectParentPropertiesRecursively(
+    baseClassName: string,
+    baseClassSourceFile: string, 
+    collectedProperties: PropertyInfo[],
+    childClass?: ClassDeclaration
+  ): void {
+    if (!baseClassName || !baseClassSourceFile) {
+      return;
+    }
+
+    try {
+      // 加载父类文件
+      let parentSourceFile: SourceFile;
+      const existingFile = this.project.getSourceFile(baseClassSourceFile);
+      if (existingFile) {
+        parentSourceFile = existingFile;
+      } else {
+        parentSourceFile = this.project.addSourceFileAtPath(baseClassSourceFile);
+      }
+
+      // 找到父类声明
+      const parentClasses = parentSourceFile.getClasses();
+      const parentClass = parentClasses.find(cls => cls.getName() === baseClassName);
+      
+      if (!parentClass) {
+        Logger.warn(`未找到父类 ${baseClassName} 在文件 ${baseClassSourceFile}`);
+        return;
+      }
+
+      // 首先检查这个父类是否还有父类，如果有则先递归处理
+      const grandParentInheritanceInfo = this.analyzeInheritanceInfo(parentClass);
+      if (grandParentInheritanceInfo.isInherited && 
+          grandParentInheritanceInfo.baseClassName && 
+          grandParentInheritanceInfo.baseClassSourceFile) {
+        
+        // 递归处理更高层的父类
+        this.collectParentPropertiesRecursively(
+          grandParentInheritanceInfo.baseClassName,
+          grandParentInheritanceInfo.baseClassSourceFile,
+          collectedProperties,
+          parentClass
+        );
+      }
+
+      // 然后分析当前父类的属性
+      let parentProperties = this.typeAnalyzer.analyzeClassProperties(parentClass);
+      
+      // 如果父类是泛型类且有子类提供具体类型参数，需要进行类型替换
+      if (childClass && this.isGenericClass(parentClass)) {
+        parentProperties = this.resolveGenericPropertiesForChild(parentClass, childClass, parentProperties);
+      }
+      
+      if (parentProperties.length > 0) {
+        Logger.debug(`在 ${baseClassName} 中找到 ${parentProperties.length} 个属性: ${parentProperties.map(p => p.name).join(', ')}`);
+        
+        // 将当前父类的属性添加到收集列表中
+        collectedProperties.push(...parentProperties);
+      }
+    } catch (error) {
+      Logger.error(`递归分析父类属性失败: ${baseClassName} in ${baseClassSourceFile}`, error);
+    }
+  }
+
+  /**
+   * 检查类是否为泛型类
+   */
+  private isGenericClass(cls: ClassDeclaration): boolean {
+    return cls.getTypeParameters().length > 0;
+  }
+
+  /**
+   * 为子类解析父类的泛型属性类型
+   * 例如: ChildWithAdditionalGenericParameter<T> 的属性 childProperty: T
+   * 在 GrandchildThatRemovedGenericParameter extends ChildWithAdditionalGenericParameter<Person> 中
+   * 应该解析为 childProperty: Person
+   */
+  private resolveGenericPropertiesForChild(
+    parentClass: ClassDeclaration, 
+    childClass: ClassDeclaration, 
+    parentProperties: PropertyInfo[]
+  ): PropertyInfo[] {
+    try {
+      // 获取父类的泛型参数列表
+      const parentTypeParams = parentClass.getTypeParameters().map(tp => tp.getName());
+      
+      if (parentTypeParams.length === 0) {
+        return parentProperties; // 父类不是泛型类，直接返回
+      }
+
+      // 获取子类继承时提供的具体类型参数
+      const extendsClause = childClass.getExtends();
+      if (!extendsClause) {
+        return parentProperties;
+      }
+
+      const extendsText = extendsClause.getText();
+      const genericArguments = this.extractGenericArguments(extendsText);
+      
+      if (genericArguments.length !== parentTypeParams.length) {
+        Logger.warn(`泛型参数数量不匹配: ${parentTypeParams.length} vs ${genericArguments.length}`);
+        return parentProperties;
+      }
+
+      // 创建类型参数映射
+      const typeParamMap = new Map<string, string>();
+      for (let i = 0; i < parentTypeParams.length; i++) {
+        typeParamMap.set(parentTypeParams[i], genericArguments[i]);
+      }
+
+      // 替换属性类型中的泛型参数
+      return parentProperties.map(property => {
+        const resolvedProperty = { ...property };
+        
+        // 替换类型文本中的泛型参数
+        let resolvedTypeText = property.tsTypeText;
+        for (const [genericParam, concreteType] of typeParamMap) {
+          resolvedTypeText = resolvedTypeText.replace(new RegExp(`\\b${genericParam}\\b`, 'g'), concreteType);
+        }
+        
+        if (resolvedTypeText !== property.tsTypeText) {
+          resolvedProperty.tsTypeText = resolvedTypeText;
+          // 重新分析属性类型
+          resolvedProperty.kind = this.typeAnalyzer.analyzeTypeText(resolvedTypeText, childClass.getSourceFile());
+          
+          Logger.debug(`泛型类型替换: ${property.name}: ${property.tsTypeText} -> ${resolvedTypeText}`);
+        }
+        
+        return resolvedProperty;
+      });
+
+    } catch (error) {
+      Logger.error(`解析泛型属性类型失败`, error);
+      return parentProperties;
+    }
+  }
+
+  /**
+   * 从泛型类型表达式中提取类型参数
+   * 例如: "ChildWithAdditionalGenericParameter<Person>" -> ["Person"]
+   */
+  private extractGenericArguments(genericExpression: string): string[] {
+    const genericStart = genericExpression.indexOf('<');
+    const genericEnd = genericExpression.lastIndexOf('>');
+    
+    if (genericStart === -1 || genericEnd === -1 || genericEnd <= genericStart) {
+      return [];
+    }
+    
+    const argumentsText = genericExpression.substring(genericStart + 1, genericEnd);
+    
+    // 简单的参数分割（不处理嵌套泛型）
+    return argumentsText.split(',').map(arg => arg.trim()).filter(arg => arg.length > 0);
+  }
+
   dispose(): void {
     Logger.debug('开始清理 CodeAnalysisService 资源')
 

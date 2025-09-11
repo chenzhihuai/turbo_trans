@@ -1,90 +1,90 @@
-import { HvigorNode } from '@ohos/hvigor'
-import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin'
-import { PathConstants, Logger } from '../core'
-import { TargetContextImpl } from './TargetContext'
-import { ModuleContextImpl } from './ModuleContext'
-import { SerializationJsonGeneratorOptions } from './type'
-import { AbstractExecuteController, ITask } from '../core'
-import { IModuleContext } from './interfaces/IModuleContext'
-import { CodeAnalysisTask, CodeGenerationTask } from './tasks'
-import fs from 'fs'
-import path from 'path'
+import { HvigorNode } from '@ohos/hvigor';
+import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin';
+import { ITask, Logger, SerializationJsonGeneratorOptions } from '../core';
+import { TargetContextImpl } from './interfaces/impl/TargetContext';
+import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
+import { IModuleContext } from './interfaces/IModuleContext';
+import { CodeProcessingTask} from './tasks/CodeProcessingTask';
+import { CleanTask } from './tasks/CleanTask';
+import { GenerateTask } from './tasks/GenerateTask';
+import { WatchTask } from './tasks/WatchTask';
+import fs from 'fs';
 
-export class JSONExecuteController extends AbstractExecuteController {
-  private node: HvigorNode
-  private options: SerializationJsonGeneratorOptions
-  tasks: Set<ITask> = new Set()
+export class JSONExecuteController  {
+  private readonly node: HvigorNode;
+  private options: SerializationJsonGeneratorOptions;
+  tasks: Set<ITask> = new Set();
+
   constructor(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
-    super()
-    this.node = node
-    this.options = options
+    this.node = node;
+    this.options = options;
   }
 
   execute(): void {
     // 在nodesEvaluated之后才能拿到moduleContext
-    const moduleContext: OhosHapContext = this.node.getContext(this.node.getAllPluginIds()[0])
-    const moduleJsonOpt = moduleContext.getModuleJsonOpt()
-    const buildProfileOpt = moduleContext.getBuildProfileOpt()
+    const moduleContext: OhosHapContext = this.node.getContext(this.node.getAllPluginIds()[0]);
+    const buildProfileOpt = moduleContext.getBuildProfileOpt();
 
-    // 设置当前模块上下文，用于日志输出
-    const moduleName = this.node.getNodeName()
-    Logger.setModuleContext(moduleName)
+    const context = new ModuleContextImpl(this.node, moduleContext, buildProfileOpt);
 
-    const context = new ModuleContextImpl(this.node, moduleContext, moduleJsonOpt, buildProfileOpt)
-
-    context.initScanFiles(this.options.scanDir)
+    context.initScanFiles(this.options.scanDir);
 
     // 1. 初始化任务
-    this.initTasks()
+    this.initTasks();
 
     // 2. 按照target注册任务
     moduleContext.targets((target: Target) => {
-      this.registerHvigorTasks(target, context)
-    })
+      this.registerHvigorTasks(target, context);
+    });
   }
 
   compile(): void {
     // 编译结束后清理生成目录：<module>/src/generated
-    try {
-      const moduleContext: OhosHapContext = this.node.getContext(this.node.getAllPluginIds()[0])
-      const moduleRoot = moduleContext.getModulePath()
-      const generatedRootAbs = path.normalize(path.resolve(moduleRoot, PathConstants.GENERATED_ROOT))
-
-      if (fs.existsSync(generatedRootAbs) && !this.options.saveGeneratedFile) {
-        Logger.info(`Cleaning generated directory: ${generatedRootAbs}`)
-        // TODO: 暂定为不删除生成代码，使用hvigorw cleanGeneration命令进行删除
-        // fs.rmSync(generatedRootAbs, { recursive: true, force: true })
-      } else {
-        Logger.info(`No generated directory to clean: ${generatedRootAbs}, saveGeneratedFile: ${this.options.saveGeneratedFile}`)
-      }
-    } catch (e: unknown) {
-      const errorMessage = e instanceof Error ? e.message : String(e)
-      Logger.warn(`Failed to clean generated directory: ${errorMessage}`)
-    }
+    // TODO: 暂定为编译结束不删除生成代码，使用hvigorw cleanGeneration命令进行删除或者调用clean删除
   }
 
   private initTasks() {
-    this.tasks.add(new CodeAnalysisTask())
-    this.tasks.add(new CodeGenerationTask())
+    this.tasks.add(new CodeProcessingTask())
+    this.tasks.add(new CleanTask())
+    this.tasks.add(new GenerateTask())
+    this.tasks.add(new WatchTask())
   }
 
   private registerHvigorTasks(target: Target, context: IModuleContext) {
-    const targetContext = new TargetContextImpl(target, context)
+    const targetContext = new TargetContextImpl(target, context);
     this.tasks.forEach(task => {
       this.node.registerTask({
-        name: `${target.getTargetName()}@${task.taskName}`,
+        name: task.taskName,
         run: async () => {
+          Logger.setModuleContext(targetContext.getModuleName());
           try {
-            task.run(targetContext)
+            const result = task.run(targetContext)
+            if (result instanceof Promise) {
+              await result
+            }
           } catch (e: unknown) {
-            const error = e instanceof Error ? e : new Error(String(e))
-            task.onError?.(error, targetContext)
-            throw error // 重新抛出错误以确保任务失败
+            const error = e instanceof Error ? e : new Error(String(e));
+            task.onError?.(error, targetContext);
+            throw error; // 重新抛出错误以确保任务失败
           }
         },
         dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
         postDependencies: task.postDependencies.map(dep => `${target.getTargetName()}@${dep}`)
+      });
+    });
+
+    const cleanTask = this.node.getTaskByName('clean')
+    if (cleanTask) {
+      cleanTask.beforeRun(()=>{
+        const generatedRootDir = targetContext.getOutputRoot()
+
+        if (fs.existsSync(generatedRootDir)) {
+          Logger.info(`清理生成目录: ${generatedRootDir}`)
+          fs.rmSync(generatedRootDir, { recursive: true, force: true })
+        } else {
+          Logger.info(`生成目录不存在，无需清理: ${generatedRootDir}`)
+        }
       })
-    })
+    }
   }
 }

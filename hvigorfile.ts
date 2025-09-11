@@ -11,6 +11,6 @@ export default {
       scanDir: ['src/main/ets'],
       saveGeneratedFile: false
     }),
-    appPlugin({ ignoreModuleNames: [/** 不需要扫描的模块 **/] })
+    appPlugin({ ignoreModuleNames: ['HMSerializationCore', 'HMSerializationJSON'] })
   ]
 }

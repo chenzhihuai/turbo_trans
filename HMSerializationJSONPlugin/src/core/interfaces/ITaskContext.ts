@@ -1,25 +1,73 @@
 export interface ITaskContext {
   /**
-   * 为任务设置数据（用于任务间数据传递）
-   * @param key 任务标识或数据键
-   * @param data 任意数据
+   * 将源文件路径映射为输出文件路径
+   * @param absSourceFile 源文件的绝对路径
+   * @returns 输出文件的绝对路径
+   * @example
+   * 'module/src/main/ets/User.ets' -> '/module/src/generated/ets/User.ets'
    */
-  setTaskData(key: string, data: unknown): void
+  mapToOutputPath(absSourceFile: string): string
 
   /**
-   * 获取任务数据（用于任务间数据传递）
-   * @param key 任务标识或数据键
+   * 获取输出根目录
+   * 返回所有生成文件的根目录路径
+   * @returns 输出根目录的绝对路径
+   * @example
+   * 'module/src/generated'
    */
-  getTaskData<T = unknown>(key: string): T | undefined
+  getOutputRoot(): string
 
   /**
-   * 获取当前目标的生成根目录的绝对路径（默认: <module>/src/generated）
+   * 获取模块名称
+   * 返回当前模块module.json5中配置的name字段
+   * @returns 输出当前模块module.json5中配置的name字段
    */
-  getGeneratedRootDir(): string
+  getModuleName(): string
 
   /**
-   * 将一个源文件的绝对路径映射到生成目录中的对应绝对路径（保持相对目录结构不变）
-   * 例如：<module>/src/main/ets/models/a.ets -> <module>/src/generated/ets/models/a.ets
+   * 获取package名称
+   * 返回当前模块oh-package.json5中配置的name字段
+   * @returns 输出当前模块oh-package.json5中配置的name字段
    */
-  mapToGeneratedPath(absSourceFile: string): string
+  getPackageName(): string
+
+  /**
+   * 获取文件的相对路径
+   * 将绝对路径转换为相对于项目根目录的路径
+   * 主要用于日志显示和错误报告
+   * @param absolutePath 绝对文件路径
+   * @returns 相对于项目根目录的路径
+   * @example
+   * 'module/src/main/ets/User.ets' -> 'src/main/ets/User.ets'
+   */
+  getRelativePath(absolutePath: string): string
+
+  /**
+   * 检查输出路径是否有效
+   * 验证输出路径是否满足当前环境的要求
+   * 用于路径映射的安全性检查
+   * @param outputPath 输出文件路径
+   * @returns 路径是否有效
+   */
+  isValidOutputPath(outputPath: string): boolean
+
+  /**
+   * 确保输出目录存在
+   * 创建输出文件所需的目录结构
+   * @param outputPath 输出文件路径
+   * @returns Promise<void>
+   */
+  ensureOutputDirectory(outputPath: string): void
+
+
+  /**
+   * 计算相对于模块根目录的路径
+   * 剔除sourceRoots路径前缀，默认包含 './src/main'
+   *
+   * @param absolutePath 文件的绝对路径
+   * @returns 相对于模块根的路径（剔除src/main或src/generated前缀）
+   * @example
+   * 'module/src/main/ets/User.ets' -> '/ets/User.ets'
+   */
+  calculateSourceRootToModuleRoot(absolutePath: string): string
 }

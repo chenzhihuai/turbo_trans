@@ -20,6 +20,7 @@ export class StringConstants {
   static readonly BIGINT_SERIALIZER = 'BigintSerializer'
   static readonly ARRAY_SERIALIZER = 'ArraySerializer'
   static readonly MAP_SERIALIZER = 'MapSerializer'
+  static readonly SET_SERIALIZER = 'SetSerializer';
   static readonly SERIALIZER_FACTORY = 'SerializerFactory'
 
   // ========== 编码/解码方法名 ==========
