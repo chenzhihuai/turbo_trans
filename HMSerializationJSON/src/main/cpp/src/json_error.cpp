@@ -51,3 +51,23 @@ void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const st
 
     napi_throw_error(env, errorCodeStr, errorDescStr.c_str());
 }
+
+std::string json_error::getErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err) {
+    std::string str = (err).msg;
+    if (((jsonStr) != nullptr) && ((jsonStrLen) != 0)) {
+        size_t line = 0, col = 0, chr = 0;
+        if (yyjson_locate_pos((jsonStr), (jsonStrLen), (err).pos, &line, &col, &chr)) {
+            char lineColumnStr[JSON_RETAIN_STR_INFO_LEN] = {'\0'};
+            sprintf(lineColumnStr, ". Error at: (line:%lu, column:%lu). ", line, col);
+            str += lineColumnStr;
+        }
+        if ((err).pos < (jsonStrLen)) {
+            char retainJsonStr[JSON_RETAIN_STR_INFO_LEN] = {'\0'};
+            strncpy(retainJsonStr, (jsonStr) + (err).pos, JSON_RETAIN_STR_INFO_LEN - 1);
+            str += "First Error Character: ";
+            str += retainJsonStr;
+            str += ".";
+        }
+    }
+    return str;
+}

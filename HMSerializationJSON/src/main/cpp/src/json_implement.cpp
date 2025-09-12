@@ -22,9 +22,10 @@ using namespace json_error;
 using namespace yyjson_util;
 
 napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t len) {
-    unique_yyjson_doc doc(yyjson_read(jsonStr, len, YYJSON_READ_INSITU));
+    yyjson_read_err err;
+    unique_yyjson_doc doc(yyjson_read_opts((char*)jsonStr, len, YYJSON_READ_INSITU, NULL, &err));
     if (doc.get() == nullptr) {
-        HANDLE_YYJSON_ERROR(env, YYJSON_CREATE_DOC_FAILED);
+        HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, jsonStr, len, err);
     }
     yyjson_val *root = yyjson_doc_get_root(doc.get());
     return yyjson_to_napi(env, root);
@@ -50,12 +51,12 @@ napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength)
             break;
         }
         if (err.code != YYJSON_READ_ERROR_MORE) {
-            HANDLE_YYJSON_ERROR(env, YYJSON_INCR_READ_FAILED);
+            HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, data, byteLength, err);
         }
     } while (readSoFar < byteLength);
     
     if (doc.get() == nullptr) {
-        HANDLE_YYJSON_ERROR(env, YYJSON_CREATE_DOC_FAILED);
+        HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, data, byteLength, err);
     }
     
     yyjson_val *root = yyjson_doc_get_root(doc.get());
@@ -68,9 +69,10 @@ napi_value json_implement::Stringify(napi_env env, napi_value value) {
     yyjson_mut_val *root = napi_to_yyjson(env, doc.get(), value);
     yyjson_mut_doc_set_root(doc.get(), root);
     
-    std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write(doc.get(), YYJSON_WRITE_NOFLAG, nullptr));
+    yyjson_write_err err;
+    std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write_opts(doc.get(), YYJSON_WRITE_NOFLAG, nullptr, nullptr, &err));
     if (json.get() == nullptr) {
-        HANDLE_YYJSON_ERROR(env, YYJSON_DOC_TO_JSON_ERROR);
+        HANDLE_YYJSON_ERROR_WITH_WRITE_ERR(env, err);
     }
     
     napi_value result;

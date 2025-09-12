@@ -17,6 +17,7 @@ import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from
 import { parse, parseInc, parseIncAsync, stringify } from '@hadss/hmserialization-json';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import buffer from '@ohos.buffer';
+import { util } from '@kit.ArkTS';
 
 const delegator = abilityDelegatorRegistry.getAbilityDelegator();
 const context = delegator.getAppContext();
@@ -24,6 +25,13 @@ const context = delegator.getAppContext();
 function loadData(file: string): ArrayBuffer {
   const rawFileData = context.resourceManager.getRawFileContentSync(file);
   return rawFileData?.buffer as ArrayBuffer;
+}
+
+function loadDataToString(file: string): string {
+  const rawFileData = context.resourceManager.getRawFileContentSync(file);
+  const decoder = util.TextDecoder.create('utf-8');
+  const data = decoder.decodeToString(rawFileData);
+  return data;
 }
 
 function loadErrorData(): ArrayBuffer {
@@ -206,7 +214,7 @@ export default function SerializationTest() {
         res = parse(key2);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Create yyjson_doc failed.');
+        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: 0: "abc" }.');
       }
 
       try {
@@ -214,7 +222,7 @@ export default function SerializationTest() {
         res = parse(key3);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Create yyjson_doc failed.');
+        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: 0.1: "abc" }.');
       }
 
       try {
@@ -222,7 +230,7 @@ export default function SerializationTest() {
         res = parse(key4);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Create yyjson_doc failed.');
+        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: false: "abc" }.');
       }
 
       try {
@@ -230,7 +238,7 @@ export default function SerializationTest() {
         res = parse(key5);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Create yyjson_doc failed.');
+        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: abc: "abc" }.');
       }
     });
 
@@ -267,7 +275,7 @@ export default function SerializationTest() {
         res = parse(str3);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Create yyjson_doc failed.');
+        expect(e.message).assertEqual('unexpected character, expected a JSON value. Error at: (line:1, column:9). First Error Character: undefined}.');
       }
 
       // 序列化：value允许为null
@@ -285,7 +293,7 @@ export default function SerializationTest() {
     });
 
     /**
-     * 测试：parseInc测试
+     * 测试：parseInc
      */
     it('ParseIncTest', 0, () => {
       let json = loadData('small.json');
@@ -308,19 +316,10 @@ export default function SerializationTest() {
       expect(res['v0015']).assertEqual(9007199254740996n);
       expect(res['v0016']).assertEqual(9007199254740997n);
       expect(res['v0017']).assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
-
-      json = loadErrorData();
-      // json 文件数据不完整
-      try {
-        res = parseInc(json);
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('IncrRead failed. The JSON file is incomplete.');
-      }
     });
 
     /**
-     * 测试：parseIncAsync测试
+     * 测试：parseIncAsync
      */
     it('parseIncAsync', 0, async () => {
       let json = loadData('small.json');
@@ -343,14 +342,88 @@ export default function SerializationTest() {
       expect(res['v0015']).assertEqual(9007199254740996n);
       expect(res['v0016']).assertEqual(9007199254740997n);
       expect(res['v0017']).assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
+    });
 
-      json = loadErrorData();
-      // json 文件数据不完整
+    /**
+     * 测试：parse异常
+     */
+    it('parseErrorTest', 0, () => {
+      // json 数据不完整
       try {
-        res = await parseIncAsync(json);
+        let res: ESObject = parse('{"a":}');
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('IncrRead failed. The JSON file is incomplete.');
+        expect(e.message).assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
+      }
+    });
+
+    /**
+     * 测试：parseInc异常
+     */
+    it('parseIncErrorTest', 0, () => {
+      let json = loadErrorData();
+      // json 文件数据不完整
+      try {
+        let res: ESObject = parseInc(json);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
+      }
+    });
+
+    /**
+     * 测试：parseIncAsync异常
+     */
+    it('parseIncAsyncErrorTest', 0, async () => {
+      let json = loadErrorData();
+      // json 文件数据不完整
+      try {
+        let res: ESObject = await parseIncAsync(json);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
+      }
+    });
+
+    /**
+     * 测试：stringify异常测试
+     */
+    it('stringify', 0, async () => {
+      // 目标测试数据：成功
+      let json = loadDataToString('twitter.json');
+      let res: ESObject = parse(json);
+      let str = stringify(res['statuses'][1]);
+
+      // 混合类型数组：成功
+      let arrayWithMultiType: ESObject = {
+        data: [11111111111111111111111111111111111111111111111111111111n, "text", undefined]
+      };
+      str = stringify(arrayWithMultiType);
+      expect(str).assertEqual('{"data":["11111111111111111111111111111111111111111111111111111111","text",null]}');
+
+      // 特殊的数值类型：抛异常
+      let specialNumberObj: ESObject = {
+        infinity: Infinity,
+        negativeInfinity: -Infinity,
+        notANumber: NaN,
+        negativeZero: -0
+      };
+      try {
+        str = stringify(specialNumberObj);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('nan or inf number is not allowed');
+      }
+
+      // 无效UTF-8字符串：抛异常
+      let invalidUTF8Obj: ESObject = {
+        name: '\uDC00\uD800'
+      };
+      try {
+        str = stringify(invalidUTF8Obj);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('invalid utf-8 encoding in string');
       }
     });
   });

@@ -114,13 +114,13 @@ void parseIncAsync(napi_env env, void* data) {
             break;
         }
         if (err.code != YYJSON_READ_ERROR_MORE) {
-            async_data->error_msg = YYJSONErrorMessages.find(YYJSON_INCR_READ_FAILED)->second;
+            async_data->error_msg = getErrorMsgByYYJSONReadErr(async_data->data, async_data->byteLength, err);
             return;
         }
     } while (readSoFar < async_data->byteLength);
 
     if (doc == nullptr) {
-        async_data->error_msg = YYJSONErrorMessages.find(YYJSON_CREATE_DOC_FAILED)->second;
+        async_data->error_msg = getErrorMsgByYYJSONReadErr(async_data->data, async_data->byteLength, err);
         return;
     }
 

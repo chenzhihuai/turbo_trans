@@ -103,6 +103,23 @@ inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
         return nullptr; \
     } while (0)
 
+#define HANDLE_YYJSON_ERROR_WITH_WRITE_ERR(env, err) \
+    do { \
+        char errorCodeStr[32] = {'\0'}; \
+        sprintf(errorCodeStr, "%d", YYJSON_ERROR_CODE_OFFSET + err.code); \
+        napi_throw_error(env, errorCodeStr, err.msg); \
+        return nullptr; \
+    } while (0)
+
+#define HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, errorCode, jsonStr, jsonStrLen, err) \
+    do { \
+        char errorCodeStr[32] = {'\0'}; \
+        sprintf(errorCodeStr, "%d", (errorCode)); \
+        std::string str = getErrorMsgByYYJSONReadErr(jsonStr, jsonStrLen, err); \
+        napi_throw_error((env), errorCodeStr, str.c_str()); \
+        return nullptr; \
+    } while (0)
+
 typedef enum JsonErrorCode {
     //*************---yyjson error code begin---*************************//
     YYJSON_ERROR_DEFAULT = 10000000,
@@ -120,6 +137,8 @@ void JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const char *jsonStr,
                      yyjson_read_err &err);
 
 void JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const std::string &errorDescStr);
+
+std::string getErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err);
 
 } // namespace json_error
 
