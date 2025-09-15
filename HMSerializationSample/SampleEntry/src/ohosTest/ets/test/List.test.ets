@@ -18,6 +18,7 @@ import CoerceInputValuesTestSuite from './CoerceInputValuesTestSuite.test';
 import ComplexModelTestSuite from './ComplexModelTestSuite.test';
 import EnumTestSuite from './EnumTestSuite.test';
 import JsonNodeTest from './JsonNode.test';
+import PerformanceTest from './Performance.test';
 import PrimitiveTestSuite from './PrimitiveTestSuite.test';
 import RawJsonNodeTest from './RawJsonNode.test';
 import SerializationTest from './Serialization.test'
@@ -31,4 +32,5 @@ export default function testsuite() {
   CoerceInputValuesTestSuite();
   SerializationTest();
   JsonNodeTest();
+  PerformanceTest();
 }

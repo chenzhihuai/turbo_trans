@@ -23,6 +23,13 @@
       },
       {
         "name": "release"
+      },
+      {
+        // 设置test编译产物为不可调试模式
+        "name": "test",
+        "buildOption": {
+          "debuggable": false
+        }
       }
     ]
   },
