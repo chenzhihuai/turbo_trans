@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "debug": "npx ts-node debug-engine.ts"
   },
   "keywords": [],
   "author": "DTSE",

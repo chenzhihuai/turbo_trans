@@ -1,3 +1,5 @@
+import { PropertyKind } from '../Types';
+
 /**
  * 字符串常量统一管理
  * 避免硬编码字符串散布在代码中
@@ -9,31 +11,63 @@ export class StringConstants {
   static readonly TYPE_NUMBER = 'number'
   static readonly TYPE_STRING = 'string'
   static readonly TYPE_BIGINT = 'bigint'
-  static readonly TYPE_OBJECT = 'object'
+  static readonly TYPE_NULL = 'null'
+  static readonly TYPE_UNDEFINED = 'undefined'
   static readonly TYPE_ARRAY = 'array'
-  static readonly TYPE_ANY = 'any'
+  static readonly TYPE_SET = 'set'
+  static readonly TYPE_MAP = 'map'
+  static readonly TYPE_UNION = 'union'
+  static readonly TYPE_ENUM = 'enum'
 
   // ========== 序列化器名称 ==========
+  // 基础类型序列化器（单例INSTANCE模式）
   static readonly BOOLEAN_SERIALIZER = 'BooleanSerializer'
   static readonly NUMBER_SERIALIZER = 'NumberSerializer'
   static readonly STRING_SERIALIZER = 'StringSerializer'
   static readonly BIGINT_SERIALIZER = 'BigintSerializer'
+  
+  // 特殊原始类型序列化器（单例INSTANCE模式）
+  static readonly NULL_SERIALIZER = 'NullSerializer'
+  static readonly UNDEFINED_SERIALIZER = 'UndefinedSerializer'
+  
+  // 集合类型序列化器（泛型构造器模式）
   static readonly ARRAY_SERIALIZER = 'ArraySerializer'
   static readonly MAP_SERIALIZER = 'MapSerializer'
-  static readonly SET_SERIALIZER = 'SetSerializer';
+  static readonly SET_SERIALIZER = 'SetSerializer'
+  
+  // 高级类型序列化器（特殊构造器模式）
+  static readonly UNION_TYPE_SERIALIZER = 'UnionTypeSerializer'
+  static readonly ENUM_SERIALIZER = 'EnumSerializer'
+  
+  // 通用序列化器
+  static readonly SERIALIZER = 'Serializer'
   static readonly SERIALIZER_FACTORY = 'SerializerFactory'
 
   // ========== 编码/解码方法名 ==========
+  // 基础类型专用编码方法
   static readonly ENCODE_BOOLEAN_ELEMENT = 'encodeBooleanElement'
   static readonly ENCODE_NUMBER_ELEMENT = 'encodeNumberElement'
   static readonly ENCODE_STRING_ELEMENT = 'encodeStringElement'
   static readonly ENCODE_BIGINT_ELEMENT = 'encodeBigintElement'
+  
+  // 特殊原始类型专用编码方法
+  static readonly ENCODE_NULL_ELEMENT = 'encodeNullElement'
+  static readonly ENCODE_UNDEFINED_ELEMENT = 'encodeUndefinedElement'
+  
+  // 通用编码方法
   static readonly ENCODE_SERIALIZABLE_ELEMENT = 'encodeSerializableElement'
 
+  // 基础类型专用解码方法
   static readonly DECODE_BOOLEAN_ELEMENT = 'decodeBooleanElement'
   static readonly DECODE_NUMBER_ELEMENT = 'decodeNumberElement'
   static readonly DECODE_STRING_ELEMENT = 'decodeStringElement'
   static readonly DECODE_BIGINT_ELEMENT = 'decodeBigintElement'
+  
+  // 特殊原始类型专用解码方法
+  static readonly DECODE_NULL_ELEMENT = 'decodeNullElement'
+  static readonly DECODE_UNDEFINED_ELEMENT = 'decodeUndefinedElement'
+  
+  // 通用解码方法
   static readonly DECODE_SERIALIZABLE_ELEMENT = 'decodeSerializableElement'
 
   // ========== 导入模块相关 ==========
@@ -115,4 +149,133 @@ export class StringConstants {
   // ========== 模块标识符 ==========
   static readonly JSON_MODULE_SPECIFIER = '@hadss/hmserialization-json'
   static readonly ARKTS_MODULE_SPECIFIER = '@kit.ArkTS'
+
+  // ========== 类型安全的常量访问器 ==========
+  
+  /**
+   * 根据PropertyKind获取对应的序列化器名称
+   */
+  static getSerializerName(kind: PropertyKind): string {
+    switch (kind) {
+      case PropertyKind.BOOLEAN:
+        return this.BOOLEAN_SERIALIZER;
+      case PropertyKind.NUMBER:
+        return this.NUMBER_SERIALIZER;
+      case PropertyKind.STRING:
+        return this.STRING_SERIALIZER;
+      case PropertyKind.BIGINT:
+        return this.BIGINT_SERIALIZER;
+      case PropertyKind.NULL:
+        return this.NULL_SERIALIZER;
+      case PropertyKind.UNDEFINED:
+        return this.UNDEFINED_SERIALIZER;
+      case PropertyKind.ARRAY:
+        return this.ARRAY_SERIALIZER;
+      case PropertyKind.MAP:
+        return this.MAP_SERIALIZER;
+      case PropertyKind.SET:
+        return this.SET_SERIALIZER;
+      case PropertyKind.UNION:
+        return this.UNION_TYPE_SERIALIZER;
+      case PropertyKind.ENUM:
+        return this.ENUM_SERIALIZER;
+      case PropertyKind.OBJECT:
+      case PropertyKind.GENERIC:
+      default:
+        return this.SERIALIZER;
+    }
+  }
+
+  /**
+   * 根据PropertyKind获取对应的编码方法名称
+   */
+  static getEncodeMethodName(kind: PropertyKind): string {
+    switch (kind) {
+      case PropertyKind.BOOLEAN:
+        return this.ENCODE_BOOLEAN_ELEMENT;
+      case PropertyKind.NUMBER:
+        return this.ENCODE_NUMBER_ELEMENT;
+      case PropertyKind.STRING:
+        return this.ENCODE_STRING_ELEMENT;
+      case PropertyKind.BIGINT:
+        return this.ENCODE_BIGINT_ELEMENT;
+      case PropertyKind.NULL:
+        return this.ENCODE_NULL_ELEMENT;
+      case PropertyKind.UNDEFINED:
+        return this.ENCODE_UNDEFINED_ELEMENT;
+      case PropertyKind.OBJECT:
+      case PropertyKind.ENUM:
+      case PropertyKind.ARRAY:
+      case PropertyKind.MAP:
+      case PropertyKind.SET:
+      case PropertyKind.GENERIC:
+      case PropertyKind.UNION:
+      default:
+        return this.ENCODE_SERIALIZABLE_ELEMENT;
+    }
+  }
+
+  /**
+   * 根据PropertyKind获取对应的解码方法名称
+   */
+  static getDecodeMethodName(kind: PropertyKind): string {
+    switch (kind) {
+      case PropertyKind.BOOLEAN:
+        return this.DECODE_BOOLEAN_ELEMENT;
+      case PropertyKind.NUMBER:
+        return this.DECODE_NUMBER_ELEMENT;
+      case PropertyKind.STRING:
+        return this.DECODE_STRING_ELEMENT;
+      case PropertyKind.BIGINT:
+        return this.DECODE_BIGINT_ELEMENT;
+      case PropertyKind.NULL:
+        return this.DECODE_NULL_ELEMENT;
+      case PropertyKind.UNDEFINED:
+        return this.DECODE_UNDEFINED_ELEMENT;
+      case PropertyKind.OBJECT:
+      case PropertyKind.ENUM:
+      case PropertyKind.ARRAY:
+      case PropertyKind.MAP:
+      case PropertyKind.SET:
+      case PropertyKind.GENERIC:
+      case PropertyKind.UNION:
+      default:
+        return this.DECODE_SERIALIZABLE_ELEMENT;
+    }
+  }
+
+  /**
+   * 获取所有基础类型序列化器列表
+   */
+  static getPrimitiveSerializers(): string[] {
+    return [
+      this.BOOLEAN_SERIALIZER,
+      this.NUMBER_SERIALIZER,
+      this.STRING_SERIALIZER,
+      this.BIGINT_SERIALIZER,
+      this.NULL_SERIALIZER,
+      this.UNDEFINED_SERIALIZER
+    ];
+  }
+
+  /**
+   * 获取所有集合类型序列化器列表
+   */
+  static getCollectionSerializers(): string[] {
+    return [
+      this.ARRAY_SERIALIZER,
+      this.MAP_SERIALIZER,
+      this.SET_SERIALIZER
+    ];
+  }
+
+  /**
+   * 获取所有高级类型序列化器列表
+   */
+  static getAdvancedSerializers(): string[] {
+    return [
+      this.UNION_TYPE_SERIALIZER,
+      this.ENUM_SERIALIZER
+    ];
+  }
 }

@@ -13,7 +13,4 @@ export class PathConstants {
   
   /** 默认扫描目录 */
   static readonly DEFAULT_SCAN_DIRS = ['src/main/ets']
-  
-  /** 核心模块导入路径 */
-  static readonly CORE_MODULE_SPECIFIER = '@hadss/hmserialization-core'
 }

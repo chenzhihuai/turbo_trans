@@ -1,6 +1,6 @@
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "./HMSerializationJSONPlugin/dist/index.js";
+import { serializationJsonGenerator } from "./HMSerializationJSONPlugin";
 import { appPlugin } from "@hadss/hmrouter-plugin";
 
 export default {

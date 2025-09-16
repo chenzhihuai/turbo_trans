@@ -36,10 +36,10 @@ export default class SerializationPathUtil extends FileUtil {
     const packageName = context.getPackageName();
 
     const moduleRelativePath = context.calculateSourceRootToModuleRoot(absolutePath);
-    
+
     // 移除文件扩展名
     const pathWithoutExtension = this.removeFileExtension(moduleRelativePath);
-    
+
     // 拼接模块化路径
     return `${packageName}/${pathWithoutExtension}`;
   }

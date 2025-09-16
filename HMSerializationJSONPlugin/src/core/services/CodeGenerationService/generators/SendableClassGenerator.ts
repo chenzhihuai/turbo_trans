@@ -14,12 +14,10 @@
  */
 
 import { SourceFile, ClassDeclaration } from 'ts-morph';
-import { AnalysisResult, PropertyInfo } from '../../..';
+import { AnalysisResult, PropertyInfo, PropertyKind, Logger } from '../../..';
 import { ICodeGenerator } from '../types/GeneratorTypes';
-import { PropertyKind } from '../types/AnalysisTypes';
 
 /**
- * TODO: Sandable类暂未实现
  * SendableClassGenerator - Sendable类生成器
  *
  * 职责：
@@ -67,7 +65,7 @@ export class SendableClassGenerator implements ICodeGenerator {
 
     // 验证生成的类
     if (!this.validateSendableClass(sendableClass, result)) {
-      console.warn(`Sendable类 ${this.getSendableClassName(result)} 验证失败`);
+      Logger.warn(`Sendable类 ${this.getSendableClassName(result)} 验证失败`);
     }
   }
 
@@ -299,7 +297,7 @@ export class SendableClassGenerator implements ICodeGenerator {
     // 检查Sendable类是否有必要的元素
     const className = classDecl.getName();
     if (!className) {
-      console.warn('Sendable类缺少类名');
+      Logger.warn('Sendable类缺少类名');
       return false;
     }
 
@@ -308,7 +306,7 @@ export class SendableClassGenerator implements ICodeGenerator {
     d.getName() === 'Sendable'
     );
     if (!hasDecorator) {
-      console.warn(`Sendable类 ${className} 缺少@Sendable装饰器`);
+      Logger.warn(`Sendable类 ${className} 缺少@Sendable装饰器`);
       return false;
     }
 
@@ -317,14 +315,14 @@ export class SendableClassGenerator implements ICodeGenerator {
     impl.getText().includes('ISendable')
     );
     if (!hasInterface) {
-      console.warn(`Sendable类 ${className} 未实现ISendable接口`);
+      Logger.warn(`Sendable类 ${className} 未实现ISendable接口`);
       return false;
     }
 
     // 检查是否有toOriginal方法
     const hasToOriginalMethod = classDecl.getMethod('toOriginal') !== undefined;
     if (!hasToOriginalMethod) {
-      console.warn(`Sendable类 ${className} 缺少toOriginal方法`);
+      Logger.warn(`Sendable类 ${className} 缺少toOriginal方法`);
       return false;
     }
 
@@ -332,7 +330,7 @@ export class SendableClassGenerator implements ICodeGenerator {
     const properties = classDecl.getProperties();
     const sendableProps = this.getSendableCompatibleProperties(result);
     if (properties.length !== sendableProps.length) {
-      console.warn(`Sendable类 ${className} 的属性数量(${properties.length})与预期(${sendableProps.length})不匹配`);
+      Logger.warn(`Sendable类 ${className} 的属性数量(${properties.length})与预期(${sendableProps.length})不匹配`);
       return false;
     }
 

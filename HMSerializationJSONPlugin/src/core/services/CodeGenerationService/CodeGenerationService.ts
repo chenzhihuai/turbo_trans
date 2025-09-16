@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-import { IndentationText, Project, QuoteKind, SourceFile } from 'ts-morph';
+import { IndentationText, Project, QuoteKind } from 'ts-morph';
 import { SourceFileCopyWithInterfaceGenerator } from './generators/SourceFileCopyWithInterfaceGenerator';
-import { GenericFactoryGenerator } from './generators/GenericFactoryGenerator';
 import { SendableClassGenerator } from './generators/SendableClassGenerator';
 import { SerializerGenerator } from './generators/SerializerGenerator';
 import { IGeneratedFile } from './types/GeneratorTypes';
@@ -38,7 +37,6 @@ export class CodeGenerationService {
   private readonly importManger: ImportManager;
   private readonly sourceFileGenerator: SourceFileCopyWithInterfaceGenerator
   private readonly serializerGenerator: SerializerGenerator;
-  private readonly genericGenerator: GenericFactoryGenerator
   private readonly sendableGenerator: SendableClassGenerator
 
   constructor() {
@@ -53,7 +51,6 @@ export class CodeGenerationService {
 
     this.sourceFileGenerator = new SourceFileCopyWithInterfaceGenerator(this.importManger)
     this.serializerGenerator = new SerializerGenerator(this.importManger)
-    this.genericGenerator = new GenericFactoryGenerator(this.importManger)
     this.sendableGenerator = new SendableClassGenerator()
   }
 
@@ -72,7 +69,6 @@ export class CodeGenerationService {
   }
 
   private generateForSourceFile(sourceFileAbs: string, results: AnalysisResult[], context: ITaskContext): IGeneratedFile | null {
-    // 设置ImportManager的路径映射器
     this.importManger.setContext(context);
     // 计算输出路径
     const outputPath = context.mapToOutputPath(sourceFileAbs);
@@ -80,7 +76,8 @@ export class CodeGenerationService {
     context.ensureOutputDirectory(outputPath)
     // 验证输出路径有效性
     if (!context.isValidOutputPath(outputPath)) {
-      // TODO: 补充错误日志
+      Logger.error(`输出路径无效: ${outputPath}`);
+      return null;
     }
     // 创建输出文件
     const sourceFile = this.project.createSourceFile(outputPath, '', { overwrite: true });
@@ -90,7 +87,6 @@ export class CodeGenerationService {
     for (const analysisResult of results) {
       this.sendableGenerator.canHandle(analysisResult) && this.sendableGenerator.generate(sourceFile, analysisResult)
       this.serializerGenerator.canHandle(analysisResult) && this.serializerGenerator.generate(sourceFile, analysisResult, context)
-      this.genericGenerator.canHandle(analysisResult) && this.genericGenerator.generate(sourceFile, analysisResult)
     }
     
     // 添加导入语句

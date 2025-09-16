@@ -3,10 +3,7 @@ import { CodeGenerationService, IGeneratedFile, IGenerationResult } from './Code
 import { Logger } from '../logger/Logger';
 import { ITaskContext } from '../interfaces';
 
-/**
- * 统一代码生成引擎
- */
-export class UnifiedCodeGenerationEngine {
+export class CodeGenerationEngine {
   private readonly analysisService: CodeAnalysisService
   private readonly generationService: CodeGenerationService
 
@@ -69,10 +66,9 @@ export class UnifiedCodeGenerationEngine {
    * @returns 生成的文件信息，如果无需生成则返回null
    */
   processFileUnified(filePath: string, context: ITaskContext): IGeneratedFile | null {
-    // 1. 分析单个源文件
     const analysisResults = this.analysisService.analyzeFile(filePath)
 
-    // 2. 如果没有@Serializable类，跳过生成
+    // 如果没有@Serializable类，跳过生成
     if (analysisResults.length === 0) {
       Logger.debug(`源文件 ${filePath} 无@Serializable类，跳过生成`)
       return null
@@ -80,19 +76,15 @@ export class UnifiedCodeGenerationEngine {
 
     Logger.debug(`文件 ${filePath} 发现 ${analysisResults.length} 个@Serializable类`)
 
-    // 3. 直接生成对应文件
+    // 生成对应文件
     return this.generationService.generateForSingleSourceFile(filePath, analysisResults, context)
   }
+
 
   /**
    * 清理资源
    */
   private cleanup(): void {
-    try {
-      this.analysisService.dispose()
-      Logger.debug('UnifiedCodeGenerationEngine 资源清理完成')
-    } catch (error) {
-      Logger.warn('资源清理失败:', error)
-    }
+    this.analysisService.dispose()
   }
 }

@@ -13,9 +13,15 @@
  * limitations under the License.
  */
 
-import { ImportInfo } from '../types/AnalysisTypes';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { ITaskContext } from '../../../interfaces';
+
+interface ImportInfo {
+  modulePath: string;
+  importedNames: string[];
+  isDefaultImport: boolean;
+  isNamespaceImport: boolean;
+}
 
 export class ImportManager {
   private imports: Map<string, ImportInfo> = new Map();

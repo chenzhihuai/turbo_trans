@@ -120,8 +120,26 @@ export class TargetContextImpl implements ITargetContext {
   }
 
   calculateSourceRootToModuleRoot(absolutePath: string): string {
-    const sourceRoot = this.getAbsoluteSourceRoots().find(item  => absolutePath.startsWith(item))
-    return path.relative(sourceRoot!, absolutePath).replaceAll(path.sep, '/')
+    // 处理Windows环境路径兼容性
+    const normalizedAbsolutePath = absolutePath.replaceAll(path.sep, '/')
+
+    // 获取所有源根路径并标准化为统一格式（以 / 结尾）
+    const sourceRoots = this.getAbsoluteSourceRoots().map(root =>
+      root.replaceAll(path.sep, '/').replace(/\/$/, '') + '/'
+    )
+
+    // 找到匹配的源根路径
+    const sourceRoot = sourceRoots.find(root => normalizedAbsolutePath.startsWith(root))
+
+    if (!sourceRoot) {
+      throw new Error(`无法找到匹配的源根路径: ${normalizedAbsolutePath}。可用的源根路径: ${sourceRoots.join(', ')}`)
+    }
+
+    // 计算相对路径，移除源根路径的尾部分隔符进行计算
+    const sourceRootForRelative = sourceRoot.replace(/\/$/, '')
+    const absolutePathForRelative = normalizedAbsolutePath.replace(/\/$/, '')
+
+    return path.relative(sourceRootForRelative, absolutePathForRelative).replaceAll(path.sep, '/')
   }
 
   private get targetSourceRoots(): string[] {

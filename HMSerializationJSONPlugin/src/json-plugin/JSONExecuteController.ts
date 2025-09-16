@@ -39,8 +39,7 @@ export class JSONExecuteController  {
   }
 
   compile(): void {
-    // 编译结束后清理生成目录：<module>/src/generated
-    // TODO: 暂定为编译结束不删除生成代码，使用hvigorw cleanGeneration命令进行删除或者调用clean删除
+    // 编译结束后的清理逻辑由clean任务处理
   }
 
   private initTasks() {
