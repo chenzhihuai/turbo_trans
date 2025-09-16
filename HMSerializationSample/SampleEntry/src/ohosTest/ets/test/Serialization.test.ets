@@ -214,7 +214,8 @@ export default function SerializationTest() {
         res = parse(key2);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: 0: "abc" }.');
+        expect(e.message)
+          .assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: 0: "abc" }.');
       }
 
       try {
@@ -222,7 +223,8 @@ export default function SerializationTest() {
         res = parse(key3);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: 0.1: "abc" }.');
+        expect(e.message)
+          .assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: 0.1: "abc" }.');
       }
 
       try {
@@ -230,7 +232,8 @@ export default function SerializationTest() {
         res = parse(key4);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: false: "abc" }.');
+        expect(e.message)
+          .assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: false: "abc" }.');
       }
 
       try {
@@ -238,7 +241,8 @@ export default function SerializationTest() {
         res = parse(key5);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: abc: "abc" }.');
+        expect(e.message)
+          .assertEqual('unexpected character, expected a string key. Error at: (line:1, column:3). First Error Character: abc: "abc" }.');
       }
     });
 
@@ -265,7 +269,7 @@ export default function SerializationTest() {
       class NameUndefined {
         name = undefined;
       };
-      let object2: object = {name: undefined} as NameUndefined;
+      let object2: object = { name: undefined } as NameUndefined;
       res = stringify(object2);
       expect(res).assertEqual('{"name":null}');
 
@@ -275,14 +279,15 @@ export default function SerializationTest() {
         res = parse(str3);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('unexpected character, expected a JSON value. Error at: (line:1, column:9). First Error Character: undefined}.');
+        expect(e.message)
+          .assertEqual('unexpected character, expected a JSON value. Error at: (line:1, column:9). First Error Character: undefined}.');
       }
 
       // 序列化：value允许为null
       class NameNull {
         name = null;
       };
-      let object3: object = {name: null} as NameNull;
+      let object3: object = { name: null } as NameNull;
       res = stringify(object3);
       expect(res).assertEqual('{"name":null}');
 
@@ -306,7 +311,8 @@ export default function SerializationTest() {
       expect(res['v0005']).assertEqual(1033923723001n);
       expect(res['v0006']).assertEqual(112233445566778899n);
       expect(res['v0007']).assertEqual(112233445566778898n);
-      expect(res['v0008']).assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id1");
+      expect(res['v0008'])
+        .assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id1");
       expect(res['v0009']).assertEqual("2001-07-02 01:02:03");
       expect(res['v0010']).assertEqual(420910.192);
       expect(res['v0011']).assertEqual(0.10522);
@@ -315,7 +321,8 @@ export default function SerializationTest() {
       expect(res['v0014']).assertEqual(9007199254740995n);
       expect(res['v0015']).assertEqual(9007199254740996n);
       expect(res['v0016']).assertEqual(9007199254740997n);
-      expect(res['v0017']).assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
+      expect(res['v0017'])
+        .assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
     });
 
     /**
@@ -332,7 +339,8 @@ export default function SerializationTest() {
       expect(res['v0005']).assertEqual(1033923723001n);
       expect(res['v0006']).assertEqual(112233445566778899n);
       expect(res['v0007']).assertEqual(112233445566778898n);
-      expect(res['v0008']).assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id1");
+      expect(res['v0008'])
+        .assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id1");
       expect(res['v0009']).assertEqual("2001-07-02 01:02:03");
       expect(res['v0010']).assertEqual(420910.192);
       expect(res['v0011']).assertEqual(0.10522);
@@ -341,7 +349,8 @@ export default function SerializationTest() {
       expect(res['v0014']).assertEqual(9007199254740995n);
       expect(res['v0015']).assertEqual(9007199254740996n);
       expect(res['v0016']).assertEqual(9007199254740997n);
-      expect(res['v0017']).assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
+      expect(res['v0017'])
+        .assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
     });
 
     /**
@@ -353,7 +362,8 @@ export default function SerializationTest() {
         let res: ESObject = parse('{"a":}');
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
+        expect(e.message)
+          .assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
       }
     });
 
@@ -367,7 +377,8 @@ export default function SerializationTest() {
         let res: ESObject = parseInc(json);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
+        expect(e.message)
+          .assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
       }
     });
 
@@ -381,7 +392,8 @@ export default function SerializationTest() {
         let res: ESObject = await parseIncAsync(json);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
+        expect(e.message)
+          .assertEqual("unexpected character, expected a JSON value. Error at: (line:1, column:6). First Error Character: }.");
       }
     });
 
@@ -425,6 +437,42 @@ export default function SerializationTest() {
       } catch (e) {
         expect(e.message).assertEqual('invalid utf-8 encoding in string');
       }
+    });
+
+    /**
+     * 测试：完整json数据类型测试
+     */
+    it('twitter2FileTest', 0, async () => {
+      let json = loadData('twitter2.json');
+      let res: ESObject = parseInc(json);
+      expect(res['text'])
+        .assertEqual("RT @PostGradProblem: In preparation for the NFL lockout, I will be spending twice as much time analyzing my fantasy baseball team during ...");
+      expect(res['truncated']).assertTrue();
+      expect(res['in_reply_to_user_id']).assertNull();
+      expect(res['favorited']).assertFalse();
+      expect(res['retweet_count']).assertEqual(4n);
+
+      let entityStr = stringify(res['entities']);
+      expect(entityStr)
+        .assertEqual('{"user_mentions":[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434}],"urls":[],"hashtags":[]}');
+      let entityObj: ESObject = parse(entityStr);
+      let arrEntityObj: ESObject = entityObj['user_mentions'];
+      let arrEntityValueObj: ESObject = arrEntityObj[0];
+      let arrEntityValueStr = stringify(arrEntityValueObj);
+      expect(arrEntityValueStr)
+        .assertEqual('{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434}');
+
+      let urlsStr = stringify(entityObj['urls']);
+      expect(urlsStr).assertEqual('[]');
+
+      let indicesStr = stringify(arrEntityValueObj['indices']);
+      expect(indicesStr).assertEqual('[3,19]');
+      let arrIndicesObj: ESObject = parse(indicesStr);
+      expect(arrIndicesObj[0]).assertEqual(3n);
+      expect(arrIndicesObj[1]).assertEqual(19n);
+
+      expect(arrEntityValueObj["screen_name"]).assertEqual('PostGradProblem');
+      expect(arrEntityValueObj["id"]).assertEqual(271572434n);
     });
   });
 }
