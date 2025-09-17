@@ -25,6 +25,12 @@ export interface ITaskContext {
   getModuleName(): string
 
   /**
+   * 获取模块根路径
+   * @returns 输出当前模块根路径
+   */
+  getModulePath(): string
+
+  /**
    * 获取package名称
    * 返回当前模块oh-package.json5中配置的name字段
    * @returns 输出当前模块oh-package.json5中配置的name字段

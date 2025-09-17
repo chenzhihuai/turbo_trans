@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-import { ITask, Logger } from '../../core';
+import { ITask, Logger, ImportRewriteServiceImpl, ImportRewriteConfigManager, CodeGenerationEngine } from '../../core';
 import { ITargetContext } from '../interfaces/ITargetContext';
-import { CodeGenerationEngine } from '../../core/services/CodeGenerationEngine';
 
 /**
  * 基础任务抽象类
@@ -55,7 +54,53 @@ export abstract class BaseTask implements ITask {
 
     Logger.info(`${taskName}完成：生成 ${totalGenerated} 个文件，跳过 ${totalSkipped} 个文件`);
 
+    // 执行导入重写功能
+    this.executeImportRewrite(context, taskName);
+
     return processingResult;
+  }
+
+  /**
+   * 执行导入重写功能
+   */
+  protected executeImportRewrite(context: ITargetContext, taskName: string): void {
+    try {
+      const configManager = ImportRewriteConfigManager.getInstance();
+
+      if (!configManager.isImportRewriteEnabled()) {
+        Logger.info('导入重写功能已禁用');
+        return;
+      }
+
+      Logger.debug(`开始执行导入重写 - ${taskName}`);
+
+      // 收集生成文件信息
+      const generatedFileInfos = this.engine.collectGeneratedFileInfos(context);
+
+      if (generatedFileInfos.length === 0) {
+        Logger.debug('没有生成文件，跳过导入重写');
+        return;
+      }
+
+      // 获取导入重写配置
+      const importRewriteConfig = configManager.getImportRewriteConfig();
+
+      // 执行导入重写
+      const importRewriteService = new ImportRewriteServiceImpl();
+      importRewriteService.rewriteImports(
+        context,
+        generatedFileInfos,
+        importRewriteConfig
+      );
+
+      Logger.info(`导入重写完成 - ${taskName}`);
+    } catch (error) {
+      Logger.error(`导入重写执行出错: ${error}`);
+      // 导入重写失败不应该影响主要的代码生成流程
+    } finally {
+      // 清理代码生成引擎资源
+      this.engine.cleanup();
+    }
   }
 
   /**

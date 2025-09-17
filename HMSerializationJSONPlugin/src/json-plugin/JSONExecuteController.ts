@@ -1,6 +1,6 @@
 import { HvigorNode } from '@ohos/hvigor';
 import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin';
-import { ITask, Logger, SerializationJsonGeneratorOptions } from '../core';
+import { ITask, Logger, SerializationJsonGeneratorOptions, ImportRewriteConfigManager } from '../core';
 import { TargetContextImpl } from './interfaces/impl/TargetContext';
 import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
 import { IModuleContext } from './interfaces/IModuleContext';
@@ -8,11 +8,11 @@ import { CodeProcessingTask} from './tasks/CodeProcessingTask';
 import { CleanTask } from './tasks/CleanTask';
 import { GenerateTask } from './tasks/GenerateTask';
 import { WatchTask } from './tasks/WatchTask';
-import fs from 'fs';
+import SerializationPathUtil from '../core/utils/SerializationPathUtil';
 
 export class JSONExecuteController  {
   private readonly node: HvigorNode;
-  private options: SerializationJsonGeneratorOptions;
+  private readonly options: SerializationJsonGeneratorOptions;
   tasks: Set<ITask> = new Set();
 
   constructor(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
@@ -21,6 +21,10 @@ export class JSONExecuteController  {
   }
 
   execute(): void {
+    // 设置导入重写配置
+    const configManager = ImportRewriteConfigManager.getInstance();
+    configManager.setConfig(this.options);
+
     // 在nodesEvaluated之后才能拿到moduleContext
     const moduleContext: OhosHapContext = this.node.getContext(this.node.getAllPluginIds()[0]);
     const buildProfileOpt = moduleContext.getBuildProfileOpt();
@@ -77,9 +81,9 @@ export class JSONExecuteController  {
       cleanTask.beforeRun(()=>{
         const generatedRootDir = targetContext.getOutputRoot()
 
-        if (fs.existsSync(generatedRootDir)) {
+        if (SerializationPathUtil.exist(generatedRootDir)) {
           Logger.info(`清理生成目录: ${generatedRootDir}`)
-          fs.rmSync(generatedRootDir, { recursive: true, force: true })
+          SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true })
         } else {
           Logger.info(`生成目录不存在，无需清理: ${generatedRootDir}`)
         }

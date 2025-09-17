@@ -6,6 +6,9 @@ export * from './constants'
 
 export * from './Types';
 
-// 服务导出
-export * from './services/CodeAnalysisService';
-export * from './services/CodeGenerationService';
+export * from './services/CodeGenerationEngine'
+
+// 导入重写功能导出
+export * from './import-rewrite/types/ImportRewriteTypes';
+export * from './import-rewrite/services/ImportRewriteService';
+export * from './import-rewrite/utils/ConfigManager';

@@ -17,4 +17,5 @@
 **/**/*package-lock.json*
 **/**/BuildProfile.ets
 .plugin-build.lock
+/tpc
 **/src/generated

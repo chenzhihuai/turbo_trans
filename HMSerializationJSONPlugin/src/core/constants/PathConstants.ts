@@ -9,7 +9,7 @@ export class PathConstants {
   static readonly GENERATED_ROOT = './src/generated'
   
   /** 支持的文件扩展名 */
-  static readonly SUPPORTED_FILE_EXTENSIONS = ['.ets']
+  static readonly ETS_EXTENSIONS = '.ets'
   
   /** 默认扫描目录 */
   static readonly DEFAULT_SCAN_DIRS = ['src/main/ets']

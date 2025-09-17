@@ -53,12 +53,23 @@ export interface GenerationMetadata {
 }
 
 /**
+ * 导入重写配置选项
+ */
+export interface ImportRewriteOptions {
+  enableImportRewrite: boolean;     // 默认 true - 是否启用导入重写
+  scanPaths: string[];              // 默认 ['src/main/ets'] - 扫描路径
+  preserveOriginalImports: boolean; // 默认 false - 是否保留原导入作为注释（便于回滚）
+  updateBuildProfile?: boolean;      // 默认 true - 是否更新 build-profile.json5
+}
+
+/**
  * 序列化JSON生成器配置选项
  */
 export interface SerializationJsonGeneratorOptions {
   ignoreModuleNames: string[]
   scanDir: string[]
   saveGeneratedFile: boolean
+  importRewrite?: ImportRewriteOptions  // 导入重写配置（可选）
 }
 
 export interface SerializableOptions {
@@ -186,17 +197,6 @@ export interface SerializerMetadata {
   encodeMethod: string;
   decodeMethod: string;
   instantiationTemplate: string;
-}
-
-export enum SerializerCategory {
-  /** 基础类型序列化器：boolean, number, string, bigint, null, undefined */
-  PRIMITIVE = 'primitive',
-  /** 集合类型序列化器：Array, Set, Map */
-  COLLECTION = 'collection',
-  /** 复杂类型序列化器：Union, Enum */
-  COMPLEX = 'complex',
-  /** 自定义类序列化器：Generic，Object */
-  CUSTOM = 'custom'
 }
 
 export enum InstantiationMode {

@@ -1,11 +1,30 @@
 import { FileUtil } from '@ohos/hvigor';
 import * as path from "path";
 import * as fs from "fs";
-import {ITaskContext} from '../interfaces';
+import { ITaskContext } from '../interfaces';
+import { PathConstants } from '../constants';
 
 export default class SerializationPathUtil extends FileUtil {
+  static readonly sep: string = path.sep;
+
   static dirname(p: string): string {
     return path.dirname(p);
+  }
+
+  static basename(p: string, suffix?: string): string {
+    return path.basename(p, suffix);
+  }
+
+  static extname(p: string): string {
+    return path.extname(p);
+  }
+
+  static isAbsolute(p: string): boolean {
+    return path.isAbsolute(p)
+  }
+
+  static normalize(p: string): string {
+    return path.normalize(p)
   }
 
   static relative(from: string, to: string): string {
@@ -16,12 +35,8 @@ export default class SerializationPathUtil extends FileUtil {
     return path.join(...paths);
   }
 
-  static pathResolve(...paths: string[]): string {
-    return path.resolve(...paths);
-  }
-
-  static exist(filePath: string): boolean {
-    return fs.existsSync(filePath);
+  static rmSync(path: fs.PathLike, options?: fs.RmOptions,): void {
+    return fs.rmSync(path, options);
   }
 
   /**
@@ -45,8 +60,42 @@ export default class SerializationPathUtil extends FileUtil {
   }
 
   /**
+   * 递归扫描目录，获取所有 ETS 文件
+   *
+   * @param directory 要扫描的目录路径
+   * @returns 所有 ETS 文件的绝对路径数组
+   */
+  static scanEtsFiles(directory: string): string[] {
+    const etsFiles: string[] = [];
+
+    const deepScanEtsFiles = (scanPath: string, relativePath: string) => {
+      let resolvePath = this.pathResolve(scanPath, relativePath);
+
+      if (!this.exist(resolvePath)) {
+        return;
+      }
+
+      if (this.isDictionary(resolvePath)) {
+        const files: string[] = fs.readdirSync(resolvePath);
+        files.forEach(file => {
+          deepScanEtsFiles(resolvePath, file);
+        });
+      } else {
+        // 只收集 .ets 文件
+        if (path.extname(relativePath) === PathConstants.ETS_EXTENSIONS) {
+          etsFiles.push(resolvePath);
+        }
+      }
+    }
+
+    deepScanEtsFiles(directory, '');
+
+    return etsFiles;
+  }
+
+  /**
    * 移除文件扩展名
-   * 
+   *
    * @param filePath 文件路径
    * @returns 无扩展名的路径
    */

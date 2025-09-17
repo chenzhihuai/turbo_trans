@@ -3,8 +3,7 @@ import { ModuleBuildProfile } from '@ohos/hvigor-ohos-plugin/src/options/build/m
 import { PathConstants} from '../../../core';
 import { IModuleContext } from '../IModuleContext'
 import { ITargetContext } from '../ITargetContext'
-import path from 'path'
-import fs from 'fs';
+import SerializationPathUtil from '../../../core/utils/SerializationPathUtil';
 
 export class TargetContextImpl implements ITargetContext {
   readonly target: Target
@@ -33,7 +32,7 @@ export class TargetContextImpl implements ITargetContext {
     // 过滤扫描文件，只保留在当前目标源代码根目录下的文件
     return this.context.scanFiles.filter(item => {
       // 标准化文件路径格式，确保路径分隔符统一
-      const normalizedFilePath = path.normalize(item)
+      const normalizedFilePath = SerializationPathUtil.normalize(item)
 
       // 检查文件路径是否以任一源代码根目录开头
       // 这样可以确保只处理属于当前目标的文件
@@ -45,6 +44,10 @@ export class TargetContextImpl implements ITargetContext {
     return this.context.moduleContext.getModuleName()
   }
 
+  getModulePath(): string {
+    return this.context.moduleContext.getModulePath();
+  }
+
   getPackageName(): string {
     // 这里需要获取oh-package.json5中配置的name
     // module.json5中可以出现大写，oh-package.json5中不允许，会自动转换为全小写
@@ -52,43 +55,43 @@ export class TargetContextImpl implements ITargetContext {
   }
 
   mapToOutputPath(absSourceFile: string): string {
-    const normalizedFilePath = path.normalize(absSourceFile)
+    const normalizedFilePath = SerializationPathUtil.normalize(absSourceFile)
     const moduleRoot = this.context.moduleContext.getModulePath()
-    const srcMainAbs = path.normalize(path.resolve(moduleRoot, this.DEFAULT_SOURCE_ROOT))
+    const srcMainAbs = SerializationPathUtil.normalize(SerializationPathUtil.pathResolve(moduleRoot, this.DEFAULT_SOURCE_ROOT))
     const generatedRootAbs = this.getOutputRoot()
 
     // 优先基于 src/main 做路径映射
-    if (normalizedFilePath.startsWith(srcMainAbs + path.sep)) {
-      const relativeToSrcMain = path.relative(srcMainAbs, normalizedFilePath)
-      return path.join(generatedRootAbs, relativeToSrcMain)
+    if (normalizedFilePath.startsWith(srcMainAbs + SerializationPathUtil.sep)) {
+      const relativeToSrcMain = SerializationPathUtil.relative(srcMainAbs, normalizedFilePath)
+      return SerializationPathUtil.join(generatedRootAbs, relativeToSrcMain)
     }
 
     // 如果文件不在 src/main 下，退化为：找到匹配的任一 sourceRoot，映射到 generated 根下
     const absoluteSourceRoots = this.getAbsoluteSourceRoots()
     const matchedRoot = absoluteSourceRoots.find(root => normalizedFilePath.startsWith(root))
     if (matchedRoot) {
-      const rel = path.relative(matchedRoot, normalizedFilePath)
-      return path.join(generatedRootAbs, rel)
+      const rel = SerializationPathUtil.relative(matchedRoot, normalizedFilePath)
+      return SerializationPathUtil.join(generatedRootAbs, rel)
     }
 
     // 否则直接放在 generated 根下，保持文件名
-    return path.join(generatedRootAbs, path.basename(normalizedFilePath))
+    return SerializationPathUtil.join(generatedRootAbs, SerializationPathUtil.basename(normalizedFilePath))
   }
 
   getOutputRoot(): string {
     const moduleRoot = this.context.moduleContext.getModulePath()
-    const absolutePath = path.resolve(moduleRoot, this.GENERATED_ROOT)
-    return path.normalize(absolutePath)
+    const absolutePath = SerializationPathUtil.pathResolve(moduleRoot, this.GENERATED_ROOT)
+    return SerializationPathUtil.normalize(absolutePath)
   }
 
   getRelativePath(absolutePath: string): string {
     const outputRoot = this.getOutputRoot()
     // 从输出根目录推断项目根目录
     // 假设输出根目录为: <module>/src/generated
-    const moduleRoot = path.dirname(path.dirname(outputRoot))
+    const moduleRoot = SerializationPathUtil.dirname(SerializationPathUtil.dirname(outputRoot))
 
     try {
-      return path.relative(moduleRoot, absolutePath).replaceAll(path.sep, '/')
+      return SerializationPathUtil.relative(moduleRoot, absolutePath).replaceAll(SerializationPathUtil.sep, '/')
     } catch (error) {
       // 如果相对路径计算失败，返回原路径
       return absolutePath
@@ -98,8 +101,8 @@ export class TargetContextImpl implements ITargetContext {
   isValidOutputPath(outputPath: string): boolean {
     try {
       const outputRoot = this.getOutputRoot()
-      const resolvedOutputPath = path.resolve(outputPath)
-      const resolvedOutputRoot = path.resolve(outputRoot)
+      const resolvedOutputPath = SerializationPathUtil.pathResolve(outputPath)
+      const resolvedOutputRoot = SerializationPathUtil.pathResolve(outputRoot)
 
       // 检查输出路径是否在输出根目录下
       return resolvedOutputPath.startsWith(resolvedOutputRoot)
@@ -109,23 +112,16 @@ export class TargetContextImpl implements ITargetContext {
   }
 
   ensureOutputDirectory(outputPath: string): void {
-    try {
-      const dirPath = path.dirname(outputPath)
-      if (!fs.existsSync(dirPath)) {
-        fs.mkdirSync(dirPath, { recursive: true })
-      }
-    } catch (error) {
-      // 目录创建失败时静默处理，让后续的文件写入操作处理错误
-    }
+    SerializationPathUtil.ensureDirSync(SerializationPathUtil.dirname(outputPath))
   }
 
   calculateSourceRootToModuleRoot(absolutePath: string): string {
     // 处理Windows环境路径兼容性
-    const normalizedAbsolutePath = absolutePath.replaceAll(path.sep, '/')
+    const normalizedAbsolutePath = absolutePath.replaceAll(SerializationPathUtil.sep, '/')
 
     // 获取所有源根路径并标准化为统一格式（以 / 结尾）
     const sourceRoots = this.getAbsoluteSourceRoots().map(root =>
-      root.replaceAll(path.sep, '/').replace(/\/$/, '') + '/'
+      root.replaceAll(SerializationPathUtil.sep, '/').replace(/\/$/, '') + '/'
     )
 
     // 找到匹配的源根路径
@@ -139,7 +135,7 @@ export class TargetContextImpl implements ITargetContext {
     const sourceRootForRelative = sourceRoot.replace(/\/$/, '')
     const absolutePathForRelative = normalizedAbsolutePath.replace(/\/$/, '')
 
-    return path.relative(sourceRootForRelative, absolutePathForRelative).replaceAll(path.sep, '/')
+    return SerializationPathUtil.relative(sourceRootForRelative, absolutePathForRelative).replaceAll(SerializationPathUtil.sep, '/')
   }
 
   private get targetSourceRoots(): string[] {
@@ -167,14 +163,14 @@ export class TargetContextImpl implements ITargetContext {
     return this.targetSourceRoots.map((sourceRoot: string) => {
       // 将相对路径解析为基于模块根目录的绝对路径
       // path.resolve 会处理相对路径符号（如 ../ ./）
-      const absolutePath = path.resolve(moduleRoot, sourceRoot)
+      const absolutePath = SerializationPathUtil.pathResolve(moduleRoot, sourceRoot)
 
       // 标准化路径格式，确保路径分隔符统一，处理多余的分隔符
-      const normalizedPath = path.normalize(absolutePath)
+      const normalizedPath = SerializationPathUtil.normalize(absolutePath)
 
       // 确保路径以分隔符结尾，避免路径匹配错误
       // 例如：/project/src 不会错误匹配 /project/src2
-      return normalizedPath.endsWith(path.sep) ? normalizedPath : normalizedPath + path.sep
+      return normalizedPath.endsWith(SerializationPathUtil.sep) ? normalizedPath : normalizedPath + SerializationPathUtil.sep
     })
   }
 }
