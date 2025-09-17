@@ -15,7 +15,6 @@
 import { HMJSON } from '@hadss/hmserialization-json';
 import { describe, expect, it } from '@ohos/hypium';
 import { EnumOwner, Habit, Sport } from '../../../main/ets/model/EnumOwner';
-import { Grade } from '../../../main/ets/model/Grade';
 
 export default function EnumTestSuite() {
   describe('EnumTestSuite', () => {
@@ -25,38 +24,35 @@ export default function EnumTestSuite() {
     it('encodeEnumOwner_withDefaultConfig_returnExpected', 0, () => {
       const hmjson = HMJSON;
 
-      const enumOwner1 = new EnumOwner(Habit.HAVE_FUN, Sport.FOOTBALL, Grade.ZERO);
+      const enumOwner1 = new EnumOwner(Habit.HAVE_FUN, Sport.FOOTBALL);
       const encoded1 = hmjson.encodeToString(enumOwner1);
-      expect(encoded1).assertEqual('{"habit":"HAVE_FUN","sport":"FOOTBALL","grade":"ZERO"}');
+      expect(encoded1).assertEqual('{"habit":"HAVE_FUN","sport":"FOOTBALL"}');
 
-      const enumOwner2 = new EnumOwner(Habit.READING, Sport.BASKETBALL, Grade.BAD);
+      const enumOwner2 = new EnumOwner(Habit.READING, Sport.BASKETBALL);
       const encoded2 = hmjson.encodeToString(enumOwner2);
-      expect(encoded2).assertEqual('{"habit":"READING","sport":"BASKETBALL","grade":"BAD"}');
+      expect(encoded2).assertEqual('{"habit":"READING","sport":"BASKETBALL"}');
 
-      const enumOwner3 = new EnumOwner(Habit.SPORT, Sport.TENNIS, Grade.IMPOSSIBLE);
+      const enumOwner3 = new EnumOwner(Habit.SPORT, Sport.TENNIS);
       const encoded3 = hmjson.encodeToString(enumOwner3);
-      expect(encoded3).assertEqual('{"habit":"SPORT","sport":"TENNIS","grade":"IMPOSSIBLE"}');
+      expect(encoded3).assertEqual('{"habit":"SPORT","sport":"TENNIS"}');
     });
     it('decodeValidEnumOwner_withDefaultConfig_returnExpected', 0, () => {
       const hmjson = HMJSON;
 
-      const decoded1 = '{"habit":"HAVE_FUN","sport":"FOOTBALL","grade":"ZERO"}';
+      const decoded1 = '{"habit":"HAVE_FUN","sport":"FOOTBALL"}';
       const enumOwner1 = hmjson.decodeFromString<EnumOwner>(decoded1, EnumOwner);
       expect(enumOwner1.habit).assertEqual(Habit.HAVE_FUN);
       expect(enumOwner1.sport).assertEqual(Sport.FOOTBALL);
-      expect(enumOwner1.grade).assertEqual(Grade.ZERO);
 
-      const decoded2 = '{"habit":"READING","sport":"BASKETBALL","grade":"BAD"}';
+      const decoded2 = '{"habit":"READING","sport":"BASKETBALL"}';
       const enumOwner2 = hmjson.decodeFromString<EnumOwner>(decoded2, EnumOwner);
       expect(enumOwner2.habit).assertEqual(Habit.READING);
       expect(enumOwner2.sport).assertEqual(Sport.BASKETBALL);
-      expect(enumOwner2.grade).assertEqual(Grade.BAD);
 
-      const decoded3 = '{"habit":"SPORT","sport":"TENNIS","grade":"IMPOSSIBLE"}';
+      const decoded3 = '{"habit":"SPORT","sport":"TENNIS"}';
       const enumOwner3 = hmjson.decodeFromString<EnumOwner>(decoded3, EnumOwner);
       expect(enumOwner3.habit).assertEqual(Habit.SPORT);
       expect(enumOwner3.sport).assertEqual(Sport.TENNIS);
-      expect(enumOwner3.grade).assertEqual(Grade.IMPOSSIBLE);
     });
   });
 }

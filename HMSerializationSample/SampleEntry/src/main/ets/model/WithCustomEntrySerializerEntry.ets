@@ -55,36 +55,29 @@ export class WithCustomEntrySerializer<T> extends Serializer<WithCustomEntry<T>>
     );
   }
 
-  serialize(encoder: Encoder, value: WithCustomEntry<T>): void {
-    encoder.encodeStructure(this.serialDescriptor, compositeEncoder => {
-      compositeEncoder.encodeStringElement(
-        this.serialDescriptor,
-        0,
-        value.concreteTypeProperty
-      );
-      compositeEncoder.encodeSerializableElement(
-        this.serialDescriptor,
-        1,
-        this.theOnlyGenericParameterSerializer,
-        value.genericTypeProperty
-      );
-    });
+  serialize(encoder: Encoder, value: WithCustomEntry<T>): ESObject {
+    const result = encoder.newObject();
+    encoder.encodeStringElementOld(
+      this.serialDescriptor,
+      0,
+      result,
+      value.concreteTypeProperty
+    );
+    encoder.encodeSerializableElementOld(
+      this.serialDescriptor,
+      1,
+      this.theOnlyGenericParameterSerializer,
+      result,
+      value.genericTypeProperty
+    );
+    return result;
   }
 
-  deserialize(decoder: Decoder): WithCustomEntry<T> {
-    return decoder.decodeStructure(this.serialDescriptor, compositeDecoder => {
-      return new WithCustomEntry(
-        compositeDecoder.decodeStringElement(
-          this.serialDescriptor,
-          0
-        ),
-        compositeDecoder.decodeSerializableElement(
-          this.serialDescriptor,
-          1,
-          this.theOnlyGenericParameterSerializer
-        )
-      );
-    });
+  deserialize(decoder: Decoder, plain: ESObject): WithCustomEntry<T> {
+    return new WithCustomEntry(
+      decoder.decodeStringElement(plain, this.serialDescriptor, 0),
+      decoder.decodeSerializableElement(plain, this.serialDescriptor, 1, this.theOnlyGenericParameterSerializer)
+    );
   }
 }
 

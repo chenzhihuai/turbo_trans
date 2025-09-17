@@ -26,12 +26,13 @@ export namespace SerializationErrorCodes {
   export const INTERNAL_ERROR = '-1';
 
   /**
-   * Error: Encoder/Decoder.beginStructure() called on a non-structure kind.
+   * Error: Can't begin structure on a non-structure kind.
    */
-  export const BEGIN_STRUCTURE_ON_NONE_STRUCTURE_KIND_REJECTED = '-2';
+  export const CANNOT_BEGIN_STRUCTURE_ON_NON_STRUCTURE_KIND = '-2';
 
   /**
    * Error: CompositeEncoder/CompositeDecoder was ended (endStructure() called), but further operations were attempted.
+   * @deprecated No more thrown.
    */
   export const ENDED_COMPOSITE_CODEC_OPERATION_REJECTED = '-3';
 

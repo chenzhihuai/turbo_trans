@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { SerialDescriptor } from './SerialDescriptor';
-import { SerializeStrategy } from './Serializer';
+import { Serializer, SerializeStrategy } from './Serializer';
 import { SerializersModule } from './SerializersModule';
 
 /**
@@ -23,36 +23,93 @@ export interface Encoder {
 
   readonly serializersModule: SerializersModule;
 
-  encodeUndefined(): void;
+  encodeUndefined(): ESObject;
 
-  encodeNull(): void;
+  encodeNull(): ESObject;
 
-  encodeBoolean(value: boolean): void;
+  encodeBoolean(value: boolean): ESObject;
 
-  encodeNumber(value: number): void;
+  encodeNumber(value: number): ESObject;
 
-  encodeString(value: string): void;
+  encodeString(value: string): ESObject;
 
-  encodeBigint(value: bigint): void;
+  encodeBigint(value: bigint): ESObject;
 
-  encodeEnum(enumDescriptor: SerialDescriptor, index: number): void;
+  encodeEnum(enumDescriptor: SerialDescriptor, index: number): ESObject;
 
-  beginStructure(descriptor: SerialDescriptor): CompositeEncoder;
+  encodeArray<T>(elementSerializer: Serializer<T>, value: T[]): ESObject;
 
-  encodeStructure(descriptor: SerialDescriptor, block: (encoder: CompositeEncoder) => void): void;
+  encodeSet<T>(elementSerializer: Serializer<T>, value: Set<T>): ESObject;
 
-  beginCollection(descriptor: SerialDescriptor, collectionSize: number): CompositeEncoder;
+  encodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, value: Map<K, V>): ESObject;
 
-  encodeCollection(
-    descriptor: SerialDescriptor,
-    collectionSize: number,
-    block: (encoder: CompositeEncoder) => void
+  newObject(): object;
+
+  encodeUndefinedElement(object: object, key: string): void;
+
+  /**
+   * @deprecated Use {@link encodeUndefinedElement} instead.
+   */
+  encodeUndefinedElementOld(descriptor: SerialDescriptor, index: number, object: object): void;
+
+  encodeNullElement(object: object, key: string): void;
+
+  /**
+   * @deprecated Use {@link encodeNullElement} instead.
+   */
+  encodeNullElementOld(descriptor: SerialDescriptor, index: number, object: object): void;
+
+  encodeBooleanElement(object: object, key: string, element: boolean): void;
+
+  /**
+   * @deprecated Use {@link encodeBooleanElement} instead.
+   */
+  encodeBooleanElementOld(descriptor: SerialDescriptor, index: number, object: object, element: boolean): void;
+
+  encodeNumberElement(object: object, key: string, element: number): void;
+
+  /**
+   * @deprecated Use {@link encodeNumberElement} instead.
+   */
+  encodeNumberElementOld(descriptor: SerialDescriptor, index: number, object: object, element: number): void;
+
+  encodeStringElement(object: object, key: string, element: string): void;
+
+  /**
+   * @deprecated Use {@link encodeStringElement} instead.
+   */
+  encodeStringElementOld(descriptor: SerialDescriptor, index: number, object: object, element: string): void;
+
+  encodeBigintElement(object: object, key: string, element: bigint): void;
+
+  /**
+   * @deprecated Use {@link encodeBigintElement} instead.
+   */
+  encodeBigintElementOld(descriptor: SerialDescriptor, index: number, object: object, element: bigint): void;
+
+  encodeSerializableElement<T>(
+    object: object,
+    key: string,
+    serializer: SerializeStrategy<T>,
+    element: T,
   ): void;
 
-  encodeSerializableValue<T>(serializer: SerializeStrategy<T>, value: T): void;
+  /**
+   * @deprecated Use {@link encodeSerializableElement} instead.
+   */
+  encodeSerializableElementOld<T>(
+    descriptor: SerialDescriptor,
+    index: number,
+    serializer: SerializeStrategy<T>,
+    object: object,
+    element: T,
+  ): void;
 
 }
 
+/**
+ * @deprecated Use {@link Encoder} instead.
+ */
 export interface CompositeEncoder {
 
   readonly serializersModule: SerializersModule;

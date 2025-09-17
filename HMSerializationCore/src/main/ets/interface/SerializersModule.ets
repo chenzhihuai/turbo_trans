@@ -14,8 +14,8 @@
  */
 import {
   SerializersModuleBuilderImpl
-} from '../implementation/production/serializersmodule/SerializersModuleBuilderImpl';
-import { SerializersModuleImpl } from '../implementation/production/serializersmodule/SerializersModuleImpl';
+} from '../implementation/serializersmodule/SerializersModuleBuilderImpl';
+import { SerializersModuleImpl } from '../implementation/serializersmodule/SerializersModuleImpl';
 import { DeserializeStrategy, Serializer, SerializeStrategy } from './Serializer';
 import { SerializerEntry } from './SerializerEntry';
 import { ClassKey, FixedTypeKey, TypeKey, UnionTypeKey } from './TypeKey';
@@ -34,19 +34,22 @@ export interface SerializersModule {
 
   getConcretePolymorphicSerializer<T>(
     baseClassKey: ClassKey<T>,
-    value: T,
-    genericTypes: readonly TypeKey<ESObject>[]
+    genericTypes: readonly TypeKey<ESObject>[],
+    value: T
   ): SerializeStrategy<T>;
 
   getConcretePolymorphicDeserializer<T>(
     baseClassKey: ClassKey<T>,
-    serialName: string,
-    genericTypes: readonly TypeKey<ESObject>[]
+    genericTypes: readonly TypeKey<ESObject>[],
+    serialName: string
   ): DeserializeStrategy<T>;
 
   getConcreteUnionTypeSerializer<T>(unionTypeKey: UnionTypeKey<T>, value: T): SerializeStrategy<T>;
 
-  getConcreteUnionTypeDeserializer<T>(unionTypeKey: UnionTypeKey<T>, serialName: string): DeserializeStrategy<T>;
+  getConcreteUnionTypeDeserializer<T>(
+    unionTypeKey: UnionTypeKey<T>,
+    serialName: string,
+  ): DeserializeStrategy<T>;
 
   getSerialName(typeKey: TypeKey<ESObject>): string | undefined;
 

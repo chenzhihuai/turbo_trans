@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { InternalConstants } from '../InternalConstants';
 import { Decoder } from './Decoding';
 import { Encoder } from './Encoding';
 import { SerialDescriptor } from './SerialDescriptor';
@@ -20,23 +21,33 @@ import { SerialDescriptor } from './SerialDescriptor';
  * todo by 叶宁 补充该文件的注释
  */
 export abstract class Serializer<T> implements SerializeStrategy<T>, DeserializeStrategy<T> {
+  readonly entryType = 'serializer';
   abstract readonly serialName: string;
   abstract readonly serialDescriptor: SerialDescriptor;
 
-  abstract serialize(encoder: Encoder, value: T): void;
+  abstract serialize(encoder: Encoder, value: T): ESObject;
 
-  abstract deserialize(decoder: Decoder): T;
+  abstract deserialize(decoder: Decoder, plain: ESObject): T;
+
+  /**
+   * Utility method used to fix non-negative integer element names.
+   * @param elementName non-negative integer element name.
+   * @returns fixed element name.
+   */
+  protected fixNonNegativeIntegerElementName(elementName: string): string {
+    return `${InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX}${elementName}`;
+  }
 }
 
 export interface SerializeStrategy<T> {
   readonly serialDescriptor: SerialDescriptor;
 
-  serialize(encoder: Encoder, value: T): void;
+  serialize(encoder: Encoder, value: T): ESObject;
 }
 
 export interface DeserializeStrategy<T> {
   readonly serialDescriptor: SerialDescriptor;
 
-  deserialize(decoder: Decoder): T;
+  deserialize(decoder: Decoder, plain: ESObject): T;
 }
 

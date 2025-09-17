@@ -18,6 +18,7 @@ import { Serializer } from './Serializer';
  * todo by 叶宁 补充注释
  */
 export abstract class SerializerFactory<T> {
+  readonly entryType = 'factory';
   abstract readonly serialName: string;
 
   abstract getSerializer(...genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<T>;

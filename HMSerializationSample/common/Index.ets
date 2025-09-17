@@ -33,7 +33,7 @@ export { NavBar } from './src/main/ets/components/NavBar';
 
 export { Title } from './src/main/ets/components/TitleBar';
 
-export { MainPageListItem } from './src/main/ets/components/interface/interface';
+export { MainPageListItem } from './src/main/ets/components/interface/Interface';
 
 export { BaseContainerStyles } from './src/main/ets/styles/BaseContentStyles';
 

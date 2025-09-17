@@ -26,15 +26,24 @@ export interface SerialDescriptor {
 
   getElementName(index: number): string;
 
+  getElementDecodingName(index: number): string;
+
   getElementDescriptor(index: number): SerialDescriptor;
 
   getElementAnnotations(index: number): readonly Annotation[];
 
   isElementOptional(index: number): boolean;
 
-  getElementIndex(name: string): number;
+  /**
+   * Get the index of the element with the given decoding name.
+   * @param name decoding name.
+   * @returns The index of the element with the given decoding name, may be `DecodedElementIndex.UNKNOWN_NAME`.
+   */
+  decodeElementIndex(name: string): number;
 
   get elementNames(): readonly string[];
+
+  get elementDecodingNames(): readonly string[];
 
   get elementDescriptors(): readonly SerialDescriptor[];
 

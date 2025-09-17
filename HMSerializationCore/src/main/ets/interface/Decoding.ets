@@ -14,7 +14,7 @@
  */
 
 import { SerialDescriptor } from './SerialDescriptor';
-import { DeserializeStrategy } from './Serializer';
+import { DeserializeStrategy, Serializer } from './Serializer';
 import { SerializersModule } from './SerializersModule';
 
 /**
@@ -28,56 +28,114 @@ export interface Decoder {
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeUndefined(): undefined;
+  decodeUndefined(plain: ESObject): undefined;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeNull(): null;
+  decodeNull(plain: ESObject): null;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeBoolean(): boolean;
+  decodeBoolean(plain: ESObject): boolean;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeNumber(): number;
+  decodeNumber(plain: ESObject): number;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeBigint(): bigint;
+  decodeBigint(plain: ESObject): bigint;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
    * @returns
    */
-  decodeString(): string;
+  decodeString(plain: ESObject): string;
 
   /**
    * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
-   * @returns
+   * @returns Element index in enum, may be {@link DecodedElementIndex.UNKNOWN_NAME}.
    */
-  decodeEnum(enumDescriptor: SerialDescriptor): number;
+  decodeEnum(enumDescriptor: SerialDescriptor, plain: ESObject): number;
 
-  beginStructure(descriptor: SerialDescriptor): CompositeDecoder;
+  decodeArray<T>(elementSerializer: Serializer<T>, plain: ESObject): T[];
 
-  decodeStructure<T>(descriptor: SerialDescriptor, block: (compositeDecoder: CompositeDecoder) => T): T;
+  decodeSet<T>(elementSerializer: Serializer<T>, plain: ESObject): Set<T>;
+
+  decodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, plain: ESObject): Map<K, V>;
+
+  decodeElementIndex(descriptor: SerialDescriptor, key: string, value: ESObject): number;
 
   /**
-   * todo by 叶宁 暂定：无法返回合法的返回值时，抛出异常
-   * @returns
+   * @deprecated Use {@link Decoder.decodeUndefined} instead.
    */
-  decodeSerializableValue<T>(deserializer: DeserializeStrategy<T>): T;
+  decodeUndefinedElement(plain: ESObject, descriptor: SerialDescriptor, index: number): undefined;
+
+  /**
+   * @deprecated Use {@link Decoder.decodeNull} instead.
+   */
+  decodeNullElement(plain: ESObject, descriptor: SerialDescriptor, index: number): null;
+
+  /**
+   * @deprecated Use {@link Decoder.decodeBoolean} instead.
+   */
+  decodeBooleanElement(plain: ESObject, descriptor: SerialDescriptor, index: number): boolean;
+
+  /**
+   * @deprecated Use {@link Decoder.decodeNumber} instead.
+   */
+  decodeNumberElement(plain: ESObject, descriptor: SerialDescriptor, index: number): number;
+
+  /**
+   * @deprecated Use {@link Decoder.decodeString} instead.
+   */
+  decodeStringElement(plain: ESObject, descriptor: SerialDescriptor, index: number): string;
+
+  /**
+   * @deprecated Use {@link Decoder.decodeBigint} instead.
+   */
+  decodeBigintElement(plain: ESObject, descriptor: SerialDescriptor, index: number): bigint;
+
+  /**
+   * @deprecated Use {@link DeserializerStrategy.deserialize} instead.
+   */
+  decodeSerializableElement<T>(
+    plain: ESObject,
+    descriptor: SerialDescriptor,
+    index: number,
+    deserializer: DeserializeStrategy<T>,
+  ): T;
 
 }
 
+/**
+ * @brief Special decoded element index.
+ */
+export namespace DecodedElementIndex {
+
+  /**
+   * Indicating that the corresponding name element is not exist.
+   */
+  export const UNKNOWN_NAME = -2;
+
+  /**
+   * Indicating that the corresponding name element can be ignored.
+   */
+  export const IGNORED_NAME = -3;
+
+}
+
+/**
+ * @deprecated Use {@link Decoder} instead.
+ */
 export interface CompositeDecoder {
 
   readonly serializersModule: SerializersModule;
@@ -131,6 +189,9 @@ export interface CompositeDecoder {
 
 }
 
+/**
+ * @deprecated Use {@link DecodedElementIndex} instead.
+ */
 export namespace CompositeDecoder {
 
   export const DECODE_DONE = -1;

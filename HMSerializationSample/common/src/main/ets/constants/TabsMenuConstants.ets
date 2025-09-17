@@ -15,7 +15,7 @@
 
 // import { MainPageListItem } from 'ui_components';
 import { PageRouteConstants } from '../constants/PageRouteConstants';
-import { MainPageListItem } from '../components/interface/interface';
+import { MainPageListItem } from '../components/interface/Interface';
 
 
 export interface TabBarConfig {
@@ -39,16 +39,16 @@ export class TabsMenuConstants {
       iconSelected: $r('sys.symbol.arrow_right_folder_fill'),
       iconNormal: $r('sys.symbol.arrow_right_folder_circle'),
     }
-  ]
+  ];
   // ========== 基础使用 ==========
   static SERIALIZATION_PAGE_LIST: MainPageListItem[] = [
     {
       title: $r('app.string.basic_type_serialization'),
-      pathInfo: { pageUrl: PageRouteConstants.BASIC_TYPE_PAGE}
+      pathInfo: { pageUrl: PageRouteConstants.BASIC_TYPE_PAGE }
     },
     {
       title: $r('app.string.use_annotation_serialization'),
-      pathInfo: { pageUrl: PageRouteConstants.USE_ANNOTATION_PAGE}
+      pathInfo: { pageUrl: PageRouteConstants.USE_ANNOTATION_PAGE }
     },
     {
       title: $r('app.string.entity_class_serialization'),
@@ -79,11 +79,11 @@ export class TabsMenuConstants {
   static HIGH_LEVEL_USE_PAGE_LIST: MainPageListItem[] = [
     {
       title: $r('app.string.with_sendable_serialization'),
-      pathInfo: { pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE}
+      pathInfo: { pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE }
     },
     {
       title: $r('app.string.cooperate_with_state_variable_v2'),
-      pathInfo: { pageUrl: PageRouteConstants.COOPERATE_WITH_STATE_VARIABLE_V2_PAGE}
+      pathInfo: { pageUrl: PageRouteConstants.COOPERATE_WITH_STATE_VARIABLE_V2_PAGE }
     },
     {
       title: $r('app.string.custom_serializer'),
@@ -95,7 +95,7 @@ export class TabsMenuConstants {
     },
     {
       title: $r('app.string.lazy_load_JsonNode'),
-      pathInfo: { pageUrl: PageRouteConstants.LAZY_LOAD_JSONNODE_PAGE}
+      pathInfo: { pageUrl: PageRouteConstants.LAZY_LOAD_JSONNODE_PAGE }
     }
   ];
 }

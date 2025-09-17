@@ -15,7 +15,7 @@
 
 import { SerializersModule, TypeKey } from '@hadss/hmserialization-core';
 import { lang } from '@kit.ArkTS';
-import { HMJSONImpl } from '../implementation/production/HMJSONImpl';
+import { HMJSONImpl } from '../implementation/HMJSONImpl';
 import { JsonNode } from './JsonNode';
 
 /**
@@ -58,6 +58,7 @@ export function json(options: HMJSONOptions = {}): IHMJSON {
 export interface HMJSONOptions {
   explicitNulls?: boolean;
   ignoreUnkownKeys?: boolean;
+  verifyType?: boolean;
   coerceInputValues?: boolean;
   serializersModule?: SerializersModule;
 }

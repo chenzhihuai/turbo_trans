@@ -16,12 +16,13 @@
 import abilityTest from './Ability.test';
 import CoerceInputValuesTestSuite from './CoerceInputValuesTestSuite.test';
 import ComplexModelTestSuite from './ComplexModelTestSuite.test';
+import DemonstrationModel from './DemonstrationModel.test';
 import EnumTestSuite from './EnumTestSuite.test';
 import JsonNodeTest from './JsonNode.test';
 import PerformanceTest from './Performance.test';
 import PrimitiveTestSuite from './PrimitiveTestSuite.test';
 import RawJsonNodeTest from './RawJsonNode.test';
-import SerializationTest from './Serialization.test'
+import SerializationTest from './Serialization.test';
 
 export default function testsuite() {
   abilityTest();
@@ -33,4 +34,5 @@ export default function testsuite() {
   SerializationTest();
   JsonNodeTest();
   PerformanceTest();
+  DemonstrationModel();
 }
