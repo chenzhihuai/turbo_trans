@@ -43,6 +43,8 @@ export interface Encoder {
 
   encodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, value: Map<K, V>): ESObject;
 
+  encodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, value: Record<K, V>): ESObject;
+
   newObject(): object;
 
   encodeUndefinedElement(object: object, key: string): void;

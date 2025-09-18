@@ -37,14 +37,14 @@ export namespace SerializationErrorCodes {
   export const ENDED_COMPOSITE_CODEC_OPERATION_REJECTED = '-3';
 
   /**
-   * Error: Encode a non-string key.
+   * Error: Cannot encode or decode a non-primitive kind key.
    */
   export const INVALID_MAP_KEY_TYPE = '-4';
 
   /**
-   * Error: Encoding a map value without its corresponding key.
+   * Error: Map key type mismatch during deserialization.
    */
-  export const MAP_ENTRY_INCOMPLETE = '-5';
+  export const MAP_KEY_TYPE_MISMATCH = '-5';
 
   /**
    * Error: The serializer entry for specific type is not registered.

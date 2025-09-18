@@ -20,6 +20,7 @@ import { BooleanSerializer } from '../serializer/BooleanSerializer';
 import { MapSerializerFactory } from '../serializer/MapSerializer';
 import { NullSerializer } from '../serializer/NullSerializer';
 import { NumberSerializer } from '../serializer/NumberSerializer';
+import { RecordSerializerFactory } from '../serializer/RecordSerializer';
 import { SetSerializerFactory } from '../serializer/SetSerializer';
 import { StringSerializer } from '../serializer/StringSerializer';
 import { UndefinedSerializer } from '../serializer/UndefinedSerializer';
@@ -44,4 +45,5 @@ export const BUILT_IN_SERIALIZERS_MODULE = serializersModule(builder => {
   builder.contextual(BuiltInTypeKey.ARRAY, new ArraySerializerFactory());
   builder.contextual(BuiltInTypeKey.SET, new SetSerializerFactory());
   builder.contextual(BuiltInTypeKey.MAP, new MapSerializerFactory());
+  builder.contextual(BuiltInTypeKey.RECORD, new RecordSerializerFactory());
 });

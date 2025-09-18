@@ -92,3 +92,5 @@ export { BaseSerializerFactory } from './src/main/ets/implementation/serializer/
 export { ObjectUtils } from './src/main/ets/util/ObjectUtils';
 
 export { TypeUtils } from './src/main/ets/util/TypeUtils';
+
+export { InternalConstants } from './src/main/ets/InternalConstants';

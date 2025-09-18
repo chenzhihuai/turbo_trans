@@ -86,14 +86,16 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, value: Map<K, V>): ESObject[] | object {
-    if (keySerializer.serialDescriptor.kind !== PrimitiveKind.STRING) {
+    if (!PrimitiveKind.isPrimitiveKind(keySerializer.serialDescriptor.kind)) {
       return this.encodeStructureKeyMap<K, V>(keySerializer, valueSerializer, value);
     }
     const result = this.newObject();
     for (const entry of value) {
-      const key: string = keySerializer.serialize(this, entry[0]) as string;
-      const value: ESObject = valueSerializer.serialize(this, entry[1]);
-      result[key] = value;
+      const serializedKey: ESObject = keySerializer.serialize(this, entry[0]);
+      const outputKey: string =
+        this.primitiveKindMapKeyToString(keySerializer.serialDescriptor.kind as PrimitiveKind, serializedKey);
+      const serializedValue: ESObject = valueSerializer.serialize(this, entry[1]);
+      result[outputKey] = serializedValue;
     }
     return result;
   }
@@ -123,6 +125,25 @@ export class PlainJsonEncoder implements Encoder {
 
   private allowStructureMapKey(): boolean {
     return false; // todo by 叶宁 读取配置项 in 6.1
+  }
+
+  private primitiveKindMapKeyToString(kind: PrimitiveKind, key: string): string {
+    if (kind === PrimitiveKind.STRING) {
+      return key;
+    }
+    return String(key);
+  }
+
+  encodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, value: Record<K, V>): object {
+    const result = this.newObject();
+    const entries: [string, ESObject][] = Object.entries(value);
+    for (let i = 0; i < entries.length; i++) {
+      const entry: [string, ESObject] = entries[i];
+      const key = entry[0];
+      const serializedValue: ESObject = valueSerializer.serialize(this, entry[1]);
+      result[key] = serializedValue;
+    }
+    return result;
   }
 
   newObject(): object {

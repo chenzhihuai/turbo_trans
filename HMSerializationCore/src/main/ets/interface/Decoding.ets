@@ -72,6 +72,8 @@ export interface Decoder {
 
   decodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, plain: ESObject): Map<K, V>;
 
+  decodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, plain: ESObject): Record<K, V>;
+
   decodeElementIndex(descriptor: SerialDescriptor, key: string, value: ESObject): number;
 
   /**

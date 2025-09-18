@@ -112,7 +112,8 @@ export namespace TypeUtils {
     return typeof typeKey === 'function' ||
       typeKey === BuiltInTypeKey.ARRAY ||
       typeKey === BuiltInTypeKey.SET ||
-      typeKey === BuiltInTypeKey.MAP;
+      typeKey === BuiltInTypeKey.MAP ||
+      typeKey === BuiltInTypeKey.RECORD;
   }
 
   /**

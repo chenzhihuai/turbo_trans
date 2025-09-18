@@ -16,6 +16,7 @@ import {
   DecodedElementIndex,
   Decoder,
   DeserializeStrategy,
+  InternalConstants,
   PrimitiveKind,
   SerialDescriptor,
   SerializationError,
@@ -35,10 +36,83 @@ export class PlainJsonDecoder implements Decoder {
   readonly serializersModule: SerializersModule;
   private readonly undefinedOrNullType: readonly TypeUtils.JsType[] = ['undefined', 'null'];
   private readonly numberOrBigintType: readonly TypeUtils.JsType[] = ['number', 'bigint'];
+  private readonly primitiveKindMapKeyRetrieveFnMap: ReadonlyMap<PrimitiveKind, (key: string) => ESObject>;
 
   constructor(hmjson: IHMJSON) {
     this.hmjson = hmjson;
     this.serializersModule = this.hmjson.serializersModule;
+    this.primitiveKindMapKeyRetrieveFnMap = this.createPrimitiveKindMapKeyRetrieveFnMap();
+  }
+
+  private createPrimitiveKindMapKeyRetrieveFnMap(): ReadonlyMap<PrimitiveKind, (key: string) => ESObject> {
+    const result = new Map<PrimitiveKind, (key: string) => ESObject>();
+    result.set(PrimitiveKind.UNDEFINED, key => this.retrieveUndefinedMapKey(key));
+    result.set(PrimitiveKind.NULL, key => this.retrieveNullMapKey(key));
+    result.set(PrimitiveKind.BOOLEAN, key => this.retrieveBooleanMapKey(key));
+    result.set(PrimitiveKind.NUMBER, key => this.retrieveNumberMapKey(key));
+    result.set(PrimitiveKind.STRING, key => this.retrieveStringMapKey(key));
+    result.set(PrimitiveKind.BIGINT, key => this.retrieveBigintMapKey(key));
+    return result;
+  }
+
+  private retrieveUndefinedMapKey(key: string): undefined {
+    // Note that `undefined` value will be serialized to `undefined` value in plain json data phase, not `null` value.
+    if (key !== 'undefined') {
+      this.throwMapKeyTypeMismatchError('undefined', key);
+    }
+    return undefined;
+  }
+
+  private throwMapKeyTypeMismatchError(expectTypeName: string, key: string): never {
+    throw new SerializationError(
+      SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH,
+      `Expect \`${expectTypeName}\` type map key, but got \`${key}\` key instead.`
+    );
+  }
+
+  private retrieveNullMapKey(key: string): null {
+    if (key !== 'null') {
+      this.throwMapKeyTypeMismatchError('null', key);
+    }
+    return null;
+  }
+
+  private retrieveBooleanMapKey(key: string): boolean {
+    if (key === 'true') {
+      return true;
+    }
+    if (key === 'false') {
+      return false;
+    }
+    this.throwMapKeyTypeMismatchError('boolean', key);
+  }
+
+  private retrieveNumberMapKey(key: string): number {
+    const trimmedKey = key.trim();
+    if (trimmedKey === '') {
+      this.throwMapKeyTypeMismatchError('number', key);
+    }
+    const numKey = Number(trimmedKey);
+    if (!Number.isFinite(numKey)) {
+      this.throwMapKeyTypeMismatchError('number', key);
+    }
+    return numKey;
+  }
+
+  private retrieveStringMapKey(key: string): string {
+    return key;
+  }
+
+  private retrieveBigintMapKey(key: string): bigint {
+    const trimmedKey = key.trim();
+    if (trimmedKey === '') {
+      this.throwMapKeyTypeMismatchError('bigint', key);
+    }
+    try {
+      return BigInt(trimmedKey);
+    } catch (e) {
+      this.throwMapKeyTypeMismatchError('bigint', key);
+    }
   }
 
   decodeUndefined(plain: ESObject): undefined {
@@ -97,6 +171,9 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeArray<T>(elementSerializer: Serializer<T>, plain: ESObject): T[] {
+    if (this.hmjson.options.verifyType) {
+      verifyArrayType(plain, 'Array');
+    }
     const length: number = plain.length;
     const result: T[] = new Array(length);
     for (let i = 0; i < length; i++) {
@@ -106,6 +183,9 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeSet<T>(elementSerializer: Serializer<T>, plain: ESObject): Set<T> {
+    if (this.hmjson.options.verifyType) {
+      verifyArrayType(plain, 'Set');
+    }
     const length: number = plain.length;
     const result: T[] = new Array(length);
     for (let i = 0; i < length; i++) {
@@ -115,24 +195,74 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, plain: ESObject): Map<K, V> {
-    // todo by 叶宁 还两个因素需要考虑:
-    // 1 键的类型是非字符串的基础类型时， 应该也是对象形式
-    // 2 需要对键进行前缀修正
-    if (keySerializer.serialDescriptor.kind !== PrimitiveKind.STRING) {
-      const size: number = plain.length;
-      const result: Map<K, V> = new Map();
-      for (let i = 0; i < size; i += 2) {
-        const key = keySerializer.deserialize(this, plain[i]);
-        const value = valueSerializer.deserialize(this, plain[i + 1]);
-        result.set(key, value);
-      }
-      return result;
+    if (!PrimitiveKind.isPrimitiveKind(keySerializer.serialDescriptor.kind)) {
+      return this.decodeStructureKeyMap<K, V>(keySerializer, valueSerializer, plain);
+    }
+    if (this.hmjson.options.verifyType) {
+      verifySingleType(plain, 'object', 'Map');
     }
     const keys = Object.keys(plain);
     const result: Map<K, V> = new Map();
+    const retrieveKeyFn =
+      this.primitiveKindMapKeyRetrieveFnMap.get(keySerializer.serialDescriptor.kind as PrimitiveKind)!;
     for (const key of keys) {
-      const value = valueSerializer.deserialize(this, plain[key]);
-      result.set(key as K, value);
+      const cleanKey = this.removeNonNegativeIntegerStringKeyPrefix(key);
+      const serializedKey: ESObject = retrieveKeyFn(cleanKey);
+      const deserializedKey: K = keySerializer.deserialize(this, serializedKey);
+
+      const value: ESObject = plain[key];
+      const deserializedValue = valueSerializer.deserialize(this, value);
+      result.set(deserializedKey, deserializedValue);
+    }
+    return result;
+  }
+
+  private decodeStructureKeyMap<K, V>(
+    keySerializer: Serializer<K>,
+    valueSerializer: Serializer<V>,
+    plain: ESObject
+  ): Map<K, V> {
+    if (!this.allowStructureMapKey()) {
+      throw new SerializationError(
+        SerializationErrorCodes.INVALID_MAP_KEY_TYPE,
+        'Structure kind map key is not allowed in HMJSONOptions.'
+      );
+    }
+    if (this.hmjson.options.verifyType) {
+      verifyArrayType(plain, 'Map');
+    }
+    const size: number = plain.length;
+    const result: Map<K, V> = new Map();
+    for (let i = 0; i < size; i += 2) {
+      const key = keySerializer.deserialize(this, plain[i]);
+      const value = valueSerializer.deserialize(this, plain[i + 1]);
+      result.set(key, value);
+    }
+    return result;
+  }
+
+  private allowStructureMapKey(): boolean {
+    return false; // todo by 叶宁 读取配置项 in 6.1
+  }
+
+  private removeNonNegativeIntegerStringKeyPrefix(key: string): string {
+    if (key.startsWith(InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX)) {
+      return key.substring(InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX.length);
+    }
+    return key;
+  }
+
+  decodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, plain: ESObject): Record<K, V> {
+    if (this.hmjson.options.verifyType) {
+      verifySingleType(plain, 'object', 'Record');
+    }
+    const keys = Object.keys(plain);
+    const result: Record<K, V> = {} as Record<K, V>;
+    for (const key of keys) {
+      const cleanKey = this.removeNonNegativeIntegerStringKeyPrefix(key);
+      const value: ESObject = plain[key];
+      const deserializedValue = valueSerializer.deserialize(this, value);
+      result[cleanKey] = deserializedValue;
     }
     return result;
   }
@@ -272,6 +402,13 @@ function verifyMultiType(
 ): void {
   const actualType = TypeUtils.getJsTypeCompat(value);
   if (!expectedTypes.includes(actualType)) {
+    throwTypeMismatchError(expectedTypeName, actualType);
+  }
+}
+
+function verifyArrayType(value: ESObject, expectedTypeName: string): void {
+  if (!Array.isArray(value)) {
+    const actualType = TypeUtils.getJsTypeCompat(value);
     throwTypeMismatchError(expectedTypeName, actualType);
   }
 }

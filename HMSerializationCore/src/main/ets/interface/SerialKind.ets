@@ -136,6 +136,11 @@ export namespace PrimitiveKind {
 
   export const BIGINT: BigintKind = BigintKind.INSTANCE;
 
+  export function isPrimitiveKind(kind: SerialKind): boolean {
+    return kind === UNDEFINED || kind === NULL || kind === BOOLEAN || kind === NUMBER || kind === STRING ||
+      kind === BIGINT;
+  }
+
 }
 
 export abstract class StructureKind implements SerialKind {
