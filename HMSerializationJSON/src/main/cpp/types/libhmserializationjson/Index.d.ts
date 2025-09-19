@@ -42,4 +42,5 @@ export class RawJsonNode {
   hasKey: (key: string) => boolean;
   toString: () => string | null | undefined;
   getValue: (key: string | null) => number | string | bigint | boolean | RawJsonNode | null | undefined;
+  toESObject: () => ESObject;
 }

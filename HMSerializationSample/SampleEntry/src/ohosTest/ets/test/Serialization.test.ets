@@ -454,13 +454,13 @@ export default function SerializationTest() {
 
       let entityStr = stringify(res['entities']);
       expect(entityStr)
-        .assertEqual('{"user_mentions":[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434}],"urls":[],"hashtags":[]}');
+        .assertEqual('{"user_mentions":[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}],"urls":[],"hashtags":[]}');
       let entityObj: ESObject = parse(entityStr);
       let arrEntityObj: ESObject = entityObj['user_mentions'];
       let arrEntityValueObj: ESObject = arrEntityObj[0];
       let arrEntityValueStr = stringify(arrEntityValueObj);
       expect(arrEntityValueStr)
-        .assertEqual('{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434}');
+        .assertEqual('{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}');
 
       let urlsStr = stringify(entityObj['urls']);
       expect(urlsStr).assertEqual('[]');
@@ -473,6 +473,7 @@ export default function SerializationTest() {
 
       expect(arrEntityValueObj["screen_name"]).assertEqual('PostGradProblem');
       expect(arrEntityValueObj["id"]).assertEqual(271572434n);
+      expect(arrEntityValueObj["price"]).assertEqual(5.5);
     });
   });
 }

@@ -7,6 +7,7 @@
 #include "json_node.h"
 #include "hilog/log.h"
 #include "json_error.h"
+#include "yyjson_util.h"
 
 #define YYJSON_READ_INC_VALUE 102400 // 100KB
 
@@ -750,6 +751,21 @@ napi_value JsonNode::ToString(napi_env env, napi_callback_info info) {
     return result;
 }
 
+napi_value JsonNode::ToESObject(napi_env env, napi_callback_info info) {
+    OH_LOG_DEBUG(LOG_APP, "To ESObject start");
+
+    napi_value jsThis;
+    napi_get_cb_info(env, info, 0, nullptr, &jsThis, nullptr);
+    JsonNode *obj = nullptr;
+    napi_unwrap_sendable(env, jsThis, (void **)&obj);
+    if ((obj == nullptr) || (obj->root_ == nullptr)) {
+        OH_LOG_WARN(LOG_APP, "To ESObject, napi unwrap fail");
+        return nullptr;
+    }
+
+    return yyjson_util::yyjson_to_napi(env, obj->root_);
+}
+
 napi_value JsonNode::GetValue(napi_env env, napi_callback_info info) {
     OH_LOG_DEBUG(LOG_APP, "Get value start");
 
@@ -840,6 +856,7 @@ napi_value JsonNode::Init(napi_env env, napi_value exports) {
         {"getValueTypeByIndex", nullptr, GetValueTypeByIndex, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"hasKey", nullptr, HasKey, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toString", nullptr, ToString, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"toESObject", nullptr, ToESObject, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getValue", nullptr, GetValue, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"values", nullptr, GetValues, nullptr, nullptr, nullptr, napi_default, nullptr}};
 

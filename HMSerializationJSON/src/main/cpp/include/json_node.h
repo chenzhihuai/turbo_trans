@@ -69,6 +69,7 @@ private:
     static napi_value GetValueTypeByIndex(napi_env env, napi_callback_info info);
     static napi_value HasKey(napi_env env, napi_callback_info info);
     static napi_value ToString(napi_env env, napi_callback_info info);
+    static napi_value ToESObject(napi_env env, napi_callback_info info);
     static napi_value GetValue(napi_env env, napi_callback_info info);
     static napi_value GetValues(napi_env env, napi_callback_info info);
     static yyjson_val *GetValueByKey(napi_env env, napi_callback_info info);

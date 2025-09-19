@@ -385,5 +385,36 @@ export default function RawJsonNodeTest() {
       value = node.at("/object/arr/0");
       expect(value?.toString() == "6").assertEqual(true);
     })
+
+    it('jsonTest11', 0, () => {
+      let inputStr: string =
+        '{"arr":[1,true,5.5,18446744073709551615,[2,null]], "object":{"str":"hello world","ubigint":1,"bigint":-2,"dbl":5.5,"bool":true,"arr":[6,7,8],"obj":{"numInt":995,"a1":"av1"},"nul":null}}';
+      let node: JsonNode = new JsonNode(inputStr);
+      node.decodeFromArrayBuffer();
+
+      let value = node.at("/arr");
+      expect(value instanceof JsonNode).assertEqual(true);
+      if (value instanceof JsonNode) {
+        let arrObj: ESObject = value.toESObject();
+        expect(arrObj[0]).assertEqual(1n);
+        expect(arrObj[1]).assertTrue();
+        expect(arrObj[2]).assertEqual(5.5);
+        expect(arrObj[3]).assertEqual(18446744073709551615n);
+        expect(arrObj[4] instanceof Array).assertTrue();
+      }
+
+      value = node.at("/object");
+      expect(value instanceof JsonNode).assertEqual(true);
+      if (value instanceof JsonNode) {
+        let objectObj: ESObject = value.toESObject();
+        expect(objectObj['str']).assertEqual('hello world');
+        expect(objectObj['ubigint']).assertEqual(1n);
+        expect(objectObj['bigint']).assertEqual(-2n);
+        expect(objectObj['dbl']).assertEqual(5.5);
+        expect(objectObj['bool']).assertTrue();
+        expect(objectObj['arr'] instanceof Array).assertTrue();
+        expect(objectObj['obj'] instanceof Object).assertTrue();
+      }
+    })
   })
 }
