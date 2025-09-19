@@ -23,42 +23,42 @@ export class SerializerRegistry {
     [PropertyKind.BOOLEAN, {
       name: StringConstants.BOOLEAN_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_BOOLEAN_ELEMENT,
-      decodeMethod: StringConstants.DECODE_BOOLEAN_ELEMENT,
+      decodeMethod: StringConstants.DECODE_BOOLEAN,
       instantiationTemplate: `${StringConstants.BOOLEAN_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
     }],
 
     [PropertyKind.NUMBER, {
       name: StringConstants.NUMBER_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_NUMBER_ELEMENT,
-      decodeMethod: StringConstants.DECODE_NUMBER_ELEMENT,
+      decodeMethod: StringConstants.DECODE_NUMBER,
       instantiationTemplate: `${StringConstants.NUMBER_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
     }],
 
     [PropertyKind.STRING, {
       name: StringConstants.STRING_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_STRING_ELEMENT,
-      decodeMethod: StringConstants.DECODE_STRING_ELEMENT,
+      decodeMethod: StringConstants.DECODE_STRING,
       instantiationTemplate: `${StringConstants.STRING_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
     }],
 
     [PropertyKind.BIGINT, {
       name: StringConstants.BIGINT_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_BIGINT_ELEMENT,
-      decodeMethod: StringConstants.DECODE_BIGINT_ELEMENT,
+      decodeMethod: StringConstants.DECODE_BIGINT,
       instantiationTemplate: `${StringConstants.BIGINT_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
     }],
 
     [PropertyKind.NULL, {
       name: StringConstants.NULL_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_NULL_ELEMENT,
-      decodeMethod: StringConstants.DECODE_NULL_ELEMENT,
+      decodeMethod: StringConstants.DECODE_NULL,
       instantiationTemplate: `${StringConstants.NULL_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
     }],
 
     [PropertyKind.UNDEFINED, {
       name: StringConstants.UNDEFINED_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_UNDEFINED_ELEMENT,
-      decodeMethod: StringConstants.DECODE_UNDEFINED_ELEMENT,
+      decodeMethod: StringConstants.DECODE_UNDEFINED,
       instantiationTemplate: `${StringConstants.UNDEFINED_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
     }],
 
@@ -66,21 +66,21 @@ export class SerializerRegistry {
     [PropertyKind.ARRAY, {
       name: StringConstants.ARRAY_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
-      decodeMethod: StringConstants.DECODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
       instantiationTemplate: `new ${StringConstants.ARRAY_SERIALIZER}<{{elementType}}>({{elementSerializer}})`
     }],
 
     [PropertyKind.SET, {
       name: StringConstants.SET_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
-      decodeMethod: StringConstants.DECODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
       instantiationTemplate: `new ${StringConstants.SET_SERIALIZER}<{{elementType}}>({{elementSerializer}})`
     }],
 
     [PropertyKind.MAP, {
       name: StringConstants.MAP_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
-      decodeMethod: StringConstants.DECODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
       instantiationTemplate: `new ${StringConstants.MAP_SERIALIZER}<{{keyType}}, {{valueType}}>({{keySerializer}}, {{valueSerializer}})`
     }],
 
@@ -88,14 +88,28 @@ export class SerializerRegistry {
     [PropertyKind.UNION, {
       name: StringConstants.UNION_TYPE_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
-      decodeMethod: StringConstants.DECODE_SERIALIZABLE_ELEMENT,
-      instantiationTemplate: `new ${StringConstants.UNION_TYPE_SERIALIZER}([{{unionTypes}}])`
+      decodeMethod: StringConstants.DESERIALIZABLE,
+      instantiationTemplate: `new ${StringConstants.UNION_TYPE_SERIALIZER}<{{typeDeclaration}}>([{{unionTypes}}])`
+    }],
+
+    [PropertyKind.OPTIONAL, {
+      name: StringConstants.OPTIONAL_SERIALIZER,
+      encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
+      instantiationTemplate: `new ${StringConstants.OPTIONAL_SERIALIZER}({{innerSerializer}})`
+    }],
+
+    [PropertyKind.NULLABLE, {
+      name: StringConstants.NULLABLE_SERIALIZER,
+      encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
+      instantiationTemplate: `new ${StringConstants.NULLABLE_SERIALIZER}({{innerSerializer}})`
     }],
 
     [PropertyKind.ENUM, {
       name: StringConstants.ENUM_SERIALIZER,
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
-      decodeMethod: StringConstants.DECODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
       instantiationTemplate: `new ${StringConstants.ENUM_SERIALIZER}<{{enumType}}>({{enumName}}, [{{enumMembers}}])`
     }],
 
@@ -103,14 +117,14 @@ export class SerializerRegistry {
     [PropertyKind.OBJECT, {
       name: StringConstants.SERIALIZER,
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
-      decodeMethod: StringConstants.DECODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
       instantiationTemplate: `{{typeName}}${StringConstants.SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
     }],
 
     [PropertyKind.GENERIC, {
       name: StringConstants.SERIALIZER,
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
-      decodeMethod: StringConstants.DECODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
       instantiationTemplate: `{{toLowerCase typeName}}Serializer`
     }]
   ]);

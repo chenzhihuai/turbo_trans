@@ -108,6 +108,31 @@ export class GenericAnalyzer {
 
   private static parseUnionStructure(typeText: string, baseStructure: GenericStructure, sourceFile?: SourceFile, genericParameters?: string[]): GenericStructure {
     const memberTypes = typeText.split('|').map(type => type.trim());
+
+    // 检查是否为 Optional 或 Nullable 模式（只有两个类型且其中一个是 null 或 undefined）
+    if (memberTypes.length === 2) {
+      const hasUndefined = memberTypes.includes('undefined');
+      const hasNull = memberTypes.includes('null');
+
+      if (hasUndefined || hasNull) {
+        const nonNullUndefinedType = memberTypes.find(type => type !== 'undefined' && type !== 'null');
+        if (nonNullUndefinedType) {
+          // 分析内部类型结构
+          const innerStructure = this.analyzeGenericStructure(nonNullUndefinedType, sourceFile, genericParameters);
+
+          return {
+            ...baseStructure,
+            kind: hasUndefined ? PropertyKind.OPTIONAL : PropertyKind.NULLABLE,
+            nestedStructure: innerStructure,
+            dependencies: innerStructure.dependencies,
+            depth: innerStructure.depth + 1,
+            originalTypeText: typeText
+          };
+        }
+      }
+    }
+
+    // 否则继续处理为普通联合类型
     const memberKinds: PropertyKind[] = [];
     const allDependencies: string[] = [];
 

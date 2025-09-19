@@ -21,11 +21,14 @@
     {
       "name": "default",
       "source": {
-        "sourceRoots": ["./src/generated"]
+        "sourceRoots": ['./src/generated']
       }
     },
     {
       "name": "ohosTest",
+      "source": {
+        "sourceRoots": ['./src/generated']
+      }
     }
   ]
 }

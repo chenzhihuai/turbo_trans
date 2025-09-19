@@ -13,23 +13,33 @@
  * limitations under the License.
  */
 
-import { SerializationJsonGeneratorOptions } from '../../Types';
+import { DeserializationMode, SerializationJsonGeneratorOptions } from '../Types';
+import { PathConstants } from '../constants';
 
-export class ImportRewriteConfigManager {
-  private static instance: ImportRewriteConfigManager;
+export class ConfigManager {
+  private static instance: ConfigManager;
   private config: SerializationJsonGeneratorOptions | null = null;
 
   private constructor() {}
 
-  public static getInstance(): ImportRewriteConfigManager {
-    if (!ImportRewriteConfigManager.instance) {
-      ImportRewriteConfigManager.instance = new ImportRewriteConfigManager();
+  public static getInstance(): ConfigManager {
+    if (!ConfigManager.instance) {
+      ConfigManager.instance = new ConfigManager();
     }
-    return ImportRewriteConfigManager.instance;
+    return ConfigManager.instance;
   }
 
   public setConfig(config: SerializationJsonGeneratorOptions): void {
     this.config = config;
+  }
+
+  public getConfig(): SerializationJsonGeneratorOptions {
+    return this.config || {
+      ignoreModuleNames: [],
+      scanDir: PathConstants.DEFAULT_SCAN_DIRS,
+      saveGeneratedFile: false,
+      deserializationMode: DeserializationMode.COARSE,
+    };
   }
 
   public getImportRewriteConfig() {

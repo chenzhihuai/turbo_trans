@@ -13,16 +13,11 @@
  * limitations under the License.
  */
 
-import { AnalysisResult, InstantiationMode, PropertyInfo, TemplateContext, ITaskContext } from '../../../..';
+import { AnalysisResult, PropertyInfo, TemplateContext, ITaskContext } from '../../../..';
 import { MetadataAnalyzer } from '../../../CodeAnalysisService';
 
 export class TemplateDataPreparer {
   prepareTemplateContext(result: AnalysisResult, context: ITaskContext): TemplateContext {
-    // 检测构造模式
-    const constructionMode = result.isGenericClass()
-      ? InstantiationMode.FACTORY
-      : InstantiationMode.SINGLETON;
-    
     // 准备增强的属性信息
     const enhancedProperties = this.prepareEnhancedProperties(result);
 
@@ -38,7 +33,6 @@ export class TemplateDataPreparer {
       genericParameters: genericParameters,
       genericParametersString: genericParameters.join(', '),
       genericParametersESObjString: genericParameters.map(() => 'ESObject').join(', '),
-      constructionMode: constructionMode,
 
       // 属性级别信息
       properties: enhancedProperties,
@@ -93,18 +87,11 @@ export class TemplateDataPreparer {
   }
 
   private analyzeConstructorUsage(properties: PropertyInfo[], result: AnalysisResult): {
-    ctorParameters: Array<{ name: string }>;
-    postConstructorAssignments: Array<{ name: string; assignment: string }>;
+    ctorParameters: PropertyInfo[];
+    postConstructorAssignments: PropertyInfo[];
   } {
-    const ctorParameters: Array<{ name: string }> = [];
-    const postConstructorAssignments: Array<{ name: string; assignment: string }> = [];
-
-    // 按照构造函数参数的顺序添加参数
-    if (result.constructorParams) {
-      result.constructorParams.forEach(param => {
-        ctorParameters.push({ name: param.name });
-      });
-    }
+    const ctorParameters: PropertyInfo[] = [];
+    const postConstructorAssignments: PropertyInfo[] = [];
 
     // 构造函数参数名集合，用于快速查找
     const constructorParamNames = new Set<string>();
@@ -114,41 +101,26 @@ export class TemplateDataPreparer {
       });
     }
 
+    // 按照构造函数参数的顺序添加对应的PropertyInfo
+    if (result.constructorParams) {
+      result.constructorParams.forEach(param => {
+        const property = properties.find(p => p.name === param.name);
+        if (property) {
+          ctorParameters.push(property);
+        }
+      });
+    }
+
     // 添加不在构造函数中的属性到后续赋值
     properties.forEach(property => {
       if (!constructorParamNames.has(property.name)) {
-        // 属性不在构造函数参数中，需要后续赋值
-        postConstructorAssignments.push({
-          name: property.name,
-          assignment: this.generateAssignmentExpression(property)
-        });
+        postConstructorAssignments.push(property);
       }
     });
 
     return { ctorParameters, postConstructorAssignments };
   }
 
-  /**
-   * 生成属性赋值表达式
-   * 根据属性的可选性和默认值生成合适的赋值表达式
-   */
-  private generateAssignmentExpression(property: PropertyInfo): string {
-    const varName = property.name;
-
-    if (!property.isOptional) {
-      // 必选属性：使用非空断言，因为前面已经验证过存在性
-      return `${varName}!`;
-    } else {
-      // 可选属性：检查是否有默认值
-      if (property.defaultValue !== undefined && property.defaultValue !== null) {
-        // 有默认值：使用空值合并操作符
-        return `${varName} ?? ${property.defaultValue}`;
-      } else {
-        // 无默认值：直接赋值，允许undefined
-        return varName;
-      }
-    }
-  }
 
   private generateSerialNameConstantName(result: AnalysisResult): string {
     return `${result.className}_SERIAL_NAME`;

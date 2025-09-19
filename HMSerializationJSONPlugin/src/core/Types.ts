@@ -22,6 +22,8 @@ export enum PropertyKind {
 
   // ===== 高级类型 =====
   UNION = 'union',          // new UnionTypeSerializer<string | number>([string, number])
+  OPTIONAL = 'optional',    // new OptionalSerializer<T>(serializer) - for T | undefined
+  NULLABLE = 'nullable',    // new NullableSerializer<T>(serializer) - for T | null
   ENUM = 'enum',            // new EnumSerializer<number>('Habit', [['HAVE_FUN', 0], ['READING', 1], ['SPORT', 2]])
 }
 
@@ -69,12 +71,14 @@ export interface SerializationJsonGeneratorOptions {
   ignoreModuleNames: string[]
   scanDir: string[]
   saveGeneratedFile: boolean
+  deserializationMode: DeserializationMode,
   importRewrite?: ImportRewriteOptions  // 导入重写配置（可选）
 }
 
 export interface SerializableOptions {
   generateSendable?: boolean;  // 是否生成 Sendable 对象
   with?: string; // 自定义序列化器工厂，完整表达式内容
+  deserializationMode?: DeserializationMode; // 反序列化模式：粗糙(性能优先) 或 精确(验证优先)
 }
 
 export interface ConstructorParam {
@@ -177,9 +181,8 @@ export interface TemplateContext {
   genericParameters: string[];
   genericParametersString: string; // 泛型参数字符串，如 "T, U"
   genericParametersESObjString: string; // ESObject泛型参数字符串，如 "ESObject, ESObject"
-  ctorParameters: Array<{ name: string }>; // 构造函数参数信息
-  postConstructorAssignments: Array<{ name: string; assignment: string }>; // 构造函数外的属性信息
-  constructionMode: InstantiationMode;
+  ctorParameters: PropertyInfo[]; // 构造函数参数对应的属性信息
+  postConstructorAssignments: PropertyInfo[]; // 构造函数外的属性信息
 
   // 属性级别信息
   properties: PropertyInfo[];
@@ -199,7 +202,7 @@ export interface SerializerMetadata {
   instantiationTemplate: string;
 }
 
-export enum InstantiationMode {
-  SINGLETON = 'singleton',
-  FACTORY = 'factory'
+export enum DeserializationMode {
+  COARSE = 'coarse',
+  PRECISE = 'precise'
 }

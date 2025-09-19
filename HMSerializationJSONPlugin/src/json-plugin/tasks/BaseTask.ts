@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ITask, Logger, ImportRewriteServiceImpl, ImportRewriteConfigManager, CodeGenerationEngine } from '../../core';
+import { ITask, Logger, ImportRewriteServiceImpl, ConfigManager, CodeGenerationEngine } from '../../core';
 import { ITargetContext } from '../interfaces/ITargetContext';
 
 /**
@@ -65,7 +65,7 @@ export abstract class BaseTask implements ITask {
    */
   protected executeImportRewrite(context: ITargetContext, taskName: string): void {
     try {
-      const configManager = ImportRewriteConfigManager.getInstance();
+      const configManager = ConfigManager.getInstance();
 
       if (!configManager.isImportRewriteEnabled()) {
         Logger.info('导入重写功能已禁用');

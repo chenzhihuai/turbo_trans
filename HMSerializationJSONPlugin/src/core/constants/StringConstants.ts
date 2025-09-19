@@ -37,6 +37,8 @@ export class StringConstants {
   
   // 高级类型序列化器（特殊构造器模式）
   static readonly UNION_TYPE_SERIALIZER = 'UnionTypeSerializer'
+  static readonly OPTIONAL_SERIALIZER = 'OptionalSerializer'
+  static readonly NULLABLE_SERIALIZER = 'NullableSerializer'
   static readonly ENUM_SERIALIZER = 'EnumSerializer'
   
   // 通用序列化器
@@ -58,17 +60,17 @@ export class StringConstants {
   static readonly ENCODE_SERIALIZABLE_ELEMENT = 'encodeSerializableElement'
 
   // 基础类型专用解码方法
-  static readonly DECODE_BOOLEAN_ELEMENT = 'decodeBooleanElement'
-  static readonly DECODE_NUMBER_ELEMENT = 'decodeNumberElement'
-  static readonly DECODE_STRING_ELEMENT = 'decodeStringElement'
-  static readonly DECODE_BIGINT_ELEMENT = 'decodeBigintElement'
+  static readonly DECODE_BOOLEAN = 'decodeBoolean'
+  static readonly DECODE_NUMBER = 'decodeNumber'
+  static readonly DECODE_STRING = 'decodeString'
+  static readonly DECODE_BIGINT = 'decodeBigint'
   
   // 特殊原始类型专用解码方法
-  static readonly DECODE_NULL_ELEMENT = 'decodeNullElement'
-  static readonly DECODE_UNDEFINED_ELEMENT = 'decodeUndefinedElement'
+  static readonly DECODE_NULL = 'decodeNull'
+  static readonly DECODE_UNDEFINED = 'decodeUndefined'
   
   // 通用解码方法
-  static readonly DECODE_SERIALIZABLE_ELEMENT = 'decodeSerializableElement'
+  static readonly DESERIALIZABLE = 'deserialize'
 
   // ========== 导入模块相关 ==========
   static readonly IMPORT_BUILD_CLASS_SERIAL_DESCRIPTOR = 'buildClassSerialDescriptor'
@@ -221,17 +223,17 @@ export class StringConstants {
   static getDecodeMethodName(kind: PropertyKind): string {
     switch (kind) {
       case PropertyKind.BOOLEAN:
-        return this.DECODE_BOOLEAN_ELEMENT;
+        return this.DECODE_BOOLEAN;
       case PropertyKind.NUMBER:
-        return this.DECODE_NUMBER_ELEMENT;
+        return this.DECODE_NUMBER;
       case PropertyKind.STRING:
-        return this.DECODE_STRING_ELEMENT;
+        return this.DECODE_STRING;
       case PropertyKind.BIGINT:
-        return this.DECODE_BIGINT_ELEMENT;
+        return this.DECODE_BIGINT;
       case PropertyKind.NULL:
-        return this.DECODE_NULL_ELEMENT;
+        return this.DECODE_NULL;
       case PropertyKind.UNDEFINED:
-        return this.DECODE_UNDEFINED_ELEMENT;
+        return this.DECODE_UNDEFINED;
       case PropertyKind.OBJECT:
       case PropertyKind.ENUM:
       case PropertyKind.ARRAY:
@@ -240,7 +242,7 @@ export class StringConstants {
       case PropertyKind.GENERIC:
       case PropertyKind.UNION:
       default:
-        return this.DECODE_SERIALIZABLE_ELEMENT;
+        return this.DESERIALIZABLE;
     }
   }
 

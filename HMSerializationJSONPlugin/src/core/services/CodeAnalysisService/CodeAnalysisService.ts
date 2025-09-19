@@ -19,7 +19,7 @@ import { Logger } from '../../logger/Logger';
 import { DecoratorConstants } from '../../constants';
 import { TypeAnalyzer } from './analyzers/TypeAnalyzer';
 import { InheritanceAnalyzer } from './analyzers/InheritanceAnalyzer';
-import { AnalysisResult, PropertyInfo, SerializableOptions } from '../../Types';
+import { AnalysisResult, PropertyInfo, SerializableOptions, DeserializationMode } from '../../Types';
 
 /**
  * CodeAnalysisService - 代码分析服务
@@ -266,6 +266,12 @@ export class CodeAnalysisService {
           } else if (propertyName === 'with' && initializer) {
             // 处理 with 参数，存储完整的表达式文本
             options.with = initializer.getText();
+          } else if (propertyName === 'deserializationMode' && initializer) {
+            // 处理 deserializationMode 参数：'coarse' | 'precise'
+            const modeText = initializer.getText().replace(/['"]/g, ''); // 去掉引号
+            if (modeText === DeserializationMode.COARSE || modeText === DeserializationMode.PRECISE) {
+              options.deserializationMode = modeText as DeserializationMode;
+            }
           }
         }
       }

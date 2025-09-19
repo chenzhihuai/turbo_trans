@@ -9,7 +9,13 @@ export default {
     serializationJsonGenerator(hvigor, {
       ignoreModuleNames: ['HMSerializationJSON', 'HMSerializationCore'],
       scanDir: ['src/main/ets'],
-      saveGeneratedFile: false
+      saveGeneratedFile: false,
+      deserializationMode: 'coarse',
+      importRewrite: {
+        enableImportRewrite: true,
+        scanPaths: ['src/main/ets', 'src/ohosTest/ets'],
+        preserveOriginalImports: false
+      }
     }),
     appPlugin({ ignoreModuleNames: ['HMSerializationCore', 'HMSerializationJSON'] })
   ]

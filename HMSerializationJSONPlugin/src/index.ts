@@ -1,13 +1,14 @@
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor';
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor';
-import { PathConstants, SerializationJsonGeneratorOptions, StringConstants } from './core';
+import {DeserializationMode, PathConstants, SerializationJsonGeneratorOptions, StringConstants} from './core';
 import { JSONExecuteController } from './json-plugin/JSONExecuteController';
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID;
 const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = {
   ignoreModuleNames: [],
   scanDir: PathConstants.DEFAULT_SCAN_DIRS,
-  saveGeneratedFile: false
+  saveGeneratedFile: false,
+  deserializationMode: DeserializationMode.COARSE,
 };
 
 export function serializationJsonGenerator(hvigor: Hvigor,

@@ -1,6 +1,6 @@
 import { HvigorNode } from '@ohos/hvigor';
 import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin';
-import { ITask, Logger, SerializationJsonGeneratorOptions, ImportRewriteConfigManager } from '../core';
+import { ITask, Logger, SerializationJsonGeneratorOptions, ConfigManager } from '../core';
 import { TargetContextImpl } from './interfaces/impl/TargetContext';
 import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
 import { IModuleContext } from './interfaces/IModuleContext';
@@ -22,7 +22,7 @@ export class JSONExecuteController  {
 
   execute(): void {
     // 设置导入重写配置
-    const configManager = ImportRewriteConfigManager.getInstance();
+    const configManager = ConfigManager.getInstance();
     configManager.setConfig(this.options);
 
     // 在nodesEvaluated之后才能拿到moduleContext

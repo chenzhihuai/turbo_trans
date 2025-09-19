@@ -98,6 +98,11 @@ export class MetadataAnalyzer {
       // 联合类型：UnionTypeSerializer<MemberType1 | MemberType2>
       case PropertyKind.UNION:
         return structure.unionTypeInfo!.memberTypes!.join(' | ');
+
+      // Optional类型：OptionalSerializer<T> - 不需要泛型参数
+      case PropertyKind.OPTIONAL:
+      case PropertyKind.NULLABLE:
+        return ''; // OptionalSerializer 和 NullableSerializer 不需要显式泛型参数
     }
   }
 
@@ -138,6 +143,10 @@ export class MetadataAnalyzer {
       case PropertyKind.UNION:
         return this.generateUnionInstantiation(structure, instantiationTemplate);
 
+      case PropertyKind.OPTIONAL:
+      case PropertyKind.NULLABLE:
+        return this.generateOptionalOrNullableInstantiation(structure, instantiationTemplate);
+
       case PropertyKind.OBJECT:
       case PropertyKind.GENERIC:
         return this.generateObjectOrGenericInstantiation(structure, instantiationTemplate);
@@ -176,9 +185,25 @@ export class MetadataAnalyzer {
   private static generateUnionInstantiation(structure: GenericStructure, instantiationTemplate: string): string {
     const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
 
-    const unionTypes = structure.unionTypeInfo!.memberTypes!.map(type => `'${type}'`).join(', ');
+    // 区分基础类型（需要引号）和对象类型（不需要引号）
+    const primitiveTypes = ['undefined', 'null', 'boolean', 'number', 'string', 'bigint'];
+    const unionTypes = structure.unionTypeInfo!.memberTypes!.map(type => {
+      return primitiveTypes.includes(type) ? `'${type}'` : type;
+    }).join(', ');
+    const typeDeclaration = structure.unionTypeInfo!.memberTypes!.join(' | ');
 
-    return template({unionTypes});
+    return template({ unionTypes, typeDeclaration });
+  }
+
+  private static generateOptionalOrNullableInstantiation(structure: GenericStructure, instantiationTemplate: string): string {
+    if (!structure.nestedStructure) {
+      throw new Error(`OptionalSerializer/NullableSerializer requires nestedStructure`);
+    }
+
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
+    const innerSerializer = this.generateInstantiationTemplate(structure.nestedStructure, SerializerRegistry.getSerializerInfo(structure.nestedStructure.kind).instantiationTemplate);
+
+    return template({ innerSerializer });
   }
 
   private static generateEnumInstantiation(structure: GenericStructure, instantiationTemplate: string): string {

@@ -11,4 +11,4 @@ export * from './services/CodeGenerationEngine'
 // 导入重写功能导出
 export * from './import-rewrite/types/ImportRewriteTypes';
 export * from './import-rewrite/services/ImportRewriteService';
-export * from './import-rewrite/utils/ConfigManager';
+export * from './utils/ConfigManager';

@@ -15,13 +15,13 @@
 
 import * as Handlebars from 'handlebars';
 import SerializationPathUtil from '../../../../utils/SerializationPathUtil';
-import { InstantiationMode } from '../../../../Types';
+import { DeserializationMode } from '../../../../Types';
 
 export class HandlebarsTemplateEngine {
   private readonly templates = new Map<string, HandlebarsTemplateDelegate>();
 
-  private readonly SingletonTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../../../../template/SerializerSingletonTemplate.hbs');
-  private readonly FactoryTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../../../../template/SerializerFactoryTemplate.hbs');
+  private readonly CoarseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../../../../template/SerializerCoarseTemplate.hbs');
+  private readonly PreciseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../../../../template/SerializerPreciseTemplate.hbs');
 
   constructor() {
     this.registerBuiltinHelpers();
@@ -43,13 +43,13 @@ export class HandlebarsTemplateEngine {
 
   registerTemplate(): void {
     try {
-      const singletonTemplateContent = SerializationPathUtil.readFileSync(this.SingletonTemplatePath).toString()
-      const singletonTemplate = this.loadTemplateFromString(singletonTemplateContent);
-      this.templates.set(InstantiationMode.SINGLETON, singletonTemplate);
+      const coarseTemplateContent = SerializationPathUtil.readFileSync(this.CoarseTemplatePath).toString()
+      const coarseTemplate = this.loadTemplateFromString(coarseTemplateContent);
+      this.templates.set(DeserializationMode.COARSE, coarseTemplate);
 
-      const factoryTemplateContent = SerializationPathUtil.readFileSync(this.FactoryTemplatePath).toString()
-      const factoryTemplate = this.loadTemplateFromString(factoryTemplateContent);
-      this.templates.set(InstantiationMode.FACTORY, factoryTemplate);
+      const preciseTemplateContent = SerializationPathUtil.readFileSync(this.PreciseTemplatePath).toString()
+      const preciseTemplate = this.loadTemplateFromString(preciseTemplateContent);
+      this.templates.set(DeserializationMode.PRECISE, preciseTemplate);
     } catch (error) {
       throw new Error(`Failed to register template ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -60,37 +60,76 @@ export class HandlebarsTemplateEngine {
   }
 
   loadTemplateFromString(template: string): HandlebarsTemplateDelegate {
-    return Handlebars.compile(template);
+    return Handlebars.compile(template, { noEscape: true });
   }
 
   private registerBuiltinHelpers(): void {
-    // ifEquals Helper - 条件判断相等
-    this.registerHelper('eq', function(arg1: any, arg2: any) {
+    this.registerHelper('eq', (arg1: any, arg2: any) => {
       return (arg1 === arg2)
     });
 
-    this.registerHelper('eqPrimitiveType', function(kind: string) {
+    this.registerHelper('eqPrimitiveType', (kind: string) => {
       const primitives = ['string', 'number', 'boolean', 'bigint', 'undefined', 'null'];
       return primitives.includes(kind);
     })
 
-    this.registerHelper('eqEmptyType', function(kind: string) {
+    this.registerHelper('eqEmptyType', (kind: string) => {
       return ['null', 'undefined'].includes(kind);
     })
 
-    // formatGenericArgs Helper - 格式化泛型参数
     this.registerHelper('formatGenericArgs', (args: string[]) => {
       return Array.isArray(args) && args.length > 0 ? `<${args.join(', ')}>` : '';
     });
 
-    // formatPropertyName Helper - 格式化属性名称
-    this.registerHelper('formatPropertyName', function(property: any) {
+    this.registerHelper('formatPropertyName', (property: any) => {
       return property.serialName || property.name;
     });
 
-    // toLowerCase Helper - 转换为小写
-    this.registerHelper('toLowerCase', function(str: string) {
+    this.registerHelper('toLowerCase', (str: string) => {
       return str.toLowerCase();
+    });
+
+    this.registerHelper('isNumericPropertyName', (propertyName: string) => {
+      return /^\d+$/.test(propertyName);
+    });
+
+    this.registerHelper('containsUndefined', (typeText: string) => {
+      return typeText.includes('undefined')
+    });
+
+    // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
+    this.registerHelper('canReturnDirectly', (properties: any[]) => {
+      if (!Array.isArray(properties)) return false;
+
+      return properties.every(prop => {
+        // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
+        if (prop.isTransient) return false;
+
+        // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
+        if (prop.serialName && prop.serialName !== prop.name) return false;
+
+        // 条件1: All properties are basic type（null, boolean, number, string, bigint）
+        const kind = prop.genericStructure?.kind;
+        const primitives = ['null', 'boolean', 'number', 'string', 'bigint'];
+        if (!primitives.includes(kind)) return false;
+
+        // 条件2: No `undefined` type property
+        if (kind === 'undefined') return false;
+
+        // 条件3: No union type property - 检查是否为联合类型
+        if (prop.tsTypeText && prop.tsTypeText.includes('|')) return false;
+
+        return true;
+      });
+    });
+
+    this.registerHelper('getPropertyIndex', (property: any, properties: any[]) => {
+      return properties.findIndex(p => p.name === property.name);
+    });
+
+    // 判断是否需要类型断言（主要用于枚举类型）
+    this.registerHelper('needsTypeAssertion', (property: any) => {
+      return property.genericStructure?.kind === 'enum';
     });
   }
 }
