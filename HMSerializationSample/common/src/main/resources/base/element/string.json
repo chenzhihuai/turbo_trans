@@ -131,6 +131,10 @@
     {
       "name": "basic_demo",
       "value": "基础演示"
+    },
+    {
+      "name": "state_demo",
+      "value": "与状态管理协作"
     }
   ]
 }

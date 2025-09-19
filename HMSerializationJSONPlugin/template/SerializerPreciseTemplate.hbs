@@ -226,29 +226,27 @@ export class {{className}}Serializer extends Serializer<{{className}}> {
 }
 
 {{#if isGenericClass}}
-{{! 工厂类 }}
-export class {{className}}SerializerFactory extends SerializerFactory<{{className}}<{{{genericParametersESObjString}}}>> {
-  readonly serialName: string = {{serialNameConstant}};
-  private static readonly REQUIRED_SERIALIZERS = {{genericParameters.length}};
+{{! 基于 BaseSerializerFactory 的工厂类 }}
+export class {{className}}SerializerFactory extends BaseSerializerFactory<{{className}}<{{{genericParametersESObjString}}}>> {
 
-  getSerializer(...genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<{{className}}<{{{genericParametersESObjString}}}>> {
-    this.validateSerializers(genericArgumentsSerializers);
-    const result: Serializer<{{className}}<{{{genericParametersESObjString}}}>> =
-      new {{className}}Serializer<{{{genericParametersESObjString}}}>(
-        {{#each genericParameters}}
-        genericArgumentsSerializers[{{@index}}]{{#unless @last}},{{/unless}}
-        {{/each}}
-      );
-    return result;
+  protected getSerialName(): string {
+    return {{serialNameConstant}};
   }
 
-  private validateSerializers(genericArgumentsSerializers: Serializer<ESObject>[]): void {
-    if (genericArgumentsSerializers.length < {{className}}SerializerFactory.REQUIRED_SERIALIZERS) {
-      throw new SerializationError(
-        SerializationErrorCodes.TYPE_INFO_INCOMPLETE,
-        `${ {{className}}Serializer.name} requires ${ {{className}}SerializerFactory.REQUIRED_SERIALIZERS} serializer parameter(s) but got ${genericArgumentsSerializers.length}.`
-      );
-    }
+  protected getRequiredSerializersCount(): number {
+    return {{genericParameters.length}};
+  }
+
+  protected newSerializer(genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<{{className}}<{{{genericParametersESObjString}}}>> {
+    return new {{className}}Serializer<{{{genericParametersESObjString}}}>(
+      {{#each genericParameters}}
+      genericArgumentsSerializers[{{@index}}]{{#unless @last}},{{/unless}}
+      {{/each}}
+    );
+  }
+
+  protected getSerializerName(): string {
+    return {{className}}Serializer.name;
   }
 }
 

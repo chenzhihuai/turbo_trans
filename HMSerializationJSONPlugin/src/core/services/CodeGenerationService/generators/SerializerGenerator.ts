@@ -99,7 +99,7 @@ export class SerializerGenerator implements ICodeGenerator {
     }
 
     if (result.isGenericClass()) {
-      this.importManager.registerCoreImports(['SerializerFactory', 'SerializationError', 'SerializationErrorCodes']);
+      this.importManager.registerCoreImports(['BaseSerializerFactory', 'SerializationError', 'SerializationErrorCodes']);
     }
 
     // 根据属性注册序列化器导入
