@@ -14,6 +14,7 @@
  */
 
 import abilityTest from './Ability.test';
+import BuiltInSerializer from './BuiltInSerializer.test';
 import BigJsonFileTest from './BigJsonFileTest.test';
 import CoerceInputValuesTestSuite from './CoerceInputValuesTestSuite.test';
 import ComplexModelTestSuite from './ComplexModelTestSuite.test';
@@ -25,12 +26,15 @@ import YYJSONPerformanceTest from './YYJSONPerformance.test';
 import PrimitiveTestSuite from './PrimitiveTestSuite.test';
 import RawJsonNodeTest from './RawJsonNode.test';
 import SerializationTest from './Serialization.test';
+import YyjsonPrimitive from './YyjsonPrimitive.test';
 import TurboTransPerformanceTest from './TurboTransPerformance.test';
 
 export default function testsuite() {
   abilityTest();
   RawJsonNodeTest();
+  YyjsonPrimitive();
   PrimitiveTestSuite();
+  BuiltInSerializer();
   ComplexModelTestSuite();
   EnumTestSuite();
   CoerceInputValuesTestSuite();

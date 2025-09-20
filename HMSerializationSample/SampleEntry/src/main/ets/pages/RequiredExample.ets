@@ -14,7 +14,7 @@
  */
 
 import { HMJSON, IHMJSON } from '@hadss/hmserialization-json';
-import { Champion } from '../model/Champion';
+import { Champion } from 'sampleentry/ets/model/Champion';
 import { jsonStringifyCompat } from '../util/JSONCompat';
 
 /**

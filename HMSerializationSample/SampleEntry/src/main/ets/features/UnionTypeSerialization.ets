@@ -16,7 +16,7 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { HMJSON } from '@hadss/hmserialization-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { CoerceInputValuesModel } from '../model/CoerceInputValuesModel';
+import { CoerceInputValuesModel } from 'sampleentry/ets/model/CoerceInputValuesModel';
 
 @HMRouter({ pageUrl: PageRouteConstants.UNION_TYPE_PAGE })
 @Component

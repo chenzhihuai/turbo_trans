@@ -14,8 +14,8 @@
  */
 
 import { HMJSON, IHMJSON } from '@hadss/hmserialization-json';
-import { Person } from '../model/Person';
-import { WithCustomEntry } from '../model/WithCustomEntry';
+import { Person } from 'sampleentry/ets/model/Person';
+import { WithCustomEntry } from 'sampleentry/ets/model/WithCustomEntry';
 import { jsonStringifyCompat } from '../util/JSONCompat';
 
 /**

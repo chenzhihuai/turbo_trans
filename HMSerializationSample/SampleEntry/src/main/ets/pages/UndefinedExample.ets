@@ -14,10 +14,10 @@
  */
 
 import { HMJSON, IHMJSON } from '@hadss/hmserialization-json';
-import { ModelWithUndefinedProperty } from '../model/ModelWithUndefinedProperty';
-import { ModelWithUndefinedUnionTypeProperty } from '../model/ModelWithUndefinedUnionTypeProperty';
-import { Person } from '../model/Person';
-import { SerialNameModel } from '../model/SerialNameModel';
+import { ModelWithUndefinedProperty } from 'sampleentry/ets/model/ModelWithUndefinedProperty';
+import { ModelWithUndefinedUnionTypeProperty } from 'sampleentry/ets/model/ModelWithUndefinedUnionTypeProperty';
+import { Person } from 'sampleentry/ets/model/Person';
+import { SerialNameModel } from 'sampleentry/ets/model/SerialNameModel';
 import { jsonStringifyCompat } from '../util/JSONCompat';
 
 /**

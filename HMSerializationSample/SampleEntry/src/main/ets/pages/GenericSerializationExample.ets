@@ -15,10 +15,10 @@
 
 import { serializersModule } from '@hadss/hmserialization-core';
 import { IHMJSON, json } from '@hadss/hmserialization-json';
-import { GroupOwner, GroupOwnerSerializerFactory } from '../model/GroupOwner';
-import { Person, PersonSerializer } from '../model/Person';
-import { PersonWithDefaults, PersonWithDefaultsSerializer } from '../model/PersonWithDefaults';
-import { Place } from '../model/Place';
+import { GroupOwner, GroupOwnerSerializerFactory } from 'sampleentry/ets/model/GroupOwner';
+import { Person, PersonSerializer } from 'sampleentry/ets/model/Person';
+import { PersonWithDefaults, PersonWithDefaultsSerializer } from 'sampleentry/ets/model/PersonWithDefaults';
+import { Place } from 'sampleentry/ets/model/Place';
 import { jsonStringifyCompat } from '../util/JSONCompat';
 
 /**

@@ -16,9 +16,9 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { HMJSON } from '@hadss/hmserialization-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { GroupModel } from '../model/GroupModel';
-import { Person } from '../model/Person';
-import { PersonWithDefaults } from '../model/PersonWithDefaults';
+import { GroupModel } from 'sampleentry/ets/model/GroupModel';
+import { Person } from 'sampleentry/ets/model/Person';
+import { PersonWithDefaults } from 'sampleentry/ets/model/PersonWithDefaults';
 
 @HMRouter({ pageUrl: PageRouteConstants.GENERICS_PAGE })
 @Component

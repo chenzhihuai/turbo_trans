@@ -15,19 +15,17 @@
 import { SerializationError, SerializationErrorCodes } from '@hadss/hmserialization-core';
 import { HMJSON, json } from '@hadss/hmserialization-json';
 import { describe, expect, it } from '@ohos/hypium';
-import { CoerceInputValuesModel } from '../../../main/ets/model/CoerceInputValuesModel';
+import { CoerceInputValuesModel } from 'sampleentry/ets/model/CoerceInputValuesModel';
 import { Habit } from '../../../main/ets/model/EnumOwner';
 
 export default function CoerceInputValuesTestSuite() {
   describe('CoerceInputValuesTestSuite', () => {
-    it('alwaysSuccess', 0, () => {
-      expect(true).assertTrue();
-    });
     it('decodeNullNameModel_withDefaultConfig_throwSerializationError', 0, () => {
       const hmjson = HMJSON;
       const decoded = '{"name":null,"age":18}';
       try {
         const enumOwner = hmjson.decodeFromString<CoerceInputValuesModel>(decoded, CoerceInputValuesModel);
+        expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
         e = e as SerializationError;
@@ -41,6 +39,7 @@ export default function CoerceInputValuesTestSuite() {
       const decoded = '{"habit":"PING PONG","age":18}';
       try {
         const enumOwner = hmjson.decodeFromString<CoerceInputValuesModel>(decoded, CoerceInputValuesModel);
+        expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
         e = e as SerializationError;
@@ -52,6 +51,7 @@ export default function CoerceInputValuesTestSuite() {
       const decoded = '{"age":18,"cool":null}';
       try {
         const enumOwner = hmjson.decodeFromString<CoerceInputValuesModel>(decoded, CoerceInputValuesModel);
+        expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
         e = e as SerializationError;
@@ -73,6 +73,7 @@ export default function CoerceInputValuesTestSuite() {
       const decoded = '{"name":true,"age":18}';
       try {
         const enumOwner = hmjson.decodeFromString<CoerceInputValuesModel>(decoded, CoerceInputValuesModel);
+        expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
         e = e as SerializationError;
@@ -95,6 +96,7 @@ export default function CoerceInputValuesTestSuite() {
       const decoded = '{"age":18,"habit":true}';
       try {
         const enumOwner = hmjson.decodeFromString<CoerceInputValuesModel>(decoded, CoerceInputValuesModel);
+        expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
         e = e as SerializationError;

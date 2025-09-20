@@ -17,7 +17,7 @@ import { HMRouter } from '@hadss/hmrouter';
 import { HMJSON } from '@hadss/hmserialization-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { util } from '@kit.ArkTS';
-import { CustomGeo } from '../model/NestedType/CustomGeo';
+import { CustomGeo } from 'sampleentry/ets/model/NestedType/CustomGeo';
 
 @HMRouter({ pageUrl: PageRouteConstants.NESTED_TYPE_PAGE })
 @Component

@@ -16,7 +16,7 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { HMJSON } from '@hadss/hmserialization-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { SerialNameModel } from '../model/SerialNameModel';
+import { SerialNameModel } from 'sampleentry/ets/model/SerialNameModel';
 
 @HMRouter({ pageUrl: PageRouteConstants.USE_ANNOTATION_PAGE })
 @Component

@@ -15,7 +15,7 @@
 import { SerializationError, SerializationErrorCodes } from '@hadss/hmserialization-core';
 import { HMJSON, json } from '@hadss/hmserialization-json';
 import { describe, expect, it } from '@ohos/hypium';
-import { ComplexModel } from '../../../main/ets/model/ComplexModel';
+import { ComplexModel } from 'sampleentry/ets/model/ComplexModel';
 
 export default function ComplexModelTestSuite() {
   describe('ComplexModelTestSuite', () => {
@@ -37,11 +37,12 @@ export default function ComplexModelTestSuite() {
         .assertEqual('{"name":"test","age":1,"optionalProperty1":"default value","requiredProperty1":"default value"}');
     });
     it('decodeEmptyObject_withDefaultConfig_throwSerializationError', 0, () => {
+      // fixme 暂时只能在全局precise模式中测试
       const hmjson = HMJSON;
       const encoded = '{}';
-      let decoded: ComplexModel;
       try {
-        decoded = hmjson.decodeFromString(encoded, ComplexModel);
+        const decoded = hmjson.decodeFromString<ComplexModel>(encoded, ComplexModel);
+        expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
         e = e as SerializationError;
@@ -68,12 +69,13 @@ export default function ComplexModelTestSuite() {
       expect(decoded.optionalProperty3).assertEqual(null);
     });
     it('decodeHavingUnknownKeyObject_withDefaultConfig_throwSerializationError', 0, () => {
+      // fixme 暂时只能在全局precise模式中测试
       const hmjson = HMJSON;
       const encoded =
         '{"name":"名字","age":22,"requiredProperty1":"有个值","requiredProperty2":"又有个值","requiredProperty3":"又又有个值", "unknownKey": "unknownValue"}';
-      let decoded: ComplexModel;
       try {
-        decoded = hmjson.decodeFromString(encoded, ComplexModel);
+        const decoded = hmjson.decodeFromString<ComplexModel>(encoded, ComplexModel);
+        expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
         e = e as SerializationError;

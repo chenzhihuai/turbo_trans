@@ -50,4 +50,24 @@ export interface SerializableOptions {
    * @see {@link lang.ISendable}.  // todo by 叶宁 考虑如何在不导入的前提下, 链接到ISendable.
    */
   generateSendable?: boolean;
+
+  /**
+   * Specifies the deserialization mode.
+   * - `coarse` mode:
+   *     - Prioritizes speed and performance.
+   *     - `ignoreUnknownKeys` option is ineffective, functionally equivalent to being permanently `true`.
+   *     - `coerceInputValues` option is ineffective, functionally equivalent to being permanently `false`.
+   *     - When a property's type is `undefined` or includes `undefined` and has a default value:
+   *       If the property exists in the serialized data with a value of `null`,
+   *       it will be deserialized to the default value rather than `undefined` value.
+   *
+   * - `precise` mode:
+   *     - Prioritizes accuracy.
+   *     - `ignoreUnknownKeys` option functions normally.
+   *     - `coerceInputValues` option functions normally.
+   *     - When a property's type is `undefined` or includes `undefined` and has a default value:
+   *       If the property exists in the serialized data with a value of `null`,
+   *       it will be deserialized to `undefined` value rather than the default value.
+   */
+  deserializationMode?: 'coarse' | 'precise';
 }

@@ -15,8 +15,8 @@
 
 import { serializersModule } from '@hadss/hmserialization-core';
 import { IHMJSON, json } from '@hadss/hmserialization-json';
-import { Person, PersonSerializer } from '../model/Person';
-import { PersonWithDefaults, PersonWithDefaultsSerializer } from '../model/PersonWithDefaults';
+import { Person, PersonSerializer } from 'sampleentry/ets/model/Person';
+import { PersonWithDefaults, PersonWithDefaultsSerializer } from 'sampleentry/ets/model/PersonWithDefaults';
 import { jsonStringifyCompat } from '../util/JSONCompat';
 
 /**

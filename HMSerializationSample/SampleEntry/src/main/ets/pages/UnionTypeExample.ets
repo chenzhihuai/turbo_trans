@@ -15,12 +15,12 @@
 
 import { serializersModule, UnionTypeKey } from '@hadss/hmserialization-core';
 import { IHMJSON, json } from '@hadss/hmserialization-json';
-import { Person } from '../model/Person';
-import { Child } from '../model/polymorphic/Child';
-import { ChildWithAdditionalGenericParameter } from '../model/polymorphic/ChildWithAdditionalGenericParameter';
-import { Grandchild } from '../model/polymorphic/Grandchild';
-import { GrandchildThatRemovedGenericParameter } from '../model/polymorphic/GrandchildThatRemovedGenericParameter';
-import { Root } from '../model/polymorphic/Root';
+import { Person } from 'sampleentry/ets/model/Person';
+import { Child } from 'sampleentry/ets/model/polymorphic/Child';
+import { ChildWithAdditionalGenericParameter } from 'sampleentry/ets/model/polymorphic/ChildWithAdditionalGenericParameter';
+import { Grandchild } from 'sampleentry/ets/model/polymorphic/Grandchild';
+import { GrandchildThatRemovedGenericParameter } from 'sampleentry/ets/model/polymorphic/GrandchildThatRemovedGenericParameter';
+import { Root } from 'sampleentry/ets/model/polymorphic/Root';
 import { jsonStringifyCompat } from '../util/JSONCompat';
 
 /**

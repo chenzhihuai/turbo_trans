@@ -14,24 +14,81 @@
  */
 import { HMJSON } from '@hadss/hmserialization-json';
 import { describe, expect, it } from '@ohos/hypium';
+import { UndefinedPropertyOwner } from 'sampleentry/ets/model/primitiveproperty/UndefinedPropertyOwner';
+import { NullPropertyOwner } from 'sampleentry/ets/model/primitiveproperty/NullPropertyOwner';
 
 export default function PrimitiveTestSuite() {
   describe('PrimitiveTestSuite', () => {
-    it('alwaysSuccess', 0, () => {
-      expect(true).assertTrue();
+    it('decodeUndefined_viaUndefined_throwError', 0, () => {
+      const jsonString = 'undefined';
+      try {
+        const decoded = HMJSON.decodeFromString<undefined>(jsonString, 'undefined');
+        expect().assertFail();
+      } catch (e) {
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('undefined');
+      }
     });
-    // todo by 叶宁 未来补充其余的
-    it('decodeNullString_viaUndefined_returnUndefined', 0, () => {
-      const hmjson = HMJSON;
+    it('decodeUndefined_viaNull_throwError', 0, () => {
+      const jsonString = 'undefined';
+      try {
+        const decoded = HMJSON.decodeFromString<null>(jsonString, 'null');
+        expect().assertFail();
+      } catch (e) {
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('undefined');
+      }
+    });
+    it('decodeNull_viaUndefined_returnUndefined', 0, () => {
       const encoded = 'null';
-      const decoded: undefined = hmjson.decodeFromString(encoded, 'undefined');
+      const decoded = HMJSON.decodeFromString<undefined>(encoded, 'undefined');
       expect(decoded).assertEqual(undefined);
     });
-    it('decodeNullString_viaNull_returnNull', 0, () => {
-      const hmjson = HMJSON;
+    it('decodeNull_viaNull_returnNull', 0, () => {
       const encoded = 'null';
-      const decoded: null = hmjson.decodeFromString(encoded, 'null');
+      const decoded = HMJSON.decodeFromString<null>(encoded, 'null');
       expect(decoded).assertEqual(null);
     });
+    it('decodeAbsentElement_viaUndefined_returnUndefined', 0, () => {
+      const encoded = '{}';
+      const decoded = HMJSON.decodeFromString<UndefinedPropertyOwner>(encoded, UndefinedPropertyOwner);
+      expect(decoded.p0).assertEqual(undefined);
+    });
+    it('decodeUndefinedElement_viaUndefined_throwError', 0, () => {
+      const jsonString = '{"p0":undefined}';
+      try {
+        const decoded = HMJSON.decodeFromString<UndefinedPropertyOwner>(jsonString, UndefinedPropertyOwner);
+        expect().assertFail();
+      } catch (e) {
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('undefined');
+      }
+    });
+    it('decodeNullElement_viaUndefined_ReturnUndefined', 0, () => {
+      const jsonString = '{"p0":null}';
+      const decoded = HMJSON.decodeFromString<UndefinedPropertyOwner>(jsonString, UndefinedPropertyOwner);
+      expect(decoded.p0).assertEqual(undefined);
+    });
+    it('decodeAbsentElement_viaNull_returnUndefined', 0, () => {
+      const encoded = '{}';
+      const decoded = HMJSON.decodeFromString<NullPropertyOwner>(encoded, NullPropertyOwner);
+      expect(decoded.p0).assertEqual(null);
+    });
+    it('decodeUndefinedElement_viaNull_throwError', 0, () => {
+      const jsonString = '{"p0":undefined}';
+      try {
+        const decoded = HMJSON.decodeFromString<NullPropertyOwner>(jsonString, NullPropertyOwner);
+        expect().assertFail();
+      } catch (e) {
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('undefined');
+      }
+    });
+    it('decodeNullElement_viaNull_ReturnNull', 0, () => {
+      const jsonString = '{"p0":null}';
+      const decoded = HMJSON.decodeFromString<NullPropertyOwner>(jsonString, NullPropertyOwner);
+      expect(decoded.p0).assertEqual(null);
+    });
+    // todo by 叶宁 补充
   });
 }

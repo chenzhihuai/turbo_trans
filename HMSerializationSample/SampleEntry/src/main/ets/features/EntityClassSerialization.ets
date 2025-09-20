@@ -16,7 +16,7 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { HMJSON } from '@hadss/hmserialization-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { Person } from '../model/Person';
+import { Person } from 'sampleentry/ets/model/Person';
 
 @HMRouter({ pageUrl: PageRouteConstants.ENTITY_CLASS_PAGE })
 @Component

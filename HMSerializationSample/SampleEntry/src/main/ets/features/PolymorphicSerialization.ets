@@ -17,9 +17,9 @@ import { HMRouter } from '@hadss/hmrouter';
 import { HMJSON } from '@hadss/hmserialization-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { util } from '@kit.ArkTS';
-import { Child } from '../model/polymorphic/Child';
-import { Grandchild } from '../model/polymorphic/Grandchild';
-import { Root } from '../model/polymorphic/Root';
+import { Child } from 'sampleentry/ets/model/polymorphic/Child';
+import { Grandchild } from 'sampleentry/ets/model/polymorphic/Grandchild';
+import { Root } from 'sampleentry/ets/model/polymorphic/Root';
 
 @HMRouter({ pageUrl: PageRouteConstants.POLYMORPHIC_PAGE })
 @Component

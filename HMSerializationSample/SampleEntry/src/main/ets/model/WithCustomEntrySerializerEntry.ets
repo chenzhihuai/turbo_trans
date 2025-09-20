@@ -21,7 +21,7 @@ import {
   Serializer,
   StringSerializer
 } from '@hadss/hmserialization-core';
-import { WithCustomEntry } from './WithCustomEntry';
+import { WithCustomEntry } from 'sampleentry/ets/model/WithCustomEntry';
 
 /**
  * Serial name of WithCustomEntry class.

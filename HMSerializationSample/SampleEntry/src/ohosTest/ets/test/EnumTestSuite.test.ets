@@ -14,7 +14,7 @@
  */
 import { HMJSON } from '@hadss/hmserialization-json';
 import { describe, expect, it } from '@ohos/hypium';
-import { EnumOwner, Habit, Sport } from '../../../main/ets/model/EnumOwner';
+import { EnumOwner, Habit, Sport } from 'sampleentry/ets/model/EnumOwner';
 
 export default function EnumTestSuite() {
   describe('EnumTestSuite', () => {
