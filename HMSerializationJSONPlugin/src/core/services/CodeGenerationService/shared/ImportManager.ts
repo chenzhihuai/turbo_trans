@@ -47,10 +47,10 @@ export class ImportManager {
   }
 
   registerArkTSImports(names: string[]) {
-    const arkTSModle = '@kit.ArkTS';
+    const arkTSModule = '@kit.ArkTS';
 
     for (const name of names) {
-      this.registerCustomImport(arkTSModle, name);
+      this.registerCustomImport(arkTSModule, name);
     }
   }
 

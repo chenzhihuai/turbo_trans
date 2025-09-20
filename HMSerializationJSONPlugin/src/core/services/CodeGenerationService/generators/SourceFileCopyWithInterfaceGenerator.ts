@@ -15,17 +15,20 @@
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
 import { ICodeGenerator } from '../types/GeneratorTypes';
-import { AnalysisResult, Logger } from '../../..';
+import { AnalysisResult, Logger, PropertyInfo, PropertyKind } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
+import { SendableCompatibilityChecker } from '../shared/SendableCompatibilityChecker';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 
 export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
   private readonly project: Project;
   private readonly importManager: ImportManager;
+  private readonly compatibilityChecker
 
   constructor(importManager: ImportManager) {
     this.project = new Project();
     this.importManager = importManager;
+    this.compatibilityChecker = new SendableCompatibilityChecker()
   }
 
   canHandle(result: AnalysisResult): boolean {
@@ -155,12 +158,27 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
       return;
     }
 
-    // Sendable转换功能暂未实现，抛出明确的错误信息
-    const methodBody = `throw new Error('Sendable support not enabled for ${result.className}');`;
+    const isSendable = this.compatibilityChecker.shouldGenerateSendableClass(result)
 
+    if (!isSendable) {
+      // 如果不需要生成Sendable类，返回undefined
+      classDecl.addMethod({
+        name: 'convertToSendable',
+        returnType: 'undefined',
+        statements: ['return undefined;']
+      });
+      return;
+    }
+
+    // 分类属性
+    const { constructorProps, assignmentProps } = this.categorizePropertiesByConstructor(result);
+    // 生成方法体
+    const methodBody = this.generateConvertToSendableMethodBody(result, constructorProps, assignmentProps);
+
+    const sendableClassName = `Sendable${result.className}`;
     classDecl.addMethod({
       name: 'convertToSendable',
-      returnType: 'lang.ISendable',
+      returnType: sendableClassName,
       statements: [methodBody]
     });
   }
@@ -209,5 +227,113 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     this.importManager.registerJsonImports(['IHMSerializable', 'HMJSON']);
 
     this.importManager.registerCoreImports(['TypeKey']);
+  }
+
+
+  // ============= convertToSendable方法生成 =============
+
+  /**
+   * 根据构造函数分类属性
+   */
+  private categorizePropertiesByConstructor(result: AnalysisResult): {
+    constructorProps: PropertyInfo[],
+    assignmentProps: PropertyInfo[]
+  } {
+    const constructorProps: PropertyInfo[] = [];
+    const assignmentProps: PropertyInfo[] = [];
+
+    // 获取兼容的属性
+    const compatibleProperties = result.properties.filter(prop => {
+      if (prop.isTransient) return false;
+      const compatibility = this.compatibilityChecker.checkProperty(prop);
+      return compatibility.isCompatible;
+    });
+
+    for (const prop of compatibleProperties) {
+      if (this.isConstructorParameter(prop, result.constructorParams)) {
+        constructorProps.push(prop);
+      } else {
+        assignmentProps.push(prop);
+      }
+    }
+
+    return { constructorProps, assignmentProps };
+  }
+
+  private isConstructorParameter(property: PropertyInfo, constructorParams?: any[]): boolean {
+    if (!constructorParams || constructorParams.length === 0) {
+      return false;
+    }
+
+    return constructorParams.some(param => param.name === property.name);
+  }
+
+  private generateConvertToSendableMethodBody(
+    result: AnalysisResult,
+    constructorProps: PropertyInfo[],
+    assignmentProps: PropertyInfo[]
+  ): string {
+    const sendableClassName = `Sendable${result.className}`;
+    const statements: string[] = [];
+
+    // 生成构造函数调用
+    const constructorCall = this.generateConstructorCall(constructorProps, sendableClassName);
+    statements.push(`const sendable = ${constructorCall};`);
+
+    // 生成属性赋值语句
+    if (assignmentProps.length > 0) {
+      statements.push('');
+      statements.push('// 非构造函数属性赋值');
+      assignmentProps.forEach(prop => {
+        const assignment = this.generatePropertyAssignment(prop);
+        statements.push(`sendable.${prop.name} = ${assignment};`);
+      });
+    }
+
+    statements.push('');
+    statements.push('return sendable;');
+
+    return statements.join('\n');
+  }
+
+  private generateConstructorCall(constructorProps: PropertyInfo[], sendableClassName: string): string {
+    if (constructorProps.length === 0) {
+      return `new ${sendableClassName}()`;
+    }
+
+    const args = constructorProps.map(prop => {
+      return this.generatePropertyConversion(prop, 'this.');
+    }).join(', ');
+
+    return `new ${sendableClassName}(${args})`;
+  }
+
+  private generatePropertyAssignment(prop: PropertyInfo): string {
+    return this.generatePropertyConversion(prop, 'this.');
+  }
+
+  private generatePropertyConversion(prop: PropertyInfo, prefix: string): string {
+    const sourceValue = `${prefix}${prop.name}`;
+
+    switch (prop.kind) {
+      case PropertyKind.ARRAY:
+        return `new collections.Array(...${sourceValue})`;
+
+      case PropertyKind.MAP:
+        return `new collections.Map(${sourceValue}.entries())`;
+
+      case PropertyKind.SET:
+        return `new collections.Set(${sourceValue})`;
+
+      case PropertyKind.OBJECT:
+        // 嵌套对象调用其convertToSendable方法
+        return prop.isOptional
+          ? `${sourceValue}?.convertToSendable()`
+          : `${sourceValue}.convertToSendable()`;
+
+      default:
+        // 基础类型直接传递，包括 @Transient 属性
+        return sourceValue;
+    }
   }
 }

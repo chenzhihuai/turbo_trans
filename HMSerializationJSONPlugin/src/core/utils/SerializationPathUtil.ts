@@ -42,7 +42,7 @@ export default class SerializationPathUtil extends FileUtil {
   /**
    * 计算模块化导入路径
    * 将绝对文件路径转换为模块化导入路径
-   * 
+   *
    * @param absolutePath 绝对文件路径，例如: /project/sampleentry/src/generated/ets/model/Person.ets
    * @param context 任务上下文，提供模块名称和路径上下文
    * @returns 模块化导入路径，例如: sampleentry/ets/model/Person
@@ -57,6 +57,25 @@ export default class SerializationPathUtil extends FileUtil {
 
     // 拼接模块化路径
     return `${packageName}/${pathWithoutExtension}`;
+  }
+
+  /**
+   * 计算Sendable类的输出路径
+   * 将原始源文件路径映射到sendableModel目录
+   *
+   * @param className 原始类名
+   * @param context 任务上下文
+   * @returns Sendable类的输出路径
+   */
+  static mapToSendableOutputPath(className: string, context: ITaskContext): string {
+    // 获取基础输出路径（不包含文件名）
+    const baseOutputDir = context.getOutputRoot();
+
+    // 构建sendableModel目录路径
+    const sendableModelDir = this.join(baseOutputDir, 'ets/sendableModel');
+
+    // 返回完整的Sendable类文件路径
+    return this.join(sendableModelDir, `Sendable${className}.ets`);
   }
 
   /**

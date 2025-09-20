@@ -15,20 +15,15 @@
 
 import {SourceFile} from 'ts-morph';
 import {
-  AnalysisResult,
-  ConfigManager,
-  DeserializationMode,
-  EnumInfo,
-  GenericStructure,
-  ITaskContext,
-  ObjectInfo,
+  AnalysisResult, ConfigManager, DeserializationMode, EnumInfo,
+  GenericStructure, ITaskContext, ObjectInfo,
 } from '../../..';
-import {ICodeGenerator} from '../types/GeneratorTypes';
-import {ImportManager} from '../shared/ImportManager';
-import {HandlebarsTemplateEngine} from '../templates/engines/HandlebarsTemplateEngine';
-import {TemplateDataPreparer} from '../templates/data/TemplateDataPreparer';
-import {SerializerRegistry} from '../../../utils/SerializerRegistry';
-import {TypeDetectionUtils} from '../../../utils/TypeDetectionUtils';
+import { ICodeGenerator } from '../types/GeneratorTypes';
+import { ImportManager } from '../shared/ImportManager';
+import { HandlebarsTemplateEngine } from '../templates/engines/HandlebarsTemplateEngine';
+import { TemplateDataPreparer } from '../templates/data/TemplateDataPreparer';
+import { SerializerRegistry } from '../../../utils/SerializerRegistry';
+import { TypeDetectionUtils } from '../../../utils/TypeDetectionUtils';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 
 /**

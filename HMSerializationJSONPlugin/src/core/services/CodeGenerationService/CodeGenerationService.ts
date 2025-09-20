@@ -13,15 +13,16 @@
  * limitations under the License.
  */
 
-import { IndentationText, Project, QuoteKind } from 'ts-morph';
-import { SourceFileCopyWithInterfaceGenerator } from './generators/SourceFileCopyWithInterfaceGenerator';
-import { SendableClassGenerator } from './generators/SendableClassGenerator';
-import { SerializerGenerator } from './generators/SerializerGenerator';
-import { IGeneratedFile } from './types/GeneratorTypes';
-import { ImportManager } from './shared/ImportManager';
-import { ITaskContext } from '../../interfaces';
-import { AnalysisResult } from '../../Types';
-import { Logger } from '../../logger/Logger';
+import {IndentationText, Project, QuoteKind} from 'ts-morph';
+import {SourceFileCopyWithInterfaceGenerator} from './generators/SourceFileCopyWithInterfaceGenerator';
+import {SendableClassGenerator} from './generators/SendableClassGenerator';
+import {SerializerGenerator} from './generators/SerializerGenerator';
+import {IGeneratedFile} from './types/GeneratorTypes';
+import {ImportManager} from './shared/ImportManager';
+import {ITaskContext} from '../../interfaces';
+import {AnalysisResult} from '../../Types';
+import {Logger} from '../../logger/Logger';
+import SerializationPathUtil from '../../utils/SerializationPathUtil';
 
 /**
  * CodeGenerationService-代码生成服务
@@ -30,7 +31,8 @@ import { Logger } from '../../logger/Logger';
  * 1. 协调所有代码生成器的执行
  * 2. 管理生成上下文和配置
  * 3. 控制生成器执行顺序
- * 4. 提供统一的代码生成接口
+ * 4. 支持双文件生成：model/ + sendableModel/
+ * 5. 提供统一的代码生成接口
  */
 export class CodeGenerationService {
   private readonly project: Project;
@@ -57,8 +59,11 @@ export class CodeGenerationService {
   generateForSingleSourceFile(sourcePath: string, results: AnalysisResult[], context: ITaskContext): IGeneratedFile | null {
     try {
       Logger.debug(`开始为 ${sourcePath} 文件生成代码: ${results.length} 个类`)
-      // 调用现有的生成逻辑
-      return this.generateForSourceFile(sourcePath, results, context)
+
+      // 1. 生成Sendable文件（sendableModel目录）- 包含Sendable类
+      const sendableFilePaths = this.generateSendableModelFiles(results, context);
+      // 2. 生成主文件（model目录）- 包含原始类、序列化器、convertToSendable方法
+      return this.generateMainModelFile(sourcePath, results, context, sendableFilePaths);
     } catch (error: any) {
       Logger.error(`${sourcePath} 代码生成失败: ${error.message}\n${error.stack}`)
       throw error
@@ -68,7 +73,7 @@ export class CodeGenerationService {
     }
   }
 
-  private generateForSourceFile(sourceFileAbs: string, results: AnalysisResult[], context: ITaskContext): IGeneratedFile | null {
+  private generateMainModelFile(sourceFileAbs: string, results: AnalysisResult[], context: ITaskContext, sendableFilePaths: string[]): IGeneratedFile | null {
     this.importManger.setContext(context);
     // 计算输出路径
     const outputPath = context.mapToOutputPath(sourceFileAbs);
@@ -81,19 +86,25 @@ export class CodeGenerationService {
     }
     // 创建输出文件
     const sourceFile = this.project.createSourceFile(outputPath, '', { overwrite: true });
-
+    // 生成原始类结构
     this.sourceFileGenerator.generate(sourceFile, results)
-
+    // 生成序列化器和convertToSendable方法
     for (const analysisResult of results) {
-      this.sendableGenerator.canHandle(analysisResult) && this.sendableGenerator.generate(sourceFile, analysisResult)
       this.serializerGenerator.canHandle(analysisResult) && this.serializerGenerator.generate(sourceFile, analysisResult, context)
     }
-    
     // 添加导入语句
     this.importManger.getImportDeclarations().forEach(importDeclaration => {
       sourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
         namedImports: [...new Set(importDeclaration.names)]
+      })
+    })
+    sendableFilePaths.forEach(sendableFilePath => {
+      const moduleSpecifier = SerializationPathUtil.calculateModularImportPath(sendableFilePath, context)
+      const sendableClassName = SerializationPathUtil.basename(moduleSpecifier, '.ets')
+      sourceFile.addImportDeclaration({
+        moduleSpecifier,
+        namedImports: [sendableClassName]
       })
     })
     // 格式化代码
@@ -108,6 +119,36 @@ export class CodeGenerationService {
       serializerCount: results.length,
       generatedAt: Date.now()
     };
+  }
+
+  private generateSendableModelFiles(results: AnalysisResult[], context: ITaskContext): string[] {
+    const sendableFilePath: string[] = []
+    for (const analysisResult of results) {
+      if (this.sendableGenerator.canHandle(analysisResult)) {
+        sendableFilePath.push(this.generateSingleSendableFile(analysisResult, context))
+      }
+    }
+    return sendableFilePath
+  }
+
+  private generateSingleSendableFile(result: AnalysisResult, context: ITaskContext): string {
+    const sendableOutputPath = SerializationPathUtil.mapToSendableOutputPath(result.className, context);
+    context.ensureOutputDirectory(sendableOutputPath);
+    const sendableImportManager = new ImportManager();
+    sendableImportManager.setContext(context);
+    sendableImportManager.registerArkTSImports(['lang']);
+    const sendableSourceFile = this.project.createSourceFile(sendableOutputPath, '', { overwrite: true });
+    this.sendableGenerator.generate(sendableSourceFile, result);
+    sendableImportManager.getImportDeclarations().forEach(importDeclaration => {
+      sendableSourceFile.addImportDeclaration({
+        moduleSpecifier: importDeclaration.specifier,
+        namedImports: [...new Set(importDeclaration.names)]
+      })
+    })
+    sendableSourceFile.formatText();
+    sendableSourceFile.saveSync();
+
+    return sendableOutputPath
   }
 
   // ============= 验证和清理 =============

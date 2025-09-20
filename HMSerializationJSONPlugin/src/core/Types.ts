@@ -206,3 +206,21 @@ export enum DeserializationMode {
   COARSE = 'coarse',
   PRECISE = 'precise'
 }
+
+// ============= Sendable相关类型定义 =============
+
+export interface CompatibilityResult {
+  isCompatible: boolean;
+  warnings: string[];
+  suggestedType?: string;
+  reason?: string;
+}
+
+export interface ConversionReport {
+  className: string;
+  totalProperties: number;
+  compatibleProperties: number;
+  incompatibleProperties: PropertyInfo[];
+  warnings: string[];
+  generatedSendableClass: boolean;
+}
