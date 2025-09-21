@@ -27,22 +27,67 @@ export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修�
   readonly options: Required<HMJSONOptions>;
   readonly serializersModule: SerializersModule;
 
+  /**
+   * 将业务对象序列化为JSON字符串
+   * @param value
+   * @param typeKey
+   * @returns
+   */
   encodeToString<T>(value: T, typeKey?: TypeKey<T>): string;
 
+  /**
+   * 将JSON字符串反序列化为业务对象
+   * @param value
+   * @param typeKey
+   * @returns
+   */
   decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T;
 
+  /**
+   * 将JSON缓冲区反序列化为业务对象
+   * @param buffer
+   * @param typeKey
+   * @returns
+   */
   decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T;
 
+  /**
+   * 异步操作，将JSON缓冲区反序列化为业务对象
+   * @param buffer
+   * @param typeKey
+   * @returns
+   */
+  decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): Promise<T>
+
+  /**
+   * 从JSON缓冲区创建JsonNode
+   * @param buffer
+   * @returns
+   */
   parseToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode;
 
+  /**
+   * 从JSON字符串创建JsonNode
+   * @param jsonStr
+   * @returns
+   */
   parseToJsonNodeFromString(jsonStr: string): JsonNode;
 
-  decodeFromNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
+  /**
+   * 将JsonNode反序列化为业务对象
+   * @param jsonNode
+   * @param typeKey
+   * @returns
+   */
+  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
 
   toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T>): T;
 
-  streamDecode(buffer: ArrayBuffer): ESObject;
-
+  /**
+   * 将大文件数据反序列化为ESObject，当只关注部分数据而不想构造业务对象时使用，例如BigJsonFileDecode
+   * @param buffer 文件数据流
+   * @returns
+   */
   streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject>;
 }
 

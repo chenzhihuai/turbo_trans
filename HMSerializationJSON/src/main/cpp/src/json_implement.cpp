@@ -23,7 +23,11 @@ using namespace yyjson_util;
 
 napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t len) {
     yyjson_read_err err;
-    unique_yyjson_doc doc(yyjson_read_opts((char*)jsonStr, len, YYJSON_READ_INSITU, NULL, &err));
+    yyjson_read_flag flg = YYJSON_READ_NOFLAG |
+                            YYJSON_READ_ALLOW_TRAILING_COMMAS | // 允许对象、数组的最后一个元素后有尾随逗号
+                            YYJSON_READ_ALLOW_INF_AND_NAN | // 允许识别 1e999, NaN, inf, -Infinity
+                            YYJSON_READ_BIGNUM_AS_RAW;  // 允许将超过 double 取值范围的数值表示为 raw string
+    unique_yyjson_doc doc(yyjson_read_opts((char*)jsonStr, len, flg, NULL, &err));
     if (doc.get() == nullptr) {
         HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, jsonStr, len, err);
     }
@@ -32,7 +36,11 @@ napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t l
 }
 
 napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength) {
-    unique_yyjson_incr_state state(yyjson_incr_new(data, byteLength, YYJSON_READ_INSITU, NULL));
+    yyjson_read_flag flg = YYJSON_READ_NOFLAG |
+                            YYJSON_READ_ALLOW_TRAILING_COMMAS | // 允许对象、数组的最后一个元素后有尾随逗号
+                            YYJSON_READ_ALLOW_INF_AND_NAN | // 允许识别 1e999, NaN, inf, -Infinity
+                            YYJSON_READ_BIGNUM_AS_RAW;  // 允许将超过 double 取值范围的数值表示为 raw string
+    unique_yyjson_incr_state state(yyjson_incr_new(data, byteLength, flg, NULL));
     if (state.get() == nullptr) {
         HANDLE_YYJSON_ERROR(env, YYJSON_CREATE_STATE_FAILED);
     }
@@ -70,7 +78,9 @@ napi_value json_implement::Stringify(napi_env env, napi_value value) {
     yyjson_mut_doc_set_root(doc.get(), root);
     
     yyjson_write_err err;
-    std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write_opts(doc.get(), YYJSON_WRITE_NOFLAG, nullptr, nullptr, &err));
+    yyjson_write_flag flg = YYJSON_WRITE_NOFLAG |
+                            YYJSON_WRITE_ALLOW_INF_AND_NAN; // 支持序列化 NaN 和 Infinity
+    std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write_opts(doc.get(), flg, nullptr, nullptr, &err));
     if (json.get() == nullptr) {
         HANDLE_YYJSON_ERROR_WITH_WRITE_ERR(env, err);
     }

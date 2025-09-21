@@ -13,29 +13,18 @@
  * limitations under the License.
  */
 
-import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
+import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
 import { parse, parseInc, parseIncAsync, stringify } from '@hadss/hmserialization-json';
-import { abilityDelegatorRegistry } from '@kit.TestKit';
 import buffer from '@ohos.buffer';
-import { util } from '@kit.ArkTS';
-
-const delegator = abilityDelegatorRegistry.getAbilityDelegator();
-const context = delegator.getAppContext();
-
-function loadData(file: string): ArrayBuffer {
-  const rawFileData = context.resourceManager.getRawFileContentSync(file);
-  return rawFileData?.buffer as ArrayBuffer;
-}
-
-function loadDataToString(file: string): string {
-  const rawFileData = context.resourceManager.getRawFileContentSync(file);
-  const decoder = util.TextDecoder.create('utf-8');
-  const data = decoder.decodeToString(rawFileData);
-  return data;
-}
+import { loadDataToArrayBuffer, loadDataToString } from '../utils/DataLoaderUtil';
 
 function loadErrorData(): ArrayBuffer {
   const buf = buffer.from('{"a":}', 'utf-8');
+  return buf.buffer;
+}
+
+function convertStringToArrayBuffer(str: string): ArrayBuffer {
+  const buf = buffer.from(str, 'utf8');
   return buf.buffer;
 }
 
@@ -64,7 +53,7 @@ export default function SerializationTest() {
     /**
      * 测试：不同类型数据序列化和反序列化
      */
-    it('TypeTest', 0, () => {
+    it('TypeTest', TestType.FUNCTION, () => {
       let res: string;
 
       let nullV = null;
@@ -129,7 +118,7 @@ export default function SerializationTest() {
     /**
      * 测试：数值类型序列化测试
      */
-    it('NumberAndBigintTest', 0, () => {
+    it('NumberAndBigintStringifyTest', TestType.FUNCTION, () => {
       let res: string;
 
       let n1: number = 0.0;
@@ -161,19 +150,134 @@ export default function SerializationTest() {
       res = stringify(n7);
       expect(res).assertEqual('9007199254740992');
 
-      let n8: bigint = -12345678901234567890123456789012345678901234567890n;
+      let n8: bigint = -12345678901234567890123456789012345678901234567890123456789012345678901234567890n;
       res = stringify(n8);
-      expect(res).assertEqual('"-12345678901234567890123456789012345678901234567890"');
+      expect(res).assertEqual('"-12345678901234567890123456789012345678901234567890123456789012345678901234567890"');
 
-      let n9: bigint = 12345678901234567890123456789012345678901234567890n;
+      let n9: bigint = 12345678901234567890123456789012345678901234567890123456789012345678901234567890n;
       res = stringify(n9);
-      expect(res).assertEqual('"12345678901234567890123456789012345678901234567890"');
+      expect(res).assertEqual('"12345678901234567890123456789012345678901234567890123456789012345678901234567890"');
+
+      let n10: number = NaN;
+      res = stringify(n10);
+      expect(res).assertEqual('NaN');
+
+      let n11: number = Infinity;
+      res = stringify(n11);
+      expect(res).assertEqual('Infinity');
+
+      let n12: number = -Infinity;
+      res = stringify(n12);
+      expect(res).assertEqual('-Infinity');
+
+      let n13: number = -0;
+      res = stringify(n13);
+      expect(res).assertEqual('0');
+    });
+
+    /**
+     * 测试：数值类型反序列化测试
+     */
+    it('NumberAndBigintParseTest', TestType.FUNCTION, async () => {
+      let res: number | bigint;
+
+      let str1: string = '0.0';
+      res = parse(str1);
+      expect(res).assertEqual(0.0);
+
+      let str2: string = '0';
+      res = parse(str2);
+      expect(res).assertEqual(0n);
+
+      let str3: string = '0.1';
+      res = parse(str3);
+      expect(res).assertEqual(0.1);
+
+      // -9007199254740992~9007199254740992(-2^53~2^53)
+      let str4: string = '-9007199254740992';
+      res = parse(str4);
+      expect(res).assertEqual(-9007199254740992n);
+
+      let str5: string = '-9007199254740993';
+      res = parse(str5);
+      expect(res).assertEqual(-9007199254740993n);
+
+      let str6: string = '9007199254740992';
+      res = parse(str6);
+      expect(res).assertEqual(9007199254740992n);
+
+      let str7: string = '9007199254740993';
+      res = parse(str7);
+      expect(res).assertEqual(9007199254740993n);
+
+
+      let str8: string = '-12345678901234567890123456789012345678901234567890123456789012345678901234567890';
+      res = parse(str8);
+      expect(res).assertEqual(-12345678901234567890123456789012345678901234567890123456789012345678901234567890n);
+
+      let str9: string = '12345678901234567890123456789012345678901234567890123456789012345678901234567890';
+      res = parse(str9);
+      expect(res).assertEqual(12345678901234567890123456789012345678901234567890123456789012345678901234567890n);
+
+      let str10 = 'NaN';
+      res = parse(str10);
+      expect(res.toString()).assertEqual('NaN');
+      try {
+        res = parseInc(convertStringToArrayBuffer(str10));
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message)
+          .assertEqual('unexpected character, expected a valid root value. Error at: (line:1, column:1). First Error Character: NaN.');
+      }
+      try {
+        res = await parseIncAsync(convertStringToArrayBuffer(str10));
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message)
+          .assertEqual('unexpected character, expected a valid root value. Error at: (line:1, column:1). First Error Character: NaN.');
+      }
+
+      let str11 = 'Infinity';
+      res = parse(str11);
+      expect(res).assertEqual(Infinity);
+      try {
+        res = parseInc(convertStringToArrayBuffer(str11));
+        expect(res).assertEqual(0);
+      } catch (e) {
+        expect(/^unexpected character, expected a valid root value\. Error at: \(line:1, column:1\)\. First Error Character:/
+          .test(e.message)).assertTrue();
+      }
+      try {
+        res = await parseIncAsync(convertStringToArrayBuffer(str11));
+        expect(res).assertEqual(0);
+      } catch (e) {
+        expect(/^unexpected character, expected a valid root value\. Error at: \(line:1, column:1\)\. First Error Character:/
+          .test(e.message)).assertTrue();
+      }
+
+      let str12 = '-Infinity';
+      res = parse(str12);
+      expect(res).assertEqual(-Infinity);
+      try {
+        res = parseInc(convertStringToArrayBuffer(str12));
+        expect(res).assertEqual(0);
+      } catch (e) {
+        expect(/^no digit after sign\. Error at: \(line:1, column:2\)\. First Error Character:/
+          .test(e.message)).assertTrue();
+      }
+      try {
+        res = await parseIncAsync(convertStringToArrayBuffer(str12));
+        expect(res).assertEqual(0);
+      } catch (e) {
+        expect(/^no digit after sign\. Error at: \(line:1, column:2\)\. First Error Character:/
+          .test(e.message)).assertTrue();
+      }
     });
 
     /**
      * 测试：key为非负整数时添加前缀
      */
-    it('PrefixTest', 0, () => {
+    it('PrefixTest', TestType.FUNCTION, () => {
       const INTEGER_STRING_OBJECT_KEY_PREFIX = '\u{1F005}';
       let res: ESObject;
 
@@ -201,7 +305,7 @@ export default function SerializationTest() {
     /**
      * 测试：object中key类型限制必须为字符串
      */
-    it('ObjectKeyTest', 0, () => {
+    it('ObjectKeyTest', TestType.FUNCTION, () => {
       const INTEGER_STRING_OBJECT_KEY_PREFIX = '\u{1F005}';
       let res: ESObject;
 
@@ -249,7 +353,7 @@ export default function SerializationTest() {
     /**
      * 测试：object中value特殊情况
      */
-    it('ObjectValueTest', 0, () => {
+    it('ObjectValueTest', TestType.FUNCTION, () => {
       let res: ESObject;
 
       // 序列化：value中允许存在换行符\n
@@ -300,8 +404,8 @@ export default function SerializationTest() {
     /**
      * 测试：parseInc
      */
-    it('ParseIncTest', 0, () => {
-      let json = loadData('small.json');
+    it('ParseIncTest', TestType.FUNCTION, () => {
+      let json = loadDataToArrayBuffer('small.json');
       let res: ESObject = parseInc(json);
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
@@ -328,8 +432,8 @@ export default function SerializationTest() {
     /**
      * 测试：parseIncAsync
      */
-    it('parseIncAsync', 0, async () => {
-      let json = loadData('small.json');
+    it('parseIncAsync', TestType.FUNCTION, async () => {
+      let json = loadDataToArrayBuffer('small.json');
       let res: ESObject = await parseIncAsync(json);
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
@@ -356,7 +460,7 @@ export default function SerializationTest() {
     /**
      * 测试：parse异常
      */
-    it('parseErrorTest', 0, () => {
+    it('parseErrorTest', TestType.FUNCTION, () => {
       // json 数据不完整
       try {
         let res: ESObject = parse('{"a":}');
@@ -370,7 +474,7 @@ export default function SerializationTest() {
     /**
      * 测试：parseInc异常
      */
-    it('parseIncErrorTest', 0, () => {
+    it('parseIncErrorTest', TestType.FUNCTION, () => {
       let json = loadErrorData();
       // json 文件数据不完整
       try {
@@ -385,7 +489,7 @@ export default function SerializationTest() {
     /**
      * 测试：parseIncAsync异常
      */
-    it('parseIncAsyncErrorTest', 0, async () => {
+    it('parseIncAsyncErrorTest', TestType.FUNCTION, async () => {
       let json = loadErrorData();
       // json 文件数据不完整
       try {
@@ -400,7 +504,7 @@ export default function SerializationTest() {
     /**
      * 测试：stringify异常测试
      */
-    it('stringify', 0, async () => {
+    it('stringify', TestType.FUNCTION, async () => {
       // 目标测试数据：成功
       let json = loadDataToString('twitter.json');
       let res: ESObject = parse(json);
@@ -412,20 +516,6 @@ export default function SerializationTest() {
       };
       str = stringify(arrayWithMultiType);
       expect(str).assertEqual('{"data":["11111111111111111111111111111111111111111111111111111111","text",null]}');
-
-      // 特殊的数值类型：抛异常
-      let specialNumberObj: ESObject = {
-        infinity: Infinity,
-        negativeInfinity: -Infinity,
-        notANumber: NaN,
-        negativeZero: -0
-      };
-      try {
-        str = stringify(specialNumberObj);
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('nan or inf number is not allowed');
-      }
 
       // 无效UTF-8字符串：抛异常
       let invalidUTF8Obj: ESObject = {
@@ -442,8 +532,8 @@ export default function SerializationTest() {
     /**
      * 测试：完整json数据类型测试
      */
-    it('twitter2FileTest', 0, async () => {
-      let json = loadData('twitter2.json');
+    it('twitter2FileTest', TestType.FUNCTION, async () => {
+      let json = loadDataToArrayBuffer('twitter2.json');
       let res: ESObject = parseInc(json);
       expect(res['text'])
         .assertEqual("RT @PostGradProblem: In preparation for the NFL lockout, I will be spending twice as much time analyzing my fantasy baseball team during ...");

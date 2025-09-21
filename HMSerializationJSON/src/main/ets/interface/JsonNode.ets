@@ -37,21 +37,64 @@ export enum PrimitiveType {
  * JsonNode 通用接口
  */
 export interface JsonNode {
+  /**
+   * json pointer搜索，仅JsonObject、JsonArray类型可使用
+   * @param pointer
+   * @returns
+   */
   at(pointer: string): JsonNode;
 
+  /**
+   * 判断JsonNode值是否存在
+   * @returns 值为NULL时返回false，其余均为true
+   */
   exists(): boolean;
 
+  /**
+   * 将JsonNode转换为JsonPrimitive
+   * @returns 类型匹配时返回 JsonPrimitive；类型不匹配时抛异常
+   */
   jsonPrimitive(): JsonPrimitive;
 
+  /**
+   * 将JsonNode转换为JsonObject
+   * @returns 类型匹配时返回 JsonObject；类型不匹配时抛异常
+   */
   jsonObject(): JsonObject;
 
+  /**
+   * 将JsonNode转换为JsonNull
+   * @returns 类型匹配时返回 JsonArray；类型不匹配时抛异常
+   */
   jsonArray(): JsonArray;
 
+  /**
+   * 将JsonNode转换为JsonNull
+   * @returns 类型匹配时返回 JsonNull；类型不匹配时抛异常
+   */
   jsonNull(): JsonNull;
 
+  /**
+   * 获取JsonNode对应JsonNodeType类型
+   *  JSON_OBJECT：对象
+   *  JSON_ARRAY：数组
+   *  JSON_PRIMITIVE：基础类型，包括 number、bigint、string、boolean
+   *  JSON_NULL：空
+   * @returns
+   */
   jsonType(): JsonNodeType;
 
+  /**
+   * JsonNode格式化打印
+   * @returns
+   */
   toString(): string;
+
+  /**
+   * 将JsonNode反序列化为ESObject
+   * @returns
+   */
+  toESObject(): ESObject;
 }
 
 /**

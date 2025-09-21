@@ -264,6 +264,15 @@ export class JsonNodeImpl implements JsonNode {
       return 'null';
     }
   }
+
+  toESObject(): ESObject {
+    this.init();
+    if (this.rawValue instanceof RawJsonNode) {
+      return this.rawValue.toESObject();
+    } else {
+      throw new Error('Error. toObject failed.');
+    }
+  }
 }
 
 class EntryIterator implements IterableIterator<[string, JsonNode]> {

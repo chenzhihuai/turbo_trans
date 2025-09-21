@@ -41,6 +41,145 @@ bool is_valid_integer(const char *val, size_t len) {
     return true;
 }
 
+/**
+ * 辅助函数: 调整 words 缓冲区大小（按倍数扩容）
+ */
+static int ensure_capacity(uint64_t **pwords, size_t *pcap, size_t needed) {
+    if (*pcap >= needed) return 0;
+    size_t newcap = (*pcap == 0) ? 4 : *pcap;
+    while (newcap < needed) {
+        if (newcap > SIZE_MAX / 2) newcap = needed; else newcap *= 2;
+    }
+    uint64_t *newbuf = (uint64_t *)realloc(*pwords, newcap * sizeof(uint64_t));
+    if (!newbuf) return -1;
+    // 将新增区域初始化为 0
+    if (newcap > *pcap) {
+        memset(newbuf + *pcap, 0, (newcap - *pcap) * sizeof(uint64_t));
+    }
+    *pwords = newbuf;
+    *pcap = newcap;
+    return 0;
+}
+
+/**
+ * 将十进制的 C 字符串解析为 uint64_t 小端字数组，并创建 napi bigint。
+ */
+napi_status create_bigint_from_raw(napi_env env, const char* raw_in, napi_value* result) {
+    if (raw_in == NULL) {
+        return napi_invalid_arg;
+    }
+    
+    const char *s = raw_in;
+    size_t len = strlen(s);
+    if (len == 0) {
+        return napi_invalid_arg;
+    }
+
+    // 去掉头部和尾部的双引号 "
+    if (len >= 2 && s[0] == '"' && s[len - 1] == '"') {
+        s++;
+        len -= 2;
+    }
+
+    // 处理符号位
+    int sign_bit = 0; // 0 => 正数, 1 => 负数
+    if (*s == '+' || *s == '-') {
+        if (*s == '-') {
+            sign_bit = 1;
+        }
+        s++;
+        len--;
+        // 只有符号，异常
+        if (len == 0) {
+            return napi_invalid_arg;
+        }
+    }
+
+    // 跳过前导 0
+    while (len > 0 && *s == '0') {
+        s++; len--;
+    }
+    if (len == 0) {
+        // 创建 bigint(0)
+        uint64_t zero = 0;
+        return napi_create_bigint_words(env, 0 /* 符号位：0 表示非负数 */, 1, &zero, result);
+    }
+
+    // 检查字符串必须全是数字 0~9
+    for (size_t i = 0; i < len; ++i) {
+        if (s[i] < '0' || s[i] > '9') {
+            return napi_invalid_arg;
+        }
+    }
+    
+    uint64_t *words = NULL;
+    size_t cap = 0;
+    size_t word_count = 1; // 初始分配一个 word，值为 0
+    if (ensure_capacity(&words, &cap, 1) != 0) {
+        free(words);
+        return napi_generic_failure;
+    }
+    words[0] = 0;
+
+    // 遍历每个十进制字符： big = big * 10 + digit
+    for (size_t idx = 0; idx < len; ++idx) {
+        int digit = s[idx] - '0';
+
+        // 先整体乘以 10
+        __uint128_t carry = 0;
+        for (size_t i = 0; i < word_count; ++i) {
+            __uint128_t prod = (__uint128_t)words[i] * 10 + carry;
+            words[i] = (uint64_t)prod;
+            carry = prod >> 64;
+        }
+        // 处理进位，必要时扩容
+        while (carry) {
+            if (word_count + 1 > cap) {
+                if (ensure_capacity(&words, &cap, word_count + 1) != 0) {
+                    free(words);
+                    return napi_generic_failure;
+                }
+            }
+            words[word_count++] = (uint64_t)carry;
+            carry >>= 64;
+        }
+
+        // 再加上当前 digit
+        __uint128_t sum = (__uint128_t)words[0] + (uint64_t)digit;
+        words[0] = (uint64_t)sum;
+        __uint128_t carry2 = sum >> 64;
+        size_t i = 1;
+        while (carry2) {
+            if (i >= word_count) {
+                if (ensure_capacity(&words, &cap, word_count + 1) != 0) {
+                    free(words);
+                    return napi_generic_failure;
+                }
+                words[word_count++] = 0;
+            }
+            __uint128_t s2 = (__uint128_t)words[i] + carry2;
+            words[i] = (uint64_t)s2;
+            carry2 = s2 >> 64;
+            i++;
+        }
+    }
+
+    // 去掉高位的 0
+    while (word_count > 1 && words[word_count - 1] == 0) word_count--;
+
+    // 检查 word_count 是否超过 napi 的限制 (<= 2147483647)
+    if (word_count > (size_t)INT32_MAX) {
+        free(words);
+        return napi_invalid_arg;
+    }
+
+    // 创建 BigInt
+    napi_status status = napi_create_bigint_words(env, sign_bit, word_count, (const uint64_t*)words, result);
+
+    free(words);
+    return status;
+}
+
 napi_value yyjson_util::yyjson_to_napi(napi_env env, yyjson_val *val) {
     napi_value result = nullptr;
     // 根据类型处理值
@@ -122,6 +261,8 @@ napi_value yyjson_util::yyjson_to_napi(napi_env env, yyjson_val *val) {
         HANDLE_NAPI_ERROR(env, napi_create_double(env, unsafe_yyjson_get_num(val), &result));
     } else if (yyjson_is_bool(val)) {
         return unsafe_yyjson_get_bool(val) ? g_napiTrue : g_napiFalse;
+    } else if (yyjson_is_raw(val)) {
+        HANDLE_NAPI_ERROR(env, create_bigint_from_raw(env, unsafe_yyjson_get_raw(val), &result));
     } else if (yyjson_is_null(val)) {
         HANDLE_NAPI_ERROR(env, napi_get_null(env, &result));
     }

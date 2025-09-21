@@ -242,7 +242,7 @@ export class DatasetLoader {
     const hugeInfo: DatasetInfo = {
       name: 'Huge Dataset',
       type: DatasetType.HUGE,
-      fileName: 'gsoc-2018.json',
+      fileName: 'huge.json',
       description: '超大型数据集，Google Summer of Code 2018项目数据，大型复杂JSON',
       estimatedSize: '~2.5MB'
     };

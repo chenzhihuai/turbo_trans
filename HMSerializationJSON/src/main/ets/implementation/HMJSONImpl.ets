@@ -87,6 +87,13 @@ export class HMJSONImpl implements IHMJSON {
     return serializer.deserialize(decoder, plainJsonObject);
   }
 
+  async decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): Promise<T> {
+    const plainJsonObject: ESObject = await parseIncAsync(buffer);
+    const serializer = this.serializersModule.resolveSerializer(typeKey);
+    const decoder = new PlainJsonDecoder(this);
+    return serializer.deserialize(decoder, plainJsonObject);
+  }
+
   parseToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
     const rawJsonNode = new RawJsonNode(buffer);
     return new JsonNodeImpl(rawJsonNode, false);
@@ -97,16 +104,15 @@ export class HMJSONImpl implements IHMJSON {
     return new JsonNodeImpl(rawJsonNode, false);
   }
 
-  decodeFromNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T {
-    throw new Error('Method not implemented.');
+  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T {
+    const plainJsonObject: ESObject = jsonNode.toESObject();
+    const serializer = this.serializersModule.resolveSerializer(typeKey);
+    const decoder = new PlainJsonDecoder(this);
+    return serializer.deserialize(decoder, plainJsonObject);
   }
 
   toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T> | undefined): T {
     throw new Error('Method not implemented.');
-  }
-
-  streamDecode(buffer: ArrayBuffer): ESObject {
-    return parseInc(buffer);
   }
 
   streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject> {

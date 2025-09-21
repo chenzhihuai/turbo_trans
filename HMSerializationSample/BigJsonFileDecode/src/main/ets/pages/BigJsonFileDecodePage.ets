@@ -23,7 +23,7 @@ import { application, Context } from '@kit.AbilityKit';
 
 @HMRouter({ pageUrl: PageRouteConstants.BIG_JSONFILE_DECODE_PAGE })
 @Component
-export default struct LazyLoadJsonnodePage {
+export default struct BigJsonFileDecodePage {
   private desc: ResourceStr = $r('app.string.big_jsonfile_decode_desc');
   private jsonFiles: string[] = [
     // JSON文件下载URL https://sample.json-format.com/

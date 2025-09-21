@@ -13,17 +13,9 @@
  * limitations under the License.
  */
 
-import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
 import { HMJSON, JsonNode, JsonNodeType, PrimitiveType } from '@hadss/hmserialization-json';
-
-const delegator = abilityDelegatorRegistry.getAbilityDelegator();
-const context = delegator.getAppContext();
-
-function loadData(file: string): ArrayBuffer {
-  const rawFileData = context.resourceManager.getRawFileContentSync(file);
-  return rawFileData?.buffer as ArrayBuffer;
-}
+import { loadDataToArrayBuffer } from '../utils/DataLoaderUtil';
 
 export default function JsonNodeTest() {
   describe('JsonNodeTest', () => {
@@ -50,8 +42,8 @@ export default function JsonNodeTest() {
     /**
      * 测试：JsonObject API
      */
-    it('JsonObject', 0, () => {
-      let buffer: ArrayBuffer = loadData('small.json');
+    it('JsonObject', TestType.FUNCTION, () => {
+      let buffer: ArrayBuffer = loadDataToArrayBuffer('small.json');
       let rootNode: JsonNode = HMJSON.parseToJsonNodeFromBuffer(buffer);
       const jsonObjectNode = rootNode.jsonObject();
 
@@ -130,8 +122,8 @@ export default function JsonNodeTest() {
     /**
      * 测试：JsonArray API
      */
-    it('JsonArray', 0, () => {
-      let buffer: ArrayBuffer = loadData('github_events.json');
+    it('JsonArray', TestType.FUNCTION, () => {
+      let buffer: ArrayBuffer = loadDataToArrayBuffer('github_events.json');
       let rootNode: JsonNode = HMJSON.parseToJsonNodeFromBuffer(buffer);
       const jsonArrayNode = rootNode.jsonArray();
 
@@ -204,7 +196,7 @@ export default function JsonNodeTest() {
     /**
      * 测试：JsonPrimitive API
      */
-    it('JsonPrimitive', 0, () => {
+    it('JsonPrimitive', TestType.FUNCTION, () => {
       let rootNode: JsonNode = HMJSON.parseToJsonNodeFromString('"this is a string"');
       const jsonPrimitiveNode = rootNode.jsonPrimitive();
 
@@ -281,7 +273,7 @@ export default function JsonNodeTest() {
     /**
      * 测试：JsonNull API
      */
-    it('JsonNull', 0, () => {
+    it('JsonNull', TestType.FUNCTION, () => {
       let rootNode: JsonNode = HMJSON.parseToJsonNodeFromString('null');
       const jsonNullNode = rootNode.jsonNull();
 
@@ -323,8 +315,8 @@ export default function JsonNodeTest() {
     /**
      * 测试：JsonDataTest Api:jsonNode/jsonPrimitive/jsonObject/jsonArray and so on.
      */
-    it('JsonDataTest', 0, () => {
-      let buffer = loadData('twitter2.json');
+    it('JsonDataTest', TestType.FUNCTION, () => {
+      let buffer = loadDataToArrayBuffer('twitter2.json');
       let jsonNode = HMJSON.parseToJsonNodeFromBuffer(buffer);
       expect(jsonNode.jsonType()).assertEqual(JsonNodeType.JSON_OBJECT);
 

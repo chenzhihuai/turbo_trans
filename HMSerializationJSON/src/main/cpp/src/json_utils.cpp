@@ -92,8 +92,12 @@ napi_value json_utils::ParseInc(napi_env env, napi_callback_info info) {
 
 void parseIncAsync(napi_env env, void* data) {
     AsyncData* async_data = static_cast<AsyncData*>(data);
+    yyjson_read_flag flg = YYJSON_READ_NOFLAG |
+                            YYJSON_READ_ALLOW_TRAILING_COMMAS | // 允许对象、数组的最后一个元素后有尾随逗号
+                            YYJSON_READ_ALLOW_INF_AND_NAN | // 允许识别 1e999, NaN, inf, -Infinity
+                            YYJSON_READ_BIGNUM_AS_RAW;  // 允许将超过 double 取值范围的数值表示为 raw string
     yyjson_util::unique_yyjson_incr_state state(yyjson_incr_new(async_data->data, 
-        async_data->byteLength, YYJSON_READ_INSITU, nullptr));
+        async_data->byteLength, flg, nullptr));
 
     if (state.get() == nullptr) {
         async_data->error_msg = YYJSONErrorMessages.find(YYJSON_CREATE_STATE_FAILED)->second;
