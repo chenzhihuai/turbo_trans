@@ -85,8 +85,10 @@ export class SerializerGenerator implements ICodeGenerator {
       ...requiredBuiltinSerializers
     ]);
 
+    const deserializationMode = result.serializableOptions?.deserializationMode || ConfigManager.getInstance().getConfig().deserializationMode
+
     // PreciseTemplate 需要的额外导入
-    if(ConfigManager.getInstance().getConfig().deserializationMode === DeserializationMode.PRECISE) {
+    if(deserializationMode === DeserializationMode.PRECISE) {
       this.importManager.registerCoreImports([
         'SerializationError', 'SerializationErrorCodes',
         'TypeUtils', 'DecodedElementIndex'
