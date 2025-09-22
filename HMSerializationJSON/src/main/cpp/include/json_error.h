@@ -35,6 +35,7 @@ static const int YYJSON_ERROR_CODE_OFFSET = 10010000;
 typedef enum {
     napi_param_number_error = 25,
     napi_param_type_error,
+    napi_invalid_raw_str,
 } napi_errno;
 
 /**
@@ -75,6 +76,7 @@ inline const std::unordered_map<size_t, const char*> NapiErrorMessages = {
     {napi_destroy_ark_runtime_env_not_exist, "Environment does not exist for destruction."},
     {napi_param_number_error, "Native input param number error."},
     {napi_param_type_error, "Expected param type error."},
+    {napi_invalid_raw_str, "The error occurs when parsing a raw string that represents a number."}
 };
 
 

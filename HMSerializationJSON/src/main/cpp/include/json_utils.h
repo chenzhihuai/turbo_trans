@@ -50,6 +50,38 @@ napi_value ParseIncAsync(napi_env enc, napi_callback_info info);
  * @return
  */
 napi_value Stringify(napi_env env, napi_callback_info info);
+
+/**
+ * 将JSON字符串反序列化为ESObject对象，携带FLAG信息
+ * @param env
+ * @param info
+ * @return
+ */
+napi_value ParseWithOptions(napi_env env, napi_callback_info info);
+
+/**
+ * 将ArrayBuffer中的JSON数据增量解析为ESObject对象，携带FLAG信息
+ * @param enc
+ * @param info
+ * @return
+ */
+napi_value ParseIncWithOptions(napi_env enc, napi_callback_info info);
+
+/**
+ * 异步操作：将ArrayBuffer中的JSON数据增量解析为ESObject对象，携带FLAG信息
+ * @param enc
+ * @param info
+ * @return
+ */
+napi_value ParseIncAsyncWithOptions(napi_env enc, napi_callback_info info);
+
+/**
+ * 将ESObject对象序列化为JSON字符串，携带FLAG信息
+ * @param env
+ * @param info
+ * @return
+ */
+napi_value StringifyWithOptions(napi_env env, napi_callback_info info);
 }
 
 #endif //HMSERIALIZATION_JSON_UTILS_H

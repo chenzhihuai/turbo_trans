@@ -15,6 +15,7 @@
 
 #include "yyjson_util.h"
 #include "json_error.h"
+#include <cstdint>
 #include <vector>
 #include <cmath>
 
@@ -64,15 +65,15 @@ static int ensure_capacity(uint64_t **pwords, size_t *pcap, size_t needed) {
 /**
  * 将十进制的 C 字符串解析为 uint64_t 小端字数组，并创建 napi bigint。
  */
-napi_status create_bigint_from_raw(napi_env env, const char* raw_in, napi_value* result) {
+uint8_t create_bigint_from_raw(napi_env env, const char* raw_in, napi_value* result) {
     if (raw_in == NULL) {
-        return napi_invalid_arg;
+        return napi_invalid_raw_str;
     }
     
     const char *s = raw_in;
     size_t len = strlen(s);
     if (len == 0) {
-        return napi_invalid_arg;
+        return napi_invalid_raw_str;
     }
 
     // 去掉头部和尾部的双引号 "
@@ -91,7 +92,7 @@ napi_status create_bigint_from_raw(napi_env env, const char* raw_in, napi_value*
         len--;
         // 只有符号，异常
         if (len == 0) {
-            return napi_invalid_arg;
+            return napi_invalid_raw_str;
         }
     }
 
@@ -108,7 +109,7 @@ napi_status create_bigint_from_raw(napi_env env, const char* raw_in, napi_value*
     // 检查字符串必须全是数字 0~9
     for (size_t i = 0; i < len; ++i) {
         if (s[i] < '0' || s[i] > '9') {
-            return napi_invalid_arg;
+            return napi_invalid_raw_str;
         }
     }
     
@@ -170,7 +171,7 @@ napi_status create_bigint_from_raw(napi_env env, const char* raw_in, napi_value*
     // 检查 word_count 是否超过 napi 的限制 (<= 2147483647)
     if (word_count > (size_t)INT32_MAX) {
         free(words);
-        return napi_invalid_arg;
+        return napi_invalid_raw_str;
     }
 
     // 创建 BigInt

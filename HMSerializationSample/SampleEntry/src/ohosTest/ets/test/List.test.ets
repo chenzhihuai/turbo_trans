@@ -28,6 +28,7 @@ import RawJsonNodeTest from './RawJsonNode.test';
 import SerializationTest from './Serialization.test';
 import YyjsonPrimitive from './YyjsonPrimitive.test';
 import TurboTransPerformanceTest from './TurboTransPerformance.test';
+import YYJSONMemoryUsageTest from './YYJSONMemoryUsage.test';
 
 export default function testsuite() {
   abilityTest();
@@ -45,4 +46,5 @@ export default function testsuite() {
   DemonstrationModel();
   IHMJSONTest();
   BigJsonFileTest();
+  YYJSONMemoryUsageTest();
 }

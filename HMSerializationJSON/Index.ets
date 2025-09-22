@@ -29,4 +29,13 @@ export {
 
 export { RawJsonNode } from 'libhmserializationjson.so';
 
-export { parse, parseInc, parseIncAsync, stringify } from 'libhmserializationjson.so';
+export {
+  parse,
+  parseInc,
+  parseIncAsync,
+  stringify,
+  parseWithOptions,
+  parseIncWithOptions,
+  parseIncAsyncWithOptions,
+  stringifyWithOptions,
+} from 'libhmserializationjson.so';

@@ -14,9 +14,13 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
-import { parse, parseInc, parseIncAsync, stringify } from '@hadss/hmserialization-json';
+import { parse, parseInc, parseIncAsync,
+  parseIncWithOptions,
+  parseWithOptions,
+  stringify, stringifyWithOptions } from '@hadss/hmserialization-json';
 import buffer from '@ohos.buffer';
 import { loadDataToArrayBuffer, loadDataToString } from '../utils/DataLoaderUtil';
+import util from '@ohos.util';
 
 function loadErrorData(): ArrayBuffer {
   const buf = buffer.from('{"a":}', 'utf-8');
@@ -26,6 +30,11 @@ function loadErrorData(): ArrayBuffer {
 function convertStringToArrayBuffer(str: string): ArrayBuffer {
   const buf = buffer.from(str, 'utf8');
   return buf.buffer;
+}
+
+function convertArrayBufferToString(buffer: ArrayBuffer): string {
+  let decoder = util.TextDecoder.create('utf-8');
+  return decoder.decodeToString(new Uint8Array(buffer));
 }
 
 export default function SerializationTest() {
@@ -564,6 +573,288 @@ export default function SerializationTest() {
       expect(arrEntityValueObj["screen_name"]).assertEqual('PostGradProblem');
       expect(arrEntityValueObj["id"]).assertEqual(271572434n);
       expect(arrEntityValueObj["price"]).assertEqual(5.5);
+    });
+
+    /**
+     * 测试：stringify options 测试
+     */
+    it('stringifyOptionsTest', TestType.FUNCTION, async () => {
+      class Person {
+        age: number = 0;
+        name: string = '';
+      }
+      let res: string = '';
+
+      /** Default option:
+      - Write JSON minify.
+      - Report error on inf or nan number.
+      - Report error on invalid UTF-8 string.
+      - Do not escape unicode or slash. */
+      const YYJSON_WRITE_NOFLAG = 0;
+      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_NOFLAG);
+      expect(res).assertEqual('{"age":25,"name":"kennen"}');
+
+      /** Write JSON pretty with 4 space indent. */
+      const YYJSON_WRITE_PRETTY = 1 << 0;
+      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_PRETTY);
+      expect(res).assertEqual('{\n' + '    "age": 25,\n' + '    "name": "kennen"\n}');
+
+      /** Escape unicode as `uXXXX`, make the output ASCII only. */
+      const YYJSON_WRITE_ESCAPE_UNICODE = 1 << 1;
+      res = stringifyWithOptions({age: 25, name: '🀅'} as Person, YYJSON_WRITE_ESCAPE_UNICODE);
+      expect(res).assertEqual('{"age":25,"name":"\\uD83C\\uDC05"}');
+
+      /** Escape '/' as '\/'. */
+      const YYJSON_WRITE_ESCAPE_SLASHES = 1 << 2;
+      res = stringifyWithOptions({age: 25, name: '/'} as Person, YYJSON_WRITE_ESCAPE_SLASHES);
+      expect(res).assertEqual('{"age":25,"name":"\\/"}');
+
+      /** Write inf and nan number as 'Infinity' and 'NaN' literal (non-standard). */
+      const YYJSON_WRITE_ALLOW_INF_AND_NAN = 1 << 3;
+      res = stringifyWithOptions({age: Infinity, name: 'kennen'} as Person, YYJSON_WRITE_ALLOW_INF_AND_NAN);
+      expect(res).assertEqual('{"age":Infinity,"name":"kennen"}');
+
+      /** Write inf and nan number as null literal.
+      This flag will override `YYJSON_WRITE_ALLOW_INF_AND_NAN` flag. */
+      const YYJSON_WRITE_INF_AND_NAN_AS_NULL = 1 << 4;
+      res = stringifyWithOptions({age: Infinity, name: 'kennen'} as Person, YYJSON_WRITE_INF_AND_NAN_AS_NULL);
+      expect(res).assertEqual('{"age":null,"name":"kennen"}');
+
+      /** Allow invalid unicode when encoding string values (non-standard).
+      Invalid characters in string value will be copied byte by byte.
+      If `YYJSON_WRITE_ESCAPE_UNICODE` flag is also set, invalid character will be
+      escaped as `U+FFFD` (replacement character).
+      This flag does not affect the performance of correctly encoded strings. */
+      const YYJSON_WRITE_ALLOW_INVALID_UNICODE = 1 << 5;
+      res = stringifyWithOptions({age: 25, name: '🀅'} as Person, YYJSON_WRITE_ALLOW_INVALID_UNICODE);
+      expect(res).assertEqual('{"age":25,"name":"🀅"}');
+
+      /** Write JSON pretty with 2 space indent.
+      This flag will override `YYJSON_WRITE_PRETTY` flag. */
+      const YYJSON_WRITE_PRETTY_TWO_SPACES  = 1 << 6;
+      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_PRETTY_TWO_SPACES);
+      expect(res).assertEqual('{\n' + '  "age": 25,\n' + '  "name": "kennen"\n}');
+
+      /** Adds a newline character `\n` at the end of the JSON.
+      This can be helpful for text editors or NDJSON. */
+      const YYJSON_WRITE_NEWLINE_AT_END = 1 << 7;
+      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_NEWLINE_AT_END);
+      expect(res).assertEqual('{"age":25,"name":"kennen"}\n');
+    });
+
+    /**
+     * 测试：parse options 测试
+     */
+    it('parseOptionsTest', TestType.FUNCTION, async () => {
+      let esObj: ESObject;
+      let str: string = '';
+
+      /** Default option (RFC 8259 compliant):
+      - Read positive integer as uint64_t.
+      - Read negative integer as int64_t.
+      - Read floating-point number as double with round-to-nearest mode.
+      - Read integer which cannot fit in uint64_t or int64_t as double.
+      - Report error if double number is infinity.
+      - Report error if string contains invalid UTF-8 character or BOM.
+      - Report error on trailing commas, comments, inf and nan literals. */
+      const YYJSON_READ_NOFLAG = 0;
+      str = '{"age":25,"name":"kennen"}';
+      esObj = parseWithOptions(str, YYJSON_READ_NOFLAG);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Read the input data in-situ.
+      This option allows the reader to modify and use input data to store string
+      values, which can increase reading speed slightly.
+      The caller should hold the input data before free the document.
+      The input data must be padded by at least `YYJSON_PADDING_SIZE` bytes.
+      For example: `[1,2]` should be `[1,2]\0\0\0\0`, input length should be 5. */
+      const YYJSON_READ_INSITU = 1 << 0;
+      str = '{"age":25,"name":"kennen"}';
+      esObj = parseWithOptions(str, YYJSON_READ_INSITU);
+      expect(str).assertEqual('{"age":25,"name":"kennen"}');
+
+      /** Stop when done instead of issuing an error if there's additional content
+      after a JSON document. This option may be used to parse small pieces of JSON
+      in larger data, such as `NDJSON`. */
+      const YYJSON_READ_STOP_WHEN_DONE = 1 << 1;
+      str = '{"age":25,"name":"kennen"}..';
+      esObj = parseWithOptions(str, YYJSON_READ_STOP_WHEN_DONE);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow single trailing comma at the end of an object or array,
+      such as `[1,2,3,]`, `{"a":1,"b":2,}` (non-standard). */
+      const YYJSON_READ_ALLOW_TRAILING_COMMAS = 1 << 2;
+      str = '{"age":25,"name":"kennen",}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_TRAILING_COMMAS);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow C-style single-line and mult-line comments (non-standard). */
+      const YYJSON_READ_ALLOW_COMMENTS = 1 << 3;
+      str = '{"age":25,\n\/\/ comments\n"name":"kennen"}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_COMMENTS);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow inf/nan number and literal, case-insensitive,
+      such as 1e999, NaN, inf, -Infinity (non-standard). */
+      const YYJSON_READ_ALLOW_INF_AND_NAN = 1 << 4;
+      str = `{"age1":${'Infinity'},"age2":${'NaN'},"age3":${'inf'},"age4":${'-Infinity'}}`;
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_INF_AND_NAN);
+      expect(esObj['age1']).assertEqual(Infinity);
+      expect(esObj['age2'].toString()).assertEqual('NaN');
+      expect(esObj['age3']).assertEqual(Infinity);
+      expect(esObj['age4']).assertEqual(-Infinity);
+
+      /** Read all numbers as raw strings (value with `YYJSON_TYPE_RAW` type),
+      inf/nan literal is also read as raw with `ALLOW_INF_AND_NAN` flag. */
+      const YYJSON_READ_NUMBER_AS_RAW = 1 << 5;
+      str = '{"age":25,"name":"kennen"}';
+      esObj = parseWithOptions(str, YYJSON_READ_NUMBER_AS_RAW);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow reading invalid unicode when parsing string values (non-standard).
+      Invalid characters will be allowed to appear in the string values, but
+      invalid escape sequences will still be reported as errors.
+      This flag does not affect the performance of correctly encoded strings.
+
+       @warning Strings in JSON values may contain incorrect encoding when this
+       option is used, you need to handle these strings carefully to avoid security
+       risks. */
+      const YYJSON_READ_ALLOW_INVALID_UNICODE = 1 << 6;
+      str = '{"age":25,"name":"\uD800XYZ"}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_INVALID_UNICODE);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('\uD800XYZ');
+
+      /** Read big numbers as raw strings. These big numbers include integers that
+      cannot be represented by `int64_t` and `uint64_t`, and floating-point
+      numbers that cannot be represented by finite `double`.
+      The flag will be overridden by `YYJSON_READ_NUMBER_AS_RAW` flag. */
+      const YYJSON_READ_BIGNUM_AS_RAW = 1 << 7;
+      const bigNumber = 12345678901234567890123456789012345678901234567890123456789012345678901234567890n;
+      str = `{"age":${bigNumber},"name":"kennen"}`;
+      esObj = parseWithOptions(str, YYJSON_READ_BIGNUM_AS_RAW);
+      expect(esObj['age']).assertEqual(bigNumber);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow UTF-8 BOM and skip it before parsing if any (non-standard). */
+      const YYJSON_READ_ALLOW_BOM = 1 << 8;
+      str = '\uFEFF' + '{"age":25,"name":"kennen"}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_BOM);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow extended number formats (non-standard):
+      - Hexadecimal numbers, such as `0x7B`.
+      - Numbers with leading or trailing decimal point, such as `.123`, `123.`.
+      - Numbers with a leading plus sign, such as `+123`. */
+      const YYJSON_READ_ALLOW_EXT_NUMBER = 1 << 9;
+      str = `{"age1":${'.123'},"age2":${'0x7B'},"age3":${'123.'},"age4":${'+123'}}`;
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_EXT_NUMBER);
+      expect(esObj['age1']).assertEqual(0.123);
+      expect(esObj['age2']).assertEqual(123n);
+      expect(esObj['age3']).assertEqual(123.0);
+      expect(esObj['age4']).assertEqual(123n);
+
+      /** Allow extended escape sequences in strings (non-standard):
+      - Additional escapes: `\a`, `\e`, `\v`, ``\'``, `\?`, `\0`.
+      - Hex escapes: `\xNN`, such as `\x7B`.
+      - Line continuation: backslash followed by line terminator sequences.
+      - Unknown escape: if backslash is followed by an unsupported character,
+      the backslash will be removed and the character will be kept as-is.
+      However, `\1`-`\9` will still trigger an error. */
+      const YYJSON_READ_ALLOW_EXT_ESCAPE = 1 << 10;
+      str = '{"name":"A\\aB\\eC\\vD\\\'E\\?F\\0"}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_EXT_ESCAPE);
+      expect(esObj['name']).assertEqual('ABCD\'E?F');
+
+      /** Allow extended whitespace characters (non-standard):
+      - Vertical tab `\v` and form feed `\f`.
+      - Line separator `\u2028` and paragraph separator `\u2029`.
+      - Non-breaking space `\xA0`.
+      - Byte order mark: `\uFEFF`.
+      - Other Unicode characters in the Zs (Separator, space) category. */
+      const YYJSON_READ_ALLOW_EXT_WHITESPACE = 1 << 11;
+      str = '{\v"age"\f:\v25,\f"name"\v:\f"kennen"\v}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_EXT_WHITESPACE);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow strings enclosed in single quotes (non-standard), such as ``'ab'``. */
+      const YYJSON_READ_ALLOW_SINGLE_QUOTED_STR = 1 << 12;
+      str = '{\'age\':25,\'name\':"kennen"}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_SINGLE_QUOTED_STR);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      /** Allow object keys without quotes (non-standard), such as `{a:1,b:2}`.
+      This extends the ECMAScript IdentifierName rule by allowing any
+      non-whitespace character with code point above `U+007F`. */
+      const YYJSON_READ_ALLOW_UNQUOTED_KEY = 1 << 13;
+      str = '{age:25,name:"kennen"}';
+      esObj = parseWithOptions(str, YYJSON_READ_ALLOW_UNQUOTED_KEY);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+    });
+
+    /**
+     * 测试：parseInc options 测试，增量接口支持的 flag 更少，不支持以下 flag
+     *  (1 << 2)  | /* YYJSON_READ_ALLOW_TRAILING_COMMAS
+     *  (1 << 3)  | /* YYJSON_READ_ALLOW_COMMENTS
+     *  (1 << 4)  | /* YYJSON_READ_ALLOW_INF_AND_NAN
+     *  (1 << 6)  | /* YYJSON_READ_ALLOW_INVALID_UNICODE
+     *  (1 << 8)  | /* YYJSON_READ_ALLOW_BOM
+     *  (1 << 9)  | /* YYJSON_READ_ALLOW_EXT_NUMBER
+     *  (1 << 10) | /* YYJSON_READ_ALLOW_EXT_ESCAPE
+     *  (1 << 11) | /* YYJSON_READ_ALLOW_EXT_WHITESPACE
+     *  (1 << 12) | /* YYJSON_READ_ALLOW_SINGLE_QUOTED_STR
+     *  (1 << 13);  /* YYJSON_READ_ALLOW_UNQUOTED_KEY
+     */
+    it('parseIncOptionsTest', TestType.FUNCTION, async () => {
+      let esObj: ESObject;
+      let buffer: ArrayBuffer;
+
+      const YYJSON_READ_NOFLAG = 0;
+      buffer = convertStringToArrayBuffer('{"age":25,"name":"kennen"}');
+      esObj = parseIncWithOptions(buffer, YYJSON_READ_NOFLAG);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      const YYJSON_READ_INSITU = 1 << 0;
+      buffer = convertStringToArrayBuffer('{"age":25,"name":"kennen"}');
+      esObj = parseIncWithOptions(buffer, YYJSON_READ_NOFLAG);
+      expect(convertArrayBufferToString(buffer) === '{"age":25,"name":"kennen"}').assertEqual(true);
+      esObj = parseIncWithOptions(buffer, YYJSON_READ_INSITU);
+      expect(convertArrayBufferToString(buffer) === '{"age":25,"name":"kennen"}').assertEqual(false);
+
+      const YYJSON_READ_STOP_WHEN_DONE = 1 << 1;
+      buffer = convertStringToArrayBuffer('{"age":25,"name":"kennen"}..');
+      esObj = parseIncWithOptions(buffer, YYJSON_READ_STOP_WHEN_DONE);
+      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['name']).assertEqual('kennen');
+
+      const YYJSON_READ_NUMBER_AS_RAW = 1 << 5;
+      buffer = convertStringToArrayBuffer('{"age":25,"name":"kennen"}');
+      try {
+        esObj = parseIncWithOptions(buffer, YYJSON_READ_NUMBER_AS_RAW);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('The error occurs when parsing a raw string that represents a number.');
+      }
+
+      const YYJSON_READ_BIGNUM_AS_RAW = 1 << 7;
+      const bigNumber = 12345678901234567890123456789012345678901234567890123456789012345678901234567890n;
+      buffer = convertStringToArrayBuffer(`{"age":${bigNumber},"name":"kennen"}`);
+      try {
+        esObj = parseIncWithOptions(buffer, YYJSON_READ_BIGNUM_AS_RAW);
+        expect(1).assertEqual(0);
+      } catch(e) {
+        expect(e.message).assertEqual('The error occurs when parsing a raw string that represents a number.');
+      }
     });
   });
 }

@@ -168,218 +168,219 @@ export default struct BigJsonFileDecodePage {
   }
 
   build() {
-    Column() {
-      // 1：标题 + 介绍部分
-      CaseDescriptor({desc: this.desc});
-
-      // 2：文件选择和展示区
+    Scroll() { // 外层加 Scroll，防止超出页面显示不完整
       Column() {
-        Text() {
-          Span(this.jsonFiles[0])
-            .fontColor($r('app.color.text_blue'))
-            .onClick(() => this.changeJsonType(0))
-            .width('95%')
+        // 1：标题 + 介绍部分
+        CaseDescriptor({desc: this.desc});
 
-          Span('|')
-            .fontColor($r('app.color.text_secondary'))
+        // 2：文件选择和展示区
+        Column() {
+          Text() {
+            Span(this.jsonFiles[0])
+              .fontColor($r('app.color.text_blue'))
+              .onClick(() => this.changeJsonType(0))
+              .width('95%')
 
-          Span(this.jsonFiles[1])
-            .fontColor($r('app.color.text_blue'))
-            .onClick(() => this.changeJsonType(1))
+            Span('|')
+              .fontColor($r('app.color.text_secondary'))
 
-          Span('|')
-            .fontColor($r('app.color.text_secondary'))
+            Span(this.jsonFiles[1])
+              .fontColor($r('app.color.text_blue'))
+              .onClick(() => this.changeJsonType(1))
 
-          Span(this.jsonFiles[2])
-            .fontColor($r('app.color.text_blue'))
-            .onClick(() => this.changeJsonType(2))
+            Span('|')
+              .fontColor($r('app.color.text_secondary'))
+
+            Span(this.jsonFiles[2])
+              .fontColor($r('app.color.text_blue'))
+              .onClick(() => this.changeJsonType(2))
+          }
+          .lineHeight($r('app.float.desc_line_height'))
+          .wordBreak(WordBreak.BREAK_ALL)
+          .textAlign(TextAlign.JUSTIFY)
+          .fontSize($r('app.float.font_md'))
+          .fontColor($r('app.color.text_secondary'));
+
+          Scroll() {
+            TextArea({
+              text: this.previewText,
+              placeholder: $r('app.string.log_display_placeholder'),
+            })
+              .enabled(PageConstants.TEXTAREA_DISABLED)
+              .borderRadius($r('app.float.vp_16'))
+              .lineHeight($r('app.float.log_display_area_line_height'))
+              .constraintSize({
+                minHeight: $r('app.float.log_display_area_min_height')
+              });
+          }.constraintSize({
+            maxHeight: 150
+          }).borderRadius($r('app.float.vp_16'));
         }
-        .lineHeight($r('app.float.desc_line_height'))
-        .wordBreak(WordBreak.BREAK_ALL)
-        .textAlign(TextAlign.JUSTIFY)
-        .fontSize($r('app.float.font_md'))
-        .fontColor($r('app.color.text_secondary'));
+        .margin({
+          left: $r('app.float.vp_16'),
+          right: $r('app.float.vp_16'),
+          bottom: $r('app.float.vp_8')
+        })
+        .alignItems(HorizontalAlign.Start);
 
-        Scroll() {
-          TextArea({
-            text: this.previewText,
-            placeholder: $r('app.string.log_display_placeholder'),
+        // 3：日志展示区
+        Column() {
+          Text('执行结果')
+            .fontWeight(FontWeight.Bold)
+            .fontSize($r('app.float.font_lg'))
+            .margin({ bottom: $r('app.float.vp_2') })
+
+          Row() {
+            Text('文件大小:')
+              .fontSize($r('app.float.font_md'))
+              .fontColor($r('app.color.text_secondary'))
+            Text(`${this.fileSize.toFixed(2)} MB`)
+              .fontSize($r('app.float.font_md'))
+              .fontColor($r('app.color.text_blue'))
+              .margin({ left: 8 })
+          }
+          .margin({ bottom: 2 })
+
+          Row() {
+            Text('解析状态:')
+              .fontSize($r('app.float.font_md'))
+              .fontColor($r('app.color.text_secondary'))
+            Text(this.isParsing ? '解析中...' : (this.success ? '成功' : '未开始'))
+              .fontSize($r('app.float.font_md'))
+              .fontColor(this.isParsing ? Color.Red :
+                (this.success ? Color.Green : $r('app.color.text_secondary')))
+              .margin({ left: 8 })
+          }
+          .margin({ bottom: 2 })
+
+          // 显示解析耗时
+          Row() {
+            Text('解析耗时:')
+              .fontSize($r('app.float.font_md'))
+              .fontColor($r('app.color.text_secondary'))
+            Text(`${this.duration.toFixed(2)} ms`)
+              .fontSize($r('app.float.font_md'))
+              .fontColor($r('app.color.text_blue'))
+              .margin({ left: 8 })
+          }
+          .margin({ bottom: 2 })
+
+          // 显示解析速度
+          Row() {
+            Text('解析速度:')
+              .fontSize($r('app.float.font_md'))
+              .fontColor($r('app.color.text_secondary'))
+            Text(this.duration > 0 ? `${(this.fileSize * 1000 / this.duration).toFixed(2)} MB/s` : '--')
+              .fontSize($r('app.float.font_md'))
+              .fontColor($r('app.color.text_blue'))
+              .margin({ left: 8 })
+          }
+          .margin({ bottom: 2 })
+
+          // 结果显示区域
+          Text(this.result)
+            .fontSize($r('app.float.font_md'))
+            .fontColor(this.success ? Color.Green : $r('app.color.text_secondary'))
+            .textAlign(TextAlign.Start)
+            .width('100%')
+        }
+        .margin({
+          left: $r('app.float.vp_16'),
+          right: $r('app.float.vp_16'),
+        })
+        .alignItems(HorizontalAlign.Start)
+        .flexGrow(1);
+
+        // 4：方法执行区
+        Column({ space: PageConstants.LOG_DISPLAY_AREA_COLUMN_SPACE }) {
+          Text($r('app.string.log_display_area'))
+            .margin({
+              top: $r('app.float.log_display_area_margin_top'),
+              bottom: $r('app.float.log_display_area_margin_bottom')
+            })
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+            .fontSize($r('app.float.font_lg'));
+          Scroll() {
+            TextArea({
+              text: this.logContent,
+              placeholder: $r('app.string.log_display_placeholder'),
+            })
+              .enabled(PageConstants.TEXTAREA_DISABLED)
+              .borderRadius($r('app.float.vp_16'))
+              .lineHeight($r('app.float.log_display_area_line_height'))
+              .constraintSize({
+                minHeight: $r('app.float.log_display_area_min_height')
+              });
+          }
+          .constraintSize({
+            maxHeight: 200
           })
-            .enabled(PageConstants.TEXTAREA_DISABLED)
-            .borderRadius($r('app.float.vp_16'))
-            .lineHeight($r('app.float.log_display_area_line_height'))
-            .constraintSize({
-              minHeight: $r('app.float.log_display_area_min_height')
-            });
-        }.constraintSize({
-          maxHeight: 150
-        }).borderRadius($r('app.float.vp_16'));
+          .borderRadius($r('app.float.vp_16'));
+
+          Button('文件解析', { type: ButtonType.Capsule })
+            .width('95%')
+            .height($r('app.float.cell_min_height'))
+            .fontColor($r('app.color.color_white'))
+            .backgroundColor(this.isParsing ? Color.Gray : $r('app.color.text_blue'))
+            .margin({ bottom: 15 })
+            .stateEffect(!this.isParsing)
+            .onClick(async () => {
+              if (this.isParsing || this.json === null) {
+                promptAction.showToast({
+                  message: '请先点击任意文件加载内容',
+                  duration: 1000
+                });
+                return;
+              }
+
+              this.isParsing = true;
+              this.result = '正在解析JSON文件...';
+
+              try {
+                // 记录开始时间
+                const startTime = systemDateTime.getTime(true);
+
+                // 执行解析
+                let obj: ESObject = await HMJSON.streamDecodeAsync(this.json);
+                this.json = null;
+
+                // 计算耗时
+                const endTime = systemDateTime.getTime(true);
+                this.duration = (endTime - startTime) / 1e6;
+
+                // 生成日志内容
+                this.logContent = this.generateLogContent(obj);
+
+                // 更新结果
+                this.success = true;
+                this.result = `共解析${Object.keys(obj).length}个顶层属性，耗时${this.duration.toFixed(2)}毫秒`;
+
+                promptAction.showToast({
+                  message: 'JSON文件解析完成',
+                  duration: 1000
+                });
+              } catch (e) {
+                this.success = false;
+                this.result = `JSON文件解析失败: ${e.message || '未知错误'}`;
+                this.logContent = `解析失败: ${e.message || '未知错误'}`;
+                promptAction.showToast({
+                  message: 'JSON文件解析失败',
+                  duration: 1000
+                });
+              } finally {
+                this.isParsing = false;
+              }
+            })
+        }
+        .margin($r('app.float.log_display_area_margin'))
+        .alignItems(HorizontalAlign.Start);
       }
       .margin({
         left: $r('app.float.vp_16'),
         right: $r('app.float.vp_16'),
         bottom: $r('app.float.vp_8')
       })
-      .alignItems(HorizontalAlign.Start);
-
-      // 3：日志展示区
-      Column() {
-        Text('执行结果')
-          .fontWeight(FontWeight.Bold)
-          .fontSize($r('app.float.font_lg'))
-          .margin({ bottom: $r('app.float.vp_2') })
-
-        Row() {
-          Text('文件大小:')
-            .fontSize($r('app.float.font_md'))
-            .fontColor($r('app.color.text_secondary'))
-          Text(`${this.fileSize.toFixed(2)} MB`)
-            .fontSize($r('app.float.font_md'))
-            .fontColor($r('app.color.text_blue'))
-            .margin({ left: 8 })
-        }
-        .margin({ bottom: 2 })
-
-        Row() {
-          Text('解析状态:')
-            .fontSize($r('app.float.font_md'))
-            .fontColor($r('app.color.text_secondary'))
-          Text(this.isParsing ? '解析中...' : (this.success ? '成功' : '未开始'))
-            .fontSize($r('app.float.font_md'))
-            .fontColor(this.isParsing ? Color.Red :
-              (this.success ? Color.Green : $r('app.color.text_secondary')))
-            .margin({ left: 8 })
-        }
-        .margin({ bottom: 2 })
-
-        // 显示解析耗时
-        Row() {
-          Text('解析耗时:')
-            .fontSize($r('app.float.font_md'))
-            .fontColor($r('app.color.text_secondary'))
-          Text(`${this.duration.toFixed(2)} ms`)
-            .fontSize($r('app.float.font_md'))
-            .fontColor($r('app.color.text_blue'))
-            .margin({ left: 8 })
-        }
-        .margin({ bottom: 2 })
-
-        // 显示解析速度
-        Row() {
-          Text('解析速度:')
-            .fontSize($r('app.float.font_md'))
-            .fontColor($r('app.color.text_secondary'))
-          Text(this.duration > 0 ? `${(this.fileSize * 1000 / this.duration).toFixed(2)} MB/s` : '--')
-            .fontSize($r('app.float.font_md'))
-            .fontColor($r('app.color.text_blue'))
-            .margin({ left: 8 })
-        }
-        .margin({ bottom: 2 })
-
-        // 结果显示区域
-        Text(this.result)
-          .fontSize($r('app.float.font_md'))
-          .fontColor(this.success ? Color.Green : $r('app.color.text_secondary'))
-          .textAlign(TextAlign.Start)
-          .width('100%')
-      }
-      .margin({
-        left: $r('app.float.vp_16'),
-        right: $r('app.float.vp_16'),
-      })
-      .alignItems(HorizontalAlign.Start)
-      .flexGrow(1);
-
-      // 4：方法执行区
-      Column({ space: PageConstants.LOG_DISPLAY_AREA_COLUMN_SPACE }) {
-        Text($r('app.string.log_display_area'))
-          .margin({
-            top: $r('app.float.log_display_area_margin_top'),
-            bottom: $r('app.float.log_display_area_margin_bottom')
-          })
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-          .fontSize($r('app.float.font_lg'));
-        Scroll() {
-          TextArea({
-            text: this.logContent,
-            placeholder: $r('app.string.log_display_placeholder'),
-          })
-            .enabled(PageConstants.TEXTAREA_DISABLED)
-            .borderRadius($r('app.float.vp_16'))
-            .lineHeight($r('app.float.log_display_area_line_height'))
-            .constraintSize({
-              minHeight: $r('app.float.log_display_area_min_height')
-            });
-        }
-        .constraintSize({
-          maxHeight: 200
-        })
-        .borderRadius($r('app.float.vp_16'));
-
-        Button('文件解析', { type: ButtonType.Capsule })
-          .width('95%')
-          .height($r('app.float.cell_min_height'))
-          .fontColor($r('app.color.color_white'))
-          .backgroundColor(this.isParsing ? Color.Gray : $r('app.color.text_blue'))
-          .margin({ bottom: 15 })
-          .stateEffect(!this.isParsing)
-          .onClick(async () => {
-            if (this.isParsing || this.json === null) {
-              promptAction.showToast({
-                message: '请先点击任意文件加载内容',
-                duration: 1000
-              });
-              return;
-            }
-
-            this.isParsing = true;
-            this.result = '正在解析JSON文件...';
-
-            try {
-              // 记录开始时间
-              const startTime = systemDateTime.getTime(true);
-
-              // 执行解析
-              let obj: ESObject = await HMJSON.streamDecodeAsync(this.json);
-              this.json = null;
-
-              // 计算耗时
-              const endTime = systemDateTime.getTime(true);
-              this.duration = (endTime - startTime) / 1e6;
-
-              // 生成日志内容
-              this.logContent = this.generateLogContent(obj);
-
-              // 更新结果
-              this.success = true;
-              this.result = `共解析${Object.keys(obj).length}个顶层属性，耗时${this.duration.toFixed(2)}毫秒`;
-
-              promptAction.showToast({
-                message: 'JSON文件解析完成',
-                duration: 1000
-              });
-            } catch (e) {
-              this.success = false;
-              this.result = `JSON文件解析失败: ${e.message || '未知错误'}`;
-              this.logContent = `解析失败: ${e.message || '未知错误'}`;
-              promptAction.showToast({
-                message: 'JSON文件解析失败',
-                duration: 1000
-              });
-            } finally {
-              this.isParsing = false;
-            }
-          })
-      }
-      .margin($r('app.float.log_display_area_margin'))
-      .alignItems(HorizontalAlign.Start);
     }
-    .height('100%')
-    .margin({
-      left: $r('app.float.vp_16'),
-      right: $r('app.float.vp_16'),
-      bottom: $r('app.float.vp_8')
-    })
   }
 }

@@ -189,7 +189,6 @@ export default struct LazyLoadJsonnodePage {
     const method = this.filteredMethods()[idx];
     this.selectedMethod = method.name;
     this.showParamInput = method.requiresParam;
-    this.methodParam = '';
   }
   // 执行选择的方法
   private executeMethod() {
@@ -400,117 +399,118 @@ export default struct LazyLoadJsonnodePage {
   }
 
   build() {
-    Column() {
-      // 1：标题 + 介绍部分
-      CaseDescriptor({desc: this.desc});
-
-      // 2：类型选择和展示区
+    Scroll() { // 外层加 Scroll，防止超出页面显示不完整
       Column() {
-        Text() {
-          Span('JsonObject')
-            .fontColor($r('app.color.text_blue'))
-            .onClick(() => this.changeJsonType(0))
+        // 1：标题 + 介绍部分
+        CaseDescriptor({desc: this.desc});
 
-          Span('|')
-            .fontColor($r('app.color.text_secondary'))
+        // 2：类型选择和展示区
+        Column() {
+          Text() {
+            Span('JsonObject')
+              .fontColor($r('app.color.text_blue'))
+              .onClick(() => this.changeJsonType(0))
 
-          Span('JsonArray')
-            .fontColor($r('app.color.text_blue'))
-            .onClick(() => this.changeJsonType(1))
+            Span('|')
+              .fontColor($r('app.color.text_secondary'))
 
-          Span('|')
-            .fontColor($r('app.color.text_secondary'))
+            Span('JsonArray')
+              .fontColor($r('app.color.text_blue'))
+              .onClick(() => this.changeJsonType(1))
 
-          Span('JsonPrimitive')
-            .fontColor($r('app.color.text_blue'))
-            .onClick(() => this.changeJsonType(2))
+            Span('|')
+              .fontColor($r('app.color.text_secondary'))
 
-          Span('|')
-            .fontColor($r('app.color.text_secondary'))
+            Span('JsonPrimitive')
+              .fontColor($r('app.color.text_blue'))
+              .onClick(() => this.changeJsonType(2))
 
-          Span('JsonNull')
-            .fontColor($r('app.color.text_blue'))
-            .onClick(() => this.changeJsonType(3))
-        }
-        .lineHeight($r('app.float.desc_line_height'))
-        .wordBreak(WordBreak.BREAK_ALL)
-        .textAlign(TextAlign.JUSTIFY)
-        .fontSize($r('app.float.font_md'))
-        .fontColor($r('app.color.text_secondary'));
+            Span('|')
+              .fontColor($r('app.color.text_secondary'))
 
-        Scroll() {
-          TextArea({
-            text: this.currentJsonStr,
-            placeholder: $r('app.string.log_display_placeholder'),
-          })
-            .enabled(PageConstants.TEXTAREA_DISABLED)
-            .borderRadius($r('app.float.vp_16'))
-            .lineHeight($r('app.float.log_display_area_line_height'))
-            .constraintSize({
-              minHeight: $r('app.float.log_display_area_min_height')
-            });
-        }.constraintSize({
-          maxHeight: $r('app.float.log_display_area_max_height')
-        }).borderRadius($r('app.float.vp_16'));
-      }
-      .margin({
-        left: $r('app.float.vp_16'),
-        right: $r('app.float.vp_16'),
-      })
-      .alignItems(HorizontalAlign.Start);
+            Span('JsonNull')
+              .fontColor($r('app.color.text_blue'))
+              .onClick(() => this.changeJsonType(3))
+          }
+          .lineHeight($r('app.float.desc_line_height'))
+          .wordBreak(WordBreak.BREAK_ALL)
+          .textAlign(TextAlign.JUSTIFY)
+          .fontSize($r('app.float.font_md'))
+          .fontColor($r('app.color.text_secondary'));
 
-      // 3：日志展示区
-      LogContainer({logString: this.executionResult});
-
-      // 4：方法执行区
-      Column() {
-        Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center }) {
-          Text('选择方法:')
-            .fontSize(16)
-            .fontWeight(FontWeight.Medium)
-            .textAlign(TextAlign.Start)
-            .margin({ right: 12 })
-            .flexShrink(0)
-
-          Select(this.filteredMethods().map(m => { return { value: m.label } as SelectOption; }))
-            .value(this.selectedMethod)
-            .onSelect((index: number) => this.handleMethodChange(index))
-            .flexGrow(1)
-        }
-        .width('95%')
-        .margin({ bottom: 10 })
-
-        if (this.showParamInput) {
-          TextInput({ placeholder: this.filteredMethods().find(m => m.name === this.selectedMethod)?.paramPlaceholder || '输入参数' })
-            .placeholderColor(0x999999)
-            .width('95%')
-            .height(40)
-            .margin({ bottom: 10 })
-            .onChange((value) => {
-              this.methodParam = value;
+          Scroll() {
+            TextArea({
+              text: this.currentJsonStr,
+              placeholder: $r('app.string.log_display_placeholder'),
             })
+              .enabled(PageConstants.TEXTAREA_DISABLED)
+              .borderRadius($r('app.float.vp_16'))
+              .lineHeight($r('app.float.log_display_area_line_height'))
+              .constraintSize({
+                minHeight: $r('app.float.log_display_area_min_height')
+              });
+          }.constraintSize({
+            maxHeight: $r('app.float.log_display_area_max_height')
+          }).borderRadius($r('app.float.vp_16'));
         }
+        .margin({
+          left: $r('app.float.vp_16'),
+          right: $r('app.float.vp_16'),
+        })
+        .alignItems(HorizontalAlign.Start);
 
-        Button('执行方法', { type: ButtonType.Capsule })
+        // 3：日志展示区
+        LogContainer({logString: this.executionResult});
+
+        // 4：方法执行区
+        Column() {
+          Flex({ justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center }) {
+            Text('选择方法:')
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .textAlign(TextAlign.Start)
+              .margin({ right: 12 })
+              .flexShrink(0)
+
+            Select(this.filteredMethods().map(m => { return { value: m.label } as SelectOption; }))
+              .value(this.selectedMethod)
+              .onSelect((index: number) => { this.handleMethodChange(index); })
+              .flexGrow(1)
+          }
           .width('95%')
-          .height($r('app.float.cell_min_height'))
-          .fontColor($r('app.color.color_white'))
-          .backgroundColor($r('app.color.text_blue'))
-          .margin({ bottom: 15 })
-          .onClick(() => this.executeMethod())
+          .margin({ bottom: 10 })
+
+          if (this.showParamInput) {
+            TextInput({ placeholder: this.filteredMethods().find(m => m.name === this.selectedMethod)?.paramPlaceholder || '输入参数' })
+              .placeholderColor(0x999999)
+              .width('95%')
+              .height(40)
+              .margin({ bottom: 10 })
+              .onChange((value) => {
+                this.methodParam = value;
+              })
+          }
+
+          Button('执行方法', { type: ButtonType.Capsule })
+            .width('95%')
+            .height($r('app.float.cell_min_height'))
+            .fontColor($r('app.color.color_white'))
+            .backgroundColor($r('app.color.text_blue'))
+            .margin({ bottom: 15 })
+            .onClick(() => this.executeMethod())
+        }
+        .margin({
+          left: $r('app.float.vp_16'),
+          right: $r('app.float.vp_16'),
+          bottom: $r('app.float.vp_8')
+        })
+        .alignItems(HorizontalAlign.Start);
       }
       .margin({
         left: $r('app.float.vp_16'),
         right: $r('app.float.vp_16'),
         bottom: $r('app.float.vp_8')
       })
-      .alignItems(HorizontalAlign.Start);
     }
-    .height('100%')
-    .margin({
-      left: $r('app.float.vp_16'),
-      right: $r('app.float.vp_16'),
-      bottom: $r('app.float.vp_8')
-    })
   }
 }

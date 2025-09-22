@@ -91,3 +91,32 @@ export async function measureBigFile(fn: () => void): Promise<number> {
 
   return perfTest.getMeasureResult(PerfMetric.DURATION).average;
 }
+
+/**
+ * 内存占用测试
+ * @param fn
+ * @returns
+ */
+export async function measureMem(fn: () => void): Promise<number> {
+  let metrics: Array<PerfMetric> = [PerfMetric.MEMORY_PSS];
+
+  let actionCode = async (finish: Callback<boolean>) => {
+    try {
+      fn();
+    } catch (error) {
+      throw new Error(`数据转换失败: ${error.stack}`);
+    }
+    finish(true);
+  };
+
+  let perfTestStrategy: PerfTestStrategy = {
+    metrics: metrics,
+    actionCode: actionCode,
+  };
+
+  let perfTest: PerfTest = PerfTest.create(perfTestStrategy);
+
+  await perfTest.run();
+
+  return perfTest.getMeasureResult(PerfMetric.MEMORY_PSS).average;
+}
