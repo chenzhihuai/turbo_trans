@@ -7,7 +7,6 @@ const PLUGIN_ID = StringConstants.PLUGIN_ID;
 const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = {
   ignoreModuleNames: [],
   scanDir: PathConstants.DEFAULT_SCAN_DIRS,
-  saveGeneratedFile: false,
   deserializationMode: DeserializationMode.COARSE,
 };
 

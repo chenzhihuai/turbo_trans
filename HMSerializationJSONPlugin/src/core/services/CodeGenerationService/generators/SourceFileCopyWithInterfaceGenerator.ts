@@ -175,7 +175,10 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     // 生成方法体
     const methodBody = this.generateConvertToSendableMethodBody(result, constructorProps, assignmentProps);
 
-    const sendableClassName = `Sendable${result.className}`;
+    let sendableClassName = `Sendable${result.className}`;
+    if (result.getGenericParameters().length > 0) {
+      sendableClassName += `<${result.getGenericParameters().join(', ')}>`
+    }
     classDecl.addMethod({
       name: 'convertToSendable',
       returnType: sendableClassName,
@@ -222,7 +225,7 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
   }
 
   private registerImports(): void {
-    this.importManager.registerArkTSImports(['lang'])
+    this.importManager.registerArkTSImports(['collections', 'lang'])
 
     this.importManager.registerJsonImports(['IHMSerializable', 'HMJSON']);
 
@@ -277,7 +280,7 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     const statements: string[] = [];
 
     // 生成构造函数调用
-    const constructorCall = this.generateConstructorCall(constructorProps, sendableClassName);
+    const constructorCall = this.generateConstructorCall(constructorProps, sendableClassName, result.getGenericParameters());
     statements.push(`const sendable = ${constructorCall};`);
 
     // 生成属性赋值语句
@@ -296,16 +299,16 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     return statements.join('\n');
   }
 
-  private generateConstructorCall(constructorProps: PropertyInfo[], sendableClassName: string): string {
+  private generateConstructorCall(constructorProps: PropertyInfo[], sendableClassName: string, genericParameters: string[]): string {
     if (constructorProps.length === 0) {
-      return `new ${sendableClassName}()`;
+      return `new ${sendableClassName}${genericParameters.length > 0 ? '<' + genericParameters.join(', ') + '>' : ''}()`;
     }
 
     const args = constructorProps.map(prop => {
       return this.generatePropertyConversion(prop, 'this.');
     }).join(', ');
 
-    return `new ${sendableClassName}(${args})`;
+    return `new ${sendableClassName}${genericParameters.length > 0 ? '<' + genericParameters.join(', ') + '>' : ''}(${args})`;
   }
 
   private generatePropertyAssignment(prop: PropertyInfo): string {
@@ -327,7 +330,7 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
 
       case PropertyKind.OBJECT:
         // 嵌套对象调用其convertToSendable方法
-        return prop.isOptional
+        return prop.isMust
           ? `${sourceValue}?.convertToSendable()`
           : `${sourceValue}.convertToSendable()`;
 

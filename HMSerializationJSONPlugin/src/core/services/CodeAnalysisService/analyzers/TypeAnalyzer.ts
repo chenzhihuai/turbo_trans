@@ -13,25 +13,16 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration, PropertyDeclaration, SyntaxKind, SourceFile, Project } from 'ts-morph';
-import { PropertyInfo, ConstructorParam, PropertyKind } from '../../..';
+import { ClassDeclaration, Project, PropertyDeclaration, SourceFile, SyntaxKind } from 'ts-morph';
+import {ConstructorParam, PropertyInfo, PropertyKind, StringConstants} from '../../..';
 import { DecoratorConstants } from '../../../constants';
 import { TypeResolutionService } from '../services/TypeResolutionService';
 import { GenericAnalyzer } from './GenericAnalyzer';
 
-/**
- * TypeAnalyzer - 类型分析核心引擎
- *
- * 负责TypeScript类型的深度分析，包括：
- * - 属性类型识别和分类
- * - 联合类型和多态类型分析
- * - 泛型类型参数提取
- * - 构造函数参数分析
- * - 字面量类型检测和编译报错
- */
 export class TypeAnalyzer {
   private readonly typeResolutionService: TypeResolutionService;
   private genericParameters: string[] = [];
+  private constructorParams: ConstructorParam[] = []
 
   constructor(project: Project) {
     this.typeResolutionService = new TypeResolutionService(project);
@@ -39,12 +30,12 @@ export class TypeAnalyzer {
     GenericAnalyzer.initialize(this.typeResolutionService);
   }
 
-  /**
-   * 设置当前分析上下文的泛型参数
-   * @param genericParams 当前类的泛型参数列表
-   */
   setGenericParameters(genericParams: string[]): void {
     this.genericParameters = genericParams;
+  }
+
+  setConstructorParams(constructorParams: ConstructorParam[]): void {
+    this.constructorParams = constructorParams;
   }
 
   analyzeClassProperties(classDecl: ClassDeclaration): PropertyInfo[] {
@@ -63,11 +54,6 @@ export class TypeAnalyzer {
     return properties;
   }
 
-  /**
-   * 分析类型文本并返回PropertyKind
-   * @param typeText 类型文本
-   * @param sourceFile 源文件（用于自定义类型解析）
-   */
   analyzeTypeFromText(typeText: string, sourceFile?: SourceFile): PropertyKind {
     // 泛型类型参数识别
     if (this.isGenericTypeParameter(typeText)) {
@@ -94,8 +80,6 @@ export class TypeAnalyzer {
       parameters.push({
         name: param.getName(),
         type: param.getTypeNodeOrThrow().getText(),
-        isOptional: param.hasQuestionToken(),
-        hasDefault: param.hasInitializer(),
         defaultValue: param.hasInitializer() ? param.getInitializerOrThrow().getText() : undefined
       });
     }
@@ -115,8 +99,15 @@ export class TypeAnalyzer {
     const decorators = this.analyzeDecorators(property);
 
     // 分析默认值
-    const hasDefaultValue = property.hasInitializer();
-    const defaultValue = hasDefaultValue ? property.getInitializerOrThrow().getText() : undefined;
+    const  defaultValue = this.analyzeDefaultValue(property);
+
+    /**
+     * 分析必要性
+     * 1. Required属性(最高优先级)
+     * 2. 没有声明可选? && 没有有默认值 && 类型中不包含undefined
+     */
+    let isMust = decorators.isRequired ||
+      (!property.hasQuestionToken() && defaultValue === undefined && !typeText.includes(StringConstants.TYPE_UNDEFINED))
 
     return {
       name,
@@ -125,12 +116,11 @@ export class TypeAnalyzer {
       genericStructure: genericStructure,
       enumInfo: genericStructure.enumInfo,
       unionTypeInfo: genericStructure.unionTypeInfo,
-      isOptional: property.hasQuestionToken(),
+      isMust,
       serialName: decorators.serialName,
       isRequired: decorators.isRequired,
       isTransient: decorators.isTransient,
-      defaultValue,
-      hasDefaultValue
+      defaultValue
     };
   }
 
@@ -139,13 +129,20 @@ export class TypeAnalyzer {
     return this.genericParameters.includes(typeText);
   }
 
+  private analyzeDefaultValue(property: PropertyDeclaration): string | undefined {
+    // 1. 先看构造函数中是否有默认值
+    const param = this.constructorParams.find(p => property.getName() === p.name)
+    if (param && param.defaultValue) {
+      return param.defaultValue
+    }
+
+    // 2. 在看是否声明了默认值
+    return property.hasInitializer() ? property.getInitializerOrThrow().getText() : undefined
+  }
+
   // ============= 装饰器分析 =============
 
-  private analyzeDecorators(property: PropertyDeclaration): {
-    isRequired: boolean
-    isTransient: boolean
-    serialName?: string
-  } {
+  private analyzeDecorators(property: PropertyDeclaration): { isRequired: boolean, isTransient: boolean, serialName?: string } {
     let isRequired = false;
     let isTransient = false;
     let serialName: string | undefined;

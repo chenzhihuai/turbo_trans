@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { PropertyInfo, PropertyKind, CompatibilityResult, ConversionReport, AnalysisResult, GenericStructure, ObjectInfo, ObjectSourceInfo } from '../../../Types';
+import { PropertyInfo, PropertyKind, CompatibilityResult, ConversionReport, AnalysisResult, GenericStructure } from '../../../Types';
 import { Logger } from '../../../logger/Logger';
 
 /**
@@ -26,6 +26,16 @@ import { Logger } from '../../../logger/Logger';
  * 4. 记录不兼容属性的警告信息
  */
 export class SendableCompatibilityChecker {
+  private dependencies: Set<string> = new Set();
+
+  clearDependencies(): void {
+    this.dependencies.clear()
+  }
+
+  getDependencies(): Set<string> {
+    return this.dependencies;
+  }
+
   checkProperty(property: PropertyInfo): CompatibilityResult {
     return this.checkPropertyKind(property);
   }
@@ -44,7 +54,8 @@ export class SendableCompatibilityChecker {
       case PropertyKind.UNDEFINED:
         return {
           isCompatible: true,
-          warnings: []
+          warnings: [],
+          suggestedType: property.tsTypeText
         };
 
       // 集合类型需要转换
@@ -78,12 +89,11 @@ export class SendableCompatibilityChecker {
       case PropertyKind.NULLABLE:
         return this.checkWrappedTypeCompatibility(property);
 
-      // 泛型类型暂时不支持
       case PropertyKind.GENERIC:
         return {
-          isCompatible: false,
-          warnings: [`属性 ${property.name} 的泛型类型 ${property.tsTypeText} 暂不支持Sendable转换`],
-          reason: '泛型类型处理复杂，暂不支持'
+          isCompatible: true,
+          warnings: [],
+          suggestedType: property.tsTypeText
         };
 
       default:
@@ -191,6 +201,7 @@ export class SendableCompatibilityChecker {
 
     // 假设所有自定义对象都可以有对应的Sendable版本
     const sendableClassName = `Sendable${objectInfo.objectName}`;
+    this.dependencies.add(sendableClassName);
 
     return {
       isCompatible: true,
@@ -246,7 +257,7 @@ export class SendableCompatibilityChecker {
         name: `${property.name}_member_${i}`,
         tsTypeText: memberType,
         kind: memberKind,
-        isOptional: false,
+        isMust: false,
         isRequired: false,
         isTransient: false,
         genericStructure: memberGenericStructure
@@ -323,21 +334,13 @@ export class SendableCompatibilityChecker {
       name: 'temp',
       tsTypeText: structure.originalTypeText,
       kind: structure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure
     };
 
     return this.checkPropertyKind(tempProperty);
-  }
-
-  /**
-   * 获取属性的Sendable类型字符串
-   */
-  private getSendableType(property: PropertyInfo): string {
-    const result = this.checkProperty(property);
-    return result.suggestedType || property.tsTypeText;
   }
 
   /**
@@ -351,6 +354,7 @@ export class SendableCompatibilityChecker {
       case PropertyKind.BIGINT:
       case PropertyKind.NULL:
       case PropertyKind.UNDEFINED:
+      case PropertyKind.GENERIC:
         return property.tsTypeText;
 
       case PropertyKind.ARRAY:
@@ -459,7 +463,7 @@ export class SendableCompatibilityChecker {
       name: 'temp',
       tsTypeText: structure.originalTypeText,
       kind: structure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure

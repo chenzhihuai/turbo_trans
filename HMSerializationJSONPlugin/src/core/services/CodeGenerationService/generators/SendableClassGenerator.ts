@@ -30,6 +30,7 @@ export class SendableClassGenerator implements ICodeGenerator {
   }
 
   generate(sourceFile: SourceFile, result: AnalysisResult): void {
+    this.compatibilityChecker.clearDependencies()
     // 1. 复制原始类结构
     const originClass = this.getOriginClassDeclaration(result);
 
@@ -189,6 +190,8 @@ export class SendableClassGenerator implements ICodeGenerator {
 
       case PropertyKind.ENUM:
         return structure.originalTypeText;
+      case PropertyKind.GENERIC:
+        return structure.originalTypeText
 
       case PropertyKind.STRING:
       case PropertyKind.NUMBER:
@@ -227,9 +230,14 @@ export class SendableClassGenerator implements ICodeGenerator {
 
   private addNecessaryImports(targetSourceFile: SourceFile, result: AnalysisResult): void {
     // 1. 根据属性中使用的对象类型添加Sendable导入
-    const usedSendableClasses = this.extractUsedSendableClasses(result);
+    const usedSendableClasses = this.compatibilityChecker.getDependencies();
 
-    usedSendableClasses.forEach(className => {
+    if (result.inheritanceInfo?.isInherited && result.inheritanceInfo.baseClassName) {
+      const sendableBaseClassName = `Sendable${result.inheritanceInfo.baseClassName}`;
+      usedSendableClasses.add(sendableBaseClassName);
+    }
+
+    Array.from(usedSendableClasses).forEach(className => {
       targetSourceFile.addImportDeclaration({
         moduleSpecifier: `./${className}`,
         namedImports: [className]
@@ -245,27 +253,6 @@ export class SendableClassGenerator implements ICodeGenerator {
       });
       Logger.debug('添加了collections导入语句');
     }
-  }
-
-  private extractUsedSendableClasses(result: AnalysisResult): string[] {
-    const usedClasses = new Set<string>();
-
-    result.properties.forEach(prop => {
-      // 检查属性是否使用了对象类型
-      if (prop.kind === PropertyKind.OBJECT && prop.genericStructure?.objectInfo) {
-        const objectName = prop.genericStructure.objectInfo.objectName;
-        const sendableClassName = `Sendable${objectName}`;
-        usedClasses.add(sendableClassName);
-      }
-    });
-
-    // 检查继承关系
-    if (result.inheritanceInfo?.isInherited && result.inheritanceInfo.baseClassName) {
-      const sendableBaseClassName = `Sendable${result.inheritanceInfo.baseClassName}`;
-      usedClasses.add(sendableBaseClassName);
-    }
-
-    return Array.from(usedClasses);
   }
 
   private convertConstructorParameterTypes(classDecl: ClassDeclaration, result: AnalysisResult): void {
@@ -307,7 +294,7 @@ export class SendableClassGenerator implements ICodeGenerator {
       name: 'arrayElement',
       tsTypeText: structure.nestedStructure.originalTypeText,
       kind: structure.nestedStructure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure.nestedStructure
@@ -367,7 +354,7 @@ export class SendableClassGenerator implements ICodeGenerator {
           name: 'unionMember',
           tsTypeText: memberType,
           kind: memberKind,
-          isOptional: false,
+          isMust: false,
           isRequired: false,
           isTransient: false,
           genericStructure: memberStructure
@@ -395,7 +382,7 @@ export class SendableClassGenerator implements ICodeGenerator {
       name: 'mapKey',
       tsTypeText: structure.keyStructure.originalTypeText,
       kind: structure.keyStructure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure.keyStructure
@@ -405,7 +392,7 @@ export class SendableClassGenerator implements ICodeGenerator {
       name: 'mapValue',
       tsTypeText: structure.valueStructure.originalTypeText,
       kind: structure.valueStructure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure.valueStructure
@@ -427,7 +414,7 @@ export class SendableClassGenerator implements ICodeGenerator {
       name: 'setElement',
       tsTypeText: structure.nestedStructure.originalTypeText,
       kind: structure.nestedStructure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure.nestedStructure
@@ -449,7 +436,7 @@ export class SendableClassGenerator implements ICodeGenerator {
       name: 'optionalInner',
       tsTypeText: structure.nestedStructure.originalTypeText,
       kind: structure.nestedStructure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure.nestedStructure
@@ -472,7 +459,7 @@ export class SendableClassGenerator implements ICodeGenerator {
       name: 'nullableInner',
       tsTypeText: structure.nestedStructure.originalTypeText,
       kind: structure.nestedStructure.kind,
-      isOptional: false,
+      isMust: false,
       isRequired: false,
       isTransient: false,
       genericStructure: structure.nestedStructure

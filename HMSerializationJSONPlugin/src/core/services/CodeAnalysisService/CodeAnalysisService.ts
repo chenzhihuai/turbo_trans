@@ -104,13 +104,9 @@ export class CodeAnalysisService {
     const inheritanceInfo = this.inheritanceAnalyzer.analyzeInheritanceInfo(cls);
 
     return {
-      className: className,
-      requiredNames: [],
-      transientNames: [],
-      serialNameMap: new Map(),
+      className,
       sourceFilePathAbs: cls.getSourceFile().getFilePath(),
       properties: [],
-      hasConstructor: constructorParams.length > 0,
       constructorParams,
       originalClass: cls, // 保存原始类声明引用
       inheritanceInfo: inheritanceInfo, // 添加继承信息
@@ -146,9 +142,9 @@ export class CodeAnalysisService {
       }
     }
 
-    // 2. 设置泛型参数上下文
-    const genericParams = analysisResult.getGenericParameters();
-    this.typeAnalyzer.setGenericParameters(genericParams);
+    // 2. 设置参数上下文
+    this.typeAnalyzer.setGenericParameters(analysisResult.getGenericParameters());
+    this.typeAnalyzer.setConstructorParams(analysisResult.constructorParams!);
 
     // 3. 分析当前类的属性
     const props = cls.getProperties()
@@ -161,7 +157,7 @@ export class CodeAnalysisService {
       const propertyInfo = currentClassProperties.find(p => p.name === prop.getName());
       if (propertyInfo) {
         // 解析装饰器并更新属性信息
-        this.analyzePropertyDecorators(prop, analysisResult, propertyInfo);
+        this.analyzePropertyDecorators(prop, propertyInfo);
 
         // 添加到结果中
         analysisResult.properties.push(propertyInfo);
@@ -169,73 +165,58 @@ export class CodeAnalysisService {
     }
   }
 
-  private analyzePropertyDecorators(prop: PropertyDeclaration, analysisResult: AnalysisResult, propertyInfo: PropertyInfo): void {
+  private analyzePropertyDecorators(prop: PropertyDeclaration, propertyInfo: PropertyInfo): void {
     const decorators = prop.getDecorators()
 
     decorators.forEach(decorator => {
       const name = decorator.getName()
-      const propName = prop.getName()!
 
       switch (name) {
         case DecoratorConstants.SERIAL_NAME:
           const serialName = this.parseSerialNameOptions(decorator)
           if (serialName) {
-            analysisResult.serialNameMap.set(propName, serialName)
             propertyInfo.serialName = serialName
           }
           break
-
         case DecoratorConstants.REQUIRED:
-          analysisResult.requiredNames.push(propName)
           propertyInfo.isRequired = true
           break
-
         case DecoratorConstants.TRANSIENT:
-          analysisResult.transientNames.push(propName)
           propertyInfo.isTransient = true
-          break
-
-        default:
-          // 忽略未知装饰器
           break
       }
     })
   }
 
   private parseSerialNameOptions(decorator: Decorator): string | null {
-    try {
-      const args = decorator.getArguments()
-      if (args.length === 0) {
-        return null
-      }
+    const args = decorator.getArguments()
+    if (args.length === 0) {
+      return null
+    }
 
-      const firstArg = args[0]
+    const firstArg = args[0]
 
-      // 处理对象形式：@SerialName({ name: 'xxx' })
-      if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
-        const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties()
+    // 处理对象形式：@SerialName({ name: 'xxx' })
+    if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
+      const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties()
 
-        for (const prop of properties) {
-          if (prop.getKind() === SyntaxKind.PropertyAssignment) {
-            const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment)
-            const name = propAssignment.getName()
+      for (const prop of properties) {
+        if (prop.getKind() === SyntaxKind.PropertyAssignment) {
+          const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment)
+          const name = propAssignment.getName()
 
-            if (name === 'name') {
-              const initializer = propAssignment.getInitializer()
-              if (initializer && initializer.getKind() === SyntaxKind.StringLiteral) {
-                const stringLiteral = initializer.asKindOrThrow(SyntaxKind.StringLiteral)
-                return stringLiteral.getLiteralValue()
-              }
+          if (name === 'name') {
+            const initializer = propAssignment.getInitializer()
+            if (initializer && initializer.getKind() === SyntaxKind.StringLiteral) {
+              const stringLiteral = initializer.asKindOrThrow(SyntaxKind.StringLiteral)
+              return stringLiteral.getLiteralValue()
             }
           }
         }
       }
-
-      return null
-    } catch (error) {
-      Logger.warn(`解析@SerialName装饰器失败: ${error}`)
-      return null
     }
+
+    return null
   }
 
   private parseSerializableOptions(decorator: Decorator): SerializableOptions | undefined {
@@ -281,9 +262,6 @@ export class CodeAnalysisService {
 
     return undefined
   }
-
-  // ============= 增强分析方法 =============
-  // 注：增强分析现已整合到 TypeAnalyzer 中，避免重复分析
 
   dispose(): void {
     // 清理项目资源

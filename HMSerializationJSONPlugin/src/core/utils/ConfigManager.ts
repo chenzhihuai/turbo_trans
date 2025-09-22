@@ -37,7 +37,6 @@ export class ConfigManager {
     return this.config || {
       ignoreModuleNames: [],
       scanDir: PathConstants.DEFAULT_SCAN_DIRS,
-      saveGeneratedFile: false,
       deserializationMode: DeserializationMode.COARSE,
     };
   }

@@ -61,7 +61,6 @@ export interface ImportRewriteOptions {
   enableImportRewrite: boolean;     // 默认 true - 是否启用导入重写
   scanPaths: string[];              // 默认 ['src/main/ets'] - 扫描路径
   preserveOriginalImports: boolean; // 默认 false - 是否保留原导入作为注释（便于回滚）
-  updateBuildProfile?: boolean;      // 默认 true - 是否更新 build-profile.json5
 }
 
 /**
@@ -70,7 +69,6 @@ export interface ImportRewriteOptions {
 export interface SerializationJsonGeneratorOptions {
   ignoreModuleNames: string[]
   scanDir: string[]
-  saveGeneratedFile: boolean
   deserializationMode: DeserializationMode,
   importRewrite?: ImportRewriteOptions  // 导入重写配置（可选）
 }
@@ -84,8 +82,6 @@ export interface SerializableOptions {
 export interface ConstructorParam {
   name: string;
   type: string;
-  isOptional?: boolean;      // 是否为可选参数
-  hasDefault?: boolean;      // 是否有默认值
   defaultValue?: string;     // 默认值（如果有）
 }
 
@@ -133,7 +129,7 @@ export interface PropertyInfo {
   name: string;                           // 属性名
   tsTypeText: string;                     // TypeScript 类型文本
   kind: PropertyKind;                     // 详细类型分类
-  isOptional: boolean;                    // 是否可选
+  isMust: boolean;                        // 是否必要
   nestedProperties?: PropertyInfo[];      // 嵌套对象属性
   enumInfo?: EnumInfo;                    // 枚举信息（当kind为ENUM时）
   unionTypeInfo?: UnionTypeInfo;          // 联合类型详细信息（当kind为UNION时）
@@ -141,7 +137,6 @@ export interface PropertyInfo {
   isRequired: boolean;                    // 是否必填
   isTransient: boolean;                   // 是否临时
   defaultValue?: string;                  // 默认值
-  hasDefaultValue?: boolean;              // 是否有默认值
   genericStructure?: GenericStructure;    // 泛型结构分析结果
   generationMetadata?: GenerationMetadata;// 每个属性的完整生成元数据
 }
@@ -155,12 +150,8 @@ export interface InheritanceInfo {
 
 export interface AnalysisResult {
   className: string;
-  requiredNames: string[];
-  transientNames: string[];
-  serialNameMap: Map<string, string>;
   sourceFilePathAbs: string;
   properties: PropertyInfo[];
-  hasConstructor?: boolean; // 是否有构造函数
   constructorParams?: ConstructorParam[]; // 构造函数参数
   serializableOptions?: SerializableOptions; // Serializable 注解选项
   originalClass?: ClassDeclaration; // 原始类的 ClassDeclaration (ts-morph)

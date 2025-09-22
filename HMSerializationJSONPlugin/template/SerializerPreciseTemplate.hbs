@@ -192,11 +192,11 @@ export class {{className}}Serializer extends Serializer<{{className}}> {
     const missingProperties: string[] = [];
     {{#each properties}}
       {{#unless isTransient}}
-        {{#unless isOptional}}
+        {{#if isMust}}
     if (!{{name}}Seen) {
       missingProperties.push('{{formatPropertyName this}}');
     }
-        {{/unless}}
+        {{/if}}
       {{/unless}}
     {{/each}}
 
