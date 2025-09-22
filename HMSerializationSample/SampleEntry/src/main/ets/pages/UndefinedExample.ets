@@ -28,6 +28,7 @@ const TAG = 'Undefined Example';
 @Entry
 @ComponentV2
 struct UndefinedExample {
+  // todo by 叶宁 修改为测试用例
   @Local encoded1: string | undefined;
   @Local encoded2: string | undefined;
   @Local encoded3: string | undefined;

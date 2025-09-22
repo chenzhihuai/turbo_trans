@@ -24,6 +24,6 @@ export interface IHMSerializable {
 
   toJson<T>(typeKey?: TypeKey<T>): string;
 
-  convertToSendable(): lang.ISendable;
+  convertToSendable(): lang.ISendable | undefined;
 
 }

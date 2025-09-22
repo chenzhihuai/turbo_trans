@@ -2,8 +2,6 @@
   "src": [
     "pages/Index",
     "pages/ManualRegisterExample",
-    "pages/GenericSerializationExample",
-    "pages/RequiredExample",
     "pages/PolymorphicExample",
     "pages/UnionTypeExample",
     "pages/SerialNameExample",

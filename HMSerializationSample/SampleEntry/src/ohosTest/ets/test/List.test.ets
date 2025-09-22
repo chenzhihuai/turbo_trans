@@ -27,8 +27,11 @@ import PrimitiveTestSuite from './PrimitiveTestSuite.test';
 import RawJsonNodeTest from './RawJsonNode.test';
 import SerializationTest from './Serialization.test';
 import YyjsonPrimitive from './YyjsonPrimitive.test';
-import TurboTransPerformanceTest from './TurboTransPerformance.test';
 import YYJSONMemoryUsageTest from './YYJSONMemoryUsage.test';
+import TurboTransPerformanceWithoutVerifyType from './TurboTransPerformanceWithoutVerifyType.test';
+import TurboTransPerformanceWithVerifyType from './TurboTransPerformanceWithVerifyType.test';
+import GenericSerialization from './GenericSerialization.test';
+import RequiredDecorator from './RequiredDecorator.test';
 
 export default function testsuite() {
   abilityTest();
@@ -36,13 +39,16 @@ export default function testsuite() {
   YyjsonPrimitive();
   PrimitiveTestSuite();
   BuiltInSerializer();
+  GenericSerialization();
   ComplexModelTestSuite();
   EnumTestSuite();
   CoerceInputValuesTestSuite();
+  RequiredDecorator();
   SerializationTest();
   JsonNodeTest();
   YYJSONPerformanceTest();
-  TurboTransPerformanceTest();
+  TurboTransPerformanceWithoutVerifyType();
+  TurboTransPerformanceWithVerifyType();
   DemonstrationModel();
   IHMJSONTest();
   BigJsonFileTest();
