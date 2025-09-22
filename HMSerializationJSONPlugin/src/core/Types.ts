@@ -134,7 +134,6 @@ export interface PropertyInfo {
   tsTypeText: string;                     // TypeScript 类型文本
   kind: PropertyKind;                     // 详细类型分类
   isOptional: boolean;                    // 是否可选
-  elementType?: PropertyInfo;             // 数组元素类型
   nestedProperties?: PropertyInfo[];      // 嵌套对象属性
   enumInfo?: EnumInfo;                    // 枚举信息（当kind为ENUM时）
   unionTypeInfo?: UnionTypeInfo;          // 联合类型详细信息（当kind为UNION时）

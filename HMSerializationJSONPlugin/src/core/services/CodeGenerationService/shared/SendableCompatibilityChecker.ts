@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { PropertyInfo, PropertyKind, CompatibilityResult, ConversionReport, AnalysisResult } from '../../../Types';
+import { PropertyInfo, PropertyKind, CompatibilityResult, ConversionReport, AnalysisResult, GenericStructure, ObjectInfo, ObjectSourceInfo } from '../../../Types';
 import { Logger } from '../../../logger/Logger';
 
 /**
@@ -99,7 +99,7 @@ export class SendableCompatibilityChecker {
    * 检查数组类型兼容性
    */
   private checkArrayCompatibility(property: PropertyInfo): CompatibilityResult {
-    if (!property.elementType) {
+    if (!property.genericStructure?.nestedStructure) {
       return {
         isCompatible: false,
         warnings: [`数组属性 ${property.name} 缺少元素类型信息`],
@@ -108,13 +108,13 @@ export class SendableCompatibilityChecker {
     }
 
     // 递归检查元素类型
-    const elementCheck = this.checkPropertyKind(property.elementType);
+    const elementCheck = this.checkPropertyKindByStructure(property.genericStructure.nestedStructure);
 
     return {
       isCompatible: elementCheck.isCompatible,
       warnings: elementCheck.warnings,
       suggestedType: elementCheck.isCompatible
-        ? `collections.Array<${this.getSendableType(property.elementType)}>`
+        ? `collections.Array<${this.getSendableTypeByStructure(property.genericStructure.nestedStructure)}>`
         : undefined,
       reason: elementCheck.isCompatible ? undefined : `数组元素类型不兼容: ${elementCheck.reason}`
     };
@@ -211,11 +211,66 @@ export class SendableCompatibilityChecker {
       };
     }
 
-    // 联合类型暂时标记为不兼容，因为处理复杂
+    const memberTypes = property.unionTypeInfo.memberTypes;
+    const memberKinds = property.unionTypeInfo.memberKinds;
+    const warnings: string[] = [];
+    const convertedTypes: string[] = [];
+    let allCompatible = true;
+
+    // 检查每个联合成员类型
+    for (let i = 0; i < memberTypes.length; i++) {
+      const memberType = memberTypes[i];
+      const memberKind = memberKinds[i];
+
+      // 为联合成员创建GenericStructure
+      let memberGenericStructure: GenericStructure | undefined;
+      if (memberKind === PropertyKind.OBJECT) {
+        // 为对象类型创建GenericStructure
+        memberGenericStructure = {
+          kind: memberKind,
+          originalTypeText: memberType,
+          dependencies: [],
+          depth: 0,
+          objectInfo: {
+            objectName: memberType,
+            source: {
+              type: 'local',
+              objectType: 'class' // 假设是类
+            }
+          }
+        };
+      }
+
+      // 创建临时PropertyInfo进行兼容性检查
+      const tempProperty: PropertyInfo = {
+        name: `${property.name}_member_${i}`,
+        tsTypeText: memberType,
+        kind: memberKind,
+        isOptional: false,
+        isRequired: false,
+        isTransient: false,
+        genericStructure: memberGenericStructure
+      };
+
+      const memberCheck = this.checkPropertyKind(tempProperty);
+
+      if (memberCheck.isCompatible) {
+        const convertedType = this.getSendableTypeFromProperty(tempProperty);
+        convertedTypes.push(convertedType);
+        warnings.push(...memberCheck.warnings);
+      } else {
+        allCompatible = false;
+        warnings.push(`联合类型成员 ${memberType} 不兼容: ${memberCheck.reason}`);
+        // 对于不兼容的成员，仍然添加原类型
+        convertedTypes.push(memberType);
+      }
+    }
+
     return {
-      isCompatible: false,
-      warnings: [`联合类型属性 ${property.name} (${property.tsTypeText}) 暂不支持Sendable转换`],
-      reason: '联合类型处理复杂，暂不支持'
+      isCompatible: allCompatible,
+      warnings,
+      suggestedType: allCompatible ? convertedTypes.join(' | ') : undefined,
+      reason: allCompatible ? undefined : '部分联合成员类型不支持Sendable转换'
     };
   }
 
@@ -283,6 +338,117 @@ export class SendableCompatibilityChecker {
   private getSendableType(property: PropertyInfo): string {
     const result = this.checkProperty(property);
     return result.suggestedType || property.tsTypeText;
+  }
+
+  /**
+   * 根据PropertyInfo直接获取Sendable类型（避免递归调用checkProperty）
+   */
+  private getSendableTypeFromProperty(property: PropertyInfo): string {
+    switch (property.kind) {
+      case PropertyKind.STRING:
+      case PropertyKind.NUMBER:
+      case PropertyKind.BOOLEAN:
+      case PropertyKind.BIGINT:
+      case PropertyKind.NULL:
+      case PropertyKind.UNDEFINED:
+        return property.tsTypeText;
+
+      case PropertyKind.ARRAY:
+        return this.convertArrayTypeFromStructure(property.genericStructure);
+
+      case PropertyKind.MAP:
+        return this.convertMapTypeFromStructure(property.genericStructure);
+
+      case PropertyKind.SET:
+        return this.convertSetTypeFromStructure(property.genericStructure);
+
+      case PropertyKind.OBJECT:
+        return this.convertObjectTypeFromStructure(property.genericStructure);
+
+      case PropertyKind.OPTIONAL:
+        return this.convertOptionalTypeFromStructure(property.genericStructure);
+
+      case PropertyKind.NULLABLE:
+        return this.convertNullableTypeFromStructure(property.genericStructure);
+
+      case PropertyKind.ENUM:
+        return property.tsTypeText;
+
+      default:
+        return property.tsTypeText;
+    }
+  }
+
+  /**
+   * 基于GenericStructure转换数组类型
+   */
+  private convertArrayTypeFromStructure(structure?: GenericStructure): string {
+    if (!structure?.nestedStructure) {
+      return 'collections.Array<ESObject>';
+    }
+
+    const elementType = this.getSendableTypeByStructure(structure.nestedStructure);
+    return `collections.Array<${elementType}>`;
+  }
+
+  /**
+   * 基于GenericStructure转换Map类型
+   */
+  private convertMapTypeFromStructure(structure?: GenericStructure): string {
+    if (!structure?.keyStructure || !structure?.valueStructure) {
+      return 'collections.Map<string, ESObject>';
+    }
+
+    const keyType = this.getSendableTypeByStructure(structure.keyStructure);
+    const valueType = this.getSendableTypeByStructure(structure.valueStructure);
+    return `collections.Map<${keyType}, ${valueType}>`;
+  }
+
+  /**
+   * 基于GenericStructure转换Set类型
+   */
+  private convertSetTypeFromStructure(structure?: GenericStructure): string {
+    if (!structure?.nestedStructure) {
+      return 'collections.Set<ESObject>';
+    }
+
+    const elementType = this.getSendableTypeByStructure(structure.nestedStructure);
+    return `collections.Set<${elementType}>`;
+  }
+
+  /**
+   * 基于GenericStructure转换对象类型
+   */
+  private convertObjectTypeFromStructure(structure?: GenericStructure): string {
+    if (!structure?.objectInfo) {
+      return 'ESObject';
+    }
+
+    return `Sendable${structure.objectInfo.objectName}`;
+  }
+
+  /**
+   * 基于GenericStructure转换Optional类型 (T | undefined)
+   */
+  private convertOptionalTypeFromStructure(structure?: GenericStructure): string {
+    if (!structure?.nestedStructure) {
+      return 'ESObject | undefined';
+    }
+
+    const innerType = this.getSendableTypeByStructure(structure.nestedStructure);
+    return `${innerType} | undefined`;
+  }
+
+  /**
+   * 基于GenericStructure转换Nullable类型 (T | null)
+   */
+  private convertNullableTypeFromStructure(structure?: GenericStructure): string {
+    if (!structure?.nestedStructure) {
+      return 'ESObject | null';
+    }
+
+    const innerType = this.getSendableTypeByStructure(structure.nestedStructure);
+    return `${innerType} | null`;
   }
 
   /**
