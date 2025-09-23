@@ -22,6 +22,7 @@ export namespace ObjectUtils {
    * @param lh The left hand value.
    * @param rh The right hand value.
    * @returns true if two value are equal, false otherwise.
+   * @deprecated This method may be too expensive to be used in performance-sensitive scenarios, use with caution.
    */
   export function deepEquals(lh: ESObject, rh: ESObject): boolean {
     if (lh === rh) {
@@ -51,5 +52,30 @@ export namespace ObjectUtils {
   export function isObject(value: ESObject): boolean {
     return typeof value === 'object' && value !== null;
   }
+
+  /**
+   * Performs a shallow copy of an object's own enumerable properties with string keys.
+   *
+   * Key differences from Object.assign():
+   * 1. Does NOT copy properties with Symbol keys (only handles string keys).
+   * 2. Behavior is otherwise similar for string-keyed enumerable own properties.
+   *
+   * @param source - The source object to copy properties from.
+   * @param target - Optional target object to copy properties into (defaults to a new object).
+   * @returns The target object with copied properties.
+   */
+  export function shallowCopy(source: object, target: object = new Object()): object {
+    const sourceEntries: readonly [string, ESObject][] = Object.entries(source);
+    const length = sourceEntries.length;
+    // Explicitly typed loop to avoid any type.
+    for (let i = 0; i < length; i++) {
+      const entry: readonly [string, ESObject] = sourceEntries[i];
+      const key: string = entry[0];
+      const value: ESObject = entry[1];
+      target[key] = value;
+    }
+    return target;
+  }
+
 }
 

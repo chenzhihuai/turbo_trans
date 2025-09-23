@@ -32,6 +32,10 @@ import TurboTransPerformanceWithoutVerifyType from './TurboTransPerformanceWitho
 import TurboTransPerformanceWithVerifyType from './TurboTransPerformanceWithVerifyType.test';
 import GenericSerialization from './GenericSerialization.test';
 import RequiredDecorator from './RequiredDecorator.test';
+import UnionTypeSerialization from './UnionTypeSerialization.test';
+import SerialNameDecorator from './SerialNameDecorator.test';
+import PolymorphicSerialization from './PolymorphicSerialization.test';
+import CustomSerializer from './CustomSerializer.test';
 
 export default function testsuite() {
   abilityTest();
@@ -42,7 +46,11 @@ export default function testsuite() {
   GenericSerialization();
   ComplexModelTestSuite();
   EnumTestSuite();
+  PolymorphicSerialization();
+  UnionTypeSerialization();
   CoerceInputValuesTestSuite();
+  CustomSerializer();
+  SerialNameDecorator();
   RequiredDecorator();
   SerializationTest();
   JsonNodeTest();

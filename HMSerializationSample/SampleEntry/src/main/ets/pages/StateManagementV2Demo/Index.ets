@@ -1,6 +1,6 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { CellGroup, NavBar, PageRouteConstants } from 'common';
-import { AppGlobalState } from '../../model/state/AppGlobalState';
+import { AppGlobalState } from 'sampleentry/ets/model/state/AppGlobalState';
 import { BatchUpdateOptions, StateManagerV2 } from '../../model/state/StateManagerV2';
 import { LengthMetrics } from '@kit.ArkUI';
 

@@ -1,11 +1,5 @@
 {
   "src": [
-    "pages/Index",
-    "pages/ManualRegisterExample",
-    "pages/PolymorphicExample",
-    "pages/UnionTypeExample",
-    "pages/SerialNameExample",
-    "pages/UndefinedExample",
-    "pages/WithCustomEntryExample"
+    "pages/Index"
   ]
 }

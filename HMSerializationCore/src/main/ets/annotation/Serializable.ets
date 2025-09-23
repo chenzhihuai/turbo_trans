@@ -53,6 +53,7 @@ export interface SerializableOptions {
 
   /**
    * Specifies the deserialization mode.
+   * Only works when Serializable is applied to class.
    * - `coarse` mode:
    *     - Prioritizes speed and performance.
    *     - `ignoreUnknownKeys` option is ineffective, functionally equivalent to being permanently `true`.

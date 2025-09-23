@@ -106,7 +106,7 @@ export class SerializersModuleImpl implements SerializersModule {
     baseClassKey: ClassKey<T>,
     genericTypes: readonly TypeKey<ESObject>[]
   ): Serializer<T> {
-    return new PolymorphicSerializer<T>(baseClassKey, genericTypes);
+    return new PolymorphicSerializer<T>(this, baseClassKey, genericTypes);
   }
 
   private getSerializerFromEntryMap<T>(

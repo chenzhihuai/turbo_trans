@@ -49,6 +49,11 @@ export default function PrimitiveTestSuite() {
       const decoded = HMJSON.decodeFromString<null>(encoded, 'null');
       expect(decoded).assertEqual(null);
     });
+    it('encodeUndefinedProperty_willBeAbsent', 0, () => {
+      const model = new UndefinedPropertyOwner(undefined);
+      const encoded = HMJSON.encodeToString<UndefinedPropertyOwner>(model);
+      expect(encoded).not().assertContain('"p0":');
+    });
     it('decodeAbsentElement_viaUndefined_returnUndefined', 0, () => {
       const encoded = '{}';
       const decoded = HMJSON.decodeFromString<UndefinedPropertyOwner>(encoded, UndefinedPropertyOwner);

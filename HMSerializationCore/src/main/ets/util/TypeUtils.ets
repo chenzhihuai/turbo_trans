@@ -63,6 +63,9 @@ export namespace TypeUtils {
     if (typeof typeKey === 'function') {
       return typeKey.name;
     }
+    if (typeKey.genericTypes.length === 0) {
+      return getDisplayName<T>(typeKey.classKey);
+    }
     return `${getDisplayName<T>(typeKey.classKey)}<${typeKey.genericTypes.map(getDisplayName).join(', ')}>`;
   }
 

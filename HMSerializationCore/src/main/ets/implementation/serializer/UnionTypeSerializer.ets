@@ -12,24 +12,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  BigintSerializer,
-  BooleanSerializer,
-  buildSerialDescriptor,
-  NullSerializer,
-  NumberSerializer,
-  SerialKind,
-  UndefinedSerializer
-} from '../../../../../Index';
 import { Decoder } from '../../interface/Decoding';
 import { Encoder } from '../../interface/Encoding';
 import { SerialDescriptor } from '../../interface/SerialDescriptor';
 import { SerializationError } from '../../interface/SerializationError';
 import { SerializationErrorCodes } from '../../interface/SerializationErrorCodes';
 import { Serializer } from '../../interface/Serializer';
+import { SerialKind } from '../../interface/SerialKind';
 import { ClassKey, FixedTypeKey, GenericClassKey, UnionTypeKey } from '../../interface/TypeKey';
+import { ObjectUtils } from '../../util/ObjectUtils';
 import { TypeUtils } from '../../util/TypeUtils';
+import { buildSerialDescriptor } from '../descriptor/UniversalSerialDescriptor';
+import { BigintSerializer } from './BigintSerializer';
+import { BooleanSerializer } from './BooleanSerializer';
+import { NullSerializer } from './NullSerializer';
+import { NumberSerializer } from './NumberSerializer';
 import { StringSerializer } from './StringSerializer';
+import { UndefinedSerializer } from './UndefinedSerializer';
 
 /**
  * @brief The serializer for union type serialization and deserialization.
@@ -82,8 +81,14 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
   serialize(encoder: Encoder, value: T): ESObject {
     const concreteSerializer =
       encoder.serializersModule.getConcreteUnionTypeSerializer(this.unionTypeKey, value);
-    const result: ESObject = concreteSerializer.serialize(encoder, value);
+    let result: ESObject = concreteSerializer.serialize(encoder, value);
     if (TypeUtils.isObject(result)) {
+      if (result.constructor !== Object) {
+        // When the actual serializer returns the origin object directly (without creating a new instance),
+        // we create a shallow copy of it and attach a type mark to this copy.
+        // This approach ensures we don't pollute the origin object.
+        result = ObjectUtils.shallowCopy(result, encoder.newObject());
+      }
       result['union_type'] = concreteSerializer.serialDescriptor.serialName;
     }
     return result;
