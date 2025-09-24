@@ -1,0 +1,14 @@
+{
+  "name": "performancebaseline",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "class-transformer": "^0.5.1",
+    "reflect-metadata": "^0.2.0",
+    "@kwai_harmony/quick-transformer": "1.1.2"
+  }
+}
+
