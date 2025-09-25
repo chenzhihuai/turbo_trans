@@ -14,23 +14,16 @@
  */
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import { AnalysisResult, Logger, PropertyInfo, PropertyKind, GenericStructure } from '../../..';
-import { ICodeGenerator } from '../types/GeneratorTypes';
-import { SendableCompatibilityChecker } from '../shared/SendableCompatibilityChecker';
+import { ClassAnalysis, Logger, TypeKind } from '../../..';
+import { ConvertToSendableTypeUtil } from '../../../utils/ConvertToSendableTypeUtil';
+import { ImportManager } from '../shared/ImportManager';
 
-export class SendableClassGenerator implements ICodeGenerator {
-  private readonly compatibilityChecker: SendableCompatibilityChecker;
-
-  constructor() {
-    this.compatibilityChecker = new SendableCompatibilityChecker();
+export class SendableClassGenerator {
+  canHandle(result: ClassAnalysis): boolean {
+    return !!result.decorators.serializable?.generateSendable
   }
 
-  canHandle(result: AnalysisResult): boolean {
-    return this.compatibilityChecker.shouldGenerateSendableClass(result);
-  }
-
-  generate(sourceFile: SourceFile, result: AnalysisResult): void {
-    this.compatibilityChecker.clearDependencies()
+  generate(sourceFile: SourceFile, result: ClassAnalysis, importManager: ImportManager): void {
     // 1. 复制原始类结构
     const originClass = this.getOriginClassDeclaration(result);
 
@@ -53,35 +46,33 @@ export class SendableClassGenerator implements ICodeGenerator {
     this.addSendableConstraints(originClass);
 
     // 8. 添加必要地导入语句
-    this.addNecessaryImports(sourceFile, result);
+    this.addNecessaryImports(result, importManager);
 
     // 9. 将处理后的类添加到目标文件
     sourceFile.addClasses([originClass.getStructure()]);
   }
 
-  private getOriginClassDeclaration(result: AnalysisResult): ClassDeclaration {
+  private getOriginClassDeclaration(result: ClassAnalysis): ClassDeclaration {
     // 创建独立的Project实例来加载源文件
-    const project = new Project({
-      useInMemoryFileSystem: false,
-      compilerOptions: { allowJs: true }
-    });
+    const project = new Project({ useInMemoryFileSystem: false });
 
-    let sourceFile = project.addSourceFileAtPath(result.sourceFilePathAbs);
+    let sourceFile = project.addSourceFileAtPath(result.sourceFilePath);
 
     return sourceFile.getClassOrThrow(result.className);
   }
 
-  private renameSendableClass(classDecl: ClassDeclaration, result: AnalysisResult): void {
+  private renameSendableClass(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     const sendableClassName = this.getSendableClassName(result);
     classDecl.set({ name: sendableClassName });
   }
 
-  private updateInheritanceToSendable(classDecl: ClassDeclaration, result: AnalysisResult): void {
-    const extendsClause = classDecl.getExtends();
-    if (extendsClause && result.inheritanceInfo?.isInherited && result.inheritanceInfo.baseClassName) {
-      const sendableBaseClassName = `Sendable${result.inheritanceInfo.baseClassName}`;
-      extendsClause.setExpression(sendableBaseClassName);
+  private updateInheritanceToSendable(classDecl: ClassDeclaration, result: ClassAnalysis): void {
+    if (!result.inheritance.isInherited) {
+      return
     }
+    const extendsClause = classDecl.getExtendsOrThrow();
+    const sendableBaseClassName = `Sendable${result.inheritance.baseClassAnalysis?.className}`;
+    extendsClause.setExpression(sendableBaseClassName);
   }
 
   private removeAllDecorators(classDecl: ClassDeclaration): void {
@@ -98,24 +89,24 @@ export class SendableClassGenerator implements ICodeGenerator {
     });
   }
 
-  private convertPropertyTypesToSendable(classDecl: ClassDeclaration, result: AnalysisResult): void {
+  private convertPropertyTypesToSendable(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     const properties = classDecl.getProperties();
 
     properties.forEach(property => {
       const propertyName = property.getName();
 
       // 从分析结果中找到对应的属性信息
-      const propertyInfo = result.properties.find(p => p.name === propertyName);
-      if (!propertyInfo) {
+      const propertyAnalysis = result.properties.find(p => p.name === propertyName);
+      if (!propertyAnalysis) {
         Logger.warn(`未找到属性 ${propertyName} 的分析信息`);
         return;
       }
 
       // 转换类型为Sendable兼容类型
-      const sendableType = this.convertToSendableType(propertyInfo);
-      if (sendableType !== propertyInfo.tsTypeText) {
+      const sendableType = ConvertToSendableTypeUtil.convertToSendableType(propertyAnalysis.type.structure);
+      if (sendableType !== propertyAnalysis.type.structure.sourceText) {
         property.setType(sendableType);
-        Logger.debug(`属性 ${propertyName} 类型从 ${propertyInfo.tsTypeText} 转换为 ${sendableType}`);
+        Logger.debug(`属性 ${propertyName} 类型从 ${propertyAnalysis.type.structure.sourceText} 转换为 ${sendableType}`);
       }
 
       // 处理默认值中的构造函数调用
@@ -133,129 +124,40 @@ export class SendableClassGenerator implements ICodeGenerator {
 
   private addSendableConstraints(classDecl: ClassDeclaration): void {
     // 添加@Sendable装饰器
-    classDecl.addDecorator({
-      name: 'Sendable'
-    });
+    classDecl.addDecorator({ name: 'Sendable' });
 
     // 实现lang.ISendable接口
     classDecl.addImplements('lang.ISendable');
   }
 
-  private convertToSendableType(property: PropertyInfo): string {
-    const compatibility = this.compatibilityChecker.checkProperty(property);
-
-    if (!compatibility.isCompatible) {
-      Logger.warn(`属性 ${property.name} 不兼容，使用原始类型`);
-      return property.tsTypeText;
-    }
-
-    if (compatibility.suggestedType) {
-      return compatibility.suggestedType;
-    }
-
-    // 使用GenericStructure进行类型转换
-    return this.convertTypeByStructure(property.genericStructure, property);
-  }
-
-  /**
-   * 根据GenericStructure递归转换类型
-   */
-  private convertTypeByStructure(structure: GenericStructure | undefined, property: PropertyInfo): string {
-    if (!structure) {
-      // 如果没有GenericStructure，则根据PropertyKind进行基本处理
-      return this.convertBasicType(property);
-    }
-
-    switch (structure.kind) {
-      case PropertyKind.ARRAY:
-        return this.convertArrayTypeFromStructure(structure);
-
-      case PropertyKind.MAP:
-        return this.convertMapTypeFromStructure(structure);
-
-      case PropertyKind.SET:
-        return this.convertSetTypeFromStructure(structure);
-
-      case PropertyKind.OBJECT:
-        return this.convertObjectTypeFromStructure(structure);
-
-      case PropertyKind.UNION:
-        return this.convertUnionTypeFromStructure(structure);
-
-      case PropertyKind.OPTIONAL:
-        return this.convertOptionalTypeFromStructure(structure);
-
-      case PropertyKind.NULLABLE:
-        return this.convertNullableTypeFromStructure(structure);
-
-      case PropertyKind.ENUM:
-        return structure.originalTypeText;
-      case PropertyKind.GENERIC:
-        return structure.originalTypeText
-
-      case PropertyKind.STRING:
-      case PropertyKind.NUMBER:
-      case PropertyKind.BOOLEAN:
-      case PropertyKind.BIGINT:
-      case PropertyKind.NULL:
-      case PropertyKind.UNDEFINED:
-        return structure.originalTypeText;
-
-      default:
-        Logger.warn(`未知类型: ${structure.kind}, 使用原始类型`);
-        return structure.originalTypeText;
-    }
-  }
-
-  /**
-   * 转换基本类型（没有GenericStructure的情况）
-   */
-  private convertBasicType(property: PropertyInfo): string {
-    switch (property.kind) {
-      case PropertyKind.OBJECT:
-        // 如果是对象但没有GenericStructure，尝试从类型文本推断
-        if (this.isObjectType(property.tsTypeText)) {
-          return `Sendable${property.tsTypeText}`;
-        }
-        return property.tsTypeText;
-
-      default:
-        return property.tsTypeText;
-    }
-  }
-
-  private getSendableClassName(result: AnalysisResult): string {
+  private getSendableClassName(result: ClassAnalysis): string {
     return `Sendable${result.className}`;
   }
 
-  private addNecessaryImports(targetSourceFile: SourceFile, result: AnalysisResult): void {
-    // 1. 根据属性中使用的对象类型添加Sendable导入
-    const usedSendableClasses = this.compatibilityChecker.getDependencies();
+  private addNecessaryImports(result: ClassAnalysis, importManager: ImportManager): void {
+    // 1. 处理类导入
+    result.properties.forEach(property => {
+      property.type.dependencies.forEach(dependency => {
+        if (dependency.typeKind === TypeKind.CLASS) {
+          importManager.registerCustomImport('./Sendable' + dependency.typeName,'Sendable'+ dependency.typeName)
+        } else {
+          importManager.registerCustomTypeImport(dependency.source.sourceFilePath!, dependency.typeName)
+        }
+      })
+    })
 
-    if (result.inheritanceInfo?.isInherited && result.inheritanceInfo.baseClassName) {
-      const sendableBaseClassName = `Sendable${result.inheritanceInfo.baseClassName}`;
-      usedSendableClasses.add(sendableBaseClassName);
+    const baseClass = result.inheritance.baseClassAnalysis
+    if (baseClass) {
+      importManager.registerCustomImport('./Sendable' + baseClass.className,'Sendable'+ baseClass.className)
     }
-
-    Array.from(usedSendableClasses).forEach(className => {
-      targetSourceFile.addImportDeclaration({
-        moduleSpecifier: `./${className}`,
-        namedImports: [className]
-      });
-    });
-
     // 2. 检查是否需要collections导入
     const needsCollections = this.needsCollectionsImport(result);
     if (needsCollections) {
-      targetSourceFile.addImportDeclaration({
-        moduleSpecifier: '@kit.ArkTS',
-        namedImports: ['collections']
-      });
-      Logger.debug('添加了collections导入语句');
+      importManager.registerArkTSImports(['collections'])
     }
   }
 
-  private convertConstructorParameterTypes(classDecl: ClassDeclaration, result: AnalysisResult): void {
+  private convertConstructorParameterTypes(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     const constructors = classDecl.getConstructors();
 
     constructors.forEach(constructor => {
@@ -265,208 +167,20 @@ export class SendableClassGenerator implements ICodeGenerator {
         const paramName = parameter.getName();
 
         // 从分析结果中找到对应的属性信息
-        const propertyInfo = result.properties.find(p => p.name === paramName);
-        if (!propertyInfo) {
+        const propertyAnalysis = result.properties.find(p => p.name === paramName);
+        if (!propertyAnalysis) {
           Logger.warn(`未找到构造函数参数 ${paramName} 的分析信息`);
           return;
         }
 
         // 转换参数类型为Sendable兼容类型
-        const sendableType = this.convertToSendableType(propertyInfo);
-        if (sendableType !== propertyInfo.tsTypeText) {
+        const sendableType = ConvertToSendableTypeUtil.convertToSendableType(propertyAnalysis.type.structure);
+        if (sendableType !== propertyAnalysis.type.structure.sourceText) {
           parameter.setType(sendableType);
-          Logger.debug(`构造函数参数 ${paramName} 类型从 ${propertyInfo.tsTypeText} 转换为 ${sendableType}`);
+          Logger.debug(`构造函数参数 ${paramName} 类型从 ${propertyAnalysis.type.structure.sourceText} 转换为 ${sendableType}`);
         }
       });
     });
-  }
-
-  /**
-   * 基于GenericStructure转换数组类型
-   */
-  private convertArrayTypeFromStructure(structure: GenericStructure): string {
-    if (!structure.nestedStructure) {
-      Logger.warn('数组类型缺少nestedStructure，使用默认类型');
-      return 'collections.Array<ESObject>';
-    }
-
-    const elementType = this.convertTypeByStructure(structure.nestedStructure, {
-      name: 'arrayElement',
-      tsTypeText: structure.nestedStructure.originalTypeText,
-      kind: structure.nestedStructure.kind,
-      isMust: false,
-      isRequired: false,
-      isTransient: false,
-      genericStructure: structure.nestedStructure
-    });
-
-    return `collections.Array<${elementType}>`;
-  }
-
-  /**
-   * 基于GenericStructure转换对象类型
-   */
-  private convertObjectTypeFromStructure(structure: GenericStructure): string {
-    if (!structure.objectInfo) {
-      Logger.warn('对象类型缺少objectInfo，使用原始类型');
-      return structure.originalTypeText;
-    }
-
-    return `Sendable${structure.objectInfo.objectName}`;
-  }
-
-  /**
-   * 基于GenericStructure转换联合类型
-   */
-  private convertUnionTypeFromStructure(structure: GenericStructure): string {
-    if (!structure.unionTypeInfo) {
-      Logger.warn('联合类型缺少unionTypeInfo，使用原始类型');
-      return structure.originalTypeText;
-    }
-
-    const { memberTypes, memberKinds } = structure.unionTypeInfo;
-    const convertedTypes: string[] = [];
-
-    Logger.debug(`转换联合类型: ${structure.originalTypeText}, 成员: [${memberTypes.join(', ')}]`);
-
-    for (let i = 0; i < memberTypes.length; i++) {
-      const memberType = memberTypes[i];
-      const memberKind = memberKinds[i];
-
-      Logger.debug(`处理联合成员 ${i}: ${memberType} (kind: ${memberKind})`);
-
-      // 为每个成员类型创建临时的GenericStructure
-      const memberStructure: GenericStructure = {
-        kind: memberKind,
-        originalTypeText: memberType,
-        dependencies: [],
-        depth: 0
-      };
-
-      // 如果是对象类型，转换为Sendable版本
-      if (memberKind === PropertyKind.OBJECT && this.isObjectType(memberType)) {
-        const convertedType = `Sendable${memberType}`;
-        convertedTypes.push(convertedType);
-        Logger.debug(`对象类型转换: ${memberType} -> ${convertedType}`);
-      } else {
-        // 其他类型递归处理
-        const convertedType = this.convertTypeByStructure(memberStructure, {
-          name: 'unionMember',
-          tsTypeText: memberType,
-          kind: memberKind,
-          isMust: false,
-          isRequired: false,
-          isTransient: false,
-          genericStructure: memberStructure
-        });
-        convertedTypes.push(convertedType);
-        Logger.debug(`其他类型处理: ${memberType} -> ${convertedType}`);
-      }
-    }
-
-    const result = convertedTypes.join(' | ');
-    Logger.debug(`联合类型转换结果: ${structure.originalTypeText} -> ${result}`);
-    return result;
-  }
-
-  /**
-   * 基于GenericStructure转换Map类型
-   */
-  private convertMapTypeFromStructure(structure: GenericStructure): string {
-    if (!structure.keyStructure || !structure.valueStructure) {
-      Logger.warn('Map类型缺少keyStructure或valueStructure，使用默认类型');
-      return 'collections.Map<string, ESObject>';
-    }
-
-    const keyType = this.convertTypeByStructure(structure.keyStructure, {
-      name: 'mapKey',
-      tsTypeText: structure.keyStructure.originalTypeText,
-      kind: structure.keyStructure.kind,
-      isMust: false,
-      isRequired: false,
-      isTransient: false,
-      genericStructure: structure.keyStructure
-    });
-
-    const valueType = this.convertTypeByStructure(structure.valueStructure, {
-      name: 'mapValue',
-      tsTypeText: structure.valueStructure.originalTypeText,
-      kind: structure.valueStructure.kind,
-      isMust: false,
-      isRequired: false,
-      isTransient: false,
-      genericStructure: structure.valueStructure
-    });
-
-    return `collections.Map<${keyType}, ${valueType}>`;
-  }
-
-  /**
-   * 基于GenericStructure转换Set类型
-   */
-  private convertSetTypeFromStructure(structure: GenericStructure): string {
-    if (!structure.nestedStructure) {
-      Logger.warn('Set类型缺少nestedStructure，使用默认类型');
-      return 'collections.Set<ESObject>';
-    }
-
-    const elementType = this.convertTypeByStructure(structure.nestedStructure, {
-      name: 'setElement',
-      tsTypeText: structure.nestedStructure.originalTypeText,
-      kind: structure.nestedStructure.kind,
-      isMust: false,
-      isRequired: false,
-      isTransient: false,
-      genericStructure: structure.nestedStructure
-    });
-
-    return `collections.Set<${elementType}>`;
-  }
-
-  /**
-   * 基于GenericStructure转换Optional类型 (T | undefined)
-   */
-  private convertOptionalTypeFromStructure(structure: GenericStructure): string {
-    if (!structure.nestedStructure) {
-      Logger.warn('Optional类型缺少nestedStructure，使用原始类型');
-      return structure.originalTypeText;
-    }
-
-    const innerType = this.convertTypeByStructure(structure.nestedStructure, {
-      name: 'optionalInner',
-      tsTypeText: structure.nestedStructure.originalTypeText,
-      kind: structure.nestedStructure.kind,
-      isMust: false,
-      isRequired: false,
-      isTransient: false,
-      genericStructure: structure.nestedStructure
-    });
-
-    // Optional类型保持联合形式: T | undefined
-    return `${innerType} | undefined`;
-  }
-
-  /**
-   * 基于GenericStructure转换Nullable类型 (T | null)
-   */
-  private convertNullableTypeFromStructure(structure: GenericStructure): string {
-    if (!structure.nestedStructure) {
-      Logger.warn('Nullable类型缺少nestedStructure，使用原始类型');
-      return structure.originalTypeText;
-    }
-
-    const innerType = this.convertTypeByStructure(structure.nestedStructure, {
-      name: 'nullableInner',
-      tsTypeText: structure.nestedStructure.originalTypeText,
-      kind: structure.nestedStructure.kind,
-      isMust: false,
-      isRequired: false,
-      isTransient: false,
-      genericStructure: structure.nestedStructure
-    });
-
-    // Nullable类型保持联合形式: T | null
-    return `${innerType} | null`;
   }
 
   private isObjectType(typeName: string): boolean {
@@ -491,9 +205,9 @@ export class SendableClassGenerator implements ICodeGenerator {
     return true;
   }
 
-  private needsCollectionsImport(result: AnalysisResult): boolean {
+  public needsCollectionsImport(result: ClassAnalysis): boolean {
     return result.properties.some(prop => {
-      const typeText = this.convertToSendableType(prop);
+      const typeText = ConvertToSendableTypeUtil.convertToSendableType(prop.type.structure);
       return typeText.includes('collections');
     });
   }

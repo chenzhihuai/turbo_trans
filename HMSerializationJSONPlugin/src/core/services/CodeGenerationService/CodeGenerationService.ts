@@ -13,15 +13,12 @@
  * limitations under the License.
  */
 
-import {IndentationText, Project, QuoteKind} from 'ts-morph';
-import {SourceFileCopyWithInterfaceGenerator} from './generators/SourceFileCopyWithInterfaceGenerator';
-import {SendableClassGenerator} from './generators/SendableClassGenerator';
-import {SerializerGenerator} from './generators/SerializerGenerator';
-import {IGeneratedFile} from './types/GeneratorTypes';
-import {ImportManager} from './shared/ImportManager';
-import {ITaskContext} from '../../interfaces';
-import {AnalysisResult} from '../../Types';
-import {Logger} from '../../logger/Logger';
+import { IndentationText, Project, QuoteKind } from 'ts-morph';
+import { OriginalClassGenerator } from './generators/OriginalClassGenerator';
+import { SendableClassGenerator } from './generators/SendableClassGenerator';
+import { SerializerGenerator } from './generators/SerializerGenerator';
+import { ImportManager } from './shared/ImportManager';
+import { ClassAnalysis, IGeneratedFile, Logger, ITaskContext } from '../..';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 
 /**
@@ -37,7 +34,7 @@ import SerializationPathUtil from '../../utils/SerializationPathUtil';
 export class CodeGenerationService {
   private readonly project: Project;
   private readonly importManger: ImportManager;
-  private readonly sourceFileGenerator: SourceFileCopyWithInterfaceGenerator
+  private readonly originalClassGenerator: OriginalClassGenerator
   private readonly serializerGenerator: SerializerGenerator;
   private readonly sendableGenerator: SendableClassGenerator
 
@@ -51,19 +48,19 @@ export class CodeGenerationService {
 
     this.importManger = new ImportManager();
 
-    this.sourceFileGenerator = new SourceFileCopyWithInterfaceGenerator(this.importManger)
+    this.originalClassGenerator = new OriginalClassGenerator(this.importManger)
     this.serializerGenerator = new SerializerGenerator(this.importManger)
     this.sendableGenerator = new SendableClassGenerator()
   }
 
-  generateForSingleSourceFile(sourcePath: string, results: AnalysisResult[], context: ITaskContext): IGeneratedFile | null {
+  generateForSourceFile(sourcePath: string, results: ClassAnalysis[], context: ITaskContext): IGeneratedFile | null {
     try {
       Logger.debug(`开始为 ${sourcePath} 文件生成代码: ${results.length} 个类`)
-
+      this.importManger.setContext(context);
       // 1. 生成Sendable文件（sendableModel目录）- 包含Sendable类
-      const sendableFilePaths = this.generateSendableModelFiles(results, context);
+      this.generateSendableModelFiles(results, context);
       // 2. 生成主文件（model目录）- 包含原始类、序列化器、convertToSendable方法
-      return this.generateMainModelFile(sourcePath, results, context, sendableFilePaths);
+      return this.generateMainModelFile(sourcePath, results, context);
     } catch (error: any) {
       Logger.error(`${sourcePath} 代码生成失败: ${error.message}\n${error.stack}`)
       throw error
@@ -73,8 +70,8 @@ export class CodeGenerationService {
     }
   }
 
-  private generateMainModelFile(sourceFileAbs: string, results: AnalysisResult[], context: ITaskContext, sendableFilePaths: string[]): IGeneratedFile | null {
-    this.importManger.setContext(context);
+  private generateMainModelFile(sourceFileAbs: string, results: ClassAnalysis[], context: ITaskContext): IGeneratedFile | null {
+    const originalSourceFile = this.project.addSourceFileAtPath(sourceFileAbs);
     // 计算输出路径
     const outputPath = context.mapToOutputPath(sourceFileAbs);
     // 确保输出目录存在
@@ -85,60 +82,53 @@ export class CodeGenerationService {
       return null;
     }
     // 创建输出文件
-    const sourceFile = this.project.createSourceFile(outputPath, '', { overwrite: true });
+    const outputSourceFile = this.project.createSourceFile(outputPath, '', { overwrite: true });
     // 生成原始类结构
-    this.sourceFileGenerator.generate(sourceFile, results)
-    // 生成序列化器和convertToSendable方法
-    for (const analysisResult of results) {
-      this.serializerGenerator.canHandle(analysisResult) && this.serializerGenerator.generate(sourceFile, analysisResult, context)
+    this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results)
+    for (const classAnalysis of results) {
+      this.serializerGenerator.generate(outputSourceFile, classAnalysis, context)
     }
     // 添加导入语句
     this.importManger.getImportDeclarations().forEach(importDeclaration => {
-      sourceFile.addImportDeclaration({
+      outputSourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
         namedImports: [...new Set(importDeclaration.names)]
       })
     })
-    sendableFilePaths.forEach(sendableFilePath => {
-      const moduleSpecifier = SerializationPathUtil.calculateModularImportPath(sendableFilePath, context)
-      const sendableClassName = SerializationPathUtil.basename(moduleSpecifier, '.ets')
-      sourceFile.addImportDeclaration({
-        moduleSpecifier,
-        namedImports: [sendableClassName]
-      })
-    })
     // 格式化代码
-    sourceFile.formatText();
+    outputSourceFile.formatText();
     // 保存文件
-    sourceFile.saveSync();
+    outputSourceFile.saveSync();
     // 返回生成结果
     return {
       sourcePath: sourceFileAbs,
       outputPath,
-      contentLength: sourceFile.getFullText().length,
+      contentLength: outputSourceFile.getFullText().length,
       serializerCount: results.length,
       generatedAt: Date.now()
     };
   }
 
-  private generateSendableModelFiles(results: AnalysisResult[], context: ITaskContext): string[] {
-    const sendableFilePath: string[] = []
-    for (const analysisResult of results) {
-      if (this.sendableGenerator.canHandle(analysisResult)) {
-        sendableFilePath.push(this.generateSingleSendableFile(analysisResult, context))
+  private generateSendableModelFiles(results: ClassAnalysis[], context: ITaskContext): void {
+    for (const classAnalysis of results) {
+      if (this.sendableGenerator.canHandle(classAnalysis)) {
+        this.generateSendableFile(classAnalysis, context)
       }
     }
-    return sendableFilePath
   }
 
-  private generateSingleSendableFile(result: AnalysisResult, context: ITaskContext): string {
+  private generateSendableFile(result: ClassAnalysis, context: ITaskContext): void {
     const sendableOutputPath = SerializationPathUtil.mapToSendableOutputPath(result.className, context);
     context.ensureOutputDirectory(sendableOutputPath);
     const sendableImportManager = new ImportManager();
     sendableImportManager.setContext(context);
     sendableImportManager.registerArkTSImports(['lang']);
     const sendableSourceFile = this.project.createSourceFile(sendableOutputPath, '', { overwrite: true });
-    this.sendableGenerator.generate(sendableSourceFile, result);
+    this.sendableGenerator.generate(sendableSourceFile, result, sendableImportManager);
+    if (this.sendableGenerator.needsCollectionsImport(result)) {
+      this.importManger.registerArkTSImports(['collections']);
+    }
+    this.importManger.registerCustomTypeImport(sendableOutputPath, `Sendable${result.className}`)
     sendableImportManager.getImportDeclarations().forEach(importDeclaration => {
       sendableSourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
@@ -147,8 +137,6 @@ export class CodeGenerationService {
     })
     sendableSourceFile.formatText();
     sendableSourceFile.saveSync();
-
-    return sendableOutputPath
   }
 
   // ============= 验证和清理 =============

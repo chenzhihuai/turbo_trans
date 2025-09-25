@@ -4,18 +4,18 @@
 {{! ===================================================== }}
 
 {{! 序列化名称常量 }}
-const {{serialNameConstant}} = '{{packageInfo.packageName}}/{{packageInfo.relativePath}}/{{className}}.class';
+const {{class.className}}_SERIAL_NAME = '{{serialNameConstant}}';
 
-{{#if isGenericClass}}
+{{#if class.generics.isGeneric}}
 {{! 泛型类：工厂模式 }}
-export class {{className}}Serializer<{{genericParametersString}}> extends Serializer<{{className}}<{{genericParametersString}}>> {
-  readonly serialName: string = {{serialNameConstant}};
+export class {{class.className}}Serializer<{{genericParametersString class.generics.parameters}}> extends Serializer<{{class.className}}<{{genericParametersString class.generics.parameters}}>> {
+  readonly serialName: string = {{class.className}}_SERIAL_NAME;
 
   {{! 属性序列化器声明 }}
   {{#each properties}}
-    {{#unless isTransient}}
-      {{#unless (eqPrimitiveType genericStructure.kind)}}
-      private readonly {{name}}Serializer: {{{generationMetadata.serializerTypeDeclaration}}};
+    {{#unless analysis.decorators.isTransient}}
+      {{#unless (eqPrimitiveType analysis.type.kind)}}
+      private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}};
       {{/unless}}
     {{/unless}}
   {{/each}}
@@ -23,47 +23,45 @@ export class {{className}}Serializer<{{genericParametersString}}> extends Serial
   readonly serialDescriptor: SerialDescriptor;
 
   constructor(
-    {{#each genericParameters}}
-    {{toLowerCase this}}Serializer: Serializer<{{{this}}}>{{#unless @last}},{{/unless}}
+    {{#each class.generics.parameters}}
+    {{toLowerCase this}}Serializer: Serializer<{{this}}>{{#unless @last}},{{/unless}}
     {{/each}}
   ) {
     super();
     {{! 初始化属性序列化器 }}
     {{#each properties}}
-      {{#unless isTransient}}
-        {{#if (eqPrimitiveType genericStructure.kind)}}
-        // 基础类型使用INSTANCE
-        {{else}}
-        this.{{name}}Serializer = {{{generationMetadata.instantiationTemplate}}};
-        {{/if}}
+      {{#unless analysis.decorators.isTransient}}
+        {{#unless (eqPrimitiveType analysis.type.kind)}}
+        this.{{analysis.name}}Serializer = {{serializer.instantiationTemplate}};
+        {{/unless}}
       {{/unless}}
     {{/each}}
 
     this.serialDescriptor = buildClassSerialDescriptor(
-      {{serialNameConstant}},
+      {{class.className}}_SERIAL_NAME,
       builder => {
         {{#each properties}}
-          {{#unless isTransient}}
+          {{#unless analysis.decorators.isTransient}}
             {{! 处理数字属性名的特殊情况 }}
-            {{#if (isNumericPropertyName (formatPropertyName this))}}
+            {{#if (isNumericPropertyName (formatPropertyName analysis))}}
             builder.element({
-              elementName: '{{formatPropertyName this}}',
-              elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName this}}'),
+              elementName: '{{formatPropertyName analysis}}',
+              elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
               descriptor:
-                {{#if (eqPrimitiveType genericStructure.kind)}}
-                  {{generationMetadata.serializerName}}.INSTANCE.serialDescriptor
+                {{#if (eqPrimitiveType analysis.type.kind)}}
+                  {{serializer.name}}.INSTANCE.serialDescriptor
                 {{else}}
-                  this.{{name}}Serializer.serialDescriptor
+                  this.{{analysis.name}}Serializer.serialDescriptor
                 {{/if}}
             });
             {{else}}
             builder.element({
-              elementName: '{{formatPropertyName this}}',
+              elementName: '{{formatPropertyName analysis}}',
               descriptor:
-                {{#if (eqPrimitiveType genericStructure.kind)}}
-                  {{generationMetadata.serializerName}}.INSTANCE.serialDescriptor
+                {{#if (eqPrimitiveType analysis.type.kind)}}
+                  {{serializer.name}}.INSTANCE.serialDescriptor
                 {{else}}
-                  this.{{name}}Serializer.serialDescriptor
+                  this.{{analysis.name}}Serializer.serialDescriptor
                 {{/if}}
             });
             {{/if}}
@@ -73,34 +71,34 @@ export class {{className}}Serializer<{{genericParametersString}}> extends Serial
   }
 {{else}}
 {{! 非泛型类：单例模式 }}
-export class {{className}}Serializer extends Serializer<{{className}}> {
-  static readonly INSTANCE = new {{className}}Serializer();
-  readonly serialName: string = {{serialNameConstant}};
+export class {{class.className}}Serializer extends Serializer<{{class.className}}> {
+  static readonly INSTANCE = new {{class.className}}Serializer();
+  readonly serialName: string = {{class.className}}_SERIAL_NAME;
 
   {{! 属性序列化器声明 }}
   {{#each properties}}
-    {{#unless isTransient}}
-      private readonly {{name}}Serializer = {{{generationMetadata.instantiationTemplate}}};
+    {{#unless analysis.decorators.isTransient}}
+      private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
     {{/unless}}
   {{/each}}
 
   {{! 序列描述符构建 }}
   readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
-    {{serialNameConstant}},
+    {{class.className}}_SERIAL_NAME,
     builder => {
       {{#each properties}}
-        {{#unless isTransient}}
+        {{#unless analysis.decorators.isTransient}}
           {{! 处理数字属性名的特殊情况 }}
-          {{#if (isNumericPropertyName (formatPropertyName this))}}
+          {{#if (isNumericPropertyName (formatPropertyName analysis))}}
           builder.element({
-            elementName: '{{formatPropertyName this}}',
-            elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName this}}'),
-            descriptor: this.{{name}}Serializer.serialDescriptor
+            elementName: '{{formatPropertyName analysis}}',
+            elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
+            descriptor: this.{{analysis.name}}Serializer.serialDescriptor
           });
           {{else}}
           builder.element({
-            elementName: '{{formatPropertyName this}}',
-            descriptor: this.{{name}}Serializer.serialDescriptor
+            elementName: '{{formatPropertyName analysis}}',
+            descriptor: this.{{analysis.name}}Serializer.serialDescriptor
           });
           {{/if}}
         {{/unless}}
@@ -114,7 +112,7 @@ export class {{className}}Serializer extends Serializer<{{className}}> {
 {{/if}}
 
   {{! 序列化方法：返回ESObject }}
-  serialize(encoder: Encoder, value: {{#if isGenericClass}}{{className}}<{{genericParametersString}}>{{else}}{{className}}{{/if}}): ESObject {
+  serialize(encoder: Encoder, value: {{#if class.generics.isGeneric}}{{class.className}}<{{genericParametersString class.generics.parameters}}>{{else}}{{class.className}}{{/if}}): ESObject {
     {{#if (canReturnDirectly properties)}}
     {{! 性能优化：只包含基础类型时直接返回对象 }}
     return value;
@@ -123,14 +121,14 @@ export class {{className}}Serializer extends Serializer<{{className}}> {
     const result = encoder.newObject();
 
     {{#each properties}}
-      {{#unless isTransient}}
+      {{#unless analysis.decorators.isTransient}}
         {{! 根据类型选择编码方法 }}
-        {{#if (eqEmptyType genericStructure.kind)}}
-        encoder.{{generationMetadata.encodeMethod}}(result, keys[{{@index}}]);
-        {{else if (eqPrimitiveType genericStructure.kind)}}
-        encoder.{{generationMetadata.encodeMethod}}(result, keys[{{@index}}], value.{{name}});
+        {{#if (eqEmptyType analysis.type.kind)}}
+        encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}]);
+        {{else if (eqPrimitiveType analysis.type.kind)}}
+        encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], value.{{analysis.name}});
         {{else}}
-        encoder.encodeSerializableElement(result, keys[{{@index}}], this.{{name}}Serializer, value.{{name}});
+        encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], this.{{analysis.name}}Serializer, value.{{analysis.name}});
         {{/if}}
       {{/unless}}
     {{/each}}
@@ -140,89 +138,66 @@ export class {{className}}Serializer extends Serializer<{{className}}> {
   }
 
   {{! 反序列化方法：简化的默认值处理 }}
-  deserialize(decoder: Decoder, plain: ESObject): {{#if isGenericClass}}{{className}}<{{genericParametersString}}>{{else}}{{className}}{{/if}} {
+  deserialize(decoder: Decoder, plain: ESObject): {{#if class.generics.isGeneric}}{{class.className}}<{{genericParametersString class.generics.parameters}}>{{else}}{{class.className}}{{/if}} {
     const keys = this.serialDescriptor.elementDecodingNames;
 
     {{! 解码构造函数属性（直接反序列化）}}
-    {{#each ctorParameters}}
-    const {{name}}Value = {{#if (eqPrimitiveType genericStructure.kind)}}decoder.{{generationMetadata.decodeMethod}}(plain[keys[{{getPropertyIndex this ../properties}}]]){{else}}this.{{name}}Serializer.deserialize(decoder, plain[keys[{{getPropertyIndex this ../properties}}]]){{/if}};
+    const result = new {{class.className}}(
+    {{#each (getCtorProperties class.constructorParams properties)}}
+      {{#unless analysis.decorators.isTransient}}
+        {{#if (eqPrimitiveType analysis.type.kind)}}decoder.{{serializer.decodeMethod}}(plain[keys[{{getPropertyIndex this ../properties}}]]){{else}}this.{{analysis.name}}Serializer.deserialize(decoder, plain[keys[{{getPropertyIndex this ../properties}}]]){{/if}}{{#if serializer.needsTypeAssertion}} as {{analysis.type.structure.sourceText}}{{/if}}{{#unless @last}},{{/unless}}
+      {{/unless}}
     {{/each}}
-
-    {{! 解码非构造函数属性（需要判断默认值）}}
-    {{#each postConstructorAssignments}}
-    let {{name}}Value: {{{tsTypeText}}};
-    const {{name}}PlainValue: ESObject = plain[keys[{{getPropertyIndex this ../properties}}]];
-    {{#if defaultValue}}
-    {{! 有默认值的属性 }}
-    {{#if (containsUndefined tsTypeText)}}
-    {{name}}Value = {{name}}PlainValue === undefined ? {{defaultValue}} :
-    {{else}}
-    {{name}}Value = {{name}}PlainValue === undefined ? {{defaultValue}} :
-    {{/if}}
-      {{#if (eqPrimitiveType genericStructure.kind)}}
-      decoder.{{generationMetadata.decodeMethod}}({{name}}PlainValue);
-      {{else}}
-      this.{{name}}Serializer.deserialize(decoder, {{name}}PlainValue);
-      {{/if}}
-    {{else}}
-    {{! 无默认值的属性 }}
-    {{#if (containsUndefined tsTypeText)}}
-    {{name}}Value = {{name}}PlainValue === undefined ? undefined :
-    {{else}}
-    {{name}}Value = {{name}}PlainValue === undefined ? null :
-    {{/if}}
-      {{#if (eqPrimitiveType genericStructure.kind)}}
-      decoder.{{generationMetadata.decodeMethod}}({{name}}PlainValue);
-      {{else}}
-      this.{{name}}Serializer.deserialize(decoder, {{name}}PlainValue);
-      {{/if}}
-    {{/if}}
-    {{/each}}
-
-    {{! 构造函数参数（形参名和属性名一致）}}
-    const result = new {{className}}(
-      {{#each ctorParameters}}
-      {{name}}Value{{#if (needsTypeAssertion this)}} as {{{tsTypeText}}}{{/if}},
-      {{/each}}
     );
 
     {{! 可选属性赋值（构造函数外的属性）}}
-    {{#each postConstructorAssignments}}
-    result.{{name}} = {{name}}Value{{#if (needsTypeAssertion this)}} as {{{tsTypeText}}}{{/if}};
+    {{#each (postConstructorAssignments class.constructorParams properties)}}
+      {{#unless analysis.decorators.isTransient}}
+        const {{analysis.name}}PlainValue: ESObject = plain[keys[{{getPropertyIndex this ../properties}}]];
+        {{#if analysis.defaultValue}}
+        {{! 有默认值的属性 }}
+        result.{{analysis.name}} = {{analysis.name}}PlainValue === undefined ? {{analysis.defaultValue}} :
+          {{#if (eqPrimitiveType analysis.type.kind)}}decoder.{{serializer.decodeMethod}}(plain[keys[{{getPropertyIndex this ../properties}}]]){{else}}this.{{analysis.name}}Serializer.deserialize(decoder, plain[keys[{{getPropertyIndex this ../properties}}]]){{/if}}{{#if serializer.needsTypeAssertion}} as {{analysis.type.structure.sourceText}}{{/if}};
+        {{else}}
+        {{! 无默认值的属性 }}
+        result.{{analysis.name}} = {{analysis.name}}PlainValue === undefined ? undefined :
+          {{#if (eqPrimitiveType analysis.type.kind)}}decoder.{{serializer.decodeMethod}}(plain[keys[{{getPropertyIndex this ../properties}}]]){{else}}this.{{analysis.name}}Serializer.deserialize(decoder, plain[keys[{{getPropertyIndex this ../properties}}]]){{/if}}{{#if serializer.needsTypeAssertion}} as {{analysis.type.structure.sourceText}}{{/if}};
+        {{/if}}
+      {{/unless}}
     {{/each}}
 
     return result;
   }
 }
 
-{{#if isGenericClass}}
+{{#if class.generics.isGeneric}}
 {{! 基于 BaseSerializerFactory 的工厂类 }}
-export class {{className}}SerializerFactory extends BaseSerializerFactory<{{className}}<{{{genericParametersESObjString}}}>> {
+export class {{class.className}}SerializerFactory extends BaseSerializerFactory<{{class.className}}<{{genericParametersESObjString class.generics.parameters}}>> {
 
   protected getSerialName(): string {
-    return {{serialNameConstant}};
+    return '{{serialNameConstant}}';
   }
 
   protected getRequiredSerializersCount(): number {
-    return {{genericParameters.length}};
+    return {{class.generics.parameters.length}};
   }
 
-  protected newSerializer(genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<{{className}}<{{{genericParametersESObjString}}}>> {
-    return new {{className}}Serializer<{{{genericParametersESObjString}}}>(
-      {{#each genericParameters}}
+  protected newSerializer(genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<{{class.className}}<{{genericParametersESObjString class.generics.parameters}}>> {
+    return new {{class.className}}Serializer<{{genericParametersESObjString class.generics.parameters}}>(
+      {{#each class.generics.parameters}}
       genericArgumentsSerializers[{{@index}}]{{#unless @last}},{{/unless}}
       {{/each}}
     );
   }
 
   protected getSerializerName(): string {
-    return {{className}}Serializer.name;
+    return {{class.className}}Serializer.name;
   }
 }
 
 {{! 工厂注册 }}
-registerAutoGeneratedSerializerEntry({{className}}, new {{className}}SerializerFactory());
+registerAutoGeneratedSerializerEntry({{class.className}}, new {{class.className}}SerializerFactory());
 {{else}}
 {{! 单例注册 }}
-registerAutoGeneratedSerializerEntry({{className}}, {{className}}Serializer.INSTANCE);
+registerAutoGeneratedSerializerEntry({{class.className}}, {{class.className}}Serializer.INSTANCE);
 {{/if}}

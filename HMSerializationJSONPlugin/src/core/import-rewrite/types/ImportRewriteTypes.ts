@@ -15,7 +15,6 @@
 
 import { ImportDeclaration } from 'ts-morph';
 import { ITaskContext, ImportRewriteOptions } from '../..';
-import { AnalysisResult } from '../../Types';
 
 /**
  * 生成文件信息映射

@@ -15,7 +15,12 @@
 
 import * as Handlebars from 'handlebars';
 import SerializationPathUtil from '../../../../utils/SerializationPathUtil';
-import { DeserializationMode } from '../../../../Types';
+import {
+  ConstructorParam,
+  DeserializationMode, PropertyAnalysis,
+  PropertyGenerationInfo,
+  PropertyKind
+} from '../../../..';
 
 export class HandlebarsTemplateEngine {
   private readonly templates = new Map<string, HandlebarsTemplateDelegate>();
@@ -34,11 +39,7 @@ export class HandlebarsTemplateEngine {
       throw new Error(`Template '${templateName}' not found. Available templates: [${Array.from(this.templates.keys()).join(', ')}]`);
     }
 
-    try {
-      return template(context);
-    } catch (error) {
-      throw new Error(`Failed to render template '${templateName}': ${error instanceof Error ? error.message : String(error)}`);
-    }
+    return template(context);
   }
 
   registerTemplate(): void {
@@ -81,8 +82,8 @@ export class HandlebarsTemplateEngine {
       return Array.isArray(args) && args.length > 0 ? `<${args.join(', ')}>` : '';
     });
 
-    this.registerHelper('formatPropertyName', (property: any) => {
-      return property.serialName || property.name;
+    this.registerHelper('formatPropertyName', (property: PropertyAnalysis) => {
+      return property.decorators.serialName || property.name;
     });
 
     this.registerHelper('toLowerCase', (str: string) => {
@@ -98,18 +99,18 @@ export class HandlebarsTemplateEngine {
     });
 
     // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
-    this.registerHelper('canReturnDirectly', (properties: any[]) => {
+    this.registerHelper('canReturnDirectly', (properties: PropertyGenerationInfo[]) => {
       if (!Array.isArray(properties)) return false;
 
-      return properties.every(prop => {
+      return properties.map(item => item.analysis).every(prop => {
         // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
-        if (prop.isTransient) return false;
+        if (prop.decorators.isTransient) return false;
 
         // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
-        if (prop.serialName && prop.serialName !== prop.name) return false;
+        if (prop.decorators.serialName && prop.decorators.serialName !== prop.name) return false;
 
         // 条件1: All properties are basic type（null, boolean, number, string, bigint）
-        const kind = prop.genericStructure?.kind;
+        const kind = prop.type?.kind;
         const primitives = ['null', 'boolean', 'number', 'string', 'bigint'];
         if (!primitives.includes(kind)) return false;
 
@@ -117,19 +118,38 @@ export class HandlebarsTemplateEngine {
         if (kind === 'undefined') return false;
 
         // 条件3: No union type property - 检查是否为联合类型
-        if (prop.tsTypeText && prop.tsTypeText.includes('|')) return false;
+        if (prop.type.kind === PropertyKind.UNION) return false;
 
         return true;
       });
     });
 
-    this.registerHelper('getPropertyIndex', (property: any, properties: any[]) => {
-      return properties.findIndex(p => p.name === property.name);
+    this.registerHelper('getPropertyIndex', (property: PropertyGenerationInfo, properties: PropertyGenerationInfo[]) => {
+      return properties.findIndex(p => p.analysis.name === property.analysis.name);
     });
 
-    // 判断是否需要类型断言（主要用于枚举类型）
-    this.registerHelper('needsTypeAssertion', (property: any) => {
-      return property.genericStructure?.kind === 'enum';
-    });
+    this.registerHelper('genericParametersString', (parameters: string[]) =>{
+      return parameters.join(', ');
+    })
+
+    this.registerHelper('genericParametersESObjString', (parameters: string[]) =>{
+      return parameters.map(() => 'ESObject').join(', ');
+    })
+
+    this.registerHelper('getCtorProperties', (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) =>{
+      return constructorParam.map(param => {
+        const prop = properties.find(p => p.analysis.name === param.name)
+        if (!prop) {
+          throw new Error(`构造函数形参与属性名不一致---> ${param.name}`);
+        }
+        return prop
+      });
+    })
+
+    this.registerHelper('postConstructorAssignments', (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) =>{
+      return properties.filter(prop => {
+        return !constructorParam.some((cp) => cp.name === prop.analysis.name)
+      })
+    })
   }
 }

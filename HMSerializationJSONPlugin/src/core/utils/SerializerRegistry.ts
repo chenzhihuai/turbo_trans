@@ -13,232 +13,255 @@
  * limitations under the License.
  */
 
-import { PropertyInfo, PropertyKind, SerializerMetadata } from '../Types';
-import { StringConstants } from '../constants';
-import { TypeDetectionUtils } from './TypeDetectionUtils';
+import { PropertyAnalysis, PropertyKind, SerializerMetadata, TypeStructure, StringConstants } from '..';
 
 export class SerializerRegistry {
   private static readonly SERIALIZER_MAPPINGS = new Map<PropertyKind, SerializerMetadata>([
     // 基础类型序列化器 - 单例模式
     [PropertyKind.BOOLEAN, {
       name: StringConstants.BOOLEAN_SERIALIZER,
+      typeDeclaration: StringConstants.BOOLEAN_SERIALIZER,
+      instantiationTemplate: `${StringConstants.BOOLEAN_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`,
+      dependencies: [StringConstants.BOOLEAN_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_BOOLEAN_ELEMENT,
       decodeMethod: StringConstants.DECODE_BOOLEAN,
-      instantiationTemplate: `${StringConstants.BOOLEAN_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
+      decoderType: `${StringConstants.TYPE_BIGINT} | ${StringConstants.TYPE_UNDEFINED}`,
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.NUMBER, {
       name: StringConstants.NUMBER_SERIALIZER,
+      typeDeclaration: StringConstants.NUMBER_SERIALIZER,
+      instantiationTemplate: `${StringConstants.NUMBER_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`,
+      dependencies: [StringConstants.NUMBER_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_NUMBER_ELEMENT,
       decodeMethod: StringConstants.DECODE_NUMBER,
-      instantiationTemplate: `${StringConstants.NUMBER_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
+      decoderType: `${StringConstants.TYPE_NUMBER} | ${StringConstants.TYPE_UNDEFINED}`,
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.STRING, {
       name: StringConstants.STRING_SERIALIZER,
+      typeDeclaration: StringConstants.STRING_SERIALIZER,
+      instantiationTemplate: `${StringConstants.STRING_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`,
+      dependencies: [StringConstants.STRING_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_STRING_ELEMENT,
       decodeMethod: StringConstants.DECODE_STRING,
-      instantiationTemplate: `${StringConstants.STRING_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
+      decoderType: `${StringConstants.TYPE_STRING} | ${StringConstants.TYPE_UNDEFINED}`,
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.BIGINT, {
       name: StringConstants.BIGINT_SERIALIZER,
+      typeDeclaration: StringConstants.BIGINT_SERIALIZER,
+      instantiationTemplate: `${StringConstants.BIGINT_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`,
+      dependencies: [StringConstants.BIGINT_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_BIGINT_ELEMENT,
       decodeMethod: StringConstants.DECODE_BIGINT,
-      instantiationTemplate: `${StringConstants.BIGINT_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
+      decoderType: `${StringConstants.TYPE_BIGINT} | ${StringConstants.TYPE_UNDEFINED}`,
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.NULL, {
       name: StringConstants.NULL_SERIALIZER,
+      typeDeclaration: StringConstants.NULL_SERIALIZER,
+      instantiationTemplate: `${StringConstants.NULL_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`,
+      dependencies: [StringConstants.NULL_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_NULL_ELEMENT,
       decodeMethod: StringConstants.DECODE_NULL,
-      instantiationTemplate: `${StringConstants.NULL_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
+      decoderType: `${StringConstants.TYPE_NULL} | ${StringConstants.TYPE_UNDEFINED}`,
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.UNDEFINED, {
       name: StringConstants.UNDEFINED_SERIALIZER,
+      typeDeclaration: StringConstants.UNDEFINED_SERIALIZER,
+      instantiationTemplate: `${StringConstants.UNDEFINED_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`,
+      dependencies: [StringConstants.UNDEFINED_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_UNDEFINED_ELEMENT,
       decodeMethod: StringConstants.DECODE_UNDEFINED,
-      instantiationTemplate: `${StringConstants.UNDEFINED_SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
+      decoderType: `${StringConstants.TYPE_UNDEFINED} | ${StringConstants.TYPE_UNDEFINED}`,
+      needsTypeAssertion: false
     }],
 
     // 集合类型序列化器 - 构造器模式
     [PropertyKind.ARRAY, {
       name: StringConstants.ARRAY_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.ARRAY_SERIALIZER}<{{elementType}}>({{elementSerializer}})`,
+      dependencies: [StringConstants.ARRAY_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `new ${StringConstants.ARRAY_SERIALIZER}<{{elementType}}>({{elementSerializer}})`
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.SET, {
       name: StringConstants.SET_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.SET_SERIALIZER}<{{elementType}}>({{elementSerializer}})`,
+      dependencies: [StringConstants.SET_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `new ${StringConstants.SET_SERIALIZER}<{{elementType}}>({{elementSerializer}})`
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.MAP, {
       name: StringConstants.MAP_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.MAP_SERIALIZER}<{{keyType}}, {{valueType}}>({{keySerializer}}, {{valueSerializer}})`,
+      dependencies: [StringConstants.MAP_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `new ${StringConstants.MAP_SERIALIZER}<{{keyType}}, {{valueType}}>({{keySerializer}}, {{valueSerializer}})`
+      decoderType: '',
+      needsTypeAssertion: false
+    }],
+
+    [PropertyKind.RECORD, {
+      name: StringConstants.RECORD_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.RECORD_SERIALIZER}<{{keyType}}, {{valueType}}>({{keySerializer}}, {{valueSerializer}})`,
+      dependencies: [StringConstants.RECORD_SERIALIZER],
+      encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     // 复杂类型序列化器 - 构造器模式
     [PropertyKind.UNION, {
       name: StringConstants.UNION_TYPE_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.UNION_TYPE_SERIALIZER}<{{typeDeclaration}}>([{{unionTypes}}])`,
+      dependencies: [StringConstants.UNION_TYPE_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `new ${StringConstants.UNION_TYPE_SERIALIZER}<{{typeDeclaration}}>([{{unionTypes}}])`
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.OPTIONAL, {
       name: StringConstants.OPTIONAL_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.OPTIONAL_SERIALIZER}({{innerSerializer}})`,
+      dependencies: [StringConstants.OPTIONAL_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `new ${StringConstants.OPTIONAL_SERIALIZER}({{innerSerializer}})`
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.NULLABLE, {
       name: StringConstants.NULLABLE_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.NULLABLE_SERIALIZER}({{innerSerializer}})`,
+      dependencies: [StringConstants.NULLABLE_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `new ${StringConstants.NULLABLE_SERIALIZER}({{innerSerializer}})`
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.ENUM, {
       name: StringConstants.ENUM_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.ENUM_SERIALIZER}<{{enumType}}>({{enumName}}, [{{enumMembers}}])`,
+      dependencies: [StringConstants.ENUM_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `new ${StringConstants.ENUM_SERIALIZER}<{{enumType}}>({{enumName}}, [{{enumMembers}}])`
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     // 通用对象类型和泛型
     [PropertyKind.OBJECT, {
       name: StringConstants.SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `{{typeName}}${StringConstants.SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`,
+      dependencies: [StringConstants.SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `{{typeName}}${StringConstants.SERIALIZER}${StringConstants.INSTANCE_SUFFIX}`
+      decoderType: '',
+      needsTypeAssertion: false
     }],
 
     [PropertyKind.GENERIC, {
       name: StringConstants.SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `{{toLowerCase typeName}}Serializer`,
+      dependencies: [StringConstants.SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
-      instantiationTemplate: `{{toLowerCase typeName}}Serializer`
+      decoderType: '',
+      needsTypeAssertion: false
     }]
   ]);
 
-  private static readonly TYPE_NAME_MAPPINGS = new Map<string, PropertyKind>([
-    [StringConstants.TYPE_BOOLEAN, PropertyKind.BOOLEAN],
-    [StringConstants.TYPE_NUMBER, PropertyKind.NUMBER],
-    [StringConstants.TYPE_STRING, PropertyKind.STRING],
-    [StringConstants.TYPE_BIGINT, PropertyKind.BIGINT],
-    [StringConstants.TYPE_NULL, PropertyKind.NULL],
-    [StringConstants.TYPE_UNDEFINED, PropertyKind.UNDEFINED],
-    [StringConstants.TYPE_ARRAY, PropertyKind.ARRAY],
-    [StringConstants.TYPE_SET, PropertyKind.SET],
-    [StringConstants.TYPE_MAP, PropertyKind.MAP],
-    [StringConstants.TYPE_UNION, PropertyKind.UNION],
-    [StringConstants.TYPE_ENUM, PropertyKind.ENUM]
-  ]);
-
-  // ============= 核心查询接口 =============
-
   static getSerializerInfo(kind: PropertyKind): SerializerMetadata {
-    return this.SERIALIZER_MAPPINGS.get(kind)!;
+    const original = this.SERIALIZER_MAPPINGS.get(kind)!;
+    // 深拷贝对象，避免后续有数据操作修改了最初的模板数据
+    return {
+      name: original.name,
+      typeDeclaration: original.typeDeclaration,
+      instantiationTemplate: original.instantiationTemplate,
+      dependencies: [...original.dependencies],
+      encodeMethod: original.encodeMethod,
+      decodeMethod: original.decodeMethod,
+      decoderType: original.decoderType,
+      needsTypeAssertion: original.needsTypeAssertion
+    };
   }
 
   static getSerializerName(kind: PropertyKind): string {
     return this.getSerializerInfo(kind).name;
   }
 
-  static getKindForTypeText(typeText: string): PropertyKind {
-    return this.TYPE_NAME_MAPPINGS.get(typeText)!
-  }
-
-  // ============= 批量分析接口 =============
-
-  static getAllRequiredSerializers(properties: PropertyInfo[]): string[] {
+  static getAllRequiredSerializers(properties: PropertyAnalysis[]): string[] {
     const requiredSerializers = new Set<string>();
 
     properties.forEach(property => {
-      // 1. 主属性的序列化器
-      const mainSerializer = this.getSerializerName(property.kind);
-      if (mainSerializer !== StringConstants.SERIALIZER) {
-        requiredSerializers.add(mainSerializer);
-      }
-
-      // 2. 嵌套类型的序列化器（通过类型文本分析）
-      if (property.tsTypeText) {
-        const nestedSerializers = this.analyzeNestedSerializersInTypeText(property.tsTypeText);
-        nestedSerializers.forEach(serializer => requiredSerializers.add(serializer));
-      }
+      // 递归检查所有属性中需要的序列化器
+      const nestedSerializers = this.analyzeNestedSerializersInTypeText(property.type.structure);
+      nestedSerializers.forEach(serializer => requiredSerializers.add(serializer))
     });
 
     return Array.from(requiredSerializers);
   }
 
-  private static analyzeNestedSerializersInTypeText(typeText: string): string[] {
+  private static analyzeNestedSerializersInTypeText(type: TypeStructure): string[] {
     const requiredSerializers = new Set<string>();
-    const cleanType = typeText.trim();
 
     // 递归分析函数
-    const analyzeType = (type: string): void => {
-      const normalizedType = type.trim();
-
-      // 基础类型检查 - 使用注册中心查询
-      const basicTypeKind = this.TYPE_NAME_MAPPINGS.get(normalizedType.toLowerCase());
-      if (basicTypeKind) {
-        const serializerName = this.getSerializerName(basicTypeKind);
-        if (serializerName !== StringConstants.SERIALIZER) {
-          requiredSerializers.add(serializerName);
-        }
-        return;
+    const analyzeType = (type: TypeStructure): void => {
+      requiredSerializers.add(this.getSerializerName(type.kind))
+      switch (type.kind) {
+        case PropertyKind.ARRAY:
+        case PropertyKind.SET:
+          analyzeType(type.children?.element!)
+          return;
+        case PropertyKind.MAP:
+        case PropertyKind.RECORD:
+          analyzeType(type.children?.key!)
+          analyzeType(type.children?.value!)
+          return;
+        case PropertyKind.UNION:
+          type.children?.members?.forEach((member) => {
+            analyzeType(member)
+          })
+          return;
+        case PropertyKind.NULLABLE:
+        case PropertyKind.OPTIONAL:
+          analyzeType(type.children?.inner!)
+          return;
+        default:
+          // 其他情况只接添加自己的序列化器即可，无需关注children
+          return;
       }
-
-      // 联合类型分析
-      if (normalizedType.includes(' | ')) {
-        requiredSerializers.add(StringConstants.UNION_TYPE_SERIALIZER);
-        const unionTypes = normalizedType.split(' | ').map(t => t.trim());
-        unionTypes.forEach(unionType => analyzeType(unionType));
-        return;
-      }
-
-      // 数组类型分析
-      if (TypeDetectionUtils.isArrayType(normalizedType)) {
-        requiredSerializers.add(StringConstants.ARRAY_SERIALIZER);
-        const elementType = TypeDetectionUtils.extractArrayElementType(normalizedType);
-        if (elementType !== 'unknown') {
-          analyzeType(elementType);
-        }
-        return;
-      }
-
-      // Set类型分析
-      if (TypeDetectionUtils.isSetType(normalizedType)) {
-        requiredSerializers.add(StringConstants.SET_SERIALIZER);
-        const elementType = TypeDetectionUtils.extractSetElementType(normalizedType);
-        if (elementType !== 'unknown') {
-          analyzeType(elementType);
-        }
-        return;
-      }
-
-      // Map类型分析
-      if (TypeDetectionUtils.isMapType(normalizedType)) {
-        requiredSerializers.add(StringConstants.MAP_SERIALIZER);
-        const mapTypes = TypeDetectionUtils.extractMapTypes(normalizedType);
-        if (mapTypes.keyType !== 'unknown') analyzeType(mapTypes.keyType);
-        if (mapTypes.valueType !== 'unknown') analyzeType(mapTypes.valueType);
-        return;
-      }
-
-      // 其他情况不添加序列化器（可能是自定义类型）
     };
 
     // 开始递归分析
-    analyzeType(cleanType);
+    analyzeType(type);
     return Array.from(requiredSerializers);
   }
 }

@@ -14,13 +14,3 @@
  */
 
 export { CodeGenerationService } from './CodeGenerationService';
-
-// 生成器组件
-export { SerializerGenerator } from './generators/SerializerGenerator';
-
-// 模板引擎组件
-export { HandlebarsTemplateEngine } from './templates/engines/HandlebarsTemplateEngine';
-export { TemplateDataPreparer } from './templates/data/TemplateDataPreparer';
-
-// 类型定义
-export * from './types/GeneratorTypes';

@@ -13,116 +13,211 @@
  * limitations under the License.
  */
 
-import { AnalysisResult, PropertyInfo, TemplateContext, ITaskContext } from '../../../..';
-import { MetadataAnalyzer } from '../../../CodeAnalysisService';
+import {
+  ClassAnalysis,
+  GenerationContext,
+  PropertyAnalysis,
+  PropertyGenerationInfo,
+  SerializerMetadata,
+  TypeKind,
+  TypeStructure,
+  PropertyKind,
+  StringConstants,
+  ITaskContext
+} from '../../../..';
+import { SerializerRegistry } from '../../../../utils/SerializerRegistry';
+import Handlebars from 'handlebars';
+import SerializationPathUtil from '../../../../utils/SerializationPathUtil';
 
 export class TemplateDataPreparer {
-  prepareTemplateContext(result: AnalysisResult, context: ITaskContext): TemplateContext {
-    // 准备增强的属性信息
-    const enhancedProperties = this.prepareEnhancedProperties(result);
-
-    // 分析构造函数参数和非构造函数属性
-    const { ctorParameters, postConstructorAssignments } = this.analyzeConstructorUsage(enhancedProperties, result);
-
-    const genericParameters = result.getGenericParameters();
-
+  prepareTemplateContext(result: ClassAnalysis, context: ITaskContext): GenerationContext {
     return {
-      // 类级别信息
-      className: result.className,
-      isGenericClass: result.isGenericClass(),
-      genericParameters: genericParameters,
-      genericParametersString: genericParameters.join(', '),
-      genericParametersESObjString: genericParameters.map(() => 'ESObject').join(', '),
-
-      // 属性级别信息
-      properties: enhancedProperties,
-      ctorParameters: ctorParameters,
-      postConstructorAssignments: postConstructorAssignments,
-
-      // 生成配置
-      serialNameConstant: this.generateSerialNameConstantName(result),
-      packageInfo: {
-        packageName: context.getPackageName(),
-        relativePath: context.calculateSourceRootToModuleRoot(result.sourceFilePathAbs)
-      }
+      class: result,
+      properties:this.propertyAnalysisToPropertyGenerationInfo(result.properties),
+      serialNameConstant: this.generateSerialNameConstant(result, context)
     };
   }
 
-  private prepareEnhancedProperties(result: AnalysisResult): PropertyInfo[] {
-    // 构建泛型上下文（如果是泛型类）
-    const genericContext = result.isGenericClass() 
-      ? this.buildGenericContext(result) 
-      : undefined;
+  private propertyAnalysisToPropertyGenerationInfo(properties: PropertyAnalysis[]): PropertyGenerationInfo[] {
+    return properties.map((prop) => {
+      const serializer = this.createSerializerMetadataFromPropertyAnalysis(prop)
+      return { analysis: prop, serializer, }
+    })
+  };
 
-    return result.properties
-      .filter(prop => !prop.isTransient) // 排除@Transient属性
-      .map(prop => this.enhancePropertyInfo(prop, genericContext));
+  private createSerializerMetadataFromPropertyAnalysis(prop: PropertyAnalysis): SerializerMetadata {
+    const serializerInfo = SerializerRegistry.getSerializerInfo(prop.type.kind)
+
+    serializerInfo.typeDeclaration = this.generateTypeDeclaration(prop.type.structure, serializerInfo.name)
+    serializerInfo.instantiationTemplate =
+      this.generateInstantiationTemplate(prop.type.structure, serializerInfo.instantiationTemplate)
+    serializerInfo.decoderType = prop.type.structure.sourceText + ' | ' + StringConstants.TYPE_UNDEFINED
+    const dependencies = prop.type.dependencies.filter((item)=>{
+      return item.typeKind === TypeKind.CLASS
+    }).map((item)=> item.typeName + 'Serializer')
+    serializerInfo.dependencies.push(...dependencies)
+    serializerInfo.needsTypeAssertion = this.needsTypeAssertion(prop.type.structure)
+
+    return serializerInfo
   }
 
-  private enhancePropertyInfo(property: any, genericContext?: Map<string, string>): PropertyInfo {
-    // 使用MetadataAnalyzer生成完整的属性元数据
-    const generationMetadata = MetadataAnalyzer.generatePropertyMetadata(property, genericContext);
-    
-    return {
-      ...property,
-      generationMetadata: generationMetadata
-    };
-  }
-
-  private buildGenericContext(result: AnalysisResult): Map<string, string> | undefined {
-    if (!result.isGenericClass()) {
-      return undefined;
-    }
-
-    const genericParameters = result.getGenericParameters();
-    const genericContext = new Map<string, string>();
-
-    // 对于工厂模式的泛型类，我们不需要具体的类型映射
-    // 而是保持泛型参数原样，在实例化时由调用方提供具体类型
-    genericParameters.forEach(param => {
-      genericContext.set(param, param); // T -> T, U -> U
-    });
-
-    return genericContext;
-  }
-
-  private analyzeConstructorUsage(properties: PropertyInfo[], result: AnalysisResult): {
-    ctorParameters: PropertyInfo[];
-    postConstructorAssignments: PropertyInfo[];
-  } {
-    const ctorParameters: PropertyInfo[] = [];
-    const postConstructorAssignments: PropertyInfo[] = [];
-
-    // 构造函数参数名集合，用于快速查找
-    const constructorParamNames = new Set<string>();
-    if (result.constructorParams) {
-      result.constructorParams.forEach(param => {
-        constructorParamNames.add(param.name);
-      });
-    }
-
-    // 按照构造函数参数的顺序添加对应的PropertyInfo
-    if (result.constructorParams) {
-      result.constructorParams.forEach(param => {
-        const property = properties.find(p => p.name === param.name);
-        if (property) {
-          ctorParameters.push(property);
+  private generateTypeDeclaration(structure: TypeStructure, serializerName: string): string {
+    switch (structure.kind) {
+      // 基础类型没有泛型参数，使用 INSTANCE
+      case PropertyKind.STRING:
+      case PropertyKind.NUMBER:
+      case PropertyKind.BOOLEAN:
+      case PropertyKind.BIGINT:
+      case PropertyKind.NULL:
+      case PropertyKind.UNDEFINED:
+        return serializerName
+      case PropertyKind.OPTIONAL:
+      case PropertyKind.NULLABLE:
+        return serializerName + `<${structure.children!.inner!.sourceText!}>`
+      case PropertyKind.OBJECT:
+        let objectKindTypeDeclaration = ''
+        if (structure.children && structure.children.args?.length! > 0) {
+          objectKindTypeDeclaration = serializerName + `<${structure.sourceText}>`
+        } else {
+          objectKindTypeDeclaration = structure.sourceText + serializerName
         }
-      });
+        return objectKindTypeDeclaration;
+      case PropertyKind.ENUM:
+        return serializerName + `<${structure.enumDetails!.valueType!}>`
+      case PropertyKind.GENERIC:
+        return serializerName + `<${structure.sourceText}>`;
+      // 数组类型：ArraySerializer<ElementType>
+      case PropertyKind.ARRAY:
+      case PropertyKind.SET:
+        return serializerName + `<${structure.children?.element?.sourceText!}>`;
+      // Map类型：MapSerializer<KeyType, ValueType>
+      case PropertyKind.MAP:
+      case PropertyKind.RECORD:
+        const keyType = structure.children?.key?.sourceText!;
+        const valueType = structure.children?.value?.sourceText!;
+        return serializerName + `<${keyType}, ${valueType}>`;
+      // 联合类型：UnionTypeSerializer<MemberType1 | MemberType2>
+      case PropertyKind.UNION:
+        return serializerName + `<${structure.children!.members!.map(item=>item.sourceText).join(' | ')}>`
     }
-
-    // 添加不在构造函数中的属性到后续赋值
-    properties.forEach(property => {
-      if (!constructorParamNames.has(property.name)) {
-        postConstructorAssignments.push(property);
-      }
-    });
-
-    return { ctorParameters, postConstructorAssignments };
   }
 
+  private generateInstantiationTemplate(structure: TypeStructure, instantiationTemplate: string): string {
+    switch (structure.kind) {
+      case PropertyKind.STRING:
+      case PropertyKind.NUMBER:
+      case PropertyKind.BOOLEAN:
+      case PropertyKind.BIGINT:
+      case PropertyKind.NULL:
+      case PropertyKind.UNDEFINED:
+        return instantiationTemplate;
+      case PropertyKind.ARRAY:
+      case PropertyKind.SET:
+        return this.generateArrayOrSetInstantiation(structure, instantiationTemplate);
+      case PropertyKind.MAP:
+      case PropertyKind.RECORD:
+        return this.generateMapOrRecordInstantiation(structure, instantiationTemplate);
+      case PropertyKind.ENUM:
+        return this.generateEnumInstantiation(structure, instantiationTemplate);
+      case PropertyKind.UNION:
+        return this.generateUnionInstantiation(structure, instantiationTemplate);
+      case PropertyKind.OPTIONAL:
+      case PropertyKind.NULLABLE:
+        return this.generateOptionalOrNullableInstantiation(structure, instantiationTemplate);
+      case PropertyKind.OBJECT:
+        return this.generateObjectInstantiation(structure, instantiationTemplate);
+      case PropertyKind.GENERIC:
+        return this.generateGenericInstantiation(structure, instantiationTemplate);
+    }
+  }
 
-  private generateSerialNameConstantName(result: AnalysisResult): string {
-    return `${result.className}_SERIAL_NAME`;
+  private generateArrayOrSetInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
+
+    const elementStructure = structure.children?.element!
+    const elementType = elementStructure.sourceText;
+    const elementSerializerInfo = SerializerRegistry.getSerializerInfo(elementStructure.kind);
+    const elementSerializer = this.generateInstantiationTemplate(elementStructure, elementSerializerInfo.instantiationTemplate);
+    return template({elementType, elementSerializer});
+  }
+
+  private generateMapOrRecordInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true })
+
+    const keyStructure = structure.children?.key!;
+    const valueStructure = structure.children?.value!;
+    const keyType = keyStructure.sourceText;
+    const valueType = valueStructure.sourceText;
+    const keySerializer = this.generateInstantiationTemplate(keyStructure, SerializerRegistry.getSerializerInfo(keyStructure.kind).instantiationTemplate);
+    const valueSerializer = this.generateInstantiationTemplate(valueStructure, SerializerRegistry.getSerializerInfo(valueStructure.kind).instantiationTemplate);
+
+    return template({keyType, valueType, keySerializer, valueSerializer});
+  }
+
+  private generateEnumInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
+
+    const enumType = structure.enumDetails!.valueType!;
+    const enumName = `'${structure.sourceText}'`;
+    const enumMembers = structure.enumDetails!.members.map(member =>
+      `['${member.name}', ${member.literalValue}]`
+    ).join(', ');
+
+    return template({enumType, enumName, enumMembers});
+  }
+
+  private generateUnionInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
+
+    // 区分基础类型（需要引号）和对象类型（不需要引号）
+    const primitiveTypes = ['undefined', 'null', 'boolean', 'number', 'string', 'bigint'];
+    const unionTypes = structure.children?.members!.map(type => {
+      return primitiveTypes.includes(type.sourceText) ? `'${type.sourceText}'` : type.sourceText;
+    }).join(', ');
+    const typeDeclaration = structure.children!.members!.map(item=>item.sourceText).join(' | ');
+
+    return template({ unionTypes, typeDeclaration });
+  }
+
+  private generateOptionalOrNullableInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
+    const innerSerializer = this.generateInstantiationTemplate(
+      structure.children!.inner!,
+      SerializerRegistry.getSerializerInfo(structure.children!.inner!.kind).instantiationTemplate
+    );
+
+    return template({ innerSerializer });
+  }
+
+  private generateObjectInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
+    if (structure.children?.args?.length! > 0) {
+      const template = Handlebars.compile(
+        `new {{typeName}}${StringConstants.SERIALIZER_FACTORY}().getSerializer({{argsSerializer}})`,
+        { noEscape: true });
+      const argsSerializer = structure.children!.args!.map((arg)=> {
+        const argInstantiationTemplate = SerializerRegistry.getSerializerInfo(arg.kind).instantiationTemplate
+        return this.generateInstantiationTemplate(arg, argInstantiationTemplate);
+      })
+      const typeName = structure.sourceText.slice(0, structure.sourceText.indexOf('<'))
+      return template({typeName: typeName, argsSerializer: argsSerializer.join(', ')})
+    }
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
+    return template({typeName: structure.sourceText});
+  }
+
+  private generateGenericInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
+    const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
+    return template({typeName: structure.sourceText});
+  }
+
+  private needsTypeAssertion(structure: TypeStructure): boolean {
+    return structure.kind === PropertyKind.ENUM && structure.enumDetails?.valueType === 'string';
+  }
+
+  private generateSerialNameConstant(result: ClassAnalysis, context: ITaskContext): string {
+    const basename = SerializationPathUtil.basename(context.calculateSourceRootToModuleRoot(result.sourceFilePath), '.ets')
+    const dirname = SerializationPathUtil.dirname(context.calculateSourceRootToModuleRoot(result.sourceFilePath))
+    const serialName = SerializationPathUtil.join(context.getPackageName(), dirname, basename + '.class').replaceAll(SerializationPathUtil.sep, '/');
+    return result.decorators.serialName || serialName
   }
 }

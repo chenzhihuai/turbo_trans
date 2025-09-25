@@ -13,29 +13,23 @@
  * limitations under the License.
  */
 
-import {SourceFile} from 'ts-morph';
-import {
-  AnalysisResult, ConfigManager, DeserializationMode, EnumInfo,
-  GenericStructure, ITaskContext, ObjectInfo,
-} from '../../..';
-import { ICodeGenerator } from '../types/GeneratorTypes';
+import { SourceFile } from 'ts-morph';
 import { ImportManager } from '../shared/ImportManager';
+import {
+  ClassAnalysis,
+  DeserializationMode,
+  TypeDependency,
+  TypeKind,
+  ITaskContext,
+  ClassDetails,
+  StringConstants
+} from '../../..';
 import { HandlebarsTemplateEngine } from '../templates/engines/HandlebarsTemplateEngine';
 import { TemplateDataPreparer } from '../templates/data/TemplateDataPreparer';
 import { SerializerRegistry } from '../../../utils/SerializerRegistry';
-import { TypeDetectionUtils } from '../../../utils/TypeDetectionUtils';
-import SerializationPathUtil from '../../../utils/SerializationPathUtil';
+import { ConfigManager } from '../../../utils/ConfigManager';
 
-/**
- * SerializerGenerator - 序列化器代码生成器（整合版）
- *
- * 职责：
- * 1. 基于Handlebars模板引擎的100%模板驱动代码生成
- * 2. 统一处理所有序列化器类型（单例、泛型、工厂）
- * 3. 智能导入管理和自定义序列化器支持
- * 4. 保持向后兼容的外部接口
- */
-export class SerializerGenerator implements ICodeGenerator {
+export class SerializerGenerator {
   private readonly importManager: ImportManager;
   private readonly templateEngine: HandlebarsTemplateEngine;
   private readonly dataPreparer: TemplateDataPreparer;
@@ -46,14 +40,9 @@ export class SerializerGenerator implements ICodeGenerator {
     this.dataPreparer = new TemplateDataPreparer();
   }
 
-  canHandle(result: AnalysisResult): boolean {
-    // 能处理所有@Serializable类
-    return result.className !== undefined && result.className.length > 0;
-  }
-
-  generate(sourceFile: SourceFile, result: AnalysisResult, context: ITaskContext): void {
+  generate(sourceFile: SourceFile, result: ClassAnalysis, context: ITaskContext): void {
     // 检查是否使用自定义序列化器
-    if (result.serializableOptions?.with) {
+    if (result.decorators.serializable?.with) {
       // 使用自定义序列化器，仅生成注册语句
       this.generateCustomSerializerRegistration(sourceFile, result);
       return;
@@ -64,8 +53,8 @@ export class SerializerGenerator implements ICodeGenerator {
 
     // 2. 使用模板引擎生成代码
     const templateContext = this.dataPreparer.prepareTemplateContext(result, context);
-    const templateMode = result.serializableOptions?.deserializationMode
-      ? result.serializableOptions?.deserializationMode
+    const templateMode = result.decorators.serializable?.deserializationMode
+      ? result.decorators.serializable?.deserializationMode
       : ConfigManager.getInstance().getConfig().deserializationMode;
 
     const generatedCode = this.templateEngine.render(templateMode, templateContext);
@@ -74,7 +63,7 @@ export class SerializerGenerator implements ICodeGenerator {
     sourceFile.addStatements(generatedCode);
   }
 
-  private registerImports(result: AnalysisResult, context: ITaskContext): void {
+  private registerImports(result: ClassAnalysis, context: ITaskContext): void {
     // 收集所有需要的内置序列化器
     const requiredBuiltinSerializers = SerializerRegistry.getAllRequiredSerializers(result.properties);
 
@@ -85,7 +74,21 @@ export class SerializerGenerator implements ICodeGenerator {
       ...requiredBuiltinSerializers
     ]);
 
-    const deserializationMode = result.serializableOptions?.deserializationMode || ConfigManager.getInstance().getConfig().deserializationMode
+    // 注册装饰器导入
+    result.ownProperties.forEach(property => {
+      if (property.decorators.serialName) {
+        this.importManager.registerCoreImports(['SerialName'])
+      }
+      if (property.decorators.isRequired) {
+        this.importManager.registerCoreImports(['Required'])
+      }
+      if (property.decorators.isTransient) {
+        this.importManager.registerCoreImports(['Transient'])
+      }
+    })
+
+    const deserializationMode =
+      result.decorators?.serializable?.deserializationMode || ConfigManager.getInstance().getConfig().deserializationMode
 
     // PreciseTemplate 需要的额外导入
     if(deserializationMode === DeserializationMode.PRECISE) {
@@ -95,100 +98,50 @@ export class SerializerGenerator implements ICodeGenerator {
       ])
     }
 
-    if (result.isGenericClass()) {
-      this.importManager.registerCoreImports(['BaseSerializerFactory', 'SerializationError', 'SerializationErrorCodes']);
+    if (result.generics.isGeneric) {
+      this.importManager.registerCoreImports(['BaseSerializerFactory']);
     }
 
     // 根据属性注册序列化器导入
     for (const property of result.properties) {
-      if (property.isTransient) continue;
+      if (property.decorators.isTransient) continue;
 
       // 注册属性相关的序列化器导入
-      this.registerPropertyImports(property.genericStructure!, context);
+      this.registerPropertyImports(property.type.dependencies);
+    }
+
+    // 注册继承类导入
+    if (result.inheritance.baseClassAnalysis) {
+      this.importManager.registerCustomTypeImport(result.inheritance.baseClassAnalysis.sourceFilePath, result.inheritance.baseClassAnalysis.className)
     }
   }
 
-  /**
-   * 递归处理 GenericStructure 中的自定义类型导入
-   */
-  private registerPropertyImports(structure: GenericStructure, context: ITaskContext): void {
-    const { PropertyKind } = require('../../../Types');
-
-    // 处理对象类型（利用对象来源信息）
-    if (structure.kind === PropertyKind.OBJECT && structure.originalTypeText) {
-      if (!TypeDetectionUtils.isPrimitiveType(structure.originalTypeText)) {
-        if (structure.objectInfo) {
-          this.registerObjectImport(structure.objectInfo, context);
+  private registerPropertyImports(dependencies: TypeDependency[]): void {
+    dependencies.forEach((dependency: TypeDependency) => {
+      const source = dependency.source
+      if (source.type === 'local') {
+        // 本地变量，无需导入
+      } else if (source.type === 'imported') {
+        this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
+        debugger
+        // 区分枚举
+        if (dependency.typeKind === TypeKind.CLASS) {
+          // 对于class还需要导入对应的序列化器，一般序列化器会与类在同一个文件中
+          if ((dependency.details as ClassDetails).isGeneric) {
+            // 如果这个类是泛型类，需要导入这个类的序列化器工厂
+            this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${StringConstants.SERIALIZER_FACTORY}`);
+          } else {
+            this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${StringConstants.SERIALIZER}`);
+          }
         }
       }
-    }
-
-    // 处理枚举类型（利用枚举来源信息）
-    if (structure.kind === PropertyKind.ENUM && structure.enumInfo) {
-      this.registerEnumImport(structure.enumInfo, context);
-    }
-
-    // 递归处理嵌套结构
-    if (structure.nestedStructure) {
-      this.registerPropertyImports(structure.nestedStructure, context);
-    }
-
-    if (structure.keyStructure) {
-      this.registerPropertyImports(structure.keyStructure, context);
-    }
-
-    if (structure.valueStructure) {
-      this.registerPropertyImports(structure.valueStructure, context);
-    }
+    })
   }
 
-  /**
-   * 根据对象来源信息注册对象导入
-   */
-  private registerObjectImport(objectInfo: ObjectInfo, context: ITaskContext): void {
-    const source = objectInfo.source;
-    const objectName = objectInfo.objectName;
-
-    if (source.type === 'local') {
-      // 本地对象，不需要导入
-      return;
-    } else if (source.type === 'imported' && source.filePath) {
-      // 导入的对象，使用精确的文件路径
-      const relativePath = SerializationPathUtil.calculateModularImportPath(source.filePath, context);
-
-      // 导入原始类/接口
-      this.importManager.registerCustomImport(relativePath, objectName);
-
-      // 导入对应的序列化器（假设序列化器与原始类在同一文件中）
-      this.importManager.registerCustomImport(relativePath, `${objectName}Serializer`);
-    }
-  }
-
-  private registerEnumImport(enumInfo: EnumInfo, context: ITaskContext): void {
-    const source = enumInfo.source;
-    const enumName = enumInfo.enumName;
-
-    if (source.type === 'local') {
-      // 本地枚举，不需要导入
-      return;
-    } else if (source.type === 'imported' && source.filePath) {
-      // 导入的枚举，使用精确的文件路径
-      // 需要将绝对路径转换为相对路径
-      const relativePath = SerializationPathUtil.calculateModularImportPath(source.filePath, context);
-
-      // 导入枚举本身（枚举通常不需要序列化器）
-      this.importManager.registerCustomImport(relativePath, enumName);
-    }
-  }
-
-  private generateCustomSerializerRegistration(sourceFile: SourceFile, result: AnalysisResult): void {
-    if (!result.serializableOptions?.with) {
-      return;
-    }
-
+  private generateCustomSerializerRegistration(sourceFile: SourceFile, result: ClassAnalysis): void {
     this.importManager.registerCoreImports(['registerAutoGeneratedSerializerEntry'])
 
-    const customSerializer = result.serializableOptions.with;
+    const customSerializer = result.decorators.serializable!.with;
     const registrationCode = `registerAutoGeneratedSerializerEntry(${result.className}, ${customSerializer});`;
 
     sourceFile.addStatements(registrationCode);

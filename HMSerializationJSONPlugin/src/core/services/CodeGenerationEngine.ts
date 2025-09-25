@@ -1,16 +1,13 @@
+import { ClassAnalysis, IGeneratedFile, IGenerationResult, Logger, ITaskContext, GeneratedFileInfo } from '..';
 import { CodeAnalysisService } from './CodeAnalysisService';
-import { CodeGenerationService, IGeneratedFile, IGenerationResult } from './CodeGenerationService';
-import { Logger } from '../logger/Logger';
-import { ITaskContext } from '../interfaces';
-import { AnalysisResult } from '../Types';
-import { GeneratedFileInfo } from '../import-rewrite/types/ImportRewriteTypes';
+import { CodeGenerationService } from './CodeGenerationService';
 
 export class CodeGenerationEngine {
   private readonly analysisService: CodeAnalysisService
   private readonly generationService: CodeGenerationService
 
   // 保存分析结果供导入重写使用
-  private allAnalysisResults: AnalysisResult[] = []
+  private allClassAnalysis: ClassAnalysis[] = []
 
   constructor() {
     this.analysisService = new CodeAnalysisService()
@@ -35,7 +32,7 @@ export class CodeGenerationEngine {
     const skippedFiles: string[] = []
 
     // 重置分析结果
-    this.allAnalysisResults = []
+    this.allClassAnalysis = []
 
     Logger.info(`开始处理 ${scanFiles.length} 个源文件`)
 
@@ -49,9 +46,10 @@ export class CodeGenerationEngine {
         } else {
           Logger.debug(`跳过文件（无@Serializable类）: ${filePath}`)
         }
-      } catch (error) {
-        Logger.error(`处理文件失败: ${filePath}, 错误: ${error}`)
+      } catch (error: any) {
+        Logger.error(`处理文件失败: ${filePath}, 错误: ${error.message}\n${error.stack}`)
         skippedFiles.push(filePath)
+        throw error
       }
     }
 
@@ -66,19 +64,19 @@ export class CodeGenerationEngine {
    * @returns 生成的文件信息，如果无需生成则返回null
    */
   processFileUnified(filePath: string, context: ITaskContext): IGeneratedFile | null {
-    const analysisResults = this.analysisService.analyzeFile(filePath)
+    const classAnalysis = this.analysisService.analyzeFile(filePath)
 
     // 如果没有@Serializable类，跳过生成
-    if (analysisResults.length === 0) {
+    if (classAnalysis.length === 0) {
       Logger.debug(`源文件 ${filePath} 无@Serializable类，跳过生成`)
       return null
     }
 
     // 保存分析结果供导入重写使用
-    this.allAnalysisResults.push(...analysisResults)
+    this.allClassAnalysis.push(...classAnalysis)
 
     // 生成对应文件
-    return this.generationService.generateForSingleSourceFile(filePath, analysisResults, context)
+    return this.generationService.generateForSourceFile(filePath, classAnalysis, context)
   }
 
 
@@ -92,8 +90,8 @@ export class CodeGenerationEngine {
     // 按源文件路径分组收集类名
     const fileInfoMap = new Map<string, GeneratedFileInfo>();
 
-    for (const analysisResult of this.allAnalysisResults) {
-      const sourceFilePath = analysisResult.sourceFilePathAbs;
+    for (const analysisResult of this.allClassAnalysis) {
+      const sourceFilePath = analysisResult.sourceFilePath;
 
       if (!fileInfoMap.has(sourceFilePath)) {
         // 为新文件创建 GeneratedFileInfo
@@ -117,8 +115,8 @@ export class CodeGenerationEngine {
    * 获取所有分析结果
    * 供外部使用（如调试）
    */
-  getAllAnalysisResults(): AnalysisResult[] {
-    return [...this.allAnalysisResults]
+  getAllAnalysisResults(): ClassAnalysis[] {
+    return [...this.allClassAnalysis]
   }
 
   /**
@@ -127,6 +125,6 @@ export class CodeGenerationEngine {
    */
   cleanup(): void {
     this.analysisService.dispose()
-    this.allAnalysisResults = []
+    this.allClassAnalysis = []
   }
 }

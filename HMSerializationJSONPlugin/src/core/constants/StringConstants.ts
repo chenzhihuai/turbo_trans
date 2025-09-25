@@ -33,6 +33,7 @@ export class StringConstants {
   // 集合类型序列化器（泛型构造器模式）
   static readonly ARRAY_SERIALIZER = 'ArraySerializer'
   static readonly MAP_SERIALIZER = 'MapSerializer'
+  static readonly RECORD_SERIALIZER = 'RecordSerializer'
   static readonly SET_SERIALIZER = 'SetSerializer'
   
   // 高级类型序列化器（特殊构造器模式）

@@ -14,7 +14,7 @@
  */
 
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
-import { ITaskContext } from '../../../interfaces';
+import { ITaskContext } from '../../..';
 
 interface ImportInfo {
   modulePath: string;

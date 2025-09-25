@@ -14,64 +14,47 @@
  */
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import { ICodeGenerator } from '../types/GeneratorTypes';
-import { AnalysisResult, Logger, PropertyInfo, PropertyKind } from '../../..';
+import { ClassAnalysis, PropertyAnalysis, PropertyKind, Logger } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
-import { SendableCompatibilityChecker } from '../shared/SendableCompatibilityChecker';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 
-export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
+export class OriginalClassGenerator {
   private readonly project: Project;
   private readonly importManager: ImportManager;
-  private readonly compatibilityChecker
 
   constructor(importManager: ImportManager) {
     this.project = new Project();
     this.importManager = importManager;
-    this.compatibilityChecker = new SendableCompatibilityChecker()
   }
 
-  canHandle(result: AnalysisResult): boolean {
-    // 只要sourceFilePathAbs有效就需要拷贝
-    return SerializationPathUtil.exist(result.sourceFilePathAbs)
-  }
-
-  generate(sourceFile: SourceFile, results: AnalysisResult[]): void {
+  generate(outputSourceFile: SourceFile, originalSourceFile: SourceFile, results: ClassAnalysis[]): void {
     this.registerImports()
 
     // 1. 获取原始源文件的完整内容并移除原始import语句
-    const contentWithoutImports = this.copySourceFileContentWithTransformedImports(results[0]);
+    const contentWithoutImports = this.copySourceFileContentWithoutImports(originalSourceFile);
 
     // 2. 创建临时源文件进行AST操作
     const tempSourceFile = this.project.createSourceFile('temp.ts', contentWithoutImports, { overwrite: true });
 
     for (const result of results) {
       const className = result.className;
-      // 3. 找到目标类并添加接口实现
+      // 3. 找到目标类
       const targetClass = tempSourceFile.getClassOrThrow(className);
 
-      // 4. 检查方法冲突
-      this.checkMethodConflicts(targetClass, className);
-
-      // 5. 添加IHMSerializable接口
+      // 4. 添加IHMSerializable接口
       this.addIHMSerializableInterface(targetClass);
 
-      // 6. 生成三个核心方法
+      // 5. 生成三个核心方法
       this.generateGetTypeMethod(targetClass, result);
       this.generateConvertToSendableMethod(targetClass, result);
       this.generateToJsonMethod(targetClass, result);
     }
 
     // 8. 将修改后的内容写入目标文件
-    sourceFile.addStatements(tempSourceFile.getFullText());
+    outputSourceFile.addStatements(tempSourceFile.getFullText());
   }
 
-  private copySourceFileContentWithTransformedImports(result: AnalysisResult): string {
-    if (!result.originalClass) {
-      throw new Error(`Missing originalClass for ${result.className}. Cannot copy source file content.`);
-    }
-
-    const originalSourceFile = result.originalClass.getSourceFile();
+  private copySourceFileContentWithoutImports(originalSourceFile: SourceFile): string {
     const originalFilePath = originalSourceFile.getFilePath();
     const originalDir = SerializationPathUtil.dirname(originalFilePath)
 
@@ -104,7 +87,7 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     const contentWithoutImports = tempSourceFile.getFullText();
     
     if (!contentWithoutImports || contentWithoutImports.trim().length === 0) {
-      throw new Error(`Source file content is empty after removing imports for ${result.className}`);
+      throw new Error(`Source file content is empty for ${originalFilePath}`);
     }
 
     Logger.debug(`成功拷贝 ${originalFilePath} 文件内容并替换import语句`);
@@ -124,18 +107,7 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     Logger.debug(`为类 ${classDecl.getName()} 添加IHMSerializable接口实现`);
   }
 
-  private checkMethodConflicts(classDecl: ClassDeclaration, className: string): void {
-    const existingMethods = classDecl.getMethods().map(method => method.getName());
-    const methodsToAdd = ['getType', 'convertToSendable', 'toJson'];
-    
-    const conflicts = methodsToAdd.filter(methodName => existingMethods.includes(methodName));
-    
-    if (conflicts.length > 0) {
-      Logger.warn(`类 ${className} 中存在方法名冲突：${conflicts.join(', ')}。将跳过这些方法的生成。`);
-    }
-  }
-
-  private generateGetTypeMethod(classDecl: ClassDeclaration, result: AnalysisResult): void {
+  private generateGetTypeMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDecl.getMethod('getType')) {
       Logger.warn(`类 ${result.className} 已存在getType方法，跳过生成`);
@@ -151,42 +123,39 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     });
   }
 
-  private generateConvertToSendableMethod(classDecl: ClassDeclaration, result: AnalysisResult): void {
+  private generateConvertToSendableMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDecl.getMethod('convertToSendable')) {
       Logger.warn(`类 ${result.className} 已存在convertToSendable方法，跳过生成`);
       return;
     }
 
-    const isSendable = this.compatibilityChecker.shouldGenerateSendableClass(result)
+    const isSendable = result.decorators.serializable?.generateSendable
 
     if (!isSendable) {
       // 如果不需要生成Sendable类，返回undefined
       classDecl.addMethod({
         name: 'convertToSendable',
         returnType: 'undefined',
-        statements: ['return undefined;']
+        statements: ['return undefined']
       });
       return;
     }
 
-    // 分类属性
-    const { constructorProps, assignmentProps } = this.categorizePropertiesByConstructor(result);
-    // 生成方法体
-    const methodBody = this.generateConvertToSendableMethodBody(result, constructorProps, assignmentProps);
-
-    let sendableClassName = `Sendable${result.className}`;
-    if (result.getGenericParameters().length > 0) {
-      sendableClassName += `<${result.getGenericParameters().join(', ')}>`
+    let returnType = `Sendable${result.className}`;
+    if (result.generics.parameters.length > 0) {
+      returnType += `<${result.generics.parameters.join(', ')}>`
     }
+    // 生成方法体
+    const methodBody = this.generateConvertToSendableMethodBody(result, returnType);
     classDecl.addMethod({
       name: 'convertToSendable',
-      returnType: sendableClassName,
+      returnType: returnType,
       statements: [methodBody]
     });
   }
 
-  private generateToJsonMethod(classDecl: ClassDeclaration, result: AnalysisResult): void {
+  private generateToJsonMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDecl.getMethod('toJson')) {
       Logger.warn(`类 ${result.className} 已存在toJson方法，跳过生成`);
@@ -196,7 +165,7 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     const methodBody = 'return HMJSON.encodeToString(this, typeKey)';
 
     // 获取类的泛型参数
-    const genericParameters = result.getGenericParameters();
+    const genericParameters = result.generics.parameters;
 
     // 构建完整的类型名（包含泛型参数）
     let fullTypeName: string;
@@ -225,62 +194,24 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
   }
 
   private registerImports(): void {
-    this.importManager.registerArkTSImports(['collections', 'lang'])
-
     this.importManager.registerJsonImports(['IHMSerializable', 'HMJSON']);
 
-    this.importManager.registerCoreImports(['TypeKey']);
+    this.importManager.registerCoreImports(['TypeKey', 'Serializable']);
   }
-
 
   // ============= convertToSendable方法生成 =============
 
-  /**
-   * 根据构造函数分类属性
-   */
-  private categorizePropertiesByConstructor(result: AnalysisResult): {
-    constructorProps: PropertyInfo[],
-    assignmentProps: PropertyInfo[]
-  } {
-    const constructorProps: PropertyInfo[] = [];
-    const assignmentProps: PropertyInfo[] = [];
-
-    // 获取兼容的属性
-    const compatibleProperties = result.properties.filter(prop => {
-      if (prop.isTransient) return false;
-      const compatibility = this.compatibilityChecker.checkProperty(prop);
-      return compatibility.isCompatible;
-    });
-
-    for (const prop of compatibleProperties) {
-      if (this.isConstructorParameter(prop, result.constructorParams)) {
-        constructorProps.push(prop);
-      } else {
-        assignmentProps.push(prop);
-      }
-    }
-
-    return { constructorProps, assignmentProps };
-  }
-
-  private isConstructorParameter(property: PropertyInfo, constructorParams?: any[]): boolean {
-    if (!constructorParams || constructorParams.length === 0) {
-      return false;
-    }
-
-    return constructorParams.some(param => param.name === property.name);
-  }
-
-  private generateConvertToSendableMethodBody(
-    result: AnalysisResult,
-    constructorProps: PropertyInfo[],
-    assignmentProps: PropertyInfo[]
-  ): string {
-    const sendableClassName = `Sendable${result.className}`;
+  private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
+    const constructorProps = classAnalysis.properties.filter((p) => {
+      return classAnalysis.constructorParams.some((cp) => cp.name === p.name);
+    })
+    const assignmentProps = classAnalysis.properties.filter((p) => {
+      return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
+    })
     const statements: string[] = [];
 
     // 生成构造函数调用
-    const constructorCall = this.generateConstructorCall(constructorProps, sendableClassName, result.getGenericParameters());
+    const constructorCall = this.generateConstructorCall(constructorProps, returnType);
     statements.push(`const sendable = ${constructorCall};`);
 
     // 生成属性赋值语句
@@ -299,26 +230,26 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
     return statements.join('\n');
   }
 
-  private generateConstructorCall(constructorProps: PropertyInfo[], sendableClassName: string, genericParameters: string[]): string {
+  private generateConstructorCall(constructorProps: PropertyAnalysis[], returnType: string): string {
     if (constructorProps.length === 0) {
-      return `new ${sendableClassName}${genericParameters.length > 0 ? '<' + genericParameters.join(', ') + '>' : ''}()`;
+      return `new ${returnType}()`;
     }
 
     const args = constructorProps.map(prop => {
       return this.generatePropertyConversion(prop, 'this.');
     }).join(', ');
 
-    return `new ${sendableClassName}${genericParameters.length > 0 ? '<' + genericParameters.join(', ') + '>' : ''}(${args})`;
+    return `new ${returnType}(${args})`;
   }
 
-  private generatePropertyAssignment(prop: PropertyInfo): string {
+  private generatePropertyAssignment(prop: PropertyAnalysis): string {
     return this.generatePropertyConversion(prop, 'this.');
   }
 
-  private generatePropertyConversion(prop: PropertyInfo, prefix: string): string {
+  private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
     const sourceValue = `${prefix}${prop.name}`;
 
-    switch (prop.kind) {
+    switch (prop.type.kind) {
       case PropertyKind.ARRAY:
         return `new collections.Array(...${sourceValue})`;
 
@@ -330,9 +261,7 @@ export class SourceFileCopyWithInterfaceGenerator implements ICodeGenerator {
 
       case PropertyKind.OBJECT:
         // 嵌套对象调用其convertToSendable方法
-        return prop.isMust
-          ? `${sourceValue}?.convertToSendable()`
-          : `${sourceValue}.convertToSendable()`;
+        return `${sourceValue}.convertToSendable()`;
 
       default:
         // 基础类型直接传递，包括 @Transient 属性

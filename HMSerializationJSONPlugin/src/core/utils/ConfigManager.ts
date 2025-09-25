@@ -13,8 +13,7 @@
  * limitations under the License.
  */
 
-import { DeserializationMode, SerializationJsonGeneratorOptions } from '../Types';
-import { PathConstants } from '../constants';
+import { DeserializationMode, SerializationJsonGeneratorOptions, PathConstants } from '..';
 
 export class ConfigManager {
   private static instance: ConfigManager;

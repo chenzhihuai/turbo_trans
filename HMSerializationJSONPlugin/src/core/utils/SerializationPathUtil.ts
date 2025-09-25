@@ -1,8 +1,7 @@
 import { FileUtil } from '@ohos/hvigor';
 import * as path from "path";
 import * as fs from "fs";
-import { ITaskContext } from '../interfaces';
-import { PathConstants } from '../constants';
+import { ITaskContext, PathConstants } from '..';
 
 export default class SerializationPathUtil extends FileUtil {
   static readonly sep: string = path.sep;
