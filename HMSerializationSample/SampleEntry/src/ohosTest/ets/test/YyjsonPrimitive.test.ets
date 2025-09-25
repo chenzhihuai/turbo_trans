@@ -27,7 +27,7 @@ export default function YyjsonPrimitive() {
         expect(e.message).assertContain('undefined');
       }
     });
-    it('parseNull_returnUndefined', 0, () => {
+    it('parseNull_returnNull', 0, () => {
       const jsonString = 'null';
       const parsed: ESObject = parse(jsonString);
       expect(parsed).assertEqual(null);

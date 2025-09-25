@@ -1,11 +1,24 @@
 {
   "devices": {
-    "general": ["default"]
+    "general": [
+      "default"
+    ]
   },
   "production": {
     "removedSysCaps": [
       "SystemCapability.Multimedia.Media.AVTranscoder",
-      "SystemCapability.BundleManager.AppDomainVerify"
+      "SystemCapability.BundleManager.AppDomainVerify",
+      "SystemCapability.Telephony.CellularData",
+      "SystemCapability.Communication.Bluetooth.Core",
+      "SystemCapability.Telephony.CoreService",
+      "SystemCapability.Telephony.StateRegistry",
+      "SystemCapability.Telephony.SmsMms",
+      "SystemCapability.Telephony.CallManager",
+      "SystemCapability.DistributedHardware.DeviceManager",
+      "SystemCapability.Multimedia.Drm.Core",
+      "SystemCapability.Advertising.Ads",
+      "SystemCapability.Customization.EnterpriseDeviceManager",
+      "SystemCapability.Test.PerfTest"
     ]
   }
 }

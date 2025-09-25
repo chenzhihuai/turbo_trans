@@ -29,4 +29,4 @@ export default {
       // whiteDirList 和 blackDirList 都不配置的情况, 默认对工程进行全扫描
     })
   ]
-}
+};

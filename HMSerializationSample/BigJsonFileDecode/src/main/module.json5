@@ -3,7 +3,7 @@
     "name": "BigJsonFileDecode",
     "type": "shared",
     "deviceTypes": [
-      "phone"
+      "default"
     ],
     "deliveryWithInstall": true,
   }

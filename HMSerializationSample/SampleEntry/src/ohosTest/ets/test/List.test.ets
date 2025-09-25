@@ -16,7 +16,7 @@
 import abilityTest from './Ability.test';
 import BuiltInSerializer from './BuiltInSerializer.test';
 import BigJsonFileTest from './BigJsonFileTest.test';
-import CoerceInputValuesTestSuite from './CoerceInputValuesTestSuite.test';
+import CoerceInputValuesTest from './CoerceInputValuesTest.test';
 import ComplexModelTestSuite from './ComplexModelTestSuite.test';
 import DemonstrationModel from './DemonstrationModel.test';
 import EnumTestSuite from './EnumTestSuite.test';
@@ -38,9 +38,11 @@ import PolymorphicSerialization from './PolymorphicSerialization.test';
 import CustomSerializer from './CustomSerializer.test';
 import MemoryTestWithoutVerifyType from './MemoryTestWithoutVerifyType.test';
 import MemoryTestWithVerifyType from './MemoryTestWithVerifyType.test';
+import DataDrivenTestDemo from './DataDrivenTestDemo.test';
 
 export default function testsuite() {
   abilityTest();
+  DataDrivenTestDemo();
   RawJsonNodeTest();
   YyjsonPrimitive();
   PrimitiveTestSuite();
@@ -50,7 +52,7 @@ export default function testsuite() {
   EnumTestSuite();
   PolymorphicSerialization();
   UnionTypeSerialization();
-  CoerceInputValuesTestSuite();
+  CoerceInputValuesTest();
   CustomSerializer();
   SerialNameDecorator();
   RequiredDecorator();
