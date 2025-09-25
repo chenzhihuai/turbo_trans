@@ -36,6 +36,8 @@ import UnionTypeSerialization from './UnionTypeSerialization.test';
 import SerialNameDecorator from './SerialNameDecorator.test';
 import PolymorphicSerialization from './PolymorphicSerialization.test';
 import CustomSerializer from './CustomSerializer.test';
+import MemoryTestWithoutVerifyType from './MemoryTestWithoutVerifyType.test';
+import MemoryTestWithVerifyType from './MemoryTestWithVerifyType.test';
 
 export default function testsuite() {
   abilityTest();
@@ -61,4 +63,6 @@ export default function testsuite() {
   IHMJSONTest();
   BigJsonFileTest();
   YYJSONMemoryUsageTest();
+  MemoryTestWithoutVerifyType();
+  MemoryTestWithVerifyType();
 }
