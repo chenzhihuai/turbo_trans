@@ -15,19 +15,22 @@
 
 #include "json_error.h"
 
-#define JSON_ERROR_CODE_STR_LEN 32
-#define LINE_COLUMN_INFO_LEN 128
-#define JSON_RETAIN_STR_INFO_LEN 512
-#define JSON_ERROR_STR_SEPARATOR "\n"
+constexpr size_t JSON_ERROR_CODE_STR_LEN = 32;
+constexpr size_t LINE_COLUMN_INFO_LEN = 128;
+constexpr size_t JSON_RETAIN_STR_INFO_LEN = 512;
+constexpr char* JSON_ERROR_STR_SEPARATOR = "\n";
 
 void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const char *jsonStr, size_t jsonStrLen,
-                                 yyjson_read_err &err) {
+                                 yyjson_read_err &err)
+{
     char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'};
     sprintf(errorCodeStr, "%d", errorCode);
 
     std::string str = err.msg;
     if ((jsonStr != nullptr) && (jsonStrLen != 0)) {
-        size_t line = 0, col = 0, chr = 0;
+        size_t line = 0;
+        size_t col = 0;
+        size_t chr = 0;
         if (yyjson_locate_pos(jsonStr, jsonStrLen, err.pos, &line, &col, &chr)) {
             char lineColumnStr[LINE_COLUMN_INFO_LEN] = {'\0'};
             sprintf(lineColumnStr, "error at:(line:%lu, column:%lu)", line, col);
@@ -45,17 +48,21 @@ void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const ch
     napi_throw_error(env, errorCodeStr, str.c_str());
 }
 
-void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const std::string &errorDescStr) {
+void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const std::string &errorDescStr)
+{
     char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'};
     sprintf(errorCodeStr, "%d", errorCode);
 
     napi_throw_error(env, errorCodeStr, errorDescStr.c_str());
 }
 
-std::string json_error::getErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err) {
+std::string json_error::getErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err)
+{
     std::string str = (err).msg;
     if (((jsonStr) != nullptr) && ((jsonStrLen) != 0)) {
-        size_t line = 0, col = 0, chr = 0;
+        size_t line = 0;
+        size_t col = 0;
+        size_t chr = 0;
         if (yyjson_locate_pos((jsonStr), (jsonStrLen), (err).pos, &line, &col, &chr)) {
             char lineColumnStr[JSON_RETAIN_STR_INFO_LEN] = {'\0'};
             sprintf(lineColumnStr, ". Error at: (line:%lu, column:%lu). ", line, col);

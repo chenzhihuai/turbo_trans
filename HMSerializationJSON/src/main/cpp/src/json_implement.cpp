@@ -13,15 +13,16 @@
  * limitations under the License.
  */
 
-#include "json_implement.h"
 #include "../yyjson/src/yyjson.h"
 #include "json_error.h"
 #include "yyjson_util.h"
+#include "json_implement.h"
 
 using namespace json_error;
 using namespace yyjson_util;
 
-napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t len, uint32_t flag) {
+napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t len, uint32_t flag)
+{
     yyjson_read_err err;
     yyjson_read_flag flg = flag | YYJSON_READ_NOFLAG |
                             YYJSON_READ_ALLOW_TRAILING_COMMAS | // 允许对象、数组的最后一个元素后有尾随逗号
@@ -35,7 +36,8 @@ napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t l
     return yyjson_to_napi(env, root);
 }
 
-napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength, uint32_t flag) {
+napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength, uint32_t flag)
+{
     yyjson_read_flag flg = flag | YYJSON_READ_NOFLAG |
                             YYJSON_READ_ALLOW_TRAILING_COMMAS | // 允许对象、数组的最后一个元素后有尾随逗号
                             YYJSON_READ_ALLOW_INF_AND_NAN | // 允许识别 1e999, NaN, inf, -Infinity
@@ -71,7 +73,8 @@ napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength,
     return yyjson_to_napi(env, root);
 }
 
-napi_value json_implement::Stringify(napi_env env, napi_value value, uint32_t flag) {
+napi_value json_implement::Stringify(napi_env env, napi_value value, uint32_t flag)
+{
     unique_yyjson_mut_doc doc(yyjson_mut_doc_new(nullptr));
     
     yyjson_mut_val *root = napi_to_yyjson(env, doc.get(), value);

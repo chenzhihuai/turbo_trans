@@ -30,7 +30,8 @@
 
 namespace yyjson_util {
 struct yyjson_doc_deleter {
-    void operator()(yyjson_doc *doc) const {
+    void operator()(yyjson_doc *doc) const
+    {
         if (doc) {
             yyjson_doc_free(doc);
         }
@@ -38,7 +39,8 @@ struct yyjson_doc_deleter {
 };
 
 struct yyjson_incr_state_deleter {
-    void operator()(yyjson_incr_state *state) const {
+    void operator()(yyjson_incr_state *state) const
+    {
         if (state) {
             yyjson_incr_free(state);
         }
@@ -46,7 +48,8 @@ struct yyjson_incr_state_deleter {
 };
 
 struct yyjson_mut_doc_deleter {
-    void operator()(yyjson_mut_doc *mdoc) const {
+    void operator()(yyjson_mut_doc *mdoc) const
+    {
         if (mdoc) {
             yyjson_mut_doc_free(mdoc);
         }
@@ -54,13 +57,15 @@ struct yyjson_mut_doc_deleter {
 };
 
 struct FreeDeleter {
-    void operator()(char* p) const noexcept {
+    void operator()(char* p) const noexcept
+    {
         free(p);
     }
 };
 
 struct CharPtrDeleter {
-    void operator()(char* p) const {
+    void operator()(char* p) const
+    {
         delete[] p;
     }
 };
@@ -72,6 +77,10 @@ using unique_yyjson_incr_state = std::unique_ptr<yyjson_incr_state, yyjson_incr_
 using unique_yyjson_mut_doc = std::unique_ptr<yyjson_mut_doc, yyjson_mut_doc_deleter>;
 
 using unique_char_ptr = std::unique_ptr<char[], CharPtrDeleter>;
+
+// 长生命周期的 bool 类型 napi_value
+inline napi_value g_napiTrue;
+inline napi_value g_napiFalse;
 
 /**
  * 将yyjson值转换为Node-API值

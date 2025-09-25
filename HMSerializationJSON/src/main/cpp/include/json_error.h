@@ -16,10 +16,10 @@
 #ifndef HMSERIALIZATION_ERROR_H
 #define HMSERIALIZATION_ERROR_H
 
-#include "yyjson.h"
 #include <napi/native_api.h>
 #include <string>
 #include <unordered_map>
+#include "yyjson.h"
 
 namespace json_error {
 
@@ -89,9 +89,9 @@ inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
 
 #define HANDLE_NAPI_ERROR(env, err) \
     do { \
-        if (err != napi_ok) { \
+        if ((err) != napi_ok) { \
             char errorCodeStr[32] = {'\0'}; \
-            sprintf(errorCodeStr, "%d", NAPI_ERROR_CODE_OFFSET + err); \
+            sprintf(errorCodeStr, "%d", NAPI_ERROR_CODE_OFFSET + (err)); \
             napi_throw_error(env, errorCodeStr, NapiErrorMessages.find(err)->second); \
             return nullptr; \
         } \
@@ -100,7 +100,7 @@ inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
 #define HANDLE_YYJSON_ERROR(env, err) \
     do { \
         char errorCodeStr[32] = {'\0'}; \
-        sprintf(errorCodeStr, "%d", YYJSON_ERROR_CODE_OFFSET + err); \
+        sprintf(errorCodeStr, "%d", YYJSON_ERROR_CODE_OFFSET + (err)); \
         napi_throw_error(env, errorCodeStr, YYJSONErrorMessages.find(err)->second); \
         return nullptr; \
     } while (0)
@@ -108,8 +108,8 @@ inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
 #define HANDLE_YYJSON_ERROR_WITH_WRITE_ERR(env, err) \
     do { \
         char errorCodeStr[32] = {'\0'}; \
-        sprintf(errorCodeStr, "%d", YYJSON_ERROR_CODE_OFFSET + err.code); \
-        napi_throw_error(env, errorCodeStr, err.msg); \
+        sprintf(errorCodeStr, "%d", YYJSON_ERROR_CODE_OFFSET + (err).code); \
+        napi_throw_error(env, errorCodeStr, (err).msg); \
         return nullptr; \
     } while (0)
 

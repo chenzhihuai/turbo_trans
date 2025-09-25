@@ -16,12 +16,9 @@
 #include "napi/native_api.h"
 #include "include/json_utils.h"
 #include "json_node.h"
+#include "yyjson_util.h"
 
 EXTERN_C_START
-
-// 长生命周期的 bool 类型 napi_value
-napi_value g_napiTrue = nullptr;
-napi_value g_napiFalse = nullptr;
 
 static napi_value Init(napi_env env, napi_value exports)
 {
@@ -39,8 +36,8 @@ static napi_value Init(napi_env env, napi_value exports)
 
     JsonNode::Init(env, exports);
     
-    napi_get_boolean(env, true, &g_napiTrue);
-    napi_get_boolean(env, false, &g_napiFalse);
+    napi_get_boolean(env, true, &yyjson_util::g_napiTrue);
+    napi_get_boolean(env, false, &yyjson_util::g_napiFalse);
 
     return exports;
 }
