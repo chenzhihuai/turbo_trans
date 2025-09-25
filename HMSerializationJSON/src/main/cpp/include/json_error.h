@@ -16,18 +16,18 @@
 #ifndef HMSERIALIZATION_ERROR_H
 #define HMSERIALIZATION_ERROR_H
 
-#include <napi/native_api.h>
 #include <string>
 #include <unordered_map>
+#include <napi/native_api.h>
 #include "yyjson.h"
 
 namespace json_error {
 
 // NAPI侧错误码偏移量
-static const int NAPI_ERROR_CODE_OFFSET = 20020000;
+constexpr size_t NAPI_ERROR_CODE_OFFSET = 20020000;
 
 // YYJSON侧错误码偏移量
-static const int YYJSON_ERROR_CODE_OFFSET = 10010000;
+constexpr size_t YYJSON_ERROR_CODE_OFFSET = 10010000;
 
 /**
  * napi侧错误码
@@ -47,7 +47,6 @@ typedef enum {
     YYJSON_DOC_TO_JSON_ERROR,
     YYJSON_INCR_READ_FAILED,
 } yyjson_errno;
-
 
 inline const std::unordered_map<size_t, const char*> NapiErrorMessages = {
     {napi_invalid_arg, "Invalid argument passed to function."},
@@ -78,7 +77,6 @@ inline const std::unordered_map<size_t, const char*> NapiErrorMessages = {
     {napi_param_type_error, "Expected param type error."},
     {napi_invalid_raw_str, "The error occurs when parsing a raw string that represents a number."}
 };
-
 
 inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
     {YYJSON_CREATE_STATE_FAILED, "Create yyjson_incr_state failed."},
@@ -117,7 +115,7 @@ inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
     do { \
         char errorCodeStr[32] = {'\0'}; \
         sprintf(errorCodeStr, "%d", (errorCode)); \
-        std::string str = getErrorMsgByYYJSONReadErr(jsonStr, jsonStrLen, err); \
+        std::string str = GetErrorMsgByYYJSONReadErr(jsonStr, jsonStrLen, err); \
         napi_throw_error((env), errorCodeStr, str.c_str()); \
         return nullptr; \
     } while (0)
@@ -140,7 +138,7 @@ void JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const char *jsonStr,
 
 void JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const std::string &errorDescStr);
 
-std::string getErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err);
+std::string GetErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err);
 
 } // namespace json_error
 

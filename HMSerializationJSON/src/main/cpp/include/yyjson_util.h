@@ -21,11 +21,11 @@
 #include "napi/native_api.h"
 
 #if defined(__GNUC__) || defined(__clang__)
-#define likely(x)   __builtin_expect(!!(x), 1)
-#define unlikely(x) __builtin_expect(!!(x), 0)
+#define LIKELY(x)   __builtin_expect(!!(x), 1)
+#define UNLIKELY(x) __builtin_expect(!!(x), 0)
 #else
-#define likely(x)   (x)
-#define unlikely(x) (x)
+#define LIKELY(x)   (x)
+#define UNLIKELY(x) (x)
 #endif
 
 namespace yyjson_util {
@@ -88,7 +88,7 @@ inline napi_value g_napiFalse;
  * @param val
  * @return
  */
-napi_value yyjson_to_napi(napi_env env, yyjson_val *val);
+napi_value YYJSONToNapi(napi_env env, yyjson_val *val);
 
 /**
  * 将Node-API值转换为yyjson可变值
@@ -97,14 +97,14 @@ napi_value yyjson_to_napi(napi_env env, yyjson_val *val);
  * @param value
  * @return
  */
-yyjson_mut_val* napi_to_yyjson(napi_env env, yyjson_mut_doc* doc, napi_value value);
+yyjson_mut_val* NapiToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value);
 
 /**
  * 获取流式解析块大小
  * @param byteLength
  * @return
  */
-size_t getBlockSize(size_t byteLength);
+size_t GetBlockSize(size_t byteLength);
 }
 
-#endif //HMSERIALIZATION_YYJSON_UTIL_H
+#endif // HMSERIALIZATION_YYJSON_UTIL_H

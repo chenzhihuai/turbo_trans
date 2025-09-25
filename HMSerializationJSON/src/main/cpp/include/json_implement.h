@@ -26,4 +26,4 @@ napi_value ParseInc(napi_env env, char *data, size_t byteLength, uint32_t flag);
 napi_value Stringify(napi_env env, napi_value value, uint32_t flag);
 }
 
-#endif //HMSERIALIZATION_JSON_IMPLEMENT_H
+#endif // HMSERIALIZATION_JSON_IMPLEMENT_H

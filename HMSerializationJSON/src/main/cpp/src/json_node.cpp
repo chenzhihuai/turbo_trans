@@ -4,16 +4,17 @@
 // Node APIs are not fully supported. To solve the compilation error of the interface cannot be found,
 // please include "napi/native_api.h".
 
-#include "json_node.h"
 #include "hilog/log.h"
 #include "json_error.h"
 #include "yyjson_util.h"
+#include "json_node.h"
 
-#define YYJSON_READ_INC_VALUE 102400 // 100KB
+constexpr size_t YYJSON_READ_INC_VALUE = 102400; // 100KB
 
 static napi_ref g_ref = nullptr;
 
-JsonNode::JsonNode() {
+JsonNode::JsonNode()
+{
     doc_ = nullptr;
     root_ = nullptr;
     array_buffer_data_ = nullptr;
@@ -21,7 +22,8 @@ JsonNode::JsonNode() {
 }
 JsonNode::~JsonNode() {}
 
-void JsonNode::Destructor(napi_env env, void *nativeObject, [[maybe_unused]] void *finalize_hint) {
+void JsonNode::Destructor(napi_env env, void *nativeObject, [[maybe_unused]] void *finalize_hint)
+{
     OH_LOG_DEBUG(LOG_APP, "JsonNode, destructor called");
 
     JsonNode *obj = reinterpret_cast<JsonNode *>(nativeObject);
@@ -38,7 +40,8 @@ void JsonNode::Destructor(napi_env env, void *nativeObject, [[maybe_unused]] voi
     obj = nullptr;
 }
 
-void JsonNode::InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj) {
+void JsonNode::InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj)
+{
     size_t byte_length = 0;
     napi_valuetype type = napi_undefined;
     if (napi_typeof(env, args[0], &type) != napi_ok) {
@@ -83,7 +86,8 @@ void JsonNode::InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj) {
     obj->array_buffer_length_ = byte_length;
 }
 
-napi_value JsonNode::New(napi_env env, napi_callback_info info) {
+napi_value JsonNode::New(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "JsonNode, create object called");
 
     size_t argc = 1;
@@ -116,7 +120,8 @@ napi_value JsonNode::New(napi_env env, napi_callback_info info) {
     return jsThis;
 }
 
-napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info) {
+napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Decode json str start.");
 
     napi_value jsThis;
@@ -169,7 +174,8 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
     return nullptr;
 }
 
-napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDataType dataType) {
+napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDataType dataType)
+{
     napi_value jsThis;
     size_t argc = 1;
     napi_value args[1];
@@ -243,7 +249,8 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
     return result;
 }
 
-napi_value JsonNode::At(napi_env env, napi_callback_info info) {
+napi_value JsonNode::At(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get point object start.");
 
     napi_value instance = GetDataObject(env, info, JSON_DATA_TYPE_POINTER_OBJECT);
@@ -251,7 +258,8 @@ napi_value JsonNode::At(napi_env env, napi_callback_info info) {
     return instance;
 }
 
-napi_value JsonNode::Keys(napi_env env, napi_callback_info info) {
+napi_value JsonNode::Keys(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get keys start");
     napi_value jsThis;
 
@@ -284,7 +292,8 @@ napi_value JsonNode::Keys(napi_env env, napi_callback_info info) {
     return arrKeys;
 }
 
-napi_value JsonNode::GetObject(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetObject(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get object start.");
 
     napi_value instance = GetDataObject(env, info, JSON_DATA_TYPE_BASIC_OBJECT);
@@ -292,7 +301,8 @@ napi_value JsonNode::GetObject(napi_env env, napi_callback_info info) {
     return instance;
 }
 
-napi_value JsonNode::GetArray(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetArray(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get array start.");
 
     napi_value instance = GetDataObject(env, info, JSON_DATA_TYPE_ARR_OBJECT);
@@ -300,7 +310,8 @@ napi_value JsonNode::GetArray(napi_env env, napi_callback_info info) {
     return instance;
 }
 
-napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType dataType) {
+napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType dataType)
+{
     napi_value jsThis;
     size_t argc = 1;
     napi_value args[1];
@@ -381,7 +392,8 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
     return result;
 }
 
-napi_value JsonNode::GetString(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetString(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get string start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_STRING);
@@ -389,7 +401,8 @@ napi_value JsonNode::GetString(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetNumber(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetNumber(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get number start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_NUMBER);
@@ -397,7 +410,8 @@ napi_value JsonNode::GetNumber(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetBigInt(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetBigInt(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get bigint start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_BIGINT);
@@ -405,7 +419,8 @@ napi_value JsonNode::GetBigInt(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetBoolean(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetBoolean(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get bool start");
 
     napi_value result = GetData(env, info, JSON_DATA_TYPE_BOOLEAN);
@@ -413,7 +428,8 @@ napi_value JsonNode::GetBoolean(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue) {
+napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue)
+{
     if (objValue == nullptr) {
         return nullptr;
     }
@@ -461,7 +477,8 @@ napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objVal
     return result;
 }
 
-napi_value JsonNode::GetArrayValue(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetArrayValue(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get array value start");
 
     napi_value jsThis;
@@ -502,7 +519,8 @@ napi_value JsonNode::GetArrayValue(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetArrayValues(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetArrayValues(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get array values start");
 
     napi_value jsThis;
@@ -531,7 +549,8 @@ napi_value JsonNode::GetArrayValues(napi_env env, napi_callback_info info) {
     return arrKeys;
 }
 
-napi_value JsonNode::ElementCount(napi_env env, napi_callback_info info) {
+napi_value JsonNode::ElementCount(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get node element count start");
 
     napi_value jsThis;
@@ -559,7 +578,8 @@ napi_value JsonNode::ElementCount(napi_env env, napi_callback_info info) {
     return result;
 }
 
-JsonNodeType JsonNode::GetValType(yyjson_val *val) {
+JsonNodeType JsonNode::GetValType(yyjson_val *val)
+{
     JsonNodeType type = JSON_NODE_TYPE_INVALID;
     if (yyjson_is_arr(val)) {
         type = JSON_NODE_TYPE_ARRAY;
@@ -587,7 +607,8 @@ JsonNodeType JsonNode::GetValType(yyjson_val *val) {
     return type;
 }
 
-napi_value JsonNode::GetType(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetType(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get node type start");
 
     napi_value jsThis;
@@ -607,7 +628,8 @@ napi_value JsonNode::GetType(napi_env env, napi_callback_info info) {
     return result;
 }
 
-yyjson_val *JsonNode::GetValueByKey(napi_env env, napi_callback_info info) {
+yyjson_val *JsonNode::GetValueByKey(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get value by key start");
 
     napi_value jsThis;
@@ -662,7 +684,8 @@ yyjson_val *JsonNode::GetValueByKey(napi_env env, napi_callback_info info) {
     return objValue;
 }
 
-napi_value JsonNode::GetValueTypeByKey(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetValueTypeByKey(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get value type by key to start");
 
     napi_value result = nullptr;
@@ -674,7 +697,8 @@ napi_value JsonNode::GetValueTypeByKey(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetValueTypeByIndex(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetValueTypeByIndex(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get array value type by index to start");
 
     napi_value jsThis;
@@ -715,7 +739,8 @@ napi_value JsonNode::GetValueTypeByIndex(napi_env env, napi_callback_info info) 
     return result;
 }
 
-napi_value JsonNode::HasKey(napi_env env, napi_callback_info info) {
+napi_value JsonNode::HasKey(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Has key start");
 
     napi_value result = nullptr;
@@ -729,7 +754,8 @@ napi_value JsonNode::HasKey(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::ToString(napi_env env, napi_callback_info info) {
+napi_value JsonNode::ToString(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "To string start");
 
     napi_value jsThis;
@@ -751,7 +777,8 @@ napi_value JsonNode::ToString(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::ToESObject(napi_env env, napi_callback_info info) {
+napi_value JsonNode::ToESObject(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "To ESObject start");
 
     napi_value jsThis;
@@ -763,10 +790,11 @@ napi_value JsonNode::ToESObject(napi_env env, napi_callback_info info) {
         return nullptr;
     }
 
-    return yyjson_util::yyjson_to_napi(env, obj->root_);
+    return yyjson_util::YYJSONToNapi(env, obj->root_);
 }
 
-napi_value JsonNode::GetValue(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetValue(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get value start");
 
     size_t argc = 1;
@@ -800,7 +828,8 @@ napi_value JsonNode::GetValue(napi_env env, napi_callback_info info) {
     return result;
 }
 
-napi_value JsonNode::GetValues(napi_env env, napi_callback_info info) {
+napi_value JsonNode::GetValues(napi_env env, napi_callback_info info)
+{
     OH_LOG_DEBUG(LOG_APP, "Get values start");
 
     napi_value jsThis = nullptr;
@@ -837,7 +866,8 @@ napi_value JsonNode::GetValues(napi_env env, napi_callback_info info) {
     return arrKeys;
 }
 
-napi_value JsonNode::Init(napi_env env, napi_value exports) {
+napi_value JsonNode::Init(napi_env env, napi_value exports)
+{
     napi_property_descriptor properties[] = {
         {"decodeFromArrayBuffer", nullptr, DecodeFromArrayBuffer, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"at", nullptr, At, nullptr, nullptr, nullptr, napi_default, nullptr},

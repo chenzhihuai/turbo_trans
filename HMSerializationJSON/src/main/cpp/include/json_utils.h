@@ -84,4 +84,4 @@ napi_value ParseIncAsyncWithOptions(napi_env enc, napi_callback_info info);
 napi_value StringifyWithOptions(napi_env env, napi_callback_info info);
 }
 
-#endif //HMSERIALIZATION_JSON_UTILS_H
+#endif // HMSERIALIZATION_JSON_UTILS_H

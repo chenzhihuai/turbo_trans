@@ -33,7 +33,7 @@ napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t l
         HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, jsonStr, len, err);
     }
     yyjson_val *root = yyjson_doc_get_root(doc.get());
-    return yyjson_to_napi(env, root);
+    return YYJSONToNapi(env, root);
 }
 
 napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength, uint32_t flag)
@@ -50,7 +50,7 @@ napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength,
     unique_yyjson_doc doc;
     yyjson_read_err err;
     size_t readSoFar = 0;
-    size_t blockSize = yyjson_util::getBlockSize(byteLength);
+    size_t blockSize = yyjson_util::GetBlockSize(byteLength);
     do {
         readSoFar += blockSize;
         if (readSoFar > byteLength) {
@@ -70,14 +70,14 @@ napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength,
     }
     
     yyjson_val *root = yyjson_doc_get_root(doc.get());
-    return yyjson_to_napi(env, root);
+    return YYJSONToNapi(env, root);
 }
 
 napi_value json_implement::Stringify(napi_env env, napi_value value, uint32_t flag)
 {
     unique_yyjson_mut_doc doc(yyjson_mut_doc_new(nullptr));
     
-    yyjson_mut_val *root = napi_to_yyjson(env, doc.get(), value);
+    yyjson_mut_val *root = NapiToYYJSON(env, doc.get(), value);
     yyjson_mut_doc_set_root(doc.get(), root);
     
     yyjson_write_err err;

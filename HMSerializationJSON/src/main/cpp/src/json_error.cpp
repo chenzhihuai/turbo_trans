@@ -56,7 +56,7 @@ void json_error::JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const st
     napi_throw_error(env, errorCodeStr, errorDescStr.c_str());
 }
 
-std::string json_error::getErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err)
+std::string json_error::GetErrorMsgByYYJSONReadErr(const char *jsonStr, size_t jsonStrLen, yyjson_read_err &err)
 {
     std::string str = (err).msg;
     if (((jsonStr) != nullptr) && ((jsonStrLen) != 0)) {
