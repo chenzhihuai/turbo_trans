@@ -14,7 +14,7 @@
  */
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import { ClassAnalysis, Logger, TypeKind } from '../../..';
+import {ClassAnalysis, Logger, PropertyAnalysis, PropertyKind, TypeKind} from '../../..';
 import { ConvertToSendableTypeUtil } from '../../../utils/ConvertToSendableTypeUtil';
 import { ImportManager } from '../shared/ImportManager';
 
@@ -25,31 +25,34 @@ export class SendableClassGenerator {
 
   generate(sourceFile: SourceFile, result: ClassAnalysis, importManager: ImportManager): void {
     // 1. 复制原始类结构
-    const originClass = this.getOriginClassDeclaration(result);
+    const sendableClass = this.getOriginClassDeclaration(result);
 
     // 2. 修改类名
-    this.renameSendableClass(originClass, result);
+    this.renameSendableClass(sendableClass, result);
 
     // 3. 修改继承的类名
-    this.updateInheritanceToSendable(originClass, result);
+    this.updateInheritanceToSendable(sendableClass, result);
 
     // 4. 剔除所有装饰器
-    this.removeAllDecorators(originClass);
+    this.removeAllDecorators(sendableClass);
 
     // 5. 转换属性类型
-    this.convertPropertyTypesToSendable(originClass, result);
+    this.convertPropertyTypesToSendable(sendableClass, result);
 
     // 6. 转换构造函数参数类型
-    this.convertConstructorParameterTypes(originClass, result);
+    this.convertConstructorParameterTypes(sendableClass, result);
 
     // 7. 添加@Sendable装饰器和lang.ISendable接口
-    this.addSendableConstraints(originClass);
+    this.addSendableConstraints(sendableClass);
 
-    // 8. 添加必要地导入语句
+    // 8. 添加toOrigin方法
+    this.addToOriginMethod(sendableClass, result, importManager)
+
+    // 9. 添加必要地导入语句
     this.addNecessaryImports(result, importManager);
 
-    // 9. 将处理后的类添加到目标文件
-    sourceFile.addClasses([originClass.getStructure()]);
+    // 10. 将处理后的类添加到目标文件
+    sourceFile.addClasses([sendableClass.getStructure()]);
   }
 
   private getOriginClassDeclaration(result: ClassAnalysis): ClassDeclaration {
@@ -128,6 +131,79 @@ export class SendableClassGenerator {
 
     // 实现lang.ISendable接口
     classDecl.addImplements('lang.ISendable');
+  }
+
+  private addToOriginMethod(classDecl: ClassDeclaration, result: ClassAnalysis, importManger: ImportManager): void {
+    let returnType = result.className
+    if (result.generics.isGeneric) {
+      returnType += `<${result.generics.parameters.join(', ')}>`
+    }
+    const methodBody = this.generatedToOriginMethodBody(result, returnType)
+    classDecl.addMethod({
+      name: 'toOrigin',
+      returnType,
+      statements: [methodBody]
+    })
+
+    // 导入原始类
+    importManger.registerCustomTypeImport(result.sourceFilePath, result.className)
+  }
+
+  private generatedToOriginMethodBody(result: ClassAnalysis, returnType: string): string {
+    const statements: string[] = [];
+    let constructorCall
+    if (result.constructorParams.length > 0) {
+      const args = result.properties.filter((p) => {
+        return result.constructorParams.some((cp) => cp.name === p.name);
+      }).map((prop) => {
+        return this.generatePropertyConversion(prop, 'this.');
+      }).join(', ')
+      constructorCall = `new ${returnType}(${args})`
+    } else {
+      constructorCall = `new ${returnType}()`;
+    }
+    statements.push(`const origin = ${constructorCall};`)
+
+    const assignmentProps = result.properties.filter((p) => {
+      return result.constructorParams.every((cp) => cp.name !== p.name);
+    })
+    // 生成属性赋值语句
+    if (assignmentProps.length > 0) {
+      statements.push('');
+      statements.push('// 非构造函数属性赋值');
+      assignmentProps.forEach(prop => {
+        const assignment = this.generatePropertyConversion(prop, 'this.');
+        statements.push(`origin.${prop.name} = ${assignment};`);
+      });
+    }
+
+    statements.push('');
+    statements.push('return origin;');
+
+    return statements.join('\n');
+  }
+
+  private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
+    const sourceValue = `${prefix}${prop.name}`;
+
+    switch (prop.type.kind) {
+      case PropertyKind.ARRAY:
+        return `new Array(...${sourceValue})`;
+
+      case PropertyKind.MAP:
+        return `new Map(${sourceValue}.entries())`;
+
+      case PropertyKind.SET:
+        return `new Set(${sourceValue})`;
+
+      case PropertyKind.OBJECT:
+        // 嵌套对象调用其convertToSendable方法
+        return `${sourceValue}.toOrigin()`;
+
+      default:
+        // 基础类型直接传递，包括 @Transient 属性
+        return sourceValue;
+    }
   }
 
   private getSendableClassName(result: ClassAnalysis): string {
