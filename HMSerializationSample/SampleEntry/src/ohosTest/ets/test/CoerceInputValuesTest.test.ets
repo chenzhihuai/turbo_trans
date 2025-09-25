@@ -15,7 +15,7 @@
 import { ClassKey, SerializationError, SerializationErrorCodes } from '@hadss/hmserialization-core';
 import { IHMJSON, json } from '@hadss/hmserialization-json';
 import { describe, expect, it } from '@ohos/hypium';
-import { CoerceInputValuesBaseModel } from '../../../main/ets/model/coerceinputvalues/CoerceInputValuesBaseModel';
+import { CoerceInputValuesBaseModel } from 'sampleentry/ets/model/coerceinputvalues/CoerceInputValuesBaseModel';
 import { Habit } from '../../../main/ets/model/EnumOwner';
 import { CoerceInputValuesCoarseModel } from 'sampleentry/ets/model/coerceinputvalues/CoerceInputValuesCoarseModel';
 import { CoerceInputValuesPreciseModel } from 'sampleentry/ets/model/coerceinputvalues/CoerceInputValuesPreciseModel';

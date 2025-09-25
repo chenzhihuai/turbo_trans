@@ -12,11 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { Serializable } from '@hadss/hmserialization-core';
 import { Habit } from '../EnumOwner';
 
 /**
  * @brief A class that demonstrates for coerceInputValues option.
  */
+@Serializable()
 export class CoerceInputValuesBaseModel {
   /**
    * The name.
