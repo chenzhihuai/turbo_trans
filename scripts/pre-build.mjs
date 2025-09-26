@@ -18,7 +18,7 @@ function getNpm() {
     const notContainsDeveco = !dir.toLowerCase().includes('deveco');
     return npmExists && notContainsDeveco;
   });
-  return join(npmDir || '', 'npm');
+  return npmDir? `"${join(npmDir, 'npm')}"`: 'npm';
 }
 
 function getConfigHash() {
@@ -77,7 +77,7 @@ function buildPlugin(pluginDir) {
     rmSync(distDir, { recursive: true, force: true });
   }
 
-  execCommand(`"${getNpm()}" install --loglevel error`, pluginDir);
+  execCommand(`${getNpm()} install --loglevel error`, pluginDir);
   execCommand(`npx tsc && npm pack`, pluginDir);
 }
 

@@ -5,6 +5,6 @@
     "deviceTypes": [
       "default"
     ],
-    "deliveryWithInstall": true,
+    "deliveryWithInstall": true
   }
 }
