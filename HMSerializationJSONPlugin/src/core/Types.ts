@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration } from 'ts-morph';
+import { ClassDeclaration, TypeNode } from 'ts-morph';
 
 // ============= 基础枚举类型 =============
 
@@ -95,7 +95,7 @@ export interface GenericInfo {
 export interface InheritanceInfo {
   isInherited: boolean;               // 是否继承其他类
   baseClassAnalysis?: ClassAnalysis;  // 直接父类的详细信息
-  genericTypeArguments?: string[];    // 继承时传入的泛型参数
+  genericTypeArguments?: TypeNode[];    // 继承时传入的泛型参数
 }
 
 /**

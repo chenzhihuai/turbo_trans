@@ -20,7 +20,8 @@ import {
   Project,
   PropertyDeclaration,
   ScriptTarget,
-  SyntaxKind
+  SyntaxKind,
+  TypeNode
 } from 'ts-morph';
 import {
   ClassAnalysis,
@@ -37,6 +38,7 @@ import {
 } from '..';
 import { SyntaxKindTypeAnalyzer } from '../utils/SyntaxKindTypeAnalyzer';
 import { CustomTypeAnalyzer } from '../utils/CustomTypeAnalyzer';
+import { GenericTypeSubstitutionService } from '../utils/GenericTypeSubstitutionService';
 
 export class CodeAnalysisService {
   private readonly project: Project
@@ -95,11 +97,11 @@ export class CodeAnalysisService {
       isGeneric: originalClass.getTypeParameters().length > 0,
       parameters: originalClass.getTypeParameters().map(p => p.getName())
     }
-    // 分析构造函数
-    const constructorParams: ConstructorParam[] = this.analyzeConstructorParameters(originalClass);
-
     // 分析继承信息
     const inheritance: InheritanceInfo = this.analyzeInheritanceInfo(originalClass);
+
+    // 分析构造函数 - 传递继承信息
+    const constructorParams: ConstructorParam[] = this.analyzeConstructorParameters(originalClass, inheritance);
 
     // 解析@Serializable注解的参数
     const decorators: ClassDecorators = {
@@ -137,8 +139,11 @@ export class CodeAnalysisService {
       }
     }
 
-    // 递归收集所有祖先属性
-    const allAncestorProperties = this.collectAllAncestorProperties(inheritance.baseClassAnalysis)
+    // 递归收集所有祖先属性 - 传递泛型参数进行替换
+    const allAncestorProperties = this.collectAllAncestorProperties(
+      inheritance.baseClassAnalysis,
+      inheritance.genericTypeArguments || []  // 传递子类指定的泛型参数
+    )
 
     // 构建自有属性名称集合，用于快速查找重写
     const ownPropertyNames = new Set(ownProperties.map(prop => prop.name))
@@ -168,19 +173,33 @@ export class CodeAnalysisService {
     }
   }
 
-  private collectAllAncestorProperties(classAnalysis: ClassAnalysis): PropertyAnalysis[] {
-    const allProperties: PropertyAnalysis[] = []
+  private collectAllAncestorProperties(classAnalysis: ClassAnalysis, childGenericArguments: TypeNode[] = []): PropertyAnalysis[] {
+    const allProperties: PropertyAnalysis[] = [];
 
-    // 添加当前类（父类或祖先类）的自有属性
-    allProperties.push(...classAnalysis.ownProperties)
+    // 1. 构建泛型替换映射
+    const parentGenericParams = classAnalysis.generics.parameters || [];
+    const genericMapping = GenericTypeSubstitutionService.buildGenericMapping(
+      parentGenericParams,
+      childGenericArguments
+    );
 
-    // 递归收集更上层祖先的属性
+    // 2. 对父类自有属性进行泛型替换
+    const substitutedProperties = classAnalysis.ownProperties.map(property =>
+      GenericTypeSubstitutionService.substitutePropertyType(property, genericMapping)
+    );
+
+    allProperties.push(...substitutedProperties);
+
+    // 3. 递归处理更上层祖先，传递泛型参数
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
-      const ancestorProperties = this.collectAllAncestorProperties(classAnalysis.inheritance.baseClassAnalysis)
-      allProperties.push(...ancestorProperties)
+      const ancestorProperties = this.collectAllAncestorProperties(
+        classAnalysis.inheritance.baseClassAnalysis,
+        classAnalysis.inheritance.genericTypeArguments || []  // 传递当前层的泛型参数
+      );
+      allProperties.push(...ancestorProperties);
     }
 
-    return allProperties
+    return allProperties;
   }
 
   private analyzeInheritanceInfo(cls: ClassDeclaration): InheritanceInfo {
@@ -188,11 +207,11 @@ export class CodeAnalysisService {
     if (heritageClaus.length > 0) {
       const typeNode = heritageClaus[0].getTypeNodes()[0]
       const baseClassName = heritageClaus[0].getTypeNodes()[0].getExpression().getText();
-      const genericTypeArguments: string[] = [];
+      const genericTypeArguments: TypeNode[] = [];
       const typeArgs = typeNode.getTypeArguments();
       if (typeArgs && typeArgs.length > 0) {
         typeArgs.forEach(arg => {
-          genericTypeArguments.push(arg.getText());
+          genericTypeArguments.push(arg);
         });
       }
       const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(baseClassName, cls.getSourceFile())
@@ -344,15 +363,29 @@ export class CodeAnalysisService {
     return { with: _with, generateSendable, deserializationMode }
   }
 
-  private analyzeConstructorParameters(classDecl: ClassDeclaration): ConstructorParam[] {
+  private analyzeConstructorParameters(classDecl: ClassDeclaration, inheritanceInfo?: InheritanceInfo): ConstructorParam[] {
+    // 1. 首先检查当前类是否有显式构造函数
     const constructors = classDecl.getConstructors();
 
-    if (constructors.length === 0) {
-      return []
+    if (constructors.length > 0) {
+      // 当前类有显式构造函数，直接分析
+      return this.extractConstructorParams(constructors[0]);
     }
 
-    // 取第一个构造函数
-    const constructor = constructors[0];
+    // 2. 当前类没有显式构造函数，查找继承链
+    if (inheritanceInfo && inheritanceInfo.isInherited) {
+      // 递归查找父类的构造函数
+      return this.analyzeConstructorParameters(
+        inheritanceInfo.baseClassAnalysis!.originalClass!,
+        inheritanceInfo.baseClassAnalysis!.inheritance!
+      );
+    }
+
+    // 3. 整个继承链都没有构造函数，返回空数组
+    return [];
+  }
+
+  private extractConstructorParams(constructor: any): ConstructorParam[] {
     const parameters: ConstructorParam[] = [];
 
     for (const param of constructor.getParameters()) {
@@ -363,7 +396,7 @@ export class CodeAnalysisService {
       });
     }
 
-    return parameters
+    return parameters;
   }
 
   private analyzeDefaultValue(prop: PropertyDeclaration, constructorParams: ConstructorParam[]): string | undefined {
