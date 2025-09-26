@@ -28,17 +28,17 @@ import RawJsonNodeTest from './RawJsonNode.test';
 import SerializationTest from './Serialization.test';
 import YyjsonPrimitive from './YyjsonPrimitive.test';
 import YYJSONMemoryUsageTest from './YYJSONMemoryUsage.test';
-import TurboTransPerformanceWithoutVerifyType from './TurboTransPerformanceWithoutVerifyType.test';
-import TurboTransPerformanceWithVerifyType from './TurboTransPerformanceWithVerifyType.test';
 import GenericSerialization from './GenericSerialization.test';
 import RequiredDecorator from './RequiredDecorator.test';
 import UnionTypeSerialization from './UnionTypeSerialization.test';
 import SerialNameDecorator from './SerialNameDecorator.test';
 import PolymorphicSerialization from './PolymorphicSerialization.test';
 import CustomSerializer from './CustomSerializer.test';
+import DataDrivenTestDemo from './DataDrivenTestDemo.test';
 import MemoryTestWithoutVerifyType from './MemoryTestWithoutVerifyType.test';
 import MemoryTestWithVerifyType from './MemoryTestWithVerifyType.test';
-import DataDrivenTestDemo from './DataDrivenTestDemo.test';
+import TurboTransPerformanceWithoutVerifyType from './TurboTransPerformanceWithoutVerifyType.test';
+import TurboTransPerformanceWithVerifyType from './TurboTransPerformanceWithVerifyType.test';
 
 export default function testsuite() {
   abilityTest();

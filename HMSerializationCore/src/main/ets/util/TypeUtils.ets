@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 import { BuiltInTypeKey, ClassKey, TypeKey } from '../interface/TypeKey';
+import { collections } from '@kit.ArkTS';
 
 /**
  * @brief Utilities namespace for type.
@@ -116,7 +117,10 @@ export namespace TypeUtils {
       typeKey === BuiltInTypeKey.ARRAY ||
       typeKey === BuiltInTypeKey.SET ||
       typeKey === BuiltInTypeKey.MAP ||
-      typeKey === BuiltInTypeKey.RECORD;
+      typeKey === BuiltInTypeKey.RECORD ||
+      typeKey === BuiltInTypeKey.COLLECTIONS_ARRAY ||
+      typeKey === BuiltInTypeKey.COLLECTIONS_SET ||
+      typeKey === BuiltInTypeKey.COLLECTIONS_MAP;
   }
 
   /**
@@ -126,16 +130,22 @@ export namespace TypeUtils {
    */
   export function getClassKey<T>(value: object): ClassKey<T> {
     const valueConstructor: Function = value.constructor;
-    if (valueConstructor === Array) {
-      return BuiltInTypeKey.ARRAY;
+    switch (valueConstructor) {
+      case Array:
+        return BuiltInTypeKey.ARRAY;
+      case Set:
+        return BuiltInTypeKey.SET;
+      case Map:
+        return BuiltInTypeKey.MAP;
+      case collections.Array:
+        return BuiltInTypeKey.COLLECTIONS_ARRAY;
+      case collections.Set:
+        return BuiltInTypeKey.COLLECTIONS_SET;
+      case collections.Map:
+        return BuiltInTypeKey.COLLECTIONS_MAP;
+      default:
+        return valueConstructor;
     }
-    if (valueConstructor === Set) {
-      return BuiltInTypeKey.SET;
-    }
-    if (valueConstructor === Map) {
-      return BuiltInTypeKey.MAP;
-    }
-    return valueConstructor;
   }
 
 }

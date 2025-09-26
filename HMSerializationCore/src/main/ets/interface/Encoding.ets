@@ -37,7 +37,7 @@ export interface Encoder {
 
   encodeEnum(enumDescriptor: SerialDescriptor, index: number): ESObject;
 
-  encodeArray<T>(elementSerializer: Serializer<T>, value: T[]): ESObject;
+  encodeArray<T>(elementSerializer: Serializer<T>, value: ArrayLike<T>): ESObject;
 
   encodeSet<T>(elementSerializer: Serializer<T>, value: Set<T>): ESObject;
 

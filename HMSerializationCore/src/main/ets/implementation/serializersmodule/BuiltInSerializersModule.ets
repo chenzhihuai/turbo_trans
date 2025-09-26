@@ -14,6 +14,9 @@
  */
 import { serializersModule } from '../../interface/SerializersModule';
 import { BuiltInTypeKey } from '../../interface/TypeKey';
+import { CollectionsArraySerializerFactory } from '../serializer/arkts/collections/CollectionsArraySerializer';
+import { CollectionsMapSerializerFactory } from '../serializer/arkts/collections/CollectionsMapSerializer';
+import { CollectionsSetSerializerFactory } from '../serializer/arkts/collections/CollectionsSetSerializer';
 import { ArraySerializerFactory } from '../serializer/ArraySerializer';
 import { BigintSerializer } from '../serializer/BigintSerializer';
 import { BooleanSerializer } from '../serializer/BooleanSerializer';
@@ -46,4 +49,7 @@ export const BUILT_IN_SERIALIZERS_MODULE = serializersModule(builder => {
   builder.contextual(BuiltInTypeKey.SET, new SetSerializerFactory());
   builder.contextual(BuiltInTypeKey.MAP, new MapSerializerFactory());
   builder.contextual(BuiltInTypeKey.RECORD, new RecordSerializerFactory());
+  builder.contextual(BuiltInTypeKey.COLLECTIONS_ARRAY, new CollectionsArraySerializerFactory());
+  builder.contextual(BuiltInTypeKey.COLLECTIONS_SET, new CollectionsSetSerializerFactory());
+  builder.contextual(BuiltInTypeKey.COLLECTIONS_MAP, new CollectionsMapSerializerFactory());
 });

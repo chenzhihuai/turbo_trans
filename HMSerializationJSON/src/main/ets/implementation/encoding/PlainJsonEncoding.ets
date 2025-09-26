@@ -66,7 +66,7 @@ export class PlainJsonEncoder implements Encoder {
     return this.encodeString(enumValueName);
   }
 
-  encodeArray<T>(elementSerializer: Serializer<T>, value: T[]): ESObject[] {
+  encodeArray<T>(elementSerializer: Serializer<T>, value: ArrayLike<T>): ESObject[] {
     const length = value.length;
     const result: T[] = new Array(length);
     for (let i = 0; i < length; i++) {
