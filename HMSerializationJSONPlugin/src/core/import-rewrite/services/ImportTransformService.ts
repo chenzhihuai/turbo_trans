@@ -40,7 +40,6 @@ export class ImportTransformServiceImpl implements ImportTransformService {
   ): void {
     try {
       const sourceFile = this.project.addSourceFileAtPath(filePath);
-      Logger.debug(`开始重写文件导入: ${filePath}`);
 
       const rewriteCount = this.processImportDeclarations(
         sourceFile,
@@ -91,8 +90,6 @@ export class ImportTransformServiceImpl implements ImportTransformService {
       context
     );
 
-    Logger.debug(`重写导入: ${originalModuleSpecifier} -> ${newModuleSpecifier}`);
-
     if (preserveOriginalImports) {
       this.replaceWithCommentedOriginal(importDecl, originalModuleSpecifier, newModuleSpecifier);
     } else {
@@ -120,8 +117,6 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     if (rewriteCount > 0) {
       sourceFile.saveSync();
       Logger.info(`文件 ${filePath} 重写了 ${rewriteCount} 个导入语句`);
-    } else {
-      Logger.debug(`文件 ${filePath} 无需重写导入语句`);
     }
     sourceFile.forget();
   }
@@ -130,10 +125,7 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     if (error instanceof Error) {
       Logger.error(`重写文件导入失败: ${filePath}`);
       Logger.error(`错误类型: ${error.constructor.name}`);
-      Logger.error(`错误信息: ${error.message}`);
-      if (error.stack) {
-        Logger.debug(`错误堆栈: ${error.stack}`);
-      }
+      Logger.error(`错误信息: ${error.message}\n${error.stack}`);
     } else {
       Logger.error(`重写文件导入失败: ${filePath}, 未知错误: ${error}`);
     }

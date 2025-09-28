@@ -16,8 +16,8 @@
 import { ImportDeclaration } from 'ts-morph';
 import { GeneratedFileInfo, ImportScanStrategy } from '../types/ImportRewriteTypes';
 import { Logger } from '../../logger/Logger';
+import { PathConstants } from '../../constants';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
-import {PathConstants} from '../../constants';
 
 export class ImportScanStrategyImpl implements ImportScanStrategy {
   shouldRewriteImport(
@@ -28,17 +28,13 @@ export class ImportScanStrategyImpl implements ImportScanStrategy {
     const moduleSpecifier = importDeclaration.getModuleSpecifierValue();
     const importedTypes = this.extractImportedTypes(importDeclaration);
 
-    Logger.debug(`检查导入: ${moduleSpecifier}, 类型: [${importedTypes.join(', ')}], 文件: ${currentFilePath}`);
-
     // 跳过类型定义文件的导入重写
     if (this.isTypeDefinitionFile(currentFilePath, generatedFileInfos)) {
-      Logger.debug(`跳过类型定义文件的导入重写: ${currentFilePath}`);
       return null;
     }
 
     // 只处理相对路径导入
     if (!this.isRelativeImport(moduleSpecifier)) {
-      Logger.debug(`跳过非相对路径导入: ${moduleSpecifier}`);
       return null;
     }
 
@@ -55,15 +51,11 @@ export class ImportScanStrategyImpl implements ImportScanStrategy {
         );
 
         if (matchedTypes.length > 0) {
-          Logger.debug(`匹配成功: 路径=${resolvedSourcePath}, 匹配类型=[${matchedTypes.join(', ')}]`);
           return generatedInfo; // 返回匹配的生成信息
-        } else {
-          Logger.debug(`路径匹配但类型不匹配: 导入类型=[${importedTypes.join(', ')}], 生成类型=[${Array.from(generatedInfo.classNames).join(', ')}]`);
         }
       }
     }
 
-    Logger.debug(`无匹配: ${moduleSpecifier} -> ${resolvedSourcePath}`);
     return null; // 不需要重写
   }
 
@@ -107,13 +99,7 @@ export class ImportScanStrategyImpl implements ImportScanStrategy {
   private pathMatches(resolvedPath: string, sourcePath: string): boolean {
     const normalizedResolved = SerializationPathUtil.pathResolve(resolvedPath);
     const normalizedSource = SerializationPathUtil.pathResolve(sourcePath);
-    const matches = normalizedResolved === normalizedSource;
-
-    if (!matches) {
-      Logger.debug(`路径不匹配: ${normalizedResolved} !== ${normalizedSource}`);
-    }
-
-    return matches;
+    return normalizedResolved === normalizedSource;
   }
 
   /**
@@ -138,7 +124,7 @@ export class ImportScanStrategyImpl implements ImportScanStrategy {
     const namespaceImport = importDeclaration.getNamespaceImport();
     if (namespaceImport) {
       // 对于命名空间导入，我们暂时不处理，因为这种情况比较复杂
-      Logger.debug(`跳过命名空间导入: ${namespaceImport.getText()}`);
+      Logger.warn(`跳过命名空间导入: ${namespaceImport.getText()}`);
     }
 
     return importedTypes;

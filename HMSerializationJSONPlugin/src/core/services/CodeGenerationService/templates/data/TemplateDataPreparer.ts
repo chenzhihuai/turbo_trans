@@ -28,6 +28,7 @@ import {
 import { SerializerRegistry } from '../../../../utils/SerializerRegistry';
 import Handlebars from 'handlebars';
 import SerializationPathUtil from '../../../../utils/SerializationPathUtil';
+import { SyntaxKindTypeAnalyzer } from '../../../../utils/SyntaxKindTypeAnalyzer';
 
 export class TemplateDataPreparer {
   prepareTemplateContext(result: ClassAnalysis, context: ITaskContext): GenerationContext {
@@ -49,8 +50,9 @@ export class TemplateDataPreparer {
     const serializerInfo = SerializerRegistry.getSerializerInfo(prop.type.kind)
 
     serializerInfo.typeDeclaration = this.generateTypeDeclaration(prop.type.structure, serializerInfo.name)
-    serializerInfo.instantiationTemplate =
-      this.generateInstantiationTemplate(prop.type.structure, serializerInfo.instantiationTemplate)
+    serializerInfo.instantiationTemplate = prop.decorators.with
+      ? this.generateWithTemplate(prop.decorators.with, prop.type.structure)
+      : this.generateInstantiationTemplate(prop.type.structure, serializerInfo.instantiationTemplate)
     serializerInfo.decoderType = prop.type.structure.sourceText + ' | ' + StringConstants.TYPE_UNDEFINED
     const dependencies = prop.type.dependencies.filter((item)=>{
       return item.typeKind === TypeKind.CLASS
@@ -73,10 +75,10 @@ export class TemplateDataPreparer {
         return serializerName
       case PropertyKind.OPTIONAL:
       case PropertyKind.NULLABLE:
-        return serializerName + `<${structure.children!.inner!.sourceText!}>`
+        return serializerName + `<${structure.innerDetails!.sourceText!}>`
       case PropertyKind.OBJECT:
         let objectKindTypeDeclaration = ''
-        if (structure.children && structure.children.args?.length! > 0) {
+        if (structure.args!.length > 0) {
           objectKindTypeDeclaration = serializerName + `<${structure.sourceText}>`
         } else {
           objectKindTypeDeclaration = structure.sourceText + serializerName
@@ -89,16 +91,95 @@ export class TemplateDataPreparer {
       // 数组类型：ArraySerializer<ElementType>
       case PropertyKind.ARRAY:
       case PropertyKind.SET:
-        return serializerName + `<${structure.children?.element?.sourceText!}>`;
+        return serializerName + `<${structure.args![0].sourceText}>`;
       // Map类型：MapSerializer<KeyType, ValueType>
       case PropertyKind.MAP:
       case PropertyKind.RECORD:
-        const keyType = structure.children?.key?.sourceText!;
-        const valueType = structure.children?.value?.sourceText!;
+        const keyType = structure.args![0].sourceText!;
+        const valueType = structure.args![1].sourceText!;
         return serializerName + `<${keyType}, ${valueType}>`;
       // 联合类型：UnionTypeSerializer<MemberType1 | MemberType2>
       case PropertyKind.UNION:
-        return serializerName + `<${structure.children!.members!.map(item=>item.sourceText).join(' | ')}>`
+        return serializerName + `<${structure.unionDetails!.map(item=>item.sourceText).join(' | ')}>`
+    }
+  }
+
+  private generateWithTemplate(withInitializer: string, structure: TypeStructure): string {
+    if (SyntaxKindTypeAnalyzer.containsGenericType(structure)) {
+      return `new WithEntrySerializer(${withInitializer}, [${this.generateTypeKeySerializers(structure)}])`
+    } else {
+      return `new WithEntryContextualSerializer(${withInitializer}, [${this.generateTypeKeys(structure)}])`
+    }
+  }
+
+  private generateTypeKeySerializers(structure: TypeStructure): string {
+    if (structure.args && structure.args.length > 0) {
+      return structure.args.map((arg) =>{
+        const instantiationTemplate = SerializerRegistry.getSerializerInfo(arg.kind).instantiationTemplate
+        return this.generateInstantiationTemplate(arg, instantiationTemplate)
+      }).join(',\n')
+    } else {
+      return ''
+    }
+  }
+
+  private generateTypeKeys(structure: TypeStructure): string {
+    if (structure.args && structure.args.length > 0) {
+      return structure.args.map(arg => {
+        let classKey: string
+        let genericTypes: string[] = []
+        if (arg.sourceText.indexOf('<') >= 0) {
+          classKey = arg.sourceText.slice(0, arg.sourceText.indexOf('<'))
+          genericTypes.push(this.generateTypeKeys(arg))
+        } else {
+          classKey = arg.sourceText
+        }
+        return this.generateTypeKeyExpression(arg, classKey, genericTypes)
+      }).join(', ')
+    } else {
+      return ''
+    }
+  }
+
+  private generateTypeKeyExpression(structure: TypeStructure, classKey: string, genericTypes: string[]): string {
+    switch (structure.kind) {
+      // 基础类型没有泛型参数，使用 INSTANCE
+      case PropertyKind.STRING:
+      case PropertyKind.NUMBER:
+      case PropertyKind.BOOLEAN:
+      case PropertyKind.BIGINT:
+      case PropertyKind.NULL:
+      case PropertyKind.UNDEFINED:
+        return `'${classKey}'`
+      case PropertyKind.ENUM:
+        return `${classKey}`
+      case PropertyKind.OPTIONAL:
+        return `[${this.generateTypeKeys(structure.innerDetails!)}, 'undefined']`
+      case PropertyKind.NULLABLE:
+        return `[${this.generateTypeKeys(structure.innerDetails!)}, 'null']`
+      case PropertyKind.UNION:
+        return `[${structure.unionDetails!.map(item=> this.generateTypeKeys(item)).join(', ')}]`
+      case PropertyKind.ARRAY:
+      case PropertyKind.SET:
+      case PropertyKind.MAP:
+      case PropertyKind.RECORD:
+        return `{
+  classKey: '${classKey}', 
+  genericTypes: [${genericTypes.join(', ')}] 
+}`
+      case PropertyKind.OBJECT:
+        let objectKindTypeDeclaration: string
+        if (structure.args!.length > 0) {
+          objectKindTypeDeclaration = `{
+  classKey: '${classKey}', 
+  genericTypes: [${genericTypes.join(', ')}] 
+}`
+        } else {
+          objectKindTypeDeclaration = `${classKey}`
+        }
+        return objectKindTypeDeclaration;
+      default:
+        return `'${classKey}'`
     }
   }
 
@@ -134,7 +215,7 @@ export class TemplateDataPreparer {
   private generateArrayOrSetInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
     const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
 
-    const elementStructure = structure.children?.element!
+    const elementStructure = structure.args![0]
     const elementType = elementStructure.sourceText;
     const elementSerializerInfo = SerializerRegistry.getSerializerInfo(elementStructure.kind);
     const elementSerializer = this.generateInstantiationTemplate(elementStructure, elementSerializerInfo.instantiationTemplate);
@@ -144,8 +225,8 @@ export class TemplateDataPreparer {
   private generateMapOrRecordInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
     const template = Handlebars.compile(instantiationTemplate, { noEscape: true })
 
-    const keyStructure = structure.children?.key!;
-    const valueStructure = structure.children?.value!;
+    const keyStructure = structure.args![0];
+    const valueStructure = structure.args![1];
     const keyType = keyStructure.sourceText;
     const valueType = valueStructure.sourceText;
     const keySerializer = this.generateInstantiationTemplate(keyStructure, SerializerRegistry.getSerializerInfo(keyStructure.kind).instantiationTemplate);
@@ -171,10 +252,10 @@ export class TemplateDataPreparer {
 
     // 区分基础类型（需要引号）和对象类型（不需要引号）
     const primitiveTypes = ['undefined', 'null', 'boolean', 'number', 'string', 'bigint'];
-    const unionTypes = structure.children?.members!.map(type => {
+    const unionTypes = structure.unionDetails!.map(type => {
       return primitiveTypes.includes(type.sourceText) ? `'${type.sourceText}'` : type.sourceText;
     }).join(', ');
-    const typeDeclaration = structure.children!.members!.map(item=>item.sourceText).join(' | ');
+    const typeDeclaration = structure.unionDetails!.map(item=>item.sourceText).join(' | ');
 
     return template({ unionTypes, typeDeclaration });
   }
@@ -182,19 +263,19 @@ export class TemplateDataPreparer {
   private generateOptionalOrNullableInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
     const template = Handlebars.compile(instantiationTemplate, { noEscape: true });
     const innerSerializer = this.generateInstantiationTemplate(
-      structure.children!.inner!,
-      SerializerRegistry.getSerializerInfo(structure.children!.inner!.kind).instantiationTemplate
+      structure.innerDetails!,
+      SerializerRegistry.getSerializerInfo(structure.innerDetails!.kind).instantiationTemplate
     );
 
     return template({ innerSerializer });
   }
 
   private generateObjectInstantiation(structure: TypeStructure, instantiationTemplate: string): string {
-    if (structure.children?.args?.length! > 0) {
+    if (structure.args!.length! > 0) {
       const template = Handlebars.compile(
         `new {{typeName}}${StringConstants.SERIALIZER_FACTORY}().getSerializer({{argsSerializer}})`,
         { noEscape: true });
-      const argsSerializer = structure.children!.args!.map((arg)=> {
+      const argsSerializer = structure.args!.map((arg)=> {
         const argInstantiationTemplate = SerializerRegistry.getSerializerInfo(arg.kind).instantiationTemplate
         return this.generateInstantiationTemplate(arg, argInstantiationTemplate);
       })

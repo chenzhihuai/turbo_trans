@@ -238,21 +238,26 @@ export class SerializerRegistry {
       switch (type.kind) {
         case PropertyKind.ARRAY:
         case PropertyKind.SET:
-          analyzeType(type.children?.element!)
+          analyzeType(type.args![0])
           return;
         case PropertyKind.MAP:
         case PropertyKind.RECORD:
-          analyzeType(type.children?.key!)
-          analyzeType(type.children?.value!)
+          analyzeType(type.args![0])
+          analyzeType(type.args![1])
           return;
         case PropertyKind.UNION:
-          type.children?.members?.forEach((member) => {
+          type.unionDetails?.forEach((member) => {
             analyzeType(member)
           })
           return;
         case PropertyKind.NULLABLE:
         case PropertyKind.OPTIONAL:
-          analyzeType(type.children?.inner!)
+          analyzeType(type.innerDetails!)
+          return;
+        case PropertyKind.OBJECT:
+          type.args?.map((arg) => {
+            analyzeType(arg)
+          })
           return;
         default:
           // 其他情况只接添加自己的序列化器即可，无需关注children

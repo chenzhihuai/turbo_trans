@@ -34,20 +34,20 @@ export class ConvertToSendableTypeUtil {
   }
 
   private static convertArrayTypeFromStructure(structure: TypeStructure): string {
-    const elementType = this.convertToSendableType(structure.children!.element!);
+    const elementType = this.convertToSendableType(structure.args![0]);
 
     return `collections.Array<${elementType}>`;
   }
 
   private static convertSetTypeFromStructure(structure: TypeStructure): string {
-    const elementType = this.convertToSendableType(structure.children!.element!);
+    const elementType = this.convertToSendableType(structure.args![0]);
 
     return `collections.Set<${elementType}>`;
   }
 
   private static convertMapTypeFromStructure(structure: TypeStructure): string {
-    const keyType = this.convertToSendableType(structure.children!.key!);
-    const valueType = this.convertToSendableType(structure.children!.value!);
+    const keyType = this.convertToSendableType(structure.args![0]);
+    const valueType = this.convertToSendableType(structure.args![1]);
 
     return `collections.Map<${keyType}, ${valueType}>`;
   }
@@ -57,18 +57,18 @@ export class ConvertToSendableTypeUtil {
   }
 
   private static convertUnionTypeFromStructure(structure: TypeStructure): string {
-    return structure.children!.members!.map(member => this.convertToSendableType(member)).join(' | ')
+    return structure.unionDetails!.map(member => this.convertToSendableType(member)).join(' | ')
   }
 
   private static convertOptionalTypeFromStructure(structure: TypeStructure): string {
-    const innerType = this.convertToSendableType(structure.children!.inner!);
+    const innerType = this.convertToSendableType(structure.innerDetails!);
 
     // Optional类型保持联合形式: T | undefined
     return `${innerType} | undefined`;
   }
 
   private static convertNullableTypeFromStructure(structure: TypeStructure): string {
-    const innerType = this.convertToSendableType(structure.children!.inner!);
+    const innerType = this.convertToSendableType(structure.innerDetails!);
 
     // Nullable类型保持联合形式: T | null
     return `${innerType} | null`;

@@ -28,6 +28,7 @@ import { HandlebarsTemplateEngine } from '../templates/engines/HandlebarsTemplat
 import { TemplateDataPreparer } from '../templates/data/TemplateDataPreparer';
 import { SerializerRegistry } from '../../../utils/SerializerRegistry';
 import { ConfigManager } from '../../../utils/ConfigManager';
+import { SyntaxKindTypeAnalyzer } from '../../../utils/SyntaxKindTypeAnalyzer';
 
 export class SerializerGenerator {
   private readonly importManager: ImportManager;
@@ -105,6 +106,14 @@ export class SerializerGenerator {
     // 根据属性注册序列化器导入
     for (const property of result.properties) {
       if (property.decorators.isTransient) continue;
+
+      if (property.decorators.with) {
+        if (SyntaxKindTypeAnalyzer.containsGenericType(property.type.structure)) {
+          this.importManager.registerCoreImports(['WithEntrySerializer'])
+        } else {
+          this.importManager.registerCoreImports(['WithEntryContextualSerializer'])
+        }
+      }
 
       // 注册属性相关的序列化器导入
       this.registerPropertyImports(property.type.dependencies);

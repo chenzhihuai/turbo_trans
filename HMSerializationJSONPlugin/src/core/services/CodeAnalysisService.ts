@@ -27,18 +27,19 @@ import {
   ClassAnalysis,
   ClassDecorators,
   ConstructorParam,
+  DecoratorConstants,
   DeserializationMode,
   GenericInfo,
   InheritanceInfo,
+  Logger,
   PropertyAnalysis,
   PropertyDecorators,
   PropertyKind,
-  SerializableOptions,
-  DecoratorConstants, Logger
+  SerializableOptions
 } from '..';
-import { SyntaxKindTypeAnalyzer } from '../utils/SyntaxKindTypeAnalyzer';
-import { CustomTypeAnalyzer } from '../utils/CustomTypeAnalyzer';
-import { GenericTypeSubstitutionService } from '../utils/GenericTypeSubstitutionService';
+import {SyntaxKindTypeAnalyzer} from '../utils/SyntaxKindTypeAnalyzer';
+import {CustomTypeAnalyzer} from '../utils/CustomTypeAnalyzer';
+import {GenericTypeSubstitutionService} from '../utils/GenericTypeSubstitutionService';
 
 export class CodeAnalysisService {
   private readonly project: Project
@@ -253,7 +254,8 @@ export class CodeAnalysisService {
     let isMust = decorators.isRequired ||
       (!prop.hasQuestionToken()
         && defaultValue === undefined
-        && !type.structure.children?.members?.find(member=>member.kind === PropertyKind.UNDEFINED))
+        && type.structure.kind !== PropertyKind.OPTIONAL
+        && !type.structure.unionDetails?.find(member=>member.kind === PropertyKind.UNDEFINED))
 
     return { name, defaultValue, decorators, type, isMust }
   }

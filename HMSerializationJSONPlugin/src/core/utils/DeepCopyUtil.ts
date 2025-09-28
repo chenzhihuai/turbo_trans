@@ -60,36 +60,20 @@ export class DeepCopyUtil {
     }
 
     // 深拷贝子结构
-    if (original.children) {
-      copy.children = {};
+    if (original.innerDetails) {
+      copy.innerDetails = this.copyTypeStructure(original.innerDetails);
+    }
 
-      if (original.children.element) {
-        copy.children.element = this.copyTypeStructure(original.children.element);
-      }
+    if (original.unionDetails) {
+      copy.unionDetails = original.unionDetails.map(
+        member => this.copyTypeStructure(member)
+      );
+    }
 
-      if (original.children.key) {
-        copy.children.key = this.copyTypeStructure(original.children.key);
-      }
-
-      if (original.children.value) {
-        copy.children.value = this.copyTypeStructure(original.children.value);
-      }
-
-      if (original.children.inner) {
-        copy.children.inner = this.copyTypeStructure(original.children.inner);
-      }
-
-      if (original.children.members) {
-        copy.children.members = original.children.members.map(
-          member => this.copyTypeStructure(member)
-        );
-      }
-
-      if (original.children.args) {
-        copy.children.args = original.children.args.map(
-          arg => this.copyTypeStructure(arg)
-        );
-      }
+    if (original.args) {
+      copy.args = original.args.map(
+        arg => this.copyTypeStructure(arg)
+      );
     }
 
     return copy;

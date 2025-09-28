@@ -13,17 +13,14 @@
  * limitations under the License.
  */
 
-import {SyntaxKind, TypeNode} from 'ts-morph';
-import {
-  EnumDetails, PropertyKind, TypeAnalysisResult,
-  TypeDependency, TypeKind, TypeStructure
-} from '..';
+import { SyntaxKind, TypeNode } from 'ts-morph';
+import { EnumDetails, PropertyKind, TypeAnalysisResult, TypeDependency, TypeKind, TypeStructure} from '..';
 import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 
 export class SyntaxKindTypeAnalyzer {
-  private static readonly ARRAY_TYPE_NAMES = new Set(['Array', 'ReadonlyArray']);
-  private static readonly SET_TYPE_NAMES = new Set(['Set', 'ReadonlySet']);
-  private static readonly MAP_TYPE_NAMES = new Set(['Map', 'ReadonlyMap']);
+  private static readonly ARRAY_TYPE_NAMES = new Set(['Array', 'ReadonlyArray', 'collections.Array']);
+  private static readonly SET_TYPE_NAMES = new Set(['Set', 'ReadonlySet', 'collections.Set']);
+  private static readonly MAP_TYPE_NAMES = new Set(['Map', 'ReadonlyMap', 'collections.Map']);
   private static readonly RECORD_TYPE_NAME = 'Record'
 
   /**
@@ -46,6 +43,30 @@ export class SyntaxKindTypeAnalyzer {
   public static getTypeDependencies(typeNode: TypeNode, genericParams: string[]): TypeDependency[] {
     const result = this.analyzeType(typeNode, genericParams);
     return result.dependencies;
+  }
+  /** 便捷方法：获取类型中是否包含泛型参数 */
+  public static containsGenericType(structure: TypeStructure): boolean {
+    // 检查当前节点是否为泛型
+    if (structure.kind === PropertyKind.GENERIC) {
+      return true;
+    }
+
+    // 递归检查泛型参数（如 Array<T>, Map<K,V>）
+    if (structure.args) {
+      return structure.args.some(arg => this.containsGenericType(arg));
+    }
+
+    // 递归检查联合类型的成员（如 T | string | number）
+    if (structure.unionDetails) {
+      return structure.unionDetails.some(member => this.containsGenericType(member));
+    }
+
+    // 递归检查可选/可空类型的内部类型（如 T | undefined, T | null）
+    if (structure.innerDetails) {
+      return this.containsGenericType(structure.innerDetails);
+    }
+
+    return false;
   }
 
   private static parseTypeNode(typeNode: TypeNode, genericParams: string[]): TypeStructure {
@@ -97,9 +118,7 @@ export class SyntaxKindTypeAnalyzer {
       depth: 1 + elementStructure.depth,
       sourceText: typeNode.getText(),
       dependencies: elementStructure.dependencies,
-      children: {
-        element: elementStructure
-      },
+      args: [elementStructure],
     };
   }
   /** 解析类型引用 (Array<T>, Map<K,V>, Set<T>, 自定义类型) */
@@ -152,9 +171,7 @@ export class SyntaxKindTypeAnalyzer {
       depth: 1 + elementStructure.depth,
       sourceText: typeNode.getText(),
       dependencies: elementStructure.dependencies,
-      children: {
-        element: elementStructure
-      }
+      args: [elementStructure]
     };
   }
   /** 解析泛型Set (Set<T>, ReadonlySet<T>) */
@@ -171,9 +188,7 @@ export class SyntaxKindTypeAnalyzer {
       depth: 1 + elementStructure.depth,
       sourceText: typeNode.getText(),
       dependencies: elementStructure.dependencies,
-      children: {
-        element: elementStructure
-      }
+      args: [elementStructure]
     };
   }
   /** 解析泛型Map (Map<K,V>, ReadonlyMap<K,V>) */
@@ -196,10 +211,7 @@ export class SyntaxKindTypeAnalyzer {
       depth: 1 + maxDepth,
       sourceText: typeNode.getText(),
       dependencies: allDependencies,
-      children: {
-        key: keyStructure,
-        value: valueStructure
-      }
+      args: [keyStructure, valueStructure]
     };
   }
   /** 解析泛型Record (Record<K,V>) */
@@ -222,10 +234,7 @@ export class SyntaxKindTypeAnalyzer {
       depth: 1 + maxDepth,
       sourceText: typeNode.getText(),
       dependencies: allDependencies,
-      children: {
-        key: keyStructure,
-        value: valueStructure
-      }
+      args: [keyStructure, valueStructure]
     };
   }
   /** 解析自定义类型 */
@@ -260,9 +269,7 @@ export class SyntaxKindTypeAnalyzer {
       depth: depth,
       sourceText: typeNode.getText(),
       dependencies: [typeDependency, ...dependencies],
-      children: {
-        args: args
-      }
+      args: args
     };
   }
   /** 解析联合类型 (T | U) */
@@ -292,9 +299,7 @@ export class SyntaxKindTypeAnalyzer {
             depth: innerStructure.depth + 1,
             sourceText: typeNode.getText(),
             dependencies: innerStructure.dependencies,
-            children: {
-              inner: innerStructure
-            }
+            innerDetails: innerStructure
           };
         }
       }
@@ -315,7 +320,7 @@ export class SyntaxKindTypeAnalyzer {
       depth: 0,
       sourceText: typeNode.getText(),
       dependencies: [...allDependencies], // 去重
-      children: { members }
+      unionDetails: members
     };
   }
   /** 解析字面量类型 */

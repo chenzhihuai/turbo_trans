@@ -177,15 +177,10 @@ export interface TypeStructure {
   // 类型依赖和特殊信息
   dependencies: TypeDependency[]; // 依赖信息列表（包含完整导入信息）
   enumDetails?: EnumDetails;      // 枚举类型详细信息（仅当kind=ENUM时）
+  innerDetails?: TypeStructure;   // Optional<T>, Nullable<T> 的内部类型
+  unionDetails?: TypeStructure[]; // Union types 的成员类型
   // 递归子结构
-  children?: {
-    element?: TypeStructure;      // Array<T>, Set<T> 的元素类型
-    key?: TypeStructure;          // Map<K,V> 的键类型
-    value?: TypeStructure;        // Map<K,V> 的值类型
-    members?: TypeStructure[];    // Union types 的成员类型
-    inner?: TypeStructure;        // Optional<T>, Nullable<T> 的内部类型
-    args?: TypeStructure[]     // 泛型参数的类型
-  };
+  args?: TypeStructure[]        // 泛型参数的类型
 }
 
 // ============= 第六层：类型依赖信息 =============

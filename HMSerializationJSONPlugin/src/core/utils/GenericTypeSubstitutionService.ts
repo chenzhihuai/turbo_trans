@@ -85,39 +85,25 @@ export class GenericTypeSubstitutionService {
     // 使用深拷贝避免修改原始对象
     const newStructure: TypeStructure = DeepCopyUtil.copyTypeStructure(typeStructure);
 
-    if (newStructure.children) {
-      // 递归替换所有子结构中的泛型类型
-      if (newStructure.children.element) {
-        newStructure.children.element = this.substituteTypeStructure(newStructure.children.element, mapping);
-      }
+    // 递归替换所有子结构中的泛型类型
+    if (newStructure.unionDetails) {
+      newStructure.unionDetails = newStructure.unionDetails.map(
+        member => this.substituteTypeStructure(member, mapping)
+      );
+    }
 
-      if (newStructure.children.key) {
-        newStructure.children.key = this.substituteTypeStructure(newStructure.children.key, mapping);
-      }
+    if (newStructure.innerDetails) {
+      newStructure.innerDetails = this.substituteTypeStructure(newStructure.innerDetails, mapping);
+    }
 
-      if (newStructure.children.value) {
-        newStructure.children.value = this.substituteTypeStructure(newStructure.children.value, mapping);
-      }
-
-      if (newStructure.children.members) {
-        newStructure.children.members = newStructure.children.members.map(
-          member => this.substituteTypeStructure(member, mapping)
-        );
-      }
-
-      if (newStructure.children.inner) {
-        newStructure.children.inner = this.substituteTypeStructure(newStructure.children.inner, mapping);
-      }
-
-      if (newStructure.children.args) {
-        newStructure.children.args = newStructure.children.args.map(
-          arg => this.substituteTypeStructure(arg, mapping)
-        );
-      }
+    if (newStructure.args) {
+      newStructure.args = newStructure.args.map(
+        arg => this.substituteTypeStructure(arg, mapping)
+      );
+    }
 
       // 重新计算依赖信息
-      newStructure.dependencies = this.collectDependenciesFromChildren(newStructure.children);
-    }
+      newStructure.dependencies = this.collectDependenciesFromChildren(newStructure);
 
     return newStructure;
   }

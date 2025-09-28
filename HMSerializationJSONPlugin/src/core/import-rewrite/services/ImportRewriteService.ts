@@ -50,8 +50,6 @@ export class ImportRewriteServiceImpl implements IImportRewriteService {
 
     Logger.info(`找到 ${filesToUpdate.length} 个文件需要重写导入`);
 
-    Logger.debug(`需要重写的文件列表: ${filesToUpdate.map(f => context.getRelativePath(f)).join(', ')}`);
-
     // 2. 为每个文件重写导入语句
     let successCount = 0;
     let errorCount = 0;
@@ -93,15 +91,12 @@ export class ImportRewriteServiceImpl implements IImportRewriteService {
         ? scanPath
         : SerializationPathUtil.pathResolve(context.getModulePath(), scanPath);
 
-      Logger.debug(`扫描目录: ${absoluteScanPath}`);
-
       if (!SerializationPathUtil.exist(absoluteScanPath)) {
         Logger.warn(`扫描路径不存在: ${absoluteScanPath}`);
         continue;
       }
 
       const files = SerializationPathUtil.scanEtsFiles(absoluteScanPath);
-      Logger.debug(`在 ${absoluteScanPath} 中找到 ${files.length} 个 ETS 文件`);
 
       // 过滤出可能包含需要重写导入的文件
       for (const filePath of files) {
