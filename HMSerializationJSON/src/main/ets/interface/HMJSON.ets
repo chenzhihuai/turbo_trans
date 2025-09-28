@@ -36,6 +36,14 @@ export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修�
   encodeToString<T>(value: T, typeKey?: TypeKey<T>): string;
 
   /**
+   *
+   * @param value
+   * @param typeKey
+   * @returns
+   */
+  encodeToBuffer<T>(value: T, typeKey?: TypeKey<T>): ArrayBuffer;
+
+  /**
    * 将JSON字符串反序列化为业务对象
    * @param value
    * @param typeKey
@@ -81,7 +89,7 @@ export interface IHMJSON { // fixme by 叶宁 暂定该名称，后续可能修�
    */
   decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
 
-  toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T>): T;
+  toOrigin<T>(generatedSendable: lang.ISendable): T;
 
   /**
    * 将大文件数据反序列化为ESObject，当只关注部分数据而不想构造业务对象时使用，例如BigJsonFileDecode

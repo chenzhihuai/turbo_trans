@@ -145,4 +145,9 @@ export namespace SerializationErrorCodes {
    * Error: Encounter invalid enum member during deserialization.
    */
   export const INVALID_ENUM_MEMBER = '-23';
+
+  /**
+   * Error: Cannot convert a non-generated sendable object to origin class object.
+   */
+  export const CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = '-24';
 }

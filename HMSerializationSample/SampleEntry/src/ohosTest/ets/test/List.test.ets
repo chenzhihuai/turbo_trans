@@ -39,6 +39,8 @@ import MemoryTestWithoutVerifyType from './MemoryTestWithoutVerifyType.test';
 import MemoryTestWithVerifyType from './MemoryTestWithVerifyType.test';
 import TurboTransPerformanceWithoutVerifyType from './TurboTransPerformanceWithoutVerifyType.test';
 import TurboTransPerformanceWithVerifyType from './TurboTransPerformanceWithVerifyType.test';
+import ArrayBufferCarrierTestSuite from './ArrayBufferCarrierTestSuite.test';
+import SendableConversionTestSuite from './SendableConversionTestSuite.test';
 
 export default function testsuite() {
   abilityTest();
@@ -56,6 +58,8 @@ export default function testsuite() {
   CustomSerializer();
   SerialNameDecorator();
   RequiredDecorator();
+  SendableConversionTestSuite();
+  ArrayBufferCarrierTestSuite();
   SerializationTest();
   JsonNodeTest();
   YYJSONPerformanceTest();

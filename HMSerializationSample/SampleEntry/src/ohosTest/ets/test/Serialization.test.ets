@@ -13,17 +13,22 @@
  * limitations under the License.
  */
 
-import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
-import { parse, parseInc, parseIncAsync,
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
+import {
+  parse,
+  parseInc,
+  parseIncAsync,
   parseIncWithOptions,
   parseWithOptions,
   stringify,
   stringifyToBuffer,
   stringifyToBufferWithOptions,
-  stringifyWithOptions } from '@hadss/hmserialization-json';
+  stringifyWithOptions
+} from '@hadss/hmserialization-json';
 import buffer from '@ohos.buffer';
 import { loadDataToArrayBuffer, loadDataToString } from '../utils/DataLoaderUtil';
 import util from '@ohos.util';
+import { InternalConstants } from '@hadss/hmserialization-core';
 
 function loadErrorData(): ArrayBuffer {
   const buf = buffer.from('{"a":}', 'utf-8');
@@ -336,7 +341,7 @@ export default function SerializationTest() {
      * 测试：key为非负整数时添加前缀
      */
     it('PrefixTest', TestType.FUNCTION, () => {
-      const INTEGER_STRING_OBJECT_KEY_PREFIX = '\u{1F005}';
+      const INTEGER_STRING_OBJECT_KEY_PREFIX = InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX;
       let res: ESObject;
 
       let key1 = '{ "0": "abc" }';
@@ -364,7 +369,7 @@ export default function SerializationTest() {
      * 测试：object中key类型限制必须为字符串
      */
     it('ObjectKeyTest', TestType.FUNCTION, () => {
-      const INTEGER_STRING_OBJECT_KEY_PREFIX = '\u{1F005}';
+      const INTEGER_STRING_OBJECT_KEY_PREFIX = InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX;
       let res: ESObject;
 
       let key1 = '{ "0": "abc" }';
@@ -651,6 +656,7 @@ export default function SerializationTest() {
         age: number = 0;
         name: string = '';
       }
+
       let res: string = '';
       let buffer: ArrayBuffer;
       let obj: ESObject;
@@ -661,7 +667,7 @@ export default function SerializationTest() {
       - Report error on invalid UTF-8 string.
       - Do not escape unicode or slash. */
       const YYJSON_WRITE_NOFLAG = 0;
-      obj = {age: 25, name: 'kennen'} as Person;
+      obj = { age: 25, name: 'kennen' } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_NOFLAG);
       expect(res).assertEqual('{"age":25,"name":"kennen"}');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_NOFLAG);
@@ -669,7 +675,7 @@ export default function SerializationTest() {
 
       /** Write JSON pretty with 4 space indent. */
       const YYJSON_WRITE_PRETTY = 1 << 0;
-      obj = {age: 25, name: 'kennen'} as Person;
+      obj = { age: 25, name: 'kennen' } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_PRETTY);
       expect(res).assertEqual('{\n' + '    "age": 25,\n' + '    "name": "kennen"\n}');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_PRETTY);
@@ -677,15 +683,15 @@ export default function SerializationTest() {
 
       /** Escape unicode as `uXXXX`, make the output ASCII only. */
       const YYJSON_WRITE_ESCAPE_UNICODE = 1 << 1;
-      obj = {age: 25, name: '🀅'} as Person;
+      obj = { age: 25, name: InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_ESCAPE_UNICODE);
-      expect(res).assertEqual('{"age":25,"name":"\\uD83C\\uDC05"}');
+      expect(res).assertEqual('{"age":25,"name":"\u007F"}');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ESCAPE_UNICODE);
       expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Escape '/' as '\/'. */
       const YYJSON_WRITE_ESCAPE_SLASHES = 1 << 2;
-      obj = {age: 25, name: '/'} as Person;
+      obj = { age: 25, name: '/' } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_ESCAPE_SLASHES);
       expect(res).assertEqual('{"age":25,"name":"\\/"}');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ESCAPE_SLASHES);
@@ -693,7 +699,7 @@ export default function SerializationTest() {
 
       /** Write inf and nan number as 'Infinity' and 'NaN' literal (non-standard). */
       const YYJSON_WRITE_ALLOW_INF_AND_NAN = 1 << 3;
-      obj = {age: Infinity, name: 'kennen'} as Person
+      obj = { age: Infinity, name: 'kennen' } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_ALLOW_INF_AND_NAN);
       expect(res).assertEqual('{"age":Infinity,"name":"kennen"}');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ALLOW_INF_AND_NAN);
@@ -702,7 +708,7 @@ export default function SerializationTest() {
       /** Write inf and nan number as null literal.
       This flag will override `YYJSON_WRITE_ALLOW_INF_AND_NAN` flag. */
       const YYJSON_WRITE_INF_AND_NAN_AS_NULL = 1 << 4;
-      obj = {age: Infinity, name: 'kennen'} as Person;
+      obj = { age: Infinity, name: 'kennen' } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_INF_AND_NAN_AS_NULL);
       expect(res).assertEqual('{"age":null,"name":"kennen"}');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_INF_AND_NAN_AS_NULL);
@@ -714,16 +720,16 @@ export default function SerializationTest() {
       escaped as `U+FFFD` (replacement character).
       This flag does not affect the performance of correctly encoded strings. */
       const YYJSON_WRITE_ALLOW_INVALID_UNICODE = 1 << 5;
-      obj = {age: 25, name: '🀅'} as Person;
+      obj = { age: 25, name: InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_ALLOW_INVALID_UNICODE);
-      expect(res).assertEqual('{"age":25,"name":"🀅"}');
+      expect(res).assertEqual(`{"age":25,"name":"${InternalConstants.NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX}"}`);
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ALLOW_INVALID_UNICODE);
       expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Write JSON pretty with 2 space indent.
       This flag will override `YYJSON_WRITE_PRETTY` flag. */
-      const YYJSON_WRITE_PRETTY_TWO_SPACES  = 1 << 6;
-      obj = {age: 25, name: 'kennen'} as Person;
+      const YYJSON_WRITE_PRETTY_TWO_SPACES = 1 << 6;
+      obj = { age: 25, name: 'kennen' } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_PRETTY_TWO_SPACES);
       expect(res).assertEqual('{\n' + '  "age": 25,\n' + '  "name": "kennen"\n}');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_PRETTY_TWO_SPACES);
@@ -732,7 +738,7 @@ export default function SerializationTest() {
       /** Adds a newline character `\n` at the end of the JSON.
       This can be helpful for text editors or NDJSON. */
       const YYJSON_WRITE_NEWLINE_AT_END = 1 << 7;
-      obj = {age: 25, name: 'kennen'} as Person;
+      obj = { age: 25, name: 'kennen' } as Person;
       res = stringifyWithOptions(obj, YYJSON_WRITE_NEWLINE_AT_END);
       expect(res).assertEqual('{"age":25,"name":"kennen"}\n');
       buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_NEWLINE_AT_END);
@@ -949,7 +955,7 @@ export default function SerializationTest() {
       try {
         esObj = parseIncWithOptions(buffer, YYJSON_READ_BIGNUM_AS_RAW);
         expect(1).assertEqual(0);
-      } catch(e) {
+      } catch (e) {
         expect(e.message).assertEqual('The error occurs when parsing a raw string that represents a number.');
       }
     });

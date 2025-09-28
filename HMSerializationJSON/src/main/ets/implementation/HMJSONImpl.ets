@@ -23,7 +23,7 @@ import {
   TypeUtils
 } from '@hadss/hmserialization-core';
 import { SerializationErrorCodes } from '@hadss/hmserialization-core/src/main/ets/interface/SerializationErrorCodes';
-import { parse, parseInc, parseIncAsync, RawJsonNode, stringify } from '../../../../Index';
+import { parse, parseInc, parseIncAsync, RawJsonNode, stringify, stringifyToBuffer } from '../../../../Index';
 import { HMJSONOptions, IHMJSON } from '../interface/HMJSON';
 import { JsonNode } from '../interface/JsonNode';
 import { PlainJsonDecoder } from './decoding/PlainJsonDecoding';
@@ -73,6 +73,14 @@ export class HMJSONImpl implements IHMJSON {
     return typeKey ?? TypeUtils.getClassKey<T>(value as object);
   }
 
+  encodeToBuffer<T>(value: T, typeKey?: TypeKey<T> | undefined): ArrayBuffer {
+    const completeTypeKey = this.completeTypeKeyForSerialization<T>(value, typeKey);
+    const serializer = this.serializersModule.resolveSerializer(completeTypeKey);
+    const encoder = new PlainJsonEncoder(this);
+    const plain: ESObject = serializer.serialize(encoder, value);
+    return stringifyToBuffer(plain);
+  }
+
   decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T {
     const plainJsonObject: ESObject = parse(jsonString);
     const serializer = this.serializersModule.resolveSerializer(typeKey);
@@ -111,8 +119,17 @@ export class HMJSONImpl implements IHMJSON {
     return serializer.deserialize(decoder, plainJsonObject);
   }
 
-  toOrigin<T>(generatedSendable: lang.ISendable, typeKey?: TypeKey<T> | undefined): T {
-    throw new Error('Method not implemented.');
+  toOrigin<T>(generatedSendable: lang.ISendable): T {
+    const toOrigin: ESObject = (generatedSendable as object)?.['toOrigin'];
+    if (toOrigin === undefined) {
+      throw new SerializationError(
+        SerializationErrorCodes.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT,
+        'Cannot convert a non-generated sendable object to origin class object.'
+      );
+    }
+    // Avoid calling toOrigin() directly, as this would change the `this` context inside the function
+    // (should reference the original object instead of global/undefined).
+    return (generatedSendable as object)['toOrigin']();
   }
 
   streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject> {

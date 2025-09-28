@@ -87,6 +87,10 @@ export { NullableSerializer } from './src/main/ets/implementation/serializer/Nul
 
 export { EnumSerializer } from './src/main/ets/implementation/serializer/EnumSerializer';
 
+export { WithEntrySerializer } from './src/main/ets/implementation/serializer/WithEntrySerializer';
+
+export { WithEntryContextualSerializer } from './src/main/ets/implementation/serializer/WithEntryContexualSerializer';
+
 export { BaseSerializerFactory } from './src/main/ets/implementation/serializer/BaseSerializerFactory';
 
 export { ObjectUtils } from './src/main/ets/util/ObjectUtils';

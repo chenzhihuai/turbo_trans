@@ -242,8 +242,8 @@ uint8_t CreateBigintFromRawStr(napi_env env, const char* rawStr, napi_value* res
 static const char* MakeFinalKey(napi_env env, const char* keyStr, size_t len,
                                 std::vector<yyjson_util::unique_char_ptr>& allocateKeys)
 {
-    constexpr char utf8Prefix[] = "\xF0\x9F\x80\x85";
-    constexpr size_t prefixLen = 4;
+    constexpr char utf8Prefix[] = "\x7F";
+    constexpr size_t prefixLen = 1;
     size_t newKeyTotalLen = prefixLen + len + 1;
 
     char* newKey = new char[newKeyTotalLen];

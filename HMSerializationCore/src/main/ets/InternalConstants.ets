@@ -21,6 +21,6 @@ export namespace InternalConstants {
   /**
    * Prefix for non-negative integer object key during deserialization.
    */
-  export const NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX = '\u{1F005}';
+  export const NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX = '\u{007F}';
 
 }
