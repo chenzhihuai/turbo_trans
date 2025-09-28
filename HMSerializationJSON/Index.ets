@@ -34,8 +34,10 @@ export {
   parseInc,
   parseIncAsync,
   stringify,
+  stringifyToBuffer,
   parseWithOptions,
   parseIncWithOptions,
   parseIncAsyncWithOptions,
   stringifyWithOptions,
+  stringifyToBufferWithOptions,
 } from 'libhmserializationjson.so';

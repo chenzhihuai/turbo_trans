@@ -27,10 +27,16 @@ static napi_value Init(napi_env env, napi_value exports)
         {"parseInc", nullptr, json_utils::ParseInc, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"parseIncAsync", nullptr, json_utils::ParseIncAsync, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"stringify", nullptr, json_utils::Stringify, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"stringifyToBuffer", nullptr, json_utils::StringifyToBuffer, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"parseWithOptions", nullptr, json_utils::ParseWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"parseIncWithOptions", nullptr, json_utils::ParseIncWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"parseIncAsyncWithOptions", nullptr, json_utils::ParseIncAsyncWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"stringifyWithOptions", nullptr, json_utils::StringifyWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"parseIncWithOptions",
+            nullptr, json_utils::ParseIncWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"parseIncAsyncWithOptions",
+            nullptr, json_utils::ParseIncAsyncWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"stringifyWithOptions",
+            nullptr, json_utils::StringifyWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"stringifyToBufferWithOptions",
+            nullptr, json_utils::StringifyToBufferWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
 

@@ -73,17 +73,25 @@ napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength,
     return YYJSONToNapi(env, root);
 }
 
-napi_value json_implement::Stringify(napi_env env, napi_value value, uint32_t flag)
+static std::unique_ptr<char, FreeDeleter> StringifyToCString(napi_env env, napi_value value, uint32_t flag,
+                                                             yyjson_write_err &err)
 {
     unique_yyjson_mut_doc doc(yyjson_mut_doc_new(nullptr));
     
     yyjson_mut_val *root = NapiToYYJSON(env, doc.get(), value);
     yyjson_mut_doc_set_root(doc.get(), root);
     
-    yyjson_write_err err;
     yyjson_write_flag flg = flag | YYJSON_WRITE_NOFLAG |
                             YYJSON_WRITE_ALLOW_INF_AND_NAN; // 支持序列化 NaN 和 Infinity
-    std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write_opts(doc.get(), flg, nullptr, nullptr, &err));
+    std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write_opts(doc.get(), flg, nullptr, nullptr,
+                                                                  &err));
+    return json;
+}
+
+napi_value json_implement::Stringify(napi_env env, napi_value value, uint32_t flag)
+{
+    yyjson_write_err err;
+    std::unique_ptr<char, FreeDeleter> json = StringifyToCString(env, value, flag, err);
     if (json.get() == nullptr) {
         HANDLE_YYJSON_ERROR_WITH_WRITE_ERR(env, err);
     }
@@ -91,4 +99,20 @@ napi_value json_implement::Stringify(napi_env env, napi_value value, uint32_t fl
     napi_value result;
     HANDLE_NAPI_ERROR(env, napi_create_string_utf8(env, json.get(), NAPI_AUTO_LENGTH, &result));
     return result;
+}
+
+napi_value json_implement::StringifyToBuffer(napi_env env, napi_value value, uint32_t flag)
+{
+    yyjson_write_err err;
+    std::unique_ptr<char, FreeDeleter> json = StringifyToCString(env, value, flag, err);
+    if (json.get() == nullptr) {
+        HANDLE_YYJSON_ERROR_WITH_WRITE_ERR(env, err);
+    }
+
+    size_t jsonLen = strlen(json.get());
+    napi_value arrayBuffer;
+    void* bufferData;
+    HANDLE_NAPI_ERROR(env, napi_create_arraybuffer(env, jsonLen, &bufferData, &arrayBuffer));
+    memcpy(bufferData, json.get(), jsonLen);
+    return arrayBuffer;
 }

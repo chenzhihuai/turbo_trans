@@ -17,7 +17,10 @@ import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestT
 import { parse, parseInc, parseIncAsync,
   parseIncWithOptions,
   parseWithOptions,
-  stringify, stringifyWithOptions } from '@hadss/hmserialization-json';
+  stringify,
+  stringifyToBuffer,
+  stringifyToBufferWithOptions,
+  stringifyWithOptions } from '@hadss/hmserialization-json';
 import buffer from '@ohos.buffer';
 import { loadDataToArrayBuffer, loadDataToString } from '../utils/DataLoaderUtil';
 import util from '@ohos.util';
@@ -64,52 +67,69 @@ export default function SerializationTest() {
      */
     it('TypeTest', TestType.FUNCTION, () => {
       let res: string;
+      let buffer: ArrayBuffer;
 
       let nullV = null;
       res = stringify(nullV);
       expect(res).assertEqual('null');
+      buffer = stringifyToBuffer(nullV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('object');
 
       let undefinedV = undefined;
       res = stringify(undefinedV);
       expect(res).assertEqual('null');
+      buffer = stringifyToBuffer(undefinedV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('object');
 
       let intV = 1;
       res = stringify(intV);
       expect(res).assertEqual('1');
+      buffer = stringifyToBuffer(intV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('bigint');
 
       let doubleV = 1.1;
       res = stringify(doubleV);
       expect(res).assertEqual('1.1');
+      buffer = stringifyToBuffer(doubleV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('number');
 
       let bigintV = BigInt('1');
       res = stringify(bigintV);
       expect(res).assertEqual('1');
+      buffer = stringifyToBuffer(bigintV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('bigint');
 
       let stringV = 'aaa';
       res = stringify(stringV);
       expect(res).assertEqual('"aaa"');
+      buffer = stringifyToBuffer(stringV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('string');
 
       let booleanV = false;
       res = stringify(booleanV);
       expect(res).assertEqual('false');
+      buffer = stringifyToBuffer(booleanV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('boolean');
 
       let arrayV: Array<string> = ['a', 'b', 'c'];
       res = stringify(arrayV);
       expect(res).assertEqual('["a","b","c"]');
+      buffer = stringifyToBuffer(arrayV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('object');
 
@@ -120,6 +140,8 @@ export default function SerializationTest() {
       let objectV: object = { 'name': 'kennen', 'age': 25 } as Person;
       res = stringify(objectV);
       expect(res).assertEqual('{"name":"kennen","age":25}');
+      buffer = stringifyToBuffer(objectV);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
       expect(typeof res).assertEqual('object');
     });
@@ -129,59 +151,86 @@ export default function SerializationTest() {
      */
     it('NumberAndBigintStringifyTest', TestType.FUNCTION, () => {
       let res: string;
+      let buffer: ArrayBuffer;
 
       let n1: number = 0.0;
       res = stringify(n1);
       expect(res).assertEqual('0');
+      buffer = stringifyToBuffer(n1);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n2: number = 0;
       res = stringify(n2);
       expect(res).assertEqual('0');
+      buffer = stringifyToBuffer(n2);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n3: number = 0.1;
       res = stringify(n3);
       expect(res).assertEqual('0.1');
+      buffer = stringifyToBuffer(n3);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       // -9007199254740992~9007199254740992(-2^53~2^53)
       let n4: number = -9007199254740992;
       res = stringify(n4);
       expect(res).assertEqual('-9007199254740992');
+      buffer = stringifyToBuffer(n4);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n5: number = -9007199254740992 - 1;
       res = stringify(n5);
       expect(res).assertEqual('-9007199254740992');
+      buffer = stringifyToBuffer(n5);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n6: number = 9007199254740992;
       res = stringify(n6);
       expect(res).assertEqual('9007199254740992');
+      buffer = stringifyToBuffer(n6);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n7: number = 9007199254740992 + 1;
       res = stringify(n7);
       expect(res).assertEqual('9007199254740992');
+      buffer = stringifyToBuffer(n7);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n8: bigint = -12345678901234567890123456789012345678901234567890123456789012345678901234567890n;
       res = stringify(n8);
       expect(res).assertEqual('"-12345678901234567890123456789012345678901234567890123456789012345678901234567890"');
+      buffer = stringifyToBuffer(n8);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n9: bigint = 12345678901234567890123456789012345678901234567890123456789012345678901234567890n;
       res = stringify(n9);
       expect(res).assertEqual('"12345678901234567890123456789012345678901234567890123456789012345678901234567890"');
+      buffer = stringifyToBuffer(n9);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n10: number = NaN;
       res = stringify(n10);
       expect(res).assertEqual('NaN');
+      buffer = stringifyToBuffer(n10);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n11: number = Infinity;
       res = stringify(n11);
       expect(res).assertEqual('Infinity');
+      buffer = stringifyToBuffer(n11);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n12: number = -Infinity;
       res = stringify(n12);
       expect(res).assertEqual('-Infinity');
+      buffer = stringifyToBuffer(n12);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       let n13: number = -0;
       res = stringify(n13);
       expect(res).assertEqual('0');
+      buffer = stringifyToBuffer(n13);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
     });
 
     /**
@@ -364,6 +413,7 @@ export default function SerializationTest() {
      */
     it('ObjectValueTest', TestType.FUNCTION, () => {
       let res: ESObject;
+      let buffer: ArrayBuffer;
 
       // 序列化：value中允许存在换行符\n
       class Person {
@@ -372,6 +422,8 @@ export default function SerializationTest() {
       let object1: object = { name: 'kennen\n' } as Person;
       res = stringify(object1);
       expect(res).assertEqual("{\"name\":\"kennen\\n\"}");
+      buffer = stringifyToBuffer(object1);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       // 反序列化：value中允许存在换行符\n
       let str1: string = "{\"name\":\"kennen\\n\"}";
@@ -385,6 +437,8 @@ export default function SerializationTest() {
       let object2: object = { name: undefined } as NameUndefined;
       res = stringify(object2);
       expect(res).assertEqual('{"name":null}');
+      buffer = stringifyToBuffer(object2);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       // 反序列化：value不允许为undefined
       try {
@@ -403,6 +457,8 @@ export default function SerializationTest() {
       let object3: object = { name: null } as NameNull;
       res = stringify(object3);
       expect(res).assertEqual('{"name":null}');
+      buffer = stringifyToBuffer(object3);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       // 反序列化：value允许为null
       let str4: string = "{\"name\":null}";
@@ -514,10 +570,14 @@ export default function SerializationTest() {
      * 测试：stringify异常测试
      */
     it('stringify', TestType.FUNCTION, async () => {
+      let buffer: ArrayBuffer;
+
       // 目标测试数据：成功
       let json = loadDataToString('twitter.json');
       let res: ESObject = parse(json);
       let str = stringify(res['statuses'][1]);
+      buffer = stringifyToBuffer(res['statuses'][1]);
+      expect(convertArrayBufferToString(buffer)).assertEqual(str);
 
       // 混合类型数组：成功
       let arrayWithMultiType: ESObject = {
@@ -525,6 +585,8 @@ export default function SerializationTest() {
       };
       str = stringify(arrayWithMultiType);
       expect(str).assertEqual('{"data":["11111111111111111111111111111111111111111111111111111111","text",null]}');
+      buffer = stringifyToBuffer(arrayWithMultiType);
+      expect(convertArrayBufferToString(buffer)).assertEqual(str);
 
       // 无效UTF-8字符串：抛异常
       let invalidUTF8Obj: ESObject = {
@@ -532,6 +594,12 @@ export default function SerializationTest() {
       };
       try {
         str = stringify(invalidUTF8Obj);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('invalid utf-8 encoding in string');
+      }
+      try {
+        buffer = stringifyToBuffer(invalidUTF8Obj);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('invalid utf-8 encoding in string');
@@ -584,6 +652,8 @@ export default function SerializationTest() {
         name: string = '';
       }
       let res: string = '';
+      let buffer: ArrayBuffer;
+      let obj: ESObject;
 
       /** Default option:
       - Write JSON minify.
@@ -591,34 +661,52 @@ export default function SerializationTest() {
       - Report error on invalid UTF-8 string.
       - Do not escape unicode or slash. */
       const YYJSON_WRITE_NOFLAG = 0;
-      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_NOFLAG);
+      obj = {age: 25, name: 'kennen'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_NOFLAG);
       expect(res).assertEqual('{"age":25,"name":"kennen"}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_NOFLAG);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Write JSON pretty with 4 space indent. */
       const YYJSON_WRITE_PRETTY = 1 << 0;
-      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_PRETTY);
+      obj = {age: 25, name: 'kennen'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_PRETTY);
       expect(res).assertEqual('{\n' + '    "age": 25,\n' + '    "name": "kennen"\n}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_PRETTY);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Escape unicode as `uXXXX`, make the output ASCII only. */
       const YYJSON_WRITE_ESCAPE_UNICODE = 1 << 1;
-      res = stringifyWithOptions({age: 25, name: '🀅'} as Person, YYJSON_WRITE_ESCAPE_UNICODE);
+      obj = {age: 25, name: '🀅'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_ESCAPE_UNICODE);
       expect(res).assertEqual('{"age":25,"name":"\\uD83C\\uDC05"}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ESCAPE_UNICODE);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Escape '/' as '\/'. */
       const YYJSON_WRITE_ESCAPE_SLASHES = 1 << 2;
-      res = stringifyWithOptions({age: 25, name: '/'} as Person, YYJSON_WRITE_ESCAPE_SLASHES);
+      obj = {age: 25, name: '/'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_ESCAPE_SLASHES);
       expect(res).assertEqual('{"age":25,"name":"\\/"}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ESCAPE_SLASHES);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Write inf and nan number as 'Infinity' and 'NaN' literal (non-standard). */
       const YYJSON_WRITE_ALLOW_INF_AND_NAN = 1 << 3;
-      res = stringifyWithOptions({age: Infinity, name: 'kennen'} as Person, YYJSON_WRITE_ALLOW_INF_AND_NAN);
+      obj = {age: Infinity, name: 'kennen'} as Person
+      res = stringifyWithOptions(obj, YYJSON_WRITE_ALLOW_INF_AND_NAN);
       expect(res).assertEqual('{"age":Infinity,"name":"kennen"}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ALLOW_INF_AND_NAN);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Write inf and nan number as null literal.
       This flag will override `YYJSON_WRITE_ALLOW_INF_AND_NAN` flag. */
       const YYJSON_WRITE_INF_AND_NAN_AS_NULL = 1 << 4;
-      res = stringifyWithOptions({age: Infinity, name: 'kennen'} as Person, YYJSON_WRITE_INF_AND_NAN_AS_NULL);
+      obj = {age: Infinity, name: 'kennen'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_INF_AND_NAN_AS_NULL);
       expect(res).assertEqual('{"age":null,"name":"kennen"}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_INF_AND_NAN_AS_NULL);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Allow invalid unicode when encoding string values (non-standard).
       Invalid characters in string value will be copied byte by byte.
@@ -626,20 +714,29 @@ export default function SerializationTest() {
       escaped as `U+FFFD` (replacement character).
       This flag does not affect the performance of correctly encoded strings. */
       const YYJSON_WRITE_ALLOW_INVALID_UNICODE = 1 << 5;
-      res = stringifyWithOptions({age: 25, name: '🀅'} as Person, YYJSON_WRITE_ALLOW_INVALID_UNICODE);
+      obj = {age: 25, name: '🀅'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_ALLOW_INVALID_UNICODE);
       expect(res).assertEqual('{"age":25,"name":"🀅"}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_ALLOW_INVALID_UNICODE);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Write JSON pretty with 2 space indent.
       This flag will override `YYJSON_WRITE_PRETTY` flag. */
       const YYJSON_WRITE_PRETTY_TWO_SPACES  = 1 << 6;
-      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_PRETTY_TWO_SPACES);
+      obj = {age: 25, name: 'kennen'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_PRETTY_TWO_SPACES);
       expect(res).assertEqual('{\n' + '  "age": 25,\n' + '  "name": "kennen"\n}');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_PRETTY_TWO_SPACES);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
 
       /** Adds a newline character `\n` at the end of the JSON.
       This can be helpful for text editors or NDJSON. */
       const YYJSON_WRITE_NEWLINE_AT_END = 1 << 7;
-      res = stringifyWithOptions({age: 25, name: 'kennen'} as Person, YYJSON_WRITE_NEWLINE_AT_END);
+      obj = {age: 25, name: 'kennen'} as Person;
+      res = stringifyWithOptions(obj, YYJSON_WRITE_NEWLINE_AT_END);
       expect(res).assertEqual('{"age":25,"name":"kennen"}\n');
+      buffer = stringifyToBufferWithOptions(obj, YYJSON_WRITE_NEWLINE_AT_END);
+      expect(convertArrayBufferToString(buffer)).assertEqual(res);
     });
 
     /**

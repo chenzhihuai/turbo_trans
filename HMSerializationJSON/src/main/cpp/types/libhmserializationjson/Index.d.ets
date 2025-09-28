@@ -22,6 +22,8 @@ export const parseIncAsync: (json: ArrayBuffer) => Promise<ESObject>;
 
 export const stringify: (obj: ESObject) => string;
 
+export const stringifyToBuffer: (obj: ESObject) => ArrayBuffer;
+
 export const parseWithOptions: (json: string, options: number) => ESObject;
 
 export const parseIncWithOptions: (json: ArrayBuffer, options: number) => ESObject;
@@ -29,6 +31,8 @@ export const parseIncWithOptions: (json: ArrayBuffer, options: number) => ESObje
 export const parseIncAsyncWithOptions: (json: ArrayBuffer, options: number) => Promise<ESObject>;
 
 export const stringifyWithOptions: (obj: ESObject, options: number) => string;
+
+export const stringifyToBufferWithOptions: (obj: ESObject, options: number) => ArrayBuffer;
 
 @Sendable
 export class RawJsonNode {

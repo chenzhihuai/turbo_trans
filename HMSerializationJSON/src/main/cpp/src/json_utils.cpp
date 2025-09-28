@@ -93,6 +93,20 @@ napi_value json_utils::Stringify(napi_env env, napi_callback_info info)
     return json_implement::Stringify(env, args[0], NO_FLAG);
 }
 
+napi_value json_utils::StringifyToBuffer(napi_env env, napi_callback_info info)
+{
+    size_t argc = PARAMETER_ONE;
+    napi_value args[PARAMETER_ONE];
+    
+    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
+    
+    if (argc < PARAMETER_ONE) {
+        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+    }
+    
+    return json_implement::StringifyToBuffer(env, args[0], NO_FLAG);
+}
+
 napi_value json_utils::StringifyWithOptions(napi_env env, napi_callback_info info)
 {
     size_t argc = PARAMETER_TWO;
@@ -110,6 +124,22 @@ napi_value json_utils::StringifyWithOptions(napi_env env, napi_callback_info inf
     return json_implement::Stringify(env, args[0], flag);
 }
 
+napi_value json_utils::StringifyToBufferWithOptions(napi_env env, napi_callback_info info)
+{
+    size_t argc = PARAMETER_TWO;
+    napi_value args[PARAMETER_TWO];
+    
+    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
+    
+    if (argc < PARAMETER_TWO) {
+        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+    }
+    
+    uint32_t flag;
+    HANDLE_NAPI_ERROR(env, napi_get_value_uint32(env, args[1], &flag));
+    
+    return json_implement::StringifyToBuffer(env, args[0], flag);
+}
 
 napi_value ParseInc(napi_env env, napi_value arg0, uint32_t flag)
 {
