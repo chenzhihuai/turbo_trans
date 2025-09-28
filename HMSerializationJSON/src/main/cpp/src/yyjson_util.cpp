@@ -17,6 +17,7 @@
 #include <vector>
 #include <cmath>
 #include "json_error.h"
+#include "securec.h"
 #include "yyjson_util.h"
 
 using namespace json_error;
@@ -29,9 +30,11 @@ constexpr size_t BITS_PER_WORD = 64;
 static int EnsureCapacity(uint64_t **pwords, size_t *pcap, size_t needed)
 {
     constexpr size_t expansionConstant = 2;
+
     if (*pcap >= needed) {
         return 0;
     }
+
     size_t newcap = (*pcap == 0) ? 4 : *pcap;
     while (newcap < needed) {
         if (newcap > SIZE_MAX / expansionConstant) {
@@ -40,14 +43,33 @@ static int EnsureCapacity(uint64_t **pwords, size_t *pcap, size_t needed)
             newcap *= expansionConstant;
         }
     }
-    uint64_t *newbuf = (uint64_t *)realloc(*pwords, newcap * sizeof(uint64_t));
-    if (!newbuf) {
+
+    // 分配新的内存
+    uint64_t *newbuf = (uint64_t *)malloc(newcap * sizeof(uint64_t));
+    if (newbuf == nullptr) {
         return -1;
     }
-    // 将新增区域初始化为 0
-    if (newcap > *pcap) {
-        memset(newbuf + *pcap, 0, (newcap - *pcap) * sizeof(uint64_t));
+
+    // 如果旧内存存在，先拷贝已有数据
+    if (*pwords != nullptr && *pcap > 0) {
+        size_t oldBytes = (*pcap) * sizeof(uint64_t);
+        if (memcpy_s(newbuf, newcap * sizeof(uint64_t), *pwords, oldBytes) != EOK) {
+            free(newbuf);
+            return -1;
+        }
+        free(*pwords);
     }
+
+    // 初始化新增区域为 0
+    if (newcap > *pcap) {
+        size_t oldWords = *pcap;
+        size_t extraBytes = (newcap - oldWords) * sizeof(uint64_t);
+        if (memset_s(newbuf + oldWords, extraBytes, 0, extraBytes) != EOK) {
+            free(newbuf);
+            return -1;
+        }
+    }
+
     *pwords = newbuf;
     *pcap = newcap;
     return 0;
@@ -217,7 +239,8 @@ uint8_t CreateBigintFromRawStr(napi_env env, const char* rawStr, napi_value* res
 }
 
 // 生成最终 key，处理整数 key 的特殊前缀
-static const char* MakeFinalKey(const char* keyStr, size_t len, std::vector<yyjson_util::unique_char_ptr>& allocateKeys)
+static const char* MakeFinalKey(napi_env env, const char* keyStr, size_t len,
+                                std::vector<yyjson_util::unique_char_ptr>& allocateKeys)
 {
     constexpr char utf8Prefix[] = "\xF0\x9F\x80\x85";
     constexpr size_t prefixLen = 4;
@@ -225,8 +248,14 @@ static const char* MakeFinalKey(const char* keyStr, size_t len, std::vector<yyjs
 
     char* newKey = new char[newKeyTotalLen];
     allocateKeys.emplace_back(newKey);
-    std::memcpy(newKey, utf8Prefix, prefixLen);
-    std::memcpy(newKey + prefixLen, keyStr, len);
+    if (memcpy_s(newKey, newKeyTotalLen, utf8Prefix, prefixLen) != EOK) {
+        HandleBoundsCheckError(env, memcpy_s_error, "memcpy_s failed while copying prefix.");
+        return nullptr;
+    }
+    if (memcpy_s(newKey + prefixLen, newKeyTotalLen - prefixLen, keyStr, len) != EOK) {
+        HandleBoundsCheckError(env, memcpy_s_error, "memcpy_s failed while copying prefix.");
+        return nullptr;
+    }
     newKey[newKeyTotalLen - 1] = '\0';
     return newKey;
 }
@@ -282,7 +311,7 @@ napi_value YYJSONObjectToNapi(napi_env env, yyjson_val *val)
         size_t len = unsafe_yyjson_get_len(key);
         const char* finalKey = keyStr;
         if (UNLIKELY(IsValidInteger(keyStr, len))) {
-            finalKey = MakeFinalKey(keyStr, len, allocateKeys);
+            finalKey = MakeFinalKey(env, keyStr, len, allocateKeys);
         }
         if (LIKELY(useStack)) {
             keysPtr[idx] = finalKey;

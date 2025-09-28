@@ -13,9 +13,10 @@
  * limitations under the License.
  */
 
-#include "../yyjson/src/yyjson.h"
+#include "yyjson.h"
 #include "json_error.h"
 #include "yyjson_util.h"
+#include "securec.h"
 #include "json_implement.h"
 
 using namespace json_error;
@@ -113,6 +114,8 @@ napi_value json_implement::StringifyToBuffer(napi_env env, napi_value value, uin
     napi_value arrayBuffer;
     void* bufferData;
     HANDLE_NAPI_ERROR(env, napi_create_arraybuffer(env, jsonLen, &bufferData, &arrayBuffer));
-    memcpy(bufferData, json.get(), jsonLen);
+    if (memcpy_s(bufferData, jsonLen, json.get(), jsonLen) != EOK) {
+        HandleBoundsCheckError(env, memcpy_s_error, "memcpy_s failed while copying string to arraybuffer.");
+    }
     return arrayBuffer;
 }

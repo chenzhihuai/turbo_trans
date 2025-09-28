@@ -20,14 +20,21 @@
 #include <unordered_map>
 #include <napi/native_api.h>
 #include "yyjson.h"
+#include "securec.h"
 
 namespace json_error {
 
 // NAPI侧错误码偏移量
 constexpr size_t NAPI_ERROR_CODE_OFFSET = 20020000;
 
+// 安全函数侧错误码偏移量
+constexpr size_t BOUNDS_CHECK_ERROR_CODE_OFFSET = 20030000;
+constexpr char* SPRINTF_S_ERROR_STR_SEPARATOR = "20030099";
+
 // YYJSON侧错误码偏移量
 constexpr size_t YYJSON_ERROR_CODE_OFFSET = 10010000;
+
+constexpr size_t JSON_ERROR_CODE_STR_LEN = 32;
 
 /**
  * napi侧错误码
@@ -37,6 +44,14 @@ typedef enum {
     napi_param_type_error,
     napi_invalid_raw_str,
 } napi_errno;
+
+/**
+ * 安全函数侧错误码
+ */
+typedef enum {
+    memcpy_s_error = 1,
+    sprintf_s_error,
+} bounds_check_errno;
 
 /**
  * yyjson侧错误码
@@ -78,6 +93,11 @@ inline const std::unordered_map<size_t, const char*> NapiErrorMessages = {
     {napi_invalid_raw_str, "The error occurs when parsing a raw string that represents a number."}
 };
 
+inline const std::unordered_map<size_t, const char*> BoundCheckErrorMessages = {
+    {memcpy_s_error, "memcpy_s failed. "},
+    {sprintf_s_error, "sprintf_s failed. "},
+};
+
 inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
     {YYJSON_CREATE_STATE_FAILED, "Create yyjson_incr_state failed."},
     {YYJSON_CREATE_DOC_FAILED, "Create yyjson_doc failed."},
@@ -88,35 +108,51 @@ inline const std::unordered_map<size_t, const char*> YYJSONErrorMessages = {
 #define HANDLE_NAPI_ERROR(env, err) \
     do { \
         if ((err) != napi_ok) { \
-            char errorCodeStr[32] = {'\0'}; \
-            sprintf(errorCodeStr, "%d", NAPI_ERROR_CODE_OFFSET + (err)); \
-            napi_throw_error(env, errorCodeStr, NapiErrorMessages.find(err)->second); \
+            char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'}; \
+            if (sprintf_s(errorCodeStr, JSON_ERROR_CODE_STR_LEN, "%d", NAPI_ERROR_CODE_OFFSET + (err)) == -1) { \
+                napi_throw_error(env, SPRINTF_S_ERROR_STR_SEPARATOR, \
+                            BoundCheckErrorMessages.find(sprintf_s_error)->second); \
+            } else { \
+                napi_throw_error(env, errorCodeStr, NapiErrorMessages.find(err)->second); \
+            } \
             return nullptr; \
         } \
     } while (0)
 
 #define HANDLE_YYJSON_ERROR(env, err) \
     do { \
-        char errorCodeStr[32] = {'\0'}; \
-        sprintf(errorCodeStr, "%d", YYJSON_ERROR_CODE_OFFSET + (err)); \
-        napi_throw_error(env, errorCodeStr, YYJSONErrorMessages.find(err)->second); \
+        char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'}; \
+        if (sprintf_s(errorCodeStr, JSON_ERROR_CODE_STR_LEN, "%d", YYJSON_ERROR_CODE_OFFSET + (err)) == -1) { \
+            napi_throw_error(env, SPRINTF_S_ERROR_STR_SEPARATOR, \
+                        BoundCheckErrorMessages.find(sprintf_s_error)->second); \
+        } else { \
+            napi_throw_error(env, errorCodeStr, YYJSONErrorMessages.find(err)->second); \
+        } \
         return nullptr; \
     } while (0)
 
 #define HANDLE_YYJSON_ERROR_WITH_WRITE_ERR(env, err) \
     do { \
-        char errorCodeStr[32] = {'\0'}; \
-        sprintf(errorCodeStr, "%d", YYJSON_ERROR_CODE_OFFSET + (err).code); \
-        napi_throw_error(env, errorCodeStr, (err).msg); \
+        char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'}; \
+        if (sprintf_s(errorCodeStr, JSON_ERROR_CODE_STR_LEN, "%d", YYJSON_ERROR_CODE_OFFSET + (err).code) == -1) { \
+            napi_throw_error(env, SPRINTF_S_ERROR_STR_SEPARATOR, \
+                        BoundCheckErrorMessages.find(sprintf_s_error)->second); \
+        } else { \
+            napi_throw_error(env, errorCodeStr, (err).msg); \
+        } \
         return nullptr; \
     } while (0)
 
 #define HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, errorCode, jsonStr, jsonStrLen, err) \
     do { \
-        char errorCodeStr[32] = {'\0'}; \
-        sprintf(errorCodeStr, "%d", (errorCode)); \
-        std::string str = GetErrorMsgByYYJSONReadErr(jsonStr, jsonStrLen, err); \
-        napi_throw_error((env), errorCodeStr, str.c_str()); \
+        char errorCodeStr[JSON_ERROR_CODE_STR_LEN] = {'\0'}; \
+        if (sprintf_s(errorCodeStr, JSON_ERROR_CODE_STR_LEN, "%d", (errorCode)) == -1) { \
+            napi_throw_error(env, SPRINTF_S_ERROR_STR_SEPARATOR, \
+                        BoundCheckErrorMessages.find(sprintf_s_error)->second); \
+        } else { \
+            std::string str = GetErrorMsgByYYJSONReadErr(jsonStr, jsonStrLen, err); \
+            napi_throw_error((env), errorCodeStr, str.c_str()); \
+        } \
         return nullptr; \
     } while (0)
 
@@ -132,6 +168,8 @@ typedef enum JsonErrorCode {
     NO_YYJSON_ERROR_MEMORY_FAILED = 20010003
     //*************---no yyjson error code end---*************************//
 } JsonErrorCode;
+
+void HandleBoundsCheckError(napi_env env, size_t errorCode, const char *errorMsg);
 
 void JsonThrowHandle(napi_env env, JsonErrorCode errorCode, const char *jsonStr, size_t jsonStrLen,
                      yyjson_read_err &err);

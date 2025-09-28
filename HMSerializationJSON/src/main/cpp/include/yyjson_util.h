@@ -17,7 +17,7 @@
 #define HMSERIALIZATION_YYJSON_UTIL_H
 
 #include <memory>
-#include "../yyjson/src/yyjson.h"
+#include "yyjson.h"
 #include "napi/native_api.h"
 
 #if defined(__GNUC__) || defined(__clang__)

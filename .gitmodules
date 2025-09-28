@@ -1,4 +1,8 @@
-[submodule "HMSerializationJSON/src/main/cpp/yyjson"]
-	path = HMSerializationJSON/src/main/cpp/yyjson
+[submodule "third_party/yyjson"]
+	path = third_party/yyjson
 	url = https://github.com/ibireme/yyjson.git
+	branch = master
+[submodule "third_party/libboundscheck"]
+	path = third_party/libboundscheck
+	url = https://gitee.com/openeuler/libboundscheck.git
 	branch = master

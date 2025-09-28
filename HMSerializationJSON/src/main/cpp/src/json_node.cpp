@@ -7,6 +7,7 @@
 #include "hilog/log.h"
 #include "json_error.h"
 #include "yyjson_util.h"
+#include "securec.h"
 #include "json_node.h"
 
 constexpr size_t YYJSON_READ_INC_VALUE = 102400; // 100KB
@@ -81,7 +82,10 @@ void JsonNode::InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj)
             JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Init object Json Value, malloc failed");
             return;
         }
-        memcpy(obj->array_buffer_data_, data, byte_length);
+        if (memcpy_s(obj->array_buffer_data_, byte_length + YYJSON_PADDING_SIZE, data, byte_length) != EOK) {
+            HandleBoundsCheckError(env, json_error::memcpy_s_error, "memcpy_s failed while copying arraybuffer data.");
+            return;
+        }
     }
     obj->array_buffer_length_ = byte_length;
 }

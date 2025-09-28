@@ -16,9 +16,10 @@
 #include <cstdint>
 #include <memory>
 #include "json_error.h"
-#include "../yyjson/src/yyjson.h"
+#include "yyjson.h"
 #include "json_implement.h"
 #include "yyjson_util.h"
+#include "securec.h"
 #include "json_utils.h"
 
 constexpr size_t PARAMETER_ONE = 1;
