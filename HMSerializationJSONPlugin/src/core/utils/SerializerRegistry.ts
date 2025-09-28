@@ -96,6 +96,17 @@ export class SerializerRegistry {
       needsTypeAssertion: false
     }],
 
+    [PropertyKind.COLLECTIONS_ARRAY, {
+      name: StringConstants.COLLECTIONS_ARRAY_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.COLLECTIONS_ARRAY_SERIALIZER}<{{elementType}}>({{elementSerializer}})`,
+      dependencies: [StringConstants.COLLECTIONS_ARRAY_SERIALIZER],
+      encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
+      decoderType: '',
+      needsTypeAssertion: false
+    }],
+
     [PropertyKind.SET, {
       name: StringConstants.SET_SERIALIZER,
       typeDeclaration: '',
@@ -107,11 +118,33 @@ export class SerializerRegistry {
       needsTypeAssertion: false
     }],
 
+    [PropertyKind.COLLECTIONS_SET, {
+      name: StringConstants.COLLECTIONS_SET_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.COLLECTIONS_SET_SERIALIZER}<{{elementType}}>({{elementSerializer}})`,
+      dependencies: [StringConstants.COLLECTIONS_SET_SERIALIZER],
+      encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
+      decoderType: '',
+      needsTypeAssertion: false
+    }],
+
     [PropertyKind.MAP, {
       name: StringConstants.MAP_SERIALIZER,
       typeDeclaration: '',
       instantiationTemplate: `new ${StringConstants.MAP_SERIALIZER}<{{keyType}}, {{valueType}}>({{keySerializer}}, {{valueSerializer}})`,
       dependencies: [StringConstants.MAP_SERIALIZER],
+      encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
+      decodeMethod: StringConstants.DESERIALIZABLE,
+      decoderType: '',
+      needsTypeAssertion: false
+    }],
+
+    [PropertyKind.COLLECTIONS_MAP, {
+      name: StringConstants.COLLECTIONS_MAP_SERIALIZER,
+      typeDeclaration: '',
+      instantiationTemplate: `new ${StringConstants.COLLECTIONS_MAP_SERIALIZER}<{{keyType}}, {{valueType}}>({{keySerializer}}, {{valueSerializer}})`,
+      dependencies: [StringConstants.COLLECTIONS_MAP_SERIALIZER],
       encodeMethod: StringConstants.ENCODE_SERIALIZABLE_ELEMENT,
       decodeMethod: StringConstants.DESERIALIZABLE,
       decoderType: '',
@@ -237,10 +270,13 @@ export class SerializerRegistry {
       requiredSerializers.add(this.getSerializerName(type.kind))
       switch (type.kind) {
         case PropertyKind.ARRAY:
+        case PropertyKind.COLLECTIONS_ARRAY:
         case PropertyKind.SET:
+        case PropertyKind.COLLECTIONS_SET:
           analyzeType(type.args![0])
           return;
         case PropertyKind.MAP:
+        case PropertyKind.COLLECTIONS_MAP:
         case PropertyKind.RECORD:
           analyzeType(type.args![0])
           analyzeType(type.args![1])

@@ -1,0 +1,365 @@
+import { ClassDeclaration, ConstructorDeclaration, Decorator, PropertyDeclaration, SyntaxKind, TypeNode } from 'ts-morph';
+import {
+  ClassAnalysis, ClassDecorators, ConstructorParam, DeserializationMode, GenericInfo,
+  InheritanceInfo, PropertyAnalysis, PropertyDecorators, PropertyKind, SerializableOptions, TypeStructure
+} from '../Types';
+import { DecoratorConstants} from '../constants';
+import { GenericTypeSubstitutionUtil } from '../utils/GenericTypeSubstitutionUtil';
+import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
+import { SyntaxKindTypeAnalyzer } from './SyntaxKindTypeAnalyzer';
+
+export class ClassAnalyzer {
+  public static analyzeClass(classDecl: ClassDeclaration): ClassAnalysis {
+    const className = classDecl.getNameOrThrow(`Class name is undefined in ${classDecl.getSourceFile().getFilePath()}`)
+    const sourceFilePath = classDecl.getSourceFile().getFilePath()
+
+    const generics: GenericInfo = {
+      isGeneric: classDecl.getTypeParameters().length > 0,
+      parameters: classDecl.getTypeParameters().map(p => p.getName())
+    }
+    // 分析继承信息
+    const inheritance: InheritanceInfo = this.analyzeInheritanceInfo(classDecl);
+
+    // 分析构造函数 - 传递继承信息
+    const constructorParams: ConstructorParam[] = this.analyzeConstructorParameters(classDecl, inheritance);
+
+    // 解析@Serializable注解的参数
+    const decorators: ClassDecorators = {
+      serializable: this.parseSerializableOptions(classDecl.getDecorator(DecoratorConstants.SERIALIZABLE)),
+      serialName: this.parseSerialNameOptions(classDecl.getDecorator(DecoratorConstants.SERIAL_NAME))
+    }
+
+    // 分析自己的属性
+    const ownProperties = this.analyzeOwnProperties(classDecl, constructorParams, generics.parameters)
+
+    // 属性分类
+    const propertyClassification = this.classifyProperties(ownProperties, inheritance)
+
+    return {
+      className,
+      sourceFilePath,
+      originalClass: classDecl,
+      generics,
+      inheritance,
+      decorators,
+      ownProperties,
+      inheritedProperties: propertyClassification.inheritedProperties,
+      overriddenProperties: propertyClassification.overriddenProperties,
+      properties: propertyClassification.properties,
+      constructorParams
+    }
+  }
+
+  private static analyzeInheritanceInfo(cls: ClassDeclaration): InheritanceInfo {
+    const heritageClaus = cls.getHeritageClauses();
+    if (heritageClaus.length > 0) {
+      const typeNode = heritageClaus[0].getTypeNodes()[0]
+      const baseClassName = heritageClaus[0].getTypeNodes()[0].getExpression().getText();
+      const genericTypeArguments: TypeNode[] = [];
+      const typeArgs = typeNode.getTypeArguments();
+      if (typeArgs && typeArgs.length > 0) {
+        typeArgs.forEach(arg => {
+          genericTypeArguments.push(arg);
+        });
+      }
+      const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(baseClassName, cls.getSourceFile())
+      if (!classDecl) {
+        throw new Error("class decl does not exist");
+      }
+      const baseClassAnalysis = this.analyzeClass(classDecl)
+      return {
+        isInherited: true,
+        baseClassAnalysis,
+        genericTypeArguments
+      }
+    }
+    return { isInherited: false }
+  }
+
+  private static analyzeConstructorParameters(classDecl: ClassDeclaration, inheritanceInfo?: InheritanceInfo): ConstructorParam[] {
+    // 1. 首先检查当前类是否有显式构造函数
+    const constructors = classDecl.getConstructors();
+
+    if (constructors.length > 0) {
+      // 当前类有显式构造函数，直接分析
+      return this.extractConstructorParams(constructors[0]);
+    }
+
+    // 2. 当前类没有显式构造函数，查找继承链
+    if (inheritanceInfo && inheritanceInfo.isInherited) {
+      // 递归查找父类的构造函数
+      return this.analyzeConstructorParameters(
+        inheritanceInfo.baseClassAnalysis!.originalClass!,
+        inheritanceInfo.baseClassAnalysis!.inheritance!
+      );
+    }
+
+    // 3. 整个继承链都没有构造函数，返回空数组
+    return [];
+  }
+
+  private static parseSerializableOptions(decorator?: Decorator): SerializableOptions | undefined {
+    if (!decorator) {
+      return undefined
+    }
+    const args = decorator.getArguments()
+    let generateSendable: boolean | undefined
+    let _with: string | undefined
+    let deserializationMode: DeserializationMode | undefined
+
+    const firstArg = args[0]
+
+    if (!firstArg) {
+      return {}
+    }
+
+    // 处理对象形式：@Serializable({ generateSendable: true })
+    if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
+      const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties()
+
+      for (const prop of properties) {
+        if (prop.getKind() === SyntaxKind.PropertyAssignment) {
+          const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment)
+          const propertyName = propAssignment.getName()
+          const initializer = propAssignment.getInitializer()
+          if (propertyName === 'generateSendable' && initializer) {
+            if (initializer.getKind() === SyntaxKind.TrueKeyword) {
+              generateSendable = true
+            } else if (initializer.getKind() === SyntaxKind.FalseKeyword) {
+              generateSendable = false
+            }
+          } else if (propertyName === 'with' && initializer) {
+            // 处理 with 参数，存储完整的表达式文本
+            _with = initializer.getText();
+          } else if (propertyName === 'deserializationMode' && initializer) {
+            // 处理 deserializationMode 参数：'coarse' | 'precise'
+            const modeText = initializer.getText().replace(/['"]/g, ''); // 去掉引号
+            if (modeText === DeserializationMode.COARSE || modeText === DeserializationMode.PRECISE) {
+              deserializationMode = modeText as DeserializationMode;
+            }
+          }
+        }
+      }
+    }
+    return { with: _with, generateSendable, deserializationMode }
+  }
+
+  private static parseSerialNameOptions(decorator?: Decorator): string | undefined {
+    if (!decorator) {
+      return undefined
+    }
+    const args = decorator.getArguments()
+    if (args.length === 0) {
+      return undefined
+    }
+
+    const firstArg = args[0]
+
+    // 处理对象形式：@SerialName({ name: 'xxx' })
+    if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
+      const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties()
+
+      for (const prop of properties) {
+        if (prop.getKind() === SyntaxKind.PropertyAssignment) {
+          const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment)
+          const name = propAssignment.getName()
+
+          if (name === 'name') {
+            const initializer = propAssignment.getInitializer()
+            if (initializer && initializer.getKind() === SyntaxKind.StringLiteral) {
+              const stringLiteral = initializer.asKindOrThrow(SyntaxKind.StringLiteral)
+              return stringLiteral.getLiteralValue()
+            }
+          }
+        }
+      }
+    }
+
+    return undefined
+  }
+
+  private static analyzeOwnProperties(cls: ClassDeclaration, constructorParams: ConstructorParam[], genericParameters: string[]) {
+    const ownProperties: PropertyAnalysis[] = []
+    const props = cls.getProperties()
+    for (const prop of props) {
+      const propertyAnalysis: PropertyAnalysis = this.createPropertyAnalysis(prop, constructorParams, genericParameters)
+      ownProperties.push(propertyAnalysis)
+    }
+    return ownProperties
+  }
+
+  private static classifyProperties(ownProperties: PropertyAnalysis[], inheritance: InheritanceInfo): {
+    inheritedProperties: PropertyAnalysis[],
+    overriddenProperties: PropertyAnalysis[],
+    properties: PropertyAnalysis[]
+  } {
+    if (!inheritance.isInherited || !inheritance.baseClassAnalysis) {
+      // 没有继承，所有属性都是自有属性
+      return {
+        inheritedProperties: [],
+        overriddenProperties: [],
+        properties: [...ownProperties]
+      }
+    }
+
+    // 递归收集所有祖先属性 - 传递泛型参数进行替换
+    const allAncestorProperties = this.collectAllAncestorProperties(
+      inheritance.baseClassAnalysis,
+      inheritance.genericTypeArguments || []  // 传递子类指定的泛型参数
+    )
+
+    // 构建自有属性名称集合，用于快速查找重写
+    const ownPropertyNames = new Set(ownProperties.map(prop => prop.name))
+
+    // 分类祖先属性：被重写的 vs 继承的
+    const inheritedProperties: PropertyAnalysis[] = []
+
+    for (const ancestorProp of allAncestorProperties) {
+      if (!ownPropertyNames.has(ancestorProp.name)) {
+        // 被当前类继承了
+        inheritedProperties.push(ancestorProp)
+      }
+    }
+
+    // 确定当前类中的重写属性
+    const overriddenProperties = ownProperties.filter(prop =>
+      allAncestorProperties.some(ancestorProp => ancestorProp.name === prop.name)
+    )
+
+    // 合并最终属性：继承的 + 当前类的（重写优先）
+    const properties = [...inheritedProperties, ...ownProperties]
+
+    return {
+      inheritedProperties,
+      overriddenProperties,
+      properties
+    }
+  }
+
+  private static collectAllAncestorProperties(classAnalysis: ClassAnalysis, childGenericArguments: TypeNode[] = []): PropertyAnalysis[] {
+    const allProperties: PropertyAnalysis[] = [];
+
+    // 1. 构建泛型替换映射
+    const parentGenericParams = classAnalysis.generics.parameters || [];
+    const genericMapping = GenericTypeSubstitutionUtil.buildGenericMapping(
+      parentGenericParams,
+      childGenericArguments
+    );
+
+    // 2. 对父类自有属性进行泛型替换
+    const substitutedProperties = classAnalysis.ownProperties.map(property =>
+      GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping)
+    );
+
+    allProperties.push(...substitutedProperties);
+
+    // 3. 递归处理更上层祖先，传递泛型参数
+    if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
+      const ancestorProperties = this.collectAllAncestorProperties(
+        classAnalysis.inheritance.baseClassAnalysis,
+        classAnalysis.inheritance.genericTypeArguments || []  // 传递当前层的泛型参数
+      );
+      allProperties.push(...ancestorProperties);
+    }
+
+    return allProperties;
+  }
+
+  private static extractConstructorParams(constructor: ConstructorDeclaration): ConstructorParam[] {
+    const parameters: ConstructorParam[] = [];
+
+    for (const param of constructor.getParameters()) {
+      parameters.push({
+        name: param.getName(),
+        type: param.getTypeNodeOrThrow().getText(),
+        isOptional: param.hasQuestionToken(),
+        defaultValue: param.hasInitializer() ? param.getInitializerOrThrow().getText() : undefined
+      });
+    }
+
+    return parameters;
+  }
+
+  private static createPropertyAnalysis(prop: PropertyDeclaration, constructorParams: ConstructorParam[], genericParameters: string[]): PropertyAnalysis {
+    const name = prop.getName()
+    const typeNode = prop.getTypeNodeOrThrow()
+    const defaultValue: string | undefined = this.analyzeDefaultValue(prop, constructorParams)
+    const decorators = this.analyzePropertyDecorators(prop)
+    const type = SyntaxKindTypeAnalyzer.analyzeType(typeNode, genericParameters)
+
+    let isMust = decorators.isRequired || !this.isOptional(prop, defaultValue, type.structure)
+
+    return { name, defaultValue, decorators, type, isMust }
+  }
+
+  private static isOptional(node: PropertyDeclaration, defaultValue: string | undefined, type: TypeStructure): boolean {
+    // 1. 语法上带 ?（prop?: T, param?: T）
+    if (node.hasQuestionToken()) {
+      return true
+    }
+
+    // 2. 有默认值（不管是定义属性声明的还是构造函数形参中定义的）
+    if (defaultValue !== undefined) {
+      return true
+    }
+
+    // 3. 类型是undefined或者是 T | undefined
+    if (type.kind === PropertyKind.UNDEFINED || type.kind === PropertyKind.OPTIONAL) {
+      return true;
+    }
+
+    // 4. 联合类型判断
+    if (
+      type.kind === PropertyKind.UNION
+      && type.unionDetails
+      && type.unionDetails.some(member=>member.kind === PropertyKind.UNDEFINED)
+    ) {
+       return true;
+    }
+
+    return false;
+  }
+
+  private static analyzeDefaultValue(prop: PropertyDeclaration, constructorParams: ConstructorParam[]): string | undefined {
+    // 1. 优先构造函数默认值
+    const  param = constructorParams.find((item) => item.name === prop.getName())
+    if (param && param.defaultValue) {
+      return param.defaultValue
+    }
+
+    // 2. 声明的默认值
+    if (prop.hasInitializer()) {
+      return prop.getInitializerOrThrow().getText()
+    }
+
+    return undefined
+  }
+
+  private static analyzePropertyDecorators(prop: PropertyDeclaration): PropertyDecorators {
+    const decorators = prop.getDecorators()
+    let isRequired: boolean = false
+    let isTransient: boolean = false
+    let serialName: string | undefined
+    let _with: string | undefined
+
+    decorators.forEach(decorator => {
+      const name = decorator.getName()
+
+      switch (name) {
+        case DecoratorConstants.SERIAL_NAME:
+          serialName = this.parseSerialNameOptions(decorator)
+          break
+        case DecoratorConstants.REQUIRED:
+          isRequired = true
+          break
+        case DecoratorConstants.TRANSIENT:
+          isTransient = true
+          break
+        case DecoratorConstants.SERIALIZABLE:
+          _with = this.parseSerializableOptions(decorator)!.with
+      }
+    })
+
+    return {isRequired, isTransient, serialName, with: _with }
+  }
+}

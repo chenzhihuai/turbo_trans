@@ -16,7 +16,7 @@ import {
   TypeDetails,
   TypeKind
 } from '..';
-import SerializationPathUtil from './SerializationPathUtil';
+import SerializationPathUtil from '../utils/SerializationPathUtil';
 
 export class CustomTypeAnalyzer {
   private static readonly INSTANCE: CustomTypeAnalyzer = new CustomTypeAnalyzer();
@@ -30,13 +30,6 @@ export class CustomTypeAnalyzer {
 
   public static getInstance(): CustomTypeAnalyzer {
     return this.INSTANCE;
-  }
-
-  public dispose() {
-    this.searchCache.clear()
-    this.project.getSourceFiles().forEach((sourceFile) => {
-      this.project.removeSourceFile(sourceFile);
-    })
   }
 
   /**

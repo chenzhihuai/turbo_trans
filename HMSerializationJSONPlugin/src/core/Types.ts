@@ -33,6 +33,9 @@ export enum PropertyKind {
   MAP = 'map',              // new MapSerializer<K,V>(keySerializer, valueSerializer)
   SET = 'set',              // new SetSerializer<T>(elementSerializer)
   RECORD = 'record',        // new RecordSerializer<K,V>(keySerializer, valueSerializer)
+  COLLECTIONS_ARRAY = 'collections.Array',    // new CollectionsArraySerializer<T>(elementSerializer)
+  COLLECTIONS_SET = 'collections.Set',        // new CollectionsSetSerializer<T>(elementSerializer)
+  COLLECTIONS_MAP = 'collections.Map',        // new CollectionsMapSerializer<K,V>(keySerializer, valueSerializer)
 
   // ===== 复杂对象类型 =====
   OBJECT = 'object',        // ObjectSerializer.INSTANCE
@@ -124,6 +127,7 @@ export interface SerializableOptions {
 export interface ConstructorParam {
   name: string;                   // 参数名称
   type: string;                   // 参数类型字符串
+  isOptional: boolean;           // 是否可选
   defaultValue?: string;          // 默认值（可选）
 }
 
@@ -177,6 +181,7 @@ export interface TypeStructure {
   // 类型依赖和特殊信息
   dependencies: TypeDependency[]; // 依赖信息列表（包含完整导入信息）
   enumDetails?: EnumDetails;      // 枚举类型详细信息（仅当kind=ENUM时）
+  classDetails?: ClassDetails;      // 枚举类型详细信息（仅当kind=OBJECT时）
   innerDetails?: TypeStructure;   // Optional<T>, Nullable<T> 的内部类型
   unionDetails?: TypeStructure[]; // Union types 的成员类型
   // 递归子结构

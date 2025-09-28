@@ -16,9 +16,9 @@
 import { TypeNode } from 'ts-morph';
 import { PropertyAnalysis, TypeAnalysisResult, TypeStructure, PropertyKind, TypeDependency } from '..';
 import { DeepCopyUtil } from './DeepCopyUtil';
-import { SyntaxKindTypeAnalyzer } from './SyntaxKindTypeAnalyzer';
+import { SyntaxKindTypeAnalyzer } from '../analyzers/SyntaxKindTypeAnalyzer';
 
-export class GenericTypeSubstitutionService {
+export class GenericTypeSubstitutionUtil {
   /**
    * 构建泛型参数映射表
    * @param parentGenericParams 父类泛型参数定义 ["T", "U"]

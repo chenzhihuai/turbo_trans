@@ -14,14 +14,17 @@
  */
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
-import { EnumDetails, PropertyKind, TypeAnalysisResult, TypeDependency, TypeKind, TypeStructure} from '..';
+import { ClassDetails, EnumDetails, PropertyKind, TypeAnalysisResult, TypeDependency, TypeKind, TypeStructure } from '../index';
 import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 
 export class SyntaxKindTypeAnalyzer {
-  private static readonly ARRAY_TYPE_NAMES = new Set(['Array', 'ReadonlyArray', 'collections.Array']);
-  private static readonly SET_TYPE_NAMES = new Set(['Set', 'ReadonlySet', 'collections.Set']);
-  private static readonly MAP_TYPE_NAMES = new Set(['Map', 'ReadonlyMap', 'collections.Map']);
+  private static readonly ARRAY_TYPE_NAMES = new Set(['Array', 'ReadonlyArray']);
+  private static readonly SET_TYPE_NAMES = new Set(['Set', 'ReadonlySet']);
+  private static readonly MAP_TYPE_NAMES = new Set(['Map', 'ReadonlyMap']);
   private static readonly RECORD_TYPE_NAME = 'Record'
+  private static readonly COLLECTIONS_ARRAY_TYPE_NAME = 'collections.Array'
+  private static readonly COLLECTIONS_MAP_TYPE_NAME = 'collections.Map'
+  private static readonly COLLECTIONS_SET_TYPE_NAME = 'collections.Set'
 
   /**
    * 解析TypeNode并返回完整的类型分析结果
@@ -121,7 +124,7 @@ export class SyntaxKindTypeAnalyzer {
       args: [elementStructure],
     };
   }
-  /** 解析类型引用 (Array<T>, Map<K,V>, Set<T>, 自定义类型) */
+  /** 解析类型引用 (Array<T>, collections.Array<T>, Map<K,V>, collections.Map<K, V>, Set<T>, collections.Set<T>, 自定义类型) */
   private static parseTypeReference(typeNode: TypeNode, genericParams: string[]): TypeStructure {
     const typeRef = typeNode.asKindOrThrow(SyntaxKind.TypeReference);
     const typeName = typeRef.getTypeName().getText();
@@ -154,6 +157,18 @@ export class SyntaxKindTypeAnalyzer {
       return this.parseGenericRecord(typeArgs, typeNode, genericParams);
     }
 
+    if (this.COLLECTIONS_ARRAY_TYPE_NAME === typeName) {
+      return this.parseGenericCollectionsArray(typeArgs, typeNode, genericParams);
+    }
+
+    if (this.COLLECTIONS_MAP_TYPE_NAME === typeName) {
+      return this.parseGenericCollectionsMap(typeArgs, typeNode, genericParams);
+    }
+
+    if (this.COLLECTIONS_SET_TYPE_NAME === typeName) {
+      return this.parseGenericCollectionsSet(typeArgs, typeNode, genericParams);
+    }
+
     // 自定义类型
     return this.parseCustomType(typeArgs, typeNode, genericParams);
   }
@@ -168,6 +183,23 @@ export class SyntaxKindTypeAnalyzer {
 
     return {
       kind: PropertyKind.ARRAY,
+      depth: 1 + elementStructure.depth,
+      sourceText: typeNode.getText(),
+      dependencies: elementStructure.dependencies,
+      args: [elementStructure]
+    };
+  }
+  /** 解析泛型collections数组 (collections.Array<T>) */
+  private static parseGenericCollectionsArray(typeArgs: TypeNode[], typeNode: TypeNode, genericParams: string[]): TypeStructure {
+    if (typeArgs.length === 0) {
+      throw new Error(`collections.Array类型缺少元素类型参数: ${typeNode.getText()}`);
+    }
+
+    const elementTypeNode = typeArgs[0];
+    const elementStructure = this.parseTypeNode(elementTypeNode, genericParams);
+
+    return {
+      kind: PropertyKind.COLLECTIONS_ARRAY,
       depth: 1 + elementStructure.depth,
       sourceText: typeNode.getText(),
       dependencies: elementStructure.dependencies,
@@ -191,6 +223,23 @@ export class SyntaxKindTypeAnalyzer {
       args: [elementStructure]
     };
   }
+  /** 解析泛型collections.Set (collections.Set<T>) */
+  private static parseGenericCollectionsSet(typeArgs: TypeNode[], typeNode: TypeNode, genericParams: string[]): TypeStructure {
+    if (typeArgs.length === 0) {
+      throw new Error(`collections.Set类型缺少元素类型参数: ${typeNode.getText()}`);
+    }
+
+    const elementTypeNode = typeArgs[0];
+    const elementStructure = this.parseTypeNode(elementTypeNode, genericParams);
+
+    return {
+      kind: PropertyKind.COLLECTIONS_SET,
+      depth: 1 + elementStructure.depth,
+      sourceText: typeNode.getText(),
+      dependencies: elementStructure.dependencies,
+      args: [elementStructure]
+    };
+  }
   /** 解析泛型Map (Map<K,V>, ReadonlyMap<K,V>) */
   private static parseGenericMap(typeArgs: TypeNode[], typeNode: TypeNode, genericParams: string[]): TypeStructure {
     if (typeArgs.length < 2) {
@@ -208,6 +257,29 @@ export class SyntaxKindTypeAnalyzer {
 
     return {
       kind: PropertyKind.MAP,
+      depth: 1 + maxDepth,
+      sourceText: typeNode.getText(),
+      dependencies: allDependencies,
+      args: [keyStructure, valueStructure]
+    };
+  }
+  /** 解析泛型collections.Map (collections.Map<K, V>) */
+  private static parseGenericCollectionsMap(typeArgs: TypeNode[], typeNode: TypeNode, genericParams: string[]): TypeStructure {
+    if (typeArgs.length < 2) {
+      throw new Error(`Collections.Map类型需要键和值两个类型参数: ${typeNode.getText()}`);
+    }
+
+    const keyTypeNode = typeArgs[0];
+    const valueTypeNode = typeArgs[1];
+
+    const keyStructure = this.parseTypeNode(keyTypeNode, genericParams);
+    const valueStructure = this.parseTypeNode(valueTypeNode, genericParams);
+
+    const allDependencies = [...keyStructure.dependencies, ...valueStructure.dependencies];
+    const maxDepth = Math.max(keyStructure.depth, valueStructure.depth);
+
+    return {
+      kind: PropertyKind.COLLECTIONS_MAP,
       depth: 1 + maxDepth,
       sourceText: typeNode.getText(),
       dependencies: allDependencies,
@@ -268,6 +340,7 @@ export class SyntaxKindTypeAnalyzer {
       kind: PropertyKind.OBJECT,
       depth: depth,
       sourceText: typeNode.getText(),
+      classDetails: typeDependency.details as ClassDetails,
       dependencies: [typeDependency, ...dependencies],
       args: args
     };

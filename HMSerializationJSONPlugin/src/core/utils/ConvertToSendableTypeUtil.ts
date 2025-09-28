@@ -1,4 +1,5 @@
 import { PropertyKind, TypeStructure, Logger } from '..';
+import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
 
 export class ConvertToSendableTypeUtil {
   static convertToSendableType(structure: TypeStructure): string {
@@ -53,7 +54,12 @@ export class ConvertToSendableTypeUtil {
   }
 
   private static convertObjectTypeFromStructure(structure: TypeStructure): string {
-    return `Sendable${structure.sourceText}`;
+    const classAnalysis = ClassAnalyzer.analyzeClass(structure.classDetails!.classDecl)
+    if (classAnalysis.decorators.serializable?.generateSendable) {
+      return `Sendable${structure.sourceText}`
+    } else {
+      return structure.sourceText;
+    }
   }
 
   private static convertUnionTypeFromStructure(structure: TypeStructure): string {

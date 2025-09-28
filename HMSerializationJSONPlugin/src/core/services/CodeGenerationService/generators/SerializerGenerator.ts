@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { SourceFile } from 'ts-morph';
+import {Project, SourceFile} from 'ts-morph';
 import { ImportManager } from '../shared/ImportManager';
 import {
   ClassAnalysis,
@@ -28,7 +28,9 @@ import { HandlebarsTemplateEngine } from '../templates/engines/HandlebarsTemplat
 import { TemplateDataPreparer } from '../templates/data/TemplateDataPreparer';
 import { SerializerRegistry } from '../../../utils/SerializerRegistry';
 import { ConfigManager } from '../../../utils/ConfigManager';
-import { SyntaxKindTypeAnalyzer } from '../../../utils/SyntaxKindTypeAnalyzer';
+import { SyntaxKindTypeAnalyzer } from '../../../analyzers/SyntaxKindTypeAnalyzer';
+import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
+import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 
 export class SerializerGenerator {
   private readonly importManager: ImportManager;
@@ -116,31 +118,69 @@ export class SerializerGenerator {
       }
 
       // 注册属性相关的序列化器导入
-      this.registerPropertyImports(property.type.dependencies);
+      this.registerPropertyImports(property.type.dependencies, context);
     }
 
     // 注册继承类导入
-    if (result.inheritance.baseClassAnalysis) {
+    if (result.inheritance.baseClassAnalysis && result.inheritance.baseClassAnalysis.sourceFilePath !== result.sourceFilePath) {
       this.importManager.registerCustomTypeImport(result.inheritance.baseClassAnalysis.sourceFilePath, result.inheritance.baseClassAnalysis.className)
     }
   }
 
-  private registerPropertyImports(dependencies: TypeDependency[]): void {
+  private registerPropertyImports(dependencies: TypeDependency[], context: ITaskContext): void {
     dependencies.forEach((dependency: TypeDependency) => {
       const source = dependency.source
       if (source.type === 'local') {
         // 本地变量，无需导入
       } else if (source.type === 'imported') {
         this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
-        debugger
         // 区分枚举
         if (dependency.typeKind === TypeKind.CLASS) {
+          const tempClassAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl)
+          const tempFilePath = SerializationPathUtil.pathResolve(context.getOutputRoot(), './tempSerializer.ets')
+          if (!tempClassAnalysis.decorators.serializable) {
+            const tempProject = new Project()
+            let tempSourceFile: SourceFile
+            if (SerializationPathUtil.exist(tempFilePath)) {
+              tempSourceFile = tempProject.addSourceFileAtPath(tempFilePath)
+            } else {
+              tempSourceFile = tempProject.createSourceFile(tempFilePath, '', { overwrite: true })
+            }
+            const tempImportManager = new ImportManager();
+            tempImportManager.setContext(context)
+            const tempSerializerGenerator = new SerializerGenerator(tempImportManager)
+            if (!tempSourceFile.getClass(`${dependency.typeName}${StringConstants.SERIALIZER}`)) {
+              // 已有的序列化器，跳过生成
+              tempSerializerGenerator.generate(tempSourceFile, tempClassAnalysis, context)
+            }
+            // 添加导入语句
+            tempImportManager.getImportDeclarations().forEach(importDeclaration => {
+              tempSourceFile.addImportDeclaration({
+                moduleSpecifier: importDeclaration.specifier,
+                namedImports: [...new Set(importDeclaration.names)]
+              })
+            })
+            // 格式化代码
+            tempSourceFile.formatText();
+            // 保存文件
+            tempSourceFile.saveSync();
+          }
           // 对于class还需要导入对应的序列化器，一般序列化器会与类在同一个文件中
           if ((dependency.details as ClassDetails).isGeneric) {
             // 如果这个类是泛型类，需要导入这个类的序列化器工厂
-            this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${StringConstants.SERIALIZER_FACTORY}`);
+            if (tempClassAnalysis.decorators.serializable) {
+              this.importManager.registerCustomTypeImport(source.sourceFilePath!,
+                `${dependency.typeName}${StringConstants.SERIALIZER_FACTORY}`);
+            } else {
+              this.importManager.registerCustomTypeImport(tempFilePath, `${dependency.typeName}${StringConstants.SERIALIZER_FACTORY}`);
+            }
           } else {
-            this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${StringConstants.SERIALIZER}`);
+            if (tempClassAnalysis.decorators.serializable) {
+              this.importManager.registerCustomTypeImport(source.sourceFilePath!,
+                `${dependency.typeName}${StringConstants.SERIALIZER}`);
+            } else {
+              this.importManager.registerCustomTypeImport(tempFilePath, `${dependency.typeName}${StringConstants.SERIALIZER}`);
+            }
           }
         }
       }

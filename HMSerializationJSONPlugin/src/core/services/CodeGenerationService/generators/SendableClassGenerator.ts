@@ -14,9 +14,18 @@
  */
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import {ClassAnalysis, Logger, PropertyAnalysis, PropertyKind, TypeKind} from '../../..';
+import {
+  ClassAnalysis,
+  ClassDetails,
+  DecoratorConstants,
+  Logger,
+  PropertyAnalysis,
+  PropertyKind,
+  TypeKind
+} from '../../..';
 import { ConvertToSendableTypeUtil } from '../../../utils/ConvertToSendableTypeUtil';
 import { ImportManager } from '../shared/ImportManager';
+import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
@@ -81,13 +90,17 @@ export class SendableClassGenerator {
   private removeAllDecorators(classDecl: ClassDeclaration): void {
     // 剔除类级别装饰器
     classDecl.getDecorators().forEach(decorator => {
-      decorator.remove();
+      if (DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())) {
+        decorator.remove();
+      }
     });
 
     // 剔除属性装饰器，@Sendable无法与其他装饰器共存
     classDecl.getProperties().forEach(property => {
       property.getDecorators().forEach(decorator => {
-        decorator.remove();
+        if (DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())) {
+          decorator.remove();
+        }
       });
     });
   }
@@ -215,7 +228,12 @@ export class SendableClassGenerator {
     result.properties.forEach(property => {
       property.type.dependencies.forEach(dependency => {
         if (dependency.typeKind === TypeKind.CLASS) {
-          importManager.registerCustomImport('./Sendable' + dependency.typeName,'Sendable'+ dependency.typeName)
+          const classAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl)
+          if (classAnalysis.decorators.serializable?.generateSendable) {
+            importManager.registerCustomImport('./Sendable' + dependency.typeName,'Sendable'+ dependency.typeName)
+          } else {
+            importManager.registerCustomTypeImport(dependency.source.sourceFilePath!, dependency.typeName)
+          }
         } else {
           importManager.registerCustomTypeImport(dependency.source.sourceFilePath!, dependency.typeName)
         }

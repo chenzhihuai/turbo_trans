@@ -13,10 +13,8 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
 
   {{! 属性序列化器声明 }}
   {{#each properties}}
-    {{#unless analysis.decorators.isTransient}}
-      {{#unless (eqPrimitiveType analysis.type.kind)}}
-      private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}};
-      {{/unless}}
+    {{#unless (eqPrimitiveType analysis.type.kind)}}
+    private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}};
     {{/unless}}
   {{/each}}
 
@@ -30,10 +28,8 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
     super();
     {{! 初始化属性序列化器 }}
     {{#each properties}}
-      {{#unless analysis.decorators.isTransient}}
-        {{#unless (eqPrimitiveType analysis.type.kind)}}
-        this.{{analysis.name}}Serializer = {{serializer.instantiationTemplate}};
-        {{/unless}}
+      {{#unless (eqPrimitiveType analysis.type.kind)}}
+      this.{{analysis.name}}Serializer = {{serializer.instantiationTemplate}};
       {{/unless}}
     {{/each}}
 
@@ -41,31 +37,29 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
       {{class.className}}_SERIAL_NAME,
       builder => {
         {{#each properties}}
-          {{#unless analysis.decorators.isTransient}}
-            {{! 处理数字属性名的特殊情况 }}
-            {{#if (isNumericPropertyName (formatPropertyName analysis))}}
-            builder.element({
-              elementName: '{{formatPropertyName analysis}}',
-              elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
-              descriptor:
-                {{#if (eqPrimitiveType analysis.type.kind)}}
-                  {{serializer.name}}.INSTANCE.serialDescriptor
-                {{else}}
-                  this.{{analysis.name}}Serializer.serialDescriptor
-                {{/if}}
-            });
-            {{else}}
-            builder.element({
-              elementName: '{{formatPropertyName analysis}}',
-              descriptor:
-                {{#if (eqPrimitiveType analysis.type.kind)}}
-                  {{serializer.name}}.INSTANCE.serialDescriptor
-                {{else}}
-                  this.{{analysis.name}}Serializer.serialDescriptor
-                {{/if}}
-            });
-            {{/if}}
-          {{/unless}}
+          {{! 处理数字属性名的特殊情况 }}
+          {{#if (isNumericPropertyName (formatPropertyName analysis))}}
+          builder.element({
+            elementName: '{{formatPropertyName analysis}}',
+            elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
+            descriptor:
+              {{#if (eqPrimitiveType analysis.type.kind)}}
+                {{serializer.name}}.INSTANCE.serialDescriptor
+              {{else}}
+                this.{{analysis.name}}Serializer.serialDescriptor
+              {{/if}}
+          });
+          {{else}}
+          builder.element({
+            elementName: '{{formatPropertyName analysis}}',
+            descriptor:
+              {{#if (eqPrimitiveType analysis.type.kind)}}
+                {{serializer.name}}.INSTANCE.serialDescriptor
+              {{else}}
+                this.{{analysis.name}}Serializer.serialDescriptor
+              {{/if}}
+          });
+          {{/if}}
         {{/each}}
       });
   }
@@ -77,9 +71,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
 
   {{! 属性序列化器声明 }}
   {{#each properties}}
-    {{#unless analysis.decorators.isTransient}}
-      private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
-    {{/unless}}
+    private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
   {{/each}}
 
   {{! 序列描述符构建 }}
@@ -87,21 +79,19 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
     {{class.className}}_SERIAL_NAME,
     builder => {
       {{#each properties}}
-        {{#unless analysis.decorators.isTransient}}
-          {{! 处理数字属性名的特殊情况 }}
-          {{#if (isNumericPropertyName (formatPropertyName analysis))}}
-          builder.element({
-            elementName: '{{formatPropertyName analysis}}',
-            elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
-            descriptor: this.{{analysis.name}}Serializer.serialDescriptor
-          });
-          {{else}}
-          builder.element({
-            elementName: '{{formatPropertyName analysis}}',
-            descriptor: this.{{analysis.name}}Serializer.serialDescriptor
-          });
-          {{/if}}
-        {{/unless}}
+        {{! 处理数字属性名的特殊情况 }}
+        {{#if (isNumericPropertyName (formatPropertyName analysis))}}
+        builder.element({
+          elementName: '{{formatPropertyName analysis}}',
+          elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
+          descriptor: this.{{analysis.name}}Serializer.serialDescriptor
+        });
+        {{else}}
+        builder.element({
+          elementName: '{{formatPropertyName analysis}}',
+          descriptor: this.{{analysis.name}}Serializer.serialDescriptor
+        });
+        {{/if}}
       {{/each}}
     }
   );
@@ -121,16 +111,14 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
     const result = encoder.newObject();
 
     {{#each properties}}
-      {{#unless analysis.decorators.isTransient}}
-        {{! 根据类型选择编码方法 }}
-        {{#if (eqEmptyType analysis.type.kind)}}
-        encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}]);
-        {{else if (eqPrimitiveType analysis.type.kind)}}
-        encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], value.{{analysis.name}});
-        {{else}}
-        encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], this.{{analysis.name}}Serializer, value.{{analysis.name}});
-        {{/if}}
-      {{/unless}}
+      {{! 根据类型选择编码方法 }}
+      {{#if (eqEmptyType analysis.type.kind)}}
+      encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}]);
+      {{else if (eqPrimitiveType analysis.type.kind)}}
+      encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], value.{{analysis.name}});
+      {{else}}
+      encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], this.{{analysis.name}}Serializer, value.{{analysis.name}});
+      {{/if}}
     {{/each}}
 
     return result;
@@ -138,11 +126,11 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
   }
 
   {{! 反序列化方法：简化的默认值处理 }}
-  deserialize(decoder: Decoder, plain: ESObject): {{#if class.generics.isGeneric}}{{class.className}}<{{genericParametersString class.generics.parameters}}>{{else}}{{class.className}}{{/if}} {
+  deserialize(decoder: Decoder, plain: ESObject): {{class.className}}{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}} {
     const keys = this.serialDescriptor.elementDecodingNames;
 
     {{! 解码构造函数属性（直接反序列化）}}
-    const result = new {{class.className}}(
+    const result = new {{class.className}}{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}}(
     {{#each (getCtorProperties class.constructorParams properties)}}
       {{#unless analysis.decorators.isTransient}}
         {{#if (eqPrimitiveType analysis.type.kind)}}decoder.{{serializer.decodeMethod}}(plain[keys[{{getPropertyIndex this ../properties}}]]){{else}}this.{{analysis.name}}Serializer.deserialize(decoder, plain[keys[{{getPropertyIndex this ../properties}}]]){{/if}}{{#if serializer.needsTypeAssertion}} as {{analysis.type.structure.sourceText}}{{/if}}{{#unless @last}},{{/unless}}

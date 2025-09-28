@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import Handlebars from 'handlebars';
 import {
   ClassAnalysis,
   GenerationContext,
@@ -26,12 +27,12 @@ import {
   ITaskContext
 } from '../../../..';
 import { SerializerRegistry } from '../../../../utils/SerializerRegistry';
-import Handlebars from 'handlebars';
 import SerializationPathUtil from '../../../../utils/SerializationPathUtil';
-import { SyntaxKindTypeAnalyzer } from '../../../../utils/SyntaxKindTypeAnalyzer';
+import { SyntaxKindTypeAnalyzer } from '../../../../analyzers/SyntaxKindTypeAnalyzer';
 
 export class TemplateDataPreparer {
   prepareTemplateContext(result: ClassAnalysis, context: ITaskContext): GenerationContext {
+    result.constructorParams = result.constructorParams.filter(param => !param.isOptional)
     return {
       class: result,
       properties:this.propertyAnalysisToPropertyGenerationInfo(result.properties),
@@ -40,7 +41,10 @@ export class TemplateDataPreparer {
   }
 
   private propertyAnalysisToPropertyGenerationInfo(properties: PropertyAnalysis[]): PropertyGenerationInfo[] {
-    return properties.map((prop) => {
+    return properties.filter((prop) =>{
+      // 排除@Transient的属性
+      return !prop.decorators.isTransient
+    }).map((prop) => {
       const serializer = this.createSerializerMetadataFromPropertyAnalysis(prop)
       return { analysis: prop, serializer, }
     })
@@ -90,10 +94,13 @@ export class TemplateDataPreparer {
         return serializerName + `<${structure.sourceText}>`;
       // 数组类型：ArraySerializer<ElementType>
       case PropertyKind.ARRAY:
+      case PropertyKind.COLLECTIONS_ARRAY:
       case PropertyKind.SET:
+      case PropertyKind.COLLECTIONS_SET:
         return serializerName + `<${structure.args![0].sourceText}>`;
       // Map类型：MapSerializer<KeyType, ValueType>
       case PropertyKind.MAP:
+      case PropertyKind.COLLECTIONS_MAP:
       case PropertyKind.RECORD:
         const keyType = structure.args![0].sourceText!;
         const valueType = structure.args![1].sourceText!;
@@ -160,8 +167,11 @@ export class TemplateDataPreparer {
       case PropertyKind.UNION:
         return `[${structure.unionDetails!.map(item=> this.generateTypeKeys(item)).join(', ')}]`
       case PropertyKind.ARRAY:
+      case PropertyKind.COLLECTIONS_ARRAY:
       case PropertyKind.SET:
+      case PropertyKind.COLLECTIONS_SET:
       case PropertyKind.MAP:
+      case PropertyKind.COLLECTIONS_MAP:
       case PropertyKind.RECORD:
         return `{
   classKey: '${classKey}', 
@@ -193,9 +203,12 @@ export class TemplateDataPreparer {
       case PropertyKind.UNDEFINED:
         return instantiationTemplate;
       case PropertyKind.ARRAY:
+      case PropertyKind.COLLECTIONS_ARRAY:
       case PropertyKind.SET:
+      case PropertyKind.COLLECTIONS_SET:
         return this.generateArrayOrSetInstantiation(structure, instantiationTemplate);
       case PropertyKind.MAP:
+      case PropertyKind.COLLECTIONS_MAP:
       case PropertyKind.RECORD:
         return this.generateMapOrRecordInstantiation(structure, instantiationTemplate);
       case PropertyKind.ENUM:
@@ -296,9 +309,8 @@ export class TemplateDataPreparer {
   }
 
   private generateSerialNameConstant(result: ClassAnalysis, context: ITaskContext): string {
-    const basename = SerializationPathUtil.basename(context.calculateSourceRootToModuleRoot(result.sourceFilePath), '.ets')
-    const dirname = SerializationPathUtil.dirname(context.calculateSourceRootToModuleRoot(result.sourceFilePath))
-    const serialName = SerializationPathUtil.join(context.getPackageName(), dirname, basename + '.class').replaceAll(SerializationPathUtil.sep, '/');
+    const relativePath = context.calculateSourceRootToModuleRoot(result.sourceFilePath)
+    const serialName = SerializationPathUtil.join(context.getPackageName(), relativePath, result.className + '.class').replaceAll(SerializationPathUtil.sep, '/');
     return result.decorators.serialName || serialName
   }
 }
