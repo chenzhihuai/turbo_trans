@@ -194,7 +194,7 @@ export class JsonNodeImpl implements JsonNode {
       const valueList: List<JsonNode> = new List();
       const values = this.rawValue.values();
       for (let value of values) {
-        if (value === null && value === undefined) {
+        if (value === null || value === undefined) {
           valueList.add(new JsonNullImpl());
         } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
           typeof value === 'number') {

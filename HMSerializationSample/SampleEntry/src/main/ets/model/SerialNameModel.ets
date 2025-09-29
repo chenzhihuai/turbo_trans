@@ -18,7 +18,7 @@ import { Person } from './Person';
 /**
  * @brief A simple data class for demonstrating @SerialName annotation.
  */
-@Serializable()
+@Serializable({ deserializationMode: 'coarse' })
 @SerialName({ name: 'SerialNameModel' })
 export class SerialNameModel extends Person {
   @SerialName({ name: 'reserved_prop_1' })

@@ -1,0 +1,5 @@
+{
+  "rootProperty": true,
+  "childProperty": 1,
+  "grandchildProperty": "grandchild"
+}

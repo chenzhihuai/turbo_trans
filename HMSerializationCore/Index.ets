@@ -77,6 +77,15 @@ export { SetSerializer } from './src/main/ets/implementation/serializer/SetSeria
 
 export { MapSerializer } from './src/main/ets/implementation/serializer/MapSerializer';
 
+export { CollectionsArraySerializer
+} from './src/main/ets/implementation/serializer/arkts/collections/CollectionsArraySerializer';
+
+export { CollectionsMapSerializer
+} from './src/main/ets/implementation/serializer/arkts/collections/CollectionsMapSerializer';
+
+export { CollectionsSetSerializer
+} from './src/main/ets/implementation/serializer/arkts/collections/CollectionsSetSerializer';
+
 export { PolymorphicSerializer } from './src/main/ets/implementation/serializer/PolymorphicSerializer';
 
 export { UnionTypeSerializer } from './src/main/ets/implementation/serializer/UnionTypeSerializer';

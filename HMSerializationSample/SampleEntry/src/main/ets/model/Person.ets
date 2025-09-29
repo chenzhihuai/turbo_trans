@@ -21,7 +21,7 @@ import { Serializable } from '@hadss/hmserialization-core';
  * @note No generic parameters, referenced generic types, or class hierarchies.
  * @note Property descriptions are omitted as they are not essential for demonstration purposes.
  */
-@Serializable()
+@Serializable({ deserializationMode: 'coarse' })
 export class Person {
   public gender: boolean;
   public age: number;

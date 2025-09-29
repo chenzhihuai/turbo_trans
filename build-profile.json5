@@ -56,7 +56,11 @@
     },
     {
       "name": "PerformanceBaseline",
-      "srcPath": "./HMSerializationSample/PerformanceBaseline",
+      "srcPath": "./tests/PerformanceBaseline"
+    },
+    {
+      "name": "TurboTransJsonTest",
+      "srcPath": "./tests/TurboTransJsonTest",
     }
   ]
 }

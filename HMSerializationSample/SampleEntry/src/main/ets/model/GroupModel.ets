@@ -20,7 +20,7 @@ import { Serializable } from '@hadss/hmserialization-core';
  * @param <T> The type of the owner.
  * @param <U> The type of the group element.
  */
-@Serializable()
+@Serializable({ deserializationMode: 'coarse' })
 export class GroupModel<T, U> {
   /**
    * The owner of the group.

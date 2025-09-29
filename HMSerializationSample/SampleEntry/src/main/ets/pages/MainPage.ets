@@ -15,9 +15,9 @@
 
 import { HMLifecycleState, HMRouter, HMRouterMgr } from '@hadss/hmrouter';
 import { TabStateManager } from '../model/TabStateManager';
-import { TabsMenuConstants, TabBarConfig } from 'common/src/main/ets/constants/TabsMenuConstants';
+import { TabBarConfig, TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstants';
 import BasicDemo from './BasicDemo';
-import { PageRouteConstants, BaseContainerStyles } from 'common';
+import { BaseContainerStyles, PageRouteConstants } from 'common';
 import AdvancedDemo from './AdvancedDemo';
 
 @HMRouter({ pageUrl: PageRouteConstants.MAIN_PAGE })
@@ -98,12 +98,12 @@ export default struct MainPage {
           Stack({ alignContent: Alignment.Top }) {
             Column() {
               Scroll(this.scroller) {
-                this.TabContentBuilder(0)
+                this.TabContentBuilder(0);
               }
               .scrollBar(BarState.Off)
               .padding({ top: 78, bottom: 56 })
               .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM]);
-            }
+            };
 
             Column() {
               Text($r('app.string.main_title'))
@@ -113,15 +113,15 @@ export default struct MainPage {
                 .padding({ left: 20, right: 20, bottom: 12 })
                 .height($r('app.string.title_height'))
                 .width('100%')
-                .backdropBlur(20)
+                .backdropBlur(20);
             }
             .height($r('app.string.title_height'))
             .width('100%')
             .backgroundColor($r('app.color.main_content_background'))
             .opacity(0.9)
-            .alignItems(HorizontalAlign.Start)
+            .alignItems(HorizontalAlign.Start);
           }
-          .height('100%')
+          .height('100%');
         }
         .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[0]))
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM]);
@@ -142,7 +142,7 @@ export default struct MainPage {
             }
             .backgroundColor($r('app.color.main_content_background'))
             .height('100%');
-          }.height('100%')
+          }.height('100%');
         }
         .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[1]));
       }

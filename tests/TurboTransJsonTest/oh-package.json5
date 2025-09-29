@@ -1,0 +1,13 @@
+{
+  "name": "turbotransjsontest",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "@hadss/hmserialization-core": "file:../../HMSerializationCore",
+    "@hadss/hmserialization-json": "file:../../HMSerializationJSON"
+  }
+}
+

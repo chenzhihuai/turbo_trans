@@ -40,6 +40,7 @@ export interface SerializableOptions {
   with?: SerializerEntry<ESObject>;
 
   /**
+   * todo by 叶宁 加一个注释, 说明生成的sendable类会删除所有的注解, 并说明这是@Sendable注解的限制
    * Specifies whether generates a sendable version class for the class or not.
    * Only works when Serializable is applied to class.
    * @example You can get sendable version class instance by following method:

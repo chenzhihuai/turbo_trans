@@ -18,7 +18,7 @@ import { Child } from './Child';
 /**
  * @brief A derived class of Child and has no additional generic parameter too.
  */
-@Serializable()
+@Serializable({ deserializationMode: 'coarse' })
 export class Grandchild extends Child {
   /**
    * A grandchild property.

@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/hmserialization-core';
 /**
  * @brief A class that owns some enum properties.
  */
-@Serializable()
+@Serializable({ deserializationMode: 'coarse' })
 export class EnumOwner {
   /**
    * The habit of the owner.

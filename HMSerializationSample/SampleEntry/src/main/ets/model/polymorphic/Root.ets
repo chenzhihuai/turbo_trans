@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/hmserialization-core';
 /**
  * @brief The polymorphic root class in the polymorphic example.
  */
-@Serializable()
+@Serializable({ deserializationMode: 'coarse' })
 export class Root {
   /**
    * A root property.

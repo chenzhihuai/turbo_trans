@@ -1,0 +1,14 @@
+{
+  "module": {
+    "name": "TurboTransJsonTest",
+    "type": "feature",
+    "description": "TurboTransJsonTest",
+    "mainElement": "TurboTransJsonTestAbility",
+    "deviceTypes": [
+      "default"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages"
+  }
+}
