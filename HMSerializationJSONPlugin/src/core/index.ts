@@ -12,3 +12,5 @@ export * from './services/CodeGenerationEngine'
 export * from './import-rewrite/types/ImportRewriteTypes';
 export * from './import-rewrite/services/ImportRewriteService';
 export * from './utils/ConfigManager';
+
+export { TempSerializerGenerator } from './services/CodeGenerationService/generators/TempSerializerGenerator'

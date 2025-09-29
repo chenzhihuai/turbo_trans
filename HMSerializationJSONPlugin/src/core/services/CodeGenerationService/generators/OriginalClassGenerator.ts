@@ -16,6 +16,7 @@
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
 import { ClassAnalysis, PropertyAnalysis, PropertyKind, Logger } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
+import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 
 export class OriginalClassGenerator {
@@ -261,11 +262,19 @@ export class OriginalClassGenerator {
 
       case PropertyKind.OBJECT:
         // 嵌套对象调用其convertToSendable方法
-        return `${sourceValue}.convertToSendable()`;
+        return this.generateObjectPropertyConversion(prop, sourceValue)
 
       default:
         // 基础类型直接传递，包括 @Transient 属性
         return sourceValue;
+    }
+  }
+
+  private generateObjectPropertyConversion(prop: PropertyAnalysis, sourceValue: string): string {
+    if (ClassAnalyzer.analyzeClass(prop.type.structure.classDetails!.classDecl!).decorators.serializable?.generateSendable) {
+      return `${sourceValue}.convertToSendable()`;
+    } else {
+      return sourceValue;
     }
   }
 }

@@ -30,7 +30,7 @@ import { SerializerRegistry } from '../../../utils/SerializerRegistry';
 import { ConfigManager } from '../../../utils/ConfigManager';
 import { SyntaxKindTypeAnalyzer } from '../../../analyzers/SyntaxKindTypeAnalyzer';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
-import SerializationPathUtil from '../../../utils/SerializationPathUtil';
+import { TempSerializerGenerator } from './TempSerializerGenerator'
 
 export class SerializerGenerator {
   private readonly importManager: ImportManager;
@@ -137,33 +137,9 @@ export class SerializerGenerator {
         // 区分枚举
         if (dependency.typeKind === TypeKind.CLASS) {
           const tempClassAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl)
-          const tempFilePath = SerializationPathUtil.pathResolve(context.getOutputRoot(), './tempSerializer.ets')
+          const tempFilePath = TempSerializerGenerator.getInstance().getTempSerializerFilePath()
           if (!tempClassAnalysis.decorators.serializable) {
-            const tempProject = new Project()
-            let tempSourceFile: SourceFile
-            if (SerializationPathUtil.exist(tempFilePath)) {
-              tempSourceFile = tempProject.addSourceFileAtPath(tempFilePath)
-            } else {
-              tempSourceFile = tempProject.createSourceFile(tempFilePath, '', { overwrite: true })
-            }
-            const tempImportManager = new ImportManager();
-            tempImportManager.setContext(context)
-            const tempSerializerGenerator = new SerializerGenerator(tempImportManager)
-            if (!tempSourceFile.getClass(`${dependency.typeName}${StringConstants.SERIALIZER}`)) {
-              // 已有的序列化器，跳过生成
-              tempSerializerGenerator.generate(tempSourceFile, tempClassAnalysis, context)
-            }
-            // 添加导入语句
-            tempImportManager.getImportDeclarations().forEach(importDeclaration => {
-              tempSourceFile.addImportDeclaration({
-                moduleSpecifier: importDeclaration.specifier,
-                namedImports: [...new Set(importDeclaration.names)]
-              })
-            })
-            // 格式化代码
-            tempSourceFile.formatText();
-            // 保存文件
-            tempSourceFile.saveSync();
+            TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis)
           }
           // 对于class还需要导入对应的序列化器，一般序列化器会与类在同一个文件中
           if ((dependency.details as ClassDetails).isGeneric) {

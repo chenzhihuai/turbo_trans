@@ -1,6 +1,6 @@
 import { HvigorNode } from '@ohos/hvigor';
 import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin';
-import { ITask, Logger, SerializationJsonGeneratorOptions, ConfigManager } from '../core';
+import { ITask, Logger, SerializationJsonGeneratorOptions, ConfigManager, TempSerializerGenerator } from '../core';
 import { TargetContextImpl } from './interfaces/impl/TargetContext';
 import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
 import { IModuleContext } from './interfaces/IModuleContext';
@@ -61,7 +61,9 @@ export class JSONExecuteController  {
         run: async () => {
           Logger.setModuleContext(targetContext.getModuleName());
           try {
+            TempSerializerGenerator.getInstance().init(targetContext)
             const result = task.run(targetContext)
+            TempSerializerGenerator.getInstance().saveFile()
             if (result instanceof Promise) {
               await result
             }

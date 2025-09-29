@@ -14,15 +14,7 @@
  */
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import {
-  ClassAnalysis,
-  ClassDetails,
-  DecoratorConstants,
-  Logger,
-  PropertyAnalysis,
-  PropertyKind,
-  TypeKind
-} from '../../..';
+import { ClassAnalysis, ClassDetails, Logger, PropertyAnalysis, PropertyKind, TypeKind } from '../../..';
 import { ConvertToSendableTypeUtil } from '../../../utils/ConvertToSendableTypeUtil';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
@@ -90,17 +82,23 @@ export class SendableClassGenerator {
   private removeAllDecorators(classDecl: ClassDeclaration): void {
     // 剔除类级别装饰器
     classDecl.getDecorators().forEach(decorator => {
-      if (DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())) {
-        decorator.remove();
-      }
+      Logger.warn(`Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`);
+      decorator.remove();
     });
 
     // 剔除属性装饰器，@Sendable无法与其他装饰器共存
     classDecl.getProperties().forEach(property => {
       property.getDecorators().forEach(decorator => {
-        if (DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())) {
-          decorator.remove();
-        }
+        Logger.warn(`Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`);
+        decorator.remove();
+      });
+    });
+
+    // 剔除方法装饰器，@Sendable无法与其他装饰器共存
+    classDecl.getMethods().forEach(method => {
+      method.getDecorators().forEach(decorator => {
+        Logger.warn(`Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`);
+        decorator.remove();
       });
     });
   }
@@ -210,12 +208,19 @@ export class SendableClassGenerator {
         return `new Set(${sourceValue})`;
 
       case PropertyKind.OBJECT:
-        // 嵌套对象调用其convertToSendable方法
-        return `${sourceValue}.toOrigin()`;
+        return this.generateObjectPropertyConversion(prop, sourceValue)
 
       default:
         // 基础类型直接传递，包括 @Transient 属性
         return sourceValue;
+    }
+  }
+
+  private generateObjectPropertyConversion(prop: PropertyAnalysis, sourceValue: string): string {
+    if (ClassAnalyzer.analyzeClass(prop.type.structure.classDetails!.classDecl!).decorators.serializable?.generateSendable) {
+      return `${sourceValue}.toOrigin()`;
+    } else {
+      return sourceValue;
     }
   }
 
