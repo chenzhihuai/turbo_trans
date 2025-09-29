@@ -281,26 +281,14 @@ bool IsValidInteger(const char *val, size_t len)
 
 napi_value YYJSONObjectToNapi(napi_env env, yyjson_val *val)
 {
-    constexpr size_t stackLimit = 1024 * 1024 * 2; // 占用栈空间不超过 2MB
     napi_value result = nullptr;
     size_t count = unsafe_yyjson_get_len(val);
-    bool useStack = (count * 2 * sizeof(void*) <= stackLimit);
     
-    // 用于栈分配时管理内存
-    const char** keysPtr;
-    napi_value* valuesPtr;
-    // 用于堆分配时管理内存
     std::vector<const char*> keysVec;
     std::vector<napi_value> valuesVec;
     std::vector<yyjson_util::unique_char_ptr> allocateKeys;
-    if (LIKELY(useStack)) {
-        keysPtr = (const char**)alloca(sizeof(const char*) * count);
-        valuesPtr = (napi_value*)alloca(sizeof(napi_value) * count);
-    } else {
-        keysVec.reserve(count);
-        valuesVec.reserve(count);
-        allocateKeys.reserve(count);
-    }
+    keysVec.reserve(count);
+    valuesVec.reserve(count);
     
     size_t idx;
     size_t max;
@@ -313,20 +301,11 @@ napi_value YYJSONObjectToNapi(napi_env env, yyjson_val *val)
         if (UNLIKELY(IsValidInteger(keyStr, len))) {
             finalKey = MakeFinalKey(env, keyStr, len, allocateKeys);
         }
-        if (LIKELY(useStack)) {
-            keysPtr[idx] = finalKey;
-            valuesPtr[idx] = yyjson_util::YYJSONToNapi(env, value);
-        } else {
-            keysVec.push_back(finalKey);
-            valuesVec.push_back(yyjson_util::YYJSONToNapi(env, value));
-        }
+        keysVec.push_back(finalKey);
+        valuesVec.push_back(yyjson_util::YYJSONToNapi(env, value));
     }
-    if (LIKELY(useStack)) {
-        HANDLE_NAPI_ERROR(env, napi_create_object_with_named_properties(env, &result, count, keysPtr, valuesPtr));
-    } else {
-        HANDLE_NAPI_ERROR(env, napi_create_object_with_named_properties(env, &result, keysVec.size(),
-                                                                        keysVec.data(), valuesVec.data()));
-    }
+    HANDLE_NAPI_ERROR(env, napi_create_object_with_named_properties(env, &result, keysVec.size(), keysVec.data(),
+                                                                    valuesVec.data()));
     return result;
 }
 
@@ -385,20 +364,19 @@ yyjson_mut_val* NapiObjectToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value
         napi_value key;
         HANDLE_NAPI_ERROR(env, napi_get_element(env, properties, i, &key));
         
-        char* keyBuf = (char*)alloca(maxKeyLen + 1);
+        yyjson_util::unique_char_ptr keyBuf(new char[maxKeyLen + 1]);
         size_t keyLen = 0;
-        HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, key, keyBuf, maxKeyLen + 1, &keyLen));
+        HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, key, keyBuf.get(), maxKeyLen + 1, &keyLen));
         if (UNLIKELY(keyLen >= maxKeyLen)) {
-            // 超出预设长度，重新读取
             HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, key, nullptr, 0, &keyLen));
-            keyBuf = (char*)alloca(keyLen + 1);
-            HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, key, keyBuf, keyLen + 1, &keyLen));
+            keyBuf.reset(new char[keyLen + 1]);
+            HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, key, keyBuf.get(), keyLen + 1, &keyLen));
         }
 
         napi_value propValue;
         HANDLE_NAPI_ERROR(env, napi_get_property(env, value, key, &propValue));
         yyjson_mut_val* val = yyjson_util::NapiToYYJSON(env, doc, propValue);
-        yyjson_mut_obj_add(obj, yyjson_mut_strncpy(doc, keyBuf, keyLen), val);
+        yyjson_mut_obj_add(obj, yyjson_mut_strncpy(doc, keyBuf.get(), keyLen), val);
     }
     return obj;
 }
@@ -421,16 +399,16 @@ yyjson_mut_val* NapiArrayToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value 
 yyjson_mut_val* NapiStringToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value)
 {
     constexpr size_t maxStrLen = 512; // 预设 string 长度不会超过 512 字节，避免二轮遍历
-    char* buf = (char*)alloca(maxStrLen + 1);
+    yyjson_util::unique_char_ptr buf(new char[maxStrLen + 1]);
     size_t len;
-    HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, buf, maxStrLen + 1, &len));
+    HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, buf.get(), maxStrLen + 1, &len));
     if (UNLIKELY(len >= maxStrLen)) {
         // 超出预设长度，重新读取
         HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, nullptr, 0, &len));
-        buf = (char*)alloca(len + 1);
-        HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, buf, len + 1, &len));
+        buf.reset(new char[len + 1]);
+        HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, buf.get(), len + 1, &len));
     }
-    return yyjson_mut_strncpy(doc, buf, len);
+    return yyjson_mut_strncpy(doc, buf.get(), len);
 }
 
 yyjson_mut_val* NapiNumberToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value)
@@ -463,16 +441,16 @@ yyjson_mut_val* NapiBigIntToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value
         // If not lossless or conversion failed, convert to string representation
         napi_value strValue;
         HANDLE_NAPI_ERROR(env, napi_coerce_to_string(env, value, &strValue));
-        char* buf = (char*)alloca(maxBigNumberLen + 1);
+        yyjson_util::unique_char_ptr buf(new char[maxBigNumberLen + 1]);
         size_t len = 0;
-        HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, buf, maxBigNumberLen + 1, &len));
+        HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, buf.get(), maxBigNumberLen + 1, &len));
         if (UNLIKELY(len >= maxBigNumberLen)) {
             // 超出预设长度，重新读取
             HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, nullptr, 0, &len));
-            buf = (char*)alloca(len + 1);
-            HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, buf, len + 1, &len));
+            buf.reset(new char[len + 1]);
+            HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, buf.get(), len + 1, &len));
         }
-        return yyjson_mut_strncpy(doc, buf, len);
+        return yyjson_mut_strncpy(doc, buf.get(), len);
     }
 }
 
