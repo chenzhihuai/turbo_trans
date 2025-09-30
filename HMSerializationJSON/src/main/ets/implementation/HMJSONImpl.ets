@@ -19,6 +19,8 @@ import {
   SerializationError,
   serializersModule,
   SerializersModule,
+  TurboTransError,
+  TurboTransLogger,
   TypeKey,
   TypeUtils
 } from '@hadss/hmserialization-core';
@@ -65,9 +67,10 @@ export class HMJSONImpl implements IHMJSON {
 
   private completeTypeKeyForSerialization<T>(value: T, typeKey: TypeKey<T> | undefined): TypeKey<T> {
     if (!TypeUtils.isObject(value) && typeKey === undefined) {
+      TurboTransLogger.error(TurboTransError.TYPE_INFO_NOT_SPECIFIED);
       throw new SerializationError(
-        SerializationErrorCodes.TYPE_INFO_INCOMPLETE,
-        'TypeKey parameter must be set when serialize an object without constructor.'
+        SerializationErrorCodes.TYPE_INFO_NOT_SPECIFIED,
+        'TypeKey parameter must be set when serialize an non-object value.'
       );
     }
     return typeKey ?? TypeUtils.getClassKey<T>(value as object);
@@ -122,9 +125,12 @@ export class HMJSONImpl implements IHMJSON {
   toOrigin<T>(generatedSendable: lang.ISendable): T {
     const toOrigin: ESObject = (generatedSendable as object)?.['toOrigin'];
     if (toOrigin === undefined) {
+      const typeName = TypeUtils.getDisplayNameOfValue(generatedSendable);
+      TurboTransLogger.error(
+        TurboTransError.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT, typeName);
       throw new SerializationError(
         SerializationErrorCodes.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT,
-        'Cannot convert a non-generated sendable object to origin class object.'
+        `Cannot convert a non-generated sendable object of \`${typeName}\` type to origin class object.`
       );
     }
     // Avoid calling toOrigin() directly, as this would change the `this` context inside the function

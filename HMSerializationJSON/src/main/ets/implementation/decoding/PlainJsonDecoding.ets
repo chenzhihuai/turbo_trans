@@ -24,6 +24,8 @@ import {
   Serializer,
   SerializersModule,
   SerialKind,
+  TurboTransError,
+  TurboTransLogger,
   TypeUtils
 } from '@hadss/hmserialization-core';
 import { IHMJSON } from '../../interface/HMJSON';
@@ -64,6 +66,7 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   private throwMapKeyTypeMismatchError(expectTypeName: string, key: string): never {
+    TurboTransLogger.error(TurboTransError.MAP_KEY_TYPE_MISMATCH, expectTypeName, key);
     throw new SerializationError(
       SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH,
       `Expect \`${expectTypeName}\` type map key, but got \`${key}\` key instead.`
@@ -223,9 +226,11 @@ export class PlainJsonDecoder implements Decoder {
     plain: ESObject
   ): Map<K, V> {
     if (!this.allowStructureMapKey()) {
+      const serialName = keySerializer.serialName;
+      TurboTransLogger.error(TurboTransError.INVALID_MAP_KEY_TYPE, serialName);
       throw new SerializationError(
         SerializationErrorCodes.INVALID_MAP_KEY_TYPE,
-        'Structure kind map key is not allowed in HMJSONOptions.'
+        `Encounter structure kind map key \`${serialName}\`, and structure kind map key is not allowed in HMJSONOptions.`
       );
     }
     if (this.hmjson.options.verifyType) {
@@ -294,7 +299,7 @@ export class PlainJsonDecoder implements Decoder {
     if (value === undefined || value === null) {
       // We `coerce` the rest element value when:
       // 1. the element is present and its value is undefined or null.
-      // 2. the element can't accept undefined or null as value.
+      // 2. the element cannot accept undefined or null as value.
       // as a result the element can use its default value instead of throwing an error( in precise deserialization).
       return !this.acceptUndefinedOrNull(elementDescriptor);
     }
@@ -414,8 +419,9 @@ function verifyArrayType(value: ESObject, expectedTypeName: string): void {
 }
 
 function throwTypeMismatchError(expectedTypeName: string, actualType: TypeUtils.JsType): never {
+  TurboTransLogger.error(TurboTransError.DECODE_TYPE_MISMATCH, expectedTypeName, actualType);
   throw new SerializationError(
     SerializationErrorCodes.DECODE_TYPE_MISMATCH,
-    `Expect ${expectedTypeName}, but got ${actualType} instead.`
+    `Expect \`${expectedTypeName}\`, but got \`${actualType}\` instead.`
   );
 }

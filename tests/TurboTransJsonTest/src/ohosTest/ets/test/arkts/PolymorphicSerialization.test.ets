@@ -81,7 +81,7 @@ export default function PolymorphicSerializationTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
-        expect(e.code).assertEqual(SerializationErrorCodes.TYPE_INFO_INCOMPLETE);
+        expect(e.code).assertEqual(SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT);
         expect(e.message).assertContain('requires 1 serializer parameter(s) but got 0');
       }
     });

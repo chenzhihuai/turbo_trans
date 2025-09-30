@@ -33,7 +33,7 @@ export default function GenericSerializationTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
-        expect(e.code).assertEqual(SerializationErrorCodes.TYPE_INFO_INCOMPLETE);
+        expect(e.code).assertEqual(SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT);
         expect(e.message).assertContain(`requires 2 serializer parameter(s)`);
         expect(e.message).assertContain(`but got 0`);
       }
@@ -45,7 +45,7 @@ export default function GenericSerializationTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
-        expect(e.code).assertEqual(SerializationErrorCodes.TYPE_INFO_INCOMPLETE);
+        expect(e.code).assertEqual(SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT);
         expect(e.message).assertContain(`requires 2 serializer parameter(s)`);
         expect(e.message).assertContain(`but got 0`);
       }
@@ -58,7 +58,7 @@ export default function GenericSerializationTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
-        expect(e.code).assertEqual(SerializationErrorCodes.TYPE_INFO_INCOMPLETE);
+        expect(e.code).assertEqual(SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT);
         expect(e.message).assertContain(`requires 2 serializer parameter(s)`);
         expect(e.message).assertContain(`but got 1`);
       }
@@ -93,7 +93,7 @@ export default function GenericSerializationTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
-        expect(e.code).assertEqual(SerializationErrorCodes.TYPE_INFO_INCOMPLETE);
+        expect(e.code).assertEqual(SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT);
         expect(e.message).assertContain(`requires 2 serializer parameter(s)`);
         expect(e.message).assertContain(`but got 0`);
       }
@@ -106,7 +106,7 @@ export default function GenericSerializationTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
-        expect(e.code).assertEqual(SerializationErrorCodes.TYPE_INFO_INCOMPLETE);
+        expect(e.code).assertEqual(SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT);
         expect(e.message).assertContain(`requires 2 serializer parameter(s)`);
         expect(e.message).assertContain(`but got 1`);
       }

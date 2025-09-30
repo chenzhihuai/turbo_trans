@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-import abilityTest from './Ability.test';
 import ArrayBufferCarrierTest from './arkts/ArrayBufferCarrier.test';
 import BuiltInSerializerTest from './arkts/BuiltInSerializer.test';
 import CoerceInputValuesTest from './arkts/CoerceInputValues.test';
@@ -27,6 +26,7 @@ import PolymorphicSerializationTest from './arkts/PolymorphicSerialization.test'
 import PrimitiveTest from './arkts/Primitive.test';
 import RequiredDecoratorTest from './arkts/RequiredDecorator.test';
 import SendableConversionTest from './arkts/SendableConversion.test';
+import ContainingSendablePropertyTest from './arkts/ContainingSendableProperty.test';
 import SerializationTest from './arkts/Serialization.test';
 import SerialNameDecoratorTest from './arkts/SerialNameDecorator.test';
 import UnionTypeSerializationTest from './arkts/UnionTypeSerialization.test';
@@ -40,10 +40,11 @@ import PerformanceTestWithoutVerifyType from './performance/PerformanceWithoutVe
 import PerformanceTestWithVerifyType from './performance/PerformanceWithVerifyType.test';
 import YYJSONMemoryUsageTest from './performance/YYJSONMemoryUsage.test';
 import YYJSONPerformanceTest from './performance/YYJSONPerformance.test';
+import LoggableTest from './logger/Loggable.test';
+import CustomLogTest from './logger/CustomLog.test';
+import DefinedErrorTest from './logger/DefinedError.test';
 
 export default function testsuite() {
-  abilityTest();
-
   // ---- napi ----
   YyjsonPrimitiveTest();
   RawJsonNodeTest();
@@ -61,6 +62,7 @@ export default function testsuite() {
   RequiredDecoratorTest();
   ComplexModelTest();
   ArrayBufferCarrierTest();
+  ContainingSendablePropertyTest();
   SendableConversionTest();
   SerializationTest();
   IHMJSONTest();
@@ -74,6 +76,11 @@ export default function testsuite() {
   MemoryTestWithoutVerifyType();
   MemoryTestWithVerifyType();
   BigJsonFileTest();
+
+  // ---- Logger ----
+  LoggableTest();
+  CustomLogTest();
+  DefinedErrorTest();
 
   // ---- other ----
   SendableDemoTest();

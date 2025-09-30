@@ -17,6 +17,8 @@ import { SerializationErrorCodes } from '../../interface/SerializationErrorCodes
 import { DeserializeStrategy, Serializer, SerializeStrategy } from '../../interface/Serializer';
 import { SerializerEntry } from '../../interface/SerializerEntry';
 import { SerializersModule, SerializersModuleBuilder } from '../../interface/SerializersModule';
+import { TurboTransError } from '../../interface/TurboTransError';
+import { TurboTransLogger } from '../../interface/TurboTransLogger';
 import {
   ClassKey,
   FixedTypeKey,
@@ -57,9 +59,10 @@ export class SerializersModuleImpl implements SerializersModule {
       if (TypeUtils.isClassKey(fixedTypeKey)) {
         fixedTypeKey = fixedTypeKey as ClassKey<ESObject>;
         if (result.has(entry.serialName)) {
+          TurboTransLogger.error(TurboTransError.DUPLICATED_SERIAL_NAME, entry.serialName);
           throw new SerializationError(
-            SerializationErrorCodes.DUPLICATE_SERIAL_NAME,
-            `Class with serial name of ${entry.serialName} is already registered.`
+            SerializationErrorCodes.DUPLICATED_SERIAL_NAME,
+            `Class with serial name of \`${entry.serialName}\` is already registered.`
           );
         }
         result.set(entry.serialName, fixedTypeKey);
@@ -115,9 +118,11 @@ export class SerializersModuleImpl implements SerializersModule {
   ): Serializer<T> {
     const entry: SerializerEntry<ESObject> | undefined = this.getSerializerEntry<T>(fixedTypeKey);
     if (entry === undefined) {
+      const typeName = TypeUtils.getDisplayName<T>(fixedTypeKey);
+      TurboTransLogger.error(TurboTransError.SERIALIZER_ENTRY_NOT_REGISTERED, typeName);
       throw new SerializationError(
         SerializationErrorCodes.SERIALIZER_ENTRY_NOT_REGISTERED,
-        `Serializer entry for ${TypeUtils.getDisplayName<T>(fixedTypeKey)} not found.`
+        `Serializer entry for \`${typeName}\` is not found.`
       );
     }
     return this.inflateSerializer<T>(entry, genericTypes);
@@ -152,17 +157,24 @@ export class SerializersModuleImpl implements SerializersModule {
   ): SerializeStrategy<T> {
     this.verifyPolymorphicRoot<T>(baseClassKey);
     if (value === null || typeof value !== 'object') {
+      const baseTypeName = TypeUtils.getDisplayName<T>(baseClassKey);
+      const caseClause = 'for primitive value';
+      TurboTransLogger.error(
+        TurboTransError.POLYMORPHIC_SERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA, baseTypeName, caseClause);
       throw new SerializationError(
-        SerializationErrorCodes.POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA,
-        `Cannot add polymorphic type mark for base class ${TypeUtils.getDisplayName<T>(baseClassKey)} for primitive value during serialization.`
+        SerializationErrorCodes.POLYMORPHIC_SERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA,
+        `Cannot add polymorphic type mark for base class \`${baseTypeName}\` ${caseClause}.`
       );
     }
     const valueClassKey: ClassKey<T> = value.constructor;
     const subTypeClassKey = this.findSubTypeInPolymorphicRegistry<T>(baseClassKey, valueClassKey);
     if (subTypeClassKey === undefined) {
+      const valueTypeName = TypeUtils.getDisplayNameOfValue(value);
+      const baseTypeName = TypeUtils.getDisplayName<T>(baseClassKey);
+      TurboTransLogger.error(TurboTransError.UNREGISTERED_SUBTYPE, valueTypeName, baseTypeName);
       throw new SerializationError(
         SerializationErrorCodes.UNREGISTERED_SUBTYPE,
-        `Sub type ${TypeUtils.getDisplayNameOfValue(value)} is not found within ${TypeUtils.getDisplayName<T>(baseClassKey)} scope.`
+        `Sub type \`${valueTypeName}\` is not found within \`${baseTypeName}\` scope.`
       );
     }
     return this.getSerializerFromEntryMap(subTypeClassKey, ...genericTypes);
@@ -202,16 +214,20 @@ export class SerializersModuleImpl implements SerializersModule {
     this.verifyPolymorphicRoot<T>(baseClassKey);
     const valueClassKey = this.getClassKeyBySerialName<T>(serialName);
     if (valueClassKey === undefined) {
+      TurboTransLogger.error(TurboTransError.INVALID_POLYMORPHIC_TYPE_MARK, serialName);
       throw new SerializationError(
         SerializationErrorCodes.INVALID_POLYMORPHIC_TYPE_MARK,
-        `Serializer entry for polymorphic type mark value ${serialName} is not found.`
+        `Serializer entry for polymorphic type mark value \`${serialName}\` is not found.`
       );
     }
     const subTypeClassKey = this.findSubTypeInPolymorphicRegistry<T>(baseClassKey, valueClassKey);
     if (subTypeClassKey === undefined) {
+      const valueTypeName = TypeUtils.getDisplayName<T>(valueClassKey);
+      const baseTypeName = TypeUtils.getDisplayName<T>(baseClassKey);
+      TurboTransLogger.error(TurboTransError.UNREGISTERED_SUBTYPE, valueTypeName, baseTypeName);
       throw new SerializationError(
         SerializationErrorCodes.UNREGISTERED_SUBTYPE,
-        `Sub type ${TypeUtils.getDisplayName<T>(valueClassKey)} is not found within ${TypeUtils.getDisplayName<T>(baseClassKey)} scope.`
+        `Sub type \`${valueTypeName}\` is not found within \`${baseTypeName}\` scope.`
       );
     }
     return this.getSerializerFromEntryMap(subTypeClassKey, ...genericTypes);
@@ -225,9 +241,12 @@ export class SerializersModuleImpl implements SerializersModule {
   getConcreteUnionTypeSerializer<T>(unionTypeKey: UnionTypeKey<T>, value: T): SerializeStrategy<T> {
     let valueTypeKey = this.getUnionTypeValueTypeKey(value);
     if (valueTypeKey === undefined || !this.checkUnionTypeMember(valueTypeKey)) {
+      const typeName = TypeUtils.getDisplayNameOfValue(value);
+      const unionTypeName = TypeUtils.getDisplayName(unionTypeKey);
+      TurboTransLogger.error(TurboTransError.INVALID_UNION_TYPE_VALUE, 'serialize', typeName, unionTypeName);
       throw new SerializationError(
         SerializationErrorCodes.INVALID_UNION_TYPE_VALUE,
-        `Invalid union type value ${TypeUtils.getDisplayNameOfValue(value)}.`
+        `Cannot serialize \`${typeName}\` type value via union type \`${unionTypeName}\`.`
       );
     }
     valueTypeKey = valueTypeKey as PrimitiveKey<T> | ClassKey<T>;
@@ -236,9 +255,12 @@ export class SerializersModuleImpl implements SerializersModule {
         return this.resolveSerializer(member);
       }
     }
+    const typeName = TypeUtils.getDisplayNameOfValue(value);
+    const unionTypeName = TypeUtils.getDisplayName(unionTypeKey);
+    TurboTransLogger.error(TurboTransError.NO_VALID_UNION_TYPE_MEMBER, 'serialize', typeName, unionTypeName);
     throw new SerializationError(
       SerializationErrorCodes.NO_VALID_UNION_TYPE_MEMBER,
-      `Cannot serialize with any member of union type ${TypeUtils.getDisplayName(unionTypeKey)}.`
+      `Cannot serialize \`${typeName}\` type value via any member of union type \`${unionTypeName}\`.`
     );
   }
 
@@ -316,15 +338,18 @@ export class SerializersModuleImpl implements SerializersModule {
   ): DeserializeStrategy<T> {
     let valueTypeKey = this.fromSerialName<T>(serialName);
     if (valueTypeKey === undefined) {
+      TurboTransLogger.error(TurboTransError.UNION_TYPE_MARK_UNREGISTERED, serialName);
       throw new SerializationError(
-        SerializationErrorCodes.INVALID_UNION_TYPE_MARK_VALUE,
-        `Serializer entry for union type mark value ${serialName} is not found.`
+        SerializationErrorCodes.UNION_TYPE_MARK_UNREGISTERED,
+        `Serializer entry for union type mark value \`${serialName}\` is not registered.`
       );
     }
     if (!this.checkUnionTypeMember(valueTypeKey)) {
+      const valueTypeName = TypeUtils.getDisplayName(valueTypeKey);
+      TurboTransLogger.error(TurboTransError.UNION_TYPE_MARK_NOT_VALID, valueTypeName);
       throw new SerializationError(
-        SerializationErrorCodes.INVALID_UNION_TYPE_MARK_VALUE,
-        `Cannot deserialze type ${TypeUtils.getDisplayName(valueTypeKey)} via union type.`
+        SerializationErrorCodes.UNION_TYPE_MARK_NOT_VALID,
+        `Cannot deserialize \`${valueTypeName}\` type via union type.`
       );
     }
     valueTypeKey = valueTypeKey as PrimitiveKey<T> | ClassKey<T>;
@@ -340,9 +365,11 @@ export class SerializersModuleImpl implements SerializersModule {
         return this.resolveSerializer(member);
       }
     }
+    const unionTypeName = TypeUtils.getDisplayName(unionTypeKey);
+    TurboTransLogger.error(TurboTransError.NO_VALID_UNION_TYPE_MEMBER, 'deserialize', serialName, unionTypeName);
     throw new SerializationError(
       SerializationErrorCodes.NO_VALID_UNION_TYPE_MEMBER,
-      `Cannot deserialize with any member of union type ${TypeUtils.getDisplayName(unionTypeKey)}.`
+      `Cannot deserialize \`${serialName}\` type value via any member of union type \`${unionTypeName}\`.`
     );
   }
 

@@ -18,136 +18,133 @@
  */
 export namespace SerializationErrorCodes {
 
-  // fixme by 叶宁 error code的取值有没有标准？
+  /**
+   * Error: Internal Error.
+   */
+  export const INTERNAL_ERROR = '1000';
 
   /**
-   * Error: Internal error, this usually means that the serialization library has a bug.
+   * Error: Duplicated serial name detected during registration.
    */
-  export const INTERNAL_ERROR = '-1';
+  export const DUPLICATED_SERIAL_NAME = '1001';
 
   /**
-   * Error: Can't begin structure on a non-structure kind.
+   * Error: No type information was provided for type without a constructor (e.g. primitive types) during serialization.
    */
-  export const CANNOT_BEGIN_STRUCTURE_ON_NON_STRUCTURE_KIND = '-2';
+  export const TYPE_INFO_NOT_SPECIFIED = '1002';
 
   /**
-   * Error: CompositeEncoder/CompositeDecoder was ended (endStructure() called), but further operations were attempted.
-   * @deprecated No more thrown.
+   * Error: Insufficient type information for generic parameters.
+   *
+   * Occurs when serializing or deserializing generic types that lack complete type parameter details, such as:
+   * - `Map<K, V>` without type info for both `K` and `V`.
+   * - `Map<K, V>` with type info for `K` but not `V`.
    */
-  export const ENDED_COMPOSITE_CODEC_OPERATION_REJECTED = '-3';
-
-  /**
-   * Error: Cannot encode or decode a non-primitive kind key.
-   */
-  export const INVALID_MAP_KEY_TYPE = '-4';
-
-  /**
-   * Error: Map key type mismatch during deserialization.
-   */
-  export const MAP_KEY_TYPE_MISMATCH = '-5';
+  export const GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT = '1003';
 
   /**
    * Error: The serializer entry for specific type is not registered.
    */
-  export const SERIALIZER_ENTRY_NOT_REGISTERED = '-6';
+  export const SERIALIZER_ENTRY_NOT_REGISTERED = '1004';
 
   /**
-   * Error: Duplicate serial descriptor element name detected during registration.
+   * Error: Duplicated serial descriptor element name detected during registration.
    */
-  export const DUPLICATE_SERIAL_DESCRIPTOR_ELEMENT_NAME = '-7';
-
-  /**
-   * Error: Indicating that the decoding value's type does not match the expected type.
-   */
-  export const DECODE_TYPE_MISMATCH = '-8';
-
-  /**
-   * Error: Incomplete type information during serialization.
-   *
-   * Occurs when:
-   * - No type information was provided for type without a constructor (e.g. primitive types) during serialization, or
-   * - Generic type parameters are missing (e.g. Array<T> without T) during both serialization and deserialization.
-   */
-  export const TYPE_INFO_INCOMPLETE = '-9';
-
-  /**
-   * Error: Required property is missing in the serialized data during serialization.
-   */
-  export const REQUIRED_PROPERTY_MISSING = '-10';
-
-  /**
-   * Error: Sub type is not registered within the scope of polymorphic root type.
-   */
-  export const UNREGISTERED_SUBTYPE = '-11';
-
-  /**
-   * Error: Polymorphic type mark is missing in the serialized data.
-   */
-  export const POLYMORPHIC_TYPE_MARK_MISSING = '-11';
-
-  /**
-   * Error: Polymorphic type mark is not valid.
-   */
-  export const INVALID_POLYMORPHIC_TYPE_MARK = '-12';
-
-  /**
-   * Error: Duplicate serial name detected during contextual registration.
-   */
-  export const DUPLICATE_SERIAL_NAME = '-13';
-
-  /**
-   * Error: Invalid union type value detected during serialization or deserialization.
-   * For now, we can only handle primitive type and non-generic class type.
-   */
-  export const INVALID_UNION_TYPE_VALUE = '-14';
-
-  /**
-   * Error: Cannot process with any member of the union type during serialization or deserialization.
-   */
-  export const NO_VALID_UNION_TYPE_MEMBER = '-15';
-
-  /**
-   * Error: Union type mark is missing in the serialized data.
-   */
-  export const UNION_TYPE_MARK_MISSING = '-16';
-
-  /**
-   * Error: Union type mark value is not valid in the serialized data.
-   */
-  export const INVALID_UNION_TYPE_MARK_VALUE = '-17';
-
-  /**
-   * Error: Cannot add polymorphic type mark on non-class serialized data during serialization.
-   */
-  export const POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA = '-18';
-
-  /**
-   * Error: Encountered unsupported type, e.g. symbol.
-   */
-  export const UNSUPPORTED_TYPE = '-19';
-
-  /**
-   * Error: Encountered unknown key during deserialization.
-   */
-  export const ENCOUNTER_UNKNOWN_KEY = '-20';
-
-  /**
-   * Error: Required property is not found in serialized data during deserialization.
-   */
-  export const MISSING_REQUIRED_PROPERTY = '-21';
+  export const DUPLICATED_SERIAL_DESCRIPTOR_ELEMENT_NAME = '1005';
 
   /**
    * Error: Encounter invalid enum value during serialization.
    */
-  export const INVALID_ENUM_VALUE = '-22';
+  export const INVALID_ENUM_VALUE = '1100';
 
   /**
    * Error: Encounter invalid enum member during deserialization.
    */
-  export const INVALID_ENUM_MEMBER = '-23';
+  export const INVALID_ENUM_MEMBER = '1101';
+
+  /**
+   * Error: Map key type mismatch during deserialization.
+   */
+  export const MAP_KEY_TYPE_MISMATCH = '1110';
+
+  /**
+   * Error: Cannot encode or decode a non-primitive kind key when `allowStructureTypeKey` option is off.
+   */
+  export const INVALID_MAP_KEY_TYPE = '1111';
+
+  /**
+   * Error: Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
+   */
+  export const DECODE_TYPE_MISMATCH = '1200';
+
+  /**
+   * Error: Sub type is not registered within the scope of polymorphic root type.
+   */
+  export const UNREGISTERED_SUBTYPE = '1300';
+
+  /**
+   * Error: Cannot add polymorphic type mark on non-object serialized data during serialization.
+   */
+  export const POLYMORPHIC_SERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA = '1301';
+
+  /**
+   * Error: Cannot read polymorphic type mark on non-object serialized data during deserialization.
+   */
+  export const POLYMORPHIC_DESERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA = '1302';
+
+  /**
+   * Error: Polymorphic type mark is missing in the serialized data during deserialization.
+   */
+  export const POLYMORPHIC_TYPE_MARK_MISSING = '1303';
+
+  /**
+   * Error: Polymorphic type mark is not valid.
+   */
+  export const INVALID_POLYMORPHIC_TYPE_MARK = '1304';
+
+  /**
+   * Error: Invalid union type value detected during serialization or deserialization.
+   * By now, we can only handle primitive type and non-generic class type.
+   */
+  export const INVALID_UNION_TYPE_VALUE = '1400';
+
+  /**
+   * Error: Cannot process with any member of the union type during serialization or deserialization.
+   */
+  export const NO_VALID_UNION_TYPE_MEMBER = '1401';
+
+  /**
+   * Error: Union type mark is missing in the serialized data.
+   */
+  export const UNION_TYPE_MARK_MISSING = '1402';
+
+  /**
+   * Error: Serializer entry for union type mark value is not registered.
+   */
+  export const UNION_TYPE_MARK_UNREGISTERED = '1403';
+
+  /**
+   * Error: Cannot deserialize union type mark value's corresponding type via union type.
+   */
+  export const UNION_TYPE_MARK_NOT_VALID = '1404';
+
+  /**
+   * Error: Cannot begin structure on a non-structure kind during deserialization in `strict` mode.
+   */
+  export const CANNOT_BEGIN_STRUCTURE_ON_NON_STRUCTURE_KIND = '1500';
+
+  /**
+   * Error: Encountered unknown key during deserialization in `strict` mode when `ignoreUnknownKeys` option is off.
+   */
+  export const ENCOUNTER_UNKNOWN_KEY = '1501';
+
+  /**
+   * Error: Required property is not found in serialized data during deserialization in `strict` mode.
+   */
+  export const MISSING_REQUIRED_PROPERTY = '1502';
 
   /**
    * Error: Cannot convert a non-generated sendable object to origin class object.
    */
-  export const CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = '-24';
+  export const CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = '1600';
 }

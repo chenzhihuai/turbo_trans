@@ -20,6 +20,8 @@ import { SerializationErrorCodes } from '../../interface/SerializationErrorCodes
 import { Serializer } from '../../interface/Serializer';
 import { SerializersModule } from '../../interface/SerializersModule';
 import { SerialKind } from '../../interface/SerialKind';
+import { TurboTransError } from '../../interface/TurboTransError';
+import { TurboTransLogger } from '../../interface/TurboTransLogger';
 import { ClassKey, TypeKey } from '../../interface/TypeKey';
 import { ObjectUtils } from '../../util/ObjectUtils';
 import { TypeUtils } from '../../util/TypeUtils';
@@ -56,9 +58,13 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
       encoder.serializersModule.getConcretePolymorphicSerializer(this.baseClassKey, this.genericTypes, value);
     let result: ESObject = actualSerializer.serialize(encoder, value);
     if (!TypeUtils.isObject(result)) {
+      const baseClassName = this.displayName;
+      const caseClause = `on \`${actualSerializer.serialDescriptor.kind.name}\` kind serialized data.`;
+      TurboTransLogger.error(
+        TurboTransError.POLYMORPHIC_SERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA, baseClassName, caseClause);
       throw new SerializationError(
-        SerializationErrorCodes.POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA,
-        `Cannot add polymorphic type mark for base class ${this.displayName} on ${actualSerializer.serialDescriptor.kind.name} kind serialized data.`
+        SerializationErrorCodes.POLYMORPHIC_SERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA,
+        `Cannot add polymorphic type mark for base class \`${baseClassName}\` ${caseClause}.`
       );
     }
     if (result.constructor !== Object) {
@@ -80,9 +86,11 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
 
   private peekTypeMarkValue(plain: ESObject): string {
     if (!TypeUtils.isObject(plain)) {
+      const baseClassName = this.displayName;
+      TurboTransLogger.error(TurboTransError.POLYMORPHIC_DESERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA, baseClassName);
       throw new SerializationError(
-        SerializationErrorCodes.POLYMORPHIC_TYPE_MARK_MISSING,
-        `Cannot find polymorphic type mark for base class ${this.displayName} on non-object serialized data.`
+        SerializationErrorCodes.POLYMORPHIC_DESERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA,
+        `Cannot read polymorphic type mark for base class \`${baseClassName}\` on non-object serialized data.`
       );
     }
     return this.peekTypeMarkValueViaObject(plain);
@@ -91,9 +99,11 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
   private peekTypeMarkValueViaObject(plain: object): string {
     const typeMarkValue: ESObject = plain?.['polymorphic_type'];
     if (typeof typeMarkValue !== 'string' || typeMarkValue === '') {
+      const baseClassName = this.displayName;
+      TurboTransLogger.error(TurboTransError.POLYMORPHIC_TYPE_MARK_MISSING, baseClassName);
       throw new SerializationError(
         SerializationErrorCodes.POLYMORPHIC_TYPE_MARK_MISSING,
-        `Cannot find polymorphic type mark for base class ${this.displayName} in serialized data.`
+        `Polymorphic type mark for base class \`${baseClassName}\` is not found in serialized data.`
       );
     }
     return typeMarkValue;

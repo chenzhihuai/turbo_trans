@@ -19,6 +19,8 @@ import { SerializationError } from '../../interface/SerializationError';
 import { SerializationErrorCodes } from '../../interface/SerializationErrorCodes';
 import { Serializer } from '../../interface/Serializer';
 import { SerialKind } from '../../interface/SerialKind';
+import { TurboTransError } from '../../interface/TurboTransError';
+import { TurboTransLogger } from '../../interface/TurboTransLogger';
 import { ClassKey, FixedTypeKey, GenericClassKey, UnionTypeKey } from '../../interface/TypeKey';
 import { ObjectUtils } from '../../util/ObjectUtils';
 import { TypeUtils } from '../../util/TypeUtils';
@@ -99,9 +101,12 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
     const deserializer =
       decoder.serializersModule.getConcreteUnionTypeDeserializer<T>(this.unionTypeKey, serialName);
     if (deserializer === undefined) {
+      const typeName = TypeUtils.getDisplayNameOfValue(plain);
+      const unionTypeName = this.displayName;
+      TurboTransLogger.error(TurboTransError.NO_VALID_UNION_TYPE_MEMBER, 'deserialize', typeName, unionTypeName);
       throw new SerializationError(
         SerializationErrorCodes.NO_VALID_UNION_TYPE_MEMBER,
-        `Cannot deserialize ${TypeUtils.getDisplayNameOfValue(plain)}} type value with any member of the union type ${this.displayName}.`
+        `Cannot deserialize \`${typeName}\` type value via any member of union type \`${unionTypeName}\`.`
       );
     }
     return deserializer.deserialize(decoder, plain);
@@ -121,9 +126,10 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
         return this.peekTypeMarkValueViaObject(plain as object);
       case 'function':
       case 'symbol':
+        TurboTransLogger.error(TurboTransError.INVALID_UNION_TYPE_VALUE, 'deserialize', jsType, this.displayName);
         throw new SerializationError(
           SerializationErrorCodes.INVALID_UNION_TYPE_VALUE,
-          `Cannot deserialize ${jsType} type value via union type ${this.displayName}.`
+          `Cannot deserialize \`${jsType}\` type value via union type \`${this.displayName}\`.`
         );
       default:
         const _exhaustiveCheck: never = jsType;
@@ -134,9 +140,10 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
   private peekTypeMarkValueViaObject(plain: object): string {
     const typeMarkValue: ESObject = plain?.['union_type'];
     if (typeof typeMarkValue !== 'string' || typeMarkValue === '') {
+      TurboTransLogger.error(TurboTransError.UNION_TYPE_MARK_MISSING, this.displayName);
       throw new SerializationError(
         SerializationErrorCodes.UNION_TYPE_MARK_MISSING,
-        `Cannot find union type mark for union type ${this.displayName} on serialized data.`
+        `Cannot find union type mark for union type \`${this.displayName}\` on serialized data.`
       );
     }
     return typeMarkValue;

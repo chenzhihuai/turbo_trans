@@ -107,3 +107,7 @@ export { ObjectUtils } from './src/main/ets/util/ObjectUtils';
 export { TypeUtils } from './src/main/ets/util/TypeUtils';
 
 export { InternalConstants } from './src/main/ets/InternalConstants';
+
+export { TurboTransLoggerLevel, ITurboTransLog, TurboTransLogger } from './src/main/ets/interface/TurboTransLogger';
+
+export { TurboTransError } from './src/main/ets/interface/TurboTransError';

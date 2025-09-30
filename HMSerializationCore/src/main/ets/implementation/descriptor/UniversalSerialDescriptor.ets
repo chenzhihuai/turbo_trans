@@ -18,6 +18,8 @@ import { SerialDescriptor } from '../../interface/SerialDescriptor';
 import { SerializationError } from '../../interface/SerializationError';
 import { SerializationErrorCodes } from '../../interface/SerializationErrorCodes';
 import { SerialKind } from '../../interface/SerialKind';
+import { TurboTransError } from '../../interface/TurboTransError';
+import { TurboTransLogger } from '../../interface/TurboTransLogger';
 
 /**
  * todo by 叶宁 补充本文件注释
@@ -81,9 +83,12 @@ export class SerialDescriptorBuilderImpl implements SerialDescriptorBuilder {
 
   element(element: ClassElement): void {
     if (this.elementNames.has(element.elementName)) {
+      const elementName = element.elementName;
+      const serialName = this.serialName;
+      TurboTransLogger.error(TurboTransError.DUPLICATED_SERIAL_DESCRIPTOR_ELEMENT_NAME, elementName, serialName);
       throw new SerializationError(
-        SerializationErrorCodes.DUPLICATE_SERIAL_DESCRIPTOR_ELEMENT_NAME,
-        `Element name ${element.elementName} already exists.`
+        SerializationErrorCodes.DUPLICATED_SERIAL_DESCRIPTOR_ELEMENT_NAME,
+        `Element name \`${elementName}\` already exists in \`${serialName}\` serial descriptor.`
       );
     }
     this.elements.push({

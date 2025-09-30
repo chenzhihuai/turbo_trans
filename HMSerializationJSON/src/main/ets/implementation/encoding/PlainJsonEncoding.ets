@@ -20,7 +20,9 @@ import {
   SerializationErrorCodes,
   Serializer,
   SerializersModule,
-  SerializeStrategy
+  SerializeStrategy,
+  TurboTransError,
+  TurboTransLogger
 } from '@hadss/hmserialization-core';
 import { IHMJSON } from '../../interface/HMJSON';
 
@@ -106,9 +108,11 @@ export class PlainJsonEncoder implements Encoder {
     value: Map<K, V>
   ): ESObject[] {
     if (!this.allowStructureMapKey()) {
+      const serialName = keySerializer.serialName;
+      TurboTransLogger.error(TurboTransError.INVALID_MAP_KEY_TYPE, serialName);
       throw new SerializationError(
         SerializationErrorCodes.INVALID_MAP_KEY_TYPE,
-        'Structure kind map key is not allowed in HMJSONOptions.'
+        `Encounter structure kind map key \`${serialName}\`, and structure kind map key is not allowed in HMJSONOptions.`
       );
     }
     const size = value.size * 2;

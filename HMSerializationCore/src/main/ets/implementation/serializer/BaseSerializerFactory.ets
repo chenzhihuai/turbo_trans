@@ -16,6 +16,8 @@ import { SerializationError } from '../../interface/SerializationError';
 import { SerializationErrorCodes } from '../../interface/SerializationErrorCodes';
 import { Serializer } from '../../interface/Serializer';
 import { SerializerFactory } from '../../interface/SerializerFactory';
+import { TurboTransError } from '../../interface/TurboTransError';
+import { TurboTransLogger } from '../../interface/TurboTransLogger';
 
 /**
  * @brief Base serializer factory.
@@ -44,9 +46,14 @@ export abstract class BaseSerializerFactory<T> extends SerializerFactory<T> {
 
   private validateSerializers(genericArgumentsSerializers: Serializer<ESObject>[]): void {
     if (genericArgumentsSerializers.length < this.REQUIRED_SERIALIZERS) {
+      const serialName = this.getSerialName();
+      const requiredCount = this.REQUIRED_SERIALIZERS;
+      const actualCount = genericArgumentsSerializers.length;
+      TurboTransLogger.error(
+        TurboTransError.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT, serialName, requiredCount, actualCount);
       throw new SerializationError(
-        SerializationErrorCodes.TYPE_INFO_INCOMPLETE,
-        `${this.getSerialName()} requires ${this.REQUIRED_SERIALIZERS} serializer parameter(s) but got ${genericArgumentsSerializers.length}.`
+        SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT,
+        `\`${serialName}\` requires ${requiredCount} serializer parameter(s) but got ${actualCount}.`
       );
     }
   }

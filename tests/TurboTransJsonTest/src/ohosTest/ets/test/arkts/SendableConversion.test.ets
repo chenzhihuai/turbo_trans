@@ -51,6 +51,7 @@ export default function SendableConversionTest() {
         expect(e instanceof Error).assertEqual(true);
         expect(e.code)
           .assertEqual(SerializationErrorCodes.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT);
+        expect(e.message).assertContain('SendableModel');
       }
     });
 
