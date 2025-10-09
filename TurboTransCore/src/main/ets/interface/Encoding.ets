@@ -17,125 +17,190 @@ import { Serializer, SerializeStrategy } from './Serializer';
 import { SerializersModule } from './SerializersModule';
 
 /**
- * todo by 叶宁 补充该文件的注释
+ * @brief Defines the contract for encoding structured data into a serializable format (ESObject).
+ *
+ * This interface provides a comprehensive set of methods for converting various
+ * data types into a format suitable for serialization. It handles primitive types, complex collections,
+ * enums, and custom objects through integration with serializer strategies.
  */
 export interface Encoder {
-
+  /**
+   * Serializers module.
+   */
   readonly serializersModule: SerializersModule;
 
+  /**
+   * Encodes an `undefined` value into a serializable format.
+   * @returns { ESObject  } The serialized representation of `undefined`.
+   */
   encodeUndefined(): ESObject;
 
+  /**
+   * Encodes a `null` value into a serializable format.
+   * @returns { ESObject  } The serialized representation of `null`.
+   */
   encodeNull(): ESObject;
 
+  /**
+   * Encodes a `boolean` value into a serializable format.
+   * @param { boolean  } value - The `boolean` value to encode.
+   * @returns { ESObject  } The serialized representation of the `boolean` value.
+   */
   encodeBoolean(value: boolean): ESObject;
 
+  /**
+   * Encodes a `number` value into a serializable format.
+   * @param { number  } value - The `number` value to encode.
+   * @returns { ESObject  } The serialized representation of the `number` value.
+   */
   encodeNumber(value: number): ESObject;
 
+  /**
+   * Encodes a `string` value into a serializable format.
+   * @param { string  } value - The `string` value to encode.
+   * @returns { ESObject  } The serialized representation of the `string` value.
+   */
   encodeString(value: string): ESObject;
 
+  /**
+   * Encodes a `bigint` value into a serializable format.
+   * @param { bigint  } value - The `bigint` value to encode.
+   * @returns { ESObject  } The serialized representation of the `bigint` value.
+   */
   encodeBigint(value: bigint): ESObject;
 
+  /**
+   * Encodes an enum value (represented by its index) into a serializable format.
+   * @param { SerialDescriptor  } enumDescriptor - The serial descriptor for the enum type.
+   * @param { number  } index - The index of the enum element to encode.
+   * @returns { ESObject  } The serialized representation of the enum value.
+   */
   encodeEnum(enumDescriptor: SerialDescriptor, index: number): ESObject;
 
+  /**
+   * Encodes an array-like collection into a serializable format.
+   * @param { Serializer<T>  } elementSerializer - The serializer used to encode individual elements.
+   * @param { ArrayLike<T>  } value - The array-like collection to encode.
+   * @returns { ESObject  } The serialized representation of the array-like collection.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
+   */
   encodeArray<T>(elementSerializer: Serializer<T>, value: ArrayLike<T>): ESObject;
 
+  /**
+   * Encodes a tuple into a serializable format.
+   * @param { Serializer<ESObject>[]  } elementSerializers - Array of serializers for each tuple element.
+   * @param { T  } value - The tuple to encode.
+   * @returns { ESObject  } The serialized representation of the tuple.
+   * @throws { SerializationError  } 1112 - Indicates that the number of elements in the tuple data to be serialized exceeds
+   * the number of available element serializers in the tuple serializer.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
+   */
+  encodeTuple<T extends ESObject[]>(elementSerializers: Serializer<ESObject>[], value: T): ESObject;
+
+  /**
+   * Encodes a Set collection into a serializable format.
+   * @param { Serializer<T>  } elementSerializer - The serializer used to encode individual Set elements.
+   * @param { Set<T>  } value - The Set collection to encode.
+   * @returns { ESObject  } The serialized representation of the Set.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
+   */
   encodeSet<T>(elementSerializer: Serializer<T>, value: Set<T>): ESObject;
 
+  /**
+   * Encodes a Map collection into a serializable format.
+   * @param { Serializer<K>  } keySerializer - The serializer used to encode map keys.
+   * @param { Serializer<V>  } valueSerializer - The serializer used to encode map values.
+   * @param { Map<K, V>  } value - The Map collection to encode.
+   * @returns { ESObject  } The serialized representation of the Map.
+   * @throws { SerializationError  } 1111 - Cannot encode or decode a non-primitive kind key when `allowStructureTypeKey` option is off.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during key and value serialization.
+   */
   encodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, value: Map<K, V>): ESObject;
 
+  /**
+   * Encodes a Record object into a serializable format.
+   * @param { Serializer<V>  } valueSerializer - The serializer used to encode record values.
+   * @param { Record<K, V>  } value - The Record object to encode.
+   * @returns { ESObject  } The serialized representation of the Record.
+   */
   encodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, value: Record<K, V>): ESObject;
 
+  /**
+   * Creates a new empty object to be used as a container for serialized elements.
+   * @returns { object  } A new empty object ready to receive encoded elements.
+   */
   newObject(): object;
 
+  /**
+   * Encodes an `undefined` value and adds it to a parent object under the specified key.
+   *
+   * In fact, this is a no-op. Properties with `undefined` values will not be encoded into serialized data.
+   *
+   * @param { object  } object - The parent object to add the encoded element to.
+   * @param { string  } key - The key under which to store the encoded element.
+   */
   encodeUndefinedElement(object: object, key: string): void;
 
   /**
-   * @deprecated Use {@link encodeUndefinedElement} instead.
+   * Encodes a `null` value and adds it to a parent object under the specified key.
+   *
+   * Whether the `null` value will be encoded into the parent object depends on the `explicitNulls` option.
+   *
+   * @param { object  } object - The parent object to add the encoded element to.
+   * @param { string  } key - The key under which to store the encoded element.
    */
-  encodeUndefinedElementOld(descriptor: SerialDescriptor, index: number, object: object): void;
-
   encodeNullElement(object: object, key: string): void;
 
   /**
-   * @deprecated Use {@link encodeNullElement} instead.
+   * Encodes a `boolean` value and adds it to a parent object under the specified key.
+   * @param { object } object - The parent object to add the encoded element to.
+   * @param { string } key - The key under which to store the encoded element.
+   * @param { boolean } element - The `boolean` value to encode and add.
    */
-  encodeNullElementOld(descriptor: SerialDescriptor, index: number, object: object): void;
-
   encodeBooleanElement(object: object, key: string, element: boolean): void;
 
   /**
-   * @deprecated Use {@link encodeBooleanElement} instead.
+   * Encodes a `number` value and adds it to a parent object under the specified key.
+   * @param { object } object - The parent object to add the encoded element to.
+   * @param { string } key - The key under which to store the encoded element.
+   * @param { number } element - The `number` value to encode and add.
    */
-  encodeBooleanElementOld(descriptor: SerialDescriptor, index: number, object: object, element: boolean): void;
-
   encodeNumberElement(object: object, key: string, element: number): void;
 
   /**
-   * @deprecated Use {@link encodeNumberElement} instead.
+   * Encodes a `string` value and adds it to a parent object under the specified key.
+   * @param { object } object - The parent object to add the encoded element to.
+   * @param { string } key - The key under which to store the encoded element.
+   * @param { string } element - The `string` value to encode and add.
    */
-  encodeNumberElementOld(descriptor: SerialDescriptor, index: number, object: object, element: number): void;
-
   encodeStringElement(object: object, key: string, element: string): void;
 
   /**
-   * @deprecated Use {@link encodeStringElement} instead.
+   * Encodes a `bigint` value and adds it to a parent object under the specified key.
+   * @param { object } object - The parent object to add the encoded element to.
+   * @param { string } key - The key under which to store the encoded element.
+   * @param { bigint } element - The `bigint` value to encode and add.
    */
-  encodeStringElementOld(descriptor: SerialDescriptor, index: number, object: object, element: string): void;
-
   encodeBigintElement(object: object, key: string, element: bigint): void;
 
   /**
-   * @deprecated Use {@link encodeBigintElement} instead.
+   * Encodes a serializable element using a specific serialization strategy and adds it to a parent object.
+   *
+   * Special handling for serialized results:
+   * When processing the serialized output of the element:
+   * - If the serialized result is `undefined`, this method will act as a no-op and the property will not be added to the parent object.
+   * - If the serialized result is `null`, whether it will be included in the parent object depends on the `explicitNulls` option.
+   *
+   * @param { object } object - The parent object to add the encoded element to.
+   * @param { string } key - The key under which to store the encoded element.
+   * @param { SerializeStrategy<T> } serializer - The serialization strategy to use for encoding the element.
+   * @param { T } element - The element to encode and add to the parent object.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
    */
-  encodeBigintElementOld(descriptor: SerialDescriptor, index: number, object: object, element: bigint): void;
-
   encodeSerializableElement<T>(
     object: object,
     key: string,
     serializer: SerializeStrategy<T>,
     element: T,
   ): void;
-
-  /**
-   * @deprecated Use {@link encodeSerializableElement} instead.
-   */
-  encodeSerializableElementOld<T>(
-    descriptor: SerialDescriptor,
-    index: number,
-    serializer: SerializeStrategy<T>,
-    object: object,
-    element: T,
-  ): void;
-
 }
-
-/**
- * @deprecated Use {@link Encoder} instead.
- */
-export interface CompositeEncoder {
-
-  readonly serializersModule: SerializersModule;
-
-  encodeUndefinedElement(descriptor: SerialDescriptor, index: number): void;
-
-  encodeNullElement(descriptor: SerialDescriptor, index: number): void;
-
-  encodeBooleanElement(descriptor: SerialDescriptor, index: number, value: boolean): void;
-
-  encodeNumberElement(descriptor: SerialDescriptor, index: number, value: number): void;
-
-  encodeStringElement(descriptor: SerialDescriptor, index: number, value: string): void;
-
-  encodeBigintElement(descriptor: SerialDescriptor, index: number, value: bigint): void;
-
-  encodeSerializableElement<T>(
-    descriptor: SerialDescriptor,
-    index: number,
-    serializer: SerializeStrategy<T>,
-    value: T
-  ): void;
-
-  endStructure(descriptor: SerialDescriptor): void;
-
-}
-

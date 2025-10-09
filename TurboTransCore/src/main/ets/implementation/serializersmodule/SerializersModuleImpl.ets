@@ -373,11 +373,11 @@ export class SerializersModuleImpl implements SerializersModule {
     );
   }
 
-  getSerialName(typeKey: TypeKey<ESObject>): string | undefined {
+  private getSerialName(typeKey: TypeKey<ESObject>): string | undefined {
     return this.resolveSerializer<ESObject>(typeKey)?.serialName;
   }
 
-  fromSerialName<T>(serialName: string): TypeKey<T> | undefined {
+  private fromSerialName<T>(serialName: string): TypeKey<T> | undefined {
     return this.getFixedTypeKeyBySerialName<T>(serialName);
   }
 

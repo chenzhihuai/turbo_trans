@@ -26,7 +26,7 @@ import {
 } from '@hadss/turbo-trans-core';
 import { SerializationErrorCodes } from '@hadss/turbo-trans-core/src/main/ets/interface/SerializationErrorCodes';
 import { parse, parseInc, parseIncAsync, RawJsonNode, stringify, stringifyToBuffer } from '../../../../Index';
-import { TJSONOptions, ITJSON } from '../interface/TJSON';
+import { ITJSON, TJSONOptions } from '../interface/TJSON';
 import { JsonNode } from '../interface/JsonNode';
 import { PlainJsonDecoder } from './decoding/PlainJsonDecoding';
 import { PlainJsonEncoder } from './encoding/PlainJsonEncoding';
@@ -42,7 +42,7 @@ export class TJSONImpl implements ITJSON {
   constructor(options?: TJSONOptions) {
     this.options = {
       explicitNulls: options?.explicitNulls ?? true,
-      ignoreUnkownKeys: options?.ignoreUnkownKeys ?? false,
+      ignoreUnknownKeys: options?.ignoreUnknownKeys ?? false,
       verifyType: options?.verifyType ?? false,
       coerceInputValues: options?.coerceInputValues ?? false,
       serializersModule: options?.serializersModule ?? emptySerializersModule()
@@ -105,12 +105,12 @@ export class TJSONImpl implements ITJSON {
     return serializer.deserialize(decoder, plainJsonObject);
   }
 
-  parseToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
+  decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
     const rawJsonNode = new RawJsonNode(buffer);
     return new JsonNodeImpl(rawJsonNode, false);
   }
 
-  parseToJsonNodeFromString(jsonStr: string): JsonNode {
+  decodeToJsonNodeFromString(jsonStr: string): JsonNode {
     const rawJsonNode = new RawJsonNode(jsonStr);
     return new JsonNodeImpl(rawJsonNode, false);
   }

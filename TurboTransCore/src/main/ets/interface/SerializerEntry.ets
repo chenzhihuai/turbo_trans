@@ -18,8 +18,8 @@ import { SerializerFactory } from './SerializerFactory';
 /**
  * @brief Represents a serializer entry point that can be either:
  * - A ready-to-use serializer instance, or
- * - A factory that produces serializer instances with runtime generic arguments serializers.
+ * - A factory that produces serializer instances with runtime generic parameters serializers.
  *
- * @param <T> The type this serializer can handle.
+ * @param { T } - The type this serializer can handle.
  */
 export type SerializerEntry<T> = Serializer<T> | SerializerFactory<T>;

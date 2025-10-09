@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Annotation } from '../../annotation/Annotation';
 import { DecodedElementIndex } from '../../interface/Decoding';
 import { SerialDescriptor } from '../../interface/SerialDescriptor';
 import { SerializationError } from '../../interface/SerializationError';
@@ -22,61 +21,100 @@ import { TurboTransError } from '../../interface/TurboTransError';
 import { TurboTransLogger } from '../../interface/TurboTransLogger';
 
 /**
- * todo by 叶宁 补充本文件注释
- * @param serialName
- * @param kind
- * @param buildAction
- * @param genericArguments
- * @returns
+ * Builds a universal serial descriptor.
+ *
+ * Note: This method is NOT intended to be used directly. If you find yourself using it, this is typically an error.
+ * You should prefer using `buildClassSerialDescriptor` instead.
+ *
+ * @param { string } serialName - The unique name identifying the type in the serialization context.
+ * @param { SerialKind } kind - The kind of serialization .
+ * @param { (builder: SerialDescriptorBuilder) => void } buildAction - A function that configures the descriptor using a `SerialDescriptorBuilder`.
+ * @returns { SerialDescriptor } A constructed `SerialDescriptor` instance.
+ * @see { buildClassSerialDescriptor } - Preferred method for building class-specific serial descriptors.
  */
 export function buildSerialDescriptor(
   serialName: string,
   kind: SerialKind,
   buildAction: (builder: SerialDescriptorBuilder) => void = () => {
-  },
-  ...genericArguments: SerialDescriptor[] // fixme by 叶宁 暂时没用到耶
+  }
 ): SerialDescriptor {
-  const builder = new SerialDescriptorBuilderImpl(serialName, kind, []);
+  const builder = new SerialDescriptorBuilderImpl(serialName, kind);
   buildAction(builder);
   return builder.build();
 }
 
+/**
+ * @brief Universal serial descriptor building.
+ */
 export interface SerialDescriptorBuilder {
 
+  /**
+   * Adds an element to the serial descriptor.
+   *
+   * Each element represents a property of the type being described. For elements with names
+   * that are non-negative integer strings (e.g., "0", "123"), the `elementDecodingName` property
+   * should be explicitly set using `fixNonNegativeIntegerElementName` method to ensure proper
+   * decoding behavior.
+   *
+   * @param { ClassElement } element - The class element to add to the descriptor.
+   * @see { ClassElement } for element properties.
+   * @see { Serializer.fixNonNegativeIntegerElementName } for handling numeric element names.
+   */
   element(element: ClassElement): void;
 
+  /**
+   * Finalizes and constructs the `SerialDescriptor`.
+   *
+   * @returns { SerialDescriptor } The built `SerialDescriptor` instance.
+   */
   build(): SerialDescriptor;
 
 }
 
+/**
+ * @brief Represents an element (field/property) within a serializable class's descriptor.
+ *
+ * Contains metadata about how a specific element should be serialized and deserialized.
+ */
 export interface ClassElement {
+  /**
+   * The name of the element used during serialization.
+   *
+   * For non-negative integer strings (e.g., "42"), this may need a corresponding `elementDecodingName`
+   * to ensure correct deserialization.
+   */
   readonly elementName: string;
+
+  /**
+   * Optional alternative name used during deserialization.
+   *
+   * Required when `elementName` is a non-negative integer string (e.g., "0", "123"). In such cases,
+   * this property must be set using `Serializer.fixNonNegativeIntegerElementName` to prevent parsing issues.
+   *
+   * For all other cases, this property is optional. If omitted, the library will default to using
+   * `elementName` during deserialization.
+   *
+   * @see { Serializer.fixNonNegativeIntegerElementName } - Method for properly handling numeric element names.
+   */
   readonly elementDecodingName?: string;
+
+  /**
+   * The serial descriptor for the element's type.
+   *
+   * Describes the structure of this element, allowing nested serialization.
+   */
   readonly descriptor: SerialDescriptor;
-
-  /**
-   * @default empty array.
-   */
-  readonly annotations?: readonly Annotation[];
-
-  /**
-   * @default false.
-   * @deprecated Not useful any more.
-   */
-  readonly isOptional?: boolean;
 }
 
 export class SerialDescriptorBuilderImpl implements SerialDescriptorBuilder {
   private readonly serialName: string;
   private readonly kind: SerialKind;
-  private readonly annotations: readonly Annotation[];
   private readonly elements: Required<ClassElement>[];
   private readonly elementNames: Set<string>;
 
-  constructor(serialName: string, kind: SerialKind, annotations: readonly Annotation[]) {
+  constructor(serialName: string, kind: SerialKind) {
     this.serialName = serialName;
     this.kind = kind;
-    this.annotations = annotations;
     this.elements = [];
     this.elementNames = new Set<string>();
   }
@@ -95,21 +133,18 @@ export class SerialDescriptorBuilderImpl implements SerialDescriptorBuilder {
       elementName: element.elementName,
       elementDecodingName: element.elementDecodingName ?? element.elementName,
       descriptor: element.descriptor,
-      annotations: element.annotations ?? [],
-      isOptional: element.isOptional ?? false
     });
     this.elementNames.add(element.elementName);
   }
 
   build(): SerialDescriptor {
-    return new UniversalSerialDescriptor(this.serialName, this.kind, this.annotations, this.elements);
+    return new UniversalSerialDescriptor(this.serialName, this.kind, this.elements);
   }
 }
 
 class UniversalSerialDescriptor implements SerialDescriptor {
   readonly serialName: string;
   readonly kind: SerialKind;
-  readonly annotations: readonly Annotation[];
   private readonly elements: readonly Required<ClassElement>[];
   readonly elementsCount: number;
   private readonly name2Index: ReadonlyMap<string, number>;
@@ -120,12 +155,10 @@ class UniversalSerialDescriptor implements SerialDescriptor {
   constructor(
     serialName: string,
     kind: SerialKind,
-    annotations: readonly Annotation[],
     elements: readonly Required<ClassElement>[]
   ) {
     this.serialName = serialName;
     this.kind = kind;
-    this.annotations = annotations;
     this.elements = elements;
     this.elementsCount = this.elements.length;
     this.name2Index = this.buildName2Index(this.elements);
@@ -156,14 +189,6 @@ class UniversalSerialDescriptor implements SerialDescriptor {
 
   getElementDescriptor(index: number): SerialDescriptor {
     return this.elements[index].descriptor;
-  }
-
-  getElementAnnotations(index: number): readonly Annotation[] {
-    return this.elements[index].annotations;
-  }
-
-  isElementOptional(index: number): boolean {
-    return this.elements[index].isOptional;
   }
 
   decodeElementIndex(name: string): number {

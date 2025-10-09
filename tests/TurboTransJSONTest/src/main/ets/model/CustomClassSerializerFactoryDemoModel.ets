@@ -13,13 +13,18 @@
  * limitations under the License.
  */
 import { Serializable } from '@hadss/turbo-trans-core';
-import { WithCustomEntrySerializerFactory } from './WithCustomEntrySerializerEntry';
+import {
+  CustomClassSerializerFactoryDemoModelSerializerFactory as CustomClassSerializerFactoryDemoModelSerializerFactory
+} from './CustomClassSerializerFactoryDemoModelSerializerFactory';
 
 /**
- * @brief This is a class for demonstrating how to handle the with parameter in @Serializable.
+ * @brief Demo model for custom serializer factory on class.
  */
-@Serializable({ with: new WithCustomEntrySerializerFactory(), deserializationMode: 'coarse' })
-export class WithCustomEntry<T> {
+@Serializable({
+  with: new CustomClassSerializerFactoryDemoModelSerializerFactory(),
+  deserializationMode: 'coarse'
+})
+export class CustomClassSerializerFactoryDemoModel<T> {
   /**
    * A concrete type property.
    */

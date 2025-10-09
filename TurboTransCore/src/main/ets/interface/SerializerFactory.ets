@@ -15,11 +15,30 @@
 import { Serializer } from './Serializer';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief Abstract base class for creating serializers for a specific type, especially useful for generic types.
+ *
+ * Serves as a factory for producing Serializer instances, handling type-specific configuration
+ * and generic type parameters through provided serializers for generic parameters.
+ * @param { T } - The target type for which this factory creates serializers.
  */
 export abstract class SerializerFactory<T> {
+  /**
+   * Identifies this as a factory entry type, used for type discrimination.
+   */
   readonly entryType = 'factory';
+
+  /**
+   * The canonical name used to identify this factory and its associated type.
+   */
   abstract readonly serialName: string;
 
+  /**
+   * Creates a serializer instance for the target type, optionally using serializers for generic type arguments.
+   *
+   * For generic types, this method accepts serializers for each generic parameter and combines them
+   * to create a specialized serializer for the specific instantiation of the generic type.
+   * @param { Serializer<ESObject>[] } genericArgumentsSerializers - Serializers for generic type parameters, if applicable.
+   * @returns { Serializer<T> } A serializer instance for type `T`.
+   */
   abstract getSerializer(...genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<T>;
 }

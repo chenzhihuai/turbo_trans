@@ -17,18 +17,19 @@ import { ClassAndPropertyDecorator } from './DecoratorTypes';
 /**
  * @brief Specifies an alternative name for a class or property during serialization and deserialization.
  *
- * When applied to a class:
- * - Serves as the type discriminator value in union types and polymorphic serialization
- * - Defaults to the class auto-generated full path and name if not specified
- * - Must be unique
+ *  When applied to a class:
+ * - Serves as the type discriminator value in polymorphic and union types serialization.
+ * - Defaults to the class auto-generated full path and name if not specified.
+ * - Must be unique.
  *
- * When applied to a property:
- * - Defines the JSON property name used instead of the TypeScript property name
- * - Useful for mapping to different JSON naming conventions (e.g., snake_case vs camelCase)
- * - Maintains the original property name in TypeScript code
+ *  When applied to a property:
+ * - Defines the JSON property name used instead of the ArkTS property name.
+ * - Useful for mapping to different JSON naming conventions (e.g., snake_case vs camelCase).
+ * - Maintains the original property name in ArkTS code.
+ * - Must be unique in property owner class scope.
  *
- * @note Changing the serial name breaks backward compatibility with existing serialized data
- *
+ * @note Changing the serial name BREAKS backward compatibility with existing serialized data
+ * @note This decorator affects both serialization and deserialization process.
  * @see {@link SerialDiscriminator} for customizing the discriminator field name
  */
 export function SerialName(options: SerialNameOptions): ClassAndPropertyDecorator {

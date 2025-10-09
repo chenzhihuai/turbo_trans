@@ -21,8 +21,6 @@ export { SerialName, SerialNameOptions } from './src/main/ets/annotation/SerialN
 
 export { Transient } from './src/main/ets/annotation/Transient';
 
-export { Annotation } from './src/main/ets/annotation/Annotation';
-
 export { TypeKey,
   SingleTypeKey,
   FixedTypeKey,
@@ -43,9 +41,9 @@ export { SerialDescriptor } from './src/main/ets/interface/SerialDescriptor';
 
 export { SerialKind, PrimitiveKind, StructureKind } from './src/main/ets/interface/SerialKind';
 
-export { Encoder, CompositeEncoder } from './src/main/ets/interface/Encoding';
+export { Encoder } from './src/main/ets/interface/Encoding';
 
-export { Decoder, DecodedElementIndex, CompositeDecoder } from './src/main/ets/interface/Decoding';
+export { Decoder, DecodedElementIndex } from './src/main/ets/interface/Decoding';
 
 export { SerializersModule,
   SerializersModuleBuilder,
@@ -88,6 +86,8 @@ export { BigintSerializer } from './src/main/ets/implementation/serializer/Bigin
 
 export { ArraySerializer } from './src/main/ets/implementation/serializer/ArraySerializer';
 
+export { TupleSerializer } from './src/main/ets/implementation/serializer/TupleSerializer';
+
 export { SetSerializer } from './src/main/ets/implementation/serializer/SetSerializer';
 
 export { MapSerializer } from './src/main/ets/implementation/serializer/MapSerializer';
@@ -101,6 +101,18 @@ export { CollectionsMapSerializer
 export { CollectionsSetSerializer
 } from './src/main/ets/implementation/serializer/arkts/collections/CollectionsSetSerializer';
 
+export { DecimalSerializer } from './src/main/ets/implementation/serializer/arkts/math/DecimalSerializer';
+
+export { DateSerializer } from './src/main/ets/implementation/serializer/ts/DateSerializer';
+
+export { ArrayListSerializer } from './src/main/ets/implementation/serializer/arkts/ArrayListSerializer';
+
+export { HashMapSerializer } from './src/main/ets/implementation/serializer/arkts/HashMapSerializer';
+
+export { HashSetSerializer } from './src/main/ets/implementation/serializer/arkts/HashSetSerializer';
+
+export { ListSerializer } from './src/main/ets/implementation/serializer/arkts/ListSerializer';
+
 export { PolymorphicSerializer } from './src/main/ets/implementation/serializer/PolymorphicSerializer';
 
 export { UnionTypeSerializer } from './src/main/ets/implementation/serializer/UnionTypeSerializer';
@@ -108,6 +120,8 @@ export { UnionTypeSerializer } from './src/main/ets/implementation/serializer/Un
 export { OptionalSerializer } from './src/main/ets/implementation/serializer/OptionalSerializer';
 
 export { NullableSerializer } from './src/main/ets/implementation/serializer/NullableSerializer';
+
+export { OptionalNullableSerializer } from './src/main/ets/implementation/serializer/OptionalNullableSerializer';
 
 export { EnumSerializer } from './src/main/ets/implementation/serializer/EnumSerializer';
 

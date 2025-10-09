@@ -17,17 +17,25 @@ import { SerialKind } from '../../interface/SerialKind';
 import { buildSerialDescriptor, SerialDescriptorBuilderImpl } from './UniversalSerialDescriptor';
 
 /**
- * todo by 叶宁 补充注释
- * @param serialName
- * @param buildAction
- * @param genericArguments
- * @returns
+ * Builds a serial descriptor specifically for enum types.
+ *
+ * Creates a descriptor that defines the structure of an enum, including all its members.
+ * Each enum member is added as an element to the descriptor with its name and a nested descriptor.
+ *
+ * @param { string } serialName - The unique name identifying the enum type in the serialization context.
+ * @param { readonly (readonly [string, T])[] } enumMembers - Array of enum member tuples, where each tuple contains:
+ *   - [0]: The string name of the enum member
+ *   - [1]: The enum member's value (string or number)
+ * @returns { SerialDescriptor } A constructed `SerialDescriptor` instance configured for enum serialization.
+ * @param { T } - The type of enum member values, restricted to string or number
+ * @see { buildSerialDescriptor } - Used internally to create nested descriptors for enum members.
+ * @see { SerialKind.ENUM } - The specific serial kind used for enum descriptors.
  */
 export function buildEnumSerialDescriptor<T extends string | number>(
   serialName: string,
   enumMembers: readonly (readonly [string, T])[],
 ): SerialDescriptor {
-  const builder = new SerialDescriptorBuilderImpl(serialName, SerialKind.ENUM, []);
+  const builder = new SerialDescriptorBuilderImpl(serialName, SerialKind.ENUM);
   enumMembers.forEach(enumMember => {
     builder.element({
       elementName: enumMember[0],

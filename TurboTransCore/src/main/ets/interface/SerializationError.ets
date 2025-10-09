@@ -14,14 +14,27 @@
  */
 
 /**
- * todo by 叶宁 补充注释
+ * @brief Custom error class for serialization and deserialization operations.
+ *
+ * This error type is used to represent errors that occur during data serialization or deserialization,
+ * providing a specific error code for easier error classification and handling.
  */
 export class SerializationError extends Error {
   /**
-   * error code.
+   * A string code identifying the specific type of serialization error.
+   *
+   * Error codes follow a consistent format (e.g., '1200' for type mismatch errors) to allow for
+   * programmatic handling of specific error conditions.
+   *
+   * @see { SerializationErrorCodes }
    */
   readonly code: string;
 
+  /**
+   * Creates a new SerializationError instance.
+   * @param { string } code - The error code identifying the specific error type.
+   * @param { string } message - Optional human-readable message describing the error details.
+   */
   constructor(code: string, message?: string) {
     super(message);
     this.code = code;

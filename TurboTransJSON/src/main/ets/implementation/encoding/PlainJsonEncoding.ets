@@ -26,7 +26,6 @@ import {
 } from '@hadss/turbo-trans-core';
 import { ITJSON } from '../../interface/TJSON';
 
-
 /**
  * todo by 叶宁 补充注释
  */
@@ -72,6 +71,28 @@ export class PlainJsonEncoder implements Encoder {
     const length = value.length;
     const result: T[] = new Array(length);
     for (let i = 0; i < length; i++) {
+      result[i] = elementSerializer.serialize(this, value[i]);
+    }
+    return result;
+  }
+
+  encodeTuple<T extends ESObject[]>(elementSerializers: Serializer<ESObject>[], value: T): ESObject[] {
+    const length = value.length;
+    if (length > elementSerializers.length) {
+      const rawTupleTypeName = elementSerializers.map((it: Serializer<ESObject>) => `\`${it.serialName}\``);
+      const tupleTypeName = `[${rawTupleTypeName.join(', ')}]`;
+      const actualCount = length;
+      const expectCount = elementSerializers.length;
+      TurboTransLogger.error(
+        TurboTransError.ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH, tupleTypeName, actualCount, expectCount);
+      throw new SerializationError(
+        SerializationErrorCodes.ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH,
+        `Tuple data of type \`${tupleTypeName}\` to be serialized contains ${actualCount} elements, but its serializer only has ${expectCount} element serializers (insufficient for encoding).`
+      );
+    }
+    const result: T = new Array(length) as T;
+    for (let i = 0; i < length; i++) {
+      const elementSerializer: Serializer<ESObject> = elementSerializers[i];
       result[i] = elementSerializer.serialize(this, value[i]);
     }
     return result;
@@ -158,10 +179,6 @@ export class PlainJsonEncoder implements Encoder {
     // We intentionally encode nothing here in respect of hidden option explictUndefined = false.
   }
 
-  encodeUndefinedElementOld(_descriptor: SerialDescriptor, _index: number, object: object): void {
-    // We intentionally encode nothing here in respect of hidden option explictUndefined = false.
-  }
-
   encodeNullElement(object: object, key: string): void {
     // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
     if (this.json.options.explicitNulls) {
@@ -169,83 +186,33 @@ export class PlainJsonEncoder implements Encoder {
     }
   }
 
-  encodeNullElementOld(descriptor: SerialDescriptor, index: number, object: object): void {
-    // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
-    if (this.json.options.explicitNulls) {
-      this.encodeElementOldUnchecked(descriptor, index, object, this.encodeNull());
-    }
-  }
-
-  private encodeElementOldUnchecked(descriptor: SerialDescriptor, index: number, object: object, value: ESObject) {
-    const elementName = descriptor.getElementName(index);
-    object[elementName] = value;
-  }
-
   encodeBooleanElement(object: object, key: string, value: boolean): void {
     object[key] = this.encodeBoolean(value);
-  }
-
-  encodeBooleanElementOld(descriptor: SerialDescriptor, index: number, object: object, value: boolean): void {
-    this.encodeElementOldUnchecked(descriptor, index, object, this.encodeBoolean(value));
   }
 
   encodeNumberElement(object: object, key: string, value: number): void {
     object[key] = this.encodeNumber(value);
   }
 
-  encodeNumberElementOld(descriptor: SerialDescriptor, index: number, object: object, value: number): void {
-    this.encodeElementOldUnchecked(descriptor, index, object, this.encodeNumber(value));
-  }
-
   encodeStringElement(object: object, key: string, value: string): void {
     object[key] = this.encodeString(value);
-  }
-
-  encodeStringElementOld(descriptor: SerialDescriptor, index: number, object: object, value: string): void {
-    this.encodeElementOldUnchecked(descriptor, index, object, this.encodeString(value));
   }
 
   encodeBigintElement(object: object, key: string, element: bigint): void {
     object[key] = this.encodeBigint(element);
   }
 
-  encodeBigintElementOld(descriptor: SerialDescriptor, index: number, object: object, value: bigint): void {
-    this.encodeElementOldUnchecked(descriptor, index, object, this.encodeBigint(value));
-  }
-
   encodeSerializableElement<T>(object: object, key: string, serializer: SerializeStrategy<T>, element: T): void {
     const elementOutput: ESObject = serializer.serialize(this, element);
     // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
     if (elementOutput === undefined) {
+      this.encodeUndefinedElement(object, key);
       return;
     }
     if (elementOutput === null) {
-      if (this.json.options.explicitNulls) {
-        object[key] = elementOutput;
-      }
+      this.encodeNullElement(object, key);
       return;
     }
     object[key] = elementOutput;
-  }
-
-  encodeSerializableElementOld<T>(
-    descriptor: SerialDescriptor,
-    index: number,
-    serializer: SerializeStrategy<T>,
-    object: object,
-    value: T
-  ): void {
-    const elementOutput: ESObject = serializer.serialize(this, value);
-    // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
-    if (elementOutput === undefined) {
-      return;
-    }
-    if (elementOutput === null) {
-      if (this.json.options.explicitNulls) {
-        this.encodeElementOldUnchecked(descriptor, index, object, elementOutput);
-      }
-      return;
-    }
-    this.encodeElementOldUnchecked(descriptor, index, object, elementOutput);
   }
 }

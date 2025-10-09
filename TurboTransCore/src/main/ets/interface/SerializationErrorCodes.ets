@@ -73,6 +73,18 @@ export namespace SerializationErrorCodes {
   export const INVALID_MAP_KEY_TYPE = '1111';
 
   /**
+   * Error: Indicates that the number of elements in the tuple data to be serialized exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  export const ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH = '1112';
+
+  /**
+   * Error: Indicating that the number of elements in the serialized tuple data exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  export const DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH = '1113';
+
+  /**
    * Error: Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
    */
   export const DECODE_TYPE_MISMATCH = '1200';

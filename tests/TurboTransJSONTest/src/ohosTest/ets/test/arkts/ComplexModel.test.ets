@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { SerializationError, SerializationErrorCodes } from '@hadss/turbo-trans-core';
-import { TJSON, json } from '@hadss/turbo-trans-json';
+import { json, TJSON } from '@hadss/turbo-trans-json';
 import { describe, expect, it } from '@ohos/hypium';
 import { ComplexModel } from 'turbotransjsontest/ets/model/ComplexModel';
 import { StrictModeComplexModel } from 'turbotransjsontest/ets/model/StrictModeComplexModel';
@@ -88,7 +88,7 @@ export default function ComplexModelTest() {
     });
 
     it('decodeHavingUnknownKeyObject_withIgnoreUnknownKeyIsTrue_returnExpected', 0, () => {
-      const hmjson = json({ ignoreUnkownKeys: true });
+      const hmjson = json({ ignoreUnknownKeys: true });
       const encoded =
         '{"name":"名字","age":22,"requiredProperty1":"有个值","requiredProperty2":"又有个值","requiredProperty3":"又又有个值", "unknownKey": "unknownValue"}';
       const decoded: ComplexModel = hmjson.decodeFromString(encoded, ComplexModel);

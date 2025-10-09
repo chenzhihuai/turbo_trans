@@ -15,7 +15,6 @@
 import {
   DecodedElementIndex,
   Decoder,
-  DeserializeStrategy,
   InternalConstants,
   PrimitiveKind,
   SerialDescriptor,
@@ -144,6 +143,7 @@ export class PlainJsonDecoder implements Decoder {
       verifyMultiType(plain, this.numberOrBigintType, 'number');
     }
     if (typeof plain === 'bigint') {
+      TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type. This conversion may cause precision loss, especially for values outside the safe integer range (beyond Number.MAX_SAFE_INTEGER or below Number.MIN_SAFE_INTEGER).');
       return Number(plain);
     }
     return plain;
@@ -161,6 +161,7 @@ export class PlainJsonDecoder implements Decoder {
       verifyMultiType(plain, this.numberOrBigintType, 'bigint');
     }
     if (typeof plain === 'number') {
+      TurboTransLogger.warn('When decoding `bigint` type, `number` values will be converted to `bigint` type. This could indicate a serialized data mismatch or error.');
       return BigInt(plain);
     }
     return plain;
@@ -180,6 +181,31 @@ export class PlainJsonDecoder implements Decoder {
     const length: number = plain.length;
     const result: T[] = new Array(length);
     for (let i = 0; i < length; i++) {
+      result[i] = elementSerializer.deserialize(this, plain[i]);
+    }
+    return result;
+  }
+
+  decodeTuple<T extends ESObject[]>(elementSerializers: Serializer<ESObject>[], plain: ESObject): T {
+    if (this.json.options.verifyType) {
+      verifyArrayType(plain, 'Tuple');
+    }
+    const length: number = plain.length;
+    if (length > elementSerializers.length) {
+      const rawTupleTypeName = elementSerializers.map((it: Serializer<ESObject>) => `\`${it.serialName}\``);
+      const tupleTypeName = `[${rawTupleTypeName.join(', ')}]`;
+      const actualCount = length;
+      const expectCount = elementSerializers.length;
+      TurboTransLogger.error(
+        TurboTransError.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH, tupleTypeName, actualCount, expectCount);
+      throw new SerializationError(
+        SerializationErrorCodes.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH,
+        `Tuple serialized data for tuple type \`${tupleTypeName}\` contains ${actualCount} elements, but its serializer only has ${expectCount} element serializers (insufficient for decoding).`
+      );
+    }
+    const result: T = new Array(length) as T;
+    for (let i = 0; i < length; i++) {
+      const elementSerializer: Serializer<ESObject> = elementSerializers[i];
       result[i] = elementSerializer.deserialize(this, plain[i]);
     }
     return result;
@@ -275,7 +301,7 @@ export class PlainJsonDecoder implements Decoder {
   decodeElementIndex(descriptor: SerialDescriptor, key: string, value: ESObject): number {
     const index = descriptor.elementDecodingNames.indexOf(key);
     if (index === -1) {
-      if (this.json.options.ignoreUnkownKeys) {
+      if (this.json.options.ignoreUnknownKeys) {
         return DecodedElementIndex.IGNORED_NAME;
       }
       return DecodedElementIndex.UNKNOWN_NAME;
@@ -315,77 +341,6 @@ export class PlainJsonDecoder implements Decoder {
 
   private isUndefinedOrNullKind(descriptor: SerialDescriptor): boolean {
     return descriptor.kind === PrimitiveKind.UNDEFINED || descriptor.kind === PrimitiveKind.NULL;
-  }
-
-  decodeUndefinedElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): undefined {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeUndefined(elementValue);
-  }
-
-  private getElementKey(
-    descriptor: SerialDescriptor,
-    index: number,
-  ): string {
-    return descriptor.getElementDecodingName(index);
-  }
-
-  decodeNullElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): null {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeNull(elementValue);
-  }
-
-  decodeBooleanElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): boolean {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeBoolean(elementValue);
-  }
-
-  decodeNumberElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): number {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeNumber(elementValue);
-  }
-
-  decodeStringElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): string {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeString(elementValue);
-  }
-
-  decodeBigintElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): bigint {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeBigint(elementValue);
-  }
-
-  decodeSerializableElement<T>(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-    deserializer: DeserializeStrategy<T>,
-  ): T {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return deserializer.deserialize(this, elementValue);
   }
 }
 

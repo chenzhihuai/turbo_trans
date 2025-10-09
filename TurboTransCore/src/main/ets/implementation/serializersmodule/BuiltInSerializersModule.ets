@@ -17,6 +17,7 @@ import { BuiltInTypeKey } from '../../interface/TypeKey';
 import { CollectionsArraySerializerFactory } from '../serializer/arkts/collections/CollectionsArraySerializer';
 import { CollectionsMapSerializerFactory } from '../serializer/arkts/collections/CollectionsMapSerializer';
 import { CollectionsSetSerializerFactory } from '../serializer/arkts/collections/CollectionsSetSerializer';
+import { DateSerializer } from '../serializer/ts/DateSerializer';
 import { ArraySerializerFactory } from '../serializer/ArraySerializer';
 import { BigintSerializer } from '../serializer/BigintSerializer';
 import { BooleanSerializer } from '../serializer/BooleanSerializer';
@@ -26,7 +27,13 @@ import { NumberSerializer } from '../serializer/NumberSerializer';
 import { RecordSerializerFactory } from '../serializer/RecordSerializer';
 import { SetSerializerFactory } from '../serializer/SetSerializer';
 import { StringSerializer } from '../serializer/StringSerializer';
+import { TupleSerializerFactory } from '../serializer/TupleSerializer';
 import { UndefinedSerializer } from '../serializer/UndefinedSerializer';
+import { ArrayListSerializerFactory } from '../serializer/arkts/ArrayListSerializer';
+import { DecimalSerializer } from '../serializer/arkts/math/DecimalSerializer';
+import { HashMapSerializerFactory } from '../serializer/arkts/HashMapSerializer';
+import { HashSetSerializerFactory } from '../serializer/arkts/HashSetSerializer';
+import { ListSerializerFactory } from '../serializer/arkts/ListSerializer';
 
 /**
  * @Brief SerializersModule that contains primitive types serializers.
@@ -46,10 +53,17 @@ const PRIMITIVE_SERIALIZERS_MODULE = serializersModule(builder => {
 export const BUILT_IN_SERIALIZERS_MODULE = serializersModule(builder => {
   builder.include(PRIMITIVE_SERIALIZERS_MODULE);
   builder.contextual(BuiltInTypeKey.ARRAY, new ArraySerializerFactory());
+  builder.contextual(BuiltInTypeKey.TUPLE, new TupleSerializerFactory());
   builder.contextual(BuiltInTypeKey.SET, new SetSerializerFactory());
   builder.contextual(BuiltInTypeKey.MAP, new MapSerializerFactory());
   builder.contextual(BuiltInTypeKey.RECORD, new RecordSerializerFactory());
   builder.contextual(BuiltInTypeKey.COLLECTIONS_ARRAY, new CollectionsArraySerializerFactory());
   builder.contextual(BuiltInTypeKey.COLLECTIONS_SET, new CollectionsSetSerializerFactory());
   builder.contextual(BuiltInTypeKey.COLLECTIONS_MAP, new CollectionsMapSerializerFactory());
+  builder.contextual(BuiltInTypeKey.DECIMAL, DecimalSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.DATE, DateSerializer.INSTANCE);
+  builder.contextual(BuiltInTypeKey.ARRAY_LIST, new ArrayListSerializerFactory());
+  builder.contextual(BuiltInTypeKey.HASH_MAP, new HashMapSerializerFactory());
+  builder.contextual(BuiltInTypeKey.HASH_SET, new HashSetSerializerFactory());
+  builder.contextual(BuiltInTypeKey.LIST, new ListSerializerFactory());
 });

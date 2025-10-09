@@ -21,17 +21,17 @@ import {
   Serializer,
   StringSerializer
 } from '@hadss/turbo-trans-core';
-import { WithCustomEntry } from 'turbotransjsontest/ets/model/WithCustomEntry';
+import { CustomClassSerializerFactoryDemoModel } from 'turbotransjsontest/ets/model/CustomClassSerializerFactoryDemoModel';
 
 /**
- * Serial name of WithCustomEntry class.
+ * Serial name of `CustomClassSerializerFactoryDemoModel` class.
  */
-const SERIAL_NAME = "WithCustomEntry";
+const SERIAL_NAME = "CustomClassSerializerFactoryDemoModel";
 
 /**
- * @brief The serializer for WithCustomEntry.
+ * @brief The serializer for `CustomClassSerializerFactoryDemoModel`.
  */
-export class WithCustomEntrySerializer<T> extends Serializer<WithCustomEntry<T>> {
+export class CustomClassSerializerFactoryDemoModelSerializer<T> extends Serializer<CustomClassSerializerFactoryDemoModel<T>> {
   private readonly theOnlyGenericParameterSerializer: Serializer<T>;
   readonly serialName: string;
   readonly serialDescriptor: SerialDescriptor;
@@ -44,8 +44,7 @@ export class WithCustomEntrySerializer<T> extends Serializer<WithCustomEntry<T>>
       SERIAL_NAME,
       builder => {
         builder.element({
-          elementName: '1',
-          elementDecodingName: this.fixNonNegativeIntegerElementName('1'),
+          elementName: '1st',
           descriptor: StringSerializer.INSTANCE.serialDescriptor
         });
         builder.element({
@@ -57,7 +56,7 @@ export class WithCustomEntrySerializer<T> extends Serializer<WithCustomEntry<T>>
     );
   }
 
-  serialize(encoder: Encoder, value: WithCustomEntry<T>): ESObject {
+  serialize(encoder: Encoder, value: CustomClassSerializerFactoryDemoModel<T>): ESObject {
     const keys = this.serialDescriptor.elementNames;
     const result = encoder.newObject();
     encoder.encodeStringElement(result, keys[0], value.concreteTypeProperty);
@@ -66,9 +65,9 @@ export class WithCustomEntrySerializer<T> extends Serializer<WithCustomEntry<T>>
     return result;
   }
 
-  deserialize(decoder: Decoder, plain: ESObject): WithCustomEntry<T> {
-    const keys = this.serialDescriptor.elementNames;
-    return new WithCustomEntry(
+  deserialize(decoder: Decoder, plain: ESObject): CustomClassSerializerFactoryDemoModel<T> {
+    const keys = this.serialDescriptor.elementDecodingNames;
+    return new CustomClassSerializerFactoryDemoModel(
       decoder.decodeString(plain[keys[0]]),
       this.theOnlyGenericParameterSerializer.deserialize(decoder, plain[keys[1]])
     );
@@ -76,9 +75,9 @@ export class WithCustomEntrySerializer<T> extends Serializer<WithCustomEntry<T>>
 }
 
 /**
- * @brief The serializer factory for WithCustomEntry.
+ * @brief The serializer factory for `CustomClassSerializerFactoryDemoModel`.
  */
-export class WithCustomEntrySerializerFactory extends BaseSerializerFactory<WithCustomEntry<ESObject>> {
+export class CustomClassSerializerFactoryDemoModelSerializerFactory extends BaseSerializerFactory<CustomClassSerializerFactoryDemoModel<ESObject>> {
   protected getSerialName(): string {
     return SERIAL_NAME;
   }
@@ -87,11 +86,11 @@ export class WithCustomEntrySerializerFactory extends BaseSerializerFactory<With
     return 1;
   }
 
-  protected newSerializer(genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<WithCustomEntry<ESObject>> {
-    return new WithCustomEntrySerializer(genericArgumentsSerializers[0]);
+  protected newSerializer(genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<CustomClassSerializerFactoryDemoModel<ESObject>> {
+    return new CustomClassSerializerFactoryDemoModelSerializer(genericArgumentsSerializers[0]);
   }
 
   protected getSerializerName(): string {
-    return WithCustomEntrySerializer.name;
+    return CustomClassSerializerFactoryDemoModelSerializer.name;
   }
 }

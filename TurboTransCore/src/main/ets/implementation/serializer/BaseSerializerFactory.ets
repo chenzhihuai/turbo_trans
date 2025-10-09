@@ -46,14 +46,14 @@ export abstract class BaseSerializerFactory<T> extends SerializerFactory<T> {
 
   private validateSerializers(genericArgumentsSerializers: Serializer<ESObject>[]): void {
     if (genericArgumentsSerializers.length < this.REQUIRED_SERIALIZERS) {
-      const serialName = this.getSerialName();
+      const serializerName = this.getSerializerName();
       const requiredCount = this.REQUIRED_SERIALIZERS;
       const actualCount = genericArgumentsSerializers.length;
       TurboTransLogger.error(
-        TurboTransError.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT, serialName, requiredCount, actualCount);
+        TurboTransError.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT, serializerName, requiredCount, actualCount);
       throw new SerializationError(
         SerializationErrorCodes.GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT,
-        `\`${serialName}\` requires ${requiredCount} serializer parameter(s) but got ${actualCount}.`
+        `\`${serializerName}\` requires ${requiredCount} serializer parameter(s) but got ${actualCount}.`
       );
     }
   }

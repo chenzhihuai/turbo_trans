@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Annotation } from '../../annotation/Annotation';
 import { SerialDescriptor } from '../../interface/SerialDescriptor';
 import { PrimitiveKind, SerialKind } from '../../interface/SerialKind';
 
@@ -23,13 +22,11 @@ export class PrimitiveSerialDescriptor implements SerialDescriptor {
   readonly serialName: string;
   readonly kind: SerialKind;
   readonly elementsCount: number;
-  readonly annotations: readonly Annotation[];
 
   constructor(serialName: string, kind: PrimitiveKind) {
     this.serialName = serialName;
     this.kind = kind;
     this.elementsCount = 0;
-    this.annotations = [];
   }
 
   getElementName(_index: number): string {
@@ -41,14 +38,6 @@ export class PrimitiveSerialDescriptor implements SerialDescriptor {
   }
 
   getElementDescriptor(_index: number): SerialDescriptor {
-    return this.throwError();
-  }
-
-  getElementAnnotations(_index: number): readonly Annotation[] {
-    return this.throwError();
-  }
-
-  isElementOptional(_index: number): boolean {
     return this.throwError();
   }
 

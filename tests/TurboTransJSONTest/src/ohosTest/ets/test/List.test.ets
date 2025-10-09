@@ -20,7 +20,6 @@ import ComplexModelTest from './arkts/ComplexModel.test';
 import CustomSerializerTest from './arkts/CustomSerializer.test';
 import EnumTest from './arkts/Enum.test';
 import GenericSerializationTest from './arkts/GenericSerialization.test';
-import ITJSONTest from './arkts/ITJSONTest.test';
 import JsonNodeTest from './arkts/JsonNode.test';
 import PolymorphicSerializationTest from './arkts/PolymorphicSerialization.test';
 import PrimitiveTest from './arkts/Primitive.test';
@@ -43,6 +42,7 @@ import YYJSONPerformanceTest from './performance/YYJSONPerformance.test';
 import LoggableTest from './logger/Loggable.test';
 import CustomLogTest from './logger/CustomLog.test';
 import DefinedErrorTest from './logger/DefinedError.test';
+import ITJSONTest from './arkts/IHMJSONTest.test';
 
 export default function testsuite() {
   // ---- napi ----

@@ -102,7 +102,7 @@ export default function ITJSONTest() {
       const fileName = 'china.json';
       const buffer = loadDataToArrayBuffer(fileName);
 
-      let jsonNode = TJSON.parseToJsonNodeFromBuffer(buffer);
+      let jsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
       let decoded = TJSON.decodeFromJsonNode<CustomGeo>(jsonNode, CustomGeo);
 
       const china = decoded!;

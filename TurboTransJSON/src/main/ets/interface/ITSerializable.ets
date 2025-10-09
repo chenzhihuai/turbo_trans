@@ -12,18 +12,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ClassKey, TypeKey } from '@hadss/turbo-trans-core';
+import { TypeKey } from '@hadss/turbo-trans-core';
 import { lang } from '@kit.ArkTS';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief Interface automatically implemented by classes marked with the `@Serializable` decorator
+ * through the compilation plugin.
+ *
+ * This interface provides a unified set of additional operations for all serializable classes,
+ * including standardized methods for JSON serialization, and conversion to `lang.ISendable` objects.
  */
 export interface ITSerializable {
 
-  getType(): ClassKey<object>;
-
+  /**
+   * Converts the object to a JSON string representation.
+   *
+   * @param { T } - The type of the object being serialized.
+   * @param { TypeKey<T> } typeKey - Same as the typeKey parameter in the `ITJSON.encodeToString` method,
+   * specifying the type information to use for serialization.
+   * @returns { string } A JSON string representing the object.
+   *
+   * @see { ITJSON.encodeToString } - Follows the same `typeKey` parameter definition as this method.
+   */
   toJson<T>(typeKey?: TypeKey<T>): string;
 
+  /**
+   * Converts the object to a `lang.ISendable` object.
+   *
+   * @returns { lang.ISendable | undefined } A sendable version object of the object; returns undefined if `generateSendable` option in origin class is `false`.
+   */
   convertToSendable(): lang.ISendable | undefined;
 
 }
