@@ -1,8 +1,17 @@
-//
-// Created on 2025/8/11.
-//
-// Node APIs are not fully supported. To solve the compilation error of the interface cannot be found,
-// please include "napi/native_api.h".
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "hilog/log.h"
 #include "json_error.h"
@@ -314,6 +323,44 @@ napi_value JsonNode::GetArray(napi_env env, napi_callback_info info)
     return instance;
 }
 
+napi_value JsonNode::CreateNapiData(napi_env env, yyjson_val *objValue, JsonDataType dataType)
+{
+    napi_value result = nullptr;
+    if (dataType == JSON_DATA_TYPE_STRING) {
+        if (yyjson_is_str(objValue)) {
+            const char *str = yyjson_get_str(objValue);
+            napi_create_string_utf8(env, str, strlen(str), &result);
+        } else {
+            OH_LOG_INFO(LOG_APP, "Create Napi data, obj is not string.");
+        }
+    } else if (dataType == JSON_DATA_TYPE_NUMBER) {
+        if (yyjson_is_int(objValue)) {
+            napi_create_int32(env, yyjson_get_int(objValue), &result);
+        } else if (yyjson_is_num(objValue)) {
+            napi_create_double(env, yyjson_get_num(objValue), &result);
+        } else {
+            OH_LOG_INFO(LOG_APP, "Create Napi data, obj is not number(%{public}d).", yyjson_get_type(objValue));
+        }
+    } else if (dataType == JSON_DATA_TYPE_BIGINT) {
+        if (yyjson_is_uint(objValue)) {
+            napi_create_bigint_uint64(env, yyjson_get_uint(objValue), &result);
+        } else if (yyjson_is_sint(objValue)) {
+            napi_create_bigint_int64(env, yyjson_get_sint(objValue), &result);
+        } else {
+            OH_LOG_INFO(LOG_APP, "Create Napi data, obj is not bigint(%{public}d).", yyjson_get_type(objValue));
+        }
+    } else if (dataType == JSON_DATA_TYPE_BOOLEAN) {
+        if (yyjson_is_bool(objValue)) {
+            napi_get_boolean(env, yyjson_get_bool(objValue), &result);
+        } else {
+            OH_LOG_INFO(LOG_APP, "Create Napi data, obj is not bool(%{public}d).", yyjson_get_type(objValue));
+        }
+    } else {
+        OH_LOG_WARN(LOG_APP, "Create Napi data, data type(%{public}d) unknown.", dataType);
+    }
+    return result;
+}
+
 napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType dataType)
 {
     napi_value jsThis;
@@ -337,7 +384,6 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
         OH_LOG_WARN(LOG_APP, "Get data, get pointer data len failed(%{public}d).", status);
         return nullptr;
     }
-
     OH_LOG_DEBUG(LOG_APP, "Get data key len：%{public}zu", key_len);
     char *keyData = new char[key_len + 1]();
     if (keyData == nullptr) {
@@ -345,7 +391,6 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
         JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_MEMORY_FAILED, "Get data, malloc failed");
         return nullptr;
     }
-
     napi_value result = nullptr;
     do {
         status = napi_get_value_string_utf8(env, args[0], keyData, key_len + 1, &key_len);
@@ -354,42 +399,13 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
             break;
         }
         OH_LOG_DEBUG(LOG_APP, "Get data, key data：%{public}s", keyData);
-
         yyjson_val *objValue = yyjson_obj_get(obj->root_, keyData);
-        if (dataType == JSON_DATA_TYPE_STRING) {
-            if (yyjson_is_str(objValue)) {
-                const char *str = yyjson_get_str(objValue);
-                napi_create_string_utf8(env, str, strlen(str), &result);
-            } else {
-                OH_LOG_INFO(LOG_APP, "Get data, obj is not string.");
-            }
-        } else if (dataType == JSON_DATA_TYPE_NUMBER) {
-            if (yyjson_is_int(objValue)) {
-                napi_create_int32(env, yyjson_get_int(objValue), &result);
-            } else if (yyjson_is_num(objValue)) {
-                napi_create_double(env, yyjson_get_num(objValue), &result);
-            } else {
-                OH_LOG_INFO(LOG_APP, "Get data, obj is not number(%{public}d).", yyjson_get_type(objValue));
-            }
-        } else if (dataType == JSON_DATA_TYPE_BIGINT) {
-            if (yyjson_is_uint(objValue)) {
-                napi_create_bigint_uint64(env, yyjson_get_uint(objValue), &result);
-            } else if (yyjson_is_sint(objValue)) {
-                napi_create_bigint_int64(env, yyjson_get_sint(objValue), &result);
-            } else {
-                OH_LOG_INFO(LOG_APP, "Get data, obj is not bigint(%{public}d).", yyjson_get_type(objValue));
-            };
-        } else if (dataType == JSON_DATA_TYPE_BOOLEAN) {
-            if (yyjson_is_bool(objValue)) {
-                napi_get_boolean(env, yyjson_get_bool(objValue), &result);
-            } else {
-                OH_LOG_INFO(LOG_APP, "Get data, obj is not bool(%{public}d).", yyjson_get_type(objValue));
-            }
-        } else {
-            OH_LOG_WARN(LOG_APP, "Get data, data type(%{public}d) unknown.", dataType);
-        }
+        if (objValue == nullptr) {
+            OH_LOG_WARN(LOG_APP, "Get data, get obj data failed.");
+            break;
+        }    
+        result = CreateNapiData(env, objValue, dataType);
     } while (0);
-
     delete[] keyData;
     keyData = nullptr;
 
@@ -776,6 +792,37 @@ napi_value JsonNode::ToString(napi_env env, napi_callback_info info)
     char *valueStr = yyjson_val_write(obj->root_, 0, &len);
     if (valueStr != nullptr) {
         napi_create_string_utf8(env, valueStr, len, &result);
+        free(valueStr);
+    }
+
+    return result;
+}
+
+napi_value JsonNode::ToBuffer(napi_env env, napi_callback_info info)
+{
+    OH_LOG_DEBUG(LOG_APP, "To buffer start");
+
+    napi_value jsThis;
+    napi_get_cb_info(env, info, 0, nullptr, &jsThis, nullptr);
+    JsonNode *obj = nullptr;
+    napi_unwrap_sendable(env, jsThis, (void **)&obj);
+    if ((obj == nullptr) || (obj->root_ == nullptr)) {
+        OH_LOG_WARN(LOG_APP, "To buffer, napi unwrap fail");
+        return nullptr;
+    }
+
+    napi_value result = nullptr;
+    size_t len = 0;
+    char *valueStr = yyjson_val_write(obj->root_, 0, &len);
+    if (valueStr != nullptr) {
+        void *buf = nullptr;
+        napi_create_arraybuffer(env, len, &buf, &result); // buf no free
+        if (memcpy_s(buf, len, valueStr, len) != EOK) {
+            OH_LOG_WARN(LOG_APP, "To buffer, data copy fail");
+            free(valueStr);
+            return nullptr;
+        }
+        free(valueStr);
     }
 
     return result;
@@ -890,6 +937,7 @@ napi_value JsonNode::Init(napi_env env, napi_value exports)
         {"getValueTypeByIndex", nullptr, GetValueTypeByIndex, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"hasKey", nullptr, HasKey, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toString", nullptr, ToString, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"toBuffer", nullptr, ToBuffer, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toESObject", nullptr, ToESObject, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getValue", nullptr, GetValue, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"values", nullptr, GetValues, nullptr, nullptr, nullptr, napi_default, nullptr}};

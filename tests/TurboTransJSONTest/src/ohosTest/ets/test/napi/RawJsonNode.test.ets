@@ -416,5 +416,24 @@ export default function RawJsonNodeTest() {
         expect(objectObj['obj'] instanceof Object).assertTrue();
       }
     })
+
+    it('jsonTest12', 0, () => {
+      let inputStr: string =
+        '{"a1":"av1","boolean":true,"null":null,"number":123,"double":5.5,"bigInt":9223372036854775807,"bigInt2":18446744073709551615,"bigInt4":-9223372036854775808,"arr":[6,7],"object":{"obj1":"objVal1","obj2":"objVal2"}}';
+      const encoder = util.TextEncoder.create();
+      const uint8Array = encoder.encodeInto(inputStr);
+      let arrayBuf = uint8Array.buffer;
+      let node: JsonNode = new JsonNode(arrayBuf);
+      node.decodeFromArrayBuffer();
+
+      let buf: ArrayBuffer | null | undefined = node.toBuffer();
+      if (buf instanceof ArrayBuffer) {
+        let uint8ArrayBuf = new Uint8Array(buf);
+        expect(uint8ArrayBuf.byteLength == uint8Array.byteLength).assertEqual(true);
+        for (let i = 0; i < uint8ArrayBuf.byteLength; i++) {
+          expect(uint8ArrayBuf[i] == uint8Array[i]).assertEqual(true);
+        }
+      }
+    });
   })
 }

@@ -74,6 +74,8 @@ export class RawJsonNode {
 
   toString(): string | null | undefined;
 
+  toBuffer(): ArrayBuffer | null | undefined;
+
   getValue(key: string | null): number | string | bigint | boolean | RawJsonNode | null | undefined;
 
   toESObject(): ESObject;
