@@ -1,0 +1,12 @@
+{
+  "name": "@hadss/turbo-trans-json",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "libturbotransjson.so": "file:./src/main/cpp/types/libturbotransjson",
+    "@hadss/turbo-trans-core": "file:../TurboTransCore"
+  }
+}

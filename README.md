@@ -17,7 +17,7 @@ HMSerialization 作为高性能序列化解决方案，为开发者提供了功�
 
 ## 依赖系统版本
 
-SDK: API 18 Release及以上
+SDK: API 12 Release及以上
 
 ## 快速开始
 
@@ -27,7 +27,7 @@ SDK: API 18 Release及以上
 
 ```shell
 # 安装序列化框架核心库
-ohpm install @hadss/HMSerialization
+ohpm install @hadss/turbo-trans-json
 
 ```
 
@@ -41,7 +41,7 @@ ohpm install @hadss/HMSerialization
 {
   "modelVesion": "6.0.0",
   "dependencies": {
-    "@hadss/HMSerialization": "^1.0.0"  // 使用npm仓版本号
+    "@hadss/turbo-trans-json-plugin": "^1.0.0"  // 使用npm仓版本号
   },
   // ...其余配置
 }
@@ -54,7 +54,7 @@ ohpm install @hadss/HMSerialization
 // 工程根目录/hvigorfile.ts
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/hmserialization-json-plugin";
+import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
 
 export default {
   system: appTasks,
@@ -89,58 +89,58 @@ export class Person {
 ```
 
 
-### 4.使用HMJson进行序列化操作
+### 4.使用TJSON进行序列化操作
 
-框架提供HMJson静态类实现序列化功能
+框架提供TJSON静态类实现序列化功能
 
 ```extendtypescript
-import { HMJSON } from '@hadss/hmserialization-json';
+import { TJSON } from '@hadss/turbo-trans-json';
 class UserSerialization {
   encodeToString(): string {
     const person = new Person(true, 28, 'Member 1');
-    const personStr = HMJSON.encodeToString(person, Person);
+    const personStr = TJSON.encodeToString(person, Person);
     return personStr;
   }
 }
 ```
-也可以创建HMJson对象实现序列化功能
+也可以创建TJSON对象实现序列化功能
 
 ```extendtypescript
-import { IHMJSON, json } from '@hadss/hmserialization-json';
+import { ITJSON, json } from '@hadss/turbo-trans-json';
 class UserSerialization {
   encodeToString(): string {
     const person = new Person(true, 28, 'Member 1');
-    const hmJson: IHMJSON = json();
-    const personStr = hmJson.encodeToString(person, Person);
+    const TJSON: ITJSON = json();
+    const personStr = TJSON.encodeToString(person, Person);
     return personStr;
   }
 }
 ```
 
 
-### 5. 使用HMJson进行反序列化操作
+### 5. 使用TJSON进行反序列化操作
 
-框架提供HMJson静态类实现反序列化功能
+框架提供TJSON静态类实现反序列化功能
 
 ```extendtypescript
-import { HMJSON } from '@hadss/hmserialization-json';
+import { TJSON } from '@hadss/turbo-trans-json';
 class UserSerialization {
   decodeFromString(): Person {
     const personStr = `{"gender":true,"age":30,"name":"jim"}`;
-    const person = HMJSON.decodeFromString(person, Person);
+    const person = TJSON.decodeFromString(person, Person);
     return person;
   }
 }
 ```
-也可以创建HMJson对象实现序列化功能
+也可以创建TJSON对象实现序列化功能
 
 ```extendtypescript
-import { IHMJSON, json } from '@hadss/hmserialization-json';
+import { ITJSON, json } from '@hadss/turbo-trans-json';
 class UserSerialization {
   decodeFromString(): string {
     const personStr = `{"gender":true,"age":30,"name":"jim"}`;
-    const hmJson: IHMJSON = json();
-    const userStr = hmJson.decodeFromString(person, Person);
+    const TJSON: ITJSON = json();
+    const userStr = TJSON.decodeFromString(person, Person);
     return userStr;
   }
 }

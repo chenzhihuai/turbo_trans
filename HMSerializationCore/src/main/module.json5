@@ -1,9 +1,0 @@
-{
-  "module": {
-    "name": "HMSerializationCore",
-    "type": "har",
-    "deviceTypes": [
-      "default"
-    ]
-  }
-}

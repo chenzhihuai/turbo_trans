@@ -22,7 +22,7 @@ HMSerialization JSON插件是专门为HarmonyOS项目设计的自动化JSON序�
 {
   "modelVersion": "6.0.0",
   "dependencies": {
-    "@hadss/hmserialization-json-plugin": "^1.0.0"
+    "@hadss/turbo-trans-json-plugin": "^1.0.0"
   },
   // ...其余配置
 }
@@ -34,7 +34,7 @@ HMSerialization JSON插件是专门为HarmonyOS项目设计的自动化JSON序�
 // 工程根目录/hvigorfile.ts
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/hmserialization-json-plugin";
+import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
 
 export default {
   system: appTasks,
@@ -321,7 +321,7 @@ export class User {
 **hvigorfile.ts配置**
 ```extendtypescript
 import { hapTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/hmserialization-json-plugin";
+import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
 
 export default {
   system: hapTasks,

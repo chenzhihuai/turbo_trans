@@ -129,7 +129,7 @@ function signArtifacts() {
 }
 
 function main() {
-  console.log('🚀 HMSerialization 预构建脚本启动...');
+  console.log('🚀 TurboTrans 预构建脚本启动...');
 
   const projectDir = resolve();
   console.log('项目目录:', projectDir);
@@ -139,7 +139,7 @@ function main() {
     return; // 跳过构建
   }
 
-  const pluginDir = resolve(projectDir, 'HMSerializationJSONPlugin');
+  const pluginDir = resolve(projectDir, 'TurboTransJSONPlugin');
   const outputDir = resolve('tpc', 'outputs', 'plugin');
 
   if (!existsSync(pluginDir)) {

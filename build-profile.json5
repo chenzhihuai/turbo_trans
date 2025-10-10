@@ -36,31 +36,31 @@
   "modules": [
     {
       "name": "SampleEntry",
-      "srcPath": "./HMSerializationSample/SampleEntry",
+      "srcPath": "./TurboTransSample/SampleEntry",
     },
     {
-      "name": "common",
-      "srcPath": "./HMSerializationSample/common",
+      "name": "Common",
+      "srcPath": "./TurboTransSample/Common"
     },
     {
       "name": "BigJsonFileDecode",
-      "srcPath": "./HMSerializationSample/BigJsonFileDecode",
+      "srcPath": "./TurboTransSample/BigJsonFileDecode",
     },
     {
-      "name": "HMSerializationCore",
-      "srcPath": "./HMSerializationCore"
+      "name": "TurboTransCore",
+      "srcPath": "./TurboTransCore"
     },
     {
-      "name": "HMSerializationJSON",
-      "srcPath": "./HMSerializationJSON",
+      "name": "TurboTransJSON",
+      "srcPath": "./TurboTransJSON"
     },
     {
       "name": "PerformanceBaseline",
       "srcPath": "./tests/PerformanceBaseline"
     },
     {
-      "name": "TurboTransJsonTest",
-      "srcPath": "./tests/TurboTransJsonTest",
+      "name": "TurboTransJSONTest",
+      "srcPath": "./tests/TurboTransJSONTest"
     }
   ]
 }

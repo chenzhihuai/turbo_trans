@@ -1,6 +1,6 @@
 [submodule "third_party/yyjson"]
 	path = third_party/yyjson
-	url = https://github.com/ibireme/yyjson.git
+	url = https://gitee.com/mirrors_trending/yyjson.git
 	branch = master
 [submodule "third_party/libboundscheck"]
 	path = third_party/libboundscheck

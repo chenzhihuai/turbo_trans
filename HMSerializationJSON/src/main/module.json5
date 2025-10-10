@@ -1,9 +1,0 @@
-{
-  "module": {
-    "name": "HMSerializationJSON",
-    "type": "har",
-    "deviceTypes": [
-      "default"
-    ]
-  }
-}

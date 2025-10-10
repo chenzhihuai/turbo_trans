@@ -1,6 +1,6 @@
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/hmserialization-json-plugin";
+import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
 import { appPlugin } from "@hadss/hmrouter-plugin";
 
 // import { ClassTransformerCodeGenPlugin } from 'quick-transformer-codegen-plugin';
@@ -9,7 +9,7 @@ export default {
   system: appTasks,
   plugins: [
     serializationJsonGenerator(hvigor, {
-      ignoreModuleNames: ['HMSerializationJSON', 'HMSerializationCore', 'PerformanceBaseline'],
+      ignoreModuleNames: ['TurboTransCore' , 'TurboTransJSON',  'PerformanceBaseline'],
       scanDir: ['src/main/ets'],
       saveGeneratedFile: false,
       deserializationMode: 'coarse',
@@ -19,7 +19,7 @@ export default {
         preserveOriginalImports: false
       }
     }),
-    appPlugin({ ignoreModuleNames: ['HMSerializationCore', 'HMSerializationJSON', 'PerformanceBaseline'] }),
+    appPlugin({ ignoreModuleNames: ['TurboTransCore', 'TurboTransJSON', 'PerformanceBaseline'] }),
     // 目前quick-transformer的插件和HMRouter的插件存在冲突, 暂时的处理方案是保留quick-transformer生成的代码, 并移除其插件
     // 所以插件配置并未直接删除.
     // ClassTransformerCodeGenPlugin(hvigor, {

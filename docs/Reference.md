@@ -21,7 +21,7 @@ HMJSON的序列化配置参数
 | serializersModule | SerializersModule | 否  | 自定义序列化模块注入                                   |
 **示例：**
 ```extendtypescript
-import { HMJSON, IHMJSON, json } from '@hadss/hmserialization-json';
+import { HMJSON, IHMJSON, json } from '@hadss/turbo-trans-json';
 class JSON {
   // 基本用法
   buildSimpleJSON(): IHMJSON {
@@ -173,7 +173,7 @@ export class User {
 
 **示例：**
 ```extendtypescript
-import {IHMJSON, json } from '@hadss/hmserialization-json';
+import {IHMJSON, json } from '@hadss/turbo-trans-json';
 
 class JsonUtil {
   // 构建带选项的IHMJSON对象
