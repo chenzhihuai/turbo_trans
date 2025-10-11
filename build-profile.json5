@@ -61,6 +61,10 @@
     {
       "name": "TurboTransJSONTest",
       "srcPath": "./tests/TurboTransJSONTest"
+    },
+    {
+      "name": "TurboTransProtobuf",
+      "srcPath": "./TurboTransProtobuf",
     }
   ]
 }
