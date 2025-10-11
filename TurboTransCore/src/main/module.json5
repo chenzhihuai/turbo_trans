@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "TurboTransCore",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}

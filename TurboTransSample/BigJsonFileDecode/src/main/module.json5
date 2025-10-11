@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "BigJsonFileDecode",
+    "type": "shared",
+    "deviceTypes": [
+      "default"
+    ],
+    "deliveryWithInstall": true
+  }
+}

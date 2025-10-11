@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "TurboTransJSON",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}

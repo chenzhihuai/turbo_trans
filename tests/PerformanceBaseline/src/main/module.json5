@@ -1,0 +1,13 @@
+{
+  "module": {
+    "name": "PerformanceBaseline",
+    "type": "feature",
+    "description": "PerformanceBaseline",
+    "mainElement": "PerformanceBaselineAbility",
+    "deviceTypes": [
+      "default"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+  }
+}

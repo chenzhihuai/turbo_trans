@@ -1,0 +1,66 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compileSdkVersion": "20",
+        "targetSdkVersion": "20",
+        "compatibleSdkVersion": "12",
+        "runtimeOS": "OpenHarmony",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      },
+      {
+        // 设置test编译产物为不可调试模式
+        "name": "test",
+        "buildOption": {
+          "debuggable": false
+        }
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "SampleEntry",
+      "srcPath": "./TurboTransSample/SampleEntry",
+    },
+    {
+      "name": "Common",
+      "srcPath": "./TurboTransSample/Common"
+    },
+    {
+      "name": "BigJsonFileDecode",
+      "srcPath": "./TurboTransSample/BigJsonFileDecode",
+    },
+    {
+      "name": "TurboTransCore",
+      "srcPath": "./TurboTransCore"
+    },
+    {
+      "name": "TurboTransJSON",
+      "srcPath": "./TurboTransJSON"
+    },
+    {
+      "name": "PerformanceBaseline",
+      "srcPath": "./tests/PerformanceBaseline"
+    },
+    {
+      "name": "TurboTransJSONTest",
+      "srcPath": "./tests/TurboTransJSONTest"
+    }
+  ]
+}

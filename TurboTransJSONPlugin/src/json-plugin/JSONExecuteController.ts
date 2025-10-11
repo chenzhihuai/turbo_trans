@@ -1,0 +1,110 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { HvigorNode } from '@ohos/hvigor';
+import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin';
+import { ITask, Logger, SerializationJsonGeneratorOptions, ConfigManager, TempSerializerGenerator } from '../core';
+import { TargetContextImpl } from './interfaces/impl/TargetContext';
+import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
+import { IModuleContext } from './interfaces/IModuleContext';
+import { CodeProcessingTask} from './tasks/CodeProcessingTask';
+import { CleanTask } from './tasks/CleanTask';
+import { GenerateTask } from './tasks/GenerateTask';
+import { WatchTask } from './tasks/WatchTask';
+import SerializationPathUtil from '../core/utils/SerializationPathUtil';
+
+export class JSONExecuteController  {
+  private readonly node: HvigorNode;
+  private readonly options: SerializationJsonGeneratorOptions;
+  tasks: Set<ITask> = new Set();
+
+  constructor(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
+    this.node = node;
+    this.options = options;
+  }
+
+  execute(): void {
+    // 设置导入重写配置
+    const configManager = ConfigManager.getInstance();
+    configManager.setConfig(this.options);
+
+    // 在nodesEvaluated之后才能拿到moduleContext
+    const moduleContext: OhosHapContext = this.node.getContext(this.node.getAllPluginIds()[0]);
+    const buildProfileOpt = moduleContext.getBuildProfileOpt();
+
+    const context = new ModuleContextImpl(this.node, moduleContext, buildProfileOpt);
+
+    context.initScanFiles(this.options.scanDir);
+
+    // 1. 初始化任务
+    this.initTasks();
+
+    // 2. 按照target注册任务
+    moduleContext.targets((target: Target) => {
+      this.registerHvigorTasks(target, context);
+    });
+  }
+
+  compile(): void {
+    // 编译结束后的清理逻辑由clean任务处理
+  }
+
+  private initTasks() {
+    this.tasks.add(new CodeProcessingTask())
+    this.tasks.add(new CleanTask())
+    this.tasks.add(new GenerateTask())
+    this.tasks.add(new WatchTask())
+  }
+
+  private registerHvigorTasks(target: Target, context: IModuleContext) {
+    const targetContext = new TargetContextImpl(target, context);
+    this.tasks.forEach(task => {
+      this.node.registerTask({
+        name: task.taskName,
+        run: async () => {
+          Logger.setModuleContext(targetContext.getModuleName());
+          try {
+            TempSerializerGenerator.getInstance().init(targetContext)
+            const result = task.run(targetContext)
+            TempSerializerGenerator.getInstance().saveFile()
+            if (result instanceof Promise) {
+              await result
+            }
+          } catch (e: unknown) {
+            const error = e instanceof Error ? e : new Error(String(e));
+            task.onError?.(error, targetContext);
+            throw error; // 重新抛出错误以确保任务失败
+          }
+        },
+        dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
+        postDependencies: task.postDependencies.map(dep => `${target.getTargetName()}@${dep}`)
+      });
+    });
+
+    const cleanTask = this.node.getTaskByName('clean')
+    if (cleanTask) {
+      cleanTask.beforeRun(()=>{
+        const generatedRootDir = targetContext.getOutputRoot()
+
+        if (SerializationPathUtil.exist(generatedRootDir)) {
+          Logger.info(`清理生成目录: ${generatedRootDir}`)
+          SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true })
+        } else {
+          Logger.info(`生成目录不存在，无需清理: ${generatedRootDir}`)
+        }
+      })
+    }
+  }
+}
