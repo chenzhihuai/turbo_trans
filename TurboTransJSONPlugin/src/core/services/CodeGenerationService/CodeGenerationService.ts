@@ -21,16 +21,6 @@ import { ImportManager } from './shared/ImportManager';
 import { ClassAnalysis, IGeneratedFile, Logger, ITaskContext } from '../..';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 
-/**
- * CodeGenerationService-代码生成服务
- *
- * 职责：
- * 1. 协调所有代码生成器的执行
- * 2. 管理生成上下文和配置
- * 3. 控制生成器执行顺序
- * 4. 支持双文件生成：model/ + sendableModel/
- * 5. 提供统一的代码生成接口
- */
 export class CodeGenerationService {
   private readonly project: Project;
   private readonly importManger: ImportManager;
@@ -54,20 +44,12 @@ export class CodeGenerationService {
   }
 
   generateForSourceFile(sourcePath: string, results: ClassAnalysis[], context: ITaskContext): IGeneratedFile | null {
-    try {
-      Logger.debug(`开始为 ${sourcePath} 文件生成代码: ${results.length} 个类`)
-      this.importManger.setContext(context);
-      // 1. 生成Sendable文件（sendableModel目录）- 包含Sendable类
-      this.generateSendableModelFiles(results, context);
-      // 2. 生成主文件（model目录）- 包含原始类、序列化器、convertToSendable方法
-      return this.generateMainModelFile(sourcePath, results, context);
-    } catch (error: any) {
-      Logger.error(`${sourcePath} 代码生成失败: ${error.message}\n${error.stack}`)
-      throw error
-    } finally {
-      // 清理当前生成的资源
-      this.cleanup()
-    }
+    Logger.debug(`开始为 ${sourcePath} 文件生成代码: ${results.length} 个类`)
+    this.importManger.setContext(context);
+    // 1. 生成Sendable文件（sendableModel目录）- 包含Sendable类
+    this.generateSendableModelFiles(results, context);
+    // 2. 生成主文件（model目录）- 包含原始类、序列化器、convertToSendable方法
+    return this.generateMainModelFile(sourcePath, results, context);
   }
 
   private generateMainModelFile(sourceFileAbs: string, results: ClassAnalysis[], context: ITaskContext): IGeneratedFile | null {
@@ -100,6 +82,7 @@ export class CodeGenerationService {
     // 保存文件
     outputSourceFile.saveSync();
     // 返回生成结果
+    this.cleanup()
     return {
       sourcePath: sourceFileAbs,
       outputPath,
@@ -111,6 +94,13 @@ export class CodeGenerationService {
 
   private generateSendableModelFiles(results: ClassAnalysis[], context: ITaskContext): void {
     for (const classAnalysis of results) {
+      // 跳过可合并的类（它们已经在主文件中生成为Sendable类）
+      if (classAnalysis.canMerge) {
+        Logger.debug(`类 ${classAnalysis.className} 采用合并策略，跳过独立Sendable文件生成`);
+        continue;
+      }
+
+      // 双版本策略：生成独立的Sendable文件
       if (this.sendableGenerator.canHandle(classAnalysis)) {
         this.generateSendableFile(classAnalysis, context)
       }

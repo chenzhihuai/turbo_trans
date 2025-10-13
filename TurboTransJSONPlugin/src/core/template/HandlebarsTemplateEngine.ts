@@ -14,19 +14,14 @@
  */
 
 import * as Handlebars from 'handlebars';
-import SerializationPathUtil from '../../../../utils/SerializationPathUtil';
-import {
-  ConstructorParam,
-  DeserializationMode, PropertyAnalysis,
-  PropertyGenerationInfo,
-  PropertyKind
-} from '../../../..';
+import { ConstructorParam, DeserializationMode, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
+import SerializationPathUtil from '../utils/SerializationPathUtil';
 
 export class HandlebarsTemplateEngine {
   private readonly templates = new Map<string, HandlebarsTemplateDelegate>();
 
-  private readonly CoarseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../../../../template/SerializerCoarseTemplate.hbs');
-  private readonly PreciseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../../../../template/SerializerPreciseTemplate.hbs');
+  private readonly CoarseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerCoarseTemplate.hbs');
+  private readonly PreciseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerPreciseTemplate.hbs');
 
   constructor() {
     this.registerBuiltinHelpers();
@@ -139,11 +134,13 @@ export class HandlebarsTemplateEngine {
     this.registerHelper('getCtorProperties', (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) =>{
       return constructorParam.map(param => {
         const prop = properties.find(p => p.analysis.name === param.name)
+        // ✅ 允许构造函数参数包含@Transient属性
+        // 如果在properties中找不到，说明该属性被@Transient过滤掉了，跳过
         if (!prop) {
-          throw new Error(`构造函数形参与属性名不一致---> ${param.name}`);
+          return null; // 返回null，稍后模板中会过滤掉
         }
         return prop
-      });
+      }).filter(p => p !== null); // 过滤掉null值（@Transient属性）
     })
 
     this.registerHelper('postConstructorAssignments', (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) =>{

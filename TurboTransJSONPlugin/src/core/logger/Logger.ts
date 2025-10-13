@@ -15,10 +15,10 @@
 
 import { HvigorLogger } from '@ohos/hvigor'
 
-const PREFIX = '[HMSerialization]'
+const PREFIX = '[TSerialization]'
 
 /**
- * HMSerialization 日志工具类
+ * TSerialization 日志工具类
  * 自动添加项目前缀和模块信息，简化日志输出
  */
 export class Logger {

@@ -1,0 +1,98 @@
+import { TypeNode, SyntaxKind, TypeReferenceNode } from 'ts-morph';
+import { PropertyKind, TypeStructure, SerializerMetadata } from '../Types';
+import { ITypeHandler, TypeContext, ConversionDirection } from './ITypeHandler';
+import { BaseTypeHandler } from './BaseTypeHandler';
+
+export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
+  readonly name = 'GenericHandler';
+  readonly kind = PropertyKind.GENERIC;
+  readonly priority = 95; // 高优先级，在CustomClassHandler之前
+
+  // ==================== 阶段1: 类型识别 ====================
+
+  matches(typeNode: TypeNode, context: TypeContext): boolean {
+    // 必须是TypeReference且不能有泛型参数
+    if (typeNode.getKind() !== SyntaxKind.TypeReference) {
+      return false;
+    }
+
+    const typeRef = typeNode as TypeReferenceNode;
+    const typeName = typeRef.getTypeName().getText();
+
+    // 没有泛型参数（如果有泛型参数说明是泛型类，不是泛型参数）
+    if (typeRef.getTypeArguments().length > 0) {
+      return false;
+    }
+
+    return context.genericParams.includes(typeName);
+  }
+
+  // ==================== 阶段2: 类型解析 ====================
+
+  parse(typeNode: TypeNode): TypeStructure {
+    const typeRef = typeNode as TypeReferenceNode;
+    const typeName = typeRef.getTypeName().getText();
+
+    return {
+      kind: this.kind,
+      depth: 0,
+      sourceText: typeName,
+      args: [],
+      dependencies: []
+    };
+  }
+
+  // ==================== 阶段3: 序列化器配置 ====================
+
+  getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
+    const defaultInstantiation = this.generateInstantiation(structure);
+
+    return {
+      name: 'Serializer',
+      typeDeclaration: this.generateTypeDeclaration(structure),
+      instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
+      encodeMethod: 'encodeSerializableElement',
+      decodeMethod: 'deserialize',
+      decoderType: `${structure.sourceText} | undefined`,
+      needsTypeAssertion: false
+    };
+  }
+
+  // ==================== 阶段4: 代码生成 ====================
+
+  generateInstantiation(structure: TypeStructure): string {
+    const typeName = structure.sourceText;
+    const lowerName = typeName.toLowerCase();
+    return `${lowerName}Serializer`;  // 如 tSerializer
+  }
+
+  generateTypeDeclaration(structure: TypeStructure): string {
+    const typeName = structure.sourceText;
+    return `Serializer<${typeName}>`;
+  }
+
+  generateTypeKey(structure: TypeStructure): string {
+    const typeName = structure.sourceText;
+    return `'${typeName}'`;  // 泛型参数的typeKey就是参数名
+  }
+
+  // ==================== Sendable转换 ====================
+
+  generateSendableTypeDeclaration(structure: TypeStructure): string {
+    // 泛型参数类型保持不变（泛型参数本身没有Sendable/非Sendable之分）
+    return structure.sourceText;
+  }
+
+  generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string {
+    // 泛型参数的转换无法在编译时确定，直接传递
+    // 实际转换由运行时的具体类型决定
+    return sourceValue;
+  }
+}
+
+/**
+ * 工厂函数
+ */
+export function createGenericHandler(): ITypeHandler {
+  return new GenericHandler();
+}

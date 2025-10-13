@@ -155,7 +155,20 @@ export class ImportManager {
   registerCustomTypeImport(customTypeFilePath: string, typeName: string): void {
     // 使用路径映射器计算模块化路径
     const modularImportPath = SerializationPathUtil.calculateModularImportPath(customTypeFilePath, this.context!);
-    
+
     this.registerCustomImport(modularImportPath, typeName);
+  }
+
+  /**
+   * 注册临时序列化器导入（从 tempSerializer/index.ets）
+   * @param serializerName 序列化器名称（如 "PersonSerializer"）
+   */
+  registerTempSerializerImport(serializerName: string): void {
+    // 计算 tempSerializer 目录的模块化路径
+    const outputRoot = this.context!.getOutputRoot();
+    const tempSerializerPath = SerializationPathUtil.pathResolve(outputRoot, 'tempSerializer');
+    const modularImportPath = SerializationPathUtil.calculateModularImportPath(tempSerializerPath, this.context!);
+
+    this.registerCustomImport(modularImportPath, serializerName);
   }
 }

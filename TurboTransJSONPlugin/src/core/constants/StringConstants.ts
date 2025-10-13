@@ -98,8 +98,8 @@ export class StringConstants {
   static readonly IMPORT_SERIAL_DESCRIPTOR = 'SerialDescriptor'
   static readonly IMPORT_SERIALIZER = 'Serializer'
 
-  static readonly IMPORT_HMJSON = 'TJSON'
-  static readonly IMPORT_IHM_SERIALIZABLE = 'ITSerializable'
+  static readonly IMPORT_TJSON = 'TJSON'
+  static readonly IMPORT_IT_SERIALIZABLE = 'ITSerializable'
   static readonly IMPORT_LANG = 'lang'
 
   // ========== 类型推断相关 ==========
@@ -140,13 +140,13 @@ export class StringConstants {
   static readonly SERIALIZER_SUFFIX = 'Serializer'
   
   // ========== 日志前缀 ==========
-  static readonly LOG_PREFIX_HM_SERIALIZATION = '[TurboTrans]'
+  static readonly LOG_PREFIX_T_SERIALIZATION = '[TSerialization]'
   static readonly LOG_MODULE_PREFIX_TEMPLATE = '[${module}]'
   
   // ========== 插件标识 ==========
-  static readonly PLUGIN_ID = 'TurboTransJsonPlugin'
+  static readonly PLUGIN_ID = 'serializationJsonPlugin'
   
   // ========== 模块标识符 ==========
-  static readonly JSON_MODULE_SPECIFIER = '@hadss/turbo-trans-json'
+  static readonly JSON_MODULE_SPECIFIER = '@hadss/hmserialization-json'
   static readonly ARKTS_MODULE_SPECIFIER = '@kit.ArkTS'
 }

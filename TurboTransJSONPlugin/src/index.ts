@@ -15,7 +15,8 @@
 
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor';
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor';
-import {DeserializationMode, PathConstants, SerializationJsonGeneratorOptions, StringConstants} from './core';
+import { DeserializationMode, PathConstants, SerializationJsonGeneratorOptions, StringConstants } from './core';
+import { initializeTypeHandlers } from './core/handlers/HandlerBootstrap';
 import { JSONExecuteController } from './json-plugin/JSONExecuteController';
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID;
@@ -51,6 +52,7 @@ class SerializationPluginManager {
   }
 
   initialization(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
+    initializeTypeHandlers()
     node.subNodes(subNode => {
       const subNodeName = subNode.getNodeName();
       if (options.ignoreModuleNames.includes(subNodeName)) {

@@ -129,9 +129,10 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
   deserialize(decoder: Decoder, plain: ESObject): {{class.className}}{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}} {
     {{! 类型验证 }}
     if (!TypeUtils.isObject(plain)) {
+      TurboTransLogger.error('Cannot deserialize `{{class.className}}` from non-object serialized data in strict deserialization.')
       throw new SerializationError(
         SerializationErrorCodes.CANNOT_BEGIN_STRUCTURE_ON_NON_STRUCTURE_KIND,
-        'Cannot deserialize {{class.className}} from non-object serialized data in precise deserialization.'
+        'Cannot deserialize `{{class.className}}` from non-object serialized data in strict deserialization.'
       );
     }
 
@@ -156,14 +157,15 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
           {{#if (eqPrimitiveType analysis.type.kind)}}
           {{analysis.name}}Value = decoder.{{serializer.decodeMethod}}(value);
           {{else}}
-          {{analysis.name}}Value = this.{{analysis.name}}Serializer.deserialize(decoder, value){{#if serializer.needsTypeAssertion}} as {{analysis.type.structure.sourceText}}{{/if}};
+          {{analysis.name}}Value = this.{{analysis.name}}Serializer.deserialize(decoder, value){{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}};
           {{/if}}
           break;
         {{/each}}
         case DecodedElementIndex.UNKNOWN_NAME:
+          TurboTransLogger.error(`Encounter unknown property \`${key}\` when deserialize \`{{class.className}}\`.`)
           throw new SerializationError(
             SerializationErrorCodes.ENCOUNTER_UNKNOWN_KEY,
-            `Encounter unknown property '${key}' when deserialize {{class.className}}.`
+            `Encounter unknown property \`${key}\` when deserialize \`{{class.className}}\`.`
           );
         case DecodedElementIndex.IGNORED_NAME:
           continue;
@@ -181,9 +183,10 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
     {{/each}}
 
     if (missingProperties.length > 0) {
+      TurboTransLogger.error(`Missing required properties [${missingProperties.map(item => `\`${item}\``).join(', ')}] when deserialize \`{{class.className}}\`.`)
       throw new SerializationError(
         SerializationErrorCodes.MISSING_REQUIRED_PROPERTY,
-        `Missing required properties [${missingProperties.join(', ')}] when deserialize {{class.className}}.`
+        `Missing required properties [${missingProperties.map(item => `\`${item}\``).join(', ')}] when deserialize \`{{class.className}}\`.`
       );
     }
 
@@ -191,7 +194,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
     const result = new {{class.className}}{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}}(
       {{#each (getCtorProperties class.constructorParams properties)}}
       {{#unless analysis.decorators.isTransient}}
-      {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.structure.sourceText}}{{/if}},
+      {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}},
       {{/unless}}
       {{/each}}
     );
@@ -200,7 +203,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
     {{#each (postConstructorAssignments class.constructorParams properties)}}
     {{#unless analysis.decorators.isTransient}}
     if ({{analysis.name}}Seen) {
-      result.{{analysis.name}} = {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.structure.sourceText}}{{/if}};
+      result.{{analysis.name}} = {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}};
     }
     {{/unless}}
     {{/each}}

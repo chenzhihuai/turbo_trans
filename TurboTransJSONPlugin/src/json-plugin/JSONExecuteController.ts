@@ -74,18 +74,11 @@ export class JSONExecuteController  {
       this.node.registerTask({
         name: task.taskName,
         run: async () => {
-          Logger.setModuleContext(targetContext.getModuleName());
-          try {
-            TempSerializerGenerator.getInstance().init(targetContext)
-            const result = task.run(targetContext)
-            TempSerializerGenerator.getInstance().saveFile()
-            if (result instanceof Promise) {
-              await result
-            }
-          } catch (e: unknown) {
-            const error = e instanceof Error ? e : new Error(String(e));
-            task.onError?.(error, targetContext);
-            throw error; // 重新抛出错误以确保任务失败
+          TempSerializerGenerator.getInstance().init(targetContext)
+          const result = task.run(targetContext)
+          TempSerializerGenerator.getInstance().saveFile()
+          if (result instanceof Promise) {
+            await result
           }
         },
         dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
@@ -99,10 +92,8 @@ export class JSONExecuteController  {
         const generatedRootDir = targetContext.getOutputRoot()
 
         if (SerializationPathUtil.exist(generatedRootDir)) {
-          Logger.info(`清理生成目录: ${generatedRootDir}`)
+          Logger.info(`Clean up the generated directory: ${generatedRootDir}`)
           SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true })
-        } else {
-          Logger.info(`生成目录不存在，无需清理: ${generatedRootDir}`)
         }
       })
     }

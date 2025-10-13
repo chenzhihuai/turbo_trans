@@ -46,6 +46,9 @@ export enum PropertyKind {
   OPTIONAL = 'optional',    // new OptionalSerializer<T>(serializer) - for T | undefined
   NULLABLE = 'nullable',    // new NullableSerializer<T>(serializer) - for T | null
   ENUM = 'enum',            // new EnumSerializer<number>('Habit', [['HAVE_FUN', 0], ['READING', 1], ['SPORT', 2]])
+
+  // ===== 未知类型（需要 @Transient） =====
+  UNKNOWN = 'unknown',      // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
 }
 
 export enum DeserializationMode {
@@ -78,6 +81,9 @@ export interface ClassAnalysis {
 
   // 构造函数信息
   constructorParams: ConstructorParam[];    // 构造函数参数
+
+  // Sendable合并性
+  canMerge?: boolean;
 }
 
 // ============= 第二层：类的核心特性 =============
@@ -142,7 +148,7 @@ export interface PropertyAnalysis {
   defaultValue?: string;          // 默认值表达式字符串
   decorators: PropertyDecorators; // 装饰器信息
   isMust: boolean;                // 精确模式下反序列化时的必要性
-  type: TypeAnalysisResult;       // 完整的类型分析结果（详细类型信息）
+  type: TypeStructure;       // 完整的类型分析结果（详细类型信息）
 }
 
 /**
@@ -153,19 +159,7 @@ export interface PropertyDecorators {
   serialName?: string;            // @SerialName 自定义序列化名称
   isRequired: boolean;            // @Required 是否必需字段
   isTransient: boolean;           // @Transient 是否跳过序列化
-  with?: string;                   // @Serializable 自定义序列化器
-}
-
-// ============= 第四层：类型分析结果 =============
-
-/**
- * 类型解析结果（从PropertyAnalysis.type跳转到这里）
- * 阅读路径：TypeAnalysisResult → 基础信息 → 类型结构 → 依赖信息
- */
-export interface TypeAnalysisResult {
-  kind: PropertyKind;             // 解析出的类型种类
-  structure: TypeStructure;       // 完整的类型结构（核心信息）
-  dependencies: TypeDependency[]; // 扁平化收集的所有依赖（去重后，用于导入生成）
+  with?: string;                  // @Serializable 自定义序列化器
 }
 
 // ============= 第五层：类型结构详情 =============
@@ -178,14 +172,12 @@ export interface TypeStructure {
   kind: PropertyKind;             // 类型种类（STRING, ARRAY, MAP等）
   depth: number;                  // 嵌套深度（用于复杂度控制）
   sourceText: string;             // 原始类型文本（如 "Array<Map<string, User>>"）
+  args: TypeStructure[]           // 泛型参数的类型
   // 类型依赖和特殊信息
   dependencies: TypeDependency[]; // 依赖信息列表（包含完整导入信息）
   enumDetails?: EnumDetails;      // 枚举类型详细信息（仅当kind=ENUM时）
-  classDetails?: ClassDetails;      // 枚举类型详细信息（仅当kind=OBJECT时）
-  innerDetails?: TypeStructure;   // Optional<T>, Nullable<T> 的内部类型
+  classDetails?: ClassDetails;    // 枚举类型详细信息（仅当kind=OBJECT时）
   unionDetails?: TypeStructure[]; // Union types 的成员类型
-  // 递归子结构
-  args?: TypeStructure[]        // 泛型参数的类型
 }
 
 // ============= 第六层：类型依赖信息 =============
@@ -273,7 +265,7 @@ export interface InterfaceDetails {
 export interface TypeAliasDetails {
   kind: TypeKind.TYPE;
   aliasedType: string;               // 别名指向的类型字符串（如 "User | Admin"）
-  resolvedType?: TypeAnalysisResult; // 解析后的实际类型（递归分析结果）
+  resolvedType: TypeStructure;      // 解析后的实际类型（递归分析结果）
 }
 
 // ============= 代码生成阶段 =============
@@ -304,7 +296,6 @@ export interface SerializerMetadata {
   name: string;                   // 序列化器名称（如 "ArraySerializer"）
   typeDeclaration: string;        // 类型声明（如 "ArraySerializer<User>"）
   instantiationTemplate: string;  // 实例化模板（如 "new ArraySerializer<User>(UserSerializer.INSTANCE)"）
-  dependencies: string[];         // 依赖序列化器列表（如 ["UserSerializer", "StringSerializer"]）
   encodeMethod: string;           // 编码方法名（如 "encodeSerializableElement"）
   decodeMethod: string;           // 解码方法名（如 "decodeSerializableElement"）
   decoderType: string;            // 解码器类型（如 "string | undefined"）
