@@ -400,5 +400,5 @@ hvigorw [taskNames...]
 | 任务 | 说明 |
 |------|------|
 | `generateSerialization` | 生成序列化器 |
-| `cleanGeneration` | 清空生成的序列化器 |
-| `generateSerializationWatch` | 监听 @Serializable 注解文件修改，重新生成序列化器 |
+| `cleanSerialization` | 清空生成的序列化器 |
+| `watchSerialization` | 监听 @Serializable 注解文件修改，重新生成序列化器 |
