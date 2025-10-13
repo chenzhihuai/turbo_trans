@@ -1,6 +1,7 @@
 import { TypeNode, SyntaxKind } from 'ts-morph';
 import { ITypeHandler, TypeContext } from './ITypeHandler';
 import { PropertyKind, TypeStructure, Logger } from '..';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class TypeHandlerRegistry {
   private static instance: TypeHandlerRegistry;
@@ -73,7 +74,7 @@ export class TypeHandlerRegistry {
     const handler = this.kindMap.get(kind)
     if (!handler) {
       // 理论上走不到这里来
-      throw new Error(`No handler for kind: ${kind}`);
+      throw new CustomError(`No handler for kind: ${kind}`, ErrorCodes.HANDLER_NOT_FOUND);
     }
     return handler
   }
@@ -125,12 +126,12 @@ export class TypeHandlerRegistry {
 
       // 允许 null 和 undefined 字面量
       if (literalKind !== SyntaxKind.NullKeyword && literalKind !== SyntaxKind.UndefinedKeyword) {
-        throw new Error(
+        throw new CustomError(
           `不支持字面量类型 '${typeNode.getText()}'（无论出现在何处）。\n` +
           `不支持的字面量类型包括：字符串字面量（如 'admin'）、数字字面量（如 123）、布尔字面量（如 true）。\n` +
           `即使在联合类型、Type 别名、泛型参数中使用字面量也不支持。\n` +
-          `请使用基础类型：string、number、boolean 替代字面量类型。`
-        );
+          `请使用基础类型：string、number、boolean 替代字面量类型。`,
+        ErrorCodes.LITERAL_NOT_SOPPORT);
       }
     }
 

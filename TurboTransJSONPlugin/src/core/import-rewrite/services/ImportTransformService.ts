@@ -18,6 +18,7 @@ import { ITaskContext, Logger } from '../..';
 import { GeneratedFileInfo, ImportTransformService } from '../types/ImportRewriteTypes';
 import { ImportScanStrategyImpl } from '../strategies/ImportScanStrategy';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
+import { ErrorCodes } from '../../utils/CustomError';
 
 /**
  * 导入转换服务实现
@@ -123,8 +124,8 @@ export class ImportTransformServiceImpl implements ImportTransformService {
 
   private handleRewriteError(error: unknown, filePath: string): void {
     if (error instanceof Error) {
-      Logger.error(`重写文件导入失败: ${filePath}`);
-      Logger.error(`错误类型: ${error.constructor.name}`);
+      Logger.error(`Error: ${error.constructor.name}: ${ErrorCodes.REWRITE_IMPORT_FAIL}`);
+      Logger.error(`Error Message: 重写文件导入失败: ${filePath}`);
       Logger.error(`错误信息: ${error.message}\n${error.stack}`);
     } else {
       Logger.error(`重写文件导入失败: ${filePath}, 未知错误: ${error}`);

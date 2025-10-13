@@ -2,6 +2,7 @@ import { TypeNode, SyntaxKind, UnionTypeNode } from 'ts-morph';
 import { PropertyKind, TypeStructure, SerializerMetadata, TypeDependency } from '../Types';
 import { ITypeHandler, TypeContext, ConversionDirection } from './ITypeHandler';
 import { BaseTypeHandler } from './BaseTypeHandler';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 type UnionPattern = 'optional' | 'nullable' | 'union';
 
@@ -93,7 +94,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
   generateInstantiation(structure: TypeStructure): string {
     if (!structure.unionDetails || structure.unionDetails.length === 0) {
-      throw new Error(`${this.name}: missing unionDetails`);
+      throw new CustomError(`${this.name}: missing unionDetails`, ErrorCodes.UNION_STRUCTURE_NOT_FOUND);
     }
 
     const serializerName = this.getSerializerName();
@@ -101,7 +102,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
     // Optional/Nullable: 找到非null/undefined的成员
     if (this.supportedPattern === 'optional' || this.supportedPattern === 'nullable') {
       if (structure.unionDetails.length !== 2) {
-        throw new Error(`${this.name}: expected 2 union members`);
+        throw new CustomError(`${this.name}: expected 2 union members`, ErrorCodes.UNION_EXPEDTED_TWO);
       }
 
       const excludeKind = this.supportedPattern === 'optional'
@@ -110,7 +111,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
       const innerMember = structure.unionDetails.find(m => m.kind !== excludeKind);
       if (!innerMember) {
-        throw new Error(`${this.name}: cannot find inner member`);
+        throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
       }
 
       const innerType = innerMember.sourceText;
@@ -135,7 +136,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
   generateTypeDeclaration(structure: TypeStructure): string {
     if (!structure.unionDetails || structure.unionDetails.length === 0) {
-      throw new Error(`${this.name}: missing unionDetails`);
+      throw new CustomError(`${this.name}: missing unionDetails`, ErrorCodes.UNION_STRUCTURE_NOT_FOUND);
     }
 
     const serializerName = this.getSerializerName();
@@ -148,7 +149,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
       const innerMember = structure.unionDetails.find(m => m.kind !== excludeKind);
       if (!innerMember) {
-        throw new Error(`${this.name}: cannot find inner member`);
+        throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
       }
 
       return `${serializerName}<${innerMember.sourceText}>`;
@@ -161,7 +162,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
   generateTypeKey(structure: TypeStructure): string {
     if (!structure.unionDetails || structure.unionDetails.length === 0) {
-      throw new Error(`${this.name}: missing unionDetails`);
+      throw new CustomError(`${this.name}: missing unionDetails`, ErrorCodes.UNION_STRUCTURE_NOT_FOUND);
     }
 
     // Optional/Nullable: [innerTypeKey, 'undefined'] 或 [innerTypeKey, 'null']
@@ -173,7 +174,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
       const innerMember = structure.unionDetails.find(m => m.kind !== excludeKind);
       if (!innerMember) {
-        throw new Error(`${this.name}: cannot find inner member`);
+        throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
       }
 
       const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
@@ -217,7 +218,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
   generateSendableTypeDeclaration(structure: TypeStructure): string {
     if (!structure.unionDetails || structure.unionDetails.length === 0) {
-      throw new Error(`${this.name}: missing unionDetails for Sendable type declaration`);
+      throw new CustomError(`${this.name}: missing unionDetails for Sendable type declaration`, ErrorCodes.UNION_STRUCTURE_NOT_FOUND);
     }
 
     // 递归获取TypeHandlerRegistry
@@ -227,7 +228,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
     const sendableMemberTypes = structure.unionDetails.map(member => {
       const handler = registry.getHandlerForKind(member.kind);
       if (!handler) {
-        throw new Error(`${this.name}: no handler for member type: ${member.kind}`);
+        throw new CustomError(`${this.name}: no handler for member type: ${member.kind}`, ErrorCodes.HANDLER_NOT_FOUND);
       }
       return handler.generateSendableTypeDeclaration(member);
     });

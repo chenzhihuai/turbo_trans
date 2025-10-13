@@ -350,12 +350,6 @@ export class SendableClassGenerator {
     }
     const registry = TypeHandlerRegistry.getInstance();
     const handler = registry.getHandlerForKind(structure.kind);
-
-    try {
-      return handler.generateSendableTypeDeclaration(structure);
-    } catch (error) {
-      Logger.error(`转换Sendable类型失败: ${error}`);
-      return structure.sourceText;
-    }
+    return handler.generateSendableTypeDeclaration(structure);
   }
 }

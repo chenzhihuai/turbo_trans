@@ -20,6 +20,7 @@ import { SerializerGenerator } from './generators/SerializerGenerator';
 import { ImportManager } from './shared/ImportManager';
 import { ClassAnalysis, IGeneratedFile, Logger, ITaskContext } from '../..';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
+import { CustomError, ErrorCodes } from '../../utils/CustomError';
 
 export class CodeGenerationService {
   private readonly project: Project;
@@ -60,8 +61,7 @@ export class CodeGenerationService {
     context.ensureOutputDirectory(outputPath)
     // 验证输出路径有效性
     if (!context.isValidOutputPath(outputPath)) {
-      Logger.error(`输出路径无效: ${outputPath}`);
-      return null;
+      throw new CustomError(`输出路径无效: ${outputPath}`, ErrorCodes.INVALID_OUTPUT_FAIL);
     }
     // 创建输出文件
     const outputSourceFile = this.project.createSourceFile(outputPath, '', { overwrite: true });

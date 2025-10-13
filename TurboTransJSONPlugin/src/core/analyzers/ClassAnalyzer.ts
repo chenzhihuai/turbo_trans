@@ -22,6 +22,7 @@ import { DecoratorConstants} from '../constants';
 import { GenericTypeSubstitutionUtil } from '../utils/GenericTypeSubstitutionUtil';
 import { TypeHandlerRegistry } from '../handlers';
 import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class ClassAnalyzer {
   public static analyzeClass(classDecl: ClassDeclaration): ClassAnalysis {
@@ -79,7 +80,7 @@ export class ClassAnalyzer {
       }
       const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(baseClassName, cls.getSourceFile())
       if (!classDecl) {
-        throw new Error("class decl does not exist");
+        throw new CustomError("class decl does not exist", ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
       }
       const baseClassAnalysis = this.analyzeClass(classDecl)
       return {
@@ -206,7 +207,7 @@ export class ClassAnalyzer {
 
         if (!hasTransient && !hasCustomSerializer) {
           // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
-          throw new Error(
+          throw new CustomError(
             `不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name}' (类: ${cls.getName()})。\n` +
             `请选择以下任一解决方案：\n` +
             `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
@@ -214,7 +215,8 @@ export class ClassAnalyzer {
             `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};\n\n` +
             `  2. 添加 @Serializable({with: CustomSerializer}) 指定自定义序列化器：\n` +
             `     @Serializable({with: DateSerializer.INSTANCE})\n` +
-            `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`
+            `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`,
+            ErrorCodes.TYPE_NOT_SUPPORT
           );
         }
       }
@@ -333,12 +335,13 @@ export class ClassAnalyzer {
         // 检查构造函数参数是否可选或有默认值
         const isParamOptional = constructorParam.isOptional || constructorParam.defaultValue !== undefined;
         if (!isParamOptional) {
-          throw new Error(
+          throw new CustomError(
             `@Transient 属性 '${name}' 的构造函数参数必须是可选的或有默认值。\n` +
             `因为 @Transient 属性不参与序列化，反序列化时无法从外部数据获取值。\n` +
             `请修改构造函数参数为以下任一形式：\n` +
             `  1. 可选参数: constructor(..., ${name}?: ${constructorParam.type})\n` +
-            `  2. 带默认值: constructor(..., ${name}: ${constructorParam.type} = defaultValue)`
+            `  2. 带默认值: constructor(..., ${name}: ${constructorParam.type} = defaultValue)`,
+            ErrorCodes.TRANSIENT_ATTR_OPTIONAL
           );
         }
       }
@@ -423,10 +426,11 @@ export class ClassAnalyzer {
       if (_with) conflictingDecorators.push('@Serializable');
 
       if (conflictingDecorators.length > 0) {
-        throw new Error(
+        throw new CustomError(
           `属性 '${prop.getName()}' 的注解冲突：@Transient 与 ${conflictingDecorators.join(', ')} 不能同时使用。\n` +
           `@Transient 表示跳过序列化，与其他序列化配置注解互斥。\n` +
-          `请移除 @Transient 或移除其他序列化注解。`
+          `请移除 @Transient 或移除其他序列化注解。`,
+          ErrorCodes.ANNOTATION_CONFLICT
         );
       }
     }

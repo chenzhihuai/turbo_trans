@@ -16,6 +16,7 @@
 import * as Handlebars from 'handlebars';
 import { ConstructorParam, DeserializationMode, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class HandlebarsTemplateEngine {
   private readonly templates = new Map<string, HandlebarsTemplateDelegate>();
@@ -31,7 +32,7 @@ export class HandlebarsTemplateEngine {
   render(templateName: string, context: any): string {
     const template = this.templates.get(templateName);
     if (!template) {
-      throw new Error(`Template '${templateName}' not found. Available templates: [${Array.from(this.templates.keys()).join(', ')}]`);
+      throw new CustomError(`Template '${templateName}' not found. Available templates: [${Array.from(this.templates.keys()).join(', ')}]`, ErrorCodes.TEMPLATE_NOT_FOUND);
     }
 
     return template(context);
@@ -47,7 +48,7 @@ export class HandlebarsTemplateEngine {
       const strictTemplate = this.loadTemplateFromString(strictTemplateContent);
       this.templates.set(DeserializationMode.STRICT, strictTemplate);
     } catch (error) {
-      throw new Error(`Failed to register template ${error instanceof Error ? error.message : String(error)}`);
+      throw new CustomError(`Failed to register template ${error instanceof Error ? error.message : String(error)}`, ErrorCodes.TEMPLATE_REGISTER_FAIL);
     }
   }
 

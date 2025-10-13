@@ -64,7 +64,6 @@ export class ImportRewriteServiceImpl implements IImportRewriteService {
         );
         successCount++;
       } catch (error: any) {
-        Logger.error(`重写文件导入失败: ${filePath}, 错误: ${error.message}\n${error.stack}`);
         errorCount++;
       }
     }

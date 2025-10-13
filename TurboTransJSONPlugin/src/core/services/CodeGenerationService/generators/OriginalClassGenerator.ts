@@ -20,6 +20,7 @@ import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
+import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 
 export class OriginalClassGenerator {
   private readonly project: Project;
@@ -94,7 +95,7 @@ export class OriginalClassGenerator {
     const contentWithoutImports = tempSourceFile.getFullText();
     
     if (!contentWithoutImports || contentWithoutImports.trim().length === 0) {
-      throw new Error(`Source file content is empty for ${originalFilePath}`);
+      throw new CustomError(`Source file content is empty for ${originalFilePath}`, ErrorCodes.INVALID_FILE_CONTENT);
     }
 
     Logger.debug(`成功拷贝 ${originalFilePath} 文件内容并替换import语句`);
@@ -262,16 +263,11 @@ export class OriginalClassGenerator {
     const registry = TypeHandlerRegistry.getInstance();
     const handler = registry.getHandlerForKind(prop.type.kind);
 
-    try {
-      // TO_SENDABLE: 普通对象 -> Sendable对象
-      return handler.generatePropertyConversion(
-        prop.type,
-        sourceValue,
-        ConversionDirection.TO_SENDABLE
-      );
-    } catch (error) {
-      Logger.error(`生成属性转换代码失败: ${error}`);
-      return sourceValue;
-    }
+    // TO_SENDABLE: 普通对象 -> Sendable对象
+    return handler.generatePropertyConversion(
+      prop.type,
+      sourceValue,
+      ConversionDirection.TO_SENDABLE
+    );
   }
 }

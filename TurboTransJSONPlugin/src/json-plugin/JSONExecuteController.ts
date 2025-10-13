@@ -24,6 +24,7 @@ import { CleanTask } from './tasks/CleanTask';
 import { GenerateTask } from './tasks/GenerateTask';
 import { WatchTask } from './tasks/WatchTask';
 import SerializationPathUtil from '../core/utils/SerializationPathUtil';
+import { CustomError, ErrorCodes } from '../core/utils/CustomError';
 
 export class JSONExecuteController  {
   private readonly node: HvigorNode;
@@ -74,14 +75,24 @@ export class JSONExecuteController  {
       this.node.registerTask({
         name: task.taskName,
         run: async () => {
-          TempSerializerGenerator.getInstance().init(targetContext)
-          Logger.info(`${task.taskName} run`);
-          const result = task.run(targetContext)
-          TempSerializerGenerator.getInstance().saveFile()
-          if (result instanceof Promise) {
-            await result
+          try {
+            Logger.info(`${task.taskName} run`);
+            TempSerializerGenerator.getInstance().init(targetContext)
+            const result = task.run(targetContext)
+            TempSerializerGenerator.getInstance().saveFile()
+            if (result instanceof Promise) {
+              await result
+            }
+            Logger.info(`${task.taskName} end`);
+          } catch (error) {
+            if (error instanceof CustomError) {
+              Logger.error(`Error: ${error.constructor.name}: ${error.code} ${error.message}\n${error.stack}`);
+            } else {
+              const err = error as Error;
+              Logger.error(`Error: ${err.constructor.name}: ${ErrorCodes.INTERNAL_ERROR} ${err.message}\n${err.stack}`);
+            }
+            throw new Error('serialization execute failed');
           }
-          Logger.info(`${task.taskName} end`);
         },
         dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
         postDependencies: task.postDependencies.map(dep => `${target.getTargetName()}@${dep}`)

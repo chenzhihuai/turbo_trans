@@ -3,6 +3,7 @@ import { PropertyKind, TypeStructure, SerializerMetadata, TypeKind, EnumDetails 
 import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 import { BaseTypeHandler } from './BaseTypeHandler';
 import { ITypeHandler } from './ITypeHandler';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 class EnumHandler extends BaseTypeHandler implements ITypeHandler {
   readonly name = 'EnumHandler';
@@ -37,7 +38,7 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
       .findDefinition(enumName, typeRef.getSourceFile());
 
     if (!typeDependency || typeDependency.typeKind !== TypeKind.ENUM) {
-      throw new Error(`Not an enum type: ${enumName}`);
+      throw new CustomError(`Not an enum type: ${enumName}`, ErrorCodes.IS_NOT_ENUM);
     }
 
     const enumDetails = typeDependency.details as EnumDetails;
@@ -56,7 +57,7 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
     if (!structure.enumDetails) {
-      throw new Error('EnumHandler: missing enumDetails in structure');
+      throw new CustomError('EnumHandler: missing enumDetails in structure', ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
     }
 
     const enumName = structure.sourceText;
@@ -78,7 +79,7 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
 
   generateInstantiation(structure: TypeStructure): string {
     if (!structure.enumDetails) {
-      throw new Error('EnumHandler: missing enumDetails for instantiation');
+      throw new CustomError('EnumHandler: missing enumDetails for instantiation', ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
     }
 
     const enumType = structure.enumDetails.valueType;
@@ -92,7 +93,7 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
 
   generateTypeDeclaration(structure: TypeStructure): string {
     if (!structure.enumDetails) {
-      throw new Error('EnumHandler: missing enumDetails for type declaration');
+      throw new CustomError('EnumHandler: missing enumDetails for type declaration', ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
     }
 
     const valueType = structure.enumDetails.valueType;
