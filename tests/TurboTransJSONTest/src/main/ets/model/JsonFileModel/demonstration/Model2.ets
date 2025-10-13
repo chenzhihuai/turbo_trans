@@ -18,8 +18,8 @@ import { Person } from '../../Person';
 /**
  * @brief Model2.
  * Demonstrates:
- *   1、How to handle default value in coarse/precise deserialization.
- *   2、How to handle required property in coarse/precise deserialization.
+ *   1、How to handle default value in performance/strict deserialization.
+ *   2、How to handle required property in performance/strict deserialization.
  *   3、How to handle non-negative integer element name when build serial descriptor.
  *   4、Introduce the new OptionalSerializer and NullableSerializer.
  *   5、`isOptional` property is deprecated when building serial descriptor.

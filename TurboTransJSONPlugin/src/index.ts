@@ -23,7 +23,7 @@ const PLUGIN_ID = StringConstants.PLUGIN_ID;
 const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = {
   ignoreModuleNames: [],
   scanDir: PathConstants.DEFAULT_SCAN_DIRS,
-  deserializationMode: DeserializationMode.COARSE,
+  deserializationMode: DeserializationMode.PERFORMANCE,
 };
 
 export function serializationJsonGenerator(hvigor: Hvigor,
@@ -38,7 +38,7 @@ export function serializationJsonGenerator(hvigor: Hvigor,
 
 class SerializationPluginManager {
   private static instance: SerializationPluginManager | null;
-  private moduleExecuteControllers: Set<JSONExecuteController> = new Set();
+  private moduleExecuteControllers: Set<JSONExecuteController> = new Set(); // 每个模块对应的JSON插件
 
   private constructor(hvigor: Hvigor) {
     this.setupHvigorHooks(hvigor);

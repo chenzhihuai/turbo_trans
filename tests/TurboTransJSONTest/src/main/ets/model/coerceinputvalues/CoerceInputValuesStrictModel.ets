@@ -16,10 +16,10 @@ import { Serializable } from '@hadss/turbo-trans-core';
 import { CoerceInputValuesBaseModel } from './CoerceInputValuesBaseModel';
 
 /**
- * @brief A class that demonstrates for coerceInputValues option, deserialization in `precise` mode.
+ * @brief A class that demonstrates for coerceInputValues option, deserialization in `strict` mode.
  */
-@Serializable({ deserializationMode: 'coarse' })
-export class CoerceInputValuesCoarseModel extends CoerceInputValuesBaseModel {
+@Serializable({ deserializationMode: 'strict' })
+export class CoerceInputValuesStrictModel extends CoerceInputValuesBaseModel {
   constructor(age: number) {
     super(age);
   }

@@ -42,7 +42,7 @@ class NumberKindModelSerializer extends Serializer<NumberKindModel> {
 /**
  * @brief A model that serializes to `number` kind.
  */
-@Serializable({ with: NumberKindModelSerializer.INSTANCE, deserializationMode: 'coarse' })
+@Serializable({ with: NumberKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class NumberKindModel {
   value: number;
 

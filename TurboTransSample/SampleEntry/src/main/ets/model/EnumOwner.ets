@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
 /**
  * @brief A class that owns some enum properties.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class EnumOwner {
   /**
    * The habit of the owner.

@@ -116,7 +116,7 @@ function ExternalMethodDecorator(): MethodDecorator {
 }
 
 @ExternalClassDecorator()
-@Serializable({ generateSendable: true, deserializationMode: 'coarse' })
+@Serializable({ generateSendable: true, deserializationMode: 'performance' })
 export class CannotOptimize1 {
 }
 

@@ -91,7 +91,7 @@ export class SerializerGenerator {
       result.decorators?.serializable?.deserializationMode || ConfigManager.getInstance().getConfig().deserializationMode
 
     // PreciseTemplate 需要的额外导入
-    if(deserializationMode === DeserializationMode.PRECISE) {
+    if(deserializationMode === DeserializationMode.STRICT) {
       this.importManager.registerCoreImports([
         'SerializationError', 'SerializationErrorCodes',
         'TypeUtils', 'DecodedElementIndex', 'TurboTransLogger'

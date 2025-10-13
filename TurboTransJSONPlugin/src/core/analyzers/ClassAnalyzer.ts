@@ -147,9 +147,9 @@ export class ClassAnalyzer {
             // 处理 with 参数，存储完整的表达式文本
             _with = initializer.getText();
           } else if (propertyName === 'deserializationMode' && initializer) {
-            // 处理 deserializationMode 参数：'coarse' | 'precise'
+            // 处理 deserializationMode 参数：'performance' | 'strict'
             const modeText = initializer.getText().replace(/['"]/g, ''); // 去掉引号
-            if (modeText === DeserializationMode.COARSE || modeText === DeserializationMode.PRECISE) {
+            if (modeText === DeserializationMode.PERFORMANCE || modeText === DeserializationMode.STRICT) {
               deserializationMode = modeText as DeserializationMode;
             }
           }

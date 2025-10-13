@@ -18,7 +18,7 @@ import { Habit } from './EnumOwner';
 /**
  * @brief A class that demonstrates for coerceInputValues option.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class CoerceInputValuesModel {
   /**
    * The name.

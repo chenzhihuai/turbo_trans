@@ -20,8 +20,8 @@ import SerializationPathUtil from '../utils/SerializationPathUtil';
 export class HandlebarsTemplateEngine {
   private readonly templates = new Map<string, HandlebarsTemplateDelegate>();
 
-  private readonly CoarseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerCoarseTemplate.hbs');
-  private readonly PreciseTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerPreciseTemplate.hbs');
+  private readonly performanceTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerPerformanceTemplate.hbs');
+  private readonly strictTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerStrictTemplate.hbs');
 
   constructor() {
     this.registerBuiltinHelpers();
@@ -39,13 +39,13 @@ export class HandlebarsTemplateEngine {
 
   registerTemplate(): void {
     try {
-      const coarseTemplateContent = SerializationPathUtil.readFileSync(this.CoarseTemplatePath).toString()
-      const coarseTemplate = this.loadTemplateFromString(coarseTemplateContent);
-      this.templates.set(DeserializationMode.COARSE, coarseTemplate);
+      const performanceTemplateContent = SerializationPathUtil.readFileSync(this.performanceTemplatePath).toString()
+      const performanceTemplate = this.loadTemplateFromString(performanceTemplateContent);
+      this.templates.set(DeserializationMode.PERFORMANCE, performanceTemplate);
 
-      const preciseTemplateContent = SerializationPathUtil.readFileSync(this.PreciseTemplatePath).toString()
-      const preciseTemplate = this.loadTemplateFromString(preciseTemplateContent);
-      this.templates.set(DeserializationMode.PRECISE, preciseTemplate);
+      const strictTemplateContent = SerializationPathUtil.readFileSync(this.strictTemplatePath).toString()
+      const strictTemplate = this.loadTemplateFromString(strictTemplateContent);
+      this.templates.set(DeserializationMode.STRICT, strictTemplate);
     } catch (error) {
       throw new Error(`Failed to register template ${error instanceof Error ? error.message : String(error)}`);
     }

@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
 /**
  * @brief A model that holds an `undefined` type property.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class UndefinedPropertyOwner {
   p0: undefined;
 

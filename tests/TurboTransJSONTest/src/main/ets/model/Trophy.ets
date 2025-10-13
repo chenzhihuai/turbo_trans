@@ -17,7 +17,7 @@ import { Serializable } from "@hadss/turbo-trans-core";
 /**
  * @brief Represent a trophy.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class Trophy {
   /**
    * The name of the trophy.

@@ -17,7 +17,7 @@ import { Required, Serializable, Transient } from '@hadss/turbo-trans-core';
 /**
  * @brief A complex class intent to demonstrate explictNulls and ignoreUnknownKeys.
  */
-@Serializable({ deserializationMode: 'precise' })
+@Serializable({ deserializationMode: 'strict' })
 export class StrictModeComplexModel {
   name: string;
   age: number;

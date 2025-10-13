@@ -52,8 +52,8 @@ export enum PropertyKind {
 }
 
 export enum DeserializationMode {
-  COARSE = 'coarse',
-  PRECISE = 'precise'
+  PERFORMANCE = 'performance', // 性能模式
+  STRICT = 'strict' // 严格模式
 }
 
 // ============= 第一层：类分析结果 =============

@@ -91,5 +91,5 @@ export interface SerializableOptions {
    *
    * @default 'performance'
    */
-  deserializationMode?: 'coarse' | 'precise';
+  deserializationMode?: 'performance' | 'strict';
 }

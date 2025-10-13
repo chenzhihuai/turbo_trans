@@ -42,7 +42,7 @@ class BigintKindModelSerializer extends Serializer<BigintKindModel> {
 /**
  * @brief A model that serializes to `bigint` kind.
  */
-@Serializable({ with: BigintKindModelSerializer.INSTANCE, deserializationMode: 'coarse' })
+@Serializable({ with: BigintKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class BigintKindModel {
   value: bigint;
 

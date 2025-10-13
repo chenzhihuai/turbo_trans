@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
 /**
  * @brief A simple class containing undefined union type property.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class ModelWithUndefinedUnionTypeProperty {
   property: string | undefined = 'Hello world';
 }

@@ -17,11 +17,11 @@ import { ITJSON, json } from '@hadss/turbo-trans-json';
 import { describe, expect, it } from '@ohos/hypium';
 import { CoerceInputValuesBaseModel } from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesBaseModel';
 import {
-  CoerceInputValuesCoarseModel
-} from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesCoarseModel';
+  CoerceInputValuesPerformanceModel
+} from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesPerformanceModel';
 import {
-  CoerceInputValuesPreciseModel
-} from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesPreciseModel';
+  CoerceInputValuesStrictModel
+} from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesStrictModel';
 import { Habit } from '../../../../main/ets/model/EnumOwner';
 
 export default function CoerceInputValuesTest() {
@@ -37,27 +37,27 @@ export default function CoerceInputValuesTest() {
     const decodeNullNameCases: readonly TestCase[] = [
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: { type: 'success', propertyValue: null }
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: null }
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: { type: 'success', propertyValue: null }
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: 'default value' }
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -67,7 +67,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -77,7 +77,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -87,7 +87,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: 'default value' }
       },
     ];
@@ -99,27 +99,27 @@ export default function CoerceInputValuesTest() {
     const decodeBooleanNameCases: readonly TestCase[] = [
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: { type: 'success', propertyValue: true }
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: { type: 'success', propertyValue: true }
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -129,7 +129,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -139,7 +139,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -149,7 +149,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -166,7 +166,7 @@ export default function CoerceInputValuesTest() {
     const decodeInvalidStringHabitCases: readonly TestCase[] = [
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -176,7 +176,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -186,7 +186,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -196,12 +196,12 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: Habit.HAVE_FUN }
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -211,7 +211,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -221,7 +221,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -231,7 +231,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: Habit.HAVE_FUN }
       },
     ];
@@ -243,7 +243,7 @@ export default function CoerceInputValuesTest() {
     const decodeBooleanHabitCases: readonly TestCase[] = [
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -253,7 +253,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -263,7 +263,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -273,7 +273,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'InvalidEnumMember',
@@ -283,7 +283,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -293,7 +293,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -303,7 +303,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -313,7 +313,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'TypeMismatch',
@@ -330,7 +330,7 @@ export default function CoerceInputValuesTest() {
     const decodeNullCoolCases: readonly TestCase[] = [
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'NoValidUnionTypeMember',
@@ -340,7 +340,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'NoValidUnionTypeMember',
@@ -350,7 +350,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'NoValidUnionTypeMember',
@@ -360,12 +360,12 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: false, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'NoValidUnionTypeMember',
@@ -375,7 +375,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: false }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
           errorName: 'NoValidUnionTypeMember',
@@ -385,7 +385,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'coarse',
+        deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
           errorName: 'NoValidUnionTypeMember',
@@ -395,7 +395,7 @@ export default function CoerceInputValuesTest() {
       },
       {
         hmjson: json({ verifyType: true, coerceInputValues: true }),
-        deserializationMode: 'precise',
+        deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
     ];
@@ -413,7 +413,7 @@ function testSinglePropertyScaffold(
   toDecode: string,
   testingPropertyName: keyof CoerceInputValuesBaseModel
 ) {
-  const deserializationModeClause = testCase.deserializationMode === 'coarse' ? 'Coarse' : 'Precise';
+  const deserializationModeClause = testCase.deserializationMode === 'performance' ? 'Performance' : 'Strict';
   const verifyTypeWithClause = testCase.hmjson.options.verifyType ? 'with' : 'without';
   const coerceInputValuesWithClause = testCase.hmjson.options.coerceInputValues ? 'with' : 'without';
   const resultClause = testCase.result.type === 'success' ?
@@ -423,8 +423,8 @@ function testSinglePropertyScaffold(
   it(`${testCaseNamePrefix}_in${deserializationModeClause}Mode_${verifyTypeWithClause}VerifyType_${coerceInputValuesWithClause}CoerceInputValues_${resultClause}`,
     0,
     () => {
-      const typeKey: ClassKey<CoerceInputValuesBaseModel> = testCase.deserializationMode === 'coarse' ?
-        CoerceInputValuesCoarseModel : CoerceInputValuesPreciseModel;
+      const typeKey: ClassKey<CoerceInputValuesBaseModel> = testCase.deserializationMode === 'performance' ?
+        CoerceInputValuesPerformanceModel : CoerceInputValuesStrictModel;
       if (testCase.result.type === 'success') {
         const decoded = testCase.hmjson.decodeFromString<CoerceInputValuesBaseModel>(toDecode, typeKey);
         expect((decoded as object)[testingPropertyName]).assertEqual(testCase.result.propertyValue);
@@ -443,7 +443,7 @@ function testSinglePropertyScaffold(
 
 interface TestCase {
   hmjson: ITJSON,
-  deserializationMode: 'coarse' | 'precise',
+  deserializationMode: 'performance' | 'strict',
   result: Result
 }
 

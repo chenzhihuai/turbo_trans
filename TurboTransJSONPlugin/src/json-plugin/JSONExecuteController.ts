@@ -75,11 +75,13 @@ export class JSONExecuteController  {
         name: task.taskName,
         run: async () => {
           TempSerializerGenerator.getInstance().init(targetContext)
+          Logger.info(`${task.taskName} run`);
           const result = task.run(targetContext)
           TempSerializerGenerator.getInstance().saveFile()
           if (result instanceof Promise) {
             await result
           }
+          Logger.info(`${task.taskName} end`);
         },
         dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
         postDependencies: task.postDependencies.map(dep => `${target.getTargetName()}@${dep}`)
