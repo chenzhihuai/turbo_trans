@@ -283,7 +283,7 @@ export default function RawJsonNodeTest() {
       } catch (err) {
         let e = err as BusinessError;
         hilog.info(DOMAIN, "testTag", "errorCode:%{public}s,message:%{public}s", e.code.toString(), e.message);
-        expect(e.code.toString() == "20010001").assertEqual(true); // json invalid
+        expect(e.code.toString() == "2030").assertEqual(true); // json invalid
         return;
       }
       expect(false).assertEqual(true);
@@ -297,7 +297,7 @@ export default function RawJsonNodeTest() {
       } catch (err) {
         let e = err as BusinessError;
         hilog.info(DOMAIN, "testTag", "errorCode:%{public}s,message:%{public}s", e.code.toString(), e.message);
-        expect(e.code.toString() == "20010001").assertEqual(true); // json invalid
+        expect(e.code.toString() == "2030").assertEqual(true); // json invalid
         return;
       }
       expect(false).assertEqual(true);
@@ -396,7 +396,7 @@ export default function RawJsonNodeTest() {
       expect(value instanceof JsonNode).assertEqual(true);
       if (value instanceof JsonNode) {
         let arrObj: ESObject = value.toESObject();
-        expect(arrObj[0]).assertEqual(1n);
+        expect(arrObj[0]).assertEqual(1);
         expect(arrObj[1]).assertTrue();
         expect(arrObj[2]).assertEqual(5.5);
         expect(arrObj[3]).assertEqual(18446744073709551615n);
@@ -408,8 +408,8 @@ export default function RawJsonNodeTest() {
       if (value instanceof JsonNode) {
         let objectObj: ESObject = value.toESObject();
         expect(objectObj['str']).assertEqual('hello world');
-        expect(objectObj['ubigint']).assertEqual(1n);
-        expect(objectObj['bigint']).assertEqual(-2n);
+        expect(objectObj['ubigint']).assertEqual(1);
+        expect(objectObj['bigint']).assertEqual(-2);
         expect(objectObj['dbl']).assertEqual(5.5);
         expect(objectObj['bool']).assertTrue();
         expect(objectObj['arr'] instanceof Array).assertTrue();

@@ -20,7 +20,7 @@
 
 namespace json_utils {
 /**
- * 将JSON字符串反序列化为ESObject对象
+ * Deserialize a JSON string into an ESObject object.
  * @param env
  * @param info
  * @return
@@ -28,7 +28,7 @@ namespace json_utils {
 napi_value Parse(napi_env env, napi_callback_info info);
 
 /**
- * 将ArrayBuffer中的JSON数据增量解析为ESObject对象
+ * Incrementally parse JSON data from an ArrayBuffer into an ESObject object.
  * @param enc
  * @param info
  * @return
@@ -36,7 +36,7 @@ napi_value Parse(napi_env env, napi_callback_info info);
 napi_value ParseInc(napi_env enc, napi_callback_info info);
 
 /**
- * 异步操作：将ArrayBuffer中的JSON数据增量解析为ESObject对象
+ * Asynchronous operation: incrementally parse JSON data from an ArrayBuffer into an ESObject object.
  * @param enc
  * @param info
  * @return
@@ -44,7 +44,7 @@ napi_value ParseInc(napi_env enc, napi_callback_info info);
 napi_value ParseIncAsync(napi_env enc, napi_callback_info info);
 
 /**
- * 将ESObject对象序列化为JSON字符串
+ * Serialize an ESObject object into a JSON string.
  * @param env
  * @param info
  * @return
@@ -52,7 +52,7 @@ napi_value ParseIncAsync(napi_env enc, napi_callback_info info);
 napi_value Stringify(napi_env env, napi_callback_info info);
 
 /**
- * 将ESObject对象序列化为ArrayBuffer
+ * Serialize an ESObject object into an ArrayBuffer.
  * @param env
  * @param info
  * @return
@@ -60,7 +60,7 @@ napi_value Stringify(napi_env env, napi_callback_info info);
 napi_value StringifyToBuffer(napi_env env, napi_callback_info info);
 
 /**
- * 将JSON字符串反序列化为ESObject对象，携带FLAG信息
+ * Deserialize a JSON string into an ESObject object with FLAG.
  * @param env
  * @param info
  * @return
@@ -68,7 +68,7 @@ napi_value StringifyToBuffer(napi_env env, napi_callback_info info);
 napi_value ParseWithOptions(napi_env env, napi_callback_info info);
 
 /**
- * 将ArrayBuffer中的JSON数据增量解析为ESObject对象，携带FLAG信息
+ * Incrementally parse JSON data from an ArrayBuffer into an ESObject object with FLAG.
  * @param enc
  * @param info
  * @return
@@ -76,7 +76,7 @@ napi_value ParseWithOptions(napi_env env, napi_callback_info info);
 napi_value ParseIncWithOptions(napi_env enc, napi_callback_info info);
 
 /**
- * 异步操作：将ArrayBuffer中的JSON数据增量解析为ESObject对象，携带FLAG信息
+ * Asynchronous operation: incrementally parse JSON data from an ArrayBuffer into an ESObject object with FLAG.
  * @param enc
  * @param info
  * @return
@@ -84,7 +84,7 @@ napi_value ParseIncWithOptions(napi_env enc, napi_callback_info info);
 napi_value ParseIncAsyncWithOptions(napi_env enc, napi_callback_info info);
 
 /**
- * 将ESObject对象序列化为JSON字符串，携带FLAG信息
+ * Serialize an ESObject object into a JSON string with FLAG.
  * @param env
  * @param info
  * @return
@@ -92,7 +92,7 @@ napi_value ParseIncAsyncWithOptions(napi_env enc, napi_callback_info info);
 napi_value StringifyWithOptions(napi_env env, napi_callback_info info);
 
 /**
- * 将ESObject对象序列化为ArrayBuffer，携带FLAG信息
+ * Serialize an ESObject object into an ArrayBuffer with FLAG.
  * @param env
  * @param info
  * @return
