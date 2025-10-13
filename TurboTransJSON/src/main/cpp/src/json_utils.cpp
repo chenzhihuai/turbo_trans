@@ -57,7 +57,7 @@ napi_value json_utils::Parse(napi_env env, napi_callback_info info)
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_ONE) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     return ParseJson(env, args[0], NO_FLAG);
@@ -71,7 +71,7 @@ napi_value json_utils::ParseWithOptions(napi_env env, napi_callback_info info)
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_TWO) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     uint32_t flag;
@@ -88,7 +88,7 @@ napi_value json_utils::Stringify(napi_env env, napi_callback_info info)
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_ONE) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     return json_implement::Stringify(env, args[0], NO_FLAG);
@@ -102,7 +102,7 @@ napi_value json_utils::StringifyToBuffer(napi_env env, napi_callback_info info)
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_ONE) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     return json_implement::StringifyToBuffer(env, args[0], NO_FLAG);
@@ -116,7 +116,7 @@ napi_value json_utils::StringifyWithOptions(napi_env env, napi_callback_info inf
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_TWO) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     uint32_t flag;
@@ -133,7 +133,7 @@ napi_value json_utils::StringifyToBufferWithOptions(napi_env env, napi_callback_
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_TWO) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     uint32_t flag;
@@ -147,7 +147,7 @@ napi_value ParseInc(napi_env env, napi_value arg0, uint32_t flag)
     bool isArrayBuffer = false;
     HANDLE_NAPI_ERROR(env, napi_is_arraybuffer(env, arg0, &isArrayBuffer));
     if (!isArrayBuffer) {
-        HANDLE_NAPI_ERROR(env, napi_param_type_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_TYPE_ERROR);
     }
     
     void *data = nullptr;
@@ -165,7 +165,7 @@ napi_value json_utils::ParseInc(napi_env env, napi_callback_info info)
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_ONE) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     return ParseInc(env, args[0], NO_FLAG);
@@ -179,7 +179,7 @@ napi_value json_utils::ParseIncWithOptions(napi_env env, napi_callback_info info
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     
     if (argc < PARAMETER_TWO) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     uint32_t flag;
@@ -192,9 +192,12 @@ void parseIncAsync(napi_env env, void* data)
 {
     AsyncData* asyncData = static_cast<AsyncData*>(data);
     yyjson_read_flag flg = asyncData->flag | YYJSON_READ_NOFLAG |
-                            YYJSON_READ_ALLOW_TRAILING_COMMAS | // 允许对象、数组的最后一个元素后有尾随逗号
-                            YYJSON_READ_ALLOW_INF_AND_NAN | // 允许识别 1e999, NaN, inf, -Infinity
-                            YYJSON_READ_BIGNUM_AS_RAW;  // 允许将超过 double 取值范围的数值表示为 raw string
+                            // Allow a trailing comma after the last element of an object or array.
+                            YYJSON_READ_ALLOW_TRAILING_COMMAS |
+                            // Allow recognition of 1e999, NaN, inf, and -Infinity.
+                            YYJSON_READ_ALLOW_INF_AND_NAN |
+                            // Allow numbers that exceed the double range to be represented as raw strings.
+                            YYJSON_READ_BIGNUM_AS_RAW;
     yyjson_util::unique_yyjson_incr_state state(yyjson_incr_new(asyncData->data,
         asyncData->byteLength, flg, nullptr));
 
@@ -237,7 +240,7 @@ void parseIncAsyncCompleted(napi_env env, napi_status status, void* data)
     AsyncData* asyncData = static_cast<AsyncData*>(data);
     if (asyncData->success && asyncData->doc != nullptr) {
         yyjson_val* root = yyjson_doc_get_root(asyncData->doc);
-        napi_value result = yyjson_util::YYJSONToNapi(env, root);
+        napi_value result = yyjson_util::YYJSONToNapi(env, root, DEFAULT);
         napi_resolve_deferred(env, asyncData->deferred, result);
     } else {
         napi_value error_msg;
@@ -256,7 +259,7 @@ napi_value ParseIncAsync(napi_env env, napi_value arg0, uint32_t flag)
     bool isArrayBuffer = false;
     HANDLE_NAPI_ERROR(env, napi_is_arraybuffer(env, arg0, &isArrayBuffer));
     if (!isArrayBuffer) {
-        HANDLE_NAPI_ERROR(env, napi_param_type_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_TYPE_ERROR);
     }
     
     void *data = nullptr;
@@ -284,7 +287,7 @@ napi_value json_utils::ParseIncAsync(napi_env env, napi_callback_info info)
     napi_value args[PARAMETER_ONE];
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     if (argc < PARAMETER_ONE) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     return ParseIncAsync(env, args[0], NO_FLAG);
@@ -297,7 +300,7 @@ napi_value json_utils::ParseIncAsyncWithOptions(napi_env env, napi_callback_info
     napi_value args[PARAMETER_TWO];
     HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
     if (argc < PARAMETER_TWO) {
-        HANDLE_NAPI_ERROR(env, napi_param_number_error);
+        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
     }
     
     uint32_t flag;

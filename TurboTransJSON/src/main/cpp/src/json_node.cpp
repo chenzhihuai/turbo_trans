@@ -92,7 +92,7 @@ void JsonNode::InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj)
             return;
         }
         if (memcpy_s(obj->array_buffer_data_, byte_length + YYJSON_PADDING_SIZE, data, byte_length) != EOK) {
-            HandleBoundsCheckError(env, json_error::memcpy_s_error, "memcpy_s failed while copying arraybuffer data.");
+            HandleBoundsCheckError(env, json_error::MEMCPY_S_ERROR, "memcpy_s failed while copying arraybuffer data.");
             return;
         }
     }
@@ -448,6 +448,22 @@ napi_value JsonNode::GetBoolean(napi_env env, napi_callback_info info)
     return result;
 }
 
+static napi_status CreateNapiValueFromUInt(napi_env env, uint64_t uintVal, napi_value* result)
+{
+    if (uintVal <= yyjson_util::numberMaxValue) {
+        return napi_create_int64(env, static_cast<int64_t>(uintVal), result);
+    }
+    return napi_create_bigint_uint64(env, uintVal, result);
+}
+
+static napi_status CreateNapiValueFromSInt(napi_env env, int64_t sintVal, napi_value* result)
+{
+    if (sintVal >= yyjson_util::numberMinValue && sintVal <= yyjson_util::numberMaxValue) {
+        return napi_create_int64(env, sintVal, result);
+    }
+    return napi_create_bigint_int64(env, sintVal, result);
+}
+
 napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue)
 {
     if (objValue == nullptr) {
@@ -455,14 +471,13 @@ napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objVal
     }
     napi_value result = nullptr;
     if (yyjson_is_str(objValue)) {
-        const char *str = yyjson_get_str(objValue);
-        napi_create_string_utf8(env, str, strlen(str), &result);
+        napi_create_string_utf8(env, unsafe_yyjson_get_str(objValue), NAPI_AUTO_LENGTH, &result);
     } else if (yyjson_is_uint(objValue)) {
-        napi_create_bigint_uint64(env, yyjson_get_uint(objValue), &result);
+        uint64_t uintVal = unsafe_yyjson_get_uint(objValue);
+        CreateNapiValueFromUInt(env, uintVal, &result);
     } else if (yyjson_is_sint(objValue)) {
-        napi_create_bigint_int64(env, yyjson_get_sint(objValue), &result);
-    } else if (yyjson_is_int(objValue)) {
-        napi_create_int32(env, yyjson_get_int(objValue), &result);
+        int64_t sintVal = unsafe_yyjson_get_sint(objValue);
+        CreateNapiValueFromSInt(env, sintVal, &result);
     } else if (yyjson_is_num(objValue)) {
         napi_create_double(env, yyjson_get_num(objValue), &result);
     } else if (yyjson_is_bool(objValue)) {
@@ -486,14 +501,12 @@ napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objVal
             return nullptr;
         }
         newObj->root_ = objValue;
-
         OH_LOG_DEBUG(LOG_APP, "Get napi value end");
     } else if (yyjson_is_null(objValue)) {
         napi_get_null(env, &result);
     } else {
         OH_LOG_WARN(LOG_APP, "Get napi value, obj is not bigint(%{public}d).", yyjson_get_type(objValue));
     }
-
     return result;
 }
 
@@ -841,7 +854,7 @@ napi_value JsonNode::ToESObject(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    return yyjson_util::YYJSONToNapi(env, obj->root_);
+    return yyjson_util::YYJSONToNapi(env, obj->root_, JSONNODE);
 }
 
 napi_value JsonNode::GetValue(napi_env env, napi_callback_info info)
