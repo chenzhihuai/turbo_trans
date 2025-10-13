@@ -2,7 +2,7 @@
 
 ## TJSON序列化接口
 
-TJSON作为鸿蒙系统JSON序列化/反序列化的核心接口，提供以下能力：
+TJSON 是 TurboTransJSON 框架的核心序列化接口，提供以下功能特性：
 
 - 支持对象与JSON字符串/缓冲区的双向转换
 - 支持异步操作与大文件流式处理
@@ -141,19 +141,6 @@ export class User {
 }
 ```
 
-## 核心接口 ITJSON
-
-ITJSON作为鸿蒙系统JSON序列化/反序列化的核心接口，提供序列化和反序列化等核心功能。
-
-```extendtypescript
-@Serializable()
-export class User {
-  name: string = '';
-  age: number = 0;
-  email: string = '';
-}
-```
-
 ## json方法
 
 **json(options: TJSONOptions = {}): ITJSON**
@@ -184,6 +171,10 @@ class JsonUtil {
   }
 }
 ```
+
+## 核心接口 ITJSON
+
+ITJSON接口通过json方法或者直接引用TJSON对象，提供JSON序列化和反序列化能力，详细接口如下：
 
 ### encodeToString
 
@@ -352,6 +343,7 @@ TJSON.streamDecodeAsync(buffer)
 
 ## 核心接口 JsonNode
 
+JsonNode对象创建方式，使用`TJSON.parseToJsonNodeFromBuffer`方法解码JSON字符串，使用如下：
 ```extendtypescript
 const jsonObjectStr = '{\n' +
   '\t\t"name": "kennen",\n' +
@@ -371,6 +363,9 @@ const jsonArrayStr = '[\n' +
   '\t\t}\n' +
   ']';
 const jsonNullStr = 'null';
+// 默认使用JSON对象
+const currentJsonStr = jsonObjectStr; // jsonObjectStr 或 jsonPrimitiveStr 或 jsonArrayStr
+this.jsonNode = TJSON.parseToJsonNodeFromBuffer(buffer.from(currentJsonStr).buffer);
 ```
 
 ### JsonNodeType
