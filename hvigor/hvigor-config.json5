@@ -1,5 +1,5 @@
 {
-  "modelVersion": "6.0.0",
+  "modelVersion": "5.0.0",
   "dependencies": {
     "@hadss/hmrouter-plugin": "^1.2.0-beta.1",
     "@hadss/turbo-trans-json-plugin": "file:../tpc/outputs/plugin/hadss-turbo-trans-json-plugin-1.0.0.tgz",
