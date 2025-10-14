@@ -240,7 +240,7 @@ export class User {
 
 ### 4.3 高级选项
 
-```extendtypescript
+``extendtypescript
 serializationJsonGenerator(hvigor, {
   // 基础配置
   ignoreModuleNames: [/** 不需要扫描的模块名，如"SomeModule" */],
@@ -255,33 +255,9 @@ serializationJsonGenerator(hvigor, {
 })
 ```
 
-## 5. 常见问题
+## 5. 完整示例
 
-### 5.1 编译错误处理
-
-**Q: 提示"找不到装饰器"错误**
-
-A: 确保已正确导入装饰器：
-
-```extendtypescript
-import { Serializable, SerialName, Required, Transient } from '@hadss/turbo-trans-core';
-```
-
-**Q: 生成的代码编译失败**
-
-A: 检查以下项目：
-1. `enableImportRewrite` 是否为 true
-2. `scanPaths` 是否包含正确路径
-3. `build-profile.json` 是否包含正确添加 sourceRoots
-
-### 5.2 使用注意事项
-
-1. **项目结构要求：** 源码文件应放置在配置的 `scanDir` 目录下
-2. **类型支持：** 复杂的高阶类型可能需要手动处理
-
-## 6. 完整示例
-
-### 6.1 项目结构
+### 5.1 项目结构
 
 ```
 ├─/src/main/ets                         
@@ -294,7 +270,7 @@ A: 检查以下项目：
 └── ...
 ```
 
-### 6.2 模型定义（User.ets）
+### 5.2 模型定义（User.ets）
 
 ```extendtypescript
 import { Serializable, SerialName, Required, Transient } from '@hadss/turbo-trans-core';
@@ -325,7 +301,7 @@ export class User {
 }
 ```
 
-### 6.3 hvigorfile.ts 配置
+### 5.3 hvigorfile.ts 配置
 
 ```extendtypescript
 import { hapTasks } from '@ohos/hvigor-ohos-plugin';
@@ -349,7 +325,7 @@ export default {
 }
 ```
 
-### 6.4 使用示例（MainPage.ets）
+### 5.4 使用示例（MainPage.ets）
 
 ```extendtypescript
 import { User, UserRole } from '../model/User';
@@ -380,9 +356,9 @@ struct MainPage {
 }
 ```
 
-### 6.5 构建和验证
+### 5.5 构建和验证
 
-```bash
+```
 # 构建项目
 hvigorw assembleHap
 
@@ -393,7 +369,7 @@ hvigorw assembleHap
 
 序列化插件额外提供命令，使用方式：
 
-```shell
+``shell
 hvigorw [taskNames...]
 ```
 
@@ -402,3 +378,52 @@ hvigorw [taskNames...]
 | `generateSerialization` | 生成序列化器 |
 | `cleanSerialization` | 清空生成的序列化器 |
 | `watchSerialization` | 监听 @Serializable 注解文件修改，重新生成序列化器 |
+
+## 6. 常见问题
+
+### 6.1 编译错误处理
+
+**Q: 提示"找不到装饰器"错误**
+
+A: 确保已正确导入装饰器：
+
+``extendtypescript
+import { Serializable, SerialName, Required, Transient } from '@hadss/turbo-trans-core';
+```
+
+**Q: 生成的代码编译失败**
+
+A: 检查以下项目：
+1. `enableImportRewrite` 是否为 true
+2. `scanPaths` 是否包含正确路径
+3. `build-profile.json` 是否包含正确添加 sourceRoots
+
+### 6.2 使用注意事项
+
+1. **项目结构要求：** 源码文件应放置在配置的 `scanDir` 目录下
+2. **类型支持：** 复杂的高阶类型可能需要手动处理
+
+## 7. 错误码
+
+| 错误码  | 枚举 | 英文描述 | 中文描述                                           |
+|------|--|--|------------------------------------------------|
+| 3000 | INTERNAL_ERROR | Internal unknown error | 内部未知错误                                         |
+| 3011 | TEMPLATE_NOT_FOUND | Template not found	 | 没有找到模板                                         |
+| 3012 | TEMPLATE_REGISTER_FAIL | Performance and strict mode template registration failed	 | 性能和严格模式模板注册失败                                  |
+| 3021 | ROOT_DIRECTROY_NOT_FOUND | Source root directory lookup failed | 源码根目录查找失败                                      |
+| 3022 | INVALID_OUTPUT_FAIL | Template file output path is invalid	 | 模板文件输出路径无效                                     |
+| 3023 | INVALID_FILE_CONTENT | File content is invalid, e.g. empty | 查找文件内容无效，例如为空的时候                               |
+| 3031 | HANDLER_NOT_FOUND | Data type corresponding handler processor lookup failed | 数据类型对应handler处理器查找失败                           |
+| 3032 | CLASS_DECLARATION_NOT_FOUND | ClassDeclaration not found for the class (ts-morph concept for obtaining class basic information) | 未查找到类对应ClassDeclaration（ts-morph库的概念，用于获取类的基本信息） |
+| 3033 | IS_NOT_ENUM | Enum parser resolved a non-enum type | 枚举解析器解析到非枚举类型                                  |
+| 3034 | ENUM_STRUCTURE_NOT_FOUND | Enum type corresponding structure parsing structure not found | 未查找到枚举类型对应structure解析结构                        |
+| 3041 | TYPE_NOT_SUPPORT | Custom class property field type not supported | 自定义类中属性字段类型不支持                                 |
+| 3042 | LITERAL_NOT_SOPPORT | Literal type not supported | 字面量类型不支持                                       |
+| 3043 | TRANSIENT_ATTR_OPTIONAL | @Transient decorated property must be optional or have a default value | @Transient装饰属性必须是可选，或者存在默认值                    |
+| 3044 | ANNOTATION_CONFLICT | Multiple Serialization property decorators exist on the same property | 同一个属性存在多个Serialization属性装饰器                    |
+| 3051 | UNEXPECTED_GENERIC | Unsupported generic definition | 不支持的泛型定义                                       |
+| 3052 | GENERIC_NOT_MATCH | Number of defined generics does not match | 定义的泛型个数不匹配                                     |
+| 3061 | UNION_STRUCTURE_NOT_FOUND | Union type corresponding structure parsing structure not found | 未查找到联合类型对应structure解析结构                        |
+| 3062 | UNION_EXPEDTED_TWO | When a union type has one part undefined or null, the generic length is 2, and the other part can support a custom class with generic parameters | 当联合类型一部分undefined或者nul时，泛型长度为2，另一部分可以支持带泛型参数的自定义class |
+| 3063 | UNION_INNER_NOT_FOUND | When a union type has one part undefined or null with generic length of 2, the other non-null or non-undefined part definition was not found | 当联合类型一部分undefined或者nul时，泛型长度为2时，未查找到另一部分非null或者undefined定义 |
+| 3071 | REWRITE_IMPORT_FAIL | Failed to rewrite source file import | 重写源文件import失败                                  |

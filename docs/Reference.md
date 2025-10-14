@@ -742,3 +742,89 @@ arrayNode.forEach((value: JsonNode, index: number) => {
   let jsonNode = value;
 });
 ```
+
+## 错误码
+### TurboTransJSON框架ArkTS错误码
+| 错误码 | 枚举 | 英文描述 | 中文描述 | 场景 |
+| -- | -- | -- | -- | -- |
+| 1000 | INTERNAL_ERROR | Internal Error. | 内部错误. | 全体场景 |
+| 1001 | DUPLICATED_SERIAL_NAME | Duplicated serial name detected during registration. | 注册期间检测到重复的序列化名称. | 注册期间 |
+| 1002 | TYPE_INFO_NOT_SPECIFIED | No type information was provided for type without a constructor (e.g. primitive types) during serialization. | 序列化无构造器的类型(如基础类型)的值时, 未指定其类型信息. | 调用encodeToString等方法时 |
+| 1003 | GENERIC_PARAMETER_TYPE_INFO_INSUFFICIENT | Insufficient type information for generic parameters. | 泛型参数类型信息不完整. | 调用encodeToString/decodeFromString等方法时 |
+| 1004 | SERIALIZER_ENTRY_NOT_REGISTERED | The serializer entry for specific type is not registered. | 指定类型的序列化器入口未注册. | 解析序列化器时 |
+| 1005 | DUPLICATED_SERIAL_DESCRIPTOR_ELEMENT_NAME | Duplicated serial descriptor element name detected during registration. | 注册期间检测到重复的序列化描述符的元素名称. | 序列化器中构建序列化描述符时 |
+| 1100 | INVALID_ENUM_VALUE | Encounter invalid enum value during serialization. | 序列化时遇到了无效的枚举值. | 序列化枚举类型时 |
+| 1101 | INVALID_ENUM_MEMBER | Encounter invalid enum member during deserialization. | 反序列化时遇到了无效的枚举成员. | 反序列化枚举类型时 |
+| 1110 | MAP_KEY_TYPE_MISMATCH | Map key type mismatch during deserialization | 反序列化时Map的键类型不匹配. | 反序列化Map时 |
+| 1111 | INVALID_MAP_KEY_TYPE | Cannot encode or decode a non-primitive kind key when `allowStructureMapKey` option is off. | 当`allowStructureMapKey`选项未启用时, 无法编解码非基础类型序列化类别的键. | 序列化/反序列化Map时 |
+| 1112 | ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH | Indicates that the number of elements in the tuple data to be serialized exceeds the number of available element serializers in the tuple serializer. | 序列化元祖数据时, 元祖数据的元素数量超过了元祖序列化器中的元素序列化器数量. | 序列化元祖时 |
+| 1113 | DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH | Indicating that the number of elements in the serialized tuple data exceeds the number of available element serializers in the tuple serializer. | 反序列化元祖数据时, 元祖的序列化数据中的元素数量超过了元祖序列化器中的元素序列化器数量. | 反序列化元祖时 |
+| 1200 | DECODE_TYPE_MISMATCH | Indicating that the decoding value's type does not match the expected type when `verifyType` option is on. | 说明当`verifyType`选项启用时, 要解码的值的类型与预期类型不匹配. | 反序列化验证类型时 |
+| 1300 | UNREGISTERED_SUBTYPE | Sub type is not registered within the scope of polymorphic root type. | 子类型未在多态根类型范围下注册. | 多态序列化/反序列化时 |
+| 1301 | POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA | Cannot add polymorphic type mark on non-object serialized data during serialization. | 序列化时无法在非对象序列化数据上添加多态类型标记. | 多态序列化时 |
+| 1302 | POLYMORPHIC_DESERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA | Cannot read polymorphic type mark on non-object serialized data during deserialization. | 反序列化时无法从非对象序列化数据上读取多态类型标记. | 多态反序列化时 |
+| 1303 | POLYMORPHIC_TYPE_MARK_MISSING | Polymorphic type mark is missing in the serialized data during deserialization. | 反序列化时多态类型标记在序列化数据中缺失. | 多态反序列化时 |
+| 1304 | INVALID_POLYMORPHIC_TYPE_MARK | Polymorphic type mark is not valid. | 多态类型标记无效. | 多态反序列化时 |
+| 1400 | INVALID_UNION_TYPE_VALUE | Invalid union type value detected during serialization or deserialization. | 序列化/反序列化时检测到无效的联合类型值. | 联合类型序列化/反序列化时 |
+| 1401 | NO_VALID_UNION_TYPE_MEMBER | Cannot process with any member of the union type during serialization or deserialization. | 序列化/反序列化时无法以联合类型的任一成员处理值. | 联合类型序列化/反序列化时 |
+| 1402 | UNION_TYPE_MARK_MISSING | Union type mark is missing in the serialized data. | 联合类型标记在序列化数据中缺失. | 联合类型反序列化时 |
+| 1403 | UNION_TYPE_MARK_UNREGISTERED | Serializer entry for union type mark value is not registered. | 联合类型标记的序列化器入口未注册. | 联合类型反序列化时 |
+| 1404 | UNION_TYPE_MARK_NOT_VALID | Cannot deserialize union type mark value's corresponding type via union type. | 无法以联合类型反序列化联合类型标记对应的类型. | 联合类型反序列化时 |
+| 1500 | CANNOT_BEGIN_STRUCTURE_ON_NON_STRUCTURE_KIND | Cannot begin structure on a non-structure kind during deserialization in `strict` mode. | 严格模式反序列化时, 无法在非结构化序列化类型上开启结构. | 严格模式反序列化时 |
+| 1501 | ENCOUNTER_UNKNOWN_KEY | Encountered unknown key during deserialization in `strict` mode when `ignoreUnknownKeys` option is off. | 严格模式反序列化时, 当`ignoreUnknownKeys`选项未开启时, 遇到了未知的键. | 严格模式反序列化时 |
+| 1502 | MISSING_REQUIRED_PROPERTY | Required property is not found in serialized data during deserialization in `strict` mode. | 严格模式反序列化时, 序列化数据中缺失必须的属性. | 严格模式反序列化时 |
+| 1600 | CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT | Cannot convert a non-generated sendable object to origin class object. | 无法将一个非生成的sendable对象转换为原始class对象. | 调用toOrigin方法时 |
+
+### TurboTransJSON框架Native错误码
+| 错误码| 枚举 | 英文描述  | 中文描述|
+|--|--|--| -- |
+| 2001 | napi_invalid_arg | Invalid argument passed to function. | 传递给函数的参数无效。 |
+| 2002 | napi_object_expected | Expected object but got different type. | 期望获取对象，但是得到其他类型。 |
+| 2003 | napi_string_expected | Expected string but got different type. | 期望获取字符串，但是得到其他类型。 |
+| 2004 | napi_name_expected | Expected string or Symbol for property name. | 属性名应为字符串或 Symbol。 |
+| 2005 | napi_function_expected | Expected function but got different type. | 期望获取函数，但是得到其他类型。 |
+| 2006 | napi_number_expected | Expected number but got different type. | 期望获取数值，但是得到其他类型。 |
+| 2007 | napi_boolean_expected | Expected boolean but got different type. | 期望获取布尔值，但是得到其他类型。 |
+| 2008 | napi_array_expected | Expected array but got different type. | 期望获取数组，但是得到其他类型。 |
+| 2009 | napi_generic_failure | Unspecified generic failure. | 未指定的一般性错误。 |
+| 2010 | napi_pending_exception | An exception is already pending. | 已有一个异常正在等待处理。 |
+| 2011 | napi_cancelled | Asynchronous operation was cancelled. | 异步操作已被取消。 |
+| 2012 | napi_escape_called_twice | Called napi_escape_handle twice on same handle. | 对同一个句柄重复调用了 napi_escape_handle。 |
+| 2013 | napi_handle_scope_mismatch | Handle scope mismatch detected. | 检测到句柄作用域不匹配。 |
+| 2014 | napi_callback_scope_mismatch | Callback scope mismatch detected. | 检测到回调作用域不匹配。 |
+| 2015 | napi_queue_full | Work queue is full. | 工作队列已满。 |
+| 2016 | napi_closing | Environment is closing and cannot complete operation. | 环境正在关闭，无法完成操作。 |
+| 2017 | napi_bigint_expected | Expected BigInt but got different type. | 期望获取大数，但是得到其他类型。 |
+| 2018 | napi_date_expected | Expected Date object but got different type. | 期望获取Date，但是得到其他类型。 |
+| 2019 | napi_arraybuffer_expected | Expected ArrayBuffer but got different type. | 期望获取ArrayBuffer，但是得到其他类型。 |
+| 2020 | napi_detachable_arraybuffer_expected | Expected detachable ArrayBuffer. | 期望一个可分离的 ArrayBuffer。 |
+| 2021 | napi_would_deadlock | Operation would cause deadlock. | 操作会导致死锁。 |
+| 2022 | napi_create_ark_runtime_too_many_envs | Exceeded maximum allowed environments. | 已超过允许的最大环境数量。 |
+| 2023 | napi_create_ark_runtime_only_one_env_per_thread | Only one environment per thread allowed. | 每个线程只允许一个环境。 |
+| 2024 | napi_destroy_ark_runtime_env_not_exist | Environment does not exist for destruction. | 要销毁的环境不存在。 |
+| 2025 | NAPI_PARAM_NUMBER_ERROR | Native input param number error. | 输入参数数量错误。 |
+| 2026 | NAPI_PARAM_TYPE_ERROR | Expected param type error. | 参数类型错误。 |
+| 2027 | NAPI_INVALID_RAW_STR | The error occurs when parsing a raw string that represents a number. | 在解析表示数字的原始字符串时发生错误。 |
+| 2028 | MEMCPY_S_ERROR | Call memcpy_s failed. | memcpy_s调用失败。 |
+| 2029 | SPRINTF_S_ERROR | Call sprintf_s failed. | sprintf_s调用失败。 |
+| 2030 | NO_YYJSON_ERROR_JSON_STR_INVALID | Input JSON string is invalid. | 输入的JSON字符串无效。 |
+| 2031 | NO_YYJSON_ERROR_PARAM_INVALID | An invalid parameter was provided to the function. | 传递给函数的参数无效。 |
+| 2032 | NO_YYJSON_ERROR_MEMORY_FAILED | Memory allocation failed during the operation. | 内存分配失败。 |
+| 2201 | YYJSON_READ_ERROR_INVALID_PARAMETER | Invalid parameter. | 参数无效。 |
+| 2202 | YYJSON_READ_ERROR_MEMORY_ALLOCATION | Memory allocation failed. | 内存分配失败。 |
+| 2203 | YYJSON_READ_ERROR_EMPTY_CONTENT | Input JSON string is empty. | 输入JSON字符串为空。 |
+| 2204 | YYJSON_READ_ERROR_UNEXPECTED_CONTENT | Unexpected content after document. | 文档结束后出现意外内容。 |
+| 2205 | YYJSON_READ_ERROR_UNEXPECTED_END | Unexpected end of input, the parsed part is valid. | 输入意外结束，但已解析的部分是有效的。 |
+| 2206 | YYJSON_READ_ERROR_UNEXPECTED_CHARACTER | Unexpected character inside the document. | 文档中出现了意外字符。 |
+| 2207 | YYJSON_READ_ERROR_JSON_STRUCTURE | Invalid JSON structure. | 无效的JSON结构。 |
+| 2208 | YYJSON_READ_ERROR_INVALID_COMMENT | Invalid comment. | 无效注释。 |
+| 2209 | YYJSON_READ_ERROR_INVALID_NUMBER | Invalid number. | 无效的数字。 |
+| 2210 | YYJSON_READ_ERROR_INVALID_STRING | Invalid string. | 无效的字符串。 |
+| 2211 | YYJSON_READ_ERROR_LITERAL | Invalid JSON literal. | 无效的JSON字面量。 |
+| 2212 | YYJSON_READ_ERROR_FILE_OPEN | Failed to open a file. | 文件打开失败。 |
+| 2213 | YYJSON_READ_ERROR_FILE_READ | Failed to read a file. | 文件读写失败。 |
+| 2214 | YYJSON_READ_ERROR_MORE | Incomplete input during incremental parsing. | 增量解析过程中输入不完整。 |
+| 2215 | YYJSON_CREATE_STATE_FAILED | Create yyjson_incr_state failed. | 创建yyjson_incr_state失败。 |
+| 2216 | YYJSON_CREATE_DOC_FAILED | Create yyjson_doc failed. | 创建yyjson_doc失败。 |
+| 2217 | YYJSON_DOC_TO_JSON_ERROR | Write a document to JSON string failed. | 将文档写入 JSON 字符串失败。 |
+| 2218 | YYJSON_INCR_READ_FAILED | IncrRead failed. The JSON file is incomplete. | 增量读取失败。JSON 文件不完整。 |
