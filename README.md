@@ -62,7 +62,6 @@ export default {
     serializationJsonGenerator(hvigor, {
       ignoreModuleNames: [/** 不需要扫描的模块名，如: 'SomeLibModule' */],
       scanDir: ['src/main/ets'],
-      saveGeneratedFile: false, // 是否保存生成的序列化文件
       deserializationMode: 'performance', // 反序列化模式，可选值: 'performance' | 'strict'
     }),
   ]

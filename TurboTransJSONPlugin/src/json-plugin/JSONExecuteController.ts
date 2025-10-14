@@ -25,6 +25,7 @@ import { GenerateTask } from './tasks/GenerateTask';
 import { WatchTask } from './tasks/WatchTask';
 import SerializationPathUtil from '../core/utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../core/utils/CustomError';
+import { TaskConstants } from './constants/TaskConstants';
 
 export class JSONExecuteController  {
   private readonly node: HvigorNode;
@@ -79,7 +80,10 @@ export class JSONExecuteController  {
             Logger.info(`${task.taskName} run`);
             TempSerializerGenerator.getInstance().init(targetContext)
             const result = task.run(targetContext)
-            TempSerializerGenerator.getInstance().saveFile()
+            // clean任务不需要生成序列化器
+            if (task.taskName !== TaskConstants.CLEAN_TASK) {
+              TempSerializerGenerator.getInstance().saveFile()
+            }
             if (result instanceof Promise) {
               await result
             }

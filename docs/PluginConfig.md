@@ -45,7 +45,6 @@ export default {
     serializationJsonGenerator(hvigor, {
       ignoreModuleNames: [/** 不需要扫描的模块名，如: 'SomeLibModule' */],
       scanDir: ['src/main/ets'],
-      saveGeneratedFile: false,
       deserializationMode: 'performance', // 反序列化模式，可选值: 'performance' | 'strict'
     }),
   ]
@@ -227,7 +226,6 @@ export class User {
 | `deserializationMode` | `performance \| strict` | `performance`      | 反序列化模式：performance-性能优先，strict-验证优先 |
 | `ignoreModuleNames`   | `string[]`              | `[]`               | 跳过处理的模块名称列表                         |
 | `scanDir`             | `string[]`              | `['src/main/ets']` | 扫描源码的目录列表                           |
-| `saveGeneratedFile`   | `boolean`               | `false`            | 是否保存生成的代码到磁盘                        |
 | `importRewrite`       | `ImportRewriteOptions`  | `空`                | 重写源代码中序列化类的导入路径                     |
 
 ### 4.2 `ImportRewriteOptions` 导入重写配置
@@ -245,7 +243,6 @@ serializationJsonGenerator(hvigor, {
   // 基础配置
   ignoreModuleNames: [/** 不需要扫描的模块名，如"SomeModule" */],
   scanDir: ['src/main/ets'],
-  saveGeneratedFile: false,
   deserializationMode: 'performance',
   importRewrite: {
     enableImportRewrite: true,
@@ -313,7 +310,6 @@ export default {
     serializationJsonGenerator(hvigor, {
       ignoreModuleNames: ['HMSerializationJSON', 'HMSerializationCore'],
       scanDir: ['src/main/ets'],
-      saveGeneratedFile: false,
       deserializationMode: 'performance',
       importRewrite: {
         enableImportRewrite: true,
