@@ -19,13 +19,34 @@ import {
   CoerceInputValuesPreciseModel
 } from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesPreciseModel';
 import {
+  CustomClassSerializerDemoModel
+} from 'turbotransjsontest/ets/model/customserializer/CustomClassSerializerDemoModel';
+import {
   CustomClassSerializerFactoryDemoModel
-} from 'turbotransjsontest/ets/model/CustomClassSerializerFactoryDemoModel';
+} from 'turbotransjsontest/ets/model/customserializer/CustomClassSerializerFactoryDemoModel';
 import { Habit } from '../../../../main/ets/model/EnumOwner';
 
 export default function CustomSerializerTest() {
   describe('CustomSerializerTest', () => {
     const hmjson = TJSON;
+
+    it('transCustomClassSerializerDemoModel', 0, () => {
+      const origin = new CustomClassSerializerDemoModel('Ye Ning', 715, true);
+      const encoded = hmjson.encodeToString<CustomClassSerializerDemoModel>(
+        origin, CustomClassSerializerDemoModel);
+      expect(encoded).not().assertContain('"name":');
+      expect(encoded).not().assertContain('"age":');
+      expect(encoded).not().assertContain('"gender":');
+      expect(encoded).assertContain('"reserved1":"Ye Ning"');
+      expect(encoded).assertContain('"reserved2":715');
+      expect(encoded).assertContain('"reserved3":true');
+
+      const decoded = hmjson.decodeFromString<CustomClassSerializerDemoModel>(
+        encoded, CustomClassSerializerDemoModel);
+      expect(decoded.name).assertEqual('Ye Ning');
+      expect(decoded.age).assertEqual(715);
+      expect(decoded.gender).assertEqual(true);
+    });
 
     it('transCustomClassSerializerFactoryDemoModel', 0, () => {
       const origin = new CustomClassSerializerFactoryDemoModel<CoerceInputValuesPreciseModel>(
@@ -45,6 +66,28 @@ export default function CustomSerializerTest() {
       expect(decoded.genericTypeProperty.habit).assertEqual(Habit.HAVE_FUN);
       expect(decoded.genericTypeProperty.cool).assertEqual(true);
     });
+
+    // todo by 叶宁 插件处理存在问题, 需要等@钟宇飞处理, 该用例尚未验证通过.
+    // it('transCustomPropertySerializerDemoModel', 0, () => {
+    //   const origin = new CustomPropertySerializerDemoModel(
+    //     'Ye Ning', 715, true, new Person(false, 613, 'DevEco Studio', 5_000_000n));
+    //   const encoded = hmjson.encodeToString<CustomPropertySerializerDemoModel>(
+    //     origin, CustomPropertySerializerDemoModel);
+    //   expect(encoded).assertContain('"name":"Ye Ning"');
+    //   expect(encoded).assertContain('"age":715');
+    //   expect(encoded).assertContain('"gender":true');
+    //   expect(encoded).assertContain('"mate":"false_613_DevEcoStudio_5000000"');
+    //
+    //   const decoded = hmjson.decodeFromString<CustomPropertySerializerDemoModel>(
+    //     encoded, CustomPropertySerializerDemoModel);
+    //   expect(decoded.name).assertEqual('Ye Ning');
+    //   expect(decoded.age).assertEqual(715);
+    //   expect(decoded.gender).assertEqual(true);
+    //   expect(decoded.mate.gender).assertEqual(false);
+    //   expect(decoded.mate.age).assertEqual(613);
+    //   expect(decoded.mate.name).assertEqual('DevEco Studio');
+    //   expect(decoded.mate.money).assertEqual(5_000_000n);
+    // });
 
     // it('codecWithCustomEntry', 0, () => {
     //   const source = new WithClassCustomFactory<CoerceInputValuesPreciseModel>(

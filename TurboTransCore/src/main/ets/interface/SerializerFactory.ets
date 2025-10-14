@@ -39,6 +39,7 @@ export abstract class SerializerFactory<T> {
    * to create a specialized serializer for the specific instantiation of the generic type.
    * @param { Serializer<ESObject>[] } genericArgumentsSerializers - Serializers for generic type parameters, if applicable.
    * @returns { Serializer<T> } A serializer instance for type `T`.
+   * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    */
   abstract getSerializer(...genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<T>;
 }

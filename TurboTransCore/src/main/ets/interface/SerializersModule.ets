@@ -35,6 +35,8 @@ export interface SerializersModule {
    * @param { T } - The type for which to resolve a serializer.
    * @param { TypeKey<T> } typeKey - The type key identifying the target type.
    * @returns { Serializer<T> } A serializer capable of handling type `T`.
+   * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
+   * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    */
   resolveSerializer<T>(typeKey: TypeKey<T>): Serializer<T>;
 
@@ -47,6 +49,8 @@ export interface SerializersModule {
    * @param { FixedTypeKey<T> } fixedTypeKey - The fixed base type key.
    * @param { readonly TypeKey<ESObject>[] } genericTypes - The type keys for generic parameters.
    * @returns { Serializer<T> } A contextual serializer for the specific type instantiation.
+   * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
+   * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    */
   getContextual<T>(
     fixedTypeKey: FixedTypeKey<T>,
@@ -63,6 +67,11 @@ export interface SerializersModule {
    * @param { readonly TypeKey<ESObject>[] } genericTypes - The type keys for generic arguments.
    * @param { T } value - The actual value to serialize, used to determine the concrete type.
    * @returns { SerializeStrategy<T> } A serializer for the concrete type of the value.
+   * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
+   * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
+   * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
+   * @throws { SerializationError } 1301 - Cannot add polymorphic type mark on non-object serialized data during serialization.
+   * @throws { SerializationError } 1304 - Polymorphic type mark is not valid.
    */
   getConcretePolymorphicSerializer<T>(
     baseClassKey: ClassKey<T>,
@@ -80,6 +89,9 @@ export interface SerializersModule {
    * @param { readonly TypeKey<ESObject>[] } genericTypes - The type keys for generic parameters.
    * @param { string } serialName - The serial name identifying the concrete type.
    * @returns { DeserializeStrategy<T> } A deserializer for the concrete type.
+   * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
+   * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
+   * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    */
   getConcretePolymorphicDeserializer<T>(
     baseClassKey: ClassKey<T>,
@@ -96,6 +108,10 @@ export interface SerializersModule {
    * @param { UnionTypeKey<T> } unionTypeKey - The type key for the union type.
    * @param { T } value - The actual value to serialize, used to determine the union member type.
    * @returns { SerializeStrategy<T> } A serializer for the specific union member type.
+   * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
+   * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
+   * @throws { SerializationError } 1400 - Invalid union type value detected during serialization or deserialization. By now, we can only handle primitive type and non-generic class type.
+   * @throws { SerializationError } 1401 - Cannot process with any member of the union type during serialization or deserialization.
    */
   getConcreteUnionTypeSerializer<T>(unionTypeKey: UnionTypeKey<T>, value: T): SerializeStrategy<T>;
 
@@ -108,6 +124,11 @@ export interface SerializersModule {
    * @param { UnionTypeKey<T> } unionTypeKey - The type key for the union.
    * @param { string } serialName - The serial name identifying the union member type.
    * @returns { DeserializeStrategy<T> } A deserializer for the specific union member type.
+   * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
+   * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
+   * @throws { SerializationError } 1401 - Cannot process with any member of the union type during serialization or deserialization.
+   * @throws { SerializationError } 1403 - Serializer entry for union type mark value is not registered.
+   * @throws { SerializationError } 1404 - Cannot deserialize union type mark value's corresponding type via union type.
    */
   getConcreteUnionTypeDeserializer<T>(
     unionTypeKey: UnionTypeKey<T>,
@@ -160,6 +181,7 @@ export interface SerializersModuleBuilder {
   /**
    * Builds and returns a new `SerializersModule` instance based on the configuration.
    * @returns { SerializersModule } The constructed `SerializersModule`.
+   * @throws { SerializationError } 1001 - Duplicated serial name detected during registration.
    */
   build(): SerializersModule;
 

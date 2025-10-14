@@ -57,6 +57,7 @@ export interface SerialDescriptorBuilder {
    * decoding behavior.
    *
    * @param { ClassElement } element - The class element to add to the descriptor.
+   * @throws { SerializationError } 1005 - Duplicated serial descriptor element name detected during registration.
    * @see { ClassElement } for element properties.
    * @see { Serializer.fixNonNegativeIntegerElementName } for handling numeric element names.
    */

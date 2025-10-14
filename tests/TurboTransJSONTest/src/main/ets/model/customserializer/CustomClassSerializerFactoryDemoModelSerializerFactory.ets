@@ -21,7 +21,7 @@ import {
   Serializer,
   StringSerializer
 } from '@hadss/turbo-trans-core';
-import { CustomClassSerializerFactoryDemoModel } from 'turbotransjsontest/ets/model/CustomClassSerializerFactoryDemoModel';
+import { CustomClassSerializerFactoryDemoModel } from 'turbotransjsontest/ets/model/customserializer/CustomClassSerializerFactoryDemoModel';
 
 /**
  * Serial name of `CustomClassSerializerFactoryDemoModel` class.

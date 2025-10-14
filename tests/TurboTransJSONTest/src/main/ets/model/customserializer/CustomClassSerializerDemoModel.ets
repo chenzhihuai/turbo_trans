@@ -13,30 +13,24 @@
  * limitations under the License.
  */
 import { Serializable } from '@hadss/turbo-trans-core';
-import {
-  CustomClassSerializerFactoryDemoModelSerializerFactory as CustomClassSerializerFactoryDemoModelSerializerFactory
-} from './CustomClassSerializerFactoryDemoModelSerializerFactory';
+import { CustomClassSerializerDemoModelSerializer } from './CustomClassSerializerDemoModelSerializer';
 
 /**
- * @brief Demo model for custom serializer factory on class.
+ * @brief Demo model for custom serializer on class.
  */
 @Serializable({
-  with: new CustomClassSerializerFactoryDemoModelSerializerFactory(),
+  with: new CustomClassSerializerDemoModelSerializer(),
   deserializationMode: 'coarse'
 })
-export class CustomClassSerializerFactoryDemoModel<T> {
-  /**
-   * A concrete type property.
-   */
-  concreteTypeProperty: string;
-  /**
-   * A generic type property.
-   */
-  genericTypeProperty: T;
+export class CustomClassSerializerDemoModel {
+  name: string;
+  age: number;
+  gender: boolean;
 
-  constructor(concreteTypeProperty: string, genericTypeProperty: T) {
-    this.concreteTypeProperty = concreteTypeProperty;
-    this.genericTypeProperty = genericTypeProperty;
+  constructor(name: string, age: number, gender: boolean) {
+    this.name = name;
+    this.age = age;
+    this.gender = gender;
   }
 }
 

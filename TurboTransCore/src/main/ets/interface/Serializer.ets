@@ -83,8 +83,6 @@ export interface SerializeStrategy<T> {
    * @param { T } value - The value to serialize.
    * @returns { ESObject } The serialized representation of the value.
    * @throws Cannot convert a non-generated sendable object to origin class object.
-   * @throws { SerializationError } 1000 - Internal Error.
-   * @throws { SerializationError } 1002 - No type information was provided for type without a constructor (e.g. primitive types) during serialization.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    * @throws { SerializationError } 1100 - Encounter invalid enum value during serialization.
@@ -116,7 +114,6 @@ export interface DeserializeStrategy<T> {
    * @param { Decoder } decoder - The decoder instance to use for deserialization.
    * @param { ESObject } plain - The serialized data to deserialize.
    * @returns { T } The deserialized value of type T.
-   * @throws { SerializationError } 1000 - Internal Error.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    * @throws { SerializationError } 1101 - Encounter invalid enum member during deserialization.

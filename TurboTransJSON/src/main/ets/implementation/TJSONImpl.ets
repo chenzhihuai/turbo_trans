@@ -33,7 +33,7 @@ import { PlainJsonEncoder } from './encoding/PlainJsonEncoding';
 import { JsonNodeImpl } from './JsonNodeImpl';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief Implement class of `ITJSON`.
  */
 export class TJSONImpl implements ITJSON {
   readonly options: Required<TJSONOptions>;
