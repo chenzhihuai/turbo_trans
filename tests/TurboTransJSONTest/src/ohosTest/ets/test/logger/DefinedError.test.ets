@@ -196,6 +196,18 @@ export default function DefinedErrorTest() {
         args: ['ASendable'],
         outputFormat: '[TurboTrans ERROR]CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT 1600 Cannot convert a non-generated sendable object of `%{public}s` type to origin class object.'
       },
+      {
+        inputFormat: TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+        args: ['JsonObject'],
+        outputFormat: '[TurboTrans ERROR]METHOD_CANNOT_BE_USED_BY_INVALID_TYPE 1700 Method cannot be used ' +
+          'because of an invalid JsonNode type: %{public}s.'
+      },
+      {
+        inputFormat: TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        args: [],
+        outputFormat: '[TurboTrans ERROR]METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE 1701 ' +
+          'The method execution resulted in an unexpected return value: undefined or null.'
+      },
     ];
 
     testCases.forEach(testCase => {

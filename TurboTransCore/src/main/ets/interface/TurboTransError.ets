@@ -120,7 +120,15 @@ export enum TurboTransError {
   /**
    * Error: Cannot convert a non-generated sendable object to origin class object.
    */
-  CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = 'CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT'
+  CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = 'CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT',
+  /**
+   * Error: Method cannot be used because of an invalid JsonNode type.
+   */
+  METHOD_CANNOT_BE_USED_BY_INVALID_TYPE = 'METHOD_CANNOT_BE_USED_BY_INVALID_TYPE',
+  /**
+   * Error: The method execution resulted in an unexpected return value.
+   */
+  METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE = 'METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE'
 }
 
 /**
@@ -242,6 +250,14 @@ export const DEFINED_ERROR: Map<string, ErrorInfo> = new Map<TurboTransError, Er
     [TurboTransError.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT, {
       errorCode: Number.parseInt(SerializationErrorCodes.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT),
       errorMsg: 'Cannot convert a non-generated sendable object of `%s` type to origin class object.'
+    }],
+    [TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, {
+      errorCode: Number.parseInt(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE),
+      errorMsg: 'Method cannot be used because of an invalid JsonNode type: %s.'
+    }],
+    [TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE, {
+      errorCode: Number.parseInt(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE),
+      errorMsg: 'The method execution resulted in an unexpected return value: undefined or null.'
     }],
   ]
 );

@@ -137,8 +137,4 @@ export class TJSONImpl implements ITJSON {
     // (should reference the original object instead of global/undefined).
     return (generatedSendable as object)['toOrigin']();
   }
-
-  streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject> {
-    return parseIncAsync(buffer);
-  }
 }

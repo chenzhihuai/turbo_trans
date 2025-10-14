@@ -90,13 +90,6 @@ export interface ITJSON { // fixme by 叶宁 暂定该名称，后续可能修�
   decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
 
   toOrigin<T>(generatedSendable: lang.ISendable): T;
-
-  /**
-   * 将大文件数据反序列化为ESObject，当只关注部分数据而不想构造业务对象时使用，例如BigJsonFileDecode
-   * @param buffer 文件数据流
-   * @returns
-   */
-  streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject>;
 }
 
 /**
