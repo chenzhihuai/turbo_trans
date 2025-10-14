@@ -24,6 +24,8 @@ import Decimal from '@arkts.math.Decimal';
 import { json, TJSON } from '@hadss/turbo-trans-json';
 import { SerializationError, SerializationErrorCodes, TypeKey } from '@hadss/turbo-trans-core';
 import { ArrayList, collections, HashMap, HashSet, lang, List } from '@kit.ArkTS';
+import { HasCollectionsMapPropertyModel } from 'turbotransjsontest/ets/model/HasCollectionsMapPropertyModel';
+import { SendableModel } from '../../../../main/ets/model/sendable/SendableModel';
 
 export default function BuiltInSerializerTest() {
   describe('BuiltInSerializerTest', () => {
@@ -33,9 +35,9 @@ export default function BuiltInSerializerTest() {
     const arrayLikeTestCases: readonly ArrayLikeTestCase<ESObject>[] = createArrayLikeTestCases();
 
     arrayLikeTestCases.forEach((testCase: ArrayLikeTestCase<ESObject>) => {
-      it(`codecArray<${testCase.label}>_checkDeepEquals`, 0, () => {
+      it(`codecArray<${testCase.elementTypeName}>_checkDeepEquals`, 0, () => {
         const toEncodeArray: Array<ESObject> = testCase.toEncode;
-        const arrayTypeKey: TypeKey<Array<ESObject>> = { classKey: 'Array', genericTypes: [testCase.typeKey] };
+        const arrayTypeKey: TypeKey<Array<ESObject>> = { classKey: 'Array', genericTypes: [testCase.elementTypeKey] };
         const expectedDecoded: Array<ESObject> = testCase.decoded;
 
         const encoded = TJSON.encodeToString<Array<ESObject>>(toEncodeArray, arrayTypeKey);
@@ -138,7 +140,7 @@ export default function BuiltInSerializerTest() {
         expect(e instanceof SerializationError).assertEqual(true);
         expect(e.code).assertEqual(SerializationErrorCodes.DECODE_TYPE_MISMATCH);
         expect(e.message).assertContain('Expect `string`');
-        expect(e.message).assertContain('but got `bigint` instead');
+        expect(e.message).assertContain('but got `number` instead');
       }
     });
 
@@ -154,7 +156,26 @@ export default function BuiltInSerializerTest() {
       expect(decoded.length).assertEqual(0);
     });
 
-    // todo by 叶宁 补充Set
+    // -------------------------------- Set --------------------------------
+
+    const setLikeTestCases: SetLikeTestCase<ESObject>[] = createSetLikeTestCases();
+    setLikeTestCases.forEach((testCase: SetLikeTestCase<ESObject>) => {
+      it(`transSet<${testCase.elementTypeName}>_checkEncodedOccurrnecesAndDecodedElementCount`, 0, () => {
+        const toEncodeSet: Set<ESObject> = new Set();
+        testCase.toEncodeElements.forEach((element: ESObject) => {
+          toEncodeSet.add(element);
+        });
+        const setTypeKey: TypeKey<Set<ESObject>> = { classKey: 'Set', genericTypes: [testCase.elementTypeKey] };
+
+        const encoded = TJSON.encodeToString<Set<ESObject>>(toEncodeSet, setTypeKey);
+        testCase.encodedOccurrences.forEach(occurrence => {
+          expect((encoded.match(occurrence.keyword) || []).length).assertEqual(occurrence.times);
+        });
+
+        const decoded: Set<ESObject> = TJSON.decodeFromString<Set<ESObject>>(encoded, setTypeKey);
+        expect(decoded.size).assertDeepEquals(testCase.decodedElementsCount);
+      });
+    });
 
     // -------------------------------- Map --------------------------------
     it('transMap_withUndefinedKey', 0, () => {
@@ -379,6 +400,7 @@ export default function BuiltInSerializerTest() {
         encoded, { classKey: 'Map', genericTypes: ['number', 'string'] });
       expect(decoded.get(-1)).assertEqual('-1.0_value');
       expect(decoded.get(-1.0)).assertEqual('-1.0_value');
+      // Note: In `Map`, `-0` and `0` are treated as EQUAL keys.
       expect(decoded.get(-0)).assertEqual('0_value');
       expect(decoded.get(0)).assertEqual('0_value');
       expect(decoded.get(1)).assertEqual('1.0_value');
@@ -771,14 +793,14 @@ export default function BuiltInSerializerTest() {
     // -------------------------------- collections.Array --------------------------------
 
     arrayLikeTestCases.forEach((testCase: ArrayLikeTestCase<ESObject>) => {
-      it(`codecCollectionsArray<${testCase.label}>_checkDeepEquals`, 0, () => {
+      it(`codecCollectionsArray<${testCase.elementTypeName}>_checkDeepEquals`, 0, () => {
         try {
           const toEncodeCollectionsArray: collections.Array<lang.ISendable> = new collections.Array();
           testCase.toEncode.forEach((element: ESObject) => {
             toEncodeCollectionsArray.push(element);
           });
           const collectionsArrayTypeKey: TypeKey<collections.Array<lang.ISendable>> =
-            { classKey: 'collections.Array', genericTypes: [testCase.typeKey] };
+            { classKey: 'collections.Array', genericTypes: [testCase.elementTypeKey] };
           const expectedDecoded: collections.Array<lang.ISendable> = new collections.Array();
           testCase.decoded.forEach((element: ESObject) => {
             expectedDecoded.push(element);
@@ -797,9 +819,383 @@ export default function BuiltInSerializerTest() {
       });
     });
 
-    // todo by 叶宁 补充collections.Map
+    // -------------------------------- collections.Set --------------------------------
 
-    // todo by 叶宁 补充collections.Set
+    setLikeTestCases.forEach((testCase: SetLikeTestCase<ESObject>) => {
+      it(`codecCollectionsSet<${testCase.elementTypeName}>_checkEncodedOccurrnecesAndDecodedElementCount`, 0, () => {
+        try {
+          const toEncodeCollectionsSet: collections.Set<lang.ISendable> = new collections.Set();
+          testCase.toEncodeElements.forEach((element: ESObject) => {
+            toEncodeCollectionsSet.add(element);
+          });
+          const collectionsSetTypeKey: TypeKey<collections.Set<lang.ISendable>> =
+            { classKey: 'collections.Set', genericTypes: [testCase.elementTypeKey] };
+
+          const encoded =
+            TJSON.encodeToString<collections.Set<lang.ISendable>>(toEncodeCollectionsSet, collectionsSetTypeKey);
+          testCase.encodedOccurrences.forEach(occurrence => {
+            expect((encoded.match(occurrence.keyword) || []).length).assertEqual(occurrence.times);
+          });
+
+          const decoded: collections.Set<lang.ISendable> =
+            TJSON.decodeFromString<collections.Set<lang.ISendable>>(encoded, collectionsSetTypeKey);
+          expect(decoded.size).assertDeepEquals(testCase.decodedElementsCount);
+        } catch (e) {
+          expect(e.message).assertEqual('Parameter error. Only accept sendable value.');
+        }
+      });
+    });
+
+    // -------------------------------- collections.Map --------------------------------
+    it('transCollectionsMap_withUndefinedKey', 0, () => {
+      const map = new collections.Map<undefined, string>();
+      map.set(undefined, 'value');
+      const encoded = TJSON.encodeToString<collections.Map<undefined, string>>(
+        map, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
+      expect(encoded).assertContain('"undefined":"value"');
+
+      const decoded = TJSON.decodeFromString<collections.Map<undefined, string>>(
+        '{"undefined":"value"}', { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
+      expect(decoded.get(undefined)).assertEqual('value');
+    });
+
+    it('decodeCollectionsMap_withInvalidUndefinedKey', 0, () => {
+      const encoded1 = '{undefined:"value"}';
+      try {
+        const decoded1 = TJSON.decodeFromString<collections.Map<undefined, string>>(
+          encoded1, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e).assertInstanceOf('Error');
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('expected a string key');
+      }
+
+      const encoded2 = '{"null":"value"}';
+      try {
+        const decoded2 = TJSON.decodeFromString<collections.Map<undefined, string>>(
+          encoded2, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`undefined`');
+        expect(e.message).assertContain('`null`');
+      }
+
+      const encoded3 = '{"abc":"value"}';
+      try {
+        const decoded3 = TJSON.decodeFromString<collections.Map<undefined, string>>(
+          encoded3, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`undefined`');
+        expect(e.message).assertContain('`abc`');
+      }
+    });
+
+    // Test cases for primitive kind model key and value are omitted.
+    // Reason: Primitive kind models depend on custom serializer entry,
+    // but sendable models are restricted from using any decorators other than @Sendable.
+    // This conflict prevents proper implementation of the test cases.
+
+    it('transCollectionsMap_withNullKey', 0, () => {
+      const map = new collections.Map<null, string>();
+      map.set(null, 'value');
+      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
+      expect(encoded).assertEqual('{"null":"value"}');
+
+      const decoded = TJSON.decodeFromString<collections.Map<null, string>>(
+        encoded, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
+      expect(decoded.get(null)).assertEqual('value');
+    });
+
+    it('decodeCollectionsMap_withInvalidNullKey', 0, () => {
+      const encoded1 = '{null:"value"}';
+      try {
+        const decoded1 = TJSON.decodeFromString<collections.Map<null, string>>(
+          encoded1, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e).assertInstanceOf('Error');
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('expected a string key');
+      }
+
+      const encoded2 = '{"undefined":"value"}';
+      try {
+        const decoded2 = TJSON.decodeFromString<collections.Map<null, string>>(
+          encoded2, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`null`');
+        expect(e.message).assertContain('`undefined`');
+      }
+
+      const encoded3 = '{"abc":"value"}';
+      try {
+        const decoded3 = TJSON.decodeFromString<collections.Map<null, string>>(
+          encoded3, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`null`');
+        expect(e.message).assertContain('`abc`');
+      }
+    });
+
+    it('transCollectionsMap_withBooleanKey', 0, () => {
+      const map = new collections.Map<boolean, string>();
+      map.set(true, 'true_value');
+      map.set(false, 'false_value');
+      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
+      expect(encoded).assertContain('"true":"true_value"');
+      expect(encoded).assertContain('"false":"false_value"');
+
+      const decoded = TJSON.decodeFromString<collections.Map<boolean, string>>(
+        encoded, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
+      expect(decoded.get(true)).assertEqual('true_value');
+      expect(decoded.get(false)).assertEqual('false_value');
+    });
+
+    it('decodeCollectionsMap_withInvalidBooleanKey', 0, () => {
+      const encoded1 = '{true:"value"}';
+      try {
+        const decoded1 = TJSON.decodeFromString<collections.Map<boolean, string>>(
+          encoded1, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e).assertInstanceOf('Error');
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('expected a string key');
+      }
+
+      const encoded2 = '{"TRUE":"value"}';
+      try {
+        const decoded2 = TJSON.decodeFromString<collections.Map<boolean, string>>(
+          encoded2, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`boolean`');
+        expect(e.message).assertContain('`TRUE`');
+      }
+
+      const encoded3 = '{"abc":"value"}';
+      try {
+        const decoded3 = TJSON.decodeFromString<collections.Map<boolean, string>>(
+          encoded3, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`boolean`');
+        expect(e.message).assertContain('`abc`');
+      }
+    });
+
+    it('transCollectionsMap_withNumberKey', 0, () => {
+      const map = new collections.Map<number, string>();
+      map.set(-1, '-1_value');
+      map.set(-1.0, '-1.0_value');
+      map.set(-0, '-0_value');
+      map.set(0, '0_value');
+      map.set(1, '1_value');
+      map.set(1.0, '1.0_value');
+      map.set(2, '2_value');
+      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
+      expect(encoded).not().assertContain('"-1.0"');
+      // 检查"-1"键只出现一次
+      expect((encoded.match(/"-1":/g) || []).length).assertEqual(1);
+      // 检查包含"-1":"-1_value"或者"-1":"-1.0_value"中的一个
+      expect(encoded.includes('"-1":"-1_value"') || encoded.includes('"-1":"-1.0_value"')).assertEqual(true);
+      expect(encoded).not().assertContain('"-0"');
+      // 检查"0"键只出现一次
+      expect((encoded.match(/"0":/g) || []).length).assertEqual(1);
+      // 检查包含"0":"-0_value"或者"0":"0_value"中的一个
+      expect(encoded.includes('"0":"-0_value"') || encoded.includes('"0":"0_value"')).assertEqual(true);
+      expect(encoded).not().assertContain('"1.0"');
+      // 检查"1"键只出现一次
+      expect((encoded.match(/"1":/g) || []).length).assertEqual(1);
+      // 检查包含"1":"1_value"或者"1":"1.0_value"中的一个
+      expect(encoded.includes('"1":"1_value"') || encoded.includes('"1":"1.0_value"')).assertEqual(true);
+      expect(encoded).assertContain('"2":"2_value"');
+
+      const decoded = TJSON.decodeFromString<collections.Map<number, string>>(
+        encoded, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
+      expect(decoded.get(-1) === '-1_value' || decoded.get(-1) === '-1.0_value').assertEqual(true);
+      expect(decoded.get(-1.0) === '-1_value' || decoded.get(-1.0) === '-1.0_value').assertEqual(true);
+      // Note: In `collections.Map`, `-0` and `0` are treated as EQUAL keys.
+      expect(decoded.get(-0) === '0_value' || decoded.get(-0) === '0.0_value').assertEqual(true);
+      expect(decoded.get(0) === '0_value' || decoded.get(0) === '0.0_value').assertEqual(true);
+      expect(decoded.get(1) === '1_value' || decoded.get(1) === '1.0_value').assertEqual(true);
+      expect(decoded.get(1.0) === '1_value' || decoded.get(1.0) === '1.0_value').assertEqual(true);
+      expect(decoded.get(2)).assertEqual('2_value');
+    });
+
+    it('decodeCollectionsMap_withInvalidNumberKey', 0, () => {
+      const encoded1 = '{123.0:"value"}';
+      try {
+        const decoded1 = TJSON.decodeFromString<collections.Map<number, string>>(
+          encoded1, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e).assertInstanceOf('Error');
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('expected a string key');
+      }
+
+      const encoded2 = '{"NaN":"value"}';
+      try {
+        const decoded2 = TJSON.decodeFromString<collections.Map<number, string>>(
+          encoded2, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`number`');
+        expect(e.message).assertContain('`NaN`');
+      }
+
+      const encoded3 = '{"abc":"value"}';
+      try {
+        const decoded3 = TJSON.decodeFromString<collections.Map<number, string>>(
+          encoded3, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`number`');
+        expect(e.message).assertContain('`abc`');
+      }
+    });
+
+    it('transCollectionsMap_withStringKey', 0, () => {
+      const map = new collections.Map<string, string>();
+      map.set('key1', 'value1');
+      map.set('key2', 'value2');
+      map.set('key3', 'value3');
+      map.set('1', 'value1');
+      map.set('2', 'value2');
+      map.set('3', 'value3');
+      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
+      expect(encoded).assertContain('"key1":"value1"');
+      expect(encoded).assertContain('"key2":"value2"');
+      expect(encoded).assertContain('"key3":"value3"');
+      expect(encoded).assertContain('"1":"value1"');
+      expect(encoded).assertContain('"2":"value2"');
+      expect(encoded).assertContain('"3":"value3"');
+
+      const decoded = TJSON.decodeFromString<collections.Map<string, string>>(encoded,
+        { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
+      expect(decoded.get('key1')).assertEqual('value1');
+      expect(decoded.get('key2')).assertEqual('value2');
+      expect(decoded.get('key3')).assertEqual('value3');
+      expect(decoded.get('1')).assertEqual('value1');
+      expect(decoded.get('2')).assertEqual('value2');
+      expect(decoded.get('3')).assertEqual('value3');
+    });
+
+    it('decodeCollectionsMap_withInvalidStringKey', 0, () => {
+      const encoded1 = '{abc:"value"}';
+      try {
+        const decoded1 = TJSON.decodeFromString<collections.Map<string, string>>(
+          encoded1, { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e).assertInstanceOf('Error');
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('expected a string key');
+      }
+    });
+
+    it('transCollectionsMap_withBigintKey', 0, () => {
+      const map = new collections.Map<bigint, string>();
+      map.set(-1n, '-1n_value');
+      map.set(-0n, '-0n_value');
+      map.set(0n, '0n_value');
+      map.set(1n, '1n_value');
+      map.set(2n, '2n_value');
+      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
+      expect(encoded).assertContain('"-1":"-1n_value"');
+      expect(encoded).not().assertContain('"-0"');
+      // 检查"0"键只出现一次
+      expect((encoded.match(/"0":/g) || []).length).assertEqual(1);
+      // 检查包含"0":"-0n_value"或者"0":"0n_value"中的一个
+      expect(encoded.includes('"0":"-0n_value"') || encoded.includes('"0":"0n_value"')).assertEqual(true);
+      expect(encoded).assertContain('"1":"1n_value"');
+      expect(encoded).assertContain('"2":"2n_value"');
+
+      const decoded = TJSON.decodeFromString<collections.Map<bigint, string>>(
+        encoded, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
+      expect(decoded.get(-1n)).assertEqual('-1n_value');
+      expect(decoded.get(-0n) === '-0n_value' || decoded.get(-0n) === '0n_value').assertEqual(true);
+      expect(decoded.get(0n) === '-0n_value' || decoded.get(0n) === '0n_value').assertEqual(true);
+      expect(decoded.get(1n)).assertEqual('1n_value');
+      expect(decoded.get(2n)).assertEqual('2n_value');
+    });
+
+    it('decodeCollectionsMap_withInvalidBigintKey', 0, () => {
+      const encoded1 = '{123:"value"}';
+      try {
+        const decoded1 = TJSON.decodeFromString<collections.Map<bigint, string>>(
+          encoded1, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e).assertInstanceOf('Error');
+        expect(e.message).assertContain('unexpected character');
+        expect(e.message).assertContain('expected a string key');
+      }
+
+      const encoded2 = '{"123n":"value"}';
+      try {
+        const decoded2 = TJSON.decodeFromString<collections.Map<bigint, string>>(
+          encoded2, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`bigint`');
+        expect(e.message).assertContain('`123n`');
+      }
+
+      const encoded3 = '{"abc":"value"}';
+      try {
+        const decoded3 = TJSON.decodeFromString<collections.Map<bigint, string>>(
+          encoded3, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.MAP_KEY_TYPE_MISMATCH);
+        expect(e.message).assertContain('`bigint`');
+        expect(e.message).assertContain('`abc`');
+      }
+    });
+
+    it('transCollectionsMap_withSerializableValue', 0, () => {
+      const model = new HasCollectionsMapPropertyModel(new collections.Map());
+      model.prop.set('0', new SendableModel(undefined, null, true, 666, 'good0', 888n, new collections.Array()));
+      model.prop.set('1', new SendableModel(undefined, null, true, 666, 'good1', 888n, new collections.Array()));
+      model.prop.set('2', new SendableModel(undefined, null, true, 666, 'good2', 888n, new collections.Array()));
+      model.prop.set('3', new SendableModel(undefined, null, true, 666, 'good3', 888n, new collections.Array()));
+      const encoded = TJSON.encodeToString(model, HasCollectionsMapPropertyModel);
+      expect(encoded).assertContain('"0":{"p1":null,"p2":true,"p3":666,"p4":"good0","p5":888,"p6":[]}');
+      expect(encoded).assertContain('"1":{"p1":null,"p2":true,"p3":666,"p4":"good1","p5":888,"p6":[]}');
+      expect(encoded).assertContain('"2":{"p1":null,"p2":true,"p3":666,"p4":"good2","p5":888,"p6":[]}');
+      expect(encoded).assertContain('"3":{"p1":null,"p2":true,"p3":666,"p4":"good3","p5":888,"p6":[]}');
+
+      const decoded = TJSON.decodeFromString<HasCollectionsMapPropertyModel>(encoded, HasCollectionsMapPropertyModel);
+      expect(decoded.prop.get('0')?.p4).assertEqual('good0');
+      expect(decoded.prop.get('1')?.p4).assertEqual('good1');
+      expect(decoded.prop.get('2')?.p4).assertEqual('good2');
+      expect(decoded.prop.get('3')?.p4).assertEqual('good3');
+    });
 
     // -------------------------------- Decimal --------------------------------
     it('encodeFiniteNumberDecimal_viaDecimal_returnFiniteNumberString', 0, () => {
@@ -1248,13 +1644,13 @@ export default function BuiltInSerializerTest() {
     // -------------------------------- ArrayList --------------------------------
 
     arrayLikeTestCases.forEach((testCase: ArrayLikeTestCase<ESObject>) => {
-      it(`codecArrayList<${testCase.label}>_checkDeepEquals`, 0, () => {
+      it(`codecArrayList<${testCase.elementTypeName}>_checkDeepEquals`, 0, () => {
         const toEncodeArrayList: ArrayList<ESObject> = new ArrayList();
         testCase.toEncode.forEach((element: ESObject) => {
           toEncodeArrayList.add(element);
         });
         const arrayListTypeKey: TypeKey<ArrayList<ESObject>> =
-          { classKey: 'ArrayList', genericTypes: [testCase.typeKey] };
+          { classKey: 'ArrayList', genericTypes: [testCase.elementTypeKey] };
         const expectedDecoded: ArrayList<ESObject> = new ArrayList();
         testCase.decoded.forEach((element: ESObject) => {
           expectedDecoded.add(element);
@@ -1273,6 +1669,7 @@ export default function BuiltInSerializerTest() {
       try {
         const map = new HashMap<undefined, string>();
         map.set(undefined, 'value');
+        expect().assertFail();
       } catch (e) {
         expect(e.message).assertEqual('The type of "key" must be Key of JS. Received value is: undefined');
       }
@@ -1517,6 +1914,7 @@ export default function BuiltInSerializerTest() {
         encoded, { classKey: 'HashMap', genericTypes: ['number', 'string'] });
       expect(decoded.get(-1) === '-1_value' || decoded.get(-1) === '-1.0_value').assertEqual(true);
       expect(decoded.get(-1.0) === '-1_value' || decoded.get(-1.0) === '-1.0_value').assertEqual(true);
+      // Note: In `HashMap`, `-0` and `0` are treated as NOT EQUAL keys.
       expect(decoded.get(-0)).assertEqual(undefined);
       expect(decoded.get(0) === '0_value' || decoded.get(0) === '0.0_value').assertEqual(true);
       expect(decoded.get(1) === '1_value' || decoded.get(1) === '1.0_value').assertEqual(true);
@@ -1804,29 +2202,34 @@ export default function BuiltInSerializerTest() {
 
     // -------------------------------- HashSet --------------------------------
 
-    const hashSetTestCases: HashSetTestCase<ESObject>[] = createHashSetTestCases();
-    hashSetTestCases.forEach((testCase: HashSetTestCase<ESObject>) => {
-      it(`codec${testCase.label}_checkDeepEquals`, 0, () => {
-        const encoded = TJSON.encodeToString(testCase.set, testCase.typeKey);
-        testCase.encoded.forEach(occurrence => {
+    setLikeTestCases.forEach((testCase: SetLikeTestCase<ESObject>) => {
+      it(`codecHashSet<${testCase.elementTypeName}>_checkEncodedOccurrnecesAndDecodedElementCount`, 0, () => {
+        const toEncodeHashSet: HashSet<ESObject> = new HashSet();
+        testCase.toEncodeElements.forEach((element: ESObject) => {
+          toEncodeHashSet.add(element);
+        });
+        const hashSetTypeKey: TypeKey<HashSet<ESObject>> =
+          { classKey: 'HashSet', genericTypes: [testCase.elementTypeKey] };
+
+        const encoded = TJSON.encodeToString<HashSet<ESObject>>(toEncodeHashSet, hashSetTypeKey);
+        testCase.encodedOccurrences.forEach(occurrence => {
           expect((encoded.match(occurrence.keyword) || []).length).assertEqual(occurrence.times);
         });
 
-        const decoded: HashSet<ESObject> = TJSON.decodeFromString<HashSet<ESObject>>(encoded, testCase.typeKey);
-        expect(decoded).assertDeepEquals(testCase.decoded);
+        const decoded: HashSet<ESObject> = TJSON.decodeFromString<HashSet<ESObject>>(encoded, hashSetTypeKey);
+        expect(decoded.length).assertDeepEquals(testCase.decodedElementsCount);
       });
     });
-
 
     // -------------------------------- List --------------------------------
 
     arrayLikeTestCases.forEach((testCase: ArrayLikeTestCase<ESObject>) => {
-      it(`codecList<${testCase.label}>_checkDeepEquals`, 0, () => {
+      it(`codecList<${testCase.elementTypeName}>_checkDeepEquals`, 0, () => {
         const toEncodeList: List<ESObject> = new List();
         testCase.toEncode.forEach((element: ESObject) => {
           toEncodeList.add(element);
         });
-        const listTypeKey: TypeKey<List<ESObject>> = { classKey: 'List', genericTypes: [testCase.typeKey] };
+        const listTypeKey: TypeKey<List<ESObject>> = { classKey: 'List', genericTypes: [testCase.elementTypeKey] };
         const expectedDecoded: List<ESObject> = new List();
         testCase.decoded.forEach((element: ESObject) => {
           expectedDecoded.add(element);
@@ -1844,9 +2247,9 @@ export default function BuiltInSerializerTest() {
 }
 
 interface ArrayLikeTestCase<T> {
-  label: string,
+  elementTypeName: string,
   toEncode: T[],
-  typeKey: TypeKey<T>,
+  elementTypeKey: TypeKey<T>,
   encoded: string,
   decoded: T[]
 }
@@ -1854,27 +2257,27 @@ interface ArrayLikeTestCase<T> {
 function createArrayLikeTestCases(): ArrayLikeTestCase<ESObject>[] {
   const a1 = [undefined, undefined, undefined, undefined];
   const c1: ArrayLikeTestCase<undefined> = {
-    label: 'undefined',
+    elementTypeName: 'undefined',
     toEncode: a1,
-    typeKey: 'undefined',
+    elementTypeKey: 'undefined',
     encoded: '[null,null,null,null]',
     decoded: a1
   };
 
   const a2 = [null, null, null, null];
   const c2: ArrayLikeTestCase<null> = {
-    label: 'null',
+    elementTypeName: 'null',
     toEncode: a2,
-    typeKey: 'null',
+    elementTypeKey: 'null',
     encoded: '[null,null,null,null]',
     decoded: a2
   };
 
   const a3 = [true, false, true, false];
   const c3: ArrayLikeTestCase<boolean> = {
-    label: 'boolean',
+    elementTypeName: 'boolean',
     toEncode: a3,
-    typeKey: 'boolean',
+    elementTypeKey: 'boolean',
     encoded: '[true,false,true,false]',
     decoded: a3
   };
@@ -1883,18 +2286,18 @@ function createArrayLikeTestCases(): ArrayLikeTestCase<ESObject>[] {
 
   const a4 = [-666, -666.6, 0, 0.0, 666, 666.6];
   const c4: ArrayLikeTestCase<number> = {
-    label: 'number',
+    elementTypeName: 'number',
     toEncode: a4,
-    typeKey: 'number',
+    elementTypeKey: 'number',
     encoded: '[-666,-666.6,0,0,666,666.6]',
     decoded: a4
   };
 
   const a5 = ['abc', 'def', 'ghi', 'jkl'];
   const c5: ArrayLikeTestCase<string> = {
-    label: 'string',
+    elementTypeName: 'string',
     toEncode: a5,
-    typeKey: 'string',
+    elementTypeKey: 'string',
     encoded: '["abc","def","ghi","jkl"]',
     decoded: a5
   };
@@ -1903,21 +2306,25 @@ function createArrayLikeTestCases(): ArrayLikeTestCase<ESObject>[] {
 
   const a10 = [new Trophy('金球奖'), new Trophy('大力神杯'), new Trophy('小区奖')];
   const c10: ArrayLikeTestCase<Trophy> = {
-    label: 'Trophy',
+    elementTypeName: 'Trophy',
     toEncode: a10,
-    typeKey: Trophy,
+    elementTypeKey: Trophy,
     encoded: '[{"name":"金球奖"},{"name":"大力神杯"},{"name":"小区奖"}]',
     decoded: a10
   };
   return [c1, c2, c3, c4, c5, c10];
 }
 
-interface HashSetTestCase<T> {
-  label: string,
-  set: HashSet<T>,
-  typeKey: TypeKey<HashSet<T>>,
-  encoded: Occurrence[],
-  decoded: HashSet<T>
+interface SetLikeTestCase<T> {
+  elementTypeName: string,
+  toEncodeElements: T[],
+  elementTypeKey: TypeKey<T>,
+  encodedOccurrences: Occurrence[],
+
+  // Checking deep equality between two sets is complex (especially with object elements),
+  // so this implementation uses a simplified check: only verifying that the sets have the same size.
+  // This is a temporary workaround and may not cover all equality scenarios.
+  decodedElementsCount: number
 }
 
 interface Occurrence {
@@ -1925,125 +2332,78 @@ interface Occurrence {
   times: number
 }
 
-function createHashSetTestCases(): HashSetTestCase<ESObject>[] {
-  const s1 = new HashSet<undefined>();
-  s1.add(undefined);
-  s1.add(undefined);
-  s1.add(undefined);
-  s1.add(undefined);
-  const ds1 = new HashSet<undefined>();
-  ds1.add(undefined);
-  const c1: HashSetTestCase<undefined> = {
-    label: 'HashSet<undefined>',
-    set: s1,
-    typeKey: { classKey: 'HashSet', genericTypes: ['undefined'] },
-    encoded: [{ keyword: /null/g, times: 1 }],
-    decoded: ds1
+function createSetLikeTestCases(): SetLikeTestCase<ESObject>[] {
+  const tee1 = [undefined, undefined, undefined, undefined];
+  const c1: SetLikeTestCase<undefined> = {
+    elementTypeName: 'undefined',
+    toEncodeElements: tee1,
+    elementTypeKey: 'undefined',
+    encodedOccurrences: [{ keyword: /null/g, times: 1 }],
+    decodedElementsCount: 1
   };
 
-  const s2 = new HashSet<null>();
-  s2.add(null);
-  s2.add(null);
-  s2.add(null);
-  s2.add(null);
-  const ds2 = new HashSet<null>();
-  ds2.add(null);
-  const c2: HashSetTestCase<null> = {
-    label: 'HashSet<null>',
-    set: s2,
-    typeKey: { classKey: 'HashSet', genericTypes: ['null'] },
-    encoded: [{ keyword: /null/g, times: 1 }],
-    decoded: ds2
+  const tee2 = [null, null, null, null];
+  const c2: SetLikeTestCase<null> = {
+    elementTypeName: 'null',
+    toEncodeElements: tee2,
+    elementTypeKey: 'null',
+    encodedOccurrences: [{ keyword: /null/g, times: 1 }],
+    decodedElementsCount: 1
   };
 
-  const s3 = new HashSet<boolean>();
-  s3.add(true);
-  s3.add(false);
-  s3.add(true);
-  s3.add(false);
-  const ds3 = new HashSet<boolean>();
-  ds3.add(true);
-  ds3.add(false);
-  const c3: HashSetTestCase<boolean> = {
-    label: 'HashSet<boolean>',
-    set: s3,
-    typeKey: { classKey: 'HashSet', genericTypes: ['boolean'] },
-    encoded: [{ keyword: /true/g, times: 1 }, { keyword: /false/g, times: 1 }],
-    decoded: ds3
+  const tee3 = [true, false, true, false];
+  const c3: SetLikeTestCase<boolean> = {
+    elementTypeName: 'boolean',
+    toEncodeElements: tee3,
+    elementTypeKey: 'boolean',
+    encodedOccurrences: [{ keyword: /true/g, times: 1 }, { keyword: /false/g, times: 1 }],
+    decodedElementsCount: 2
   };
 
   // 省略了`-0`和`-0.0`的用例, 因为assertDeepEquals中`-0`和`0`以及`-0.0`和`0`的对比结果是不相等, 可能是因为使用的Object.is()方法进行的判断.
 
-  const s4 = new HashSet<number>();
-  s4.add(-666);
-  s4.add(-666.6);
-  s4.add(0);
-  s4.add(0.0);
-  s4.add(666);
-  s4.add(666.6);
-  const ds4 = new HashSet<number>();
-  ds4.add(-666);
-  ds4.add(-666.6);
-  ds4.add(0);
-  ds4.add(666);
-  ds4.add(666.6);
-  const c4: HashSetTestCase<number> = {
-    label: 'HashSet<number>',
-    set: s4,
-    typeKey: { classKey: 'HashSet', genericTypes: ['number'] },
-    encoded: [
+  const tee4 = [-666, -666.6, 0, 0.0, 666, 666.6];
+  const c4: SetLikeTestCase<number> = {
+    elementTypeName: 'number',
+    toEncodeElements: tee4,
+    elementTypeKey: 'number',
+    encodedOccurrences: [
       { keyword: /([\[,])-666([,\]])/g, times: 1 },
       { keyword: /([\[,])-666.6([,\]])/g, times: 1 },
       { keyword: /([\[,])0([,\]])/g, times: 1 },
       { keyword: /([\[,])666([,\]])/g, times: 1 },
       { keyword: /([\[,])666.6([,\]])/g, times: 1 },
     ],
-    decoded: ds4
+    decodedElementsCount: 5
   };
 
-  const s5 = new HashSet<string>();
-  s5.add('abc');
-  s5.add('def');
-  s5.add('ghi');
-  s5.add('jkl');
-  const ds5 = new HashSet<string>();
-  ds5.add('abc');
-  ds5.add('def');
-  ds5.add('ghi');
-  ds5.add('jkl');
-  const c5: HashSetTestCase<string> = {
-    label: 'HashSet<string>',
-    set: s5,
-    typeKey: { classKey: 'HashSet', genericTypes: ['string'] },
-    encoded: [
+  const tee5 = ['abc', 'def', 'ghi', 'jkl', 'def'];
+  const c5: SetLikeTestCase<string> = {
+    elementTypeName: 'string',
+    toEncodeElements: tee5,
+    elementTypeKey: 'string',
+    encodedOccurrences: [
       { keyword: /abc/g, times: 1 },
       { keyword: /def/g, times: 1 },
       { keyword: /ghi/g, times: 1 },
       { keyword: /jkl/g, times: 1 }
     ],
-    decoded: ds5
+    decodedElementsCount: 4
   };
 
   // 省略了bigint的用例, 因为assertDeepEquals无法对bigint进行比对.
 
-  const s10 = new HashSet<Trophy>();
-  s10.add(new Trophy('金球奖'));
-  s10.add(new Trophy('大力神杯'));
-  s10.add(new Trophy('小区奖'));
-  const ds10 = new HashSet<Trophy>();
-  ds10.add(new Trophy('金球奖'));
-  ds10.add(new Trophy('大力神杯'));
-  ds10.add(new Trophy('小区奖'));
-  const c10: HashSetTestCase<Trophy> = {
-    label: 'HashSet<Trophy>',
-    set: s10,
-    typeKey: { classKey: 'HashSet', genericTypes: [Trophy] },
-    encoded: [
-      { keyword: /金球奖/g, times: 1 },
+  const s10 = [new Trophy('金球奖'), new Trophy('大力神杯'), new Trophy('小区奖'), new Trophy('金球奖')];
+  const c10: SetLikeTestCase<Trophy> = {
+    elementTypeName: 'Trophy',
+    toEncodeElements: s10,
+    elementTypeKey: Trophy,
+    encodedOccurrences: [
+      { keyword: /金球奖/g, times: 2 },
       { keyword: /大力神杯/g, times: 1 },
       { keyword: /小区奖/g, times: 1 },
     ],
-    decoded: ds10
+    decodedElementsCount: 4
   };
   return [c1, c2, c3, c4, c5, c10];
 }

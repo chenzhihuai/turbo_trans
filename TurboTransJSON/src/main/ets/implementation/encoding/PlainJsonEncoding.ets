@@ -27,7 +27,10 @@ import {
 import { ITJSON } from '../../interface/TJSON';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief An encoder implementation for JSON serialization.
+ *
+ * This class is designed to be stateless, meaning it contains no data specific to the objects to be serialized.
+ * Its behavior is only dependent on the `ITJSON` instance it uses.
  */
 export class PlainJsonEncoder implements Encoder {
   readonly json: ITJSON;

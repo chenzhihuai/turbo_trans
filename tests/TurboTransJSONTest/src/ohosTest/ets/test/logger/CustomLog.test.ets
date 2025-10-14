@@ -130,7 +130,6 @@ export default function CustomLogTest() {
       expect(spyLog.errorMessage).assertEqual(undefined);
     });
 
-
     it('logWarnDeferred_checkSpyLog', 0, () => {
       TurboTransLogger.warnDeferred(() => ['format3', 1, 2, 3]);
       expect(spyLog.debugMessage).assertEqual(undefined);
@@ -154,6 +153,18 @@ export default function CustomLogTest() {
       expect(spyLog.errorMessage![2]).assertEqual(2);
       expect(spyLog.errorMessage![3]).assertEqual('arg3');
       expect(spyLog.errorMessage![4]).assertEqual(4);
+    });
+
+    it('logInternalError_checkSpyLog', 0, () => {
+      const errorMessage = 'Some error message.';
+      const error = new Error(errorMessage);
+      TurboTransLogger.internalError(error);
+      expect(spyLog.debugMessage).assertEqual(undefined);
+      expect(spyLog.infoMessage).assertEqual(undefined);
+      expect(spyLog.warnMessage).assertEqual(undefined);
+      expect(spyLog.errorMessage!.length).assertEqual(2);
+      expect(spyLog.errorMessage![0]).assertEqual('[TurboTrans ERROR]INTERNAL_ERROR 1000 Internal error: %{public}s.');
+      expect(spyLog.errorMessage![1]).assertContain(errorMessage);
     });
 
   });

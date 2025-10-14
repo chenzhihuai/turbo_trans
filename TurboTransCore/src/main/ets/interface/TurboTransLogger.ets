@@ -283,15 +283,16 @@ export class TurboTransLogger {
   }
 
   /**
-   * todo by 叶宁 补充注释&测试用例
-   * @param e The internal error
+   * Logs an error level message associated with the `INTERNAL_ERROR` error enum.
+   *
+   * This method is used for unified handling of various internal exceptions,
+   * automatically attaching error details (message) and stack trace to facilitate debugging.
+   *
+   * @param { Error } e - The internal error.
+   * @see { TurboTransError.INTERNAL_ERROR } - The error enum value associated with this log.
+   * @see { error } - The underlying logging method used to record the error.
    */
   public static internalError(e: Error): void {
-    // todo by 叶宁 这是什么意思? 两个分支不是一模一样吗?
-    if (TurboTransLogger.isLoggable(TurboTransLoggerLevel.DEBUG)) {
-      TurboTransLogger.error(TurboTransError.INTERNAL_ERROR, `${e.message}\n${e.stack}`);
-    } else {
-      TurboTransLogger.error(TurboTransError.INTERNAL_ERROR, `${e.message}\n${e.stack}`);
-    }
+    TurboTransLogger.error(TurboTransError.INTERNAL_ERROR, `${e.message}\n${e.stack}`);
   }
 }

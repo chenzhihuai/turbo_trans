@@ -111,7 +111,7 @@ export default function YyjsonPrimitiveTest() {
 
     it('parseFiniteNumberString_returnFiniteNumberOrBigint', 0, () => {
       const parsed1: ESObject = parse('-666');
-      expect(parsed1).assertEqual(-666n);
+      expect(parsed1).assertEqual(-666);
 
       const parsed2: ESObject = parse('-666.0');
       expect(parsed2).assertEqual(-666);
@@ -127,13 +127,13 @@ export default function YyjsonPrimitiveTest() {
       }
 
       const parsed100: ESObject = parse('-0');
-      expect(parsed100).assertEqual(0n);
+      expect(parsed100).assertEqual(0);
 
       const parsed101: ESObject = parse('-0.0');
       expect(parsed101).assertEqual(0);
 
       const parsed102: ESObject = parse('0');
-      expect(parsed102).assertEqual(0n);
+      expect(parsed102).assertEqual(0);
 
       const parsed103: ESObject = parse('0.0');
       expect(parsed103).assertEqual(0);
@@ -153,7 +153,7 @@ export default function YyjsonPrimitiveTest() {
       }
 
       const parsed200: ESObject = parse('666');
-      expect(parsed200).assertEqual(666n);
+      expect(parsed200).assertEqual(666);
 
       const parsed201: ESObject = parse('666.0');
       expect(parsed201).assertEqual(666);

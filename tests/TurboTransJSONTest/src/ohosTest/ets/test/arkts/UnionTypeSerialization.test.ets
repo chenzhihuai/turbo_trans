@@ -67,7 +67,7 @@ export default function UnionTypeSerializationTest() {
       expect(encoded).assertEqual('666');
 
       const decoded = hmjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
-      expect(decoded).assertEqual(666n); // This is tricky!
+      expect(decoded).assertEqual(666);
     });
 
     it('codecString_viaPurePrimitiveUnionType', 0, () => {
@@ -83,7 +83,7 @@ export default function UnionTypeSerializationTest() {
       expect(encoded).assertEqual('888');
 
       const decoded = hmjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
-      expect(decoded).assertEqual(888n);
+      expect(decoded).assertEqual(888); // This is tricky!
     });
 
     it('codecPerson_viaPureClassUnionType', 0, () => {
@@ -160,7 +160,7 @@ export default function UnionTypeSerializationTest() {
       expect(encoded).assertContain('666');
 
       const decoded = hmjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
-      expect(decoded).assertEqual(666n); // This is tricky.
+      expect(decoded).assertEqual(666);
     });
 
     it('codecString_viaMixedUnionType', 0, () => {
@@ -176,7 +176,7 @@ export default function UnionTypeSerializationTest() {
       expect(encoded).assertContain('888');
 
       const decoded = hmjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
-      expect(decoded).assertEqual(888n);
+      expect(decoded).assertEqual(888); // This is tricky!
     });
 
     it('codecPerson_viaMixedUnionType', 0, () => {

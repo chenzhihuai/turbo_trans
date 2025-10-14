@@ -72,9 +72,6 @@ export class SerializersModuleImpl implements SerializersModule {
   }
 
   resolveSerializer<T>(typeKey: TypeKey<T>): Serializer<T> {
-    // todo by 叶宁 还需要考虑的因素：contextual（还没研究）
-    // todo by 叶宁 原来在demo中写的这部分代码也可以参考, 这块还是比较复杂的
-    // todo by 叶宁 在运行时构建泛型序列化器时，可以考虑给泛型序列化器按类型+泛型类型列表做个缓存，参考kotlin-serialization的实现
     if (typeof typeKey === 'function') {
       // Concrete class without any generic parameters, this is most common case.
       return this.getSerializerForClass<T>(typeKey);
@@ -404,6 +401,5 @@ export class SerializersModuleImpl implements SerializersModule {
         builder.polymorphic<ESObject, ESObject>(mapEntry[0], element);
       }
     }
-    // todo by 叶宁 补充未来扩展的.
   }
 }

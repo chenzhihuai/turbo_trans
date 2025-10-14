@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 
-/**
- * todo by 叶宁 以后要删除
- */
 import { Serializable } from '@hadss/turbo-trans-core';
 import { Geometry } from './Geometry';
 

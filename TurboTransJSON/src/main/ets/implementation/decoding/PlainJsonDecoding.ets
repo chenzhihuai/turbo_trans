@@ -30,7 +30,10 @@ import {
 import { ITJSON } from '../../interface/TJSON';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief An decoder implementation for JSON deserialization.
+ *
+ * This class is designed to be stateless, meaning it contains no data specific to the objects to be deserialized.
+ * Its behavior is only dependent on the `ITJSON` instance it uses.
  */
 export class PlainJsonDecoder implements Decoder {
   readonly json: ITJSON;

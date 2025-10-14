@@ -43,6 +43,7 @@ import LoggableTest from './logger/Loggable.test';
 import CustomLogTest from './logger/CustomLog.test';
 import DefinedErrorTest from './logger/DefinedError.test';
 import ITJSONTest from './arkts/IHMJSONTest.test';
+import MapClassDifferencesTest from './other/MapClassDifferences.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -83,5 +84,6 @@ export default function testsuite() {
   DefinedErrorTest();
 
   // ---- other ----
+  MapClassDifferencesTest();
   SendableDemoTest();
 }
