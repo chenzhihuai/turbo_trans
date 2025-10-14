@@ -60,7 +60,7 @@
     },
     {
       "name": "TurboTransJSONTest",
-      "srcPath": "./tests/TurboTransJsonTest"
+      "srcPath": "./tests/TurboTransJSONTest"
     }
   ]
 }
