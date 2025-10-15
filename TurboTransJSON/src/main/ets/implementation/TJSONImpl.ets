@@ -116,7 +116,7 @@ export class TJSONImpl implements ITJSON {
   }
 
   decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T {
-    const plainJsonObject: ESObject = jsonNode.toESObject();
+    const plainJsonObject: ESObject = jsonNode.toPlainObject();
     const serializer = this.serializersModule.resolveSerializer(typeKey);
     const decoder = new PlainJsonDecoder(this);
     return serializer.deserialize(decoder, plainJsonObject);
@@ -136,9 +136,5 @@ export class TJSONImpl implements ITJSON {
     // Avoid calling toOrigin() directly, as this would change the `this` context inside the function
     // (should reference the original object instead of global/undefined).
     return (generatedSendable as object)['toOrigin']();
-  }
-
-  streamDecodeAsync(buffer: ArrayBuffer): Promise<ESObject> {
-    return parseIncAsync(buffer);
   }
 }

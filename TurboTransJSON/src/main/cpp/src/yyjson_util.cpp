@@ -25,7 +25,11 @@ using namespace json_error;
 constexpr size_t BITS_PER_WORD = 64;
 
 /**
- * 辅助函数: 调整 words 缓冲区大小（按倍数扩容）
+ * resize the words buffer (expand by a multiple).
+ * @param pwords
+ * @param pcap
+ * @param needed
+ * @return
  */
 static int EnsureCapacity(uint64_t **pwords, size_t *pcap, size_t needed)
 {
@@ -44,13 +48,13 @@ static int EnsureCapacity(uint64_t **pwords, size_t *pcap, size_t needed)
         }
     }
 
-    // 分配新的内存
+    // Allocate new memory.
     uint64_t *newbuf = (uint64_t *)malloc(newcap * sizeof(uint64_t));
     if (newbuf == nullptr) {
         return -1;
     }
 
-    // 如果旧内存存在，先拷贝已有数据
+    // If the old memory exists, copy the existing data first.
     if (*pwords != nullptr && *pcap > 0) {
         size_t oldBytes = (*pcap) * sizeof(uint64_t);
         if (memcpy_s(newbuf, newcap * sizeof(uint64_t), *pwords, oldBytes) != EOK) {
@@ -60,7 +64,7 @@ static int EnsureCapacity(uint64_t **pwords, size_t *pcap, size_t needed)
         free(*pwords);
     }
 
-    // 初始化新增区域为 0
+    // Initialize the newly added region to 0.
     if (newcap > *pcap) {
         size_t oldWords = *pcap;
         size_t extraBytes = (newcap - oldWords) * sizeof(uint64_t);
@@ -75,24 +79,30 @@ static int EnsureCapacity(uint64_t **pwords, size_t *pcap, size_t needed)
     return 0;
 }
 
-// 预处理输入字符串：去引号、符号、前导零、合法性检查
+/**
+ * Preprocess the input string: remove quotes, symbols, leading zeros, and perform validity checks.
+ * @param s
+ * @param len
+ * @param signBit
+ * @return
+ */
 static uint8_t PreprocessRawStr(const char*& s, size_t& len, int& signBit)
 {
     constexpr size_t doubleQuotationMarksLen = 2;
     if (len == 0) {
-        return napi_invalid_raw_str;
+        return NAPI_INVALID_RAW_STR;
     }
 
-    // 去掉头尾双引号
+    // Remove the leading and trailing double quotes.
     if (len >= doubleQuotationMarksLen && s[0] == '"' && s[len - 1] == '"') {
         s++;
         len -= doubleQuotationMarksLen;
         if (len == 0) {
-            return napi_invalid_raw_str;
+            return NAPI_INVALID_RAW_STR;
         }
     }
 
-    // 处理符号
+    // Handle the sign.
     signBit = 0;
     if (*s == '+' || *s == '-') {
         if (*s == '-') {
@@ -101,24 +111,24 @@ static uint8_t PreprocessRawStr(const char*& s, size_t& len, int& signBit)
         s++;
         len--;
         if (len == 0) {
-            return napi_invalid_raw_str;
+            return NAPI_INVALID_RAW_STR;
         }
     }
 
-    // 跳过前导 0
+    // Skip leading zeros.
     while (len > 0 && *s == '0') {
         s++;
         len--;
     }
     if (len == 0) {
-        // 输入全是 0
+        // Input consists entirely of 0s.
         return napi_ok;
     }
 
-    // 检查必须全是数字
+    // Check that all characters are digits.
     for (size_t i = 0; i < len; ++i) {
         if (s[i] < '0' || s[i] > '9') {
-            return napi_invalid_raw_str;
+            return NAPI_INVALID_RAW_STR;
         }
     }
     return napi_ok;
@@ -163,7 +173,14 @@ static uint8_t AddDigitToWords(uint64_t** words, size_t* wordCount, size_t* cap,
     return napi_ok;
 }
 
-// 十进制字符串 → uint64_t 小端字数组
+/**
+ * Convert a decimal string → uint64_t little-endian word array.
+ * @param s
+ * @param len
+ * @param words
+ * @param wordCount
+ * @return
+ */
 static uint8_t ConvertDecimalToWords(const char* s, size_t len, uint64_t** words, size_t* wordCount)
 {
     *words = nullptr;
@@ -186,14 +203,19 @@ static uint8_t ConvertDecimalToWords(const char* s, size_t len, uint64_t** words
     return napi_ok;
 }
 
-// 规范化结果（去掉高位 0，检查限制）
+/**
+ * Normalize the result (remove high-order zeros and check constraints).
+ * @param words
+ * @param wordCount
+ * @return
+ */
 static uint8_t NormalizeWords(uint64_t* words, size_t& wordCount)
 {
     while (wordCount > 1 && words[wordCount - 1] == 0) {
         wordCount--;
     }
     if (wordCount > static_cast<size_t>(INT32_MAX)) {
-        return napi_invalid_raw_str;
+        return NAPI_INVALID_RAW_STR;
     }
     return napi_ok;
 }
@@ -201,7 +223,7 @@ static uint8_t NormalizeWords(uint64_t* words, size_t& wordCount)
 uint8_t CreateBigintFromRawStr(napi_env env, const char* rawStr, napi_value* result)
 {
     if (rawStr == nullptr) {
-        return napi_invalid_raw_str;
+        return NAPI_INVALID_RAW_STR;
     }
 
     const char* s = rawStr;
@@ -210,10 +232,10 @@ uint8_t CreateBigintFromRawStr(napi_env env, const char* rawStr, napi_value* res
 
     uint8_t res = PreprocessRawStr(s, len, signBit);
     if (res != napi_ok) {
-        return napi_invalid_raw_str;
+        return NAPI_INVALID_RAW_STR;
     }
 
-    // 特殊情况：0
+    // Special case: 0.
     if (len == 0) {
         uint64_t zero = 0;
         return napi_create_bigint_words(env, 0, 1, &zero, result);
@@ -238,7 +260,14 @@ uint8_t CreateBigintFromRawStr(napi_env env, const char* rawStr, napi_value* res
     return status;
 }
 
-// 生成最终 key，处理整数 key 的特殊前缀
+/**
+ * Generate the final key, handling the special prefix for integer keys.
+ * @param env
+ * @param keyStr
+ * @param len
+ * @param allocateKeys
+ * @return
+ */
 static const char* MakeFinalKey(napi_env env, const char* keyStr, size_t len,
                                 std::vector<yyjson_util::unique_char_ptr>& allocateKeys)
 {
@@ -249,11 +278,11 @@ static const char* MakeFinalKey(napi_env env, const char* keyStr, size_t len,
     char* newKey = new char[newKeyTotalLen];
     allocateKeys.emplace_back(newKey);
     if (memcpy_s(newKey, newKeyTotalLen, utf8Prefix, prefixLen) != EOK) {
-        HandleBoundsCheckError(env, memcpy_s_error, "memcpy_s failed while copying prefix.");
+        HandleBoundsCheckError(env, MEMCPY_S_ERROR, "memcpy_s failed while copying prefix.");
         return nullptr;
     }
     if (memcpy_s(newKey + prefixLen, newKeyTotalLen - prefixLen, keyStr, len) != EOK) {
-        HandleBoundsCheckError(env, memcpy_s_error, "memcpy_s failed while copying prefix.");
+        HandleBoundsCheckError(env, MEMCPY_S_ERROR, "memcpy_s failed while copying prefix.");
         return nullptr;
     }
     newKey[newKeyTotalLen - 1] = '\0';
@@ -266,7 +295,7 @@ bool IsValidInteger(const char *val, size_t len)
         return false;
     }
     
-    // 检查第一个字符：如果是'0'，则必须是唯一的字符（即"0"是有效的）
+    // Check the first character: if it is '0', it must be the only character (i.e., "0" is valid).
     if (val[0] == '0') {
         return len == 1;
     }
@@ -279,7 +308,7 @@ bool IsValidInteger(const char *val, size_t len)
     return true;
 }
 
-napi_value YYJSONObjectToNapi(napi_env env, yyjson_val *val)
+napi_value YYJSONObjectToNapi(napi_env env, yyjson_val *val, size_t mode)
 {
     napi_value result = nullptr;
     size_t count = unsafe_yyjson_get_len(val);
@@ -294,22 +323,31 @@ napi_value YYJSONObjectToNapi(napi_env env, yyjson_val *val)
     size_t max;
     yyjson_val *key;
     yyjson_val *value;
-    yyjson_obj_foreach(val, idx, max, key, value) {
-        const char* keyStr = unsafe_yyjson_get_str(key);
-        size_t len = unsafe_yyjson_get_len(key);
-        const char* finalKey = keyStr;
-        if (UNLIKELY(IsValidInteger(keyStr, len))) {
-            finalKey = MakeFinalKey(env, keyStr, len, allocateKeys);
+    if (LIKELY(mode == DEFAULT)) {
+        yyjson_obj_foreach(val, idx, max, key, value) {
+            const char* keyStr = unsafe_yyjson_get_str(key);
+            size_t len = unsafe_yyjson_get_len(key);
+            const char* finalKey = keyStr;
+            if (UNLIKELY(IsValidInteger(keyStr, len))) {
+                finalKey = MakeFinalKey(env, keyStr, len, allocateKeys);
+            }
+            keysVec.push_back(finalKey);
+            valuesVec.push_back(yyjson_util::YYJSONToNapi(env, value, mode));
         }
-        keysVec.push_back(finalKey);
-        valuesVec.push_back(yyjson_util::YYJSONToNapi(env, value));
-    }
-    HANDLE_NAPI_ERROR(env, napi_create_object_with_named_properties(env, &result, keysVec.size(), keysVec.data(),
+        HANDLE_NAPI_ERROR(env, napi_create_object_with_named_properties(env, &result, keysVec.size(), keysVec.data(),
                                                                     valuesVec.data()));
+    } else {
+        HANDLE_NAPI_ERROR(env, napi_create_object(env, &result));
+        yyjson_obj_foreach(val, idx, max, key, value) {
+            const char* keyStr = unsafe_yyjson_get_str(key);
+            napi_value napiValue = yyjson_util::YYJSONToNapi(env, value, mode);
+            HANDLE_NAPI_ERROR(env, napi_set_named_property(env, result, keyStr, napiValue));
+        }
+    }
     return result;
 }
 
-napi_value YYJSONArrayToNapi(napi_env env, yyjson_val *val)
+napi_value YYJSONArrayToNapi(napi_env env, yyjson_val *val, size_t mode)
 {
     napi_value result = nullptr;
     HANDLE_NAPI_ERROR(env, napi_create_array(env, &result));
@@ -317,26 +355,35 @@ napi_value YYJSONArrayToNapi(napi_env env, yyjson_val *val)
     size_t max;
     yyjson_val *value;
     yyjson_arr_foreach(val, idx, max, value) {
-        napi_value res = yyjson_util::YYJSONToNapi(env, value);
+        napi_value res = yyjson_util::YYJSONToNapi(env, value, mode);
         HANDLE_NAPI_ERROR(env, napi_set_element(env, result, idx, res));
     }
     return result;
 }
 
-napi_value yyjson_util::YYJSONToNapi(napi_env env, yyjson_val *val)
+napi_value yyjson_util::YYJSONToNapi(napi_env env, yyjson_val *val, size_t mode)
 {
     napi_value result = nullptr;
-    // 根据类型处理值
     if (yyjson_is_obj(val)) {
-        return YYJSONObjectToNapi(env, val);
+        return YYJSONObjectToNapi(env, val, mode);
     } else if (yyjson_is_arr(val)) {
-        return YYJSONArrayToNapi(env, val);
+        return YYJSONArrayToNapi(env, val, mode);
     } else if (yyjson_is_str(val)) {
         HANDLE_NAPI_ERROR(env, napi_create_string_utf8(env, unsafe_yyjson_get_str(val), NAPI_AUTO_LENGTH, &result));
     } else if (yyjson_is_uint(val)) {
-        HANDLE_NAPI_ERROR(env, napi_create_bigint_uint64(env, unsafe_yyjson_get_uint(val), &result));
+        uint64_t uintVal = unsafe_yyjson_get_uint(val);
+        if (uintVal <= numberMaxValue) {
+            HANDLE_NAPI_ERROR(env, napi_create_int64(env, static_cast<int64_t>(uintVal), &result));
+        } else {
+            HANDLE_NAPI_ERROR(env, napi_create_bigint_uint64(env, uintVal, &result));
+        }
     } else if (yyjson_is_sint(val)) {
-        HANDLE_NAPI_ERROR(env, napi_create_bigint_int64(env, unsafe_yyjson_get_sint(val), &result));
+        int64_t sintVal = unsafe_yyjson_get_sint(val);
+        if (sintVal >= numberMinValue && sintVal <= numberMaxValue) {
+            HANDLE_NAPI_ERROR(env, napi_create_int64(env, sintVal, &result));
+        } else {
+            HANDLE_NAPI_ERROR(env, napi_create_bigint_int64(env, sintVal, &result));
+        }
     } else if (yyjson_is_num(val)) {
         HANDLE_NAPI_ERROR(env, napi_create_double(env, unsafe_yyjson_get_num(val), &result));
     } else if (yyjson_is_bool(val)) {
@@ -351,7 +398,8 @@ napi_value yyjson_util::YYJSONToNapi(napi_env env, yyjson_val *val)
 
 yyjson_mut_val* NapiObjectToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value)
 {
-    constexpr size_t maxKeyLen = 64;  // 预设 key 长度不会超过 64 字节，避免二轮遍历
+    // Assume the key length will not exceed 64 bytes to avoid a second pass.
+    constexpr size_t maxKeyLen = 64;
     
     yyjson_mut_val* obj = yyjson_mut_obj(doc);
     
@@ -398,12 +446,13 @@ yyjson_mut_val* NapiArrayToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value 
 
 yyjson_mut_val* NapiStringToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value)
 {
-    constexpr size_t maxStrLen = 512; // 预设 string 长度不会超过 512 字节，避免二轮遍历
+    // Assume the string length will not exceed 512 bytes to avoid a second pass.
+    constexpr size_t maxStrLen = 512;
     yyjson_util::unique_char_ptr buf(new char[maxStrLen + 1]);
     size_t len;
     HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, buf.get(), maxStrLen + 1, &len));
     if (UNLIKELY(len >= maxStrLen)) {
-        // 超出预设长度，重新读取
+        // If the length exceeds the preset limit, read again.
         HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, nullptr, 0, &len));
         buf.reset(new char[len + 1]);
         HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, value, buf.get(), len + 1, &len));
@@ -415,13 +464,13 @@ yyjson_mut_val* NapiNumberToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value
 {
     double num;
     HANDLE_NAPI_ERROR(env, napi_get_value_double(env, value, &num));
-    // 判断是否是整数（小数部分为 0）
+    // Determine whether it is an integer (i.e., the fractional part is 0).
     if (std::floor(num) == num) {
-        // 检查是否在 long long 的范围内
+        // Check whether it is within the long long range.
         if (LIKELY(num >= LONG_LONG_MIN && num <= LONG_LONG_MAX)) {
             return yyjson_mut_sint(doc, static_cast<long long>(num));
         } else {
-            // 超出整数范围，只能存储为 double
+            // If it exceeds the integer range, store it as a double only.
             return yyjson_mut_real(doc, num);
         }
     } else {
@@ -431,21 +480,22 @@ yyjson_mut_val* NapiNumberToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value
 
 yyjson_mut_val* NapiBigIntToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value)
 {
-    constexpr size_t maxBigNumberLen = 256;   // 预设 bignumber 长度不会超过 256，避免二轮遍历
+    // Assume the bignumber length will not exceed 256 to avoid a second pass.
+    constexpr size_t maxBigNumberLen = 256;
     bool lossless;
     int64_t i64;
     HANDLE_NAPI_ERROR(env, napi_get_value_bigint_int64(env, value, &i64, &lossless));
     if (LIKELY(lossless)) {
         return yyjson_mut_sint(doc, i64);
     } else {
-        // If not lossless or conversion failed, convert to string representation
+        // If not lossless or conversion failed, convert to string representation.
         napi_value strValue;
         HANDLE_NAPI_ERROR(env, napi_coerce_to_string(env, value, &strValue));
         yyjson_util::unique_char_ptr buf(new char[maxBigNumberLen + 1]);
         size_t len = 0;
         HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, buf.get(), maxBigNumberLen + 1, &len));
         if (UNLIKELY(len >= maxBigNumberLen)) {
-            // 超出预设长度，重新读取
+            // If the length exceeds the preset limit, read again.
             HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, nullptr, 0, &len));
             buf.reset(new char[len + 1]);
             HANDLE_NAPI_ERROR(env, napi_get_value_string_utf8(env, strValue, buf.get(), len + 1, &len));
@@ -482,7 +532,8 @@ yyjson_mut_val* yyjson_util::NapiToYYJSON(napi_env env, yyjson_mut_doc* doc, nap
 
 size_t yyjson_util::GetBlockSize(size_t byteLength)
 {
-    // 测试 10MB、100MB、200MB 文件在不同 BLOCK_SIZE 大小下的时间，大概在 10 ~ 20 次循环附近最低
+    // Test 10MB, 100MB and 200MB files with different BLOCK_SIZE values;
+    // the minimum time is roughly around 10–20 iterations.
     //          100kb   500kb   1mb     10mb    100mb   200mb
     // 10MB     0.211   0.204   0.215   0.219
     // 100MB    1.629   1.635   1.604   1.595   1.605

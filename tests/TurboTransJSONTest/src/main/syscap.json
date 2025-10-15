@@ -17,7 +17,9 @@
       "SystemCapability.Multimedia.Drm.Core",
       "SystemCapability.Advertising.Ads",
       "SystemCapability.BundleManager.AppDomainVerify",
-      "SystemCapability.Customization.EnterpriseDeviceManager"
+      "SystemCapability.Customization.EnterpriseDeviceManager",
+      "SystemCapability.Security.DeviceAuth",
+      "SystemCapability.USB.USBManager.Serial"
     ]
   }
 }

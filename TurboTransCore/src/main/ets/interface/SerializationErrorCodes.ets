@@ -147,4 +147,14 @@ export namespace SerializationErrorCodes {
    * Error: Cannot convert a non-generated sendable object to origin class object.
    */
   export const CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = '1600';
+
+  /**
+   * Error: Method cannot be used because of an invalid JsonNode type.
+   */
+  export const METHOD_CANNOT_BE_USED_BY_INVALID_TYPE = '1700';
+
+  /**
+   * Error: The method execution resulted in an unexpected return value.
+   */
+  export const METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE = '1701';
 }

@@ -28,6 +28,11 @@
 #define UNLIKELY(x) (x)
 #endif
 
+typedef enum YYJSONToNapiMode {
+    DEFAULT = 0,
+    JSONNODE = 1,
+} YYJSONToNapiMode;
+
 namespace yyjson_util {
 struct yyjson_doc_deleter {
     void operator()(yyjson_doc *doc) const
@@ -82,16 +87,20 @@ using unique_char_ptr = std::unique_ptr<char[], CharPtrDeleter>;
 inline napi_value g_napiTrue;
 inline napi_value g_napiFalse;
 
-/**
- * 将yyjson值转换为Node-API值
- * @param env
- * @param val
- * @return
- */
-napi_value YYJSONToNapi(napi_env env, yyjson_val *val);
+constexpr int64_t numberMinValue = -9007199254740992LL; // -2^53
+constexpr int64_t numberMaxValue = 9007199254740992LL; // 2^53
 
 /**
- * 将Node-API值转换为yyjson可变值
+ * Convert a yyjson value into a Node-API value.
+ * @param env
+ * @param val
+ * @param mode
+ * @return
+ */
+napi_value YYJSONToNapi(napi_env env, yyjson_val *val, size_t mode);
+
+/**
+ * Convert a Node-API value into a mutable yyjson value.
  * @param env
  * @param doc
  * @param value
@@ -100,7 +109,7 @@ napi_value YYJSONToNapi(napi_env env, yyjson_val *val);
 yyjson_mut_val* NapiToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value);
 
 /**
- * 获取流式解析块大小
+ * Get the block size for streaming parsing.
  * @param byteLength
  * @return
  */
