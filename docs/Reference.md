@@ -779,13 +779,13 @@ arrayNode.forEach((value: JsonNode, index: number) => {
 | 错误码| 枚举 | 英文描述  | 中文描述|
 |--|--|--| -- |
 | 2001 | napi_invalid_arg | Invalid argument passed to function. | 传递给函数的参数无效。 |
-| 2002 | napi_object_expected | Expected object but got different type. | 期望获取对象，但是得到其他类型。 |
-| 2003 | napi_string_expected | Expected string but got different type. | 期望获取字符串，但是得到其他类型。 |
+| 2002 | napi_object_expected | Expected object but received a different type. | 期望获取对象，但实际获取其它类型。 |
+| 2003 | napi_string_expected | Expected string but got different type. | 期望获取字符串，但实际获取其它类型。 |
 | 2004 | napi_name_expected | Expected string or Symbol for property name. | 属性名应为字符串或 Symbol。 |
-| 2005 | napi_function_expected | Expected function but got different type. | 期望获取函数，但是得到其他类型。 |
-| 2006 | napi_number_expected | Expected number but got different type. | 期望获取数值，但是得到其他类型。 |
-| 2007 | napi_boolean_expected | Expected boolean but got different type. | 期望获取布尔值，但是得到其他类型。 |
-| 2008 | napi_array_expected | Expected array but got different type. | 期望获取数组，但是得到其他类型。 |
+| 2005 | napi_function_expected | Expected function but got different type. | 期望获取函数，但实际获取其它类型。 |
+| 2006 | napi_number_expected | Expected number but got different type. | 期望获取数值，但实际获取其它类型。 |
+| 2007 | napi_boolean_expected | Expected boolean but got different type. | 期望获取布尔值，但实际获取其它类型。 |
+| 2008 | napi_array_expected | Expected array but got different type. | 期望获取数组，但实际获取其它类型。 |
 | 2009 | napi_generic_failure | Unspecified generic failure. | 未指定的一般性错误。 |
 | 2010 | napi_pending_exception | An exception is already pending. | 已有一个异常正在等待处理。 |
 | 2011 | napi_cancelled | Asynchronous operation was cancelled. | 异步操作已被取消。 |
@@ -794,9 +794,9 @@ arrayNode.forEach((value: JsonNode, index: number) => {
 | 2014 | napi_callback_scope_mismatch | Callback scope mismatch detected. | 检测到回调作用域不匹配。 |
 | 2015 | napi_queue_full | Work queue is full. | 工作队列已满。 |
 | 2016 | napi_closing | Environment is closing and cannot complete operation. | 环境正在关闭，无法完成操作。 |
-| 2017 | napi_bigint_expected | Expected BigInt but got different type. | 期望获取大数，但是得到其他类型。 |
-| 2018 | napi_date_expected | Expected Date object but got different type. | 期望获取Date，但是得到其他类型。 |
-| 2019 | napi_arraybuffer_expected | Expected ArrayBuffer but got different type. | 期望获取ArrayBuffer，但是得到其他类型。 |
+| 2017 | napi_bigint_expected | Expected BigInt but got different type. | 期望获取大数，但实际获取其它类型。 |
+| 2018 | napi_date_expected | Expected Date object but got different type. | 期望获取Date，但实际获取其它类型。 |
+| 2019 | napi_arraybuffer_expected | Expected ArrayBuffer but got different type. | 期望获取ArrayBuffer，但实际获取其它类型。 |
 | 2020 | napi_detachable_arraybuffer_expected | Expected detachable ArrayBuffer. | 期望一个可分离的 ArrayBuffer。 |
 | 2021 | napi_would_deadlock | Operation would cause deadlock. | 操作会导致死锁。 |
 | 2022 | napi_create_ark_runtime_too_many_envs | Exceeded maximum allowed environments. | 已超过允许的最大环境数量。 |

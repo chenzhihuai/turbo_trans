@@ -40,7 +40,7 @@ export class SendableMergeChecker {
   // TurboTrans装饰器集合（用于快速查找）
   private static readonly TURBO_TRANS_DECORATORS = new Set(DecoratorConstants.SERIAL_DECORATORS);
 
-  // Sendable允许的基础类型（根据HarmonyOS官方文档）
+  // Sendable允许的基础类型（根据官方文档）
   private static readonly SENDABLE_PRIMITIVE_KINDS = new Set<PropertyKind>([
     PropertyKind.STRING,
     PropertyKind.NUMBER,
