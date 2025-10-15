@@ -19,10 +19,11 @@ import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class HandlebarsTemplateEngine {
-  private readonly templates = new Map<string, HandlebarsTemplateDelegate>();
+  private serializationTemplate?: HandlebarsTemplateDelegate;
 
   private readonly performanceTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerPerformanceTemplate.hbs');
   private readonly strictTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerStrictTemplate.hbs');
+  private readonly commonTemplatePath: string = SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerTemplate.hbs');
 
   constructor() {
     this.registerBuiltinHelpers();
@@ -30,23 +31,27 @@ export class HandlebarsTemplateEngine {
   }
 
   render(templateName: string, context: any): string {
-    const template = this.templates.get(templateName);
+    const template = this.serializationTemplate;
+    
     if (!template) {
-      throw new CustomError(`Template '${templateName}' not found. Available templates: [${Array.from(this.templates.keys()).join(', ')}]`, ErrorCodes.TEMPLATE_NOT_FOUND);
+      throw new CustomError(`Template '${templateName}' not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
     }
 
-    return template(context);
+    return template({ deserializeTemplate: templateName, ...context });
   }
 
   registerTemplate(): void {
     try {
+      // 性能模式反序列化模板
       const performanceTemplateContent = SerializationPathUtil.readFileSync(this.performanceTemplatePath).toString()
-      const performanceTemplate = this.loadTemplateFromString(performanceTemplateContent);
-      this.templates.set(DeserializationMode.PERFORMANCE, performanceTemplate);
+      Handlebars.registerPartial(DeserializationMode.PERFORMANCE, performanceTemplateContent);
 
+      // 严格模式反序列化模板
       const strictTemplateContent = SerializationPathUtil.readFileSync(this.strictTemplatePath).toString()
-      const strictTemplate = this.loadTemplateFromString(strictTemplateContent);
-      this.templates.set(DeserializationMode.STRICT, strictTemplate);
+      Handlebars.registerPartial(DeserializationMode.STRICT, strictTemplateContent);
+
+      const commonTemplateContent = SerializationPathUtil.readFileSync(this.commonTemplatePath).toString()
+      this.serializationTemplate = this.loadTemplateFromString(commonTemplateContent);
     } catch (error) {
       throw new CustomError(`Failed to register template ${error instanceof Error ? error.message : String(error)}`, ErrorCodes.TEMPLATE_REGISTER_FAIL);
     }
