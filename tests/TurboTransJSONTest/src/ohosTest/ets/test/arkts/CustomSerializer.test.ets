@@ -16,14 +16,14 @@
 import { TJSON } from '@hadss/turbo-trans-json';
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  CoerceInputValuesPreciseModel
-} from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesPreciseModel';
-import {
   CustomClassSerializerDemoModel
 } from 'turbotransjsontest/ets/model/customserializer/CustomClassSerializerDemoModel';
 import {
   CustomClassSerializerFactoryDemoModel
 } from 'turbotransjsontest/ets/model/customserializer/CustomClassSerializerFactoryDemoModel';
+import {
+  CoerceInputValuesStrictModel
+} from 'turbotransjsontest/ets/model/coerceinputvalues/CoerceInputValuesStrictModel';
 import { Habit } from '../../../../main/ets/model/EnumOwner';
 
 export default function CustomSerializerTest() {
@@ -49,69 +49,23 @@ export default function CustomSerializerTest() {
     });
 
     it('transCustomClassSerializerFactoryDemoModel', 0, () => {
-      const origin = new CustomClassSerializerFactoryDemoModel<CoerceInputValuesPreciseModel>(
+      const origin = new CustomClassSerializerFactoryDemoModel<CoerceInputValuesStrictModel>(
         'Hello World',
-        new CoerceInputValuesPreciseModel(18)
+        new CoerceInputValuesStrictModel(18)
       );
-      const encoded = hmjson.encodeToString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesPreciseModel>>(
-        origin, { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CoerceInputValuesPreciseModel] });
+      const encoded = hmjson.encodeToString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesStrictModel>>(
+        origin, { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CoerceInputValuesStrictModel] });
       expect(encoded).assertContain('"1st":"Hello World"');
       expect(encoded).assertContain('"2":{"name":"default value","age":18,"habit":"HAVE_FUN","cool":true}');
 
-      const decoded = hmjson.decodeFromString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesPreciseModel>>(
-        encoded, { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CoerceInputValuesPreciseModel] });
+      const decoded = hmjson.decodeFromString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesStrictModel>>(
+        encoded, { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CoerceInputValuesStrictModel] });
       expect(decoded.concreteTypeProperty).assertEqual('Hello World');
       expect(decoded.genericTypeProperty.name).assertEqual('default value');
       expect(decoded.genericTypeProperty.age).assertEqual(18);
       expect(decoded.genericTypeProperty.habit).assertEqual(Habit.HAVE_FUN);
       expect(decoded.genericTypeProperty.cool).assertEqual(true);
     });
-
-    // todo by 叶宁 插件处理存在问题, 需要等@钟宇飞处理, 该用例尚未验证通过.
-    // it('transCustomPropertySerializerDemoModel', 0, () => {
-    //   const origin = new CustomPropertySerializerDemoModel(
-    //     'Ye Ning', 715, true, new Person(false, 613, 'DevEco Studio', 5_000_000n));
-    //   const encoded = hmjson.encodeToString<CustomPropertySerializerDemoModel>(
-    //     origin, CustomPropertySerializerDemoModel);
-    //   expect(encoded).assertContain('"name":"Ye Ning"');
-    //   expect(encoded).assertContain('"age":715');
-    //   expect(encoded).assertContain('"gender":true');
-    //   expect(encoded).assertContain('"mate":"false_613_DevEcoStudio_5000000"');
-    //
-    //   const decoded = hmjson.decodeFromString<CustomPropertySerializerDemoModel>(
-    //     encoded, CustomPropertySerializerDemoModel);
-    //   expect(decoded.name).assertEqual('Ye Ning');
-    //   expect(decoded.age).assertEqual(715);
-    //   expect(decoded.gender).assertEqual(true);
-    //   expect(decoded.mate.gender).assertEqual(false);
-    //   expect(decoded.mate.age).assertEqual(613);
-    //   expect(decoded.mate.name).assertEqual('DevEco Studio');
-    //   expect(decoded.mate.money).assertEqual(5_000_000n);
-    // });
-
-    // it('codecWithCustomEntry', 0, () => {
-    //   const source = new WithClassCustomFactory<CoerceInputValuesPreciseModel>(
-    //     'Hello World',
-    //     new CoerceInputValuesPreciseModel(18)
-    //   );
-    //   const encoded = hmjson.encodeToString<WithClassCustomFactory<CoerceInputValuesPreciseModel>>(
-    //     source, { classKey: WithClassCustomFactory, genericTypes: [CoerceInputValuesPreciseModel] });
-    //   expect(encoded).assertContain('"1":"Hello World"');
-    //   expect(encoded).assertContain('"2":{"name":"default value","age":18,"habit":"HAVE_FUN","cool":true}');
-    //
-    //   try {
-    //     const decoded = hmjson.decodeFromString<WithClassCustomFactory<CoerceInputValuesPreciseModel>>(
-    //       encoded, { classKey: WithClassCustomFactory, genericTypes: [CoerceInputValuesPreciseModel] });
-    //     expect().assertFail();
-    //   } catch (e) {
-    //     expect(e instanceof Error).assertEqual(true);
-    //     // The custom serializer for WithCustomEntry contains an error:
-    //     // It uses keys '1' and '2' which require special fixup processing during decoding,
-    //     // but this fixup logic is not properly implemented.
-    //     expect(e.message)
-    //       .assertContain('Cannot deserialize CoerceInputValuesPreciseModel from non-object serialized data in precise deserialization.');
-    //   }
-    // });
 
   });
 }

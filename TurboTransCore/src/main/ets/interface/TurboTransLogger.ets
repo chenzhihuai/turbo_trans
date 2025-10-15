@@ -75,6 +75,10 @@ export interface ITurboTransLog {
  * @brief TurboTrans logger entry.
  */
 export class TurboTransLogger {
+  /**
+   * Test flag: let `hilog.isLoggable` method always return true.
+   */
+  public static readonly TEST_FLAG_LET_HILOG_IS_LOGGABLE_ALWAYS_RETURN_TRUE = 1;
   private static readonly DOMAIN = 0xFEBB;
   private static readonly TAG = 'TurboTrans Logger';
   private static readonly DEFAULT_MIN_LEVEL = TurboTransLoggerLevel.INFO;
@@ -88,12 +92,27 @@ export class TurboTransLogger {
   private static minLevel: TurboTransLoggerLevel;
   private static minLevelHeight: number;
   private static customLog?: ITurboTransLog;
+  private static testFlag = 0;
   static {
     TurboTransLogger.setMinLogLevel(TurboTransLogger.DEFAULT_MIN_LEVEL);
   }
 
   private constructor() {
 
+  }
+
+  /**
+   * Add test flag to the logger (for test use only).
+   */
+  public static addTestFlag(flag: number): void {
+    TurboTransLogger.testFlag |= flag;
+  }
+
+  /**
+   * Remove test flag from the logger (for test use only).
+   */
+  public static removeTestFlag(flag: number): void {
+    TurboTransLogger.testFlag &= ~flag;
   }
 
   /**
@@ -122,11 +141,19 @@ export class TurboTransLogger {
    * @returns `true` if the message will be displayed, `false` otherwise.
    */
   public static isLoggable(level: TurboTransLoggerLevel): boolean {
-    if (!hilog.isLoggable(TurboTransLogger.DOMAIN, TurboTransLogger.TAG, hilog.LogLevel[level])) {
+    if (!TurboTransLogger.isHilogLoggable(level)) {
       return false;
     }
     const levelHeight = TurboTransLogger.LEVEL_HEIGHTS.get(level)!;
     return levelHeight >= TurboTransLogger.minLevelHeight;
+  }
+
+  private static isHilogLoggable(level: TurboTransLoggerLevel): boolean {
+    const flag = TurboTransLogger.TEST_FLAG_LET_HILOG_IS_LOGGABLE_ALWAYS_RETURN_TRUE;
+    if ((TurboTransLogger.testFlag & flag) === flag) {
+      return true;
+    }
+    return hilog.isLoggable(TurboTransLogger.DOMAIN, TurboTransLogger.TAG, hilog.LogLevel[level]);
   }
 
   /**

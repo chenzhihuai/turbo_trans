@@ -26,7 +26,6 @@ export abstract class SerializerFactory<T> {
    * Identifies this as a factory entry type, used for type discrimination.
    */
   readonly entryType = 'factory';
-
   /**
    * The canonical name used to identify this factory and its associated type.
    */
@@ -37,7 +36,8 @@ export abstract class SerializerFactory<T> {
    *
    * For generic types, this method accepts serializers for each generic parameter and combines them
    * to create a specialized serializer for the specific instantiation of the generic type.
-   * @param { Serializer<ESObject>[] } genericArgumentsSerializers - Serializers for generic type parameters, if applicable.
+   * @param { Serializer<ESObject>[] } genericArgumentsSerializers - Serializers for generic type parameters,
+   * if applicable.
    * @returns { Serializer<T> } A serializer instance for type `T`.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    */

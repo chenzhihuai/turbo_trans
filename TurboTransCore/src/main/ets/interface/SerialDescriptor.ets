@@ -37,7 +37,8 @@ export interface SerialDescriptor {
    *
    * This refers to the number of structural elements in the type, not elements in a traditional collection sense:
    * - For example, a class with 3 properties typically has 3 elements.
-   * - For array types, the element count is 1 (representing the array's element type), not the number of items in the array.
+   * - For array types, the element count is 1 (representing the array's element type),
+   *   not the number of items in the array.
    * - For Map types, the element count is 2 (representing key and value types), not the number of entries in the Map.
    */
   readonly elementsCount: number;

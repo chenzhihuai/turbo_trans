@@ -29,7 +29,7 @@ import {
 /**
  * Serial name of `CustomClassSerializerDemoModel` class.
  */
-const SERIAL_NAME = "CustomClassSerializerDemoModel";
+const SERIAL_NAME = 'CustomClassSerializerDemoModel';
 
 /**
  * @brief The serializer for `CustomClassSerializerDemoModel`.

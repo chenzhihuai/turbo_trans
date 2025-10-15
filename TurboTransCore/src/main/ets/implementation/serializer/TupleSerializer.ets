@@ -65,7 +65,8 @@ export class TupleSerializerFactory extends BaseSerializerFactory<ESObject[]> {
   }
 
   protected getRequiredSerializersCount(): number {
-    // Tuple is not a native TypeScript type, but can be regarded as a special type with variable-length generic parameters.
+    // Tuple is not a native TypeScript type,
+    // but can be regarded as a special type with variable-length generic parameters.
     return 0;
   }
 

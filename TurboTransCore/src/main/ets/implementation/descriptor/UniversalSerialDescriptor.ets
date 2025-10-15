@@ -28,7 +28,8 @@ import { TurboTransLogger } from '../../interface/TurboTransLogger';
  *
  * @param { string } serialName - The unique name identifying the type in the serialization context.
  * @param { SerialKind } kind - The kind of serialization .
- * @param { (builder: SerialDescriptorBuilder) => void } buildAction - A function that configures the descriptor using a `SerialDescriptorBuilder`.
+ * @param { (builder: SerialDescriptorBuilder) => void } buildAction - A function that configures the descriptor
+ * using a `SerialDescriptorBuilder`.
  * @returns { SerialDescriptor } A constructed `SerialDescriptor` instance.
  * @see { buildClassSerialDescriptor } - Preferred method for building class-specific serial descriptors.
  */

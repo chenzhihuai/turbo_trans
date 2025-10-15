@@ -21,12 +21,14 @@ import {
   Serializer,
   StringSerializer
 } from '@hadss/turbo-trans-core';
-import { CustomClassSerializerFactoryDemoModel } from 'turbotransjsontest/ets/model/customserializer/CustomClassSerializerFactoryDemoModel';
+import {
+  CustomClassSerializerFactoryDemoModel
+} from 'turbotransjsontest/ets/model/customserializer/CustomClassSerializerFactoryDemoModel';
 
 /**
  * Serial name of `CustomClassSerializerFactoryDemoModel` class.
  */
-const SERIAL_NAME = "CustomClassSerializerFactoryDemoModel";
+const SERIAL_NAME = 'CustomClassSerializerFactoryDemoModel';
 
 /**
  * @brief The serializer for `CustomClassSerializerFactoryDemoModel`.
@@ -86,7 +88,9 @@ export class CustomClassSerializerFactoryDemoModelSerializerFactory extends Base
     return 1;
   }
 
-  protected newSerializer(genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<CustomClassSerializerFactoryDemoModel<ESObject>> {
+  protected newSerializer(
+    genericArgumentsSerializers: Serializer<ESObject>[]
+  ): Serializer<CustomClassSerializerFactoryDemoModel<ESObject>> {
     return new CustomClassSerializerFactoryDemoModelSerializer(genericArgumentsSerializers[0]);
   }
 

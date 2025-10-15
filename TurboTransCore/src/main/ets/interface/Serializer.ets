@@ -86,12 +86,17 @@ export interface SerializeStrategy<T> {
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    * @throws { SerializationError } 1100 - Encounter invalid enum value during serialization.
-   * @throws { SerializationError } 1111 - Cannot encode or decode a non-primitive kind key when `allowStructureTypeKey` option is off.
-   * @throws { SerializationError } 1112 - Indicates that the number of elements in the tuple data to be serialized exceeds the number of available element serializers in the tuple serializer.
+   * @throws { SerializationError } 1111 - Cannot encode or decode a non-primitive kind key
+   * when `allowStructureTypeKey` option is off.
+   * @throws { SerializationError } 1112 - Indicates that the number of elements in the tuple data to be serialized
+   * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
-   * @throws { SerializationError } 1301 - Cannot add polymorphic type mark on non-object serialized data during serialization.
-   * @throws { SerializationError } 1400 - Invalid union type value detected during serialization or deserialization. By now, we can only handle primitive type and non-generic class type.
-   * @throws { SerializationError } 1401 - Cannot process with any member of the union type during serialization or deserialization.
+   * @throws { SerializationError } 1301 - Cannot add polymorphic type mark on non-object serialized data
+   * during serialization.
+   * @throws { SerializationError } 1400 - Invalid union type value detected during serialization or deserialization.
+   * By now, we can only handle primitive type and non-generic class type.
+   * @throws { SerializationError } 1401 - Cannot process with any member of the union type during
+   * serialization or deserialization.
    */
   serialize(encoder: Encoder, value: T): ESObject;
 }
@@ -118,21 +123,31 @@ export interface DeserializeStrategy<T> {
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    * @throws { SerializationError } 1101 - Encounter invalid enum member during deserialization.
    * @throws { SerializationError } 1110 - Map key type mismatch during deserialization.
-   * @throws { SerializationError } 1111 - Cannot encode or decode a non-primitive kind key when `allowStructureTypeKey` option is off.
-   * @throws { SerializationError } 1113 - Indicating that the number of elements in the serialized tuple data exceeds the number of available element serializers in the tuple serializer.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
+   * @throws { SerializationError } 1111 - Cannot encode or decode a non-primitive kind key
+   * when `allowStructureTypeKey` option is off.
+   * @throws { SerializationError } 1113 - Indicating that the number of elements in the serialized tuple data
+   * exceeds the number of available element serializers in the tuple serializer.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
+   * when `verifyType` option is on.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
-   * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data during deserialization.
-   * @throws { SerializationError } 1303 - Polymorphic type mark is missing in the serialized data during deserialization.
+   * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
+   * during deserialization.
+   * @throws { SerializationError } 1303 - Polymorphic type mark is missing in the serialized data
+   * during deserialization.
    * @throws { SerializationError } 1304 - Polymorphic type mark is not valid.
-   * @throws { SerializationError } 1400 - Invalid union type value detected during serialization or deserialization. By now, we can only handle primitive type and non-generic class type.
-   * @throws { SerializationError } 1401 - Cannot process with any member of the union type during serialization or deserialization.
+   * @throws { SerializationError } 1400 - Invalid union type value detected during serialization or deserialization.
+   * By now, we can only handle primitive type and non-generic class type.
+   * @throws { SerializationError } 1401 - Cannot process with any member of the union type
+   * during serialization or deserialization.
    * @throws { SerializationError } 1402 - Union type mark is missing in the serialized data.
    * @throws { SerializationError } 1403 - Serializer entry for union type mark value is not registered.
    * @throws { SerializationError } 1404 - Cannot deserialize union type mark value's corresponding type via union type.
-   * @throws { SerializationError } 1500 - Cannot begin structure on a non-structure kind during deserialization in `strict` mode.
-   * @throws { SerializationError } 1501 - Encountered unknown key during deserialization in `strict` mode when `ignoreUnknownKeys` option is off.
-   * @throws { SerializationError } 1502 - Required property is not found in serialized data during deserialization in `strict` mode.
+   * @throws { SerializationError } 1500 - Cannot begin structure on a non-structure kind
+   * during deserialization in `strict` mode.
+   * @throws { SerializationError } 1501 - Encountered unknown key during deserialization in `strict` mode
+   * when `ignoreUnknownKeys` option is off.
+   * @throws { SerializationError } 1502 - Required property is not found in serialized data
+   * during deserialization in `strict` mode.
    */
   deserialize(decoder: Decoder, plain: ESObject): T;
 }

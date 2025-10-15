@@ -73,7 +73,9 @@ export class HashMapSerializerFactory extends BaseSerializerFactory<HashMap<ESOb
     return 2;
   }
 
-  protected newSerializer(genericArgumentsSerializers: Serializer<ESObject>[]): Serializer<HashMap<ESObject, ESObject>> {
+  protected newSerializer(
+    genericArgumentsSerializers: Serializer<ESObject>[]
+  ): Serializer<HashMap<ESObject, ESObject>> {
     return new HashMapSerializer(genericArgumentsSerializers[0], genericArgumentsSerializers[1]);
   }
 

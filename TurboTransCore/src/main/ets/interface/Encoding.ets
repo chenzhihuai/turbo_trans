@@ -82,7 +82,8 @@ export interface Encoder {
    * @param { Serializer<T>  } elementSerializer - The serializer used to encode individual elements.
    * @param { ArrayLike<T>  } value - The array-like collection to encode.
    * @returns { ESObject  } The serialized representation of the array-like collection.
-   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown
+   * during element serialization.
    */
   encodeArray<T>(elementSerializer: Serializer<T>, value: ArrayLike<T>): ESObject;
 
@@ -91,9 +92,10 @@ export interface Encoder {
    * @param { Serializer<ESObject>[]  } elementSerializers - Array of serializers for each tuple element.
    * @param { T  } value - The tuple to encode.
    * @returns { ESObject  } The serialized representation of the tuple.
-   * @throws { SerializationError  } 1112 - Indicates that the number of elements in the tuple data to be serialized exceeds
-   * the number of available element serializers in the tuple serializer.
-   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
+   * @throws { SerializationError  } 1112 - Indicates that the number of elements in the tuple data to be serialized
+   * exceeds the number of available element serializers in the tuple serializer.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown
+   * during element serialization.
    */
   encodeTuple<T extends ESObject[]>(elementSerializers: Serializer<ESObject>[], value: T): ESObject;
 
@@ -102,7 +104,8 @@ export interface Encoder {
    * @param { Serializer<T>  } elementSerializer - The serializer used to encode individual Set elements.
    * @param { Set<T>  } value - The Set collection to encode.
    * @returns { ESObject  } The serialized representation of the Set.
-   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown
+   * during element serialization.
    */
   encodeSet<T>(elementSerializer: Serializer<T>, value: Set<T>): ESObject;
 
@@ -112,8 +115,10 @@ export interface Encoder {
    * @param { Serializer<V>  } valueSerializer - The serializer used to encode map values.
    * @param { Map<K, V>  } value - The Map collection to encode.
    * @returns { ESObject  } The serialized representation of the Map.
-   * @throws { SerializationError  } 1111 - Cannot encode or decode a non-primitive kind key when `allowStructureTypeKey` option is off.
-   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during key and value serialization.
+   * @throws { SerializationError  } 1111 - Cannot encode or decode a non-primitive kind key
+   * when `allowStructureTypeKey` option is off.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown
+   * during key and value serialization.
    */
   encodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, value: Map<K, V>): ESObject;
 
@@ -188,14 +193,17 @@ export interface Encoder {
    *
    * Special handling for serialized results:
    * When processing the serialized output of the element:
-   * - If the serialized result is `undefined`, this method will act as a no-op and the property will not be added to the parent object.
-   * - If the serialized result is `null`, whether it will be included in the parent object depends on the `explicitNulls` option.
+   * - If the serialized result is `undefined`, this method will act as a no-op
+   * and the property will not be added to the parent object.
+   * - If the serialized result is `null`, whether it will be included in the parent object
+   * depends on the `explicitNulls` option.
    *
    * @param { object } object - The parent object to add the encoded element to.
    * @param { string } key - The key under which to store the encoded element.
    * @param { SerializeStrategy<T> } serializer - The serialization strategy to use for encoding the element.
    * @param { T } element - The element to encode and add to the parent object.
-   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown during element serialization.
+   * @see { @link SerializeStrategy.serialize  } for additional error codes that may be thrown
+   * during element serialization.
    */
   encodeSerializableElement<T>(
     object: object,

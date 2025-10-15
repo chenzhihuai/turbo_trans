@@ -22,10 +22,12 @@ import { NullSerializer } from './NullSerializer';
 import { UndefinedSerializer } from './UndefinedSerializer';
 
 /**
- * @brief Serializer for handling values that may be null or undefined, suitable for union types in the form of `T | null | undefined`.
+ * @brief Serializer for handling values that may be null or undefined,
+ * suitable for union types in the form of `T | null | undefined`.
  *
  * Applicable scenarios:
- * - For ternary union types containing both null and undefined (such as `string | null | undefined`, `Person | null | undefined`).
+ * - For ternary union types containing both null and undefined
+ * (such as `string | null | undefined`, `Person | null | undefined`).
  * - Alternative to general union type serializers, providing specialized handling logic for nullable values.
  *
  * Advantages:
