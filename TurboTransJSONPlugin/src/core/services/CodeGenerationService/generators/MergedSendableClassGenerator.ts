@@ -156,7 +156,7 @@ export class MergedSendableClassGenerator {
       name: 'toJson',
       returnType: 'string',
       typeParameters: [{
-        name: 'R',  // 使用 R 避免与类的泛型参数冲突
+        name: 'R', // 使用 R 避免与类的泛型参数冲突
         default: fullTypeName
       }],
       parameters: [{

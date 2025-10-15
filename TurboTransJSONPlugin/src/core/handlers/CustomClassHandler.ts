@@ -16,7 +16,15 @@
 import { TypeNode, SyntaxKind, TypeReferenceNode } from 'ts-morph';
 import { BaseTypeHandler } from './BaseTypeHandler';
 import { ITypeHandler, TypeContext, ConversionDirection } from './ITypeHandler';
-import { PropertyKind, TypeStructure, SerializerMetadata, TypeDependency, ClassDetails, TypeKind, TypeAliasDetails } from '../Types';
+import {
+  PropertyKind,
+  TypeStructure,
+  SerializerMetadata,
+  TypeDependency,
+  ClassDetails,
+  TypeKind,
+  TypeAliasDetails
+} from '../Types';
 import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
 
@@ -87,9 +95,9 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     return {
       kind: this.kind,
       depth: parsedArgs.length > 0 ? 1 + maxArgDepth : 0,
-      sourceText: typeNode.getText(),  // ✅ 使用完整类型文本（包含泛型参数）
+      sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
       classDetails: typeDependency.details as ClassDetails,
-      args: parsedArgs,  // ✅ 填充泛型参数
+      args: parsedArgs, // ✅ 填充泛型参数
       dependencies: [typeDependency, ...dependencies]  // ✅ 填充依赖
     };
   }

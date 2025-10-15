@@ -63,7 +63,7 @@ export class TempSerializerGenerator {
   }
 
   getTempSerializerDir(): string {
-    return SerializationPathUtil.pathResolve(this.context!.getOutputRoot(), this.TEMP_SERIALIZER_DIR_NAME)
+    return SerializationPathUtil.pathResolve(this.context!.getOutputRoot(), this.TEMP_SERIALIZER_DIR_NAME);
   }
 
   /**

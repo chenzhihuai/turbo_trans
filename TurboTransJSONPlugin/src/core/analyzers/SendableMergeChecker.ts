@@ -69,15 +69,15 @@ export class SendableMergeChecker {
     const nonTurboTransDecorators = this.getNonTurboTransDecorators(classDecorators);
     if (nonTurboTransDecorators.length > 0) {
       // TODO: 完善debug日志
-      Logger.debug(`${classAnalysis.className}类有其他装饰器`)
-      return false
+      Logger.debug(`${classAnalysis.className}类有其他装饰器`);
+      return false;
     }
 
     // 条件2: 检查泛型参数
     if (classAnalysis.generics.isGeneric) {
       // TODO: 完善debug日志
-      Logger.debug(`${classAnalysis.className}类有泛型参数`)
-      return false
+      Logger.debug(`${classAnalysis.className}类有泛型参数`);
+      return false;
     }
 
     // 条件3 & 4: 检查属性装饰器和类型
@@ -105,7 +105,7 @@ export class SendableMergeChecker {
     if (classAnalysis.originalClass) {
       for (const method of classAnalysis.originalClass.getMethods()) {
         // 条件3: 检查方法装饰器
-        const methodDecorators = method.getDecorators()
+        const methodDecorators = method.getDecorators();
         const nonTurboPropDecorators = this.getNonTurboTransDecorators(methodDecorators);
         if (nonTurboPropDecorators.length > 0) {
           invalidProperties.push(`${method.getName()} (装饰器: ${nonTurboPropDecorators.join(', ')})`);
@@ -115,19 +115,19 @@ export class SendableMergeChecker {
 
     if (invalidProperties.length > 0) {
       // TODO: 完善debug日志
-      Logger.debug(invalidProperties.join('\n'))
-      return false
+      Logger.debug(invalidProperties.join('\n'));
+      return false;
     }
 
     // 条件5: 递归检查父类
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
       // TODO: 完善debug日志
-      Logger.debug(`${classAnalysis.className}的父类不可合并`)
+      Logger.debug(`${classAnalysis.className}的父类不可合并`);
       return this.check(classAnalysis.inheritance.baseClassAnalysis);
     }
 
     // 所有条件满足，可以合并
-    return true
+    return true;
   }
 
   /**
@@ -164,12 +164,12 @@ export class SendableMergeChecker {
     // 自定义类类型（OBJECT类型）
     if (kind === PropertyKind.OBJECT && typeStructure.classDetails) {
       // 检查是否为可合并的@Serializable类
-      const classDetails = typeStructure.classDetails
+      const classDetails = typeStructure.classDetails;
       if (classDetails.classDecl.getDecorator('Sendable')) {
-        return true
+        return true;
       }
 
-      const className = classDetails.classDecl.getNameOrThrow()
+      const className = classDetails.classDecl.getNameOrThrow();
       // 从全局注册表查询合并性
       const canMerge = SendableMergeabilityRegistry.canMerge(className);
 
@@ -184,8 +184,8 @@ export class SendableMergeChecker {
     }
 
     // Optional/Nullable/Union类型：所有成员都必须是Sendable类型
-    if ((kind === PropertyKind.UNION || kind === PropertyKind.OPTIONAL || kind === PropertyKind.NULLABLE)
-      && typeStructure.unionDetails) {
+    if ((kind === PropertyKind.UNION || kind === PropertyKind.OPTIONAL || kind === PropertyKind.NULLABLE) &&
+    typeStructure.unionDetails) {
       return typeStructure.unionDetails.every(member => this.isSendableType(member, contextClass));
     }
 

@@ -52,7 +52,7 @@ class SerializationPluginManager {
   }
 
   initialization(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
-    initializeTypeHandlers()
+    initializeTypeHandlers();
     node.subNodes(subNode => {
       const subNodeName = subNode.getNodeName();
       if (options.ignoreModuleNames.includes(subNodeName)) {

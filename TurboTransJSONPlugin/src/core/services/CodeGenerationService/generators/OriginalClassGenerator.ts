@@ -30,11 +30,11 @@ export class OriginalClassGenerator {
   constructor(importManager: ImportManager) {
     this.project = new Project();
     this.importManager = importManager;
-    this.mergedSendableGenerator = new MergedSendableClassGenerator()
+    this.mergedSendableGenerator = new MergedSendableClassGenerator();
   }
 
   generate(outputSourceFile: SourceFile, originalSourceFile: SourceFile, results: ClassAnalysis[]): void {
-    this.registerImports()
+    this.registerImports();
 
     // 1. 获取原始源文件的完整内容并移除原始import语句
     const contentWithoutImports = this.copySourceFileContentWithoutImports(originalSourceFile);
@@ -48,8 +48,8 @@ export class OriginalClassGenerator {
       const targetClass = tempSourceFile.getClassOrThrow(className);
 
       if (result.canMerge && result.decorators.serializable?.generateSendable) {
-        this.importManager.registerArkTSImports(['lang'])
-        this.mergedSendableGenerator.generate(targetClass, result)
+        this.importManager.registerArkTSImports(['lang']);
+        this.mergedSendableGenerator.generate(targetClass, result);
       } else {
         this.addITSerializableInterface(targetClass);
         this.generateConvertToSendableMethod(targetClass, result);
@@ -63,16 +63,17 @@ export class OriginalClassGenerator {
 
   private copySourceFileContentWithoutImports(originalSourceFile: SourceFile): string {
     const originalFilePath = originalSourceFile.getFilePath();
-    const originalDir = SerializationPathUtil.dirname(originalFilePath)
+    const originalDir = SerializationPathUtil.dirname(originalFilePath);
 
     // 创建临时源文件用于AST操作
-    const tempSourceFile = this.project.createSourceFile('temp-original.ts', originalSourceFile.getFullText(), { overwrite: true });
-    
+    const tempSourceFile =
+      this.project.createSourceFile('temp-original.ts', originalSourceFile.getFullText(), { overwrite: true });
+
     // 移除所有import声明
     const importDeclarations = tempSourceFile.getImportDeclarations();
     importDeclarations.forEach(importDecl => {
-      const specifier = importDecl.getModuleSpecifierValue()
-      const names = importDecl.getNamedImports().map((names)=> names.getName())
+      const specifier = importDecl.getModuleSpecifierValue();
+      const names = importDecl.getNamedImports().map((names) => names.getName());
 
       const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
       if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
@@ -80,19 +81,19 @@ export class OriginalClassGenerator {
         const importOriginAbsWithExt = importOriginAbs + '.ets';
         names.forEach(name => {
           this.importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
-        })
+        });
       } else {
         // 不存在该路径，说明可能为包名，暂时不动
         names.forEach(name => {
-          this.importManager.registerCustomImport(specifier, name)
-        })
+          this.importManager.registerCustomImport(specifier, name);
+        });
       }
       // 先删除源文件导入，统一注册到importManger中处理
-      importDecl.remove()
+      importDecl.remove();
     });
-    
+
     const contentWithoutImports = tempSourceFile.getFullText();
-    
+
     if (!contentWithoutImports || contentWithoutImports.trim().length === 0) {
       throw new CustomError(`Source file content is empty for ${originalFilePath}`, ErrorCodes.INVALID_FILE_CONTENT);
     }
@@ -137,7 +138,7 @@ export class OriginalClassGenerator {
       return;
     }
 
-    const isSendable = result.decorators.serializable?.generateSendable
+    const isSendable = result.decorators.serializable?.generateSendable;
 
     if (!isSendable) {
       // 如果不需要生成Sendable类，返回undefined
@@ -151,7 +152,7 @@ export class OriginalClassGenerator {
 
     let returnType = `Sendable${result.className}`;
     if (result.generics.parameters.length > 0) {
-      returnType += `<${result.generics.parameters.join(', ')}>`
+      returnType += `<${result.generics.parameters.join(', ')}>`;
     }
     // 生成方法体
     const methodBody = this.generateConvertToSendableMethodBody(result, returnType);
@@ -188,7 +189,7 @@ export class OriginalClassGenerator {
       name: 'toJson',
       returnType: 'string',
       typeParameters: [{
-        name: 'R',  // 使用 R 避免与类的泛型参数冲突
+        name: 'R', // 使用 R 避免与类的泛型参数冲突
         default: fullTypeName
       }],
       parameters: [{
@@ -211,10 +212,10 @@ export class OriginalClassGenerator {
   private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
     const constructorProps = classAnalysis.properties.filter((p) => {
       return classAnalysis.constructorParams.some((cp) => cp.name === p.name);
-    })
+    });
     const assignmentProps = classAnalysis.properties.filter((p) => {
       return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
-    })
+    });
     const statements: string[] = [];
 
     // 生成构造函数调用

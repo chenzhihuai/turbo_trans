@@ -65,7 +65,7 @@ export class HandlebarsTemplateEngine {
     return Handlebars.compile(template, { noEscape: true });
   }
 
-  private registerBuiltinHelpers(): void {
+  private registerBaseUtilHelper(): void {
     this.registerHelper('eq', (arg1: any, arg2: any) => {
       return (arg1 === arg2)
     });
@@ -98,7 +98,10 @@ export class HandlebarsTemplateEngine {
     this.registerHelper('containsUndefined', (typeText: string) => {
       return typeText.includes('undefined')
     });
+  }
 
+  private registerBuiltinHelpers(): void {
+    this.registerBaseUtilHelper();
     // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
     this.registerHelper('canReturnDirectly', (properties: PropertyGenerationInfo[]) => {
       if (!Array.isArray(properties)) return false;

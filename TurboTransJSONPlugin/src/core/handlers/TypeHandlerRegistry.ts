@@ -86,12 +86,12 @@ export class TypeHandlerRegistry {
    * @returns 对应的处理器，如果不存在返回undefined
    */
   getHandlerForKind(kind: PropertyKind): ITypeHandler {
-    const handler = this.kindMap.get(kind)
+    const handler = this.kindMap.get(kind);
     if (!handler) {
       // 理论上走不到这里来
       throw new CustomError(`No handler for kind: ${kind}`, ErrorCodes.HANDLER_NOT_FOUND);
     }
-    return handler
+    return handler;
   }
 
   /**
@@ -143,10 +143,10 @@ export class TypeHandlerRegistry {
       if (literalKind !== SyntaxKind.NullKeyword && literalKind !== SyntaxKind.UndefinedKeyword) {
         throw new CustomError(
           `不支持字面量类型 '${typeNode.getText()}'（无论出现在何处）。\n` +
-          `不支持的字面量类型包括：字符串字面量（如 'admin'）、数字字面量（如 123）、布尔字面量（如 true）。\n` +
-          `即使在联合类型、Type 别名、泛型参数中使用字面量也不支持。\n` +
-          `请使用基础类型：string、number、boolean 替代字面量类型。`,
-        ErrorCodes.LITERAL_NOT_SOPPORT);
+            `不支持的字面量类型包括：字符串字面量（如 'admin'）、数字字面量（如 123）、布尔字面量（如 true）。\n` +
+            `即使在联合类型、Type 别名、泛型参数中使用字面量也不支持。\n` +
+            `请使用基础类型：string、number、boolean 替代字面量类型。`,
+          ErrorCodes.LITERAL_NOT_SOPPORT);
       }
     }
 

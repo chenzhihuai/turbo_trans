@@ -43,7 +43,7 @@ export class DeepCopyUtil {
       kind: original.kind,
       depth: original.depth,
       sourceText: original.sourceText,
-      args: [],  // 初始化为空数组，后面会根据原始值拷贝
+      args: [], // 初始化为空数组，后面会根据原始值拷贝
       dependencies: this.copyTypeDependencies(original.dependencies)
     };
 

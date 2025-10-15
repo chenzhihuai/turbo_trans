@@ -46,7 +46,7 @@ export abstract class BaseTask implements ITask {
 
     this.executeImportRewrite(context, taskName);
 
-    this.engine.cleanup()
+    this.engine.cleanup();
 
     return processingResult;
   }

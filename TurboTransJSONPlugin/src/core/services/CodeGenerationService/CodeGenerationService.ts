@@ -25,9 +25,9 @@ import { CustomError, ErrorCodes } from '../../utils/CustomError';
 export class CodeGenerationService {
   private readonly project: Project;
   private readonly importManger: ImportManager;
-  private readonly originalClassGenerator: OriginalClassGenerator
+  private readonly originalClassGenerator: OriginalClassGenerator;
   private readonly serializerGenerator: SerializerGenerator;
-  private readonly sendableGenerator: SendableClassGenerator
+  private readonly sendableGenerator: SendableClassGenerator;
 
   constructor() {
     // 初始化TypeScript项目，用于代码生成
@@ -39,13 +39,13 @@ export class CodeGenerationService {
 
     this.importManger = new ImportManager();
 
-    this.originalClassGenerator = new OriginalClassGenerator(this.importManger)
-    this.serializerGenerator = new SerializerGenerator(this.importManger)
-    this.sendableGenerator = new SendableClassGenerator()
+    this.originalClassGenerator = new OriginalClassGenerator(this.importManger);
+    this.serializerGenerator = new SerializerGenerator(this.importManger);
+    this.sendableGenerator = new SendableClassGenerator();
   }
 
   generateForSourceFile(sourcePath: string, results: ClassAnalysis[], context: ITaskContext): IGeneratedFile | null {
-    Logger.debug(`开始为 ${sourcePath} 文件生成代码: ${results.length} 个类`)
+    Logger.debug(`开始为 ${sourcePath} 文件生成代码: ${results.length} 个类`);
     this.importManger.setContext(context);
     // 1. 生成Sendable文件（sendableModel目录）- 包含Sendable类
     this.generateSendableModelFiles(results, context);
@@ -53,12 +53,13 @@ export class CodeGenerationService {
     return this.generateMainModelFile(sourcePath, results, context);
   }
 
-  private generateMainModelFile(sourceFileAbs: string, results: ClassAnalysis[], context: ITaskContext): IGeneratedFile | null {
+  private generateMainModelFile(sourceFileAbs: string, results: ClassAnalysis[],
+    context: ITaskContext): IGeneratedFile | null {
     const originalSourceFile = this.project.addSourceFileAtPath(sourceFileAbs);
     // 计算输出路径
     const outputPath = context.mapToOutputPath(sourceFileAbs);
     // 确保输出目录存在
-    context.ensureOutputDirectory(outputPath)
+    context.ensureOutputDirectory(outputPath);
     // 验证输出路径有效性
     if (!context.isValidOutputPath(outputPath)) {
       throw new CustomError(`输出路径无效: ${outputPath}`, ErrorCodes.INVALID_OUTPUT_FAIL);
@@ -66,23 +67,23 @@ export class CodeGenerationService {
     // 创建输出文件
     const outputSourceFile = this.project.createSourceFile(outputPath, '', { overwrite: true });
     // 生成原始类结构
-    this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results)
+    this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results);
     for (const classAnalysis of results) {
-      this.serializerGenerator.generate(outputSourceFile, classAnalysis, context)
+      this.serializerGenerator.generate(outputSourceFile, classAnalysis, context);
     }
     // 添加导入语句
     this.importManger.getImportDeclarations().forEach(importDeclaration => {
       outputSourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
         namedImports: [...new Set(importDeclaration.names)]
-      })
-    })
+      });
+    });
     // 格式化代码
     outputSourceFile.formatText();
     // 保存文件
     outputSourceFile.saveSync();
     // 返回生成结果
-    this.cleanup()
+    this.cleanup();
     return {
       sourcePath: sourceFileAbs,
       outputPath,
@@ -102,7 +103,7 @@ export class CodeGenerationService {
 
       // 双版本策略：生成独立的Sendable文件
       if (this.sendableGenerator.canHandle(classAnalysis)) {
-        this.generateSendableFile(classAnalysis, context)
+        this.generateSendableFile(classAnalysis, context);
       }
     }
   }
@@ -118,13 +119,13 @@ export class CodeGenerationService {
     if (this.sendableGenerator.needsCollectionsImport(result)) {
       this.importManger.registerArkTSImports(['collections']);
     }
-    this.importManger.registerCustomTypeImport(sendableOutputPath, `Sendable${result.className}`)
+    this.importManger.registerCustomTypeImport(sendableOutputPath, `Sendable${result.className}`);
     sendableImportManager.getImportDeclarations().forEach(importDeclaration => {
       sendableSourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
         namedImports: [...new Set(importDeclaration.names)]
-      })
-    })
+      });
+    });
     sendableSourceFile.formatText();
     sendableSourceFile.saveSync();
   }
@@ -133,7 +134,7 @@ export class CodeGenerationService {
 
   private cleanup(): void {
     // 注意import是共享的，所以每个文件生成结束以后需要清空
-    this.importManger.clear()
+    this.importManger.clear();
 
     // 清理项目缓存
     // 注意：不要完全dispose project，因为它可能被重复使用

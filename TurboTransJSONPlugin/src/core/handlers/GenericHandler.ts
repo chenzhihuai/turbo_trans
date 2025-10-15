@@ -78,7 +78,7 @@ export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
   generateInstantiation(structure: TypeStructure): string {
     const typeName = structure.sourceText;
     const lowerName = typeName.toLowerCase();
-    return `${lowerName}Serializer`;  // 如 tSerializer
+    return `${lowerName}Serializer`; // 如 tSerializer
   }
 
   generateTypeDeclaration(structure: TypeStructure): string {
@@ -88,7 +88,7 @@ export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
 
   generateTypeKey(structure: TypeStructure): string {
     const typeName = structure.sourceText;
-    return `'${typeName}'`;  // 泛型参数的typeKey就是参数名
+    return `'${typeName}'`; // 泛型参数的typeKey就是参数名
   }
 
   // ==================== Sendable转换 ====================

@@ -59,6 +59,9 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
       case 'union':
         // 普通联合类型（其他所有联合类型）
         return true;
+
+      default:
+        return false;
     }
   }
 
