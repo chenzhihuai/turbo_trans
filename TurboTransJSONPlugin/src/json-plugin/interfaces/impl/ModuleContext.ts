@@ -20,13 +20,18 @@ import SerializationPathUtil from '../../../core/utils/SerializationPathUtil';
 export class ModuleContextImpl implements IModuleContext {
   readonly node: HvigorNode
   readonly moduleContext: any
-  readonly buildProfileOpt: any
   readonly scanFiles: string[] = []
 
-  constructor(node: HvigorNode, moduleContext: any, buildProfileOpt: any) {
+  constructor(node: HvigorNode, moduleContext: any) {
     this.node = node
     this.moduleContext = moduleContext
-    this.buildProfileOpt = buildProfileOpt
+  }
+
+  /**
+   * 获取模块的buildProfile配置
+   */
+  get buildProfileOpt(): any {
+    return this.moduleContext.getBuildProfileOpt();
   }
 
   initScanFiles(scanDir: string[]): void {

@@ -44,9 +44,8 @@ export class JSONExecuteController  {
 
     // 在nodesEvaluated之后才能拿到moduleContext
     const moduleContext: OhosHapContext = this.node.getContext(this.node.getAllPluginIds()[0]);
-    const buildProfileOpt = moduleContext.getBuildProfileOpt();
 
-    const context = new ModuleContextImpl(this.node, moduleContext, buildProfileOpt);
+    const context = new ModuleContextImpl(this.node, moduleContext);
 
     context.initScanFiles(this.options.scanDir);
 

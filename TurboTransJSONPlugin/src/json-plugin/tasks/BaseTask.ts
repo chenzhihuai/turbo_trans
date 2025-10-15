@@ -74,6 +74,7 @@ export abstract class BaseTask implements ITask {
 
     // 执行导入重写
     const importRewriteService = new ImportRewriteServiceImpl();
+    importRewriteService.updateSourceRoots(context); // 更新builde-profile.json5中的sourceRoot
     importRewriteService.rewriteImports(
       context,
       generatedFileInfos,

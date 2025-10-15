@@ -41,6 +41,12 @@ export interface ImportRewriteService {
     generatedFileInfos: GeneratedFileInfo[],
     options: ImportRewriteOptions
   ): void;
+
+  /**
+   * 更新构建配置中的源根目录
+   * @param context 任务上下文
+   */
+  updateSourceRoots(context: ITaskContext): void;
 }
 
 /**
