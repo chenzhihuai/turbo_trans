@@ -101,7 +101,7 @@ export interface JsonNode {
    * Deserializes the JsonNode into an ESObject.
    * @returns The ESObject deserialized from this JsonNode.
    */
-  toESObject(): ESObject;
+  toPlainObject(): ESObject;
 }
 
 /**

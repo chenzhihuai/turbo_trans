@@ -343,7 +343,7 @@ export class JsonNodeImpl implements JsonNode {
     }
   }
 
-  toESObject(): ESObject {
+  toPlainObject(): ESObject {
     this.init();
     if (this.rawValue instanceof RawJsonNode) {
       return this.rawValue.toESObject();

@@ -21,8 +21,8 @@
     "handlebars": "^4.7.8"
   },
   "devDependencies": {
-    "@ohos/hvigor": "^5.0.0",
-    "@ohos/hvigor-ohos-plugin": "^5.0.0",
+    "@ohos/hvigor": "^5.17.6",
+    "@ohos/hvigor-ohos-plugin": "^5.17.6",
     "@types/chokidar": "^2.1.7",
     "@types/node": "^24.2.0",
     "@types/handlebars": "^4.1.0",

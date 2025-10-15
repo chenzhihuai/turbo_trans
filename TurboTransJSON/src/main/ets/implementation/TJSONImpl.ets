@@ -116,7 +116,7 @@ export class TJSONImpl implements ITJSON {
   }
 
   decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T {
-    const plainJsonObject: ESObject = jsonNode.toESObject();
+    const plainJsonObject: ESObject = jsonNode.toPlainObject();
     const serializer = this.serializersModule.resolveSerializer(typeKey);
     const decoder = new PlainJsonDecoder(this);
     return serializer.deserialize(decoder, plainJsonObject);
