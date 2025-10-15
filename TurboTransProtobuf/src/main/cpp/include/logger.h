@@ -23,10 +23,13 @@ void ProtobufLog(LogLevel loglevel, const char *tag, const char *filename, int32
 
 
 #define PROTOBUF_TAG "TURBO_TRANS_PROTOBUF_TAG"
-#define LOGE(fmt, arg...) ProtobufLog(LOG_ERROR, PROTOBUF_TAG, __FILE_NAME__, __LINE__, fmt, ##arg)
-#define LOGI(fmt, arg...) ProtobufLog(LOG_INFO, PROTOBUF_TAG, __FILE_NAME__, __LINE__, fmt, ##arg)
-#define LOGW(fmt, arg...) ProtobufLog(LOG_WARN, PROTOBUF_TAG, __FILE_NAME__, __LINE__, fmt, ##arg)
-#define LOGD(fmt, arg...) ProtobufLog(LOG_DEBUG, PROTOBUF_TAG, __FILE_NAME__, __LINE__, fmt, ##arg)
+#define APP_LOG_DOMAIN 0x00D00
+
+#define LOGE(...) ((void)OH_LOG_Print(LOG_APP,LOG_ERROR,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+#define LOGI(...) ((void)OH_LOG_Print(LOG_APP,LOG_INFO,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+#define LOGW(...) ((void)OH_LOG_Print(LOG_APP,LOG_WARN,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+#define LOGD(...) ((void)OH_LOG_Print(LOG_APP,LOG_DEBUG,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+
 
 
 #endif // TURBO_TRANS_LOGGER_H

@@ -44,7 +44,7 @@ napi_value turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info in
   napi_get_typedarray_info(env, args[1], nullptr, &descLength, &descPtr, nullptr, nullptr);
 
   std::string namespaceStr;
-  NapiUtil::GetStringUtf8(env, args[2], namespaceStr);
+  NapiUtil::GetStringUtf8(env, args[2], &namespaceStr);
 
   uint8_t *binaryDateDesc = static_cast<uint8_t *>(descPtr);
   google::protobuf::FileDescriptorSet descriptor_set;
@@ -60,10 +60,10 @@ napi_value turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info in
   if (!msg_desc) {
     return nullptr;
   }
-  google::protobuf::DynamicMessageFactory factory;
-  const google::protobuf::Message *prototype = factory.GetPrototype(msg_desc);
+  const google::protobuf::Message *prototype =
+      protobuf_util::DynamicMessageFactorySingleton::GetInstance()->GetPrototype(msg_desc);
   google::protobuf::Message *msg = prototype->New();
-  protobuf_util::Converter &instance = protobuf_util::Converter::getInstance();
+  protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
   napi_value res;
   instance.MessageToJs(env, msg, res);
   return res;
@@ -73,6 +73,7 @@ napi_value turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info in
 napi_value turbo_trans_protobuf_util::Encode(napi_env env, napi_callback_info info) {
   size_t argc = 3;
   napi_value args[3] = {};
+  LOGI("encode begin");
   napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
 
@@ -80,8 +81,8 @@ napi_value turbo_trans_protobuf_util::Encode(napi_env env, napi_callback_info in
   size_t descLength = 0;
   napi_get_typedarray_info(env, args[1], nullptr, &descLength, &descPtr, nullptr, nullptr);
 
-  std::string *namespaceStr;
-  NapiUtil::GetStringUtf8(env, args[2], namespaceStr[0]);
+  std::string namespaceStr;
+  NapiUtil::GetStringUtf8(env, args[2], &namespaceStr);
 
   uint8_t *binaryDateDesc = static_cast<uint8_t *>(descPtr);
   google::protobuf::FileDescriptorSet descriptor_set;
@@ -92,15 +93,18 @@ napi_value turbo_trans_protobuf_util::Encode(napi_env env, napi_callback_info in
     desc_pool.BuildFile(file_desc);
   }
 
-  const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespaceStr[0]);
+  const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespaceStr);
   if (!msg_desc) {
     return nullptr;
   }
-  google::protobuf::DynamicMessageFactory factory;
-  const google::protobuf::Message *prototype = factory.GetPrototype(msg_desc);
+
+  const google::protobuf::Message *prototype =
+      protobuf_util::DynamicMessageFactorySingleton::GetInstance()->GetPrototype(msg_desc);
   google::protobuf::Message *msg = prototype->New();
-  protobuf_util::Converter &instance = protobuf_util::Converter::getInstance();
+  protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
+
   instance.JsToMessage(env, args[0], msg);
+    LOGI("msg is %{public}s", msg->DebugString().c_str());
 
   size_t serialized_size = msg->ByteSizeLong();
   void *buffer = malloc(sizeof(uint8_t) * serialized_size);

@@ -16,24 +16,37 @@
 #ifndef TURBO_TRANS_PROTOBUF_UTL_H
 #define TURBO_TRANS_PROTOBUF_UTL_H
 
+#include "google/protobuf/dynamic_message.h"
+#include "google/protobuf/message.h"
 #include "google/protobuf/descriptor.pb.h"
 #include "google/protobuf/descriptor_lite.h"
-#include "google/protobuf/message.h"
 #include "napi/native_api.h"
+
 namespace protobuf_util {
+
+struct JsToMessageContext {
+  const napi_env env;
+  const google::protobuf::Message *msg;
+  google::protobuf::FieldDescriptor *field;
+  const napi_value value;
+  bool is_repeated = false;
+    
+//   JsToMessageContext(napi_env env, google::protobuf::Message *msg, napi_value value)
+//       : env(env), msg(msg), value(value) {}
+};
 
 /**
  * 转换类
  */
-class Converter {
+class ConverterSingleton {
 
   private:
-  Converter() = default;
+  ConverterSingleton() = default;
 
-  ~Converter() = default;
+  ~ConverterSingleton() = default;
 
-  Converter(const Converter &) = delete;
-  Converter &operator=(const Converter &) = delete;
+  ConverterSingleton(const ConverterSingleton &) = delete;
+  ConverterSingleton &operator=(const ConverterSingleton &) = delete;
   /**
    * js to message function
    */
@@ -43,7 +56,7 @@ class Converter {
   std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> jsToMessageFunctionMap;
 
   public:
-  static Converter &getInstance();
+  static ConverterSingleton &getInstance();
   /**
    * JS转换为Message
    * @param napi_env
@@ -77,10 +90,26 @@ class Converter {
    * 获取map
    * @return
    */
-  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> getJsToMessageFunctionMap() {
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction>& getJsToMessageFunctionMap() {
     return jsToMessageFunctionMap;
   }
 };
+
+
+class DynamicMessageFactorySingleton {
+public:
+    DynamicMessageFactorySingleton(const DynamicMessageFactorySingleton&) = delete;
+    DynamicMessageFactorySingleton& operator=(const DynamicMessageFactorySingleton&) = delete;
+
+    static google::protobuf::DynamicMessageFactory* GetInstance() {
+        static google::protobuf::DynamicMessageFactory instance;
+        return &instance;
+    }
+
+private:
+    DynamicMessageFactorySingleton() = default;
+};
+
 
 
 /**

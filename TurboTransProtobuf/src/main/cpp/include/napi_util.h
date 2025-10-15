@@ -38,9 +38,10 @@
     }                                                                                                                  \
   } while (0)
 
+
 class NapiUtil {
   public:
-  static napi_status GetDouble(napi_env env, napi_value arg, double &value);
+  static napi_status GetDouble(napi_env env, napi_value arg, double *value);
   /**
    *  使用double获取，转换为float
    * @param env
@@ -48,13 +49,15 @@ class NapiUtil {
    * @param value
    * @return
    */
-  static napi_status GetFloat(napi_env env, napi_value arg, float &value);
-  static napi_status GetInt32(napi_env env, napi_value arg, int32_t &value);
-  static napi_status GetInt64(napi_env env, napi_value arg, int64_t &value);
-  static napi_status GetUInt32(napi_env env, napi_value arg, uint32_t &value);
-  static napi_status GetUInt64(napi_env env, napi_value arg, uint64_t &value);
-  static napi_status GetBool(napi_env env, napi_value arg, bool &value);
-  static napi_status GetStringUtf8(napi_env env, napi_value arg, std::string &value);
+  static napi_status GetFloat(napi_env env, napi_value arg, float *value);
+  static napi_status GetInt32(napi_env env, napi_value arg, int32_t *value);
+  static napi_status GetInt64(napi_env env, napi_value arg, int64_t *value);
+  static napi_status GetUInt32(napi_env env, napi_value arg, uint32_t *value);
+  static napi_status GetUInt64(napi_env env, napi_value arg, uint64_t *value);
+  static napi_status GetBool(napi_env env, napi_value arg, bool *value);
+  static napi_status GetStringUtf8(napi_env env, napi_value arg, std::string *value);
+  static napi_status GetUint8Array(napi_env env, napi_value arg, size_t *length, void **data, napi_value *arraybuffer,
+                                   size_t *byte_offset);
   static bool CheckObject(napi_env env, napi_value arg);
 };
 

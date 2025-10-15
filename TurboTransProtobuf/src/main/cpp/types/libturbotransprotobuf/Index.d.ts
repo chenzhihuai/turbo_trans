@@ -12,6 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-export const encode: (object: Object, desc: Uint8Array, namespaceStr: string) => Uint8Array;
+export const encode: (object: Object, desc: ArrayBuffer, namespaceStr: string) => ArrayBuffer;
 
-export const decode: (bin: Uint8Array, desc: Uint8Array, namespaceStr: string) => Object;
+export const decode: (bin: ArrayBuffer, desc: ArrayBuffer, namespaceStr: string) => Object;
