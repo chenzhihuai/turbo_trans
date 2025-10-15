@@ -23,6 +23,13 @@ import {
   JsonPrimitive,
   PrimitiveType
 } from '../interface/JsonNode';
+import buffer from '@ohos.buffer';
+import {
+  SerializationError,
+  SerializationErrorCodes,
+  TurboTransError,
+  TurboTransLogger
+} from '@hadss/turbo-trans-core';
 
 enum NATIVE_TYPE {
   JSON_NODE_TYPE_STRING,
@@ -38,26 +45,37 @@ enum NATIVE_TYPE {
 
 export class JsonNodeImpl implements JsonNode {
   public rawValue: RawJsonNode | boolean | number | string | bigint | null;
-  // 是否已经在 native 层解析
+  // Whether the value has already been parsed at the native layer.
   private alreadyInit: boolean = false;
+  private rawJsonNodeType: JsonNodeType | undefined;
 
   private changeRawValue(): void {
     if (this.rawValue instanceof RawJsonNode) {
       const type = this.rawValue.getType();
       if (type === null || type === undefined || type === NATIVE_TYPE.JSON_NODE_TYPE_NULL) {
+        this.rawJsonNodeType = JsonNodeType.JSON_NULL;
         this.rawValue = null;
-      } else if (type === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY || type === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
-        // 本身为object或array，保持rawValue类型为RawJsonNode
+      } else if (type === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY) {
+        // If the node itself is an object or array, keep the rawValue as a RawJsonNode.
+        this.rawJsonNodeType = JsonNodeType.JSON_ARRAY;
+      } else if (type === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
+        this.rawJsonNodeType = JsonNodeType.JSON_OBJECT;
       } else {
-        // 本身为基本类型，将rawValue转换为基本类型值
+        // If the node itself is a primitive type, convert the rawValue to its primitive value.
         const value = this.rawValue.getValue(null);
         if (value === null || value === undefined) {
+          this.rawJsonNodeType = JsonNodeType.JSON_NULL;
           this.rawValue = null;
         } else if (typeof value === 'string' || typeof value === 'bigint' || typeof value === 'boolean' ||
           typeof value === 'number') {
+          this.rawJsonNodeType = JsonNodeType.JSON_PRIMITIVE;
           this.rawValue = value;
         }
       }
+    } else if (this.rawValue === null) {
+      this.rawJsonNodeType = JsonNodeType.JSON_NULL;
+    } else {
+      this.rawJsonNodeType = JsonNodeType.JSON_PRIMITIVE;
     }
   }
 
@@ -65,6 +83,8 @@ export class JsonNodeImpl implements JsonNode {
     if (this.rawValue instanceof RawJsonNode && !this.alreadyInit) {
       this.rawValue.decodeFromArrayBuffer();
       this.alreadyInit = true;
+    }
+    if (this.rawJsonNodeType === undefined) {
       this.changeRawValue();
     }
   }
@@ -72,6 +92,18 @@ export class JsonNodeImpl implements JsonNode {
   constructor(rawValue: RawJsonNode | boolean | number | string | bigint | null, initFlag = true) {
     this.rawValue = rawValue;
     this.alreadyInit = initFlag;
+  }
+
+  getJsonNodeTypeStringValue(): string {
+    if (this.rawJsonNodeType === undefined || this.rawJsonNodeType === JsonNodeType.JSON_NULL) {
+      return 'JsonNull'
+    } else if (this.rawJsonNodeType === JsonNodeType.JSON_ARRAY) {
+      return 'JsonArray';
+    } else if (this.rawJsonNodeType === JsonNodeType.JSON_OBJECT) {
+      return 'JsonObject';
+    } else {
+      return 'JsonPrimitive';
+    }
   }
 
   at(pointer: string): JsonNode {
@@ -87,7 +119,9 @@ export class JsonNodeImpl implements JsonNode {
         return new JsonNodeImpl(value);
       }
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   exists(): boolean {
@@ -101,23 +135,29 @@ export class JsonNodeImpl implements JsonNode {
       typeof this.rawValue === 'number') {
       return new JsonPrimitiveImpl(this.rawValue);
     }
-    throw new Error('Type Error.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   jsonObject(): JsonObject {
     this.init();
-    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
+    if (this.rawValue instanceof RawJsonNode && this.rawJsonNodeType === JsonNodeType.JSON_OBJECT) {
       return new JsonObjectImpl(this.rawValue);
     }
-    throw new Error('Type Error.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   jsonArray(): JsonArray {
     this.init();
-    if (this.rawValue instanceof RawJsonNode && this.rawValue.getType() === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY) {
+    if (this.rawValue instanceof RawJsonNode && this.rawJsonNodeType === JsonNodeType.JSON_ARRAY) {
       return new JsonArrayImpl(this.rawValue);
     }
-    throw new Error('Type Error.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   jsonNull(): JsonNull {
@@ -125,7 +165,9 @@ export class JsonNodeImpl implements JsonNode {
     if (this.rawValue === null) {
       return this;
     }
-    throw new Error('Type Error.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   getObjectValue(key: string): JsonNode {
@@ -141,7 +183,9 @@ export class JsonNodeImpl implements JsonNode {
         return new JsonNodeImpl(value);
       }
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   getArrayValue(index: number): JsonNode {
@@ -157,7 +201,9 @@ export class JsonNodeImpl implements JsonNode {
         return new JsonNodeImpl(value);
       }
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   getArrayValues(): List<JsonNode> {
@@ -177,7 +223,9 @@ export class JsonNodeImpl implements JsonNode {
       }
       return valueList;
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   getKeys(): List<string> {
@@ -185,7 +233,9 @@ export class JsonNodeImpl implements JsonNode {
     if (this.rawValue instanceof RawJsonNode) {
       return this.rawValue.keys();
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   getValues(): List<JsonNode> {
@@ -205,7 +255,9 @@ export class JsonNodeImpl implements JsonNode {
       }
       return valueList;
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   hasKey(key: string): boolean {
@@ -213,7 +265,9 @@ export class JsonNodeImpl implements JsonNode {
     if (this.rawValue instanceof RawJsonNode) {
       return this.rawValue.hasKey(key);
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   getElementCount(): number {
@@ -226,19 +280,21 @@ export class JsonNodeImpl implements JsonNode {
         return elementCount;
       }
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 
   jsonType(): JsonNodeType {
     this.init();
     if (this.rawValue instanceof RawJsonNode) {
-      const typeValue = this.rawValue.getType();
-      if (typeValue === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
-        return JsonNodeType.JSON_OBJECT;
-      } else if (typeValue === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY) {
-        return JsonNodeType.JSON_ARRAY;
+      const typeValue = this.rawJsonNodeType;
+      if (typeValue === JsonNodeType.JSON_OBJECT || typeValue === JsonNodeType.JSON_ARRAY) {
+        return typeValue;
       }
-      throw new Error('Type Error.');
+      TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+      throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+        `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
     } else if (typeof this.rawValue === 'string' || typeof this.rawValue === 'bigint' ||
       typeof this.rawValue === 'boolean' || typeof this.rawValue === 'number') {
       return JsonNodeType.JSON_PRIMITIVE;
@@ -247,14 +303,16 @@ export class JsonNodeImpl implements JsonNode {
     }
   }
 
-  toString(): string {
+  toJSON(): string {
     this.init();
     if (this.rawValue instanceof RawJsonNode) {
       const str = this.rawValue.toString();
       if (str !== null && str !== undefined) {
         return str;
       }
-      throw new Error('Error. toString failed.');
+      TurboTransLogger.error(TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE);
+      throw new SerializationError(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        'The method execution resulted in an unexpected return value: undefined or null.');
     } else if (typeof this.rawValue === 'bigint' || typeof this.rawValue === 'boolean' ||
       typeof this.rawValue === 'number') {
       return this.rawValue.toString();
@@ -265,12 +323,34 @@ export class JsonNodeImpl implements JsonNode {
     }
   }
 
-  toESObject(): ESObject {
+  toBuffer(): ArrayBuffer {
+    this.init();
+    if (this.rawValue instanceof RawJsonNode) {
+      const buffer = this.rawValue.toBuffer();
+      if (buffer !== null && buffer !== undefined) {
+        return buffer;
+      }
+      TurboTransLogger.error(TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE);
+      throw new SerializationError(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        'The method execution resulted in an unexpected return value: undefined or null.');
+    } else if (typeof this.rawValue === 'bigint' || typeof this.rawValue === 'boolean' ||
+      typeof this.rawValue === 'number') {
+      return buffer.from(this.rawValue.toString(), 'utf8').buffer;
+    } else if (typeof this.rawValue === 'string') {
+      return buffer.from(this.rawValue, 'utf8').buffer;
+    } else {
+      return buffer.from('null', 'utf8').buffer;
+    }
+  }
+
+  toPlainObject(): ESObject {
     this.init();
     if (this.rawValue instanceof RawJsonNode) {
       return this.rawValue.toESObject();
     } else {
-      throw new Error('Error. toObject failed.');
+      TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+      throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+        `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
     }
   }
 }
@@ -464,13 +544,23 @@ export class JsonPrimitiveImpl extends JsonNodeImpl implements JsonPrimitive {
     super(value);
   }
 
-  boolean(defaultValue?: boolean | undefined): boolean;
+  booleanOrThrow(): boolean {
+    if (typeof this.rawValue === 'boolean') {
+      return this.rawValue;
+    } else {
+      TurboTransLogger.error(TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE);
+      throw new SerializationError(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        'The method execution resulted in an unexpected return value: undefined or null.');
+    }
+  }
+
+  boolean(defaultValue: boolean): boolean;
 
   boolean(defaultValue: undefined): boolean | undefined;
 
   boolean(defaultValue: null): boolean | null;
 
-  boolean(defaultValue?: (boolean | undefined) | undefined | null): boolean | null | undefined {
+  boolean(defaultValue: boolean | undefined | null): boolean | null | undefined {
     if (typeof this.rawValue === 'boolean') {
       return this.rawValue;
     } else {
@@ -478,13 +568,23 @@ export class JsonPrimitiveImpl extends JsonNodeImpl implements JsonPrimitive {
     }
   }
 
-  number(defaultValue?: number | undefined): number;
+  numberOrThrow(): number {
+    if (typeof this.rawValue === 'number') {
+      return this.rawValue;
+    } else {
+      TurboTransLogger.error(TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE);
+      throw new SerializationError(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        'The method execution resulted in an unexpected return value: undefined or null.');
+    }
+  }
+
+  number(defaultValue: number): number;
 
   number(defaultValue: undefined): number | undefined;
 
   number(defaultValue: null): number | null;
 
-  number(defaultValue?: (number | undefined) | undefined | null): number | null | undefined {
+  number(defaultValue: number | undefined | null): number | null | undefined {
     if (typeof this.rawValue === 'number') {
       return this.rawValue;
     } else {
@@ -492,13 +592,23 @@ export class JsonPrimitiveImpl extends JsonNodeImpl implements JsonPrimitive {
     }
   }
 
-  string(defaultValue?: string | undefined): string;
+  stringOrThrow(): string {
+    if (typeof this.rawValue === 'string') {
+      return this.rawValue;
+    } else {
+      TurboTransLogger.error(TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE);
+      throw new SerializationError(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        'The method execution resulted in an unexpected return value: undefined or null.');
+    }
+  }
+
+  string(defaultValue: string): string;
 
   string(defaultValue: undefined): string | undefined;
 
   string(defaultValue: null): string | null;
 
-  string(defaultValue?: (string | undefined) | undefined | null): string | null | undefined {
+  string(defaultValue: string | undefined | null): string | null | undefined {
     if (typeof this.rawValue === 'string') {
       return this.rawValue;
     } else {
@@ -506,13 +616,23 @@ export class JsonPrimitiveImpl extends JsonNodeImpl implements JsonPrimitive {
     }
   }
 
-  bigint(defaultValue?: bigint | undefined): bigint;
+  bigintOrThrow(): bigint {
+    if (typeof this.rawValue === 'bigint') {
+      return this.rawValue;
+    } else {
+      TurboTransLogger.error(TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE);
+      throw new SerializationError(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        'The method execution resulted in an unexpected return value: undefined or null.');
+    }
+  }
+
+  bigint(defaultValue: bigint): bigint;
 
   bigint(defaultValue: undefined): bigint | undefined;
 
   bigint(defaultValue: null): bigint | null;
 
-  bigint(defaultValue?: (bigint | undefined) | undefined | null): bigint | null | undefined {
+  bigint(defaultValue: bigint | undefined | null): bigint | null | undefined {
     if (typeof this.rawValue === 'bigint') {
       return this.rawValue;
     } else {
@@ -530,7 +650,9 @@ export class JsonPrimitiveImpl extends JsonNodeImpl implements JsonPrimitive {
     } else if (typeof this.rawValue === 'boolean') {
       return PrimitiveType.PRIMITIVE_BOOLEAN;
     }
-    throw new Error('Type Error. Method not allowed to use.');
+    TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+    throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+      `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
   }
 }
 

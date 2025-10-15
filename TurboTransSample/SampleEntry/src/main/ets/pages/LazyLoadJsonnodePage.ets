@@ -75,7 +75,7 @@ export default struct LazyLoadJsonnodePage {
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
     {name: 'jsonType', label: 'jsonType #获取类型#', requiresParam: false, paramPlaceholder: '',
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
-    {name: 'toString', label: 'toString #转换为字符串#', requiresParam: false, paramPlaceholder: '',
+    {name: 'toJSON', label: 'toJSON #转换为JSON字符串#', requiresParam: false, paramPlaceholder: '',
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
     {name: 'has', label: 'has #判断键存在#', requiresParam: true, paramPlaceholder: '输入键名',
       supportedTypes: [JsonNodeType.JSON_OBJECT]},
@@ -235,8 +235,8 @@ export default struct LazyLoadJsonnodePage {
           this.executionResult = `${this.getJsonNodeTypeName(result)}`;
           break;
 
-        case 'toString':
-          result = this.jsonNode.toString();
+        case 'toJSON':
+          result = this.jsonNode.toJSON();
           this.executionResult = `${result}`;
           break;
 
@@ -320,7 +320,7 @@ export default struct LazyLoadJsonnodePage {
         case 'boolean':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.boolean();
+            result = primitive.booleanOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'boolean方法只能在布尔类型的JsonPrimitive上使用';
@@ -330,7 +330,7 @@ export default struct LazyLoadJsonnodePage {
         case 'number':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.number();
+            result = primitive.numberOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'number方法只能在数字类型的JsonPrimitive上使用';
@@ -340,7 +340,7 @@ export default struct LazyLoadJsonnodePage {
         case 'string':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.string();
+            result = primitive.stringOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'string方法只能在字符串类型的JsonPrimitive上使用';
@@ -350,7 +350,7 @@ export default struct LazyLoadJsonnodePage {
         case 'bigint':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.bigint();
+            result = primitive.bigintOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'bigint方法只能在字符串类型的JsonPrimitive上使用';
@@ -375,11 +375,11 @@ export default struct LazyLoadJsonnodePage {
   }
 
   // 格式化结果显示
-  private formatResult(result: ESObject): string {
+  private formatResult(result: JsonNode): string {
     if (result === null || result === undefined) {
       return 'null';
     }
-    return String(result);
+    return result.toJSON();
   }
 
   // 获取JsonNode类型名称

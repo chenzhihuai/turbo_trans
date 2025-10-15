@@ -16,6 +16,12 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
 import { TJSON, JsonNode, JsonNodeType, PrimitiveType } from '@hadss/turbo-trans-json';
 import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
+import util from '@ohos.util';
+
+function convertArrayBufferToString(buffer: ArrayBuffer): string {
+  let decoder = util.TextDecoder.create('utf-8');
+  return decoder.decodeToString(new Uint8Array(buffer));
+}
 
 export default function JsonNodeTest() {
   describe('JsonNodeTest', () => {
@@ -47,7 +53,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.parseToJsonNodeFromBuffer(buffer);
       const jsonObjectNode = rootNode.jsonObject();
 
-      expect(jsonObjectNode.toString() !== undefined).assertEqual(true);
+      expect(jsonObjectNode.toJSON() !== undefined).assertEqual(true);
 
       expect(jsonObjectNode.exists() === true).assertEqual(true);
 
@@ -57,21 +63,21 @@ export default function JsonNodeTest() {
         jsonObjectNode.jsonPrimitive();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonObject.');
       }
 
       try {
         jsonObjectNode.jsonArray();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonObject.');
       }
 
       try {
         jsonObjectNode.jsonNull();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonObject.');
       }
 
       const keys = jsonObjectNode.keys();
@@ -84,13 +90,13 @@ export default function JsonNodeTest() {
 
       expect(jsonObjectNode.has(errorKey) === false).assertEqual(true);
 
-      expect(jsonObjectNode.at('/' + firstKey).toString() !== 'null').assertEqual(true);
+      expect(jsonObjectNode.at('/' + firstKey).toJSON() !== 'null').assertEqual(true);
 
-      expect(jsonObjectNode.at(errorKey).toString() === 'null').assertEqual(true);
+      expect(jsonObjectNode.at(errorKey).toJSON() === 'null').assertEqual(true);
 
-      expect(jsonObjectNode.get(firstKey)?.toString() !== 'null').assertEqual(true);
+      expect(jsonObjectNode.get(firstKey)?.toJSON() !== 'null').assertEqual(true);
 
-      expect(jsonObjectNode.get(errorKey)?.toString() === 'null').assertEqual(true);
+      expect(jsonObjectNode.get(errorKey)?.toJSON() === 'null').assertEqual(true);
 
       let valuesFlag = true;
       for (let value of jsonObjectNode.values()) {
@@ -127,7 +133,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.parseToJsonNodeFromBuffer(buffer);
       const jsonArrayNode = rootNode.jsonArray();
 
-      expect(jsonArrayNode.toString() !== undefined).assertEqual(true);
+      expect(jsonArrayNode.toJSON() !== undefined).assertEqual(true);
 
       expect(jsonArrayNode.exists() === true).assertEqual(true);
 
@@ -137,21 +143,21 @@ export default function JsonNodeTest() {
         jsonArrayNode.jsonPrimitive();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonArray.');
       }
 
       try {
         jsonArrayNode.jsonObject();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonArray.');
       }
 
       try {
         jsonArrayNode.jsonNull();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonArray.');
       }
 
       const elementCount = jsonArrayNode.getCapacity();
@@ -160,11 +166,11 @@ export default function JsonNodeTest() {
 
       expect(jsonArrayNode.get(0) !== null).assertEqual(true);
 
-      expect(jsonArrayNode.get(elementCount)?.toString() === 'null').assertEqual(true);
+      expect(jsonArrayNode.get(elementCount)?.toJSON() === 'null').assertEqual(true);
 
       expect(jsonArrayNode.at('/[0]') !== null).assertEqual(true);
 
-      expect(jsonArrayNode.at(`/[${elementCount}]`).toString() === 'null').assertEqual(true);
+      expect(jsonArrayNode.at(`/[${elementCount}]`).toJSON() === 'null').assertEqual(true);
 
       let valuesFlag = true;
       for (let value of jsonArrayNode.values()) {
@@ -200,7 +206,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.parseToJsonNodeFromString('"this is a string"');
       const jsonPrimitiveNode = rootNode.jsonPrimitive();
 
-      expect(jsonPrimitiveNode.toString() !== undefined).assertEqual(true);
+      expect(jsonPrimitiveNode.toJSON() !== undefined).assertEqual(true);
 
       expect(jsonPrimitiveNode.exists() === true).assertEqual(true);
 
@@ -210,63 +216,183 @@ export default function JsonNodeTest() {
         jsonPrimitiveNode.jsonArray();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonPrimitive.');
       }
 
       try {
         jsonPrimitiveNode.jsonObject();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonPrimitive.');
       }
 
       try {
         jsonPrimitiveNode.jsonNull();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonPrimitive.');
       }
 
       const type = jsonPrimitiveNode.PrimitiveType();
       if (type === PrimitiveType.PRIMITIVE_STRING) {
-        expect(typeof jsonPrimitiveNode.string() === 'string').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.stringOrThrow() === 'string').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.string('defaultValue') === 'string').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.string(undefined) === 'string').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.string(null) === 'string').assertEqual(true);
 
-        expect(jsonPrimitiveNode.number() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.numberOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.number(0) === 0).assertEqual(true);
+        expect(jsonPrimitiveNode.number(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.number(null) === null).assertEqual(true);
 
-        expect(jsonPrimitiveNode.bigint() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.bigintOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.bigint(0n) === 0n).assertEqual(true);
+        expect(jsonPrimitiveNode.bigint(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.bigint(null) === null).assertEqual(true);
 
-        expect(jsonPrimitiveNode.boolean() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.booleanOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.boolean(false) === false).assertEqual(true);
+        expect(jsonPrimitiveNode.boolean(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.boolean(null) === null).assertEqual(true);
       } else if (type === PrimitiveType.PRIMITIVE_NUMBER) {
-        expect(jsonPrimitiveNode.string() === undefined).assertEqual(true);
+        expect(typeof jsonPrimitiveNode.numberOrThrow() === 'number').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.number(0) === 'number').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.number(undefined) === 'number').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.number(null) === 'number').assertEqual(true);
 
-        expect(typeof jsonPrimitiveNode.number() === 'number').assertEqual(true);
+        try {
+          jsonPrimitiveNode.stringOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.string('defaultValue') === 'defaultValue').assertEqual(true);
+        expect(jsonPrimitiveNode.string(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.string(null) === null).assertEqual(true);
 
-        expect(jsonPrimitiveNode.bigint() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.bigintOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.bigint(0n) === 0n).assertEqual(true);
+        expect(jsonPrimitiveNode.bigint(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.bigint(null) === null).assertEqual(true);
 
-        expect(jsonPrimitiveNode.boolean() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.booleanOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.boolean(false) === false).assertEqual(true);
+        expect(jsonPrimitiveNode.boolean(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.boolean(null) === null).assertEqual(true);
       } else if (type === PrimitiveType.PRIMITIVE_BIGINT) {
-        expect(jsonPrimitiveNode.string() === undefined).assertEqual(true);
+        expect(typeof jsonPrimitiveNode.bigintOrThrow() === 'bigint').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.bigint(0n) === 'bigint').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.bigint(undefined) === 'bigint').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.bigint(null) === 'bigint').assertEqual(true);
 
-        expect(jsonPrimitiveNode.number() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.stringOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.string('defaultValue') === 'defaultValue').assertEqual(true);
+        expect(jsonPrimitiveNode.string(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.string(null) === null).assertEqual(true);
 
-        expect(typeof jsonPrimitiveNode.bigint() === 'bigint').assertEqual(true);
+        try {
+          jsonPrimitiveNode.numberOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.number(0) === 0).assertEqual(true);
+        expect(jsonPrimitiveNode.number(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.number(null) === null).assertEqual(true);
 
-        expect(jsonPrimitiveNode.boolean() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.booleanOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.boolean(false) === false).assertEqual(true);
+        expect(jsonPrimitiveNode.boolean(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.boolean(null) === null).assertEqual(true);
       } else {
-        expect(jsonPrimitiveNode.string() === undefined).assertEqual(true);
+        expect(typeof jsonPrimitiveNode.booleanOrThrow() === 'boolean').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.boolean(false) === 'boolean').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.boolean(undefined) === 'boolean').assertEqual(true);
+        expect(typeof jsonPrimitiveNode.boolean(null) === 'boolean').assertEqual(true);
 
-        expect(jsonPrimitiveNode.number() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.stringOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.string('defaultValue') === 'defaultValue').assertEqual(true);
+        expect(jsonPrimitiveNode.string(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.string(null) === null).assertEqual(true);
 
-        expect(jsonPrimitiveNode.bigint() === undefined).assertEqual(true);
+        try {
+          jsonPrimitiveNode.numberOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.number(0) === 0).assertEqual(true);
+        expect(jsonPrimitiveNode.number(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.number(null) === null).assertEqual(true);
 
-        expect(typeof jsonPrimitiveNode.boolean() === 'boolean').assertEqual(true);
+        try {
+          jsonPrimitiveNode.bigintOrThrow();
+          expect(1).assertEqual(0);
+        } catch (e) {
+          expect(e.message).assertEqual('The method execution resulted in an unexpected return value: ' +
+            'undefined or null.');
+        }
+        expect(jsonPrimitiveNode.bigint(0n) === 0n).assertEqual(true);
+        expect(jsonPrimitiveNode.bigint(undefined) === undefined).assertEqual(true);
+        expect(jsonPrimitiveNode.bigint(null) === null).assertEqual(true);
       }
 
       try {
         jsonPrimitiveNode.at('/');
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error. Method not allowed to use.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonPrimitive.');
       }
     });
 
@@ -277,7 +403,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.parseToJsonNodeFromString('null');
       const jsonNullNode = rootNode.jsonNull();
 
-      expect(jsonNullNode.toString() !== undefined).assertEqual(true);
+      expect(jsonNullNode.toJSON() !== undefined).assertEqual(true);
 
       expect(jsonNullNode.exists() === false).assertEqual(true);
 
@@ -287,28 +413,28 @@ export default function JsonNodeTest() {
         jsonNullNode.jsonArray();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonNull.');
       }
 
       try {
         jsonNullNode.jsonObject();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonNull.');
       }
 
       try {
         jsonNullNode.jsonPrimitive();
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonNull.');
       }
 
       try {
         jsonNullNode.at('/');
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('Type Error. Method not allowed to use.');
+        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonNull.');
       }
     });
 
@@ -326,14 +452,14 @@ export default function JsonNodeTest() {
       expect(textObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       let primitive = textObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.string())
+      expect(primitive.stringOrThrow())
         .assertEqual("RT @PostGradProblem: In preparation for the NFL lockout, I will be spending twice as much time analyzing my fantasy baseball team during ...");
 
       let truncatedObj = obj.get('truncated');
       expect(truncatedObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = truncatedObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BOOLEAN);
-      expect(primitive.boolean()).assertTrue();
+      expect(primitive.booleanOrThrow()).assertTrue();
 
       let userIdObj = obj.get('in_reply_to_user_id');
       expect(userIdObj.jsonType()).assertEqual(JsonNodeType.JSON_NULL);
@@ -345,31 +471,31 @@ export default function JsonNodeTest() {
       expect(favoritedObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = favoritedObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BOOLEAN);
-      expect(primitive.boolean()).assertFalse();
+      expect(primitive.booleanOrThrow()).assertFalse();
 
       let sourceObj = obj.get('source');
       expect(sourceObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = sourceObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.string()).assertEqual('<a href=\"http://twitter.com/\" rel=\"nofollow\">Twitter for iPhone</a>');
+      expect(primitive.stringOrThrow()).assertEqual('<a href=\"http://twitter.com/\" rel=\"nofollow\">Twitter for iPhone</a>');
 
       let retweet_countObj = obj.get('retweet_count');
       expect(retweet_countObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = retweet_countObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BIGINT);
-      expect(primitive.bigint()).assertEqual(4n);
+      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
+      expect(primitive.numberOrThrow()).assertEqual(4);
 
       let created_atObj = obj.get('created_at');
       expect(created_atObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = created_atObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.string()).assertEqual('Sun Apr 03 23:48:36 +0000 2011');
+      expect(primitive.stringOrThrow()).assertEqual('Sun Apr 03 23:48:36 +0000 2011');
 
       let idObj = obj.get('id');
       expect(idObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = idObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BIGINT);
-      expect(primitive.bigint()).assertEqual(54691802283900930n);
+      expect(primitive.bigintOrThrow()).assertEqual(54691802283900930n);
 
       let entityObj = obj.get('entities');
       expect(entityObj.jsonType()).assertEqual(JsonNodeType.JSON_OBJECT);
@@ -377,17 +503,23 @@ export default function JsonNodeTest() {
 
       expect(entityJsonObj.has('urls')).assertTrue();
       let arrNullObj = entityJsonObj.get('urls');
-      expect(arrNullObj.toString()).assertEqual('[]');
+      expect(arrNullObj.toJSON()).assertEqual('[]');
+      expect(convertArrayBufferToString(arrNullObj.toBuffer())).assertEqual('[]');
       let arrObj = arrNullObj.jsonArray();
       expect(arrObj.getCapacity()).assertEqual(0);
-      expect(arrObj.toString()).assertEqual('[]');
+      expect(arrObj.toJSON()).assertEqual('[]');
+      expect(convertArrayBufferToString(arrObj.toBuffer())).assertEqual('[]');
 
       let user_mentionsObj = entityJsonObj.get('user_mentions');
-      expect(user_mentionsObj.toString())
+      expect(user_mentionsObj.toJSON())
+        .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
+      expect(convertArrayBufferToString(user_mentionsObj.toBuffer()))
         .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
       arrObj = user_mentionsObj.jsonArray();
       expect(arrObj.getCapacity()).assertEqual(1);
-      expect(arrObj.toString())
+      expect(arrObj.toJSON())
+        .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
+      expect(convertArrayBufferToString(arrObj.toBuffer()))
         .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
 
       let arrValueObj = arrObj.get(0);
@@ -402,32 +534,32 @@ export default function JsonNodeTest() {
       let indicesArrValueObj = indicesArrObj.get(0);
       expect(indicesArrValueObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = indicesArrValueObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BIGINT);
-      expect(primitive.bigint()).assertEqual(3n);
+      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
+      expect(primitive.numberOrThrow()).assertEqual(3);
       indicesArrValueObj = indicesArrObj.get(1);
       primitive = indicesArrValueObj.jsonPrimitive();
-      expect(primitive.bigint()).assertEqual(19n);
+      expect(primitive.numberOrThrow()).assertEqual(19);
 
       expect(arrValueJsonObj.has('screen_name')).assertTrue();
       let screen_nameObj = arrValueJsonObj.get('screen_name');
       expect(screen_nameObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = screen_nameObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.string()).assertEqual('PostGradProblem');
+      expect(primitive.stringOrThrow()).assertEqual('PostGradProblem');
 
       expect(arrValueJsonObj.has('id')).assertTrue();
       idObj = arrValueJsonObj.get('id');
       expect(idObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = idObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BIGINT);
-      expect(primitive.bigint()).assertEqual(271572434n);
+      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
+      expect(primitive.numberOrThrow()).assertEqual(271572434);
 
       expect(arrValueJsonObj.has('price')).assertTrue();
       let priceObj = arrValueJsonObj.get('price');
       expect(priceObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = priceObj.jsonPrimitive();
       expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
-      expect(primitive.number()).assertEqual(5.5);
+      expect(primitive.numberOrThrow()).assertEqual(5.5);
 
       expect(obj.has('other')).assertTrue();
       let otherObj = obj.get('other');
@@ -438,35 +570,35 @@ export default function JsonNodeTest() {
       let otherObjArrObjValueObj = otherObjArrObj.get(0);
       expect(otherObjArrObjValueObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
       primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BIGINT);
-      expect(primitive.bigint()).assertEqual(88n);
+      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
+      expect(primitive.numberOrThrow()).assertEqual(88);
 
       otherObjArrObjValueObj = otherObjArrObj.get(1);
       primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.number()).assertEqual(99.99);
+      expect(primitive.numberOrThrow()).assertEqual(99.99);
 
       otherObjArrObjValueObj = otherObjArrObj.get(2);
       primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.boolean()).assertTrue();
+      expect(primitive.booleanOrThrow()).assertTrue();
 
       otherObjArrObjValueObj = otherObjArrObj.get(3);
       expect(otherObjArrObjValueObj.jsonType()).assertEqual(JsonNodeType.JSON_NULL);
 
       otherObjArrObjValueObj = otherObjArrObj.get(4);
       primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.string()).assertEqual('Hello world');
+      expect(primitive.stringOrThrow()).assertEqual('Hello world');
 
       otherObjArrObjValueObj = otherObjArrObj.get(5);
       arrObj = otherObjArrObjValueObj.jsonArray();
       arrValueObj = arrObj.get(0);
       primitive = arrValueObj.jsonPrimitive();
-      expect(primitive.bigint()).assertEqual(666n);
+      expect(primitive.numberOrThrow()).assertEqual(666);
 
       otherObjArrObjValueObj = otherObjArrObj.get(6);
       let otherValueObj = otherObjArrObjValueObj.jsonObject();
       let otherObjectValueObj = otherValueObj.get('key1');
       primitive = otherObjectValueObj.jsonPrimitive();
-      expect(primitive.toString()).assertEqual('value1');
+      expect(primitive.toJSON()).assertEqual('value1');
     });
   });
 }

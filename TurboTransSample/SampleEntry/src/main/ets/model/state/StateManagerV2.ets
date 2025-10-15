@@ -59,7 +59,7 @@ export class StateManagerV2 {
       }
 
       // 使用序列化库将状态转换为JSON
-      const serializedState: string = this.globalState.toJson()
+      const serializedState: string = TJSON.encodeToString(this.globalState);
 
       // 保存到首选项
       this.preferencesStore.putSync(this.STATE_KEY, serializedState);
@@ -140,7 +140,7 @@ export class StateManagerV2 {
 
   public exportStateAsJson(): string {
     try {
-      const serializedState: string = this.globalState.toJson()
+      const serializedState: string = TJSON.encodeToString(this.globalState);
       this.globalState.addRecentAction('State exported as JSON');
       return serializedState;
     } catch (error) {
