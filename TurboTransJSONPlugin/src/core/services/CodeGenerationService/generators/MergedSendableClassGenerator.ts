@@ -41,7 +41,6 @@ export class MergedSendableClassGenerator {
     this.addITSerializableInterface(classDecl);
 
     // 4. 生成三个核心方法
-    this.generateGetTypeMethod(classDecl, classAnalysis);
     this.generateConvertToSendableMethod(classDecl, classAnalysis); // 返回自身
     this.generateToJsonMethod(classDecl, classAnalysis);
 

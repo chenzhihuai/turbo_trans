@@ -52,7 +52,6 @@ export class OriginalClassGenerator {
         this.mergedSendableGenerator.generate(targetClass, result)
       } else {
         this.addITSerializableInterface(targetClass);
-        this.generateGetTypeMethod(targetClass, result);
         this.generateConvertToSendableMethod(targetClass, result);
         this.generateToJsonMethod(targetClass, result);
       }
