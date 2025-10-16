@@ -41,6 +41,11 @@ import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class ClassAnalyzer {
+  /**
+   * 分析类的完整结构，包括属性、构造函数、继承关系、装饰器等信息
+   * @param classDecl 类声明节点
+   * @returns 类分析结果
+   */
   public static analyzeClass(classDecl: ClassDeclaration): ClassAnalysis {
     const className = classDecl.getNameOrThrow(`Class name is undefined in ${classDecl.getSourceFile().getFilePath()}`);
     const sourceFilePath = classDecl.getSourceFile().getFilePath();
@@ -82,6 +87,11 @@ export class ClassAnalyzer {
     };
   }
 
+  /**
+   * 分析类的继承信息
+   * @param cls 类声明
+   * @returns 继承信息对象
+   */
   private static analyzeInheritanceInfo(cls: ClassDeclaration): InheritanceInfo {
     const heritageClaus = cls.getHeritageClauses();
     if (heritageClaus.length > 0) {
@@ -108,6 +118,12 @@ export class ClassAnalyzer {
     return { isInherited: false };
   }
 
+  /**
+   * 分析类的构造函数参数
+   * @param classDecl 类声明
+   * @param inheritanceInfo 继承信息
+   * @returns 构造函数参数数组
+   */
   private static analyzeConstructorParameters(classDecl: ClassDeclaration,
     inheritanceInfo?: InheritanceInfo): ConstructorParam[] {
     // 1. 首先检查当前类是否有显式构造函数
@@ -131,68 +147,62 @@ export class ClassAnalyzer {
     return [];
   }
 
+  /**
+   * 解析@Serializable装饰器选项
+   * @param decorator 装饰器节点
+   * @returns 可序列化选项
+   */
   private static parseSerializableOptions(decorator?: Decorator): SerializableOptions | undefined {
     if (!decorator) {
       return undefined;
     }
-    
     const args = decorator.getArguments();
-    if (!args[0]) {
-      return {};
-    }
-
-    // 处理对象形式：@Serializable({ generateSendable: true })
-    if (args[0].getKind() === SyntaxKind.ObjectLiteralExpression) {
-      return this.parseObjectLiteralOptions(args[0]);
-    }
-    
-    return {};
-  }
-
-  private static parseObjectLiteralOptions(argument: any): SerializableOptions {
-    const properties = argument.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties();
     let generateSendable: boolean | undefined;
     let _with: string | undefined;
     let deserializationMode: DeserializationMode | undefined;
 
-    for (const prop of properties) {
-      if (prop.getKind() === SyntaxKind.PropertyAssignment) {
-        const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment);
-        const propertyName = propAssignment.getName();
-        const initializer = propAssignment.getInitializer();
-        
-        if (propertyName === 'generateSendable' && initializer) {
-          generateSendable = this.parseGenerateSendableOption(initializer);
-        } else if (propertyName === 'with' && initializer) {
-          // 处理 with 参数，存储完整的表达式文本
-          _with = initializer.getText();
-        } else if (propertyName === 'deserializationMode' && initializer) {
-          deserializationMode = this.parseDeserializationModeOption(initializer);
+    const firstArg = args[0];
+
+    if (!firstArg) {
+      return {};
+    }
+
+    // 处理对象形式：@Serializable({ generateSendable: true })
+    if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
+      const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties();
+
+      for (const prop of properties) {
+        if (prop.getKind() === SyntaxKind.PropertyAssignment) {
+          const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment);
+          const propertyName = propAssignment.getName();
+          const initializer = propAssignment.getInitializer();
+          if (propertyName === 'generateSendable' && initializer) {
+            if (initializer.getKind() === SyntaxKind.TrueKeyword) {
+              generateSendable = true;
+            } else if (initializer.getKind() === SyntaxKind.FalseKeyword) {
+              generateSendable = false;
+            }
+          } else if (propertyName === 'with' && initializer) {
+            // 处理 with 参数，存储完整的表达式文本
+            _with = initializer.getText();
+          } else if (propertyName === 'deserializationMode' && initializer) {
+            // 处理 deserializationMode 参数：'performance' | 'strict'
+            const modeText = initializer.getText().replace(/['"]/g, ''); // 去掉引号
+            if (modeText === DeserializationMode.PERFORMANCE || modeText === DeserializationMode.STRICT) {
+              deserializationMode = modeText as DeserializationMode;
+            }
+          }
         }
       }
     }
-    
     return { with: _with, generateSendable, deserializationMode };
   }
 
-  private static parseGenerateSendableOption(initializer: any): boolean | undefined {
-    if (initializer.getKind() === SyntaxKind.TrueKeyword) {
-      return true;
-    } else if (initializer.getKind() === SyntaxKind.FalseKeyword) {
-      return false;
-    }
-    return undefined;
-  }
-
-  private static parseDeserializationModeOption(initializer: any): DeserializationMode | undefined {
-    // 处理 deserializationMode 参数：'performance' | 'strict'
-    const modeText = initializer.getText().replace(/['"]/g, ''); // 去掉引号
-    if (modeText === DeserializationMode.PERFORMANCE || modeText === DeserializationMode.STRICT) {
-      return modeText as DeserializationMode;
-    }
-    return undefined;
-  }
-
+  /**
+   * 解析@SerialName装饰器选项
+   * @param decorator 装饰器节点
+   * @returns 序列化名称
+   */
   private static parseSerialNameOptions(decorator?: Decorator): string | undefined {
     if (!decorator) {
       return undefined;
@@ -227,6 +237,13 @@ export class ClassAnalyzer {
     return undefined;
   }
 
+  /**
+   * 分析类自身的属性
+   * @param cls 类声明
+   * @param constructorParams 构造函数参数
+   * @param genericParameters 泛型参数
+   * @returns 属性分析数组
+   */
   private static analyzeOwnProperties(cls: ClassDeclaration, constructorParams: ConstructorParam[],
     genericParameters: string[]): PropertyAnalysis[] {
     const ownProperties: PropertyAnalysis[] = [];
@@ -262,6 +279,12 @@ export class ClassAnalyzer {
     return ownProperties;
   }
 
+  /**
+   * 对属性进行分类，区分继承属性、重写属性和自有属性
+   * @param ownProperties 自有属性数组
+   * @param inheritance 继承信息
+   * @returns 分类后的属性对象
+   */
   private static classifyProperties(ownProperties: PropertyAnalysis[], inheritance: InheritanceInfo): {
     inheritedProperties: PropertyAnalysis[],
     overriddenProperties: PropertyAnalysis[],
@@ -310,6 +333,12 @@ export class ClassAnalyzer {
     };
   }
 
+  /**
+   * 递归收集所有祖先类的属性，并进行泛型替换
+   * @param classAnalysis 类分析结果
+   * @param childGenericArguments 子类泛型参数
+   * @returns 所有祖先属性数组
+   */
   private static collectAllAncestorProperties(classAnalysis: ClassAnalysis,
     childGenericArguments: TypeNode[] = []): PropertyAnalysis[] {
     const allProperties: PropertyAnalysis[] = [];
@@ -340,6 +369,11 @@ export class ClassAnalyzer {
     return allProperties;
   }
 
+  /**
+   * 提取构造函数参数信息
+   * @param constructor 构造函数声明
+   * @returns 构造函数参数数组
+   */
   private static extractConstructorParams(constructor: ConstructorDeclaration): ConstructorParam[] {
     const parameters: ConstructorParam[] = [];
 
@@ -355,6 +389,13 @@ export class ClassAnalyzer {
     return parameters;
   }
 
+  /**
+   * 创建属性分析对象
+   * @param prop 属性声明
+   * @param constructorParams 构造函数参数
+   * @param genericParameters 泛型参数
+   * @returns 属性分析对象
+   */
   private static createPropertyAnalysis(prop: PropertyDeclaration, constructorParams: ConstructorParam[],
     genericParameters: string[]): PropertyAnalysis {
     const name = prop.getName();
@@ -393,6 +434,13 @@ export class ClassAnalyzer {
     };
   }
 
+  /**
+   * 判断属性是否为可选属性
+   * @param node 属性声明节点
+   * @param defaultValue 默认值
+   * @param type 类型结构
+   * @returns 是否为可选属性
+   */
   private static isOptional(node: PropertyDeclaration, defaultValue: string | undefined, type: TypeStructure): boolean {
     // 1. 语法上带 ?（prop?: T, param?: T）
     if (node.hasQuestionToken()) {
@@ -421,6 +469,12 @@ export class ClassAnalyzer {
     return false;
   }
 
+  /**
+   * 分析属性的默认值
+   * @param prop 属性声明
+   * @param constructorParams 构造函数参数
+   * @returns 默认值字符串
+   */
   private static analyzeDefaultValue(prop: PropertyDeclaration,
     constructorParams: ConstructorParam[]): string | undefined {
     // 1. 优先构造函数默认值
@@ -437,6 +491,11 @@ export class ClassAnalyzer {
     return undefined;
   }
 
+  /**
+   * 分析属性装饰器
+   * @param prop 属性声明
+   * @returns 属性装饰器对象
+   */
   private static analyzePropertyDecorators(prop: PropertyDeclaration): PropertyDecorators {
     const decorators = prop.getDecorators();
     let isRequired: boolean = false;
