@@ -14,10 +14,11 @@
  */
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import { ClassAnalysis, ClassDetails, Logger, PropertyAnalysis, PropertyKind, TypeKind } from '../../..';
-import { ConvertToSendableTypeUtil } from '../../../utils/ConvertToSendableTypeUtil';
+import { ClassAnalysis, ClassDetails, Logger, PropertyAnalysis, PropertyKind, TypeKind, TypeStructure } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
+import { TypeHandlerRegistry } from '../../../handlers';
+import { ConversionDirection } from '../../../handlers/ITypeHandler';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
@@ -117,10 +118,10 @@ export class SendableClassGenerator {
       }
 
       // 转换类型为Sendable兼容类型
-      const sendableType = ConvertToSendableTypeUtil.convertToSendableType(propertyAnalysis.type.structure);
-      if (sendableType !== propertyAnalysis.type.structure.sourceText) {
+      const sendableType = this.convertToSendableType(propertyAnalysis.type);
+      if (sendableType !== propertyAnalysis.type.sourceText) {
         property.setType(sendableType);
-        Logger.debug(`属性 ${propertyName} 类型从 ${propertyAnalysis.type.structure.sourceText} 转换为 ${sendableType}`);
+        Logger.debug(`属性 ${propertyName} 类型从 ${propertyAnalysis.type.sourceText} 转换为 ${sendableType}`);
       }
 
       // 处理默认值中的构造函数调用
@@ -196,30 +197,22 @@ export class SendableClassGenerator {
 
   private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
     const sourceValue = `${prefix}${prop.name}`;
-
-    switch (prop.type.kind) {
-      case PropertyKind.ARRAY:
-        return `new Array(...${sourceValue})`;
-
-      case PropertyKind.MAP:
-        return `new Map(${sourceValue}.entries())`;
-
-      case PropertyKind.SET:
-        return `new Set(${sourceValue})`;
-
-      case PropertyKind.OBJECT:
-        return this.generateObjectPropertyConversion(prop, sourceValue)
-
-      default:
-        // 基础类型直接传递，包括 @Transient 属性
-        return sourceValue;
+    if (prop.type.kind === PropertyKind.UNKNOWN) {
+      // UNKNOWN只接跳过
+      return sourceValue;
     }
-  }
+    const registry = TypeHandlerRegistry.getInstance();
+    const handler = registry.getHandlerForKind(prop.type.kind);
 
-  private generateObjectPropertyConversion(prop: PropertyAnalysis, sourceValue: string): string {
-    if (ClassAnalyzer.analyzeClass(prop.type.structure.classDetails!.classDecl!).decorators.serializable?.generateSendable) {
-      return `${sourceValue}.toOrigin()`;
-    } else {
+    try {
+      // TO_ORIGIN: Sendable对象 -> 普通对象
+      return handler.generatePropertyConversion(
+        prop.type,
+        sourceValue,
+        ConversionDirection.TO_ORIGIN
+      );
+    } catch (error) {
+      Logger.error(`生成属性转换代码失败: ${error}`);
       return sourceValue;
     }
   }
@@ -273,10 +266,10 @@ export class SendableClassGenerator {
         }
 
         // 转换参数类型为Sendable兼容类型
-        const sendableType = ConvertToSendableTypeUtil.convertToSendableType(propertyAnalysis.type.structure);
-        if (sendableType !== propertyAnalysis.type.structure.sourceText) {
+        const sendableType = this.convertToSendableType(propertyAnalysis.type);
+        if (sendableType !== propertyAnalysis.type.sourceText) {
           parameter.setType(sendableType);
-          Logger.debug(`构造函数参数 ${paramName} 类型从 ${propertyAnalysis.type.structure.sourceText} 转换为 ${sendableType}`);
+          Logger.debug(`构造函数参数 ${paramName} 类型从 ${propertyAnalysis.type.sourceText} 转换为 ${sendableType}`);
         }
       });
     });
@@ -306,7 +299,7 @@ export class SendableClassGenerator {
 
   public needsCollectionsImport(result: ClassAnalysis): boolean {
     return result.properties.some(prop => {
-      const typeText = ConvertToSendableTypeUtil.convertToSendableType(prop.type.structure);
+      const typeText = this.convertToSendableType(prop.type);
       return typeText.includes('collections');
     });
   }
@@ -348,5 +341,15 @@ export class SendableClassGenerator {
 
     Logger.debug(`初始化器转换: ${initializerText} -> ${convertedText}`);
     return convertedText;
+  }
+
+  private convertToSendableType(structure: TypeStructure): string {
+    if (structure.kind === PropertyKind.UNKNOWN) {
+      // UNKNOWN只接跳过
+      return structure.sourceText;
+    }
+    const registry = TypeHandlerRegistry.getInstance();
+    const handler = registry.getHandlerForKind(structure.kind);
+    return handler.generateSendableTypeDeclaration(structure);
   }
 }

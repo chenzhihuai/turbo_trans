@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { BuiltInTypeKey, ClassKey, TypeKey } from '../interface/TypeKey';
-import { collections } from '@kit.ArkTS';
+import { ArrayList, collections, Decimal, HashMap, HashSet, List } from '@kit.ArkTS';
 
 /**
  * @brief Utilities namespace for type.
@@ -115,12 +115,19 @@ export namespace TypeUtils {
   export function isClassKey(typeKey: TypeKey<ESObject>): boolean {
     return typeof typeKey === 'function' ||
       typeKey === BuiltInTypeKey.ARRAY ||
+      typeKey === BuiltInTypeKey.TUPLE ||
       typeKey === BuiltInTypeKey.SET ||
       typeKey === BuiltInTypeKey.MAP ||
       typeKey === BuiltInTypeKey.RECORD ||
       typeKey === BuiltInTypeKey.COLLECTIONS_ARRAY ||
       typeKey === BuiltInTypeKey.COLLECTIONS_SET ||
-      typeKey === BuiltInTypeKey.COLLECTIONS_MAP;
+      typeKey === BuiltInTypeKey.COLLECTIONS_MAP ||
+      typeKey === BuiltInTypeKey.DECIMAL ||
+      typeKey === BuiltInTypeKey.DATE ||
+      typeKey === BuiltInTypeKey.ARRAY_LIST ||
+      typeKey === BuiltInTypeKey.HASH_MAP ||
+      typeKey === BuiltInTypeKey.HASH_SET ||
+      typeKey === BuiltInTypeKey.LIST;
   }
 
   /**
@@ -143,6 +150,18 @@ export namespace TypeUtils {
         return BuiltInTypeKey.COLLECTIONS_SET;
       case collections.Map:
         return BuiltInTypeKey.COLLECTIONS_MAP;
+      case Decimal:
+        return BuiltInTypeKey.DECIMAL;
+      case Date:
+        return BuiltInTypeKey.DATE;
+      case ArrayList:
+        return BuiltInTypeKey.ARRAY_LIST;
+      case HashMap:
+        return BuiltInTypeKey.HASH_MAP;
+      case HashSet:
+        return BuiltInTypeKey.HASH_SET;
+      case List:
+        return BuiltInTypeKey.LIST;
       default:
         return valueConstructor;
     }

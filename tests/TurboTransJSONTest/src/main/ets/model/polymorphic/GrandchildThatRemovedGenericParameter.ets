@@ -19,7 +19,7 @@ import { ChildWithAdditionalGenericParameter } from './ChildWithAdditionalGeneri
 /**
  * @brief A derived class of ChildWithAdditionalGenericParameter, and removed it's parent class's generic parameter.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class GrandchildThatRemovedGenericParameter extends ChildWithAdditionalGenericParameter<Person> {
   /**
    * A grandChildThatRemovedGenericParameter property.

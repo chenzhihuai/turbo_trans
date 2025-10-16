@@ -13,14 +13,17 @@
  * limitations under the License.
  */
 import { Serializable } from '@hadss/turbo-trans-core';
-import { CoerceInputValuesBaseModel } from './CoerceInputValuesBaseModel';
+import { collections } from '@kit.ArkTS';
+import { SendableModel } from './sendable/SendableModel';
 
 /**
- * @brief A class that demonstrates for coerceInputValues option, deserialization in `precise` mode.
+ * @brief A demonstration model that includes a `collections.Map` property.
  */
-@Serializable({ deserializationMode: 'coarse' })
-export class CoerceInputValuesCoarseModel extends CoerceInputValuesBaseModel {
-  constructor(age: number) {
-    super(age);
+@Serializable()
+export class HasCollectionsMapPropertyModel {
+  public prop: collections.Map<string, SendableModel>;
+
+  constructor(prop: collections.Map<string, SendableModel>) {
+    this.prop = prop;
   }
 }

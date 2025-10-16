@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Annotation } from '../../annotation/Annotation';
 import { SerialDescriptor } from '../../interface/SerialDescriptor';
 import { SerialKind, StructureKind } from '../../interface/SerialKind';
 
@@ -23,14 +22,12 @@ export abstract class ArrayLikeSerialDescriptor implements SerialDescriptor {
   readonly serialName: string;
   readonly kind: SerialKind;
   readonly elementsCount: number;
-  readonly annotations: readonly Annotation[];
   readonly elementDescriptor: SerialDescriptor;
 
   constructor(serialName: string, elementDescriptor: SerialDescriptor) {
     this.serialName = serialName;
     this.kind = StructureKind.ARRAY;
     this.elementsCount = 1;
-    this.annotations = [];
     this.elementDescriptor = elementDescriptor;
   }
 
@@ -52,16 +49,6 @@ export abstract class ArrayLikeSerialDescriptor implements SerialDescriptor {
   getElementDescriptor(index: number): SerialDescriptor {
     this.verifyIndex(index);
     return this.elementDescriptor;
-  }
-
-  getElementAnnotations(index: number): readonly Annotation[] {
-    this.verifyIndex(index);
-    return [];
-  }
-
-  isElementOptional(index: number): boolean {
-    this.verifyIndex(index);
-    return false;
   }
 
   decodeElementIndex(name: string): number {

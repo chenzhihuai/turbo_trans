@@ -19,16 +19,22 @@ import {
 } from './UniversalSerialDescriptor';
 
 /**
- * todo by 叶宁 补充本文件注释
- * @param serialName
- * @param buildAction
- * @param genericArguments
- * @returns
+ * Builds a serial descriptor specifically for class types.
+ *
+ * This is the preferred method for creating serial descriptors for class structures,
+ * as it explicitly uses the `StructureKind.CLASS` type. It wraps the generic
+ * `buildSerialDescriptor` function with the appropriate kind parameter.
+ *
+ * @param { string } serialName - The unique name identifying the class type in the serialization context.
+ * @param { (builder: SerialDescriptorBuilder) => void } buildAction - A function that configures the class descriptor
+ *   by adding elements through the provided `SerialDescriptorBuilder`.
+ * @returns { SerialDescriptor } A constructed `SerialDescriptor` instance configured for class serialization.
+ * @see { buildSerialDescriptor } - The generic descriptor builder this method wraps.
+ * @see { StructureKind.CLASS } - The specific structure kind used for class descriptors.
  */
 export function buildClassSerialDescriptor(
   serialName: string,
   buildAction: (builder: SerialDescriptorBuilder) => void,
-  ...genericArguments: SerialDescriptor[]
 ): SerialDescriptor {
-  return buildSerialDescriptor(serialName, StructureKind.CLASS, buildAction, ...genericArguments);
+  return buildSerialDescriptor(serialName, StructureKind.CLASS, buildAction);
 }

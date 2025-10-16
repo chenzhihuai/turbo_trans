@@ -15,6 +15,7 @@
 
 /**
  * @brief Marks a property invisible during serialization, the property must have a default value.
+ * @note This decorator affects both serialization and deserialization process.
  */
 export function Transient(): PropertyDecorator {
   return () => {

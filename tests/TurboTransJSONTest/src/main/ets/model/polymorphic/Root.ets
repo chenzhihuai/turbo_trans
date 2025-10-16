@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
 /**
  * @brief The polymorphic root class in the polymorphic example.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class Root {
   /**
    * A root property.

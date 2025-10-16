@@ -58,7 +58,7 @@ export default function SerialNameDecoratorTest() {
       expect(encoded1).assertContain('"reserved_prop_1":"Good Job!"');
       expect(encoded1).not().assertContain('"punish":');
       expect(encoded1).assertContain('"reserved_prop_2":"none"');
-      // expect(encoded1).assertContain('"union_type":"SerialNameModel"'); // todo by 叶宁 @钟宇飞, 类上的@SerialName尚未处理
+      expect(encoded1).assertContain('"union_type":"SerialNameModel"');
 
       let decoded1 = hmjson.decodeFromString<SerialNameModel | undefined>(encoded1, [SerialNameModel, 'undefined']);
       expect(decoded1).not().assertEqual(undefined);
@@ -81,7 +81,7 @@ export default function SerialNameDecoratorTest() {
       expect(encoded1).assertContain('"reserved_prop_1":"Good Job!"');
       expect(encoded1).not().assertContain('"punish":');
       expect(encoded1).assertContain('"reserved_prop_2":"none"');
-      // expect(encoded1).assertContain('"polymorphic_type":"SerialNameModel"'); // todo by 叶宁 @钟宇飞, 类上的@SerialName尚未处理
+      expect(encoded1).assertContain('"polymorphic_type":"SerialNameModel"');
 
       let decoded1 = hmjson.decodeFromString<Person>(encoded1, Person);
       expect(decoded1 instanceof SerialNameModel).assertEqual(true);
@@ -105,7 +105,7 @@ export default function SerialNameDecoratorTest() {
       expect(encoded1).not().assertContain('"punish":');
       expect(encoded1).assertContain('"reserved_prop_2":"none"');
       expect(encoded1).assertContain('"union_type":"turbotransjsontest/ets/model/Person.ets/Person.class"');
-      // expect(encoded1).assertContain('"polymorphic_type":"SerialNameModel"'); // todo by 叶宁 @钟宇飞, 类上的@SerialName尚未处理
+      expect(encoded1).assertContain('"polymorphic_type":"SerialNameModel"');
 
       let decoded1 = hmjson.decodeFromString<Person | undefined>(encoded1, [Person, 'undefined']);
       expect(decoded1).not().assertEqual(undefined);

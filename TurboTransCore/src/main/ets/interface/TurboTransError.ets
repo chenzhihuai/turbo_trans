@@ -61,6 +61,16 @@ export enum TurboTransError {
    */
   INVALID_MAP_KEY_TYPE = 'INVALID_MAP_KEY_TYPE',
   /**
+   * Error: Indicates that the number of elements in the tuple data to be serialized exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH = 'ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH',
+  /**
+   * Error: Indicating that the number of elements in the serialized tuple data exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH = 'DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH',
+  /**
    * Error: Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
    */
   DECODE_TYPE_MISMATCH = 'DECODE_TYPE_MISMATCH',
@@ -190,6 +200,14 @@ export const DEFINED_ERROR: Map<string, ErrorInfo> = new Map<TurboTransError, Er
     [TurboTransError.INVALID_MAP_KEY_TYPE, {
       errorCode: Number.parseInt(SerializationErrorCodes.INVALID_MAP_KEY_TYPE),
       errorMsg: 'Encounter structure kind map key `%s`, and structure kind map key is not allowed in TJSONOptions.'
+    }],
+    [TurboTransError.ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH, {
+      errorCode: Number.parseInt(SerializationErrorCodes.ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH),
+      errorMsg: 'Tuple data of type `%s` to be serialized contains %i elements, but its serializer only has %i element serializers (insufficient for encoding).'
+    }],
+    [TurboTransError.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH, {
+      errorCode: Number.parseInt(SerializationErrorCodes.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH),
+      errorMsg: 'Tuple serialized data for tuple type `%s` contains %i elements, but its serializer only has %i element serializers (insufficient for decoding).'
     }],
     [TurboTransError.DECODE_TYPE_MISMATCH, {
       errorCode: Number.parseInt(SerializationErrorCodes.DECODE_TYPE_MISMATCH),

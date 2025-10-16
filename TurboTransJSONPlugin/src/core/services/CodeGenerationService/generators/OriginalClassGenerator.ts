@@ -14,22 +14,27 @@
  */
 
 import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import { ClassAnalysis, PropertyAnalysis, PropertyKind, Logger, StringConstants } from '../../..';
+import { ClassAnalysis, PropertyAnalysis, Logger, PropertyKind } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
-import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
+import { ConversionDirection } from '../../../handlers/ITypeHandler';
+import { TypeHandlerRegistry } from '../../../handlers';
+import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
+import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 
 export class OriginalClassGenerator {
   private readonly project: Project;
   private readonly importManager: ImportManager;
+  private readonly mergedSendableGenerator: MergedSendableClassGenerator;
 
   constructor(importManager: ImportManager) {
     this.project = new Project();
     this.importManager = importManager;
+    this.mergedSendableGenerator = new MergedSendableClassGenerator();
   }
 
   generate(outputSourceFile: SourceFile, originalSourceFile: SourceFile, results: ClassAnalysis[]): void {
-    this.registerImports()
+    this.registerImports();
 
     // 1. 获取原始源文件的完整内容并移除原始import语句
     const contentWithoutImports = this.copySourceFileContentWithoutImports(originalSourceFile);
@@ -42,13 +47,14 @@ export class OriginalClassGenerator {
       // 3. 找到目标类
       const targetClass = tempSourceFile.getClassOrThrow(className);
 
-      // 4. 添加IHMSerializable接口
-      this.addIHMSerializableInterface(targetClass);
-
-      // 5. 生成三个核心方法
-      this.generateGetTypeMethod(targetClass, result);
-      this.generateConvertToSendableMethod(targetClass, result);
-      this.generateToJsonMethod(targetClass, result);
+      if (result.canMerge && result.decorators.serializable?.generateSendable) {
+        this.importManager.registerArkTSImports(['lang']);
+        this.mergedSendableGenerator.generate(targetClass, result);
+      } else {
+        this.addITSerializableInterface(targetClass);
+        this.generateConvertToSendableMethod(targetClass, result);
+        this.generateToJsonMethod(targetClass, result);
+      }
     }
 
     // 8. 将修改后的内容写入目标文件
@@ -57,16 +63,17 @@ export class OriginalClassGenerator {
 
   private copySourceFileContentWithoutImports(originalSourceFile: SourceFile): string {
     const originalFilePath = originalSourceFile.getFilePath();
-    const originalDir = SerializationPathUtil.dirname(originalFilePath)
+    const originalDir = SerializationPathUtil.dirname(originalFilePath);
 
     // 创建临时源文件用于AST操作
-    const tempSourceFile = this.project.createSourceFile('temp-original.ts', originalSourceFile.getFullText(), { overwrite: true });
-    
+    const tempSourceFile =
+      this.project.createSourceFile('temp-original.ts', originalSourceFile.getFullText(), { overwrite: true });
+
     // 移除所有import声明
     const importDeclarations = tempSourceFile.getImportDeclarations();
     importDeclarations.forEach(importDecl => {
-      const specifier = importDecl.getModuleSpecifierValue()
-      const names = importDecl.getNamedImports().map((names)=> names.getName())
+      const specifier = importDecl.getModuleSpecifierValue();
+      const names = importDecl.getNamedImports().map((names) => names.getName());
 
       const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
       if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
@@ -74,38 +81,38 @@ export class OriginalClassGenerator {
         const importOriginAbsWithExt = importOriginAbs + '.ets';
         names.forEach(name => {
           this.importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
-        })
+        });
       } else {
         // 不存在该路径，说明可能为包名，暂时不动
         names.forEach(name => {
-          this.importManager.registerCustomImport(specifier, name)
-        })
+          this.importManager.registerCustomImport(specifier, name);
+        });
       }
       // 先删除源文件导入，统一注册到importManger中处理
-      importDecl.remove()
+      importDecl.remove();
     });
-    
+
     const contentWithoutImports = tempSourceFile.getFullText();
-    
+
     if (!contentWithoutImports || contentWithoutImports.trim().length === 0) {
-      throw new Error(`Source file content is empty for ${originalFilePath}`);
+      throw new CustomError(`Source file content is empty for ${originalFilePath}`, ErrorCodes.INVALID_FILE_CONTENT);
     }
 
     Logger.debug(`成功拷贝 ${originalFilePath} 文件内容并替换import语句`);
     return contentWithoutImports;
   }
 
-  private addIHMSerializableInterface(classDecl: ClassDeclaration): void {
+  private addITSerializableInterface(classDecl: ClassDeclaration): void {
     // 检查是否已经实现了接口
     const existingImplements = classDecl.getImplements().map(impl => impl.getText());
-    if (existingImplements.some(impl => impl.includes(StringConstants.IMPORT_IHM_SERIALIZABLE))) {
-      Logger.warn(`类 ${classDecl.getName()} 已经实现了IHMSerializable接口, 跳过接口添加`);
+    if (existingImplements.some(impl => impl.includes('ITSerializable'))) {
+      Logger.warn(`类 ${classDecl.getName()} 已经实现了ITSerializable接口, 跳过接口添加`);
       return;
     }
 
     // 添加接口实现
-    classDecl.addImplements(StringConstants.IMPORT_IHM_SERIALIZABLE);
-    Logger.debug(`为类 ${classDecl.getName()} 添加IHMSerializable接口实现`);
+    classDecl.addImplements('ITSerializable');
+    Logger.debug(`为类 ${classDecl.getName()} 添加ITSerializable接口实现`);
   }
 
   private generateGetTypeMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
@@ -131,7 +138,7 @@ export class OriginalClassGenerator {
       return;
     }
 
-    const isSendable = result.decorators.serializable?.generateSendable
+    const isSendable = result.decorators.serializable?.generateSendable;
 
     if (!isSendable) {
       // 如果不需要生成Sendable类，返回undefined
@@ -145,7 +152,7 @@ export class OriginalClassGenerator {
 
     let returnType = `Sendable${result.className}`;
     if (result.generics.parameters.length > 0) {
-      returnType += `<${result.generics.parameters.join(', ')}>`
+      returnType += `<${result.generics.parameters.join(', ')}>`;
     }
     // 生成方法体
     const methodBody = this.generateConvertToSendableMethodBody(result, returnType);
@@ -163,7 +170,7 @@ export class OriginalClassGenerator {
       return;
     }
 
-    const methodBody = `return ${StringConstants.IMPORT_HMJSON}.encodeToString(this, typeKey)`;
+    const methodBody = 'return TJSON.encodeToString(this, typeKey)';
 
     // 获取类的泛型参数
     const genericParameters = result.generics.parameters;
@@ -182,7 +189,7 @@ export class OriginalClassGenerator {
       name: 'toJson',
       returnType: 'string',
       typeParameters: [{
-        name: 'R',  // 使用 R 避免与类的泛型参数冲突
+        name: 'R', // 使用 R 避免与类的泛型参数冲突
         default: fullTypeName
       }],
       parameters: [{
@@ -195,7 +202,7 @@ export class OriginalClassGenerator {
   }
 
   private registerImports(): void {
-    this.importManager.registerJsonImports([StringConstants.IMPORT_IHM_SERIALIZABLE, StringConstants.IMPORT_HMJSON]);
+    this.importManager.registerJsonImports(['ITSerializable', 'TJSON']);
 
     this.importManager.registerCoreImports(['TypeKey', 'Serializable']);
   }
@@ -205,10 +212,10 @@ export class OriginalClassGenerator {
   private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
     const constructorProps = classAnalysis.properties.filter((p) => {
       return classAnalysis.constructorParams.some((cp) => cp.name === p.name);
-    })
+    });
     const assignmentProps = classAnalysis.properties.filter((p) => {
       return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
-    })
+    });
     const statements: string[] = [];
 
     // 生成构造函数调用
@@ -249,32 +256,18 @@ export class OriginalClassGenerator {
 
   private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
     const sourceValue = `${prefix}${prop.name}`;
-
-    switch (prop.type.kind) {
-      case PropertyKind.ARRAY:
-        return `new collections.Array(...${sourceValue})`;
-
-      case PropertyKind.MAP:
-        return `new collections.Map(${sourceValue}.entries())`;
-
-      case PropertyKind.SET:
-        return `new collections.Set(${sourceValue})`;
-
-      case PropertyKind.OBJECT:
-        // 嵌套对象调用其convertToSendable方法
-        return this.generateObjectPropertyConversion(prop, sourceValue)
-
-      default:
-        // 基础类型直接传递，包括 @Transient 属性
-        return sourceValue;
-    }
-  }
-
-  private generateObjectPropertyConversion(prop: PropertyAnalysis, sourceValue: string): string {
-    if (ClassAnalyzer.analyzeClass(prop.type.structure.classDetails!.classDecl!).decorators.serializable?.generateSendable) {
-      return `${sourceValue}.convertToSendable()`;
-    } else {
+    if (prop.type.kind === PropertyKind.UNKNOWN) {
+      // UNKNOWN只接跳过
       return sourceValue;
     }
+    const registry = TypeHandlerRegistry.getInstance();
+    const handler = registry.getHandlerForKind(prop.type.kind);
+
+    // TO_SENDABLE: 普通对象 -> Sendable对象
+    return handler.generatePropertyConversion(
+      prop.type,
+      sourceValue,
+      ConversionDirection.TO_SENDABLE
+    );
   }
 }

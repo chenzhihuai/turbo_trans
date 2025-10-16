@@ -14,8 +14,8 @@
  */
 
 import {
-  PropertyAnalysis, TypeAnalysisResult, TypeStructure, TypeDependency, PropertyDecorators,
-  DependencySource, TypeDetails, EnumDetails, EnumMemberInfo, ClassDetails, InterfaceDetails, TypeAliasDetails
+  PropertyAnalysis, TypeStructure, TypeDependency, PropertyDecorators, DependencySource,
+  TypeDetails, EnumDetails, EnumMemberInfo, ClassDetails, InterfaceDetails, TypeAliasDetails
 } from '..';
 
 export class DeepCopyUtil {
@@ -25,7 +25,7 @@ export class DeepCopyUtil {
       defaultValue: original.defaultValue,
       decorators: this.copyPropertyDecorators(original.decorators),
       isMust: original.isMust,
-      type: this.copyTypeAnalysisResult(original.type)
+      type: this.copyTypeStructure(original.type)
     };
   }
 
@@ -38,19 +38,12 @@ export class DeepCopyUtil {
     };
   }
 
-  static copyTypeAnalysisResult(original: TypeAnalysisResult): TypeAnalysisResult {
-    return {
-      kind: original.kind,
-      structure: this.copyTypeStructure(original.structure),
-      dependencies: this.copyTypeDependencies(original.dependencies)
-    };
-  }
-
   static copyTypeStructure(original: TypeStructure): TypeStructure {
     const copy: TypeStructure = {
       kind: original.kind,
       depth: original.depth,
       sourceText: original.sourceText,
+      args: [], // 初始化为空数组，后面会根据原始值拷贝
       dependencies: this.copyTypeDependencies(original.dependencies)
     };
 
@@ -59,9 +52,9 @@ export class DeepCopyUtil {
       copy.enumDetails = this.copyEnumDetails(original.enumDetails);
     }
 
-    // 深拷贝子结构
-    if (original.innerDetails) {
-      copy.innerDetails = this.copyTypeStructure(original.innerDetails);
+    // 深拷贝类详细信息
+    if (original.classDetails) {
+      copy.classDetails = this.copyClassDetails(original.classDetails);
     }
 
     if (original.unionDetails) {
@@ -70,7 +63,7 @@ export class DeepCopyUtil {
       );
     }
 
-    if (original.args) {
+    if (original.args && original.args.length > 0) {
       copy.args = original.args.map(
         arg => this.copyTypeStructure(arg)
       );
@@ -156,7 +149,7 @@ export class DeepCopyUtil {
     return {
       kind: original.kind,
       aliasedType: original.aliasedType,
-      resolvedType: this.copyTypeAnalysisResult(original.resolvedType!)
+      resolvedType: this.copyTypeStructure(original.resolvedType!)
     };
   }
 

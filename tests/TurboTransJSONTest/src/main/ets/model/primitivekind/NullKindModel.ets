@@ -42,7 +42,7 @@ class NullKindModelSerializer extends Serializer<NullKindModel> {
 /**
  * @brief A model that serializes to `null` kind.
  */
-@Serializable({ with: NullKindModelSerializer.INSTANCE, deserializationMode: 'coarse' })
+@Serializable({ with: NullKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class NullKindModel {
   p0: string;
 

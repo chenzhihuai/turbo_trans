@@ -11,8 +11,7 @@ export default {
     serializationJsonGenerator(hvigor, {
       ignoreModuleNames: ['TurboTransCore' , 'TurboTransJSON',  'PerformanceBaseline'],
       scanDir: ['src/main/ets'],
-      saveGeneratedFile: false,
-      deserializationMode: 'coarse',
+      deserializationMode: 'performance',
       importRewrite: {
         enableImportRewrite: true,
         scanPaths: ['src/main/ets', 'src/ohosTest/ets'],

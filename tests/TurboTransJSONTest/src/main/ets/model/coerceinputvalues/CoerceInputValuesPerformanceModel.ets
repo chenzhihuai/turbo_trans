@@ -18,8 +18,8 @@ import { CoerceInputValuesBaseModel } from './CoerceInputValuesBaseModel';
 /**
  * @brief A class that demonstrates for coerceInputValues option, deserialization in `precise` mode.
  */
-@Serializable({ deserializationMode: 'precise' })
-export class CoerceInputValuesPreciseModel extends CoerceInputValuesBaseModel {
+@Serializable({ deserializationMode: 'performance' })
+export class CoerceInputValuesPerformanceModel extends CoerceInputValuesBaseModel {
   constructor(age: number) {
     super(age);
   }

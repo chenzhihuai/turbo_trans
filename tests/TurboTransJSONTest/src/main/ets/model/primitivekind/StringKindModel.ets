@@ -42,7 +42,7 @@ class StringKindModelSerializer extends Serializer<StringKindModel> {
 /**
  * @brief A model that serializes to `string` kind.
  */
-@Serializable({ with: StringKindModelSerializer.INSTANCE, deserializationMode: 'coarse' })
+@Serializable({ with: StringKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class StringKindModel {
   content: string;
 

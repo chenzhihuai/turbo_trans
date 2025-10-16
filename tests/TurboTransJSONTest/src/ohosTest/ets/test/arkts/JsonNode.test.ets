@@ -14,7 +14,7 @@
  */
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
-import { TJSON, JsonNode, JsonNodeType, PrimitiveType } from '@hadss/turbo-trans-json';
+import { JsonNode, JsonNodeType, PrimitiveType, TJSON } from '@hadss/turbo-trans-json';
 import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
 import util from '@ohos.util';
 
@@ -50,7 +50,7 @@ export default function JsonNodeTest() {
      */
     it('JsonObject', TestType.FUNCTION, () => {
       let buffer: ArrayBuffer = loadDataToArrayBuffer('small.json');
-      let rootNode: JsonNode = TJSON.parseToJsonNodeFromBuffer(buffer);
+      let rootNode: JsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
       const jsonObjectNode = rootNode.jsonObject();
 
       expect(jsonObjectNode.toJSON() !== undefined).assertEqual(true);
@@ -130,7 +130,7 @@ export default function JsonNodeTest() {
      */
     it('JsonArray', TestType.FUNCTION, () => {
       let buffer: ArrayBuffer = loadDataToArrayBuffer('github_events.json');
-      let rootNode: JsonNode = TJSON.parseToJsonNodeFromBuffer(buffer);
+      let rootNode: JsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
       const jsonArrayNode = rootNode.jsonArray();
 
       expect(jsonArrayNode.toJSON() !== undefined).assertEqual(true);
@@ -203,7 +203,7 @@ export default function JsonNodeTest() {
      * 测试：JsonPrimitive API
      */
     it('JsonPrimitive', TestType.FUNCTION, () => {
-      let rootNode: JsonNode = TJSON.parseToJsonNodeFromString('"this is a string"');
+      let rootNode: JsonNode = TJSON.decodeToJsonNodeFromString('"this is a string"');
       const jsonPrimitiveNode = rootNode.jsonPrimitive();
 
       expect(jsonPrimitiveNode.toJSON() !== undefined).assertEqual(true);
@@ -400,7 +400,7 @@ export default function JsonNodeTest() {
      * 测试：JsonNull API
      */
     it('JsonNull', TestType.FUNCTION, () => {
-      let rootNode: JsonNode = TJSON.parseToJsonNodeFromString('null');
+      let rootNode: JsonNode = TJSON.decodeToJsonNodeFromString('null');
       const jsonNullNode = rootNode.jsonNull();
 
       expect(jsonNullNode.toJSON() !== undefined).assertEqual(true);
@@ -443,7 +443,7 @@ export default function JsonNodeTest() {
      */
     it('JsonDataTest', TestType.FUNCTION, () => {
       let buffer = loadDataToArrayBuffer('twitter2.json');
-      let jsonNode = TJSON.parseToJsonNodeFromBuffer(buffer);
+      let jsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
       expect(jsonNode.jsonType()).assertEqual(JsonNodeType.JSON_OBJECT);
 
       let obj = jsonNode.jsonObject();

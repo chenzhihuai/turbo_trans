@@ -12,11 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { describe, expect, it } from '@ohos/hypium';
+import { beforeEach, describe, expect, it } from '@ohos/hypium';
 import { TurboTransLogger, TurboTransLoggerLevel } from '@hadss/turbo-trans-core';
 
 export default function LoggableTest() {
   describe('LoggableTest', () => {
+    beforeEach(() => {
+      TurboTransLogger.addTestFlag(TurboTransLogger.TEST_FLAG_LET_HILOG_IS_LOGGABLE_ALWAYS_RETURN_TRUE);
+    });
 
     it('placeholder', 0, () => {
       expect().not().assertFail();

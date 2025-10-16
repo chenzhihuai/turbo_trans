@@ -19,7 +19,7 @@ import { Trophy } from './Trophy';
 /**
  * @brief A game champion information.
  */
-@Serializable({ deserializationMode: 'precise' })
+@Serializable({ deserializationMode: 'strict' })
 export class StrictModeChampion {
   /**
    * The winner.

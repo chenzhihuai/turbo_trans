@@ -25,48 +25,48 @@ import { modifySendableOwnerOwner } from '../../concurrent/ModifySendableOwnerOw
 export default function SendableDemoTest() {
   describe('SendableDemoTest', () => {
     it('modifyASendable', 0, async () => {
-      const input = new ASendable('叶宁');
+      const input = new ASendable('Ye Ning');
       const task = new taskpool.Task(modifyASendable, input);
       const output = await taskpool.execute(task) as ASendable;
 
       expect(input === output).assertEqual(true);
-      expect(input.name).assertEqual('叶宁(changed)');
-      expect(output.name).assertEqual('叶宁(changed)');
+      expect(input.name).assertEqual('Ye Ning(changed)');
+      expect(output.name).assertEqual('Ye Ning(changed)');
     });
 
     it('modifySendableOwner', 0, async () => {
-      const input = new SendableOwner('贺纪元', new ASendable('叶宁'));
+      const input = new SendableOwner('He Jiyuan', new ASendable('Ye Ning'));
       const task = new taskpool.Task(modifySendableOwner, input);
       const output = await taskpool.execute(task) as SendableOwner;
 
       expect(input === output).assertEqual(false);
-      expect(input.name).assertEqual('贺纪元');
-      expect(output.name).assertEqual('贺纪元(changed)');
+      expect(input.name).assertEqual('He Jiyuan');
+      expect(output.name).assertEqual('He Jiyuan(changed)');
       expect(input.aSendable === output.aSendable).assertEqual(true);
-      expect(input.aSendable.name).assertEqual('叶宁(changed)');
-      expect(output.aSendable.name).assertEqual('叶宁(changed)');
+      expect(input.aSendable.name).assertEqual('Ye Ning(changed)');
+      expect(output.aSendable.name).assertEqual('Ye Ning(changed)');
     });
 
     it('modifySendableOwnerOwner', 0, async () => {
       const input = new SendableOwnerOwner(
-        '钟宇飞',
+        'Zhong Yufei',
         new SendableOwner(
-          '贺纪元',
-          new ASendable('叶宁')
+          'He Jiyuan',
+          new ASendable('Ye Ning')
         )
       );
       const task = new taskpool.Task(modifySendableOwnerOwner, input);
       const output = await taskpool.execute(task) as SendableOwnerOwner;
 
       expect(input === output).assertEqual(false);
-      expect(input.name).assertEqual('钟宇飞');
-      expect(output.name).assertEqual('钟宇飞(changed)');
+      expect(input.name).assertEqual('Zhong Yufei');
+      expect(output.name).assertEqual('Zhong Yufei(changed)');
       expect(input.sendableOwner === output.sendableOwner).assertEqual(false);
-      expect(input.sendableOwner.name).assertEqual('贺纪元');
-      expect(output.sendableOwner.name).assertEqual('贺纪元(changed)');
+      expect(input.sendableOwner.name).assertEqual('He Jiyuan');
+      expect(output.sendableOwner.name).assertEqual('He Jiyuan(changed)');
       expect(input.sendableOwner.aSendable === output.sendableOwner.aSendable).assertEqual(true);
-      expect(input.sendableOwner.aSendable.name).assertEqual('叶宁(changed)');
-      expect(output.sendableOwner.aSendable.name).assertEqual('叶宁(changed)');
+      expect(input.sendableOwner.aSendable.name).assertEqual('Ye Ning(changed)');
+      expect(output.sendableOwner.aSendable.name).assertEqual('Ye Ning(changed)');
     });
   });
 }

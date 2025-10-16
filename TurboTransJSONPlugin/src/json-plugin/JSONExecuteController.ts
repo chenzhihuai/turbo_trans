@@ -24,6 +24,8 @@ import { CleanTask } from './tasks/CleanTask';
 import { GenerateTask } from './tasks/GenerateTask';
 import { WatchTask } from './tasks/WatchTask';
 import SerializationPathUtil from '../core/utils/SerializationPathUtil';
+import { CustomError, ErrorCodes } from '../core/utils/CustomError';
+import { TaskConstants } from './constants/TaskConstants';
 
 export class JSONExecuteController  {
   private readonly node: HvigorNode;
@@ -74,18 +76,26 @@ export class JSONExecuteController  {
       this.node.registerTask({
         name: task.taskName,
         run: async () => {
-          Logger.setModuleContext(targetContext.getModuleName());
           try {
+            Logger.info(`${task.taskName} run`);
             TempSerializerGenerator.getInstance().init(targetContext)
             const result = task.run(targetContext)
-            TempSerializerGenerator.getInstance().saveFile()
+            // clean任务不需要生成序列化器
+            if (task.taskName !== TaskConstants.CLEAN_TASK) {
+              TempSerializerGenerator.getInstance().saveFile()
+            }
             if (result instanceof Promise) {
               await result
             }
-          } catch (e: unknown) {
-            const error = e instanceof Error ? e : new Error(String(e));
-            task.onError?.(error, targetContext);
-            throw error; // 重新抛出错误以确保任务失败
+            Logger.info(`${task.taskName} end`);
+          } catch (error) {
+            if (error instanceof CustomError) {
+              Logger.error(`Error: ${error.constructor.name}: ${error.code} ${error.message}\n${error.stack}`);
+            } else {
+              const err = error as Error;
+              Logger.error(`Error: ${err.constructor.name}: ${ErrorCodes.INTERNAL_ERROR} ${err.message}\n${err.stack}`);
+            }
+            throw new Error('serialization execute failed');
           }
         },
         dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
@@ -99,10 +109,8 @@ export class JSONExecuteController  {
         const generatedRootDir = targetContext.getOutputRoot()
 
         if (SerializationPathUtil.exist(generatedRootDir)) {
-          Logger.info(`清理生成目录: ${generatedRootDir}`)
+          Logger.info(`Clean up the generated directory: ${generatedRootDir}`)
           SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true })
-        } else {
-          Logger.info(`生成目录不存在，无需清理: ${generatedRootDir}`)
         }
       })
     }

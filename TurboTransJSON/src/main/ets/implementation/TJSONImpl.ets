@@ -15,7 +15,9 @@
 import lang from '@arkts.lang';
 import {
   BUILT_IN_SERIALIZERS_MODULE,
+  Decoder,
   emptySerializersModule,
+  Encoder,
   SerializationError,
   serializersModule,
   SerializersModule,
@@ -26,28 +28,32 @@ import {
 } from '@hadss/turbo-trans-core';
 import { SerializationErrorCodes } from '@hadss/turbo-trans-core/src/main/ets/interface/SerializationErrorCodes';
 import { parse, parseInc, parseIncAsync, RawJsonNode, stringify, stringifyToBuffer } from '../../../../Index';
-import { TJSONOptions, ITJSON } from '../interface/TJSON';
+import { ITJSON, TJSONOptions } from '../interface/TJSON';
 import { JsonNode } from '../interface/JsonNode';
 import { PlainJsonDecoder } from './decoding/PlainJsonDecoding';
 import { PlainJsonEncoder } from './encoding/PlainJsonEncoding';
 import { JsonNodeImpl } from './JsonNodeImpl';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief Implement class of `ITJSON`.
  */
 export class TJSONImpl implements ITJSON {
   readonly options: Required<TJSONOptions>;
   readonly serializersModule: SerializersModule;
+  private encoder: Encoder;
+  private decoder: Decoder;
 
   constructor(options?: TJSONOptions) {
     this.options = {
       explicitNulls: options?.explicitNulls ?? true,
-      ignoreUnkownKeys: options?.ignoreUnkownKeys ?? false,
+      ignoreUnknownKeys: options?.ignoreUnknownKeys ?? false,
       verifyType: options?.verifyType ?? false,
       coerceInputValues: options?.coerceInputValues ?? false,
       serializersModule: options?.serializersModule ?? emptySerializersModule()
     };
     this.serializersModule = this.buildSerializersModule();
+    this.encoder = new PlainJsonEncoder(this);
+    this.decoder = new PlainJsonDecoder(this);
   }
 
   private buildSerializersModule(): SerializersModule {
@@ -60,9 +66,21 @@ export class TJSONImpl implements ITJSON {
   encodeToString<T>(value: T, typeKey?: TypeKey<T> | undefined): string {
     const completeTypeKey = this.completeTypeKeyForSerialization<T>(value, typeKey);
     const serializer = this.serializersModule.resolveSerializer(completeTypeKey);
-    const encoder = new PlainJsonEncoder(this);
-    const plain: ESObject = serializer.serialize(encoder, value);
-    return stringify(plain);
+    const plain: ESObject = serializer.serialize(this.encoder, value);
+    try {
+      return stringify(plain);
+    } catch (e) {
+      this.onInternalError(e);
+    }
+  }
+
+  private onInternalError(e: ESObject): never {
+    const error = e instanceof Error ? e : new Error(String(e));
+    TurboTransLogger.internalError(error);
+    throw new SerializationError(
+      SerializationErrorCodes.INTERNAL_ERROR,
+      `Internal error: ${error.message}\n${error.stack}`
+    );
   }
 
   private completeTypeKeyForSerialization<T>(value: T, typeKey: TypeKey<T> | undefined): TypeKey<T> {
@@ -79,38 +97,53 @@ export class TJSONImpl implements ITJSON {
   encodeToBuffer<T>(value: T, typeKey?: TypeKey<T> | undefined): ArrayBuffer {
     const completeTypeKey = this.completeTypeKeyForSerialization<T>(value, typeKey);
     const serializer = this.serializersModule.resolveSerializer(completeTypeKey);
-    const encoder = new PlainJsonEncoder(this);
-    const plain: ESObject = serializer.serialize(encoder, value);
-    return stringifyToBuffer(plain);
+    const plain: ESObject = serializer.serialize(this.encoder, value);
+    try {
+      return stringifyToBuffer(plain);
+    } catch (e) {
+      this.onInternalError(e);
+    }
   }
 
   decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T {
-    const plainJsonObject: ESObject = parse(jsonString);
+    let plainJsonObject: ESObject;
+    try {
+      plainJsonObject = parse(jsonString);
+    } catch (e) {
+      this.onInternalError(e);
+    }
     const serializer = this.serializersModule.resolveSerializer(typeKey);
-    const decoder = new PlainJsonDecoder(this);
-    return serializer.deserialize(decoder, plainJsonObject);
+    return serializer.deserialize(this.decoder, plainJsonObject);
   }
 
   decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T {
-    const plainJsonObject: ESObject = parseInc(buffer);
+    let plainJsonObject: ESObject;
+    try {
+      plainJsonObject = parseInc(buffer);
+    } catch (e) {
+      this.onInternalError(e);
+    }
     const serializer = this.serializersModule.resolveSerializer(typeKey);
-    const decoder = new PlainJsonDecoder(this);
-    return serializer.deserialize(decoder, plainJsonObject);
+    return serializer.deserialize(this.decoder, plainJsonObject);
   }
 
   async decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): Promise<T> {
-    const plainJsonObject: ESObject = await parseIncAsync(buffer);
+    let plainJsonObject: ESObject;
+    try {
+      plainJsonObject = await parseIncAsync(buffer);
+    } catch (e) {
+      this.onInternalError(e);
+    }
     const serializer = this.serializersModule.resolveSerializer(typeKey);
-    const decoder = new PlainJsonDecoder(this);
-    return serializer.deserialize(decoder, plainJsonObject);
+    return serializer.deserialize(this.decoder, plainJsonObject);
   }
 
-  parseToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
+  decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
     const rawJsonNode = new RawJsonNode(buffer);
     return new JsonNodeImpl(rawJsonNode, false);
   }
 
-  parseToJsonNodeFromString(jsonStr: string): JsonNode {
+  decodeToJsonNodeFromString(jsonStr: string): JsonNode {
     const rawJsonNode = new RawJsonNode(jsonStr);
     return new JsonNodeImpl(rawJsonNode, false);
   }
@@ -118,8 +151,7 @@ export class TJSONImpl implements ITJSON {
   decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T {
     const plainJsonObject: ESObject = jsonNode.toPlainObject();
     const serializer = this.serializersModule.resolveSerializer(typeKey);
-    const decoder = new PlainJsonDecoder(this);
-    return serializer.deserialize(decoder, plainJsonObject);
+    return serializer.deserialize(this.decoder, plainJsonObject);
   }
 
   toOrigin<T>(generatedSendable: lang.ISendable): T {

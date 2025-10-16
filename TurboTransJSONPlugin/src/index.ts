@@ -15,14 +15,15 @@
 
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor';
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor';
-import {DeserializationMode, PathConstants, SerializationJsonGeneratorOptions, StringConstants} from './core';
+import { DeserializationMode, PathConstants, SerializationJsonGeneratorOptions, StringConstants } from './core';
+import { initializeTypeHandlers } from './core/handlers/HandlerBootstrap';
 import { JSONExecuteController } from './json-plugin/JSONExecuteController';
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID;
 const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = {
   ignoreModuleNames: [],
   scanDir: PathConstants.DEFAULT_SCAN_DIRS,
-  deserializationMode: DeserializationMode.COARSE,
+  deserializationMode: DeserializationMode.PERFORMANCE,
 };
 
 export function serializationJsonGenerator(hvigor: Hvigor,
@@ -37,7 +38,7 @@ export function serializationJsonGenerator(hvigor: Hvigor,
 
 class SerializationPluginManager {
   private static instance: SerializationPluginManager | null;
-  private moduleExecuteControllers: Set<JSONExecuteController> = new Set();
+  private moduleExecuteControllers: Set<JSONExecuteController> = new Set(); // 每个模块对应的JSON插件
 
   private constructor(hvigor: Hvigor) {
     this.setupHvigorHooks(hvigor);
@@ -51,6 +52,7 @@ class SerializationPluginManager {
   }
 
   initialization(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
+    initializeTypeHandlers();
     node.subNodes(subNode => {
       const subNodeName = subNode.getNodeName();
       if (options.ignoreModuleNames.includes(subNodeName)) {

@@ -14,6 +14,9 @@
  */
 
 /**
- * @brief an interface that extends both ClassDecorator and PropertyDecorator.
+ * @brief An interface that serves as both a class decorator and a property decorator.
+ *
+ * This interface combines the capabilities of `ClassDecorator` and `PropertyDecorator`,
+ * allowing it to be applied to both classes and their properties to modify or enhance their behavior.
  */
 export interface ClassAndPropertyDecorator extends ClassDecorator, PropertyDecorator {}
