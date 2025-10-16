@@ -261,13 +261,13 @@ export class ClassAnalyzer {
           // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
           throw new CustomError(
             `不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name}' (类: ${cls.getName()})。\n` +
-              `请选择以下任一解决方案：\n` +
-              `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
-              `     @Transient()\n` +
-              `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};\n\n` +
-              `  2. 添加 @Serializable({with: CustomSerializer}) 指定自定义序列化器：\n` +
-              `     @Serializable({with: DateSerializer.INSTANCE})\n` +
-              `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`,
+            `请选择以下任一解决方案：\n` +
+            `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
+            `     @Transient()\n` +
+            `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};\n\n` +
+            `  2. 添加 @Serializable({with: CustomSerializer}) 指定自定义序列化器：\n` +
+            `     @Serializable({with: DateSerializer.INSTANCE})\n` +
+            `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`,
             ErrorCodes.TYPE_NOT_SUPPORT
           );
         }
@@ -320,7 +320,7 @@ export class ClassAnalyzer {
 
     // 确定当前类中的重写属性
     const overriddenProperties = ownProperties.filter(prop =>
-    allAncestorProperties.some(ancestorProp => ancestorProp.name === prop.name)
+      allAncestorProperties.some(ancestorProp => ancestorProp.name === prop.name)
     );
 
     // 合并最终属性：继承的 + 当前类的（重写优先）
@@ -352,7 +352,7 @@ export class ClassAnalyzer {
 
     // 2. 对父类自有属性进行泛型替换
     const substitutedProperties = classAnalysis.ownProperties.map(property =>
-    GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping)
+      GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping)
     );
 
     allProperties.push(...substitutedProperties);
@@ -403,26 +403,28 @@ export class ClassAnalyzer {
     const defaultValue: string | undefined = this.analyzeDefaultValue(prop, constructorParams);
     const decorators = this.analyzePropertyDecorators(prop);
     const type = TypeHandlerRegistry.getInstance().parseType(typeNode, { genericParams: genericParameters, depth: 0 });
+    type.isOptional = prop.hasQuestionToken();
+
+
+    const constructorParam = constructorParams.find(param => param.name === name);
+    const isParamOptional = constructorParam ? constructorParam.isOptional || constructorParam.defaultValue !== undefined : true;
 
     let isMust = decorators.isRequired || !this.isOptional(prop, defaultValue, type);
+    if (constructorParam) {
+      isMust = isParamOptional ? isMust : true;
+    }
 
     // @Transient 属性的构造函数参数验证
-    if (decorators.isTransient) {
-      const constructorParam = constructorParams.find(param => param.name === name);
-      if (constructorParam) {
-        // 检查构造函数参数是否可选或有默认值
-        const isParamOptional = constructorParam.isOptional || constructorParam.defaultValue !== undefined;
-        if (!isParamOptional) {
-          throw new CustomError(
-            `@Transient 属性 '${name}' 的构造函数参数必须是可选的或有默认值。\n` +
-              `因为 @Transient 属性不参与序列化，反序列化时无法从外部数据获取值。\n` +
-              `请修改构造函数参数为以下任一形式：\n` +
-              `  1. 可选参数: constructor(..., ${name}?: ${constructorParam.type})\n` +
-              `  2. 带默认值: constructor(..., ${name}: ${constructorParam.type} = defaultValue)`,
-            ErrorCodes.TRANSIENT_ATTR_OPTIONAL
-          );
-        }
-      }
+    // 检查构造函数参数是否可选或有默认值
+    if (decorators.isTransient && constructorParam && !isParamOptional) {
+      throw new CustomError(
+        `@Transient 属性 '${name}' 的构造函数参数必须是可选的或有默认值。\n` +
+        `因为 @Transient 属性不参与序列化，反序列化时无法从外部数据获取值。\n` +
+        `请修改构造函数参数为以下任一形式：\n` +
+        `  1. 可选参数: constructor(..., ${name}?: ${constructorParam.type})\n` +
+        `  2. 带默认值: constructor(..., ${name}: ${constructorParam.type} = defaultValue)`,
+        ErrorCodes.TRANSIENT_ATTR_OPTIONAL
+      );
     }
 
     return {
@@ -460,8 +462,8 @@ export class ClassAnalyzer {
     // 4. 联合类型判断
     if (
       type.kind === PropertyKind.UNION
-        && type.unionDetails
-        && type.unionDetails.some(member => member.kind === PropertyKind.UNDEFINED)
+      && type.unionDetails
+      && type.unionDetails.some(member => member.kind === PropertyKind.UNDEFINED)
     ) {
       return true;
     }
@@ -537,8 +539,8 @@ export class ClassAnalyzer {
       if (conflictingDecorators.length > 0) {
         throw new CustomError(
           `属性 '${prop.getName()}' 的注解冲突：@Transient 与 ${conflictingDecorators.join(', ')} 不能同时使用。\n` +
-            `@Transient 表示跳过序列化，与其他序列化配置注解互斥。\n` +
-            `请移除 @Transient 或移除其他序列化注解。`,
+          `@Transient 表示跳过序列化，与其他序列化配置注解互斥。\n` +
+          `请移除 @Transient 或移除其他序列化注解。`,
           ErrorCodes.ANNOTATION_CONFLICT
         );
       }
