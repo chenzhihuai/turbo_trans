@@ -343,7 +343,8 @@ export default function PrimitiveTest() {
         const decoded3 = TJSON.decodeFromString<bigint>('-666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`-666.6\` (type: \`number\`).`);
       }
 
       try {
@@ -389,7 +390,8 @@ export default function PrimitiveTest() {
         const decoded202 = TJSON.decodeFromString<bigint>('666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`666.6\` (type: \`number\`).`);
       }
 
       try {
@@ -437,7 +439,8 @@ export default function PrimitiveTest() {
         const decoded302 = TJSON.decodeFromString<bigint>('-1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`-0.01101\` (type: \`number\`).`);
       }
 
       try {
@@ -457,7 +460,8 @@ export default function PrimitiveTest() {
         const decoded306 = TJSON.decodeFromString<bigint>('1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`0.01101\` (type: \`number\`).`);
       }
 
       try {

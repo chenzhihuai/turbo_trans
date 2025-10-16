@@ -107,6 +107,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -147,6 +149,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -187,6 +191,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -245,6 +251,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.

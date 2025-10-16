@@ -132,6 +132,11 @@ export default function DefinedErrorTest() {
         outputFormat: '[TurboTrans ERROR]ENCODE_TYPE_MISMATCH 1210 Expect `%{public}s`, but got `%{public}s` instead during serialization.'
       },
       {
+        inputFormat: TurboTransError.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION,
+        args: [12.34, 'number'],
+        outputFormat: '[TurboTrans ERROR]DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION 1201 Failed to convert to `bigint` when decoding `bigint`: expect a valid integer `number` or `string`, but got `%{public}s` (type: `%{public}s`).'
+      },
+      {
         inputFormat: TurboTransError.UNREGISTERED_SUBTYPE,
         args: ['Child', 'Root'],
         outputFormat: '[TurboTrans ERROR]UNREGISTERED_SUBTYPE 1300 Sub type `%{public}s` is not found within `%{public}s` scope.'
