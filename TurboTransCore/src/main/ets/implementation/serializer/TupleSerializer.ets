@@ -30,8 +30,8 @@ const SERIAL_NAME = 'Tuple';
  */
 export class TupleSerializer<T extends ESObject[]> extends Serializer<T> {
   private readonly elementSerializers: Serializer<ESObject>[];
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(elementSerializers: Serializer<ESObject>[]) {
     super();

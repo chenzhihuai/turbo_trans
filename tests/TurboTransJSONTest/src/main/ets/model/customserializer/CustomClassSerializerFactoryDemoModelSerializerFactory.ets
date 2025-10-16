@@ -33,10 +33,11 @@ const SERIAL_NAME = 'CustomClassSerializerFactoryDemoModel';
 /**
  * @brief The serializer for `CustomClassSerializerFactoryDemoModel`.
  */
-export class CustomClassSerializerFactoryDemoModelSerializer<T> extends Serializer<CustomClassSerializerFactoryDemoModel<T>> {
+export class CustomClassSerializerFactoryDemoModelSerializer<T>
+  extends Serializer<CustomClassSerializerFactoryDemoModel<T>> {
   private readonly theOnlyGenericParameterSerializer: Serializer<T>;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(theOnlyGenericParameterSerializer: Serializer<T>) {
     super();
@@ -79,7 +80,8 @@ export class CustomClassSerializerFactoryDemoModelSerializer<T> extends Serializ
 /**
  * @brief The serializer factory for `CustomClassSerializerFactoryDemoModel`.
  */
-export class CustomClassSerializerFactoryDemoModelSerializerFactory extends BaseSerializerFactory<CustomClassSerializerFactoryDemoModel<ESObject>> {
+export class CustomClassSerializerFactoryDemoModelSerializerFactory
+  extends BaseSerializerFactory<CustomClassSerializerFactoryDemoModel<ESObject>> {
   protected getSerialName(): string {
     return SERIAL_NAME;
   }

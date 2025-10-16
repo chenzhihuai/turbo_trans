@@ -31,7 +31,7 @@ export default struct PolymorphicSerialization {
 
   buildLogString() {
     const model = new CoerceInputValuesModel(29);
-    model.cool = 100_100n;
+    model.cool = 10_000_000_000_000_100n;
     const modelCoolBigintStr = TJSON.encodeToString(model, CoerceInputValuesModel);
     const modelCoolBigint = TJSON.decodeFromString<CoerceInputValuesModel>(modelCoolBigintStr, CoerceInputValuesModel);
     model.cool = false;
@@ -53,7 +53,7 @@ export default struct PolymorphicSerialization {
       CaseDescriptor({
         desc: this.title
       });
-      LogContainer({logString: this.logString})
+      LogContainer({ logString: this.logString });
     }.attributeModifier(this.baseContainerStyles);
 
   }

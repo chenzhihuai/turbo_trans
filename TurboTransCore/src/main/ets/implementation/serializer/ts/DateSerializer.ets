@@ -32,8 +32,8 @@ export class DateSerializer extends Serializer<Date> {
    * The single instance.
    */
   static readonly INSTANCE = new DateSerializer();
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     SERIAL_NAME,
     PrimitiveKind.NUMBER
   );

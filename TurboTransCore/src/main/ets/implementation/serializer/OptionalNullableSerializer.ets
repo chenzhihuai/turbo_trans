@@ -42,8 +42,8 @@ export class OptionalNullableSerializer<T extends Object> extends Serializer<T |
   private readonly primarySerializer: Serializer<T>;
   private readonly nullSerializer: Serializer<null>;
   private readonly undefinedSerializer: Serializer<undefined>;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(primarySerializer: Serializer<T>) {
     super();

@@ -279,6 +279,82 @@ export default function YyjsonPrimitiveTest() {
       expect(parsed3).assertNaN();
     });
 
+    it('transNumber_exploreNumberBigintBorder', 0, () => {
+      const encoded1 = stringify(9_000_000_000_000_000); // 15个0.
+      expect(encoded1).assertEqual('9000000000000000');
+      const decoded1: ESObject = parse(encoded1);
+      expect(typeof decoded1).assertEqual('number');
+
+      const encoded2 = stringify(10_000_000_000_000_000); // 16个0.
+      expect(encoded2).assertEqual('10000000000000000');
+      const decoded2: ESObject = parse(encoded2);
+      expect(typeof decoded2).assertEqual('bigint');
+
+      const encoded3 = stringify(1_000_000_000_000_000_000); // 18个0.
+      expect(encoded3).assertEqual('1000000000000000000');
+      const decoded3: ESObject = parse(encoded3);
+      expect(typeof decoded3).assertEqual('bigint');
+
+      const encoded4 = stringify(10_000_000_000_000_000_000); // 19个0.
+      expect(encoded4).assertEqual('10000000000000000000.0');
+      const decoded4: ESObject = parse(encoded4);
+      expect(typeof decoded4).assertEqual('number');
+
+      const encoded5 = stringify(100_000_000_000_000_000_000); // 20个0.
+      expect(encoded5).assertEqual('100000000000000000000.0');
+      const decoded5: ESObject = parse(encoded5);
+      expect(typeof decoded5).assertEqual('number');
+
+      const encoded6 = stringify(1_000_000_000_000_000_000_000); // 21个0.
+      expect(encoded6).assertEqual('1e21');
+      const decoded6: ESObject = parse(encoded6);
+      expect(typeof decoded6).assertEqual('number');
+
+      const encoded7 =
+        stringify(1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000); // 60个0.
+      expect(encoded7).assertEqual('1e60');
+      const decoded7: ESObject = parse(encoded7);
+      expect(typeof decoded7).assertEqual('number');
+    });
+
+    it('transBigint_exploreNumberBigintBorder', 0, () => {
+      const encoded1 = stringify(9_000_000_000_000_000n); // 15个0.
+      expect(encoded1).assertEqual('9000000000000000');
+      const decoded1: ESObject = parse(encoded1);
+      expect(typeof decoded1).assertEqual('number');
+
+      const encoded2 = stringify(10_000_000_000_000_000n); // 16个0.
+      expect(encoded2).assertEqual('10000000000000000');
+      const decoded2: ESObject = parse(encoded2);
+      expect(typeof decoded2).assertEqual('bigint');
+
+      const encoded3 = stringify(1_000_000_000_000_000_000n); // 18个0.
+      expect(encoded3).assertEqual('1000000000000000000');
+      const decoded3: ESObject = parse(encoded3);
+      expect(typeof decoded3).assertEqual('bigint');
+
+      const encoded4 = stringify(10_000_000_000_000_000_000n); // 19个0.
+      expect(encoded4).assertEqual('"10000000000000000000"');
+      const decoded4: ESObject = parse(encoded4);
+      expect(typeof decoded4).assertEqual('string');
+
+      const encoded5 = stringify(100_000_000_000_000_000_000n); // 20个0.
+      expect(encoded5).assertEqual('"100000000000000000000"');
+      const decoded5: ESObject = parse(encoded5);
+      expect(typeof decoded5).assertEqual('string');
+
+      const encoded6 = stringify(1_000_000_000_000_000_000_000n); // 21个0.
+      expect(encoded6).assertEqual('"1000000000000000000000"');
+      const decoded6: ESObject = parse(encoded6);
+      expect(typeof decoded6).assertEqual('string');
+
+      const encoded7 =
+        stringify(1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000n); // 60个0.
+      expect(encoded7).assertEqual('"1000000000000000000000000000000000000000000000000000000000000"');
+      const decoded7: ESObject = parse(encoded7);
+      expect(typeof decoded7).assertEqual('string');
+    });
+
     it('stringifyString_returnStringString', 0, () => {
       const stringified = stringify('abc');
       expect(stringified).assertEqual('"abc"');

@@ -36,8 +36,8 @@ const SERIAL_NAME = 'CustomClassSerializerDemoModel';
  */
 export class CustomClassSerializerDemoModelSerializer extends Serializer<CustomClassSerializerDemoModel> {
   static INSTANCE = new CustomClassSerializerDemoModelSerializer();
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor() {
     super();

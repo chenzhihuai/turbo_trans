@@ -28,11 +28,11 @@ export class CustomClassSerializerFactoryDemoModel<T> {
   /**
    * A concrete type property.
    */
-  concreteTypeProperty: string;
+  public concreteTypeProperty: string;
   /**
    * A generic type property.
    */
-  genericTypeProperty: T;
+  public genericTypeProperty: T;
 
   constructor(concreteTypeProperty: string, genericTypeProperty: T) {
     this.concreteTypeProperty = concreteTypeProperty;

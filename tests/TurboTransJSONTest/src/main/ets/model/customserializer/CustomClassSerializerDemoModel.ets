@@ -23,9 +23,9 @@ import { CustomClassSerializerDemoModelSerializer } from './CustomClassSerialize
   deserializationMode: 'performance'
 })
 export class CustomClassSerializerDemoModel {
-  name: string;
-  age: number;
-  gender: boolean;
+  public name: string;
+  public age: number;
+  public gender: boolean;
 
   constructor(name: string, age: number, gender: boolean) {
     this.name = name;

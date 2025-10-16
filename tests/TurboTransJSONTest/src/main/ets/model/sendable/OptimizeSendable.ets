@@ -32,21 +32,21 @@ import { collections } from '@kit.ArkTS';
 @Serializable({ generateSendable: true })
 export class CanOptimize {
   @SerialName({ name: '0' })
-  p0: undefined;
+  public p0: undefined;
   @SerialName({ name: '1' })
-  p1: null;
+  public p1: null;
   @SerialName({ name: '2' })
-  p2: boolean;
+  public p2: boolean;
   @SerialName({ name: '3' })
-  p3: number;
+  public p3: number;
   @SerialName({ name: '4' })
-  p4: string;
+  public p4: string;
   @SerialName({ name: '5' })
-  p5: bigint;
+  public p5: bigint;
   @SerialName({ name: '6' })
-  p6: collections.Array<string>;
+  public p6: collections.Array<string>;
   @SerialName({ name: '7' })
-  p7: SendableModel;
+  public p7: SendableModel;
 
   constructor(
     p0: undefined,
@@ -82,7 +82,7 @@ export class CanOptimize {
 @Serializable({ generateSendable: true })
 export class AnotherCanOptimize extends CanOptimize {
   @SerialName({ name: '100' })
-  p100: CanOptimize;
+  public p100: CanOptimize;
 
   constructor(
     p0: undefined,
@@ -127,7 +127,7 @@ export class CannotOptimize2<T> {
 @Serializable({ generateSendable: true })
 export class CannotOptimize3 {
   @ExternalPropertyDecorator()
-  p0: string;
+  public p0: string;
 
   constructor(p0: string) {
     this.p0 = p0;
@@ -145,7 +145,7 @@ export class CannotOptimize4 {
 @Serializable({ generateSendable: true })
 export class CannotOptimize5 {
   @Transient()
-  p0: Date = new Date();
+  public p0: Date = new Date();
 
   constructor(p0?: Date) {
     this.p0 = p0 ?? this.p0;
@@ -155,7 +155,7 @@ export class CannotOptimize5 {
 
 @Serializable({ generateSendable: true })
 export class CannotOptimize6 {
-  p0: Array<string>;
+  public p0: Array<string>;
 
   constructor(p0: Array<string>) {
     this.p0 = p0;
@@ -164,7 +164,7 @@ export class CannotOptimize6 {
 
 @Serializable({ generateSendable: true })
 export class CannotOptimize7 {
-  p0: Person;
+  public p0: Person;
 
   constructor(p0: Person) {
     this.p0 = p0;
@@ -173,7 +173,7 @@ export class CannotOptimize7 {
 
 @Serializable({ generateSendable: true })
 export class CannotOptimize8 extends CannotOptimize6 {
-  p100: string;
+  public p100: string;
 
   constructor(p0: Array<string>, p100: string) {
     super(p0);

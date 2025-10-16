@@ -30,8 +30,8 @@ const SERIAL_NAME = '@kit.ArkTS.HashSet';
  */
 export class HashSetSerializer<T> extends Serializer<HashSet<T>> {
   private readonly elementSerializer: Serializer<T>;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(elementSerializer: Serializer<T>) {
     super();

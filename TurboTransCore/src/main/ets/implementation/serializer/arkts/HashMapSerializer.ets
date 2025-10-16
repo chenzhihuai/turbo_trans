@@ -31,8 +31,8 @@ const SERIAL_NAME = '@kit.ArkTS.HashMap';
 export class HashMapSerializer<K, V> extends Serializer<HashMap<K, V>> {
   private readonly keySerializer: Serializer<K>;
   private readonly valueSerializer: Serializer<V>;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(keySerializer: Serializer<K>, valueSerializer: Serializer<V>) {
     super();
