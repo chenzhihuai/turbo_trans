@@ -14,7 +14,7 @@
  */
 
 import * as Handlebars from 'handlebars';
-import { ConstructorParam, DeserializationMode, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
+import { ConstructorParam, DeserializationMode, GenerationContext, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
@@ -33,7 +33,7 @@ export class HandlebarsTemplateEngine {
     this.registerTemplate();
   }
 
-  render(templateName: string, context: any): string {
+  render(templateName: string, context: GenerationContext): string {
     const template = this.serializationTemplate;
 
     if (!template) {
@@ -69,7 +69,8 @@ export class HandlebarsTemplateEngine {
     return Handlebars.compile(template, { noEscape: true });
   }
 
-  private registerBaseUtilHelper(): void {
+  // eslint-disable-next-line max-lines-per-function
+  private registerBuiltinHelpers(): void {
     this.registerHelper('eq', (arg1: unknown, arg2: unknown) => {
       return (arg1 === arg2);
     });
@@ -102,10 +103,7 @@ export class HandlebarsTemplateEngine {
     this.registerHelper('containsUndefined', (typeText: string) => {
       return typeText.includes('undefined');
     });
-  }
 
-  private registerBuiltinHelpers(): void {
-    this.registerBaseUtilHelper();
     // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
     this.registerHelper('canReturnDirectly', (properties: PropertyGenerationInfo[]) => {
       if (!Array.isArray(properties)) {
