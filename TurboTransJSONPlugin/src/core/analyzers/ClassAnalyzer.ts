@@ -212,7 +212,7 @@ export class ClassAnalyzer {
   }
 
   private static analyzeOwnProperties(cls: ClassDeclaration, constructorParams: ConstructorParam[],
-    genericParameters: string[]): void {
+    genericParameters: string[]): PropertyAnalysis[] {
     const ownProperties: PropertyAnalysis[] = [];
     const props = cls.getProperties();
     for (const prop of props) {
