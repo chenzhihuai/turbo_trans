@@ -132,6 +132,7 @@ export class ClassAnalyzer {
   }
 
   private static parseSerializableOptions(decorator?: Decorator): SerializableOptions | undefined {
+    // eslint-disable-next-line max-lines-per-function
     if (!decorator) {
       return undefined;
     }

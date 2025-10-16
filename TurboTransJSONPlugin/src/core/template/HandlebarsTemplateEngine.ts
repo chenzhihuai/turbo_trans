@@ -69,8 +69,8 @@ export class HandlebarsTemplateEngine {
     return Handlebars.compile(template, { noEscape: true });
   }
 
-  // eslint-disable-next-line max-lines-per-function
   private registerBuiltinHelpers(): void {
+    // eslint-disable-next-line max-lines-per-function
     this.registerHelper('eq', (arg1: unknown, arg2: unknown) => {
       return (arg1 === arg2);
     });

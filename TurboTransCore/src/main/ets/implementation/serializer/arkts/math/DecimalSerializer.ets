@@ -32,7 +32,7 @@ export class DecimalSerializer extends Serializer<Decimal> {
   /**
    * The single instance.
    */
-  static readonly INSTANCE = new DecimalSerializer();
+  public static readonly INSTANCE = new DecimalSerializer();
   public readonly serialName: string = SERIAL_NAME;
   public readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     SERIAL_NAME,

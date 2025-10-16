@@ -21,7 +21,7 @@ import { SendableModel } from './sendable/SendableModel';
  */
 @Serializable()
 export class HasCollectionsMapPropertyModel {
-  prop: collections.Map<string, SendableModel>;
+  public prop: collections.Map<string, SendableModel>;
 
   constructor(prop: collections.Map<string, SendableModel>) {
     this.prop = prop;
