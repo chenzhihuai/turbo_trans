@@ -60,7 +60,7 @@ napi_value Stringify(napi_env env, napi_callback_info info);
 napi_value StringifyToBuffer(napi_env env, napi_callback_info info);
 
 /**
- * Deserialize a JSON string into an ESObject object with FLAG.
+ * Deserialize a JSON string into an ESObject object with options.
  * @param env
  * @param info
  * @return
@@ -68,7 +68,7 @@ napi_value StringifyToBuffer(napi_env env, napi_callback_info info);
 napi_value ParseWithOptions(napi_env env, napi_callback_info info);
 
 /**
- * Incrementally parse JSON data from an ArrayBuffer into an ESObject object with FLAG.
+ * Incrementally parse JSON data from an ArrayBuffer into an ESObject object with options.
  * @param enc
  * @param info
  * @return
@@ -76,7 +76,7 @@ napi_value ParseWithOptions(napi_env env, napi_callback_info info);
 napi_value ParseIncWithOptions(napi_env enc, napi_callback_info info);
 
 /**
- * Asynchronous operation: incrementally parse JSON data from an ArrayBuffer into an ESObject object with FLAG.
+ * Asynchronous operation: incrementally parse JSON data from an ArrayBuffer into an ESObject object with options.
  * @param enc
  * @param info
  * @return
@@ -84,7 +84,7 @@ napi_value ParseIncWithOptions(napi_env enc, napi_callback_info info);
 napi_value ParseIncAsyncWithOptions(napi_env enc, napi_callback_info info);
 
 /**
- * Serialize an ESObject object into a JSON string with FLAG.
+ * Serialize an ESObject object into a JSON string with options.
  * @param env
  * @param info
  * @return
@@ -92,7 +92,7 @@ napi_value ParseIncAsyncWithOptions(napi_env enc, napi_callback_info info);
 napi_value StringifyWithOptions(napi_env env, napi_callback_info info);
 
 /**
- * Serialize an ESObject object into an ArrayBuffer with FLAG.
+ * Serialize an ESObject object into an ArrayBuffer with options.
  * @param env
  * @param info
  * @return
