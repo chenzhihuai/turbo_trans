@@ -99,9 +99,26 @@ export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
   }
 
   generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string {
-    // 泛型参数的转换无法在编译时确定，直接传递
-    // 实际转换由运行时的具体类型决定
-    return sourceValue;
+
+    if (direction === ConversionDirection.TO_SENDABLE) {
+      return `((): ${structure.sourceText}${structure.isOptional ? ' | undefined' : ''} => {
+                const sendable: ESObject = ${sourceValue};
+                if (sendable.convertToSendable) {
+                  return sendable.convertToSendable();
+                } else {
+                  return ${sourceValue}${structure.isOptional ? '' : '!'};
+                }
+              })()`
+    } else {
+      return `((): ${structure.sourceText}${structure.isOptional ? ' | undefined' : ''} => {
+                const origin: ESObject = ${sourceValue};
+                if (origin.toOrigin) {
+                  return origin.toOrigin();
+                } else {
+                  return ${sourceValue}${structure.isOptional ? '' : '!'};
+                }
+              })()`
+    }
   }
 }
 

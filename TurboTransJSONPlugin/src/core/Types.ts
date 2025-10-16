@@ -178,6 +178,7 @@ export interface TypeStructure {
   enumDetails?: EnumDetails;      // 枚举类型详细信息（仅当kind=ENUM时）
   classDetails?: ClassDetails;    // 枚举类型详细信息（仅当kind=OBJECT时）
   unionDetails?: TypeStructure[]; // Union types 的成员类型
+  isOptional?: boolean;           // 是否可选
 }
 
 // ============= 第六层：类型依赖信息 =============
