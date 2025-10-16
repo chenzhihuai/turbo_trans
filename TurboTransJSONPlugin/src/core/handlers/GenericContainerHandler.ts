@@ -22,8 +22,8 @@ import { CustomError, ErrorCodes } from '../utils/CustomError';
 abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeHandler {
   abstract readonly name: string;
   abstract readonly kind: PropertyKind;
-  abstract readonly typeNames: string[];  // 支持的类型名称，如 ['Array'], ['Map'], ['collections.Array']
-  abstract readonly argsCount: 1 | 2;     // 泛型参数数量
+  abstract readonly typeNames: string[]; // 支持的类型名称，如 ['Array'], ['Map'], ['collections.Array']
+  abstract readonly argsCount: 1 | 2; // 泛型参数数量
 
   readonly priority = 90; // 泛型容器优先级
 
@@ -82,7 +82,7 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
       kind: this.kind,
       depth: context.depth,
       sourceText: typeNode.getText(),
-      args: [elementType],  // 使用args数组存储泛型参数
+      args: [elementType], // 使用args数组存储泛型参数
       dependencies: elementType.dependencies
     };
   }
@@ -94,7 +94,8 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
     const typeArgs = typeNode.getTypeArguments();
 
     if (typeArgs.length !== this.argsCount) {
-      throw new CustomError(`${this.name} expects ${this.argsCount} type argument(s), got ${typeArgs.length}`, ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(`${this.name} expects ${this.argsCount} type argument(s), got ${typeArgs.length}`,
+        ErrorCodes.GENERIC_NOT_MATCH);
     }
 
     // 收集所有依赖
@@ -115,7 +116,7 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
       kind: this.kind,
       depth: context.depth,
       sourceText: typeNode.getText(),
-      args: parsedArgs,  // 使用args数组存储所有泛型参数
+      args: parsedArgs, // 使用args数组存储所有泛型参数
       dependencies: allDependencies
     };
   }
@@ -141,7 +142,8 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
 
   generateInstantiation(structure: TypeStructure): string {
     if (!structure.args || structure.args.length !== this.argsCount) {
-      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length || 0}`, ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length ||
+        0}`, ErrorCodes.GENERIC_NOT_MATCH);
     }
 
     if (this.argsCount === 1) {
@@ -153,7 +155,8 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
 
   generateTypeDeclaration(structure: TypeStructure): string {
     if (!structure.args || structure.args.length !== this.argsCount) {
-      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length || 0}`, ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length ||
+        0}`, ErrorCodes.GENERIC_NOT_MATCH);
     }
 
     if (this.argsCount === 1) {
@@ -241,7 +244,8 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
 
   generateSendableTypeDeclaration(structure: TypeStructure): string {
     if (!structure.args || structure.args.length !== this.argsCount) {
-      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length || 0}`, ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length ||
+        0}`, ErrorCodes.GENERIC_NOT_MATCH);
     }
 
     // 递归获取TypeHandlerRegistry（通过全局单例）

@@ -23,15 +23,15 @@ import SerializationPathUtil from '../../../utils/SerializationPathUtil';
  * 序列化器文件信息
  */
 interface SerializerFileInfo {
-  className: string;           // 类名（如 "Person"）
-  sourceFile: SourceFile;      // ts-morph SourceFile
-  importManager: ImportManager;// 独立的导入管理器
-  uniqueFileName: string;      // 唯一文件名（如 "model_user_PersonSerializer.ets"）
-  pathPrefix: string;          // 路径前缀（如 "model_user"）
+  className: string; // 类名（如 "Person"）
+  sourceFile: SourceFile; // ts-morph SourceFile
+  importManager: ImportManager; // 独立的导入管理器
+  uniqueFileName: string; // 唯一文件名（如 "model_user_PersonSerializer.ets"）
+  pathPrefix: string; // 路径前缀（如 "model_user"）
 }
 
 export class TempSerializerGenerator {
-  private static INSTANCE: TempSerializerGenerator = new TempSerializerGenerator()
+  private static INSTANCE: TempSerializerGenerator = new TempSerializerGenerator();
   private readonly TEMP_SERIALIZER_DIR_NAME: string = 'tempSerializer';
   private context: ITaskContext | null = null;
   private project: Project | null = null;
@@ -40,7 +40,7 @@ export class TempSerializerGenerator {
   private constructor() {}
 
   static getInstance(): TempSerializerGenerator {
-    return this.INSTANCE
+    return this.INSTANCE;
   }
 
   init(context: ITaskContext): void {
@@ -108,17 +108,17 @@ export class TempSerializerGenerator {
 
   private registerImports(classAnalysis: ClassAnalysis, importManager: ImportManager) {
     // 注册源文件导入
-    importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className)
+    importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
 
     classAnalysis.properties.forEach((property) => {
-      if([
+      if ([
         PropertyKind.COLLECTIONS_ARRAY,
         PropertyKind.COLLECTIONS_MAP,
         PropertyKind.COLLECTIONS_SET
       ].includes(property.type.kind)) {
-        importManager.registerArkTSImports(['collections'])
+        importManager.registerArkTSImports(['collections']);
       }
-    })
+    });
   }
 
   saveFile(): void {
@@ -129,8 +129,8 @@ export class TempSerializerGenerator {
         fileInfo.sourceFile.addImportDeclaration({
           moduleSpecifier: importDeclaration.specifier,
           namedImports: [...new Set(importDeclaration.names)]
-        })
-      })
+        });
+      });
       // 格式化代码
       fileInfo.sourceFile.formatText();
       // 保存文件

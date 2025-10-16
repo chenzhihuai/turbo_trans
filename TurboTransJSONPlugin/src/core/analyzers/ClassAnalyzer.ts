@@ -212,11 +212,12 @@ export class ClassAnalyzer {
   }
 
   private static analyzeOwnProperties(cls: ClassDeclaration, constructorParams: ConstructorParam[],
-    genericParameters: string[]) {
+    genericParameters: string[]): void {
     const ownProperties: PropertyAnalysis[] = [];
     const props = cls.getProperties();
     for (const prop of props) {
-      const propertyAnalysis: PropertyAnalysis = this.createPropertyAnalysis(prop, constructorParams, genericParameters);
+      const propertyAnalysis: PropertyAnalysis =
+        this.createPropertyAnalysis(prop, constructorParams, genericParameters);
 
       // 检测 UNKNOWN 类型
       if (propertyAnalysis.type.kind === PropertyKind.UNKNOWN) {
@@ -473,6 +474,6 @@ export class ClassAnalyzer {
       isTransient,
       serialName,
       with: _with
-    }
+    };
   }
 }

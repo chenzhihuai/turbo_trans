@@ -38,8 +38,8 @@ abstract class PrimitiveHandler extends BaseTypeHandler implements ITypeHandler 
       kind: this.kind,
       depth: 0,
       sourceText: typeNode.getText(),
-      args: [],  // 基础类型没有泛型参数
-      dependencies: []  // 基础类型不需要依赖其他类型
+      args: [], // 基础类型没有泛型参数
+      dependencies: [] // 基础类型不需要依赖其他类型
     };
   }
 

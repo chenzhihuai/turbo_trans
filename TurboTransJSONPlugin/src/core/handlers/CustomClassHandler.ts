@@ -98,7 +98,7 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
       sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
       classDetails: typeDependency.details as ClassDetails,
       args: parsedArgs, // ✅ 填充泛型参数
-      dependencies: [typeDependency, ...dependencies]  // ✅ 填充依赖
+      dependencies: [typeDependency, ...dependencies] // ✅ 填充依赖
     };
   }
 
