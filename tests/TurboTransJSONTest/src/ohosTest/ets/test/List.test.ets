@@ -44,6 +44,7 @@ import CustomLogTest from './logger/CustomLog.test';
 import DefinedErrorTest from './logger/DefinedError.test';
 import ITJSONTest from './arkts/IHMJSONTest.test';
 import MapClassDifferencesTest from './other/MapClassDifferences.test';
+import WorkWithRetrofitTest from './integration/retrofit/WorkWithRetrofit.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -86,4 +87,7 @@ export default function testsuite() {
   // ---- other ----
   MapClassDifferencesTest();
   SendableDemoTest();
+
+  // ---- integration ----
+  WorkWithRetrofitTest();
 }
