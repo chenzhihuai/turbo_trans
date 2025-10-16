@@ -70,7 +70,14 @@ export class HandlebarsTemplateEngine {
   }
 
   private registerBuiltinHelpers(): void {
-    // eslint-disable-next-line max-lines-per-function
+    this.registerComparisonHelpers();
+    this.registerTypeCheckHelpers();
+    this.registerFormattingHelpers();
+    this.registerPropertyAnalysisHelpers();
+    this.registerConstructorHelpers();
+  }
+
+  private registerComparisonHelpers(): void {
     this.registerHelper('eq', (arg1: unknown, arg2: unknown) => {
       return (arg1 === arg2);
     });
@@ -83,19 +90,9 @@ export class HandlebarsTemplateEngine {
     this.registerHelper('eqEmptyType', (kind: string) => {
       return ['null', 'undefined'].includes(kind);
     });
+  }
 
-    this.registerHelper('formatGenericArgs', (args: string[]) => {
-      return Array.isArray(args) && args.length > 0 ? `<${args.join(', ')}>` : '';
-    });
-
-    this.registerHelper('formatPropertyName', (property: PropertyAnalysis) => {
-      return property.decorators.serialName || property.name;
-    });
-
-    this.registerHelper('toLowerCase', (str: string) => {
-      return str.toLowerCase();
-    });
-
+  private registerTypeCheckHelpers(): void {
     this.registerHelper('isNumericPropertyName', (propertyName: string) => {
       return /^\d+$/.test(propertyName);
     });
@@ -141,11 +138,20 @@ export class HandlebarsTemplateEngine {
         return true;
       });
     });
+  }
 
-    this.registerHelper('getPropertyIndex',
-      (property: PropertyGenerationInfo, properties: PropertyGenerationInfo[]) => {
-        return properties.findIndex(p => p.analysis.name === property.analysis.name);
-      });
+  private registerFormattingHelpers(): void {
+    this.registerHelper('formatGenericArgs', (args: string[]) => {
+      return Array.isArray(args) && args.length > 0 ? `<${args.join(', ')}>` : '';
+    });
+
+    this.registerHelper('formatPropertyName', (property: PropertyAnalysis) => {
+      return property.decorators.serialName || property.name;
+    });
+
+    this.registerHelper('toLowerCase', (str: string) => {
+      return str.toLowerCase();
+    });
 
     this.registerHelper('genericParametersString', (parameters: string[]) => {
       return parameters.join(', ');
@@ -154,7 +160,23 @@ export class HandlebarsTemplateEngine {
     this.registerHelper('genericParametersESObjString', (parameters: string[]) => {
       return parameters.map(() => 'ESObject').join(', ');
     });
+  }
 
+  private registerPropertyAnalysisHelpers(): void {
+    this.registerHelper('getPropertyIndex',
+      (property: PropertyGenerationInfo, properties: PropertyGenerationInfo[]) => {
+        return properties.findIndex(p => p.analysis.name === property.analysis.name);
+      });
+
+    this.registerHelper('postConstructorAssignments',
+      (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) => {
+        return properties.filter(prop => {
+          return !constructorParam.some((cp) => cp.name === prop.analysis.name);
+        });
+      });
+  }
+
+  private registerConstructorHelpers(): void {
     this.registerHelper('getCtorProperties',
       (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) => {
         return constructorParam.map(param => {
@@ -166,13 +188,6 @@ export class HandlebarsTemplateEngine {
           }
           return prop;
         }).filter(p => p !== null); // 过滤掉null值（@Transient属性）
-      });
-
-    this.registerHelper('postConstructorAssignments',
-      (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) => {
-        return properties.filter(prop => {
-          return !constructorParam.some((cp) => cp.name === prop.analysis.name);
-        });
       });
   }
 }

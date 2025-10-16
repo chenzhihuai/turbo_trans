@@ -132,50 +132,65 @@ export class ClassAnalyzer {
   }
 
   private static parseSerializableOptions(decorator?: Decorator): SerializableOptions | undefined {
-    // eslint-disable-next-line max-lines-per-function
     if (!decorator) {
       return undefined;
     }
+    
     const args = decorator.getArguments();
-    let generateSendable: boolean | undefined;
-    let _with: string | undefined;
-    let deserializationMode: DeserializationMode | undefined;
-
-    const firstArg = args[0];
-
-    if (!firstArg) {
+    if (!args[0]) {
       return {};
     }
 
     // 处理对象形式：@Serializable({ generateSendable: true })
-    if (firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
-      const properties = firstArg.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties();
+    if (args[0].getKind() === SyntaxKind.ObjectLiteralExpression) {
+      return this.parseObjectLiteralOptions(args[0]);
+    }
+    
+    return {};
+  }
 
-      for (const prop of properties) {
-        if (prop.getKind() === SyntaxKind.PropertyAssignment) {
-          const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment);
-          const propertyName = propAssignment.getName();
-          const initializer = propAssignment.getInitializer();
-          if (propertyName === 'generateSendable' && initializer) {
-            if (initializer.getKind() === SyntaxKind.TrueKeyword) {
-              generateSendable = true;
-            } else if (initializer.getKind() === SyntaxKind.FalseKeyword) {
-              generateSendable = false;
-            }
-          } else if (propertyName === 'with' && initializer) {
-            // 处理 with 参数，存储完整的表达式文本
-            _with = initializer.getText();
-          } else if (propertyName === 'deserializationMode' && initializer) {
-            // 处理 deserializationMode 参数：'performance' | 'strict'
-            const modeText = initializer.getText().replace(/['"]/g, ''); // 去掉引号
-            if (modeText === DeserializationMode.PERFORMANCE || modeText === DeserializationMode.STRICT) {
-              deserializationMode = modeText as DeserializationMode;
-            }
-          }
+  private static parseObjectLiteralOptions(argument: any): SerializableOptions {
+    const properties = argument.asKindOrThrow(SyntaxKind.ObjectLiteralExpression).getProperties();
+    let generateSendable: boolean | undefined;
+    let _with: string | undefined;
+    let deserializationMode: DeserializationMode | undefined;
+
+    for (const prop of properties) {
+      if (prop.getKind() === SyntaxKind.PropertyAssignment) {
+        const propAssignment = prop.asKindOrThrow(SyntaxKind.PropertyAssignment);
+        const propertyName = propAssignment.getName();
+        const initializer = propAssignment.getInitializer();
+        
+        if (propertyName === 'generateSendable' && initializer) {
+          generateSendable = this.parseGenerateSendableOption(initializer);
+        } else if (propertyName === 'with' && initializer) {
+          // 处理 with 参数，存储完整的表达式文本
+          _with = initializer.getText();
+        } else if (propertyName === 'deserializationMode' && initializer) {
+          deserializationMode = this.parseDeserializationModeOption(initializer);
         }
       }
     }
+    
     return { with: _with, generateSendable, deserializationMode };
+  }
+
+  private static parseGenerateSendableOption(initializer: any): boolean | undefined {
+    if (initializer.getKind() === SyntaxKind.TrueKeyword) {
+      return true;
+    } else if (initializer.getKind() === SyntaxKind.FalseKeyword) {
+      return false;
+    }
+    return undefined;
+  }
+
+  private static parseDeserializationModeOption(initializer: any): DeserializationMode | undefined {
+    // 处理 deserializationMode 参数：'performance' | 'strict'
+    const modeText = initializer.getText().replace(/['"]/g, ''); // 去掉引号
+    if (modeText === DeserializationMode.PERFORMANCE || modeText === DeserializationMode.STRICT) {
+      return modeText as DeserializationMode;
+    }
+    return undefined;
   }
 
   private static parseSerialNameOptions(decorator?: Decorator): string | undefined {
