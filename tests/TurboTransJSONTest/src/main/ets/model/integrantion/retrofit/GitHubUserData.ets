@@ -12,67 +12,100 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Serializable } from '@hadss/turbo-trans-core';
+import { Serializable, SerialName } from '@hadss/turbo-trans-core';
 
 /**
  * @brief A model representing a GitHub user data.
  */
 @Serializable()
 export class GitHubUserData {
-  login: string;
-  id: number;
-  node_id: string;
-  avatar_url: string;
-  gravatar_id: string;
-  url: string;
-  html_url: string;
-  followers_url: string;
-  following_url: string;
-  gists_url: string;
-  starred_url: string;
-  subscriptions_url: string;
-  organizations_url: string;
-  repos_url: string;
-  events_url: string;
-  received_events_url: string;
-  type: string;
-  user_view_type: string;
-  site_admin: boolean;
-  name: string;
-  company: string;
-  blog: string;
-  location: string;
-  email: null;
-  hireable: null;
-  bio: null;
-  twitter_username: null;
-  public_repos: number;
-  public_gists: number;
-  followers: number;
-  following: number;
-  created_at: string;
-  updated_at: string;
+  @SerialName({ name: 'login' })
+  public login: string;
+  @SerialName({ name: 'id' })
+  public id: number;
+  @SerialName({ name: 'node_id' })
+  public nodeId: string;
+  @SerialName({ name: 'avatar_url' })
+  public avatarUrl: string;
+  @SerialName({ name: 'gravatar_id' })
+  public gravatarId: string;
+  @SerialName({ name: 'url' })
+  public url: string;
+  @SerialName({ name: 'html_url' })
+  public htmlUrl: string;
+  @SerialName({ name: 'followers_url' })
+  public followersUrl: string;
+  @SerialName({ name: 'following_url' })
+  public followingUrl: string;
+  @SerialName({ name: 'gists_url' })
+  public gistsUrl: string;
+  @SerialName({ name: 'starred_url' })
+  public starredUrl: string;
+  @SerialName({ name: 'subscriptions_url' })
+  public subscriptionsUrl: string;
+  @SerialName({ name: 'organizations_url' })
+  public organizationsUrl: string;
+  @SerialName({ name: 'repos_url' })
+  public reposUrl: string;
+  @SerialName({ name: 'events_url' })
+  public eventsUrl: string;
+  @SerialName({ name: 'received_events_url' })
+  public receivedEventsUrl: string;
+  @SerialName({ name: 'type' })
+  public type: string;
+  @SerialName({ name: 'user_view_type' })
+  public userViewType: string;
+  @SerialName({ name: 'site_admin' })
+  public siteAdmin: boolean;
+  @SerialName({ name: 'name' })
+  public name: string;
+  @SerialName({ name: 'company' })
+  public company: string;
+  @SerialName({ name: 'blog' })
+  public blog: string;
+  @SerialName({ name: 'location' })
+  public location: string;
+  @SerialName({ name: 'email' })
+  public email: null;
+  @SerialName({ name: 'hireable' })
+  public hireable: null;
+  @SerialName({ name: 'bio' })
+  public bio: null;
+  @SerialName({ name: 'twitter_username' })
+  public twitterUsername: null;
+  @SerialName({ name: 'public_repos' })
+  public publicRepos: number;
+  @SerialName({ name: 'public_gists' })
+  public publicGists: number;
+  @SerialName({ name: 'followers' })
+  public followers: number;
+  @SerialName({ name: 'following' })
+  public following: number;
+  @SerialName({ name: 'created_at' })
+  public createdAt: string;
+  @SerialName({ name: 'updated_at' })
+  public updatedAt: string;
 
   constructor(
     login: string,
     id: number,
-    node_id: string,
-    avatar_url: string,
-    gravatar_id: string,
+    nodeId: string,
+    avatarUrl: string,
+    gravatarId: string,
     url: string,
-    html_url: string,
-    followers_url: string,
-    following_url: string,
-    gists_url: string,
-    starred_url: string,
-    subscriptions_url: string,
-    organizations_url: string,
-    repos_url: string,
-    events_url: string,
-    received_events_url: string,
+    htmlUrl: string,
+    followersUrl: string,
+    followingUrl: string,
+    gistsUrl: string,
+    starredUrl: string,
+    subscriptionsUrl: string,
+    organizationsUrl: string,
+    reposUrl: string,
+    eventsUrl: string,
+    receivedEventsUrl: string,
     type: string,
-    user_view_type: string,
-    site_admin: boolean,
+    userViewType: string,
+    siteAdmin: boolean,
     name: string,
     company: string,
     blog: string,
@@ -80,33 +113,33 @@ export class GitHubUserData {
     email: null,
     hireable: null,
     bio: null,
-    twitter_username: null,
-    public_repos: number,
-    public_gists: number,
+    twitterUsername: null,
+    publicRepos: number,
+    publicGists: number,
     followers: number,
     following: number,
-    created_at: string,
-    updated_at: string
+    createdAt: string,
+    updatedAt: string
   ) {
     this.login = login;
     this.id = id;
-    this.node_id = node_id;
-    this.avatar_url = avatar_url;
-    this.gravatar_id = gravatar_id;
+    this.nodeId = nodeId;
+    this.avatarUrl = avatarUrl;
+    this.gravatarId = gravatarId;
     this.url = url;
-    this.html_url = html_url;
-    this.followers_url = followers_url;
-    this.following_url = following_url;
-    this.gists_url = gists_url;
-    this.starred_url = starred_url;
-    this.subscriptions_url = subscriptions_url;
-    this.organizations_url = organizations_url;
-    this.repos_url = repos_url;
-    this.events_url = events_url;
-    this.received_events_url = received_events_url;
+    this.htmlUrl = htmlUrl;
+    this.followersUrl = followersUrl;
+    this.followingUrl = followingUrl;
+    this.gistsUrl = gistsUrl;
+    this.starredUrl = starredUrl;
+    this.subscriptionsUrl = subscriptionsUrl;
+    this.organizationsUrl = organizationsUrl;
+    this.reposUrl = reposUrl;
+    this.eventsUrl = eventsUrl;
+    this.receivedEventsUrl = receivedEventsUrl;
     this.type = type;
-    this.user_view_type = user_view_type;
-    this.site_admin = site_admin;
+    this.userViewType = userViewType;
+    this.siteAdmin = siteAdmin;
     this.name = name;
     this.company = company;
     this.blog = blog;
@@ -114,12 +147,12 @@ export class GitHubUserData {
     this.email = email;
     this.hireable = hireable;
     this.bio = bio;
-    this.twitter_username = twitter_username;
-    this.public_repos = public_repos;
-    this.public_gists = public_gists;
+    this.twitterUsername = twitterUsername;
+    this.publicRepos = publicRepos;
+    this.publicGists = publicGists;
     this.followers = followers;
     this.following = following;
-    this.created_at = created_at;
-    this.updated_at = updated_at;
+    this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
   }
 }
