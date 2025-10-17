@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+enum optional_test_pb3_enum {
+  OPTIONAL_TEST_PB3_UNKNOWN = 0;
+  OPTIONAL_TEST_PB3_ACTIVE = 1;
+  OPTIONAL_TEST_PB3_INACTIVE = 2;
+}
+
+message optional_test_pb3_message {
+    string content = 1;
+}
+
+message optional_test_pb3 {
+  optional string optional_string = 1;
+  optional optional_test_pb3_enum optional_enum = 2;
+  optional optional_test_pb3_message optional_message = 3;
+}

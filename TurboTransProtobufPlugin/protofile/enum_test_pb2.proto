@@ -1,0 +1,11 @@
+syntax = "proto2";
+
+enum enum_test_pb2_enum {
+  ENUM_TEST_PB2_UNKNOWN = 0;
+  ENUM_TEST_PB2_ACTIVE = 1;
+  ENUM_TEST_PB2_INACTIVE = 2;
+}
+
+message enum_test_pb2 {
+  required enum_test_pb2_enum required_integer_enum = 1;
+}

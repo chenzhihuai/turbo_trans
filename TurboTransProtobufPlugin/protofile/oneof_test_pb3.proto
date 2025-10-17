@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+enum oneof_test_pb3_enum {
+  ONEOF_TEST_PB3_UNKNOWN = 0;
+  ONEOF_TEST_PB3_ACTIVE = 1;
+  ONEOF_TEST_PB3_INACTIVE = 2;
+}
+
+message oneof_test_pb3_message {
+  string content = 1;
+}
+
+message oneof_test_pb3 {
+  oneof string_int32 {
+      string string_int32_0 = 1;
+      int32 string_int32_1 = 2;
+  }
+  oneof string_enum {
+    string string_enum_0 = 3;
+    oneof_test_pb3_enum string_enum_1 = 4;
+  }
+  oneof string_message {
+    string string_message_0 = 7;
+    oneof_test_pb3_message string_message_1 = 8;
+  }
+  oneof onlyone {
+    string onlyone_0 = 9;
+  }
+}
