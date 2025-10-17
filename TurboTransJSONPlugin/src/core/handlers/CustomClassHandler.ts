@@ -110,7 +110,7 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
 
     return {
       name: serializerName,
-      typeDeclaration: this.generateTypeDeclaration(structure),
+      typeDeclaration: this.generateTypeDeclaration(structure, withParam),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
@@ -139,9 +139,14 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     return `${typeName}Serializer.INSTANCE`;
   }
 
-  generateTypeDeclaration(structure: TypeStructure): string {
+  generateTypeDeclaration(structure: TypeStructure, withParam?: string): string {
     // ✅ 泛型对象：Serializer<User<T>>
     if (structure.args && structure.args.length > 0) {
+      return `Serializer<${structure.sourceText}>`;
+    }
+
+    if (withParam) {
+      // ✅ 泛型对象：Serializer<User<T>>
       return `Serializer<${structure.sourceText}>`;
     }
 

@@ -44,5 +44,7 @@ export enum ErrorCodes {
   UNION_STRUCTURE_NOT_FOUND = 3061, // 未查找到联合类型对应structure解析结构
   UNION_EXPEDTED_TWO = 3062, // 当联合类型一部分undefined或者nul时，泛型长度为2，另一部分可以支持带泛型参数的自定义class
   UNION_INNER_NOT_FOUND = 3063, // 当联合类型一部分undefined或者nul时，泛型长度为2时，未查找到另一部分非null或者undefined定义
+  UNION_UNSUPPORTED_PATTERN = 3064, // 不支持的联合类型 
+  UNION_EXPEDTED_THREE = 3065, // 当联合类型一部分undefined或者nul时，泛型长度为3，另一部分可以支持带泛型参数的自定义class
   REWRITE_IMPORT_FAIL = 3071, // 重写源文件import失败
 }

@@ -45,10 +45,12 @@ export enum PropertyKind {
   UNION = 'union',          // new UnionTypeSerializer<string | number>([string, number])
   OPTIONAL = 'optional',    // new OptionalSerializer<T>(serializer) - for T | undefined
   NULLABLE = 'nullable',    // new NullableSerializer<T>(serializer) - for T | null
+  OPTIONAL_NULLABLE = 'optionalNullable', // new OptionalNullableSerializer<T>(serializer) - for T | null | undefined
   ENUM = 'enum',            // new EnumSerializer<number>('Habit', [['HAVE_FUN', 0], ['READING', 1], ['SPORT', 2]])
+  TUPLE = "tuple",          // new TupleSerializer<[string, number]>([string, number])
 
   // ===== 未知类型（需要 @Transient） =====
-  UNKNOWN = 'unknown',      // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
+  UNKNOWN = 'unknown', // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
 }
 
 export enum DeserializationMode {
