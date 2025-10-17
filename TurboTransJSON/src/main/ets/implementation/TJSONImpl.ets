@@ -138,13 +138,23 @@ export class TJSONImpl implements ITJSON {
     return serializer.deserialize(this.decoder, plainJsonObject);
   }
 
-  decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
-    const rawJsonNode = new RawJsonNode(buffer);
+  decodeToJsonNodeFromString(jsonString: string): JsonNode {
+    let rawJsonNode: RawJsonNode | undefined = undefined;
+    try {
+      rawJsonNode = new RawJsonNode(jsonString);
+    } catch (e) {
+      this.onInternalError(e);
+    }
     return new JsonNodeImpl(rawJsonNode, false);
   }
 
-  decodeToJsonNodeFromString(jsonStr: string): JsonNode {
-    const rawJsonNode = new RawJsonNode(jsonStr);
+  decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
+    let rawJsonNode: RawJsonNode | undefined = undefined;
+    try {
+      rawJsonNode = new RawJsonNode(buffer);
+    } catch (e) {
+      this.onInternalError(e);
+    }
     return new JsonNodeImpl(rawJsonNode, false);
   }
 
