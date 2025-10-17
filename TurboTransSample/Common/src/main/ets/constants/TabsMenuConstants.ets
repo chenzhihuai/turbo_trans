@@ -86,6 +86,10 @@ export class TabsMenuConstants {
       pathInfo: { pageUrl: PageRouteConstants.COOPERATE_WITH_STATE_VARIABLE_V2_PAGE }
     },
     {
+      title: $r('app.string.network_data_interaction_case'),
+      pathInfo: { pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE }
+    },
+    {
       title: $r('app.string.custom_serializer'),
       pathInfo: { pageUrl: PageRouteConstants.CUSTOM_SERIALIZER_PAGE }
     },

@@ -37,83 +37,85 @@ export default struct StateManagementV2Demo {
     Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Stretch }) {
       NavBar({ title: $r("app.string.state_demo") });
 
-      Column() {
-        // 状态信息展示区域
-        CellGroup({ title: '当前状态信息' }) {
-          Column() {
-            this.buildStateInfoSection();
-          }
-          .padding(12);
-        };
+      Scroll(){
+        Column() {
+          // 状态信息展示区域
+          CellGroup({ title: '当前状态信息' }) {
+            Column() {
+              this.buildStateInfoSection();
+            }
+            .padding(12);
+          };
 
-        // JSON详情区域
-        CellGroup({ title: 'JSON序列化详情' }) {
-          Column() {
-            Row() {
-              Text('显示JSON详情')
-                .fontSize(16)
-                .layoutWeight(1);
+          // JSON详情区域
+          CellGroup({ title: 'JSON序列化详情' }) {
+            Column() {
+              Row() {
+                Text('显示JSON详情')
+                  .fontSize(16)
+                  .layoutWeight(1);
 
-              Toggle({ type: ToggleType.Switch, isOn: this.showJsonDetails })
-                .onChange((isOn: boolean) => {
-                  this.showJsonDetails = isOn;
-                });
+                Toggle({ type: ToggleType.Switch, isOn: this.showJsonDetails })
+                  .onChange((isOn: boolean) => {
+                    this.showJsonDetails = isOn;
+                  });
+              }
+              .width('100%')
+              .padding({ top: 8, bottom: 8 });
+
+              if (this.showJsonDetails) {
+                Text(this.currentStateSnapshot)
+                  .fontSize(12)
+                  .fontColor($r('app.color.text_secondary'))
+                  .padding(8)
+                  .borderRadius(4)
+                  .width('100%')
+                  .maxLines(10)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .fontFamily('monospace');
+              }
             }
             .width('100%')
-            .padding({ top: 8, bottom: 8 });
+            .padding(12);
+          };
 
-            if (this.showJsonDetails) {
-              Text(this.currentStateSnapshot)
-                .fontSize(12)
-                .fontColor($r('app.color.text_secondary'))
-                .padding(8)
-                .borderRadius(4)
-                .width('100%')
-                .maxLines(10)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .fontFamily('monospace');
-            }
-          }
-          .width('100%')
-          .padding(12);
-        };
+          // 按钮操作区域
+          Flex({
+            direction: FlexDirection.Column,
+            alignItems: ItemAlign.Stretch,
+            space: { main: LengthMetrics.vp(8) }
+          }) {
+            // 将当前状态序列化并保存到本地存储
+            Button('持久化状态').onClick(() => {
+              this.persistState();
+            }).height($r('app.float.vp_40'));
 
-        // 按钮操作区域
-        Flex({
-          direction: FlexDirection.Column,
-          alignItems: ItemAlign.Stretch,
-          space: { main: LengthMetrics.vp(8) }
-        }) {
-          // 将当前状态序列化并保存到本地存储
-          Button('持久化状态').onClick(() => {
-            this.persistState();
-          }).height($r('app.float.vp_40'));
+            // 删除本地存储的状态数据
+            Button('清除持久化状态').onClick(() => {
+              this.clearPersistedState();
+            }).height($r('app.float.vp_40'));
 
-          // 删除本地存储的状态数据
-          Button('清除持久化状态').onClick(() => {
-            this.clearPersistedState();
-          }).height($r('app.float.vp_40'));
+            // 将所有状态重置为初始值
+            Button('重置为默认状态').onClick(() => {
+              this.resetState();
+            }).height($r('app.float.vp_40'));
 
-          // 将所有状态重置为初始值
-          Button('重置为默认状态').onClick(() => {
-            this.resetState();
-          }).height($r('app.float.vp_40'));
+            //从本地存储反序列化并恢复状态
+            Button('恢复状态').onClick(() => {
+              this.restoreStateFromStorage();
+            }).height($r('app.float.vp_40'));
 
-          //从本地存储反序列化并恢复状态
-          Button('恢复状态').onClick(() => {
-            this.restoreStateFromStorage();
-          }).height($r('app.float.vp_40'));
-
-          // 一次性更新多个状态属性
-          Button('批量状态更新').onClick(() => {
-            this.performBatchUpdate();
-          }).height($r('app.float.vp_40'));
-        }.width('100%')
-        .margin({ left: $r('app.float.vp_16') })
-        .padding({ right: $r('app.float.vp_16'), top: $r('app.float.vp_16') });
-      }
-      .padding({ bottom: 20 })
-      .backgroundColor($r('app.color.main_content_background'));
+            // 一次性更新多个状态属性
+            Button('批量状态更新').onClick(() => {
+              this.performBatchUpdate();
+            }).height($r('app.float.vp_40'));
+          }.width('100%')
+          .margin({ left: $r('app.float.vp_16') })
+          .padding({ right: $r('app.float.vp_16'), top: $r('app.float.vp_16') });
+        }
+        .padding({ bottom: 20 })
+        .backgroundColor($r('app.color.main_content_background'));
+      }.scrollBar(BarState.Off)
     };
   }
 
