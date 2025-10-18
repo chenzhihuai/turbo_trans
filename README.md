@@ -170,7 +170,7 @@ export class Person {
 
 #### @Required 必须验证的字段
 
-使用 `@Required` 标签之后，在序列化时会检验该属性是否存在，不存在会抛出异常：
+使用 `@Required` 标签之后，在反序列化时会检验该属性是否存在，不存在会抛出异常：
 
 ```typescript
 @Serializable()
