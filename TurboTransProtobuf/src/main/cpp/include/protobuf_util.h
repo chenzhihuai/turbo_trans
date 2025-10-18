@@ -22,18 +22,8 @@
 #include "google/protobuf/descriptor_lite.h"
 #include "napi/native_api.h"
 
+namespace turbo_trans {
 namespace protobuf_util {
-
-struct JsToMessageContext {
-  const napi_env env;
-  const google::protobuf::Message *msg;
-  google::protobuf::FieldDescriptor *field;
-  const napi_value value;
-  bool is_repeated = false;
-    
-//   JsToMessageContext(napi_env env, google::protobuf::Message *msg, napi_value value)
-//       : env(env), msg(msg), value(value) {}
-};
 
 /**
  * 转换类
@@ -55,6 +45,11 @@ class ConverterSingleton {
   // key=>Type ,value 转换方法
   std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> jsToMessageFunctionMap;
 
+  using MessageToJsFunction = std::function<bool(const napi_env, const google::protobuf::Message *,
+                                                 const google::protobuf::FieldDescriptor *, napi_value *, int32_t)>;
+
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> messageToJsFunctionMap;
+
   public:
   static ConverterSingleton &getInstance();
   /**
@@ -72,7 +67,7 @@ class ConverterSingleton {
    * @param Message
    * @return bool
    */
-  bool MessageToJs(napi_env, google::protobuf::Message *, napi_value);
+  bool MessageToJs(napi_env, const google::protobuf::Message *, napi_value *);
   /**
    * js类型转换为message类型，比如在pb中定义的是var关键字，在ets中生成的结果是PB_var,需要将PB_var的值赋值给var,输入是PB_var，输出是var
    * @param propertyName
@@ -90,39 +85,49 @@ class ConverterSingleton {
    * 获取map
    * @return
    */
-  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction>& getJsToMessageFunctionMap() {
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> &getJsToMessageFunctionMap() {
     return jsToMessageFunctionMap;
+  }
+
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> &getMessageToJsFunctionMap() {
+    return messageToJsFunctionMap;
   }
 };
 
 
 class DynamicMessageFactorySingleton {
-public:
-    DynamicMessageFactorySingleton(const DynamicMessageFactorySingleton&) = delete;
-    DynamicMessageFactorySingleton& operator=(const DynamicMessageFactorySingleton&) = delete;
+  public:
+  DynamicMessageFactorySingleton(const DynamicMessageFactorySingleton &) = delete;
+  DynamicMessageFactorySingleton &operator=(const DynamicMessageFactorySingleton &) = delete;
 
-    static google::protobuf::DynamicMessageFactory* GetInstance() {
-        static google::protobuf::DynamicMessageFactory instance;
-        return &instance;
-    }
+  static google::protobuf::DynamicMessageFactory *GetInstance() {
+    static google::protobuf::DynamicMessageFactory instance;
+    return &instance;
+  }
 
-private:
-    DynamicMessageFactorySingleton() = default;
+  private:
+  DynamicMessageFactorySingleton() = default;
 };
-
-
-
 /**
- *
- * @param
+ * base64 encode
+ * @param bytes_to_encode
+ * @param in_len
  * @return
  */
-bool addDescToPool(const google::protobuf::FileDescriptorProto &);
+std::string Base64Encode(unsigned char const *bytes_to_encode, unsigned int in_len);
+/**
+ * base64 decode
+ * @param encoded_string
+ * @return
+ */
+std::string Base64Decode(std::string const &encoded_string);
+
 /**
  *
  * @return DescriptorPool
  */
 google::protobuf::DescriptorPool &getGlobalDescPool();
 } // namespace protobuf_util
+} // namespace turbo_trans
 
 #endif // TURBO_TRANS_PROTOBUF_UTL_H

@@ -15,6 +15,7 @@
 
 #include "google/protobuf/descriptor.pb.h"
 #include "google/protobuf/dynamic_message.h"
+#include "google/protobuf/generated_enum_reflection.h"
 #include "protobuf_util.h"
 #include "napi_util.h"
 #include "logger.h"
@@ -24,20 +25,29 @@
 bool JsToMessageInt32(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   int32_t val;
-  CHECK_COND(NapiUtil::GetInt32(env, value, &val) == napi_ok, false, "js to message error,get int32 error");
+  CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false,
+             "js to message error,get int32 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt32(msg, field, val);
   } else {
-    LOGD("current field is %{public}s", std::string(field->name()).c_str());
     reflection->SetInt32(msg, field, val);
   }
   return true;
 }
-
-bool JsToMessageEnum(const napi_env env, google::protobuf::Message *msg,
-                      const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
-
+// 枚举arkts使用number表示
+bool JsToMessageEnum(const napi_env env, google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field,
+                     napi_value value, bool is_repeated = false) {
+//  int32_t val;
+//  CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false, "js to enum message error,get int32 error");
+//  auto *reflection = msg->GetReflection();
+//  const google::protobuf::EnumDescriptor *enum_descriptor = field->enum_type();
+//  const google::protobuf::EnumValueDescriptor *enum_value_Descriptor = enum_descriptor->FindValueByNumber(val);
+//  if (is_repeated) {
+//    reflection->AddEnum(msg, field, enum_value_Descriptor);
+//  } else {
+//    reflection->SetEnum(msg, field, enum_value_Descriptor);
+//  }
   return true;
 }
 // 可能是number也可能是bigint
@@ -46,7 +56,8 @@ bool JsToMessageInt64(const napi_env env, google::protobuf::Message *msg,
   napi_valuetype value_type = napi_undefined;
   CHECK_COND(napi_typeof(env, value, &value_type) == napi_ok, false, "Failed to get type");
   int64_t val;
-  CHECK_COND(NapiUtil::GetInt64(env, value, &val) == napi_ok, false, "js to message error,get int64 error");
+  CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
+             "js to message error,get int64 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt64(msg, field, val);
@@ -59,7 +70,8 @@ bool JsToMessageInt64(const napi_env env, google::protobuf::Message *msg,
 bool JsToMessageDouble(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   double val;
-  CHECK_COND(NapiUtil::GetDouble(env, value, &val) == napi_ok, false, "js to message error,get double error");
+  CHECK_COND(turbo_trans::napi_util::GetDouble(env, value, &val) == napi_ok, false,
+             "js to message error,get double error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddDouble(msg, field, val);
@@ -72,7 +84,8 @@ bool JsToMessageDouble(const napi_env env, google::protobuf::Message *msg,
 bool JsToMessageFloat(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   float val;
-  CHECK_COND(NapiUtil::GetFloat(env, value, &val) == napi_ok, false, "js to message error,get float error");
+  CHECK_COND(turbo_trans::napi_util::GetFloat(env, value, &val) == napi_ok, false,
+             "js to message error,get float error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddFloat(msg, field, val);
@@ -82,10 +95,11 @@ bool JsToMessageFloat(const napi_env env, google::protobuf::Message *msg,
   return true;
 }
 
-bool JsToMessageUint32(const napi_env env, google::protobuf::Message *msg,
+bool JsToMessageUInt32(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   uint32_t val;
-  CHECK_COND(NapiUtil::GetUInt32(env, value, &val) == napi_ok, false, "js to message error,get uint32 error");
+  CHECK_COND(turbo_trans::napi_util::GetUInt32(env, value, &val) == napi_ok, false,
+             "js to message error,get uint32 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddUInt32(msg, field, val);
@@ -95,10 +109,11 @@ bool JsToMessageUint32(const napi_env env, google::protobuf::Message *msg,
   return true;
 }
 
-bool JsToMessageUint64(const napi_env env, google::protobuf::Message *msg,
+bool JsToMessageUInt64(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   uint64_t val;
-  CHECK_COND(NapiUtil::GetUInt64(env, value, &val) == napi_ok, false, "js to message error,get uint64 error");
+  CHECK_COND(turbo_trans::napi_util::GetUInt64(env, value, &val) == napi_ok, false,
+             "js to message error,get uint64 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddUInt64(msg, field, val);
@@ -108,10 +123,11 @@ bool JsToMessageUint64(const napi_env env, google::protobuf::Message *msg,
   return true;
 }
 
-bool JsToMessageSint32(const napi_env env, google::protobuf::Message *msg,
+bool JsToMessageSInt32(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   int32_t val;
-  CHECK_COND(NapiUtil::GetInt32(env, value, &val) == napi_ok, false, "js to message error,get int32 error");
+  CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false,
+             "js to message error,get int32 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt32(msg, field, val);
@@ -121,10 +137,11 @@ bool JsToMessageSint32(const napi_env env, google::protobuf::Message *msg,
   return true;
 }
 
-bool JsToMessageSint64(const napi_env env, google::protobuf::Message *msg,
+bool JsToMessageSInt64(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   int64_t val;
-  CHECK_COND(NapiUtil::GetInt64(env, value, &val) == napi_ok, false, "js to message error,get uint64 error");
+  CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
+             "js to message error,get uint64 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt64(msg, field, val);
@@ -137,7 +154,8 @@ bool JsToMessageSint64(const napi_env env, google::protobuf::Message *msg,
 bool JsToMessageFixed32(const napi_env env, google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   uint32_t val;
-  CHECK_COND(NapiUtil::GetUInt32(env, value, &val) == napi_ok, false, "js to message error,get uint32 error");
+  CHECK_COND(turbo_trans::napi_util::GetUInt32(env, value, &val) == napi_ok, false,
+             "js to message error,get uint32 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddUInt32(msg, field, val);
@@ -150,7 +168,8 @@ bool JsToMessageFixed32(const napi_env env, google::protobuf::Message *msg,
 bool JsToMessageFixed64(const napi_env env, google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   uint64_t val;
-  CHECK_COND(NapiUtil::GetUInt64(env, value, &val) == napi_ok, false, "js to message error,get uint64 error");
+  CHECK_COND(turbo_trans::napi_util::GetUInt64(env, value, &val) == napi_ok, false,
+             "js to message error,get uint64 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddUInt64(msg, field, val);
@@ -163,7 +182,8 @@ bool JsToMessageFixed64(const napi_env env, google::protobuf::Message *msg,
 bool JsToMessageSFixed32(const napi_env env, google::protobuf::Message *msg,
                          const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   int32_t val;
-  CHECK_COND(NapiUtil::GetInt32(env, value, &val) == napi_ok, false, "js to message error,get int32 error");
+  CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false,
+             "js to message error,get int32 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt32(msg, field, val);
@@ -176,7 +196,8 @@ bool JsToMessageSFixed32(const napi_env env, google::protobuf::Message *msg,
 bool JsToMessageSFixed64(const napi_env env, google::protobuf::Message *msg,
                          const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   int64_t val;
-  CHECK_COND(NapiUtil::GetInt64(env, value, &val) == napi_ok, false, "js to message error,get uint64 error");
+  CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
+             "js to message error,get uint64 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt64(msg, field, val);
@@ -189,7 +210,7 @@ bool JsToMessageSFixed64(const napi_env env, google::protobuf::Message *msg,
 bool JsToMessageBool(const napi_env env, google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field,
                      napi_value value, bool is_repeated = false) {
   bool val;
-  CHECK_COND(NapiUtil::GetBool(env, value, &val) == napi_ok, false, "js to message error,get bool error");
+  CHECK_COND(turbo_trans::napi_util::GetBool(env, value, &val) == napi_ok, false, "js to message error,get bool error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddBool(msg, field, val);
@@ -202,7 +223,8 @@ bool JsToMessageBool(const napi_env env, google::protobuf::Message *msg, const g
 bool JsToMessageString(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   std::string val;
-  CHECK_COND(NapiUtil::GetStringUtf8(env, value, &val) == napi_ok, false, "js to message error,get string error");
+  CHECK_COND(turbo_trans::napi_util::GetStringUtf8(env, value, &val) == napi_ok, false,
+             "js to message error,get string error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddString(msg, field, val);
@@ -212,13 +234,13 @@ bool JsToMessageString(const napi_env env, google::protobuf::Message *msg,
   return true;
 }
 
-// 使用std::string来表示bytes
+// 使用std::string来表示bytes,使用arraybuffer来存储bytes
 bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   size_t length;
   void *data;
   size_t byte_offset;
-  CHECK_COND(NapiUtil::GetUint8Array(env, value, &length, &data, nullptr, &byte_offset) == napi_ok, false,
+  CHECK_COND(turbo_trans::napi_util::GetUint8Array(env, value, &length, &data, nullptr, &byte_offset) == napi_ok, false,
              "js to message error,get Uint8Array error");
   auto *reflection = msg->GetReflection();
 
@@ -234,7 +256,7 @@ bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
 
 bool JsToMessageGroup(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
-  LOGW("not support group,filed is %{public}s", field->name());
+  LOGW("not support group,filed is %{public}s", std::string(field->name()).c_str());
   return true;
 }
 
@@ -242,8 +264,10 @@ bool JsToMessageMessage(const napi_env env, google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
 
 
-  protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
-  LOGI("JsToMessageMessage ,field name is %{public}s ", std::string(field->name()).c_str());
+  turbo_trans::protobuf_util::ConverterSingleton &instance =
+      turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+  std::string field_name = std::string(field->name());
+  LOGI("JsToMessageMessage ,field name is %{public}s ", field_name.c_str());
   if (field->is_map()) {
     return true; // TODO map解析
   }
@@ -251,18 +275,271 @@ bool JsToMessageMessage(const napi_env env, google::protobuf::Message *msg,
     google::protobuf::Message *property_message = msg->GetReflection()->MutableMessage(msg, field);
     instance.JsToMessage(env, value, property_message);
   } else {
-    uint32_t length;
-    CHECK_COND(napi_get_array_length(env, value, &length) == napi_ok, false,
-               "JsToMessageMessage value is not array,filed name is %{public}s", std::string(field->name()).c_str());
-    for (uint32_t i = 0; i < length; i++) {
-      google::protobuf::Message *property_message = msg->GetReflection()->AddMessage(msg, field);
-      instance.JsToMessage(env, value, property_message);
-    }
+    google::protobuf::Message *property_message = msg->GetReflection()->AddMessage(msg, field);
+    instance.JsToMessage(env, value, property_message);
   }
   return true;
 }
 
-protobuf_util::ConverterSingleton &protobuf_util::ConverterSingleton::getInstance() {
+bool MessageToJsDouble(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  double val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedDouble(*msg, field, index);
+  } else {
+    val = reflection->GetDouble(*msg, field);
+  }
+  CHECK_COND(napi_create_double(env, val, value) == napi_ok, false, "create double error");
+  return true;
+}
+
+bool MessageToJsFloat(const napi_env env, const google::protobuf::Message *msg,
+                      const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  float val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedFloat(*msg, field, index);
+  } else {
+    val = reflection->GetFloat(*msg, field);
+  }
+  CHECK_COND(napi_create_double(env, val, value) == napi_ok, false, "create double error");
+  return true;
+}
+
+bool MessageToJsInt32(const napi_env env, const google::protobuf::Message *msg,
+                      const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int32_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedInt32(*msg, field, index);
+  } else {
+    val = reflection->GetInt32(*msg, field);
+  }
+  CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "create int32 error");
+  return true;
+}
+bool MessageToJsInt64(const napi_env env, const google::protobuf::Message *msg,
+                      const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int64_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedInt64(*msg, field, index);
+  } else {
+    val = reflection->GetInt64(*msg, field);
+  }
+  if (val > turbo_trans::napi_util::numberMaxValue || val < turbo_trans::napi_util::numberMinValue) {
+    CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "create bigint int64 error");
+  } else {
+    CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
+  }
+
+  return true;
+}
+
+bool MessageToJsUInt32(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  uint32_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedUInt32(*msg, field, index);
+  } else {
+    val = reflection->GetUInt32(*msg, field);
+  }
+  CHECK_COND(napi_create_uint32(env, val, value) == napi_ok, false, "create uint32 error");
+  return true;
+}
+
+bool MessageToJsUInt64(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int64_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedUInt64(*msg, field, index);
+  } else {
+    val = reflection->GetUInt64(*msg, field);
+  }
+  if (val > turbo_trans::napi_util::numberMaxValue) {
+    CHECK_COND(napi_create_bigint_uint64(env, val, value) == napi_ok, false, "create bigint uint64 error");
+  } else {
+    CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
+  }
+  return true;
+}
+
+bool MessageToJsSInt32(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int32_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedInt32(*msg, field, index);
+  } else {
+    val = reflection->GetInt32(*msg, field);
+  }
+  CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "create int32 error");
+  return true;
+}
+bool MessageToJsSInt64(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int64_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedInt64(*msg, field, index);
+  } else {
+    val = reflection->GetInt64(*msg, field);
+  }
+  if (val > turbo_trans::napi_util::numberMaxValue || val < turbo_trans::napi_util::numberMinValue) {
+    CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int32 error");
+  } else {
+    CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "create int32 error");
+  }
+
+  return true;
+}
+
+bool MessageToJsFixed32(const napi_env env, const google::protobuf::Message *msg,
+                        const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  uint32_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedUInt32(*msg, field, index);
+  } else {
+    val = reflection->GetUInt32(*msg, field);
+  }
+  CHECK_COND(napi_create_uint32(env, val, value) == napi_ok, false, "create uint32 error");
+  return true;
+}
+bool MessageToJsFixed64(const napi_env env, const google::protobuf::Message *msg,
+                        const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int64_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedUInt64(*msg, field, index);
+  } else {
+    val = reflection->GetUInt64(*msg, field);
+  }
+  if (val > turbo_trans::napi_util::numberMaxValue) {
+    CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
+  } else {
+    CHECK_COND(napi_create_bigint_uint64(env, val, value) == napi_ok, false, "create int64 error");
+  }
+  return true;
+}
+
+bool MessageToJsSFixed32(const napi_env env, const google::protobuf::Message *msg,
+                         const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int32_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedInt32(*msg, field, index);
+  } else {
+    val = reflection->GetInt32(*msg, field);
+  }
+  CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "create int32 error");
+  return true;
+}
+bool MessageToJsSFixed64(const napi_env env, const google::protobuf::Message *msg,
+                         const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  int64_t val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedInt64(*msg, field, index);
+  } else {
+    val = reflection->GetInt64(*msg, field);
+  }
+  if (val > turbo_trans::napi_util::numberMaxValue || val < turbo_trans::napi_util::numberMinValue) {
+    CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int32 error");
+  } else {
+    CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "create int32 error");
+  }
+
+  return true;
+}
+
+bool MessageToJsBool(const napi_env env, const google::protobuf::Message *msg,
+                     const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  bool val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedBool(*msg, field, index);
+  } else {
+    val = reflection->GetBool(*msg, field);
+  }
+  CHECK_COND(napi_get_boolean(env, val, value) == napi_ok, false, "error get boolean");
+  return true;
+}
+
+bool MessageToJsString(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  std::string val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedString(*msg, field, index);
+  } else {
+    val = reflection->GetString(*msg, field);
+  }
+  CHECK_COND(napi_create_string_utf8(env, val.c_str(), NAPI_AUTO_LENGTH, value) == napi_ok, false,
+             "error create utf8 string");
+  return true;
+}
+
+bool MessageToJsBytes(const napi_env env, const google::protobuf::Message *msg,
+                      const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  std::string val;
+  if (field->is_repeated()) {
+    val = reflection->GetRepeatedString(*msg, field, index);
+  } else {
+    val = reflection->GetString(*msg, field);
+  }
+  void *data = nullptr;
+  napi_value array_buffer;
+  size_t buffer_size = val.size();
+  CHECK_COND(napi_create_arraybuffer(env, buffer_size, &data, &array_buffer) == napi_ok, false,
+             "error create arraybuffer string");
+  memcpy(data, val.data(), buffer_size);
+  size_t byte_offset = 0;
+  CHECK_COND(napi_create_typedarray(env, napi_uint8_array, buffer_size, array_buffer, byte_offset, value) == napi_ok,
+             false, "error create uint8 array");
+  return true;
+}
+
+bool MessageToJsMessage(const napi_env env, const google::protobuf::Message *msg,
+                        const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+  auto *reflection = msg->GetReflection();
+  if (field->is_map() || field->message_type()->full_name() == "google.protobuf.Any" ||
+      field->containing_oneof() != nullptr || field->full_name() == "inner_person_") {
+    return true; // TODO map解析
+  }
+  const google::protobuf::Message *val;
+  if (field->is_repeated()) {
+    val = &(reflection->GetRepeatedMessage(*msg, field, index));
+  } else {
+    val = &(reflection->GetMessage(*msg, field));
+  }
+  turbo_trans::protobuf_util::ConverterSingleton &instance =
+      turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+  CHECK_COND(instance.MessageToJs(env, val, value), false,
+             "error cover message to js ,type is message,field name is %{public}s", std::string(field->name()).c_str());
+
+  return true;
+}
+
+bool MessageToJsGroup(const napi_env env, const google::protobuf::Message *msg,
+                      const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+
+  LOGW("not support group,filed is %{public}s", std::string(field->name()).c_str());
+  return true;
+}
+
+bool MessageToJsEnum(const napi_env env, const google::protobuf::Message *msg,
+                     const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+
+  LOGW("not support enum,filed is %{public}s", std::string(field->name()).c_str());
+  return true;
+}
+
+turbo_trans::protobuf_util::ConverterSingleton &turbo_trans::protobuf_util::ConverterSingleton::getInstance() {
   static ConverterSingleton instance;
   static bool isInitialized = []() {
     auto &jsToMessageFunctionMap = instance.getJsToMessageFunctionMap();
@@ -270,10 +547,10 @@ protobuf_util::ConverterSingleton &protobuf_util::ConverterSingleton::getInstanc
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_FLOAT] = JsToMessageFloat;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_INT32] = JsToMessageInt32;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_INT64] = JsToMessageInt64;
-    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_UINT32] = JsToMessageUint32;
-    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_UINT64] = JsToMessageUint64;
-    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_SINT32] = JsToMessageInt32;
-    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_SINT64] = JsToMessageInt64;
+    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_UINT32] = JsToMessageUInt32;
+    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_UINT64] = JsToMessageUInt64;
+    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_SINT32] = JsToMessageSInt32;
+    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_SINT64] = JsToMessageSInt64;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_FIXED32] = JsToMessageFixed32;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_FIXED64] = JsToMessageFixed64;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_SFIXED32] = JsToMessageSFixed32;
@@ -281,29 +558,105 @@ protobuf_util::ConverterSingleton &protobuf_util::ConverterSingleton::getInstanc
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_BOOL] = JsToMessageBool;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_STRING] = JsToMessageString;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_BYTES] = JsToMessageBytes;
-    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_MESSAGE] = JsToMessageMessage; // TODO
+    jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_MESSAGE] = JsToMessageMessage;
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_GROUP] = JsToMessageGroup;
     // 枚举处理，使用number
     jsToMessageFunctionMap[google::protobuf::FieldDescriptor::TYPE_ENUM] = JsToMessageEnum;
-    LOGI("add js to message function map success ,map size is %{public}d", jsToMessageFunctionMap.size());
+    LOGI("add js to message function map success ");
+    auto &messageToJsFunctionMap = instance.getMessageToJsFunctionMap();
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_DOUBLE] = MessageToJsDouble;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_FLOAT] = MessageToJsFloat;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_INT32] = MessageToJsInt32;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_INT64] = MessageToJsInt64;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_UINT32] = MessageToJsUInt32;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_UINT64] = MessageToJsUInt64;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_SINT32] = MessageToJsSInt32;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_SINT64] = MessageToJsSInt64;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_FIXED32] = MessageToJsFixed32;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_FIXED64] = MessageToJsFixed64;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_SFIXED32] = MessageToJsSFixed32;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_SFIXED64] = MessageToJsSFixed64;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_BOOL] = MessageToJsBool;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_STRING] = MessageToJsString;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_BYTES] = MessageToJsBytes;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_MESSAGE] = MessageToJsMessage;
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_GROUP] = MessageToJsGroup;
+    // 枚举处理，使用number
+    messageToJsFunctionMap[google::protobuf::FieldDescriptor::TYPE_ENUM] = MessageToJsEnum;
     return true;
   }();
   return instance;
 }
 
-bool protobuf_util::ConverterSingleton::MessageToJs(napi_env env, google::protobuf::Message *msg, napi_value value) {
+bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, const google::protobuf::Message *msg,
+                                                                 napi_value *value) {
+  const google::protobuf::Descriptor *desc = msg->GetDescriptor();
+  const google::protobuf::Reflection *reflection = msg->GetReflection();
+  CHECK_COND(!desc || !!reflection, false, "failed to create js object");
+  std::vector<napi_value> value_vec;
+  std::vector<const char *> value_key_vec;
+
+  value_vec.reserve(desc->field_count());
+  value_key_vec.reserve(desc->field_count());
+
+  protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
+  auto map = instance.getMessageToJsFunctionMap();
+  for (int32_t i = 0; i < desc->field_count(); i++) {
+    const google::protobuf::FieldDescriptor *field = desc->field(i);
+    absl::string_view field_name = field->name();
+    std::string prop_name_cover_str = PropertyToJs(std::string(field_name));
+    LOGD("parse name is %{public}s ", prop_name_cover_str.c_str());
+    value_key_vec.push_back(prop_name_cover_str.c_str());
+    auto file_type = field->type();
+    auto it = map.find(file_type);
+    if (it == map.end()) {
+      LOGW("not exist cover js to message function ,type is %{public}d", file_type);
+      continue;
+    }
+    auto func = map[file_type];
+
+    if (field->is_repeated()) {
+      if (field->is_map()) {
+        LOGE("not support map ,name is %{public}s ", prop_name_cover_str.c_str());
+        continue;
+      }
+      int32_t field_cout = reflection->FieldSize(*msg, field);
+      if (field_cout == 0) {
+        LOGD("array size is zero,field name is %{public}s", prop_name_cover_str.c_str());
+      }
+      napi_status status = napi_create_array_with_length(env, field_cout, &value_vec[i]);
+      if (status != napi_ok) {
+        LOGE("failed to create js array,field name is %{public}s", prop_name_cover_str.c_str());
+        return false;
+      }
+//      CHECK_COND(napi_create_array_with_length(env, field_cout, &value_vec[i]) != napi_ok, false,
+//                 "failed to create js array,field name is %{public}s", prop_name_cover_str.c_str());
+
+      for (int32_t j = 0; j < field_cout; j++) {
+        napi_value prop_value;
+        bool res = func(env, msg, field, &prop_value, j);
+        if (!res || napi_set_element(env, value_vec[i], j, prop_value) != napi_ok) {
+          LOGE("get array element error ,field is %{public}s,index is %{public}d", prop_name_cover_str.c_str(), j);
+          continue;
+        }
+      }
+    } else {
+      bool res = func(env, msg, field, &value_vec[i], 0);
+      if (!res) {
+        LOGE("get element error ,field is %{public}s", prop_name_cover_str.c_str());
+        return false;
+      }
+    }
+  }
+  napi_create_object_with_named_properties(env, value, desc->field_count(), value_key_vec.data(), value_vec.data());
+
   return true;
 }
 
-bool ConvertSingleMessage(napi_env env, napi_value prop_value, const google::protobuf::Reflection *reflection,
-                          const google::protobuf::FieldDescriptor *field, google::protobuf::Message *msg) {
-  google::protobuf::Message *_msg = reflection->MutableMessage(msg, field);
-  protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
-  return instance.JsToMessage(env, prop_value, _msg);
-}
 
-bool protobuf_util::ConverterSingleton::JsToMessage(napi_env env, napi_value value, google::protobuf::Message *msg) {
-  CHECK_COND(NapiUtil::CheckObject(env, value), false, "value is not object");
+bool turbo_trans::protobuf_util::ConverterSingleton::JsToMessage(napi_env env, napi_value value,
+                                                                 google::protobuf::Message *msg) {
+//  CHECK_COND(turbo_trans::napi_util::CheckObject(env, value), false, "value is not object");
   const google::protobuf::Descriptor *desc = msg->GetDescriptor();
   const google::protobuf::Reflection *reflection = msg->GetReflection();
   if (!desc || !reflection) {
@@ -320,22 +673,24 @@ bool protobuf_util::ConverterSingleton::JsToMessage(napi_env env, napi_value val
     CHECK_COND(napi_get_element(env, prop_names, i, &prop_name) == napi_ok, false,
                "Failed to get element ,index is %{public}d", i);
     std::string prop_name_str;
-    CHECK_COND(NapiUtil::GetStringUtf8(env, prop_name, &prop_name_str) == napi_ok, false,
+    CHECK_COND(turbo_trans::napi_util::GetStringUtf8(env, prop_name, &prop_name_str) == napi_ok, false,
                "Failed to get property name ,index is %{public}d", i);
 
     std::string prop_name_cover_str = PropertyToMessage(prop_name_str);
-    const google::protobuf::FieldDescriptor *filed = desc->FindFieldByName(prop_name_cover_str);
-    if (!filed) {
-      LOGD("not exist filed,property name is %{public}s ,cover result is %{public}s", prop_name_str.c_str(),
-           prop_name_cover_str.c_str());
+    const google::protobuf::FieldDescriptor *field;
+    if (desc->FindFieldByName(prop_name_cover_str)) {
+      field = desc->FindFieldByName(prop_name_cover_str);
+    } else if (desc->FindFieldByName(prop_name_str)) {
+      field = desc->FindFieldByName(prop_name_str);
+    } else {
       continue;
     }
     napi_value prop_value;
     CHECK_COND(napi_get_named_property(env, value, prop_name_str.c_str(), &prop_value) == napi_ok, false,
-               "Failed to get property value ,property name is %{public}s", i);
+               "Failed to get property value ,property name is %{public}d", i);
     protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
     auto map = instance.getJsToMessageFunctionMap();
-    auto file_type = filed->type();
+    auto file_type = field->type();
     auto it = map.find(file_type);
     if (it == map.end()) {
       LOGW("not exist cover js to message function ,type is %{public}d", file_type);
@@ -343,35 +698,37 @@ bool protobuf_util::ConverterSingleton::JsToMessage(napi_env env, napi_value val
     }
     auto func = map[file_type];
     bool success;
-    if (!filed->is_repeated()) {
-      success = func(env, msg, filed, prop_value, false);
+    LOGD("Start converting from JS to message, current field is %{public}s", prop_name_str.c_str());
+    if (!field->is_repeated()) {
+      success = func(env, msg, field, prop_value, false);
+      continue;
     } else {
-      if (filed->is_map()) {
-        LOGE("not support map ,name is %{public}s ", prop_name_str.c_str());
+      if (field->is_map()) {
+        LOGE("not support map ,name is %{public}s ", prop_name_cover_str.c_str());
         continue;
       }
       uint32_t array_length;
       CHECK_COND((napi_get_array_length(env, prop_value, &array_length) == napi_ok), false,
-                 "error get arr length ,error name is %{public}s ", prop_name_str.c_str());
+                 "error get arr length ,error name is %{public}s ", prop_name_cover_str.c_str());
       if (array_length == 0) {
-        LOGD("array length is 0,prop name is  %{public}s ", prop_name_str.c_str());
+        LOGD("array length is 0,prop name is  %{public}s ", prop_name_cover_str.c_str());
         continue;
       }
       for (uint32_t j = 0; j < array_length; j++) {
         napi_value element;
-        CHECK_COND((napi_get_element(env, prop_value, i, &element) == napi_ok), false,
-                   "error get element error name is %{public}s ,index is %{public}d", prop_name_str.c_str(), j);
-        success = func(env, msg, filed, element, true);
+        CHECK_COND((napi_get_element(env, prop_value, j, &element) == napi_ok), false,
+                   "error get element error name is %{public}s ,index is %{public}d", prop_name_cover_str.c_str(), j);
+        success = func(env, msg, field, element, true);
         if (!success) {
-          LOGE("error get element error name is %{public}s ,index is %{public}d", prop_name_str.c_str(), j);
+          LOGE("error get element error name is %{public}s ,index is %{public}d", prop_name_cover_str.c_str(), j);
         }
       }
     }
     if (!success) {
       LOGE("cover js to message error ,type is %{public}d,current field name is %{public}s", file_type,
            prop_name_cover_str.c_str());
-      continue;
     }
+    LOGD("end converting from JS to message, current field is %{public}s", prop_name_cover_str.c_str());
   }
 
   return true;
@@ -409,13 +766,108 @@ std::string camelToSnake(const std::string &camel) {
   }
   return snake;
 }
-std::string protobuf_util::ConverterSingleton::PropertyToJs(std::string propertyName) { return propertyName; }
-std::string protobuf_util::ConverterSingleton::PropertyToMessage(std::string propertyName) {
+std::string turbo_trans::protobuf_util::ConverterSingleton::PropertyToJs(std::string propertyName) {
+  return propertyName;
+}
+std::string turbo_trans::protobuf_util::ConverterSingleton::PropertyToMessage(std::string propertyName) {
   return camelToSnake(propertyName);
 }
 
 
-google::protobuf::DescriptorPool &protobuf_util::getGlobalDescPool() {
+google::protobuf::DescriptorPool &turbo_trans::protobuf_util::getGlobalDescPool() {
   static google::protobuf::DescriptorPool instance;
   return instance;
+}
+
+const std::string base64_chars = 
+             "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+             "abcdefghijklmnopqrstuvwxyz"
+             "0123456789+/";
+
+inline bool is_base64(unsigned char c) {
+    return (isalnum(c) || (c == '+') || (c == '/'));
+}
+
+
+std::string turbo_trans::protobuf_util::Base64Encode(unsigned char const* bytes_to_encode, unsigned int in_len) {
+    std::string ret;
+    int i = 0;
+    unsigned char char_array_3[3];
+    unsigned char char_array_4[4];
+
+    while (in_len--) {
+        char_array_3[i++] = *(bytes_to_encode++);
+        if (i == 3) {
+            char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+            char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+            char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+            char_array_4[3] = char_array_3[2] & 0x3f;
+
+            for(i = 0; (i <4) ; i++)
+                ret += base64_chars[char_array_4[i]];
+            i = 0;
+        }
+    }
+
+    if (i)
+    {
+        for(int j = i; j < 3; j++)
+            char_array_3[j] = '\0';
+
+        char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+        char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+        char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+        char_array_4[3] = 0x40; 
+
+        for (int j = 0; (j < i + 1); j++)
+            ret += base64_chars[char_array_4[j]];
+
+        while((i++ < 3))
+            ret += '=';
+    }
+
+    return ret;
+}
+
+
+std::string turbo_trans::protobuf_util::Base64Decode(std::string const& encoded_string) {
+    int in_len = encoded_string.size();
+    int i = 0;
+    int j = 0;
+    int in_ = 0;
+    unsigned char char_array_4[4], char_array_3[3];
+    std::string ret;
+
+    while (in_len-- && ( encoded_string[in_] != '=') && is_base64(encoded_string[in_])) {
+        char_array_4[i++] = encoded_string[in_]; in_++;
+        if (i ==4) {
+            for (i = 0; i <4; i++)
+                char_array_4[i] = base64_chars.find(char_array_4[i]);
+
+            char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+            char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+            char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+            for (i = 0; (i < 3); i++)
+                ret += char_array_3[i];
+            i = 0;
+        }
+    }
+
+    if (i) {
+        for (j = i; j <4; j++)
+            char_array_4[j] = 0;
+
+        for (j = 0; j <4; j++)
+            char_array_4[j] = base64_chars.find(char_array_4[j]);
+
+        char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+        char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+        char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+        for (j = 0; (j < i - 1); j++)
+            ret += char_array_3[j];
+    }
+
+    return ret;
 }

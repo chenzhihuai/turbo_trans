@@ -18,9 +18,18 @@
 
 #include "napi/native_api.h"
 
+namespace turbo_trans {
 namespace turbo_trans_protobuf_util {
+
 /**
- * 将PB二进制转换为js对象，默认是sendable对象，可以通过最后一个参数判断是否是sendable
+ * 增加FileDescriptor
+ * @param env
+ * @param info
+ * @return
+ */
+napi_value AddFileDescriptor(napi_env env, napi_callback_info info);
+/**
+ * 将PB二进制转换为js对象，默认是sendable对象
  * @param env
  * @param info
  * @return
@@ -33,6 +42,7 @@ napi_value Decode(napi_env env, napi_callback_info info);
  * @return
  */
 napi_value Encode(napi_env env, napi_callback_info info);
+} // namespace turbo_trans
 } // namespace turbo_trans_protobuf_util
 
 #endif // TURBO_TRANS_PROTOBUF_UTIL_H

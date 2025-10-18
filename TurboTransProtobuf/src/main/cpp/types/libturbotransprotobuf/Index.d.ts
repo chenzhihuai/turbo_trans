@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-export const encode: (object: Object, desc: ArrayBuffer, namespaceStr: string) => ArrayBuffer;
+export const addFileDescriptor: (desc: string) => boolean;
 
-export const decode: (bin: ArrayBuffer, desc: ArrayBuffer, namespaceStr: string) => Object;
+export const encode: (object: Object, namespaceStr: string) => ArrayBuffer;
+
+export const decode: (bin: ArrayBuffer, namespaceStr: string) => Object;

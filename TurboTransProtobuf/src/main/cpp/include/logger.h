@@ -15,7 +15,8 @@
 
 #ifndef TURBO_TRANS_LOGGER_H
 #define TURBO_TRANS_LOGGER_H
-
+namespace turbo_trans {
+namespace logger{
 #include "hilog/log.h"
 #include <cstdint>
 
@@ -29,7 +30,8 @@ void ProtobufLog(LogLevel loglevel, const char *tag, const char *filename, int32
 #define LOGI(...) ((void)OH_LOG_Print(LOG_APP,LOG_INFO,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
 #define LOGW(...) ((void)OH_LOG_Print(LOG_APP,LOG_WARN,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
 #define LOGD(...) ((void)OH_LOG_Print(LOG_APP,LOG_DEBUG,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
-
+}// namespace logger
+} // namespace turbo_trans
 
 
 #endif // TURBO_TRANS_LOGGER_H

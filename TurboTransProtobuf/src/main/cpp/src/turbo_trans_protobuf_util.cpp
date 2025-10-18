@@ -22,11 +22,38 @@
 #include <cstdint>
 #include <string>
 
-using namespace protobuf_util;
 
-napi_value turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info info) {
-  size_t argc = 3;
-  napi_value args[3] = {};
+napi_value turbo_trans::turbo_trans_protobuf_util::AddFileDescriptor(napi_env env, napi_callback_info info) {
+  size_t argc = 1;
+  napi_value args[1] = {};
+  napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
+  std::string file_descriptor_str;
+  napi_value res;
+  napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[0], &file_descriptor_str);
+  napi_get_boolean(env, false, &res);
+  if (status != napi_ok) {
+    return res;
+  }
+  std::string file_descriptor = turbo_trans::protobuf_util::Base64Decode(std::move(file_descriptor_str));
+  google::protobuf::FileDescriptorSet descriptor_set;
+  bool success = descriptor_set.ParseFromString(file_descriptor);
+  if (!success) {
+    return res;
+  }
+  google::protobuf::DescriptorPool &desc_pool = protobuf_util::getGlobalDescPool();
+
+  // 同一个重复执行不会存在耗时，只有首次会耗时，非线程安全
+  for (const auto &file_desc : descriptor_set.file()) {
+    desc_pool.BuildFile(file_desc);
+  }
+  napi_get_boolean(env, true, &res);
+  return res;
+}
+
+
+napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info info) {
+  size_t argc = 2;
+  napi_value args[2] = {};
   napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
   napi_valuetype type;
@@ -35,66 +62,50 @@ napi_value turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info in
   if (type != napi_object) {
     napi_throw_error(env, nullptr, "param must be an object");
   }
-  void *dataPtr = nullptr;
-  size_t dataLength = 0;
-  napi_get_typedarray_info(env, args[0], nullptr, &dataLength, &dataPtr, nullptr, nullptr);
 
-  void *descPtr = nullptr;
-  size_t descLength = 0;
-  napi_get_typedarray_info(env, args[1], nullptr, &descLength, &descPtr, nullptr, nullptr);
+  void *data_ptr = nullptr;
+  size_t data_length = 0;
+  turbo_trans::napi_util::GetArrayBuffer(env, args[0], &data_ptr, &data_length);
 
-  std::string namespaceStr;
-  NapiUtil::GetStringUtf8(env, args[2], &namespaceStr);
+  std::string namespace_str;
+  turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
 
-  uint8_t *binaryDateDesc = static_cast<uint8_t *>(descPtr);
-  google::protobuf::FileDescriptorSet descriptor_set;
-  bool success = descriptor_set.ParseFromArray(binaryDateDesc, descLength);
   google::protobuf::DescriptorPool &desc_pool = protobuf_util::getGlobalDescPool();
-
-  // TODO 是否每次都需要build
-  for (const auto &file_desc : descriptor_set.file()) {
-    desc_pool.BuildFile(file_desc);
-  }
-
-  const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespaceStr);
+  const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespace_str);
   if (!msg_desc) {
+    LOGE("can not get desc , name is %{public}s", namespace_str.c_str());
     return nullptr;
   }
   const google::protobuf::Message *prototype =
       protobuf_util::DynamicMessageFactorySingleton::GetInstance()->GetPrototype(msg_desc);
   google::protobuf::Message *msg = prototype->New();
+  if (!msg->ParseFromArray(data_ptr, data_length)) {
+    LOGE("can not parse from array , name is %{public}s", namespace_str.c_str());
+    return nullptr;
+  }
   protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
-  napi_value res;
-  instance.MessageToJs(env, msg, res);
+  napi_value res = nullptr;
+  bool success = instance.MessageToJs(env, msg, &res);
+  if (!success) {
+    LOGE("message to js error");
+  }
   return res;
 }
 
 
-napi_value turbo_trans_protobuf_util::Encode(napi_env env, napi_callback_info info) {
-  size_t argc = 3;
-  napi_value args[3] = {};
+napi_value turbo_trans::turbo_trans_protobuf_util::Encode(napi_env env, napi_callback_info info) {
+  size_t argc = 2;
+  napi_value args[2] = {};
   LOGI("encode begin");
   napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
+  std::string namespace_str;
+  turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
 
-  void *descPtr = nullptr;
-  size_t descLength = 0;
-  napi_get_typedarray_info(env, args[1], nullptr, &descLength, &descPtr, nullptr, nullptr);
-
-  std::string namespaceStr;
-  NapiUtil::GetStringUtf8(env, args[2], &namespaceStr);
-
-  uint8_t *binaryDateDesc = static_cast<uint8_t *>(descPtr);
-  google::protobuf::FileDescriptorSet descriptor_set;
-  bool success = descriptor_set.ParseFromArray(binaryDateDesc, descLength);
   google::protobuf::DescriptorPool &desc_pool = protobuf_util::getGlobalDescPool();
-
-  for (const auto &file_desc : descriptor_set.file()) {
-    desc_pool.BuildFile(file_desc);
-  }
-
-  const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespaceStr);
+  const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespace_str);
   if (!msg_desc) {
+    LOGE("can not get desc , name is %{public}s", namespace_str.c_str());
     return nullptr;
   }
 
@@ -104,13 +115,13 @@ napi_value turbo_trans_protobuf_util::Encode(napi_env env, napi_callback_info in
   protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
 
   instance.JsToMessage(env, args[0], msg);
-    LOGI("msg is %{public}s", msg->DebugString().c_str());
+  LOGD("msg is %{public}s", msg->DebugString().c_str());
 
   size_t serialized_size = msg->ByteSizeLong();
   void *buffer = malloc(sizeof(uint8_t) * serialized_size);
   bool serialize_status = msg->SerializeToArray(buffer, serialized_size);
   if (!serialize_status) {
-    // 解析失败
+    LOGE("msg SerializeToArray error");
     return nullptr;
   }
   void *arr_buf_ptr = nullptr;

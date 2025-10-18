@@ -20,6 +20,11 @@
 #include "logger.h"
 #include <cstdint>
 #include <string>
+
+using namespace turbo_trans::logger;
+namespace turbo_trans {
+namespace napi_util {
+
 #define CHECK_NAPI_STATUS(cond, message, ...)                                                                          \
   do {                                                                                                                 \
     napi_status _status = (cond);                                                                                      \
@@ -33,32 +38,35 @@
 #define CHECK_COND(cond, res, message, ...)                                                                            \
   do {                                                                                                                 \
     if (!(cond)) {                                                                                                     \
-      LOGE(message, ##__VA_ARGS__);                                                                                      \
+      LOGE(message, ##__VA_ARGS__);                                                                                    \
       return res;                                                                                                      \
     }                                                                                                                  \
   } while (0)
 
+constexpr int64_t numberMinValue = -9007199254740992LL; // -2^53
+constexpr int64_t numberMaxValue = 9007199254740992LL; // 2^53
 
-class NapiUtil {
-  public:
-  static napi_status GetDouble(napi_env env, napi_value arg, double *value);
-  /**
-   *  使用double获取，转换为float
-   * @param env
-   * @param arg
-   * @param value
-   * @return
-   */
-  static napi_status GetFloat(napi_env env, napi_value arg, float *value);
-  static napi_status GetInt32(napi_env env, napi_value arg, int32_t *value);
-  static napi_status GetInt64(napi_env env, napi_value arg, int64_t *value);
-  static napi_status GetUInt32(napi_env env, napi_value arg, uint32_t *value);
-  static napi_status GetUInt64(napi_env env, napi_value arg, uint64_t *value);
-  static napi_status GetBool(napi_env env, napi_value arg, bool *value);
-  static napi_status GetStringUtf8(napi_env env, napi_value arg, std::string *value);
-  static napi_status GetUint8Array(napi_env env, napi_value arg, size_t *length, void **data, napi_value *arraybuffer,
-                                   size_t *byte_offset);
-  static bool CheckObject(napi_env env, napi_value arg);
-};
+napi_status GetDouble(napi_env env, napi_value arg, double *value);
+/**
+ *  使用double获取，转换为float
+ * @param env
+ * @param arg
+ * @param value
+ * @return
+ */
+napi_status GetFloat(napi_env env, napi_value arg, float *value);
+napi_status GetInt32(napi_env env, napi_value arg, int32_t *value);
+napi_status GetInt64(napi_env env, napi_value arg, int64_t *value);
+napi_status GetUInt32(napi_env env, napi_value arg, uint32_t *value);
+napi_status GetUInt64(napi_env env, napi_value arg, uint64_t *value);
+napi_status GetBool(napi_env env, napi_value arg, bool *value);
+napi_status GetStringUtf8(napi_env env, napi_value arg, std::string *value);
+napi_status GetUint8Array(napi_env env, napi_value arg, size_t *length, void **data, napi_value *arraybuffer,
+                                    size_t *byte_offset);
+napi_status GetArrayBuffer(napi_env env, napi_value arg, void **data, 
+                                     size_t *buffer_size);
+bool CheckObject(napi_env env, napi_value arg);
+} // namespace napi_util
+} // namespace turbo_trans
 
 #endif // TURBO_TRANS_NAPI_UTIL_H
