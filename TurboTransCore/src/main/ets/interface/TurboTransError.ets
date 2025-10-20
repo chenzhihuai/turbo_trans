@@ -71,9 +71,15 @@ export enum TurboTransError {
    */
   DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH = 'DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH',
   /**
-   * Error: Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
+   * Error: Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   DECODE_TYPE_MISMATCH = 'DECODE_TYPE_MISMATCH',
+  /**
+   * Error: Indicating that the encoding value's type
+   * does not match the expected type when `verifyEncodingType` option is on.
+   */
+  ENCODE_TYPE_MISMATCH = 'ENCODE_TYPE_MISMATCH',
   /**
    * Error: Sub type is not registered within the scope of polymorphic root type.
    */
@@ -211,7 +217,11 @@ export const DEFINED_ERROR: Map<string, ErrorInfo> = new Map<TurboTransError, Er
     }],
     [TurboTransError.DECODE_TYPE_MISMATCH, {
       errorCode: Number.parseInt(SerializationErrorCodes.DECODE_TYPE_MISMATCH),
-      errorMsg: 'Expect `%s`, but got `%s` instead.'
+      errorMsg: 'Expect `%s`, but got `%s` instead during deserialization.'
+    }],
+    [TurboTransError.ENCODE_TYPE_MISMATCH, {
+      errorCode: Number.parseInt(SerializationErrorCodes.ENCODE_TYPE_MISMATCH),
+      errorMsg: 'Expect `%s`, but got `%s` instead during serialization.'
     }],
     [TurboTransError.UNREGISTERED_SUBTYPE, {
       errorCode: Number.parseInt(SerializationErrorCodes.UNREGISTERED_SUBTYPE),

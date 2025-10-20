@@ -36,27 +36,27 @@ export default function CoerceInputValuesTest() {
 
     const decodeNullNameCases: readonly TestCase[] = [
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: { type: 'success', propertyValue: null }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: null }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: { type: 'success', propertyValue: null }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: 'default value' }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -66,7 +66,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -76,7 +76,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -86,7 +86,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: 'default value' }
       },
@@ -98,27 +98,27 @@ export default function CoerceInputValuesTest() {
 
     const decodeBooleanNameCases: readonly TestCase[] = [
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: { type: 'success', propertyValue: true }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: { type: 'success', propertyValue: true }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -128,7 +128,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -138,7 +138,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -148,7 +148,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -165,7 +165,7 @@ export default function CoerceInputValuesTest() {
 
     const decodeInvalidStringHabitCases: readonly TestCase[] = [
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -175,7 +175,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -185,7 +185,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -195,12 +195,12 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: Habit.HAVE_FUN }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -210,7 +210,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -220,7 +220,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -230,7 +230,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: Habit.HAVE_FUN }
       },
@@ -242,7 +242,7 @@ export default function CoerceInputValuesTest() {
 
     const decodeBooleanHabitCases: readonly TestCase[] = [
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -252,7 +252,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -262,7 +262,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -272,7 +272,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -282,7 +282,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -292,7 +292,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -302,7 +302,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -312,7 +312,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -329,7 +329,7 @@ export default function CoerceInputValuesTest() {
 
     const decodeNullCoolCases: readonly TestCase[] = [
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -339,7 +339,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -349,7 +349,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -359,12 +359,12 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: false, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: false, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -374,7 +374,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: false }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: false }),
         deserializationMode: 'strict',
         result: {
           type: 'throwSerializationError',
@@ -384,7 +384,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'performance',
         result: {
           type: 'throwSerializationError',
@@ -394,7 +394,7 @@ export default function CoerceInputValuesTest() {
         }
       },
       {
-        hmjson: json({ verifyType: true, coerceInputValues: true }),
+        hmjson: json({ verifyDecodingType: true, coerceInputValues: true }),
         deserializationMode: 'strict',
         result: { type: 'success', propertyValue: true }
       },
@@ -414,13 +414,13 @@ function testSinglePropertyScaffold(
   testingPropertyName: keyof CoerceInputValuesBaseModel
 ) {
   const deserializationModeClause = testCase.deserializationMode === 'performance' ? 'Performance' : 'Strict';
-  const verifyTypeWithClause = testCase.hmjson.options.verifyType ? 'with' : 'without';
+  const verifyDecodingTypeWithClause = testCase.hmjson.options.verifyDecodingType ? 'with' : 'without';
   const coerceInputValuesWithClause = testCase.hmjson.options.coerceInputValues ? 'with' : 'without';
   const resultClause = testCase.result.type === 'success' ?
     `\`${testingPropertyName}\`WillBe\`${testCase.result.propertyValue}\`` :
     `throw${testCase.result.errorName}Error`;
 
-  it(`${testCaseNamePrefix}_in${deserializationModeClause}Mode_${verifyTypeWithClause}VerifyType_${coerceInputValuesWithClause}CoerceInputValues_${resultClause}`,
+  it(`${testCaseNamePrefix}_in${deserializationModeClause}Mode_${verifyDecodingTypeWithClause}VerifyDecodingType_${coerceInputValuesWithClause}CoerceInputValues_${resultClause}`,
     0,
     () => {
       const typeKey: ClassKey<CoerceInputValuesBaseModel> = testCase.deserializationMode === 'performance' ?

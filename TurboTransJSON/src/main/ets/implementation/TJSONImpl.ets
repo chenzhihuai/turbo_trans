@@ -59,8 +59,9 @@ export class TJSONImpl implements ITJSON {
   constructor(options?: TJSONOptions) {
     this.options = {
       explicitNulls: options?.explicitNulls ?? true,
+      verifyEncodingType: options?.verifyEncodingType ?? false,
       ignoreUnknownKeys: options?.ignoreUnknownKeys ?? false,
-      verifyType: options?.verifyType ?? false,
+      verifyDecodingType: options?.verifyDecodingType ?? false,
       coerceInputValues: options?.coerceInputValues ?? false,
       serializersModule: options?.serializersModule ?? emptySerializersModule(),
     };

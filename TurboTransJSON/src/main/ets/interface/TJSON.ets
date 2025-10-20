@@ -105,8 +105,8 @@ export interface ITJSON {
    * when `allowStructureTypeKey` option is off.
    * @throws { SerializationError } 1113 - Indicating that the number of elements in the serialized tuple data
    * exceeds the number of available element serializers in the tuple serializer.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
-   * when `verifyType` option is on.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -145,8 +145,8 @@ export interface ITJSON {
    * when `allowStructureTypeKey` option is off.
    * @throws { SerializationError } 1113 - Indicating that the number of elements in the serialized tuple data
    * exceeds the number of available element serializers in the tuple serializer.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
-   * when `verifyType` option is on.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -185,8 +185,8 @@ export interface ITJSON {
    * when `allowStructureTypeKey` option is off.
    * @throws { SerializationError } 1113 - Indicating that the number of elements in the serialized tuple data
    * exceeds the number of available element serializers in the tuple serializer.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
-   * when `verifyType` option is on.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -243,8 +243,8 @@ export interface ITJSON {
    * when `allowStructureTypeKey` option is off.
    * @throws { SerializationError } 1113 - Indicating that the number of elements in the serialized tuple data
    * exceeds the number of available element serializers in the tuple serializer.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
-   * when `verifyType` option is on.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -307,6 +307,31 @@ export interface TJSONOptions {
   explicitNulls?: boolean;
 
   /**
+   * Controls whether to validate type compatibility between the actual value and its declared type during serialization.
+   *
+   * For any value being serialized (e.g., a class property, a standalone value),
+   * it checks if the value's type matches its declared type:
+   * - If `true`:
+   *   - Proceeds with normal serialization only if the value's type matches the declared type.
+   *   - Throws a `SerializationError` immediately on type mismatch (no conversion or fallback attempts).
+   * - If `false`:
+   *   - Skips type validation and forces serialization according to the declared type,
+   *     regardless of the actual value's type.
+   *   - This may lead to confusing results. Examples:
+   *     - A class property value `[1, 2, 3]` with a declared type of `undefined`
+   *       will be serialized by omitting the value entirely.
+   *     - The same `[1, 2, 3]` with a declared type of `string` will retain the original array in the serialized data.
+   *
+   * Note:
+   * - This option only affects serialization.
+   * - This option affects all serialized values (including class properties, standalone values, etc.).
+   * - No type conversion is performed when validation fails; the error is thrown directly.
+   *
+   * @default false
+   */
+  verifyEncodingType?: boolean;
+
+  /**
    * Controls whether unknown properties in serialized data are ignored during deserialization.
    *
    * Behavior:
@@ -323,18 +348,18 @@ export interface TJSONOptions {
   ignoreUnknownKeys?: boolean;
 
   /**
-   * Controls whether to validate type compatibility during serialization.
+   * Controls whether to validate type compatibility during deserialization.
    *
    * When a property's declared type conflicts with the actual value in the serialized data:
    * - If `true`: Throws a `SerializationError` to indicate the type mismatch.
    * - If `false`: Skips validation (no error thrown), allowing the property to retain the incompatible value.
    *
    * Note:
-   * - This option only affects serialization.
+   * - This option only affects deserialization.
    *
    * @default false
    */
-  verifyType?: boolean;
+  verifyDecodingType?: boolean;
 
   /**
    * When set to `true`, mismatched values in serialized data will be ignored during deserialization,

@@ -17,7 +17,7 @@ TJSON的序列化配置参数
 |---------------------|------|------|----------|------|------|
 | `explicitNulls`     | `boolean` | 否 | 序列化 | 为true时，null值会被编码到JSON字符串中 | `true` |
 | `ignoreUnknownKeys` | `boolean` | 否 | 反序列化 | 为true时，反序列化时会忽略序列化数据中不存在于类型中的属性<br/>注意：仅在`strict`模式下有效，在`performance`模式下，效果相当于恒为`true` | `false` |
-| `verifyType`        | `boolean` | 否 | 反序列化 | 反序列化时是否启用类型检查 | `false` |
+| `verifyDecodingType`        | `boolean` | 否 | 反序列化 | 反序列化时是否启用类型检查 | `false` |
 | `coerceInputValues` | `boolean` | 否 | 反序列化 | 为true时，当序列化数据中的值与反序列化类中对应属性的类型不匹配时，尝试忽略序列化数据中的该值，使得该属性能够使用默认值，而不是抛出异常。<br/>例如：当类中属性的类型为枚举类型，序列化数据中的值为字符串类型，且值不存在于枚举中，可以忽略序列化数据中的值<br/>当类中属性的类型不可以undefined或者null，且序列化数据中值为null时，可以忽略序列化数据中的该值<br/>注意：仅在`strict`模式下有效，在`performance`模式下，效果相当于恒为`false` | `false` |
 | `serializersModule` | `SerializersModule` | 否 | 序列化/反序列化 | 设置上下文的Serializer/SerializerFactory和多态序列化的继承关系 | 空 |
 
@@ -37,7 +37,7 @@ class JSON {
     return json({
       explicitNulls: true,
       ignoreUnknownKeys: true,
-      verifyType: false
+      verifyDecodingType: false
     });
   }
 }
@@ -166,7 +166,7 @@ class JsonUtil {
     return json({
       explicitNulls: true,
       ignoreUnknownKeys: true,
-      verifyType: false
+      verifyDecodingType: false
     });
   }
 }
@@ -759,7 +759,9 @@ arrayNode.forEach((value: JsonNode, index: number) => {
 | 1111 | INVALID_MAP_KEY_TYPE | Cannot encode or decode a non-primitive kind key when `allowStructureMapKey` option is off. | 当`allowStructureMapKey`选项未启用时, 无法编解码非基础类型序列化类别的键. | 序列化/反序列化Map时 |
 | 1112 | ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH | Indicates that the number of elements in the tuple data to be serialized exceeds the number of available element serializers in the tuple serializer. | 序列化元祖数据时, 元祖数据的元素数量超过了元祖序列化器中的元素序列化器数量. | 序列化元祖时 |
 | 1113 | DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH | Indicating that the number of elements in the serialized tuple data exceeds the number of available element serializers in the tuple serializer. | 反序列化元祖数据时, 元祖的序列化数据中的元素数量超过了元祖序列化器中的元素序列化器数量. | 反序列化元祖时 |
-| 1200 | DECODE_TYPE_MISMATCH | Indicating that the decoding value's type does not match the expected type when `verifyType` option is on. | 说明当`verifyType`选项启用时, 要解码的值的类型与预期类型不匹配. | 反序列化验证类型时 |
+| 1201 | DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION | Indicates the decoded value cannot be converted to `bigint` despite having a compatible type. | 说明要解码的值的无法转换为`bigint`, 即使该值的类型可能可以转换为`bigint`. | 反序列化时 |
+| 1200 | DECODE_TYPE_MISMATCH | Indicating that the decoding value's type does not match the expected type when `verifyDecodingType` option is on. | 说明当`verifyDecodingType`选项启用时, 要解码的值的类型与预期类型不匹配. | 反序列化验证类型时 |
+| 1210 | ENCODE_TYPE_MISMATCH | Indicating that the encoding value's type does not match the expected type when `verifyEncodingType` option is on. | 说明当`verifyEncodingType`选项启用时, 要编码的值的类型与预期类型不匹配. | 序列化验证类型时 |
 | 1300 | UNREGISTERED_SUBTYPE | Sub type is not registered within the scope of polymorphic root type. | 子类型未在多态根类型范围下注册. | 多态序列化/反序列化时 |
 | 1301 | POLYMORPHIC_SERIALIZATION_ON_NON_CLASS_SERIALIZED_DATA | Cannot add polymorphic type mark on non-object serialized data during serialization. | 序列化时无法在非对象序列化数据上添加多态类型标记. | 多态序列化时 |
 | 1302 | POLYMORPHIC_DESERIALIZATION_ON_NON_OBJECT_SERIALIZED_DATA | Cannot read polymorphic type mark on non-object serialized data during deserialization. | 反序列化时无法从非对象序列化数据上读取多态类型标记. | 多态反序列化时 |

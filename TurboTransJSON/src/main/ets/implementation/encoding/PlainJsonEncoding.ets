@@ -22,7 +22,8 @@ import {
   SerializersModule,
   SerializeStrategy,
   TurboTransError,
-  TurboTransLogger
+  TurboTransLogger,
+  TypeUtils
 } from '@hadss/turbo-trans-core';
 import { ITJSON } from '../../interface/TJSON';
 
@@ -41,27 +42,45 @@ export class PlainJsonEncoder implements Encoder {
     this.serializersModule = this.json.serializersModule;
   }
 
-  encodeUndefined(): undefined {
-    return undefined;
+  encodeUndefined(value: undefined): undefined {
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(value, 'undefined', 'undefined');
+    }
+    return value;
   }
 
-  encodeNull(): null {
-    return null;
+  encodeNull(value: null): null {
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(value, 'null', 'null');
+    }
+    return value;
   }
 
   encodeBoolean(value: boolean): boolean {
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(value, 'boolean', 'boolean');
+    }
     return value;
   }
 
   encodeNumber(value: number): number {
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(value, 'number', 'number');
+    }
     return value;
   }
 
   encodeString(value: string): string {
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(value, 'string', 'string');
+    }
     return value;
   }
 
   encodeBigint(value: bigint): bigint {
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(value, 'bigint', 'bigint');
+    }
     return value;
   }
 
@@ -70,7 +89,10 @@ export class PlainJsonEncoder implements Encoder {
     return this.encodeString(enumValueName);
   }
 
-  encodeArray<T>(elementSerializer: Serializer<T>, value: ArrayLike<T>): ESObject[] {
+  encodeArray<T>(elementSerializer: Serializer<T>, value: Array<T>): ESObject[] {
+    if (this.json.options.verifyEncodingType) {
+      verifyArrayType(value, 'Array');
+    }
     const length = value.length;
     const result: T[] = new Array(length);
     for (let i = 0; i < length; i++) {
@@ -80,6 +102,9 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeTuple<T extends ESObject[]>(elementSerializers: Serializer<ESObject>[], value: T): ESObject[] {
+    if (this.json.options.verifyEncodingType) {
+      verifyArrayType(value, 'Tuple');
+    }
     const length = value.length;
     if (length > elementSerializers.length) {
       const rawTupleTypeName = elementSerializers.map((it: Serializer<ESObject>) => `\`${it.serialName}\``);
@@ -102,6 +127,9 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeSet<T>(elementSerializer: Serializer<T>, value: Set<T>): ESObject[] {
+    if (this.json.options.verifyEncodingType) {
+      verifySetType(value, 'Set');
+    }
     const length = value.size;
     const result: T[] = new Array(length);
     let i = 0;
@@ -112,6 +140,9 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeMap<K, V>(keySerializer: Serializer<K>, valueSerializer: Serializer<V>, value: Map<K, V>): ESObject[] | object {
+    if (this.json.options.verifyEncodingType) {
+      verifyMapType(value, 'Map');
+    }
     if (!PrimitiveKind.isPrimitiveKind(keySerializer.serialDescriptor.kind)) {
       return this.encodeStructureKeyMap<K, V>(keySerializer, valueSerializer, value);
     }
@@ -163,6 +194,9 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   encodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, value: Record<K, V>): object {
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(value, 'object', 'Record');
+    }
     const result = this.newObject();
     const entries: [string, ESObject][] = Object.entries(value);
     for (let i = 0; i < entries.length; i++) {
@@ -178,14 +212,14 @@ export class PlainJsonEncoder implements Encoder {
     return new Object();
   }
 
-  encodeUndefinedElement(_object: object, _key: string): void {
+  encodeUndefinedElement(_object: object, _key: string, _element: undefined): void {
     // We intentionally encode nothing here in respect of hidden option explictUndefined = false.
   }
 
-  encodeNullElement(object: object, key: string): void {
+  encodeNullElement(object: object, key: string, element: null): void {
     // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
     if (this.json.options.explicitNulls) {
-      object[key] = this.encodeNull();
+      object[key] = this.encodeNull(element);
     }
   }
 
@@ -209,13 +243,53 @@ export class PlainJsonEncoder implements Encoder {
     const elementOutput: ESObject = serializer.serialize(this, element);
     // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
     if (elementOutput === undefined) {
-      this.encodeUndefinedElement(object, key);
+      this.encodeUndefinedElement(object, key, elementOutput);
       return;
     }
     if (elementOutput === null) {
-      this.encodeNullElement(object, key);
+      this.encodeNullElement(object, key, elementOutput);
       return;
     }
     object[key] = elementOutput;
   }
+}
+
+function verifySingleType(
+  value: ESObject,
+  expectedType: TypeUtils.JsType,
+  expectedTypeName: string
+): void {
+  const actualType = TypeUtils.getJsTypeCompat(value);
+  if (actualType !== expectedType) {
+    throwTypeMismatchError(expectedTypeName, actualType);
+  }
+}
+
+function verifyArrayType(value: ESObject, expectedTypeName: string): void {
+  if (!Array.isArray(value)) {
+    const actualType = TypeUtils.getJsTypeCompat(value);
+    throwTypeMismatchError(expectedTypeName, actualType);
+  }
+}
+
+function verifySetType(value: ESObject, expectedTypeName: string): void {
+  if (!(value instanceof Set)) {
+    const actualType = TypeUtils.getJsTypeCompat(value);
+    throwTypeMismatchError(expectedTypeName, actualType);
+  }
+}
+
+function verifyMapType(value: ESObject, expectedTypeName: string): void {
+  if (!(value instanceof Map)) {
+    const actualType = TypeUtils.getJsTypeCompat(value);
+    throwTypeMismatchError(expectedTypeName, actualType);
+  }
+}
+
+function throwTypeMismatchError(expectedTypeName: string, actualType: TypeUtils.JsType): never {
+  TurboTransLogger.error(TurboTransError.ENCODE_TYPE_MISMATCH, expectedTypeName, actualType);
+  throw new SerializationError(
+    SerializationErrorCodes.ENCODE_TYPE_MISMATCH,
+    `Expect \`${expectedTypeName}\`, but got \`${actualType}\` instead during serialization.`
+  );
 }

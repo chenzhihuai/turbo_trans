@@ -37,7 +37,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into `undefined` type.
    * @returns { undefined } The decoded `undefined` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   decodeUndefined(plain: ESObject): undefined;
 
@@ -47,7 +47,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into `null` type.
    * @returns { null } The decoded `null` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   decodeNull(plain: ESObject): null;
 
@@ -57,7 +57,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into `boolean` type.
    * @returns { boolean } The decoded `boolean` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   decodeBoolean(plain: ESObject): boolean;
 
@@ -67,7 +67,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into `number` type.
    * @returns { number } The decoded `number` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    *
    * @note JSON-specific behavior: When the provided plain data is `bigint` type, JSON implementations
    * will automatically convert it to a `number` using `Number(plain)` during the decoding process.
@@ -80,7 +80,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into `bigint` type.
    * @returns { bigint } The decoded `bigint` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    *
    * @note JSON-specific behavior: When the provided plain data is `number` type, JSON implementations
    * will automatically convert it to a `bigint` using `Bigint(plain)` during the decoding process.
@@ -93,7 +93,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into `string` type.
    * @returns { string } The decoded `string` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   decodeString(plain: ESObject): string;
 
@@ -106,7 +106,7 @@ export interface Decoder {
    * @returns The element index of the `enum` type; may return {@link DecodedElementIndex.UNKNOWN_NAME}
    * if the plain data does not map to a known enum element.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   decodeEnum(enumDescriptor: SerialDescriptor, plain: ESObject): number;
 
@@ -117,7 +117,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into an `Array<T>` type value.
    * @returns { Array<T> } The decoded `Array<T>` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    *
    * @see {@link DeserializeStrategy.deserialize } for additional error codes
    * that may be thrown during element deserialization.
@@ -133,7 +133,7 @@ export interface Decoder {
    * @returns { T } The decoded `tuple` type value, where `T` is a tuple type matching the structure
    * defined by the element serializers.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    * @throws { SerializationError } 1113 - Indicating that the number of elements in the serialized tuple data exceeds
    * the number of available element serializers in the tuple serializer.
    *
@@ -149,7 +149,7 @@ export interface Decoder {
    * @param { ESObject } plain - The plain data to be decoded into an `Set<T>` type value.
    * @returns { Set<T> } The decoded `Set<T>` type value.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyType` option is on.
+   * does not match the expected type when `verifyDecodingType` option is on.
    *
    * @see {@link DeserializeStrategy.deserialize } for additional error codes that may be thrown
    * during element deserialization.
@@ -166,8 +166,8 @@ export interface Decoder {
    * @throws { SerializationError } 1110 - Map key type mismatch during deserialization.
    * @throws { SerializationError } 1111 - Cannot encode or decode a non-primitive kind key
    * when `allowStructureTypeKey` option is off.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
-   * when `verifyType` option is on.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    *
    * @see {@link DeserializeStrategy.deserialize } for additional error codes that may be thrown
    * during key and value deserialization.
@@ -180,8 +180,8 @@ export interface Decoder {
    * @param { Serializer<V> } valueSerializer - The serializer used to deserialize each value in the record.
    * @param { ESObject } plain - The plain data to be decoded into a `Record<K, V>` type value.
    * @returns { Record<K, V> } The decoded `Record<K, V>` type value containing deserialized key-value pairs.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
-   * when `verifyType` option is on.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    *
    * @see {@link DeserializeStrategy.deserialize } for additional error codes that may be thrown
    * during value deserialization.

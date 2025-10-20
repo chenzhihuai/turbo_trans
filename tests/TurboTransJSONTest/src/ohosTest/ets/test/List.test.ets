@@ -33,10 +33,6 @@ import RawJsonNodeTest from './napi/RawJsonNode.test';
 import YyjsonPrimitiveTest from './napi/YyjsonPrimitive.test';
 import SendableDemoTest from './other/SendableDemo.test';
 import BigJsonFileTest from './performance/BigJsonFileTest.test';
-import MemoryTestWithoutVerifyType from './performance/MemoryWithoutVerifyType.test';
-import MemoryTestWithVerifyType from './performance/MemoryWithVerifyType.test';
-import PerformanceTestWithoutVerifyType from './performance/PerformanceWithoutVerifyType.test';
-import PerformanceTestWithVerifyType from './performance/PerformanceWithVerifyType.test';
 import YYJSONMemoryUsageTest from './performance/YYJSONMemoryUsage.test';
 import YYJSONPerformanceTest from './performance/YYJSONPerformance.test';
 import LoggableTest from './logger/Loggable.test';
@@ -44,6 +40,10 @@ import CustomLogTest from './logger/CustomLog.test';
 import DefinedErrorTest from './logger/DefinedError.test';
 import ITJSONTest from './arkts/IHMJSONTest.test';
 import MapClassDifferencesTest from './other/MapClassDifferences.test';
+import PerformanceTestWithoutVerifyDecodingType from './performance/PerformanceWithoutVerifyType.test';
+import PerformanceTestWithVerifyDecodingType from './performance/PerformanceWithVerifyType.test';
+import MemoryTestWithoutVerifyDecodingType from './performance/MemoryWithoutVerifyType.test';
+import MemoryTestWithVerifyDecodingType from './performance/MemoryWithVerifyType.test';
 import WorkWithRetrofitTest from './integration/retrofit/WorkWithRetrofit.test';
 import TraceTest from './logger/Trace.test';
 
@@ -74,10 +74,10 @@ export default function testsuite() {
   // ---- performance ----
   YYJSONPerformanceTest();
   YYJSONMemoryUsageTest();
-  PerformanceTestWithoutVerifyType();
-  PerformanceTestWithVerifyType();
-  MemoryTestWithoutVerifyType();
-  MemoryTestWithVerifyType();
+  PerformanceTestWithoutVerifyDecodingType();
+  PerformanceTestWithVerifyDecodingType();
+  MemoryTestWithoutVerifyDecodingType();
+  MemoryTestWithVerifyDecodingType();
   BigJsonFileTest();
 
   // ---- Logger ----

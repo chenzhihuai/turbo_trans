@@ -41,7 +41,8 @@ export class CollectionsArraySerializer<T extends lang.ISendable> extends Serial
   }
 
   serialize(encoder: Encoder, value: collections.Array<T>): ESObject {
-    return encoder.encodeArray(this.elementSerializer, value);
+    const arr = [...value];
+    return encoder.encodeArray(this.elementSerializer, arr);
   }
 
   deserialize(decoder: Decoder, plain: ESObject): collections.Array<T> {
