@@ -112,9 +112,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
 
     {{#each properties}}
       {{! 根据类型选择编码方法 }}
-      {{#if (eqEmptyType analysis.type.kind)}}
-      encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}]);
-      {{else if (eqPrimitiveType analysis.type.kind)}}
+      {{#if (eqPrimitiveType analysis.type.kind)}}
       encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], value.{{analysis.name}});
       {{else}}
       encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], this.{{analysis.name}}Serializer, value.{{analysis.name}});
