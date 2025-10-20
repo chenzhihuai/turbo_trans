@@ -152,7 +152,7 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   private allowStructureMapKey(): boolean {
-    return false; // todo by 叶宁 读取配置项 in 6.1
+    return false;
   }
 
   private primitiveKindMapKeyToString(kind: PrimitiveKind, key: string): string {

@@ -136,7 +136,7 @@ export interface ITJSON {
    * @param { TypeKey<T> } typeKey - The type key corresponding to the target object type,
    * indicating the type of the resulting object and its generic parameter types.
    * @returns { T } The deserialized object.
-   * * @throws { SerializationError } 1000 - Internal Error.
+   * @throws { SerializationError } 1000 - Internal Error.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    * @throws { SerializationError } 1101 - Encounter invalid enum member during deserialization.
@@ -176,7 +176,7 @@ export interface ITJSON {
    * @param { TypeKey<T> } typeKey - The type key corresponding to the target object type,
    * indicating the type of the resulting object and its generic parameter types.
    * @returns { Promise<T> } A promise that resolves to the deserialized object.
-   * * @throws { SerializationError } 1000 - Internal Error.
+   * @throws { SerializationError } 1000 - Internal Error.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    * @throws { SerializationError } 1101 - Encounter invalid enum member during deserialization.
@@ -214,7 +214,7 @@ export interface ITJSON {
    *
    * @param { string } jsonString - The JSON string from which the JsonNode will be deserialized.
    * @returns { JsonNode } The deserialized JsonNode.
-   * // todo by 叶宁 补充错误码@贺纪元
+   * @throws { SerializationError } 1000 - Internal Error.
    */
   decodeToJsonNodeFromString(jsonString: string): JsonNode;
 
@@ -223,7 +223,7 @@ export interface ITJSON {
    *
    * @param { ArrayBuffer } buffer - The JSON ArrayBuffer from which the JsonNode will be deserialized.
    * @returns { JsonNode } The deserialized JsonNode.
-   * // todo by 叶宁 补充错误码@贺纪元
+   * @throws { SerializationError } 1000 - Internal Error.
    */
   decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode;
 
@@ -234,7 +234,7 @@ export interface ITJSON {
    * @param { TypeKey<T> } typeKey - The type key corresponding to the target object type,
    * indicating the type of the resulting object and its generic parameter types.
    * @returns { T } The deserialized object.
-   * * @throws { SerializationError } 1000 - Internal Error.
+   * @throws { SerializationError } 1000 - Internal Error.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    * @throws { SerializationError } 1101 - Encounter invalid enum member during deserialization.
@@ -264,7 +264,7 @@ export interface ITJSON {
    * when `ignoreUnknownKeys` option is off.
    * @throws { SerializationError } 1502 - Required property is not found in serialized data
    * during deserialization in `strict` mode.
-   * // todo by 叶宁 补充错误码@贺纪元
+   * @throws { SerializationError } 1700 - Method cannot be used because of an invalid JsonNode type.
    */
   decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
 
