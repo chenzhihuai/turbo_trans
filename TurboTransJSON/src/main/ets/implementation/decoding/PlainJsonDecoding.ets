@@ -39,7 +39,6 @@ export class PlainJsonDecoder implements Decoder {
   readonly json: ITJSON;
   readonly serializersModule: SerializersModule;
   private readonly undefinedOrNullType: readonly TypeUtils.JsType[] = ['undefined', 'null'];
-  private readonly numberOrBigintType: readonly TypeUtils.JsType[] = ['number', 'bigint'];
   private readonly numberOrBigintOrStringType: readonly TypeUtils.JsType[] = ['number', 'bigint', 'string'];
   private readonly primitiveKindMapKeyRetrieveFnMap: ReadonlyMap<PrimitiveKind, (key: string) => ESObject>;
 
@@ -144,12 +143,17 @@ export class PlainJsonDecoder implements Decoder {
 
   decodeNumber(plain: ESObject): number {
     if (this.json.options.verifyDecodingType) {
-      verifyMultiType(plain, this.numberOrBigintType, 'number');
-    }
-    if (typeof plain === 'bigint') {
-      TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type.' +
-        ' This conversion WILL cause precision loss.');
-      return Number(plain);
+      verifyMultiType(plain, this.numberOrBigintOrStringType, 'number');
+      if (typeof plain === 'bigint') {
+        TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type.' +
+          ' This conversion WILL cause precision loss.');
+        return Number(plain);
+      }
+      if (typeof plain === 'string') {
+        TurboTransLogger.warn('When decoding `number` type, `string` values will be converted to `number` type.' +
+          ' This MAY result in unexpected conversion (e.g., `\'abc\'` to `NaN` or `\'\'` to `0`).');
+        return Number(plain);
+      }
     }
     return plain;
   }
@@ -164,19 +168,19 @@ export class PlainJsonDecoder implements Decoder {
   decodeBigint(plain: ESObject): bigint {
     if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.numberOrBigintOrStringType, 'bigint');
-    }
-    if (typeof plain === 'number') {
-      try {
-        return BigInt(plain);
-      } catch (e) {
-        this.onConvertToBigintFailed(plain, 'number');
+      if (typeof plain === 'number') {
+        try {
+          return BigInt(plain);
+        } catch (e) {
+          this.onConvertToBigintFailed(plain, 'number');
+        }
       }
-    }
-    if (typeof plain === 'string') {
-      try {
-        return BigInt(plain);
-      } catch (e) {
-        this.onConvertToBigintFailed(plain, 'string');
+      if (typeof plain === 'string') {
+        try {
+          return BigInt(plain);
+        } catch (e) {
+          this.onConvertToBigintFailed(plain, 'string');
+        }
       }
     }
     return plain;
