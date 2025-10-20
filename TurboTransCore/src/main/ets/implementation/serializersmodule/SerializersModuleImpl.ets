@@ -38,7 +38,8 @@ import {
 const DECODE_UNION_PRIMITIVE_MATCH_PRIORITY: ReadonlyMap<PrimitiveKey<ESObject>, readonly PrimitiveKey<ESObject>[]> =
   new Map<PrimitiveKey<ESObject>, readonly PrimitiveKey<ESObject>[]>([
     ['undefined', ['undefined']],
-    // We handle `null` first, because `null` value can become `null` or `undefined`, and `null` is prior to `undefined`.
+    // We handle `null` first, because `null` value can become `null` or `undefined`,
+    // and `null` is prior to `undefined`.
     ['null', ['null', 'undefined']],
     ['boolean', ['boolean']],
     ['number', ['number', 'bigint', 'string']],
