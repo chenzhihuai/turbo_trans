@@ -306,14 +306,12 @@ export interface SerializerMetadata {
 }
 
 // ============= 配置和选项 =============
-
 export interface ImportRewriteOptions {
-  enableImportRewrite: boolean;
-  scanPaths: string[];
-  preserveOriginalImports: boolean;
+  scanPaths: string[]; // 导入重写扫描路径列表
+  preserveOriginalImports?: boolean; // 是否保留原始导入，默认值为false
 }
 
-export interface SerializationJsonGeneratorOptions {
+export interface TurboTransJsonPluginOptions {
   ignoreModuleNames: string[];
   scanDir: string[];
   deserializationMode: DeserializationMode;

@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-import { DeserializationMode, SerializationJsonGeneratorOptions, PathConstants } from '..';
+import { DeserializationMode, TurboTransJsonPluginOptions, PathConstants, ImportRewriteOptions } from '..';
 
 export class ConfigManager {
   private static instance: ConfigManager;
-  private config: SerializationJsonGeneratorOptions | null = null;
+  private config: TurboTransJsonPluginOptions | null = null;
 
   private constructor() {}
 
@@ -28,11 +28,11 @@ export class ConfigManager {
     return ConfigManager.instance;
   }
 
-  public setConfig(config: SerializationJsonGeneratorOptions): void {
+  public setConfig(config: TurboTransJsonPluginOptions): void {
     this.config = config;
   }
 
-  public getConfig(): SerializationJsonGeneratorOptions {
+  public getConfig(): TurboTransJsonPluginOptions {
     return this.config || {
       ignoreModuleNames: [],
       scanDir: PathConstants.DEFAULT_SCAN_DIRS,
@@ -40,15 +40,10 @@ export class ConfigManager {
     };
   }
 
-  public getImportRewriteConfig() {
+  public getImportRewriteConfig(): ImportRewriteOptions {
     return this.config?.importRewrite || {
-      enableImportRewrite: true,
       scanPaths: ['src/main/ets'],
       preserveOriginalImports: false
     };
-  }
-
-  public isImportRewriteEnabled(): boolean {
-    return this.getImportRewriteConfig().enableImportRewrite;
   }
 }

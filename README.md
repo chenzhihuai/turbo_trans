@@ -54,12 +54,12 @@ ohpm install @hadss/turbo-trans-json
 // 工程根目录/hvigorfile.ts
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
+import { turboTransJsonPlugin } from "@hadss/turbo-trans-json-plugin";
 
 export default {
   system: appTasks,
   plugins: [
-    serializationJsonGenerator(hvigor, {
+    turboTransJsonPlugin(hvigor, {
       ignoreModuleNames: [/** 不需要扫描的模块名，如: 'SomeLibModule' */],
       scanDir: ['src/main/ets'],
       deserializationMode: 'performance', // 反序列化模式，可选值: 'performance' | 'strict'
