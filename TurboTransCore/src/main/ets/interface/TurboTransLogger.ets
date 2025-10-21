@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
-import { hilog } from '@kit.PerformanceAnalysisKit';
+import { hilog, hiTraceMeter } from '@kit.PerformanceAnalysisKit';
 import { DEFINED_ERROR, TurboTransError } from './TurboTransError';
+import { deviceInfo } from '@kit.BasicServicesKit';
 
 /**
  * TurboTrans logger level.
@@ -321,5 +322,62 @@ export class TurboTransLogger {
    */
   public static internalError(e: Error): void {
     TurboTransLogger.error(TurboTransError.INTERNAL_ERROR, `${e.message}\n${e.stack}`);
+  }
+
+  /**
+   * Starts an asynchronous `hiTraceMeter` trace with version compatibility handling,
+   * but only when debug level logging is enabled.
+   *
+   * This method dynamically chooses the appropriate `hiTraceMeter` API based on the device's SDK version:
+   * - Uses `startAsyncTrace` for SDK API version 19 and above.
+   * - Falls back to `startTrace` for older versions (SDK API version < 19).
+   *
+   * No trace will be started if debug level logging is disabled (controlled by `TurboTransLogger.isLoggable`).
+   *
+   * @param { string } name - Indicates the task name.
+   * @param { number } taskId - The unique id used to distinguish the tasks and match with the id in follow finishTrace.
+   * @see { isLoggable }
+   * @see { hiTraceMeter.startAsyncTrace }
+   * @see { hiTraceMeter.startTrace }
+   */
+  public static startAsyncTraceCompat(name: string, taskId: number): void {
+    if (!TurboTransLogger.isLoggable(TurboTransLoggerLevel.DEBUG)) {
+      return;
+    }
+    if (deviceInfo.sdkApiVersion >= 19) {
+      hiTraceMeter.startAsyncTrace(hiTraceMeter.HiTraceOutputLevel.COMMERCIAL, name, taskId, '', '');
+    } else {
+      hiTraceMeter.startTrace(name, taskId);
+    }
+  }
+
+  /**
+   * Finishes an asynchronous `hiTraceMeter` trace with version compatibility handling,
+   * but only when debug level logging is enabled.
+   *
+   * This method dynamically chooses the appropriate `hiTraceMeter` API based on the device's SDK version:
+   * - Uses `finishAsyncTrace` for SDK API version 19 and above.
+   * - Falls back to `finishTrace` for older versions (SDK API version < 19).
+   *
+   * Must be called with the same `name` and `taskId` used in the corresponding `startAsyncTraceCompat` call
+   * to properly complete the trace.
+   * No action is taken if debug level logging is disabled.
+   *
+   * @param name - Indicates the task name. It must be the same with the {@code name} of startAsyncTraceCompat.
+   * @param taskId - The unique id used to distinguish the tasks and must be the same with the
+   * {@code taskId} of startAsyncTraceCompat.
+   * @see { isLoggable }
+   * @see { hiTraceMeter.finishAsyncTrace }
+   * @see { hiTraceMeter.finishTrace }
+   */
+  public static finishAsyncTraceCompat(name: string, taskId: number): void {
+    if (!TurboTransLogger.isLoggable(TurboTransLoggerLevel.DEBUG)) {
+      return;
+    }
+    if (deviceInfo.sdkApiVersion >= 19) {
+      hiTraceMeter.finishAsyncTrace(hiTraceMeter.HiTraceOutputLevel.COMMERCIAL, name, taskId);
+    } else {
+      hiTraceMeter.finishTrace(name, taskId);
+    }
   }
 }
