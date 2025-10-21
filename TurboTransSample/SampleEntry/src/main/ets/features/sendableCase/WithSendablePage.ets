@@ -21,7 +21,7 @@ import { collections } from '@kit.ArkTS';
 
 @HMRouter({ pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE })
 @Component
-export default struct SendableUse {
+export default struct WithSendablePage {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '结合sendable使用';
   @State logString: string = '';

@@ -29,6 +29,7 @@ export class PageRouteConstants {
   static readonly WITH_SENDABLE_PAGE: string = 'withSendablePage';
   static readonly COOPERATE_WITH_STATE_VARIABLE_V2_PAGE: string = 'cooperateWithStateVariableV2Page';
   static readonly NETWORK_DATA_INTERACTION_PAGE: string = 'networkDataInteractionPage';
+  static readonly COMPREHENSIVE_USE_PAGE: string = 'comprehensiveUsePage';
   static readonly CUSTOM_SERIALIZER_PAGE: string = 'customSerializerPage';
   static readonly BIG_JSONFILE_DECODE_PAGE: string = 'bigJsonFileDecodePage';
   static readonly LAZY_LOAD_JSONNODE_PAGE: string = 'lazyLoadJsonnodePage';

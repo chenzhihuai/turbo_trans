@@ -29,7 +29,7 @@ class SocketInfo {
 
 @HMRouter({ pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE })
 @Component
-export default struct NetworkDataInteraction {
+export default struct NetworkDataInteractionPage {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '网络数据交互场景';
   @State logString: string = '';
@@ -90,6 +90,7 @@ export default struct NetworkDataInteraction {
         // 向客户端发送数据。
         let tcpSendOptions: socket.TCPSendOptions = {} as socket.TCPSendOptions;
         tcpSendOptions.data = this.buildHttpResponse();
+        console.log('111111111',tcpSendOptions.data);
         client.send(tcpSendOptions).then(() => {
           console.info('tcpServer send success');
         }).catch((err: Object) => {
@@ -159,7 +160,7 @@ export default struct NetworkDataInteraction {
         Button('创建服务端连接').onClick(() => {
           this.createConnect();
           this.getUIContext().getPromptAction().showToast({
-            message:'移除默认NavigationId成功',
+            message:'创建服务端连接成功',
             duration:1000
           })
         }).height($r('app.float.vp_40'));
