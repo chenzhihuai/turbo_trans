@@ -27,6 +27,7 @@ import {
 } from '../Types';
 import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler {
   readonly name = 'CustomClassHandler';
@@ -86,6 +87,9 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
       };
     }
 
+    if (typeDependency.typeKind === TypeKind.INTERFACE) {
+      throw new CustomError(`CustomClassHandler: ${customTypeName} is an interface, please use Class instead.`, ErrorCodes.TYPE_NOT_SUPPORT);
+    }
 
     // 计算深度
     const maxArgDepth = parsedArgs.length > 0
