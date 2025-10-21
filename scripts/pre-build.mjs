@@ -155,6 +155,7 @@ function main() {
   }
 
   const pluginDir = resolve(projectDir, 'TurboTransJSONPlugin');
+  const pluginPBDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin');
   const outputDir = resolve('tpc', 'outputs', 'plugin');
 
   if (!existsSync(pluginDir)) {
@@ -168,6 +169,10 @@ function main() {
 
     buildPlugin(pluginDir);
     moveArtifact(pluginDir);
+
+    buildPlugin(pluginPBDir);
+    moveArtifact(pluginPBDir);
+
     signArtifacts();
 
     generateBuildLock(hash);

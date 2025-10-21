@@ -6,15 +6,15 @@ export class PBConfig {
   exePath: string;
   scanDir: string;
   saveDir: string;
-  sendableFlag: bool;
+  sendableFlag: boolean;
   otheMap: Map<string, string> = new Map<string, string>();
-  paras: Record<string, string>;
+  paras: Record<string, string> = {};
 
   public setParas(paras: Record<string, string>) {
     this.paras = paras;
   }
 
-  constructor(sendableFlag: bool = true) {
+  constructor(sendableFlag: boolean = true) {
     this.exePath = "";
     this.scanDir = "";
     this.saveDir = "";
@@ -39,7 +39,7 @@ export class PBConfig {
         if (typeof value == "string") {
           this.otheMap.set(key, value);
         } else {
-          this.otheMap.set(key, value.toString());
+          console.log('type unknown.');
         }
       }
     })

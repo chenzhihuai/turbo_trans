@@ -6,12 +6,12 @@ class PBExecuteController {
     public execute(node: HvigorNode): void {
       node.registerTask({
         name: "PB",
-        run(node: HvigorNode) {
+        run() {
           let config: PBConfig = new PBConfig();
           let paras: Record<string, string> = hvigor.getParameter().getExtParams();
           config.setParas(paras);
-          config.parseParas(paras);
-          let cmdStr = config.getExeParaStr(paras);
+          config.parseParas();
+          let cmdStr = config.getExeParaStr();
           if (cmdStr == "") {
             return;
           }
