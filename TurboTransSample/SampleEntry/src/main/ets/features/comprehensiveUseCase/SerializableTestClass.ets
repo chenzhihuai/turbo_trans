@@ -25,18 +25,12 @@ export class SerializableTestClass {
   @Trace name: string;
   @Trace age: number;
   @Trace sex: string;
-  // @Trace arr: collections.Array<number>;
+  @Trace arr: collections.Array<number>;
 
-  // constructor(name: string, age: number, sex: string, arr: collections.Array<number>) {
-  //   this.name = name;
-  //   this.age = age;
-  //   this.sex = sex;
-  //   this.arr = arr;
-  // }
-
-  constructor(name: string = 'manger', age: number = 18, sex: string = 'woman') {
+  constructor(name: string, age: number, sex: string, arr: collections.Array<number>) {
     this.name = name;
     this.age = age;
     this.sex = sex;
+    this.arr = arr;
   }
 }

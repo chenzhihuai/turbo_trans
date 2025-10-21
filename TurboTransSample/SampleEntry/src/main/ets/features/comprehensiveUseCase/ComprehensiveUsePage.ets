@@ -66,7 +66,7 @@ function createConnectTaskFunc(sendableObj: SendableTestClass) {
 
       // 向客户端发送数据。
       let tcpSendOptions: socket.TCPSendOptions = {} as socket.TCPSendOptions;
-      const person = new SerializableTestClass(sendableObj.name, sendableObj.age, sendableObj.sex);
+      const person = new SerializableTestClass(sendableObj.name, sendableObj.age, sendableObj.sex, sendableObj.arr);
       // 序列化
       const body = TJSON.encodeToString(person, SerializableTestClass);
       // const person = new Person(true, 29, 'dty', 100_000n)
@@ -135,7 +135,7 @@ export default struct ComprehensiveUsePage {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '综合使用场景';
   @Local SerializableObj: SerializableTestClass =
-    new SerializableTestClass();
+    new SerializableTestClass('manger', 18, 'woman', new collections.Array<number>(4, 5, 6));
   private sendableObj: SendableTestClass =
     new SendableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
   private createConnectTask: taskpool.Task = new taskpool.Task(createConnectTaskFunc, this.sendableObj);
@@ -157,7 +157,7 @@ export default struct ComprehensiveUsePage {
           console.info('tcpServer响应码：', data.responseCode);
           console.info('tcpServer响应体：', JSON.stringify(data.result));
           // this.SerializableObj =
-            TJSON.decodeFromString<SerializableTestClass>(data.result as string, SerializableTestClass);
+          TJSON.decodeFromString<SerializableTestClass>(data.result as string, SerializableTestClass);
         } else {
           console.error('tcpServer请求失败：', JSON.stringify(err));
         }
@@ -222,20 +222,20 @@ export default struct ComprehensiveUsePage {
         .width('100%')
         .alignItems(VerticalAlign.Center);
 
-        // Row() {
-        //   Text('arr:')
-        //     .fontSize(14)
-        //     .fontColor($r('app.color.text_primary'))
-        //     .width(80);
-        //
-        //   Text(this.SerializableObj.arr.toString())
-        //     .fontSize(14)
-        //     .fontColor($r('app.color.text_secondary'))
-        //     .layoutWeight(1)
-        //     .textAlign(TextAlign.Start);
-        // }
-        // .width('100%')
-        // .alignItems(VerticalAlign.Center);
+        Row() {
+          Text('arr:')
+            .fontSize(14)
+            .fontColor($r('app.color.text_primary'))
+            .width(80);
+
+          Text(this.SerializableObj.arr.toString())
+            .fontSize(14)
+            .fontColor($r('app.color.text_secondary'))
+            .layoutWeight(1)
+            .textAlign(TextAlign.Start);
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center);
       }
       .alignItems(HorizontalAlign.Start)
       .padding(12)
