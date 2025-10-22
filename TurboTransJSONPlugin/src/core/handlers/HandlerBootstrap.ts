@@ -20,6 +20,9 @@ import { createUnionTypeHandlers } from './UnionTypeHandler';
 import { createEnumHandler } from './EnumHandler';
 import { createGenericHandler } from './GenericHandler';
 import { createCustomClassHandler } from './CustomClassHandler';
+import { createTupleTypeHandlers } from './TupleHandler';
+import { createDateHandler } from './DateHandler';
+import { createDecimalHandler } from './DecimalHandler';
 
 /**
  * 初始化类型处理器注册表
@@ -45,6 +48,17 @@ export function initializeTypeHandlers(): TypeHandlerRegistry {
 
   // 6. 注册自定义类处理器（1个Handler，fallback，优先级最低）
   registry.register(createCustomClassHandler());
+
+  // 7. 注册元组处理器（1个Handler）
+  registry.register(createTupleTypeHandlers());
+
+  // 8. 注册日期处理器（1个Handler）
+  registry.register(createDateHandler());
+
+  // 9. 注册其他处理器（如DecimalHandler）
+  registry.registerAll([
+    createDecimalHandler()
+  ]);
 
   return registry;
 }

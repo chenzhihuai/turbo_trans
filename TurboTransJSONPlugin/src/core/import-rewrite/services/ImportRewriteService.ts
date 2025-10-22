@@ -17,6 +17,8 @@ import { ITaskContext, ImportRewriteOptions, Logger } from '../..';
 import { GeneratedFileInfo, ImportRewriteService as IImportRewriteService } from '../types/ImportRewriteTypes';
 import { ImportTransformServiceImpl } from './ImportTransformService';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
+import { BuildProfileUpdaterImpl } from './BuildProfileUpdater';
+import { ITargetContext } from '../../../json-plugin/interfaces/ITargetContext';
 
 /**
  * 导入重写主服务实现
@@ -24,9 +26,19 @@ import SerializationPathUtil from '../../utils/SerializationPathUtil';
  */
 export class ImportRewriteServiceImpl implements IImportRewriteService {
   private readonly transformService: ImportTransformServiceImpl;
+  private readonly buildProfileUpdater: BuildProfileUpdaterImpl;
 
   constructor() {
     this.transformService = new ImportTransformServiceImpl();
+    this.buildProfileUpdater = new BuildProfileUpdaterImpl();
+  }
+
+  /**
+   * 更新构建配置中的源根目录
+   * @param context 构建任务上下文
+   */
+  updateSourceRoots(context: ITargetContext): void {
+    this.buildProfileUpdater.updateSourceRoots(context);
   }
 
   /**

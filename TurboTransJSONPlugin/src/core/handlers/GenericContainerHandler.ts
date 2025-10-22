@@ -489,6 +489,97 @@ class CollectionsMapHandler extends GenericContainerHandler {
   }
 }
 
+class ArrayListHandler extends GenericContainerHandler {
+  readonly name = 'ArrayListHandler';
+  readonly kind = PropertyKind.ARRAY_LIST;
+  readonly typeNames = ['ArrayList'];
+  readonly argsCount = 1 as const;
+
+  protected getTypeKeyString(): string {
+    return `'ArrayList'`;
+  }
+
+  protected getSerializerName(): string {
+    return 'ArrayListSerializer';
+  }
+
+  protected getSendableContainerName(): string {
+    throw new CustomError('convertToSendable ArrayList type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+
+  protected getOriginContainerName(): string {
+    throw new CustomError('toOrgin ArrayList type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+}
+
+class HashMapHandler extends GenericContainerHandler {
+  readonly name = 'HashMapHandler';
+  readonly kind = PropertyKind.HASH_MAP;
+  readonly typeNames = ['HashMap'];
+  readonly argsCount = 2 as const;
+
+  protected getTypeKeyString(): string {
+    return `'HashMap'`;
+  }
+
+  protected getSerializerName(): string {
+    return 'HashMapSerializer';
+  }
+
+  protected getSendableContainerName(): string {
+    throw new CustomError('convertToSendable HashMap type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+
+  protected getOriginContainerName(): string {
+    throw new CustomError('toOrgin HashMap type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+}
+
+class HashSetHandler extends GenericContainerHandler {
+  readonly name = 'HashSetHandler';
+  readonly kind = PropertyKind.HASH_SET;
+  readonly typeNames = ['HashSet'];
+  readonly argsCount = 1 as const;
+
+  protected getTypeKeyString(): string {
+    return `'HashSet'`;
+  }
+
+  protected getSerializerName(): string {
+    return 'HashSetSerializer';
+  }
+
+  protected getSendableContainerName(): string {
+    throw new CustomError('convertToSendable HashSet type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+  protected getOriginContainerName(): string {
+    throw new CustomError('toOrgin HashSet type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+}
+
+class ListHandler extends GenericContainerHandler {
+  readonly name = 'ListHandler';
+  readonly kind = PropertyKind.LIST;
+  readonly typeNames = ['List'];
+  readonly argsCount = 1 as const;
+
+  protected getTypeKeyString(): string {
+    return `'List'`;
+  }
+
+  protected getSerializerName(): string {
+    return 'ListSerializer';
+  }
+
+  protected getSendableContainerName(): string {
+    throw new CustomError('convertToSendable List type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+
+  protected getOriginContainerName(): string {
+    throw new CustomError('toOrgin List type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+  }
+}
+
 /**
  * 工厂函数：创建所有泛型容器Handler
  * @returns 7个泛型容器Handler实例
@@ -501,6 +592,10 @@ export function createGenericContainerHandlers(): ITypeHandler[] {
     new RecordHandler(),
     new CollectionsArrayHandler(),
     new CollectionsSetHandler(),
-    new CollectionsMapHandler()
+    new CollectionsMapHandler(),
+    new ArrayListHandler(),
+    new HashMapHandler(),
+    new HashSetHandler(),
+    new ListHandler()
   ];
 }

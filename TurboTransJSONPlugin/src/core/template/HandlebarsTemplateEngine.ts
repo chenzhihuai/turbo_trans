@@ -102,12 +102,12 @@ export class HandlebarsTemplateEngine {
     });
 
     // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
-    this.registerHelper('canReturnDirectly', (properties: PropertyGenerationInfo[]) => {
+    this.registerHelper('canReturnDirectly', (properties: PropertyAnalysis[]) => {
       if (!Array.isArray(properties)) {
         return false;
       }
 
-      return properties.map(item => item.analysis).every(prop => {
+      return properties.every(prop => {
         // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
         if (prop.decorators.isTransient) {
           return false;

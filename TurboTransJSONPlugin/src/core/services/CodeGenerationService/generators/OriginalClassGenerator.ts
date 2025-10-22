@@ -210,9 +210,20 @@ export class OriginalClassGenerator {
   // ============= convertToSendable方法生成 =============
 
   private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
-    const constructorProps = classAnalysis.properties.filter((p) => {
-      return classAnalysis.constructorParams.some((cp) => cp.name === p.name);
+    const constructorProps: PropertyAnalysis[] = [];
+    classAnalysis.properties.forEach((p) => {
+      const isConstructorProp = classAnalysis.constructorParams.find((cp) => cp.name === p.name);
+      if (isConstructorProp) {
+        constructorProps.push({
+          ...p,
+          type: {
+            ...p.type,
+            isOptional: isConstructorProp.isOptional
+          },
+        });
+      }
     });
+    
     const assignmentProps = classAnalysis.properties.filter((p) => {
       return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
     });

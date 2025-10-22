@@ -19,7 +19,7 @@ import { ITypeHandler, TypeContext, ConversionDirection } from './ITypeHandler';
 import { BaseTypeHandler } from './BaseTypeHandler';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
-type UnionPattern = 'optional' | 'nullable' | 'union';
+type UnionPattern = 'optional' | 'nullable' | 'union' | 'optionalNullable';
 
 abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler {
   abstract readonly name: string;
@@ -47,14 +47,20 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
       case 'optional':
         // T | undefined （必须是2个成员，其中一个是undefined）
         return memberTypes.length === 2 &&
-               memberTypes.some(t => t.getKind() === SyntaxKind.UndefinedKeyword);
+          memberTypes.some(t => t.getKind() === SyntaxKind.UndefinedKeyword);
 
       case 'nullable':
         // T | null （必须是2个成员，其中一个是null）
         return memberTypes.length === 2 &&
-               memberTypes.some(t =>
-                 t.getKind() === SyntaxKind.LiteralType && t.getText() === 'null'
-               );
+          memberTypes.some(t =>
+            t.getKind() === SyntaxKind.LiteralType && t.getText() === 'null'
+          );
+      case 'optionalNullable':
+        // T | null | undefined （必须是3个成员，其中一个是null或者undefined）
+        return memberTypes.length === 3 &&
+          memberTypes.some(t =>
+            t.getKind() === SyntaxKind.LiteralType && t.getText() === 'null'
+          ) && memberTypes.some(t => t.getKind() === SyntaxKind.UndefinedKeyword);
 
       case 'union':
         // 普通联合类型（其他所有联合类型）
@@ -117,27 +123,9 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
     const serializerName = this.getSerializerName();
 
-    // Optional/Nullable: 找到非null/undefined的成员
-    if (this.supportedPattern === 'optional' || this.supportedPattern === 'nullable') {
-      if (structure.unionDetails.length !== 2) {
-        throw new CustomError(`${this.name}: expected 2 union members`, ErrorCodes.UNION_EXPEDTED_TWO);
-      }
-
-      const excludeKind = this.supportedPattern === 'optional'
-        ? PropertyKind.UNDEFINED
-        : PropertyKind.NULL;
-
-      const innerMember = structure.unionDetails.find(m => m.kind !== excludeKind);
-      if (!innerMember) {
-        throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
-      }
-
-      const innerType = innerMember.sourceText;
-      const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
-      const innerHandler = TypeHandlerRegistry.getInstance().getHandlerForKind(innerMember.kind);
-
-      const innerSerializer = innerHandler.generateInstantiation(innerMember);
-      return `new ${serializerName}<${innerType}>(${innerSerializer})`;
+    // 处理Optional/Nullable/OptionalNullable模式
+    if (this.isOptionalOrNullablePattern()) {
+      return this.generateOptionalNullableInstantiation(structure);
     }
 
     // Union: 所有成员类型
@@ -159,13 +147,9 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
     const serializerName = this.getSerializerName();
 
-    // Optional/Nullable: 找到非null/undefined的成员
-    if (this.supportedPattern === 'optional' || this.supportedPattern === 'nullable') {
-      const excludeKind = this.supportedPattern === 'optional'
-        ? PropertyKind.UNDEFINED
-        : PropertyKind.NULL;
-
-      const innerMember = structure.unionDetails.find(m => m.kind !== excludeKind);
+    // 处理Optional/Nullable/OptionalNullable模式
+    if (this.isOptionalOrNullablePattern()) {
+      const innerMember = this.getInnerMember(structure);
       if (!innerMember) {
         throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
       }
@@ -183,22 +167,9 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
       throw new CustomError(`${this.name}: missing unionDetails`, ErrorCodes.UNION_STRUCTURE_NOT_FOUND);
     }
 
-    // Optional/Nullable: [innerTypeKey, 'undefined'] 或 [innerTypeKey, 'null']
-    if (this.supportedPattern === 'optional' || this.supportedPattern === 'nullable') {
-      const excludeKind = this.supportedPattern === 'optional'
-        ? PropertyKind.UNDEFINED
-        : PropertyKind.NULL;
-      const suffixKey = this.supportedPattern === 'optional' ? "'undefined'" : "'null'";
-
-      const innerMember = structure.unionDetails.find(m => m.kind !== excludeKind);
-      if (!innerMember) {
-        throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
-      }
-
-      const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
-      const innerHandler = TypeHandlerRegistry.getInstance().getHandlerForKind(innerMember.kind);
-      const innerTypeKey = innerHandler.generateTypeKey(innerMember);
-      return `[${innerTypeKey}, ${suffixKey}]`;
+    // 处理Optional/Nullable/OptionalNullable模式
+    if (this.isOptionalOrNullablePattern()) {
+      return this.generateOptionalNullableTypeKey(structure);
     }
 
     // Union: 所有成员typeKey的数组
@@ -212,6 +183,84 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
   }
 
   // ==================== Protected 工具方法 ====================
+
+  /**
+   * 检查是否为Optional、Nullable或OptionalNullable模式
+   */
+  protected isOptionalOrNullablePattern(): boolean {
+    return this.supportedPattern === 'optional' || 
+           this.supportedPattern === 'nullable' || 
+           this.supportedPattern === 'optionalNullable';
+  }
+
+  /**
+   * 获取Optional/Nullable/OptionalNullable模式的内部成员类型
+   */
+  protected getInnerMember(structure: TypeStructure): TypeStructure | undefined {
+    switch (this.supportedPattern) {
+      case 'optional':
+        return structure.unionDetails?.find(m => m.kind !== PropertyKind.UNDEFINED);
+      case 'nullable':
+        return structure.unionDetails?.find(m => m.kind !== PropertyKind.NULL);
+      case 'optionalNullable':
+        return structure.unionDetails?.find(m => 
+          m.kind !== PropertyKind.NULL && m.kind !== PropertyKind.UNDEFINED
+        );
+      default:
+        return undefined;
+    }
+  }
+
+  /**
+   * 生成Optional/Nullable/OptionalNullable模式的实例化代码
+   */
+  protected generateOptionalNullableInstantiation(structure: TypeStructure): string {
+    if (this.supportedPattern === 'optionalNullable' && structure.unionDetails?.length !== 3) {
+      throw new CustomError(`${this.name}: expected 3 union members`, ErrorCodes.UNION_EXPEDTED_THREE);
+    }
+    
+    if (this.supportedPattern !== 'optionalNullable' && structure.unionDetails?.length !== 2) {
+      throw new CustomError(`${this.name}: expected 2 union members`, ErrorCodes.UNION_EXPEDTED_TWO);
+    }
+
+    const innerMember = this.getInnerMember(structure);
+    if (!innerMember) {
+      throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
+    }
+
+    const innerType = innerMember.sourceText;
+    const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
+    const innerHandler = TypeHandlerRegistry.getInstance().getHandlerForKind(innerMember.kind);
+
+    const innerSerializer = innerHandler.generateInstantiation(innerMember);
+    const serializerName = this.getSerializerName();
+    return `new ${serializerName}<${innerType}>(${innerSerializer})`;
+  }
+
+  /**
+   * 生成Optional/Nullable/OptionalNullable模式的类型键
+   */
+  protected generateOptionalNullableTypeKey(structure: TypeStructure): string {
+    const innerMember = this.getInnerMember(structure);
+    if (!innerMember) {
+      throw new CustomError(`${this.name}: cannot find inner member`, ErrorCodes.UNION_INNER_NOT_FOUND);
+    }
+
+    const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
+    const innerHandler = TypeHandlerRegistry.getInstance().getHandlerForKind(innerMember.kind);
+    const innerTypeKey = innerHandler.generateTypeKey(innerMember);
+    
+    switch (this.supportedPattern) {
+      case 'optional':
+        return `[${innerTypeKey}, "'undefined'"]`;
+      case 'nullable':
+        return `[${innerTypeKey}, "'null'"]`;
+      case 'optionalNullable':
+        return `[${innerTypeKey}, "'null'", "'undefined'"]`;
+      default:
+        throw new CustomError(`${this.name}: unsupported pattern`, ErrorCodes.UNION_UNSUPPORTED_PATTERN);
+    }
+  }
 
   /**
    * 解析联合类型的所有成员
@@ -285,6 +334,17 @@ class OptionalHandler extends UnionTypeHandler {
   }
 }
 
+class OptionalNullableHandler extends UnionTypeHandler {
+  readonly name = 'OptionalNullableHandler';
+  readonly kind = PropertyKind.OPTIONAL_NULLABLE;
+  readonly priority = 95; // 高于普通UnionHandler
+  protected readonly supportedPattern = 'optionalNullable' as const;
+
+  protected getSerializerName(): string {
+    return 'OptionalNullableSerializer';
+  }
+}
+
 class UnionHandler extends UnionTypeHandler {
   readonly name = 'UnionHandler';
   readonly kind = PropertyKind.UNION;
@@ -303,12 +363,14 @@ class UnionHandler extends UnionTypeHandler {
  * 优先级顺序（从高到低）：
  * 1. OptionalHandler (95) - T | undefined
  * 2. NullableHandler (95) - T | null
- * 3. UnionHandler (85) - T | U | V (fallback)
+ * 3. OptionalNullableHandler (95) - T | null | undefined
+ * 4. UnionHandler (85) - T | U | V (fallback)
  */
 export function createUnionTypeHandlers(): ITypeHandler[] {
   return [
     new OptionalHandler(),
     new NullableHandler(),
+    new OptionalNullableHandler(),
     new UnionHandler()
   ];
 }

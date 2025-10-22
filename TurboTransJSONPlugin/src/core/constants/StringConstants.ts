@@ -144,7 +144,7 @@ export class StringConstants {
   static readonly LOG_MODULE_PREFIX_TEMPLATE = '[${module}]'
   
   // ========== 插件标识 ==========
-  static readonly PLUGIN_ID = 'serializationJsonPlugin'
+  static readonly PLUGIN_ID = 'turboTransJsonPlugin'
   
   // ========== 模块标识符 ==========
   static readonly JSON_MODULE_SPECIFIER = '@hadss/hmserialization-json'

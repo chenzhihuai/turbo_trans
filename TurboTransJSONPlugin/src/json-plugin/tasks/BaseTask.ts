@@ -54,11 +54,6 @@ export abstract class BaseTask implements ITask {
   protected executeImportRewrite(context: ITargetContext, taskName: string): void {
     const configManager = ConfigManager.getInstance();
 
-    if (!configManager.isImportRewriteEnabled()) {
-      Logger.info('The import rewrite function has been disabled');
-      return;
-    }
-
     Logger.debug(`Start to execute the import rewrite - ${taskName}`);
 
     // 收集生成文件信息
@@ -74,6 +69,7 @@ export abstract class BaseTask implements ITask {
 
     // 执行导入重写
     const importRewriteService = new ImportRewriteServiceImpl();
+    importRewriteService.updateSourceRoots(context); // 更新builde-profile.json5中的sourceRoot
     importRewriteService.rewriteImports(
       context,
       generatedFileInfos,

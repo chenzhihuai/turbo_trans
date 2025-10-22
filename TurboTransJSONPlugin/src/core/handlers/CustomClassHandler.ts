@@ -27,6 +27,7 @@ import {
 } from '../Types';
 import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler {
   readonly name = 'CustomClassHandler';
@@ -86,6 +87,9 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
       };
     }
 
+    if (typeDependency.typeKind === TypeKind.INTERFACE) {
+      throw new CustomError(`CustomClassHandler: ${customTypeName} is an interface, please use Class instead.`, ErrorCodes.TYPE_NOT_SUPPORT);
+    }
 
     // 计算深度
     const maxArgDepth = parsedArgs.length > 0
@@ -110,7 +114,7 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
 
     return {
       name: serializerName,
-      typeDeclaration: this.generateTypeDeclaration(structure),
+      typeDeclaration: this.generateTypeDeclaration(structure, withParam),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
@@ -139,9 +143,14 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     return `${typeName}Serializer.INSTANCE`;
   }
 
-  generateTypeDeclaration(structure: TypeStructure): string {
+  generateTypeDeclaration(structure: TypeStructure, withParam?: string): string {
     // ✅ 泛型对象：Serializer<User<T>>
     if (structure.args && structure.args.length > 0) {
+      return `Serializer<${structure.sourceText}>`;
+    }
+
+    if (withParam) {
+      // ✅ 泛型对象：Serializer<User<T>>
       return `Serializer<${structure.sourceText}>`;
     }
 

@@ -13,11 +13,11 @@ TJSON 是 TurboTransJSON 框架的核心序列化接口，提供以下功能特�
 
 TJSON的序列化配置参数
 
-| 属性名 | 类型 | 必填 | 影响阶段 | 说明 | 默认值 |
-|--------|------|------|----------|------|------|
-| `explicitNulls` | `boolean` | 否 | 序列化 | 为true时，null值会被编码到JSON字符串中 | `true` |
-| `ignoreUnkownKeys` | `boolean` | 否 | 反序列化 | 为true时，反序列化时会忽略序列化数据中不存在于类型中的属性<br/>注意：仅在`strict`模式下有效，在`performance`模式下，效果相当于恒为`true` | `false` |
-| `verifyType` | `boolean` | 否 | 反序列化 | 反序列化时是否启用类型检查 | `false` |
+| 属性名                 | 类型 | 必填 | 影响阶段 | 说明 | 默认值 |
+|---------------------|------|------|----------|------|------|
+| `explicitNulls`     | `boolean` | 否 | 序列化 | 为true时，null值会被编码到JSON字符串中 | `true` |
+| `ignoreUnknownKeys` | `boolean` | 否 | 反序列化 | 为true时，反序列化时会忽略序列化数据中不存在于类型中的属性<br/>注意：仅在`strict`模式下有效，在`performance`模式下，效果相当于恒为`true` | `false` |
+| `verifyType`        | `boolean` | 否 | 反序列化 | 反序列化时是否启用类型检查 | `false` |
 | `coerceInputValues` | `boolean` | 否 | 反序列化 | 为true时，当序列化数据中的值与反序列化类中对应属性的类型不匹配时，尝试忽略序列化数据中的该值，使得该属性能够使用默认值，而不是抛出异常。<br/>例如：当类中属性的类型为枚举类型，序列化数据中的值为字符串类型，且值不存在于枚举中，可以忽略序列化数据中的值<br/>当类中属性的类型不可以undefined或者null，且序列化数据中值为null时，可以忽略序列化数据中的该值<br/>注意：仅在`strict`模式下有效，在`performance`模式下，效果相当于恒为`false` | `false` |
 | `serializersModule` | `SerializersModule` | 否 | 序列化/反序列化 | 设置上下文的Serializer/SerializerFactory和多态序列化的继承关系 | 空 |
 
@@ -36,7 +36,7 @@ class JSON {
   buildJSON(): ITJSON {
     return json({
       explicitNulls: true,
-      ignoreUnkownKeys: true,
+      ignoreUnknownKeys: true,
       verifyType: false
     });
   }
@@ -165,7 +165,7 @@ class JsonUtil {
   buildJSON(): ITJSON {
     return json({
       explicitNulls: true,
-      ignoreUnkownKeys: true,
+      ignoreUnknownKeys: true,
       verifyType: false
     });
   }

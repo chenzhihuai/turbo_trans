@@ -14,16 +14,18 @@
  */
 
 import { ITaskContext, Logger } from '../..';
+import { ITargetContext } from '../../../json-plugin/interfaces/ITargetContext';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 
 /**
  * build-profile.json5 配置更新服务实现
  */
 export class BuildProfileUpdaterImpl {
-  updateSourceRoots(context: ITaskContext): void {
+
+  updateSourceRoots(targetContext: ITargetContext): void {
     try {
       // 获取模块根目录和 build-profile.json5 路径
-      const moduleRoot = this.getModuleRootFromContext(context);
+      const moduleRoot = this.getModuleRootFromContext(targetContext);
       const buildProfilePath = SerializationPathUtil.join(moduleRoot, 'build-profile.json5');
 
       Logger.debug(`准备更新 build-profile.json5: ${buildProfilePath}`);
@@ -34,7 +36,7 @@ export class BuildProfileUpdaterImpl {
       }
 
       // 读取现有配置
-      const config = this.readBuildProfile(buildProfilePath);
+      const config = targetContext.context.buildProfileOpt;
       Logger.debug(`当前配置: ${JSON.stringify(config, null, 2)}`);
 
       // 更新 sourceRoots 配置
@@ -42,7 +44,7 @@ export class BuildProfileUpdaterImpl {
 
       if (updated) {
         // 写回配置文件
-        this.writeBuildProfile(buildProfilePath, config);
+        this.writeBuildProfile(targetContext, buildProfilePath, config);
         Logger.info(`已更新 build-profile.json5 的 sourceRoots 配置: ${buildProfilePath}`);
       } else {
         Logger.debug('sourceRoots 配置无需更新');
@@ -57,7 +59,7 @@ export class BuildProfileUpdaterImpl {
   /**
    * 从任务上下文获取模块根目录
    */
-  private getModuleRootFromContext(context: ITaskContext): string {
+  private getModuleRootFromContext(context: ITargetContext): string {
     // 通过输出根目录推断模块根目录
     // 输出根目录通常是 moduleName/src/generated
     // 模块根目录应该是 moduleName/
@@ -84,8 +86,7 @@ export class BuildProfileUpdaterImpl {
   private readBuildProfile(buildProfilePath: string): any {
     try {
       // 使用继承自 FileUtil 的方法读取 JSON5
-      const util = new SerializationPathUtil();
-      return (util as any).readJson5(buildProfilePath);
+      return SerializationPathUtil.readJson5(buildProfilePath);
     } catch (error) {
       Logger.error(`读取 build-profile.json5 失败: ${buildProfilePath}, 错误: ${error}`);
       throw new Error(`无法读取配置文件: ${buildProfilePath}`);
@@ -95,12 +96,10 @@ export class BuildProfileUpdaterImpl {
   /**
    * 写入 build-profile.json5 配置
    */
-  private writeBuildProfile(buildProfilePath: string, config: any): void {
+  private writeBuildProfile(targetContext: ITargetContext, buildProfilePath: string, config: any): void {
     try {
-      // 使用继承自 FileUtil 的方法写入 JSON5
-      // 如果没有 writeJson5，我们可以尝试使用其他方法或者手动处理
-      const util = new SerializationPathUtil();
-      (util as any).writeJson5(buildProfilePath, config);
+      // 不需要修改源代码，仅重写构建过程中的buildProfile文件，修改源码方式SerializationPathUtil.writeFileSync(buildProfilePath, JSON.stringify(config, null, 2));
+      targetContext.context.moduleContext.setBuildProfileOpt(config);
     } catch (error) {
       Logger.error(`写入 build-profile.json5 失败: ${buildProfilePath}, 错误: ${error}`);
       throw new Error(`无法写入配置文件: ${buildProfilePath}`);
@@ -113,31 +112,34 @@ export class BuildProfileUpdaterImpl {
    * @returns 是否进行了更新
    */
   private updateSourceRootsConfig(config: any): boolean {
-    // 确保 buildOption 配置存在
-    if (!config.buildOption) {
-      config.buildOption = {};
-    }
-
-    if (!config.buildOption.sourceRoots) {
-      config.buildOption.sourceRoots = [];
-    }
-
-    // 添加生成目录到 sourceRoots（如果不存在）
+    let updated = false;
     const generatedSourceRoot = "./src/generated";
+    Logger.info(`target.source.sourceRoots start`);
 
-    if (!Array.isArray(config.buildOption.sourceRoots)) {
-      Logger.warn('sourceRoots 不是数组，将重置为数组');
-      config.buildOption.sourceRoots = [];
+    // 更新 targets 中的 source.sourceRoots
+    if (config.targets && Array.isArray(config.targets)) {
+      for (const target of config.targets) {
+        Logger.info(`target.source.sourceRoots is target: ${target}`);
+        if (!target.source) {
+          target.source = {};
+        }
+        if (!target.source.sourceRoots) {
+          target.source.sourceRoots = [];
+        }
+
+        if (!Array.isArray(target.source.sourceRoots)) {
+          Logger.warn('target.source.sourceRoots 不是数组，将重置为数组');
+          target.source.sourceRoots = [];
+        }
+
+        if (!target.source.sourceRoots.includes(generatedSourceRoot)) {
+          target.source.sourceRoots.unshift(generatedSourceRoot);
+          Logger.info(`添加 target.source.sourceRoots: ${generatedSourceRoot}`);
+          updated = true;
+        }
+      }
     }
 
-    if (!config.buildOption.sourceRoots.includes(generatedSourceRoot)) {
-      // 放在第一位，优先级最高
-      config.buildOption.sourceRoots.unshift(generatedSourceRoot);
-      Logger.debug(`添加 sourceRoot: ${generatedSourceRoot}`);
-      return true;
-    }
-
-    Logger.debug(`sourceRoot 已存在: ${generatedSourceRoot}`);
-    return false;
+    return updated;
   }
 }

@@ -45,10 +45,18 @@ export enum PropertyKind {
   UNION = 'union',          // new UnionTypeSerializer<string | number>([string, number])
   OPTIONAL = 'optional',    // new OptionalSerializer<T>(serializer) - for T | undefined
   NULLABLE = 'nullable',    // new NullableSerializer<T>(serializer) - for T | null
+  OPTIONAL_NULLABLE = 'optionalNullable', // new OptionalNullableSerializer<T>(serializer) - for T | null | undefined
   ENUM = 'enum',            // new EnumSerializer<number>('Habit', [['HAVE_FUN', 0], ['READING', 1], ['SPORT', 2]])
+  TUPLE = 'tuple',          // new TupleSerializer<[string, number]>([string, number])
+  ARRAY_LIST = 'arrayList',       // new ArrayListSerializer<T>(elementSerializer)
+  HASH_MAP = 'hashMap',           // new HashMapSerializer<K,V>(keySerializer, valueSerializer)
+  HASH_SET = 'hashSet',           // new HashSetSerializer<T>(elementSerializer)
+  LIST = 'list',                 // new ListSerializer<T>(elementSerializer)
+  Date = 'date',                  // new DateSerializer()
+  Decimal = 'decimal', // new DecimalSerializer()
 
   // ===== 未知类型（需要 @Transient） =====
-  UNKNOWN = 'unknown',      // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
+  UNKNOWN = 'unknown', // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
 }
 
 export enum DeserializationMode {
@@ -178,6 +186,7 @@ export interface TypeStructure {
   enumDetails?: EnumDetails;      // 枚举类型详细信息（仅当kind=ENUM时）
   classDetails?: ClassDetails;    // 枚举类型详细信息（仅当kind=OBJECT时）
   unionDetails?: TypeStructure[]; // Union types 的成员类型
+  isOptional?: boolean;           // 是否可选
 }
 
 // ============= 第六层：类型依赖信息 =============
@@ -303,14 +312,12 @@ export interface SerializerMetadata {
 }
 
 // ============= 配置和选项 =============
-
 export interface ImportRewriteOptions {
-  enableImportRewrite: boolean;
-  scanPaths: string[];
-  preserveOriginalImports: boolean;
+  scanPaths: string[]; // 导入重写扫描路径列表
+  preserveOriginalImports?: boolean; // 是否保留原始导入，默认值为false
 }
 
-export interface SerializationJsonGeneratorOptions {
+export interface TurboTransJsonPluginOptions {
   ignoreModuleNames: string[];
   scanDir: string[];
   deserializationMode: DeserializationMode;

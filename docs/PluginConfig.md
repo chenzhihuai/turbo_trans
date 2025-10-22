@@ -37,12 +37,12 @@ TurboTransJSONPlugin 是一个基于 Hvigor 构建系统的编译时插件，专
 // 工程根目录/hvigorfile.ts
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
+import { turboTransJsonPlugin } from "@hadss/turbo-trans-json-plugin";
 
 export default {
   system: appTasks,
   plugins: [
-    serializationJsonGenerator(hvigor, {
+    turboTransJsonPlugin(hvigor, {
       ignoreModuleNames: [/** 不需要扫描的模块名，如: 'SomeLibModule' */],
       scanDir: ['src/main/ets'],
       deserializationMode: 'performance', // 反序列化模式，可选值: 'performance' | 'strict'
@@ -232,20 +232,18 @@ export class User {
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `enableImportRewrite` | `boolean` | `true` | 启用自动导入重写功能 |
 | `scanPaths` | `string[]` | `['src/main/ets']` | 导入重写的扫描路径 |
 | `preserveOriginalImports` | `boolean` | `false` | 保留原始导入语句组为注释 |
 
 ### 4.3 高级选项
 
 ``extendtypescript
-serializationJsonGenerator(hvigor, {
+turboTransJsonPlugin(hvigor, {
   // 基础配置
   ignoreModuleNames: [/** 不需要扫描的模块名，如"SomeModule" */],
   scanDir: ['src/main/ets'],
   deserializationMode: 'performance',
   importRewrite: {
-    enableImportRewrite: true,
     scanPaths: ['src/main/ets'],
     preserveOriginalImports: false
   }
@@ -302,17 +300,16 @@ export class User {
 
 ```extendtypescript
 import { hapTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
+import { turboTransJsonPlugin } from "@hadss/turbo-trans-json-plugin";
 
 export default {
   system: hapTasks,
   plugins: [
-    serializationJsonGenerator(hvigor, {
+    turboTransJsonPlugin(hvigor, {
       ignoreModuleNames: ['HMSerializationJSON', 'HMSerializationCore'],
       scanDir: ['src/main/ets'],
       deserializationMode: 'performance',
       importRewrite: {
-        enableImportRewrite: true,
         scanPaths: ['src/main/ets', 'src/ohosTest/ets'],
         preserveOriginalImports: false
       }
@@ -386,13 +383,6 @@ A: 确保已正确导入装饰器：
 ``extendtypescript
 import { Serializable, SerialName, Required, Transient } from '@hadss/turbo-trans-core';
 ```
-
-**Q: 生成的代码编译失败**
-
-A: 检查以下项目：
-1. `enableImportRewrite` 是否为 true
-2. `scanPaths` 是否包含正确路径
-3. `build-profile.json` 是否包含正确添加 sourceRoots
 
 ### 6.2 使用注意事项
 

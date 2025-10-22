@@ -15,43 +15,43 @@
 
 import { HvigorNode, HvigorPlugin } from '@ohos/hvigor';
 import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor';
-import { DeserializationMode, PathConstants, SerializationJsonGeneratorOptions, StringConstants } from './core';
+import { DeserializationMode, PathConstants, TurboTransJsonPluginOptions, StringConstants } from './core';
 import { initializeTypeHandlers } from './core/handlers/HandlerBootstrap';
 import { JSONExecuteController } from './json-plugin/JSONExecuteController';
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID;
-const DEFAULT_OPTIONS: SerializationJsonGeneratorOptions = {
+const DEFAULT_OPTIONS: TurboTransJsonPluginOptions = {
   ignoreModuleNames: [],
   scanDir: PathConstants.DEFAULT_SCAN_DIRS,
   deserializationMode: DeserializationMode.PERFORMANCE,
 };
 
-export function serializationJsonGenerator(hvigor: Hvigor,
-  options: SerializationJsonGeneratorOptions = DEFAULT_OPTIONS): HvigorPlugin {
+export function turboTransJsonPlugin(hvigor: Hvigor,
+  options: TurboTransJsonPluginOptions = DEFAULT_OPTIONS): HvigorPlugin {
   return {
     pluginId: PLUGIN_ID,
-    apply(node: HvigorNode) {
-      SerializationPluginManager.getInstance(hvigor).initialization(node, options);
+    apply(node: HvigorNode): void {
+      TurboTransJSONPluginManager.getInstance(hvigor).initialization(node, options);
     }
   };
 }
 
-class SerializationPluginManager {
-  private static instance: SerializationPluginManager | null;
+class TurboTransJSONPluginManager {
+  private static instance: TurboTransJSONPluginManager | null;
   private moduleExecuteControllers: Set<JSONExecuteController> = new Set(); // 每个模块对应的JSON插件
 
   private constructor(hvigor: Hvigor) {
     this.setupHvigorHooks(hvigor);
   }
 
-  static getInstance(hvigor: Hvigor): SerializationPluginManager {
-    if (!SerializationPluginManager.instance) {
-      SerializationPluginManager.instance = new SerializationPluginManager(hvigor);
+  static getInstance(hvigor: Hvigor): TurboTransJSONPluginManager {
+    if (!TurboTransJSONPluginManager.instance) {
+      TurboTransJSONPluginManager.instance = new TurboTransJSONPluginManager(hvigor);
     }
-    return SerializationPluginManager.instance;
+    return TurboTransJSONPluginManager.instance;
   }
 
-  initialization(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
+  initialization(node: HvigorNode, options: TurboTransJsonPluginOptions) {
     initializeTypeHandlers();
     node.subNodes(subNode => {
       const subNodeName = subNode.getNodeName();
@@ -75,7 +75,7 @@ class SerializationPluginManager {
         controller.compile();
       });
       this.moduleExecuteControllers.clear();
-      SerializationPluginManager.instance = null;
+      TurboTransJSONPluginManager.instance = null;
     });
   }
 }

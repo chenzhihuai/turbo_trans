@@ -24,7 +24,6 @@ import { CustomError, ErrorCodes } from '../../../core/utils/CustomError';
 export class TargetContextImpl implements ITargetContext {
   readonly target: Target
   readonly context: IModuleContext
-  private readonly targetOpt: ModuleBuildProfile.ModuleTargetBuildOpt
 
   private readonly DEFAULT_SOURCE_ROOT = PathConstants.DEFAULT_SOURCE_ROOT
   private readonly GENERATED_ROOT = PathConstants.GENERATED_ROOT
@@ -32,7 +31,11 @@ export class TargetContextImpl implements ITargetContext {
   constructor(target: Target, context: IModuleContext) {
     this.target = target
     this.context = context
-    this.targetOpt = context.buildProfileOpt.targets?.find((item: any) => item.name === target.getTargetName())!
+  }
+
+  private get targetOpt(): ModuleBuildProfile.ModuleTargetBuildOpt {
+    return this.context.buildProfileOpt.targets?.find(
+      (item: ModuleBuildProfile.ModuleTargetBuildOpt) => item.name === this.target.getTargetName())!;
   }
 
   /**

@@ -15,7 +15,7 @@
 
 import { HvigorNode } from '@ohos/hvigor';
 import { OhosHapContext, Target } from '@ohos/hvigor-ohos-plugin';
-import { ITask, Logger, SerializationJsonGeneratorOptions, ConfigManager, TempSerializerGenerator } from '../core';
+import { ITask, Logger, TurboTransJsonPluginOptions, ConfigManager, TempSerializerGenerator } from '../core';
 import { TargetContextImpl } from './interfaces/impl/TargetContext';
 import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
 import { IModuleContext } from './interfaces/IModuleContext';
@@ -29,10 +29,10 @@ import { TaskConstants } from './constants/TaskConstants';
 
 export class JSONExecuteController  {
   private readonly node: HvigorNode;
-  private readonly options: SerializationJsonGeneratorOptions;
+  private readonly options: TurboTransJsonPluginOptions;
   tasks: Set<ITask> = new Set();
 
-  constructor(node: HvigorNode, options: SerializationJsonGeneratorOptions) {
+  constructor(node: HvigorNode, options: TurboTransJsonPluginOptions) {
     this.node = node;
     this.options = options;
   }
@@ -44,9 +44,8 @@ export class JSONExecuteController  {
 
     // 在nodesEvaluated之后才能拿到moduleContext
     const moduleContext: OhosHapContext = this.node.getContext(this.node.getAllPluginIds()[0]);
-    const buildProfileOpt = moduleContext.getBuildProfileOpt();
 
-    const context = new ModuleContextImpl(this.node, moduleContext, buildProfileOpt);
+    const context = new ModuleContextImpl(this.node, moduleContext);
 
     context.initScanFiles(this.options.scanDir);
 
