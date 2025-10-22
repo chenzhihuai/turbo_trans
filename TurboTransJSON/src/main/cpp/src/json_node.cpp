@@ -23,6 +23,9 @@ constexpr size_t YYJSON_READ_INC_VALUE = 102400; // 100KB
 
 static napi_ref g_ref = nullptr;
 
+using namespace json_error;
+using namespace yyjson_util;
+
 JsonNode::JsonNode()
 {
     doc_ = nullptr;
@@ -185,6 +188,33 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
 
     OH_LOG_DEBUG(LOG_APP, "Decode json str end.");
     return nullptr;
+}
+
+napi_value JsonNode::DecodeFromArrayBufferAsync(napi_env env, napi_callback_info info)
+{
+    napi_value jsThis;
+    napi_get_cb_info(env, info, nullptr, nullptr, &jsThis, nullptr);
+
+    JsonNode *obj;
+    napi_unwrap_sendable(env, jsThis, reinterpret_cast<void **>(&obj));
+    if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
+        OH_LOG_WARN(LOG_APP, "Decode json str, array buffer data is null");
+        JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Array buffer data is null");
+        return nullptr;
+    }
+    napi_deferred deferred;
+    napi_value promise;
+    HANDLE_NAPI_ERROR(env, napi_create_promise(env, &deferred, &promise));
+    
+    napi_value resource_name;
+    HANDLE_NAPI_ERROR(env, napi_create_string_utf8(env, "ParseIncAsync", NAPI_AUTO_LENGTH, &resource_name));
+    AsyncData* asyncData = new AsyncData{obj, deferred, static_cast<char*>(obj->array_buffer_data_),
+        obj->array_buffer_length_, 0, nullptr, false, ""};
+    napi_async_work work;
+    HANDLE_NAPI_ERROR(env, napi_create_async_work(env, nullptr, resource_name, ParseIncAsync,
+                                                            ParseJsonNodeAsyncCompleted, asyncData, &work));
+    HANDLE_NAPI_ERROR(env, napi_queue_async_work(env, work));
+    return promise;
 }
 
 napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDataType dataType)
@@ -934,6 +964,8 @@ napi_value JsonNode::Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor properties[] = {
         {"decodeFromArrayBuffer", nullptr, DecodeFromArrayBuffer, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"decodeFromArrayBufferAsync", nullptr, DecodeFromArrayBufferAsync, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
         {"at", nullptr, At, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"keys", nullptr, Keys, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getObject", nullptr, GetObject, nullptr, nullptr, nullptr, napi_default, nullptr},

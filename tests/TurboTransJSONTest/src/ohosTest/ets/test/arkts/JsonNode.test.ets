@@ -439,6 +439,56 @@ export default function JsonNodeTest() {
     });
 
     /**
+     * 测试：toPlainObject API
+     */
+    it('toPlainObjectTest', TestType.FUNCTION, () => {
+      let buffer: ArrayBuffer = loadDataToArrayBuffer('small.json');
+      let rootNode: JsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
+      const res: ESObject = rootNode.toPlainObject();
+      expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
+      expect(res['v0001']).assertEqual(420910.191);
+      expect(res['v0002']).assertEqual(0.1052);
+      expect(res['v0003']).assertEqual(2108488986);
+      expect(res['v0004']).assertEqual("Sayings of the Century");
+      expect(res['v0005']).assertEqual(1033923723001);
+      expect(res['v0006']).assertEqual(112233445566778899n);
+      expect(res['v0007']).assertEqual(112233445566778898n);
+      expect(res['v0009']).assertEqual("2001-07-02 01:02:03");
+      expect(res['v0010']).assertEqual(420910.192);
+      expect(res['v0011']).assertEqual(0.10522);
+      expect(res['v0012']).assertEqual(2108488983);
+      expect(res['v0013']).assertEqual("Sayings of the Century");
+      expect(res['v0014']).assertEqual(9007199254740995n);
+      expect(res['v0015']).assertEqual(9007199254740996n);
+      expect(res['v0016']).assertEqual(9007199254740997n);
+    });
+
+    /**
+     * 测试：toPlainObjectAsync API
+     */
+    it('toPlainObjectAsyncTest', TestType.FUNCTION, async () => {
+      let buffer: ArrayBuffer = loadDataToArrayBuffer('small.json');
+      let rootNode: JsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
+      const res: ESObject = await rootNode.toPlainObjectAsync();
+      expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
+      expect(res['v0001']).assertEqual(420910.191);
+      expect(res['v0002']).assertEqual(0.1052);
+      expect(res['v0003']).assertEqual(2108488986);
+      expect(res['v0004']).assertEqual("Sayings of the Century");
+      expect(res['v0005']).assertEqual(1033923723001);
+      expect(res['v0006']).assertEqual(112233445566778899n);
+      expect(res['v0007']).assertEqual(112233445566778898n);
+      expect(res['v0009']).assertEqual("2001-07-02 01:02:03");
+      expect(res['v0010']).assertEqual(420910.192);
+      expect(res['v0011']).assertEqual(0.10522);
+      expect(res['v0012']).assertEqual(2108488983);
+      expect(res['v0013']).assertEqual("Sayings of the Century");
+      expect(res['v0014']).assertEqual(9007199254740995n);
+      expect(res['v0015']).assertEqual(9007199254740996n);
+      expect(res['v0016']).assertEqual(9007199254740997n);
+    });
+
+    /**
      * 测试：JsonDataTest Api:jsonNode/jsonPrimitive/jsonObject/jsonArray and so on.
      */
     it('JsonDataTest', TestType.FUNCTION, () => {

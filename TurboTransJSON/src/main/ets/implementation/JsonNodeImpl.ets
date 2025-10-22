@@ -353,6 +353,23 @@ export class JsonNodeImpl implements JsonNode {
         `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
     }
   }
+
+  async toPlainObjectAsync(): Promise<ESObject> {
+    if (this.rawValue instanceof RawJsonNode) {
+      if (!this.alreadyInit) {
+        await this.rawValue.decodeFromArrayBufferAsync();
+        this.alreadyInit = true;
+      }
+      if (this.rawJsonNodeType === undefined) {
+        this.changeRawValue();
+      }
+      return this.rawValue.toESObject();
+    } else {
+      TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
+      throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+        `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
+    }
+  }
 }
 
 class EntryIterator implements IterableIterator<[string, JsonNode]> {

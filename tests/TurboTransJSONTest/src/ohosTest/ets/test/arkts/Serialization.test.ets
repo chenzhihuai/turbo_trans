@@ -24,7 +24,7 @@ import {
   stringifyToBuffer,
   stringifyToBufferWithOptions,
   stringifyWithOptions
-} from '@hadss/turbo-trans-json';
+} from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import buffer from '@ohos.buffer';
 import util from '@ohos.util';
 import { InternalConstants } from '@hadss/turbo-trans-core';

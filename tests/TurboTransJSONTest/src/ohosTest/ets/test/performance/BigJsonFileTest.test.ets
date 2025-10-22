@@ -14,7 +14,7 @@
  */
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
-import { parseInc } from '@hadss/turbo-trans-json';
+import { parseInc } from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
 import { measureBigFile } from '../../utils/PerformanceUtil';
 

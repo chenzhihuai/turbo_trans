@@ -60,6 +60,7 @@ private:
     static napi_value New(napi_env env, napi_callback_info info);
 
     static napi_value DecodeFromArrayBuffer(napi_env env, napi_callback_info info);
+    static napi_value DecodeFromArrayBufferAsync(napi_env env, napi_callback_info info);
     static napi_value At(napi_env env, napi_callback_info info);
     static napi_value Keys(napi_env env, napi_callback_info info);
     static napi_value GetObject(napi_env env, napi_callback_info info);
@@ -85,7 +86,8 @@ private:
     static yyjson_val *GetValueByKey(napi_env env, napi_callback_info info);
     static napi_value CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue);
     static napi_value CreateNapiData(napi_env env, yyjson_val *objValue, JsonDataType dataType);
-
+    
+public:
     yyjson_doc *doc_;
     yyjson_val *root_;
     char *array_buffer_data_;

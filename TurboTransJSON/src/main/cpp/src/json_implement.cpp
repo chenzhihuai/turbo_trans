@@ -25,13 +25,7 @@ using namespace yyjson_util;
 napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t len, uint32_t flag)
 {
     yyjson_read_err err;
-    yyjson_read_flag flg = flag | YYJSON_READ_NOFLAG |
-                            // Allow a trailing comma after the last element of an object or array.
-                            YYJSON_READ_ALLOW_TRAILING_COMMAS |
-                            // Allow recognition of 1e999, NaN, inf, and -Infinity.
-                            YYJSON_READ_ALLOW_INF_AND_NAN |
-                            // Allow numbers that exceed the double range to be represented as raw strings.
-                            YYJSON_READ_BIGNUM_AS_RAW;
+    yyjson_read_flag flg = flag | GetDefaultReadFlag();
     unique_yyjson_doc doc(yyjson_read_opts((char*)jsonStr, len, flg, NULL, &err));
     if (doc.get() == nullptr) {
         HANDLE_YYJSON_ERROR_WITH_READ_ERR(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, jsonStr, len, err);
@@ -42,13 +36,7 @@ napi_value json_implement::ParseJson(napi_env env, const char *jsonStr, size_t l
 
 napi_value json_implement::ParseInc(napi_env env, char *data, size_t byteLength, uint32_t flag)
 {
-    yyjson_read_flag flg = flag | YYJSON_READ_NOFLAG |
-                            // Allow a trailing comma after the last element of an object or array.
-                            YYJSON_READ_ALLOW_TRAILING_COMMAS |
-                            // Allow recognition of 1e999, NaN, inf, and -Infinity.
-                            YYJSON_READ_ALLOW_INF_AND_NAN |
-                            // Allow numbers that exceed the double range to be represented as raw strings.
-                            YYJSON_READ_BIGNUM_AS_RAW;
+    yyjson_read_flag flg = flag | GetDefaultReadFlag();
     unique_yyjson_incr_state state(yyjson_incr_new(data, byteLength, flg, NULL));
     if (state.get() == nullptr) {
         HANDLE_YYJSON_ERROR(env, YYJSON_CREATE_STATE_FAILED);
@@ -88,9 +76,7 @@ static std::unique_ptr<char, FreeDeleter> StringifyToCString(napi_env env, napi_
     yyjson_mut_val *root = NapiToYYJSON(env, doc.get(), value);
     yyjson_mut_doc_set_root(doc.get(), root);
     
-    yyjson_write_flag flg = flag | YYJSON_WRITE_NOFLAG |
-                            // Support serialization of NaN and Infinity.
-                            YYJSON_WRITE_ALLOW_INF_AND_NAN;
+    yyjson_write_flag flg = flag | GetDefaultWriteFlag();
     std::unique_ptr<char, FreeDeleter> json(yyjson_mut_write_opts(doc.get(), flg, nullptr, nullptr, &err));
     return json;
 }
