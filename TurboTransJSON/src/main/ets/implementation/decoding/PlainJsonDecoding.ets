@@ -121,28 +121,28 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeUndefined(plain: ESObject): undefined {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.undefinedOrNullType, 'undefined');
     }
     return undefined;
   }
 
   decodeNull(plain: ESObject): null {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.undefinedOrNullType, 'null');
     }
     return null;
   }
 
   decodeBoolean(plain: ESObject): boolean {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'boolean', 'boolean');
     }
     return plain;
   }
 
   decodeNumber(plain: ESObject): number {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.numberOrBigintType, 'number');
     }
     if (typeof plain === 'bigint') {
@@ -153,14 +153,14 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeString(plain: ESObject): string {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'string', 'string');
     }
     return plain;
   }
 
   decodeBigint(plain: ESObject): bigint {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.numberOrBigintType, 'bigint');
     }
     if (typeof plain === 'number') {
@@ -171,14 +171,14 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeEnum(enumDescriptor: SerialDescriptor, plain: ESObject): number {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'string', 'enum');
     }
     return enumDescriptor.decodeElementIndex(plain);
   }
 
   decodeArray<T>(elementSerializer: Serializer<T>, plain: ESObject): T[] {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyArrayType(plain, 'Array');
     }
     const length: number = plain.length;
@@ -190,7 +190,7 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeTuple<T extends ESObject[]>(elementSerializers: Serializer<ESObject>[], plain: ESObject): T {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyArrayType(plain, 'Tuple');
     }
     const length: number = plain.length;
@@ -215,7 +215,7 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeSet<T>(elementSerializer: Serializer<T>, plain: ESObject): Set<T> {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyArrayType(plain, 'Set');
     }
     const length: number = plain.length;
@@ -230,7 +230,7 @@ export class PlainJsonDecoder implements Decoder {
     if (!PrimitiveKind.isPrimitiveKind(keySerializer.serialDescriptor.kind)) {
       return this.decodeStructureKeyMap<K, V>(keySerializer, valueSerializer, plain);
     }
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'object', 'Map');
     }
     const keys = Object.keys(plain);
@@ -262,7 +262,7 @@ export class PlainJsonDecoder implements Decoder {
         `Encounter structure kind map key \`${serialName}\`, and structure kind map key is not allowed in jsonOptions.`
       );
     }
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyArrayType(plain, 'Map');
     }
     const size: number = plain.length;
@@ -287,7 +287,7 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, plain: ESObject): Record<K, V> {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'object', 'Record');
     }
     const keys = Object.keys(plain);
@@ -380,6 +380,6 @@ function throwTypeMismatchError(expectedTypeName: string, actualType: TypeUtils.
   TurboTransLogger.error(TurboTransError.DECODE_TYPE_MISMATCH, expectedTypeName, actualType);
   throw new SerializationError(
     SerializationErrorCodes.DECODE_TYPE_MISMATCH,
-    `Expect \`${expectedTypeName}\`, but got \`${actualType}\` instead.`
+    `Expect \`${expectedTypeName}\`, but got \`${actualType}\` instead during deserialization.`
   );
 }

@@ -124,7 +124,12 @@ export default function DefinedErrorTest() {
       {
         inputFormat: TurboTransError.DECODE_TYPE_MISMATCH,
         args: ['string', 'number'],
-        outputFormat: '[TurboTrans ERROR]DECODE_TYPE_MISMATCH 1200 Expect `%{public}s`, but got `%{public}s` instead.'
+        outputFormat: '[TurboTrans ERROR]DECODE_TYPE_MISMATCH 1200 Expect `%{public}s`, but got `%{public}s` instead during deserialization.'
+      },
+      {
+        inputFormat: TurboTransError.ENCODE_TYPE_MISMATCH,
+        args: ['string', 'undefined'],
+        outputFormat: '[TurboTrans ERROR]ENCODE_TYPE_MISMATCH 1210 Expect `%{public}s`, but got `%{public}s` instead during serialization.'
       },
       {
         inputFormat: TurboTransError.UNREGISTERED_SUBTYPE,

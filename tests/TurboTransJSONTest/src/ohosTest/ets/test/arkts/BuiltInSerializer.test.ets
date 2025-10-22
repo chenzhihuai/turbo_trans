@@ -124,8 +124,8 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertEqual('["Ye Ning",40,true]');
     });
 
-    it('decodeTuple_withIncorrectElementsInfoAndVerifyTypeIsOn_expectThrowTypeMismatchError', 0, () => {
-      const hmjson = json({ verifyType: true });
+    it('decodeTuple_withIncorrectElementsInfoAndVerifyDecodingTypeIsOn_expectThrowTypeMismatchError', 0, () => {
+      const hmjson = json({ verifyDecodingType: true });
 
       type MyTupleType = [string, number, boolean];
       // 4 element serializers, but only the first 3 element serializers are used,

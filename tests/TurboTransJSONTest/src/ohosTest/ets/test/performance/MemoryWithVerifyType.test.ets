@@ -27,13 +27,13 @@ import { CustomGeo } from 'turbotransjsontest/ets/model/JsonFileModel/china/Cust
 type DataSetName = 'small' | 'medium' | 'large' | 'huge' | 'china' | 'russia' | 'big json';
 type SerializationToolName = 'TurboTrans';
 
-export default function MemoryTestWithVerifyType() {
-  describe('MemoryTestWithVerifyType', () => {
+export default function MemoryTestWithVerifyDecodingType() {
+  describe('MemoryTestWithVerifyDecodingType', () => {
 
-    const hmjson = json({ verifyType: true });
+    const hmjson = json({ verifyDecodingType: true });
 
-    it('checkVerifyType', TestType.PERFORMANCE, () => {
-      expect(hmjson.options.verifyType).assertEqual(true);
+    it('checkVerifyDecodingType', TestType.PERFORMANCE, () => {
+      expect(hmjson.options.verifyDecodingType).assertEqual(true);
     });
 
     it('small', TestType.PERFORMANCE, async () => {

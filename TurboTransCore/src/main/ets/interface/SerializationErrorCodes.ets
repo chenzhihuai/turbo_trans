@@ -85,9 +85,16 @@ export namespace SerializationErrorCodes {
   export const DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH = '1113';
 
   /**
-   * Error: Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
+   * Error: Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   export const DECODE_TYPE_MISMATCH = '1200';
+
+  /**
+   * Error: Indicating that the encoding value's type
+   * does not match the expected type when `verifyEncodingType` option is on.
+   */
+  export const ENCODE_TYPE_MISMATCH = '1210';
 
   /**
    * Error: Sub type is not registered within the scope of polymorphic root type.
