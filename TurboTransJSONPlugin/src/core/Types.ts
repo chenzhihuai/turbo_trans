@@ -47,7 +47,7 @@ export enum PropertyKind {
   NULLABLE = 'nullable',    // new NullableSerializer<T>(serializer) - for T | null
   OPTIONAL_NULLABLE = 'optionalNullable', // new OptionalNullableSerializer<T>(serializer) - for T | null | undefined
   ENUM = 'enum',            // new EnumSerializer<number>('Habit', [['HAVE_FUN', 0], ['READING', 1], ['SPORT', 2]])
-  TUPLE = "tuple",          // new TupleSerializer<[string, number]>([string, number])
+  TUPLE = 'tuple',          // new TupleSerializer<[string, number]>([string, number])
   ARRAY_LIST = 'arrayList',       // new ArrayListSerializer<T>(elementSerializer)
   HASH_MAP = 'hashMap',           // new HashMapSerializer<K,V>(keySerializer, valueSerializer)
   HASH_SET = 'hashSet',           // new HashSetSerializer<T>(elementSerializer)
