@@ -188,13 +188,9 @@ export class OriginalClassGenerator {
     classDecl.addMethod({
       name: 'toJson',
       returnType: 'string',
-      typeParameters: [{
-        name: 'R', // 使用 R 避免与类的泛型参数冲突
-        default: fullTypeName
-      }],
       parameters: [{
         name: 'typeKey',
-        type: 'TypeKey<R>',
+        type: 'TypeKey',
         hasQuestionToken: true
       }],
       statements: [methodBody]
