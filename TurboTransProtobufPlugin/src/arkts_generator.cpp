@@ -30,9 +30,9 @@ public:
     // 静态方法用于初始化日志文件，每次程序启动时覆盖日志文件
     static void initialize() {
         // 打开文件进行清空（覆盖文件内容）
-        std::ofstream log_file("log.txt", std::ios::out | std::ios::trunc);  // 使用 trunc 标志来覆盖文件
-        if (log_file.is_open()) {
-            log_file.close();
+        std::ofstream logFile("log.txt", std::ios::out | std::ios::trunc);  // 使用 trunc 标志来覆盖文件
+        if (logFile.is_open()) {
+            logFile.close();
         } else {
             std::cerr << "Unable to open log file for initialization." << std::endl;
         }
@@ -41,11 +41,11 @@ public:
     // 静态方法用于记录日志信息
     static void log(const std::string& message, const std::string& function, int line) {
         // 打开文件进行追加写入
-        std::ofstream log_file("log.txt", std::ios::out | std::ios::app);
-        if (log_file.is_open()) {
+        std::ofstream logFile("log.txt", std::ios::out | std::ios::app);
+        if (logFile.is_open()) {
             // 写入包含函数名和行号的日志信息
-            log_file << "[" << function << " : Line " << line << "] " << message << std::endl;
-            log_file.close();
+            logFile << "[" << function << " : Line " << line << "] " << message << std::endl;
+            logFile.close();
         } else {
             std::cerr << "Unable to open log file." << std::endl;
         }
@@ -53,9 +53,81 @@ public:
 };
 
 /**
+ * 全局选项
+ */
+static GeneratorOptions g_options;
+
+/**
  * 全局文件描述符，用于单线程顺序生成文件
  */
 static const FileDescriptor* g_current_file = nullptr;
+
+/**
+ * 命名模式 映射表
+ */
+static const std::unordered_map<std::string, GeneratorOptions::NamingPattern> g_name_pattern = {
+    {"DefaultPattern", GeneratorOptions::DefaultPattern},
+    {"CamelCase", GeneratorOptions::CamelCase}
+};
+
+/**
+ * 日志级别 映射表
+ */
+static const std::unordered_map<std::string, GeneratorOptions::LogPattern> g_log_pattern = {
+    {"DefaultLog", GeneratorOptions::DefaultLog},
+    {"Debug", GeneratorOptions::Debug}
+};
+
+/**
+ * 解析命令行选项
+ * 
+ * @param options
+ * @param error
+ * @return
+ */
+bool GeneratorOptions::ParseFromOptions(const std::vector<std::pair<std::string, std::string>>& options,
+                                        std::string* error)
+{
+    for (const auto& [key, value] : options) {
+        if (key == "namePattern") {
+            auto it = g_name_pattern.find(value);
+            if (it != g_name_pattern.end()) {
+                g_options.namePattern = it->second;
+            } else {
+                *error = "Unexpected option value for namePattern: " + value;
+                return false;
+            }
+        } else if (key == "sendable") {
+            if (value == "true") {
+                sendable = true;
+            }
+            else if (value == "false") {
+                sendable = false;
+            }
+            else {
+                *error = "Unexpected option value for sendable: " + value;
+                return false;
+            }
+        } else if (key == "logPattern") {
+            auto it = g_log_pattern.find(value);
+            if (it != g_log_pattern.end()) {
+                g_options.logPattern = it->second;
+            } else {
+                *error = "Unexpected option value for logPattern: " + value;
+                return false;
+            }
+        } else {
+            *error = "Unknown option: " + key;
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * enum 类型处理为 number
+ */
+static const std::string ENUMTYPE = "number";
 
 /**
  * 去掉 .proto 后缀
@@ -79,36 +151,52 @@ std::string StripProtoSuffix(std::string_view name)
  * @param proto_name
  * @return
  */
-std::string GetArkTSOutputFileName(std::string_view proto_name)
+std::string GetArkTSOutputFileName(std::string_view protoFileName)
 {
-    return StripProtoSuffix(proto_name) + ".ets";
+    return StripProtoSuffix(protoFileName) + ".ets";
 }
 
 /**
- * TODO：关键字规避处理
- * TODO：根据选项决定字段名转换规则（保持或驼峰）
+ * 关键字命名转换
+ * 如果标识符命中关键字或内建类型，则在前面加前缀 "PB_"；
+ * 如果本身已经以 "PB_" 开头，也继续再加一个 "PB_"（即 "PB_PB_xxx"）；
  * 
  * @param name_sv
  * @return
  */
-std::string SanitizeIdentifier(std::string_view name_sv)
+std::string GetArkTSSafeIdentifier(std::string_view msgName)
 {
-    static const std::set<std::string> keywords = {
-        "class", "function", "new", "default", "import", "export",
-        "extends", "super", "this", "constructor", "var", "let", "const", "return",
-        "enum", "interface", "package", "public", "private", "protected", "static"
+    static const std::set<std::string> arkTSReserved = {
+        // ---- ArkTS language keywords ----
+        "abstract", "any", "as", "async", "await", "bigint", "boolean", "break", "case", "catch",
+        "class", "const", "constructor", "continue", "declare", "default", "delete", "do", "else",
+        "enum", "export", "extends", "false", "final", "finally", "for", "from", "function", "get",
+        "if", "implements", "import", "in", "instanceof", "interface", "is", "let", "module",
+        "namespace", "new", "null", "number", "package", "private", "protected", "public", "return",
+        "set", "static", "super", "string", "switch", "symbol", "this", "throw", "true", "try",
+        "typeof", "undefined", "void", "while", "with", "yield",
+
+        // ---- Built-in types ----
+        "Array", "ArrayBuffer", "BigInt", "BigInt64Array", "BigUint64Array", "Boolean", "DataView",
+        "Date", "Error", "Float32Array", "Float64Array", "Function", "JSON", "Map", "Number",
+        "Object", "Promise", "RangeError", "Record", "RegExp", "Set", "SharedArrayBuffer", "String",
+        "Symbol", "Uint8Array", "Uint8ClampedArray", "Uint16Array", "Uint32Array", "WeakMap",
+        "WeakRef", "WeakSet"
     };
 
-    std::string name(name_sv);
-    if (keywords.count(name)) {
-        return name + "_";
+    std::string newName(msgName);
+
+    // 检查是否是关键字
+    bool isReserved = arkTSReserved.count(newName) > 0;
+
+    // 检查是否以 "PB_" 开头
+    bool hasPBPrefix = newName.rfind("PB_", 0) == 0;
+
+    if (isReserved || hasPBPrefix) {
+        newName = "PB_" + newName;
     }
-    for (auto &c : name) {
-        if (c == '-' || c == '.') {
-            c = '_';
-        }
-    }
-    return name;
+
+    return newName;
 }
 
 /**
@@ -121,12 +209,12 @@ std::string SanitizeIdentifier(std::string_view name_sv)
  * @param f
  * @return
  */
-std::string GetProtoModuleName(const FileDescriptor* f)
+std::string GetProtoModuleName(const FileDescriptor* file)
 {
-    if (!f) {
+    if (!file) {
        return ""; 
     }
-    std::string base = StripProtoSuffix(f->name());
+    std::string base = StripProtoSuffix(file->name());
     size_t pos = base.find_last_of("/\\");
     if (pos != std::string::npos) {
         base = base.substr(pos + 1);
@@ -137,6 +225,95 @@ std::string GetProtoModuleName(const FileDescriptor* f)
         }
     }
     return base;
+}
+
+/**
+ * 根据 sendable 情况选取 Uint8Array 容器
+ * @return
+ */
+std::string GetUint8ArrayType()
+{
+    if (g_options.sendable) {
+        return "collections.Uint8Array";
+    } else {
+        return "Uint8Array";
+    }
+}
+
+/**
+ * 根据 sendable 情况选取 Array 容器
+ * @return
+ */
+std::string GetArrayType()
+{
+    if (g_options.sendable) {
+        return "collections.Array";
+    } else {
+        return "Array";
+    }
+}
+
+/**
+ * 根据 sendable 情况选取 Map 容器
+ * @return
+ */
+std::string GetMapType()
+{
+    if (g_options.sendable) {
+        return "collections.Map";
+    } else {
+        return "Map";
+    }
+}
+
+/**
+ * 把任意字符串（如带下划线、短横线或空格的）转换为 驼峰形式
+ * 
+ * @param input
+ * @return
+ */
+std::string ToCamelCase(const std::string& input)
+{
+    std::string result;
+    bool upperNext = false;
+
+    for (size_t i = 0; i < input.size(); ++i) {
+        char c = input[i];
+
+        // 判断是否是分隔符（下划线、连字符、空格）
+        if (c == '_' || c == '-' || c == ' ') {
+            // 仅当下一个字符存在且是字母时，才启用 upperNext
+            if (i + 1 < input.size() && std::isalpha(static_cast<unsigned char>(input[i + 1]))) {
+                upperNext = true;
+                continue; // 跳过当前分隔符
+            } else {
+                // 否则保持分隔符（例如后面是数字或末尾）
+                result += c;
+                continue;
+            }
+        }
+
+        if (result.empty()) {
+            // 第一个字母强制小写
+            result += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        } else if (upperNext) {
+            // 分隔符后第一个字母大写
+            result += static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+            upperNext = false;
+        } else {
+            result += c;
+        }
+    }
+
+    return result;
+}
+
+std::string GetConvertName(std::string name)
+{
+    if (g_options.namePattern == GeneratorOptions::CamelCase) {
+        return ToCamelCase(name);
+    }
+    return name;
 }
 
 /**
@@ -184,7 +361,7 @@ bool NeedsCollections(const FileDescriptor* file)
  * @param
  * @return
  */
-std::string GetQualifiedMessageName(const Descriptor* desc)
+std::string GetMessageFullNameWithNamespace(const Descriptor* desc)
 {
     if (!desc) {
        return ""; 
@@ -194,16 +371,18 @@ std::string GetQualifiedMessageName(const Descriptor* desc)
     std::vector<std::string> parts;
     const Descriptor* cur = desc;
     while (cur) {
-        parts.push_back(STRING_VIEW_TO_STRING(cur->name()));  // 拼接当前消息类型的名称
+        parts.push_back(GetArkTSSafeIdentifier(cur->name()));  // 拼接当前消息类型的名称
         cur = cur->containing_type();  // 递归获取嵌套类型
     }
     std::reverse(parts.begin(), parts.end());  // 反转消息类型名称顺序
     
     // 生成消息类型的完整路径
-    std::string q;
+    std::string messageFullName;
     for (size_t i = 0; i < parts.size(); ++i) {
-        if (i) q += ".";
-        q += parts[i];
+        if (i) {
+            messageFullName += ".";
+        }
+        messageFullName += parts[i];
     }
 
     // 获取文件描述符及其 package 名称
@@ -212,11 +391,11 @@ std::string GetQualifiedMessageName(const Descriptor* desc)
 
     // 如果文件定义了 package，则直接返回 package.消息类型
     if (!package.empty()) {
-        return package + "." + q;
+        return package + "." + messageFullName;
     }
 
     // 如果没有 package，则只返回消息类型名称
-    return q;
+    return messageFullName;
 }
 
 /**
@@ -251,11 +430,11 @@ std::string MapProtoScalarTypeToArkTS(const FieldDescriptor* field)
         case FieldDescriptor::TYPE_STRING:
             return "string";
         case FieldDescriptor::TYPE_BYTES:
-            return "collections.Uint8Array";
+            return GetUint8ArrayType();
         case FieldDescriptor::TYPE_ENUM:
             return "number";
         case FieldDescriptor::TYPE_MESSAGE:
-            return GetQualifiedMessageName(field->message_type());
+            return GetMessageFullNameWithNamespace(field->message_type());
         default:
             return "ESObject";
     }
@@ -276,15 +455,16 @@ std::string MapProtoTypeToArkTS(const FieldDescriptor* field)
     // map<K,V>
     if (field->is_map()) {
         const Descriptor* entry = field->message_type();
-        const FieldDescriptor* key_field = entry->map_key();
-        const FieldDescriptor* val_field = entry->map_value();
-        return "collections.Map<" + MapProtoTypeToArkTS(key_field) + ", " + MapProtoTypeToArkTS(val_field) + ">";
+        const FieldDescriptor* keyField = entry->map_key();
+        const FieldDescriptor* valField = entry->map_value();
+        return GetMapType() + "<" + MapProtoTypeToArkTS(keyField) + ", " + 
+            MapProtoTypeToArkTS(valField) + ">";
     }
 
     // repeated T
     if (field->is_repeated()) {
         std::string elementType = MapProtoScalarTypeToArkTS(field);
-        return "collections.Array<" + elementType + ">";
+        return GetArrayType() + "<" + elementType + ">";
     }
 
     // 单一类型
@@ -297,7 +477,7 @@ std::string MapProtoTypeToArkTS(const FieldDescriptor* field)
  * @param enm
  * @return
  */
-std::string GetQualifiedEnumName(const EnumDescriptor* enm)
+std::string GetEnumFullNameWithNamespace(const EnumDescriptor* enm)
 {
     if (!enm) {
        return ""; 
@@ -307,7 +487,7 @@ std::string GetQualifiedEnumName(const EnumDescriptor* enm)
     if (!parent) {
         base = STRING_VIEW_TO_STRING(enm->name());
     } else {
-        base = GetQualifiedMessageName(parent) + "." + STRING_VIEW_TO_STRING(enm->name());
+        base = GetMessageFullNameWithNamespace(parent) + "." + STRING_VIEW_TO_STRING(enm->name());
     }
 
     const FileDescriptor* fd = enm->file();
@@ -331,88 +511,124 @@ std::string GetQualifiedEnumName(const EnumDescriptor* enm)
 }
 
 /**
- * 支持 protobuf 各类型字段（含 repeated、map、enum、message 等），根据字段类型与默认值生成对应的 ArkTS 默认值字符串。
+ * 处理 float 和 double 字段显式设置的默认值
  * 
  * @param field
  * @return
  */
-std::string DefaultValue(const FieldDescriptor* field)
+std::string DefaultValueForFloatAndDouble(const FieldDescriptor* field)
 {
-    if (!field) {
-        return "undefined";
+    double v = field->default_value_double();
+    if (std::isinf(v)) {
+        return v > 0 ? "Infinity" : "-Infinity";
     }
+    if (std::isnan(v)) {
+        return "NaN";
+    }
+    std::ostringstream oss;
+    oss << std::setprecision(15) << v;
+    return oss.str();
+}
 
-    if (field->has_default_value()) {
-        switch (field->type()) {
-            case FieldDescriptor::TYPE_FLOAT:
-            case FieldDescriptor::TYPE_DOUBLE: {
-                double v = field->default_value_double();
-                if (std::isinf(v)) {
-                    return v > 0 ? "Infinity" : "-Infinity";
-                }
-                if (std::isnan(v)) {
-                    return "NaN";
-                }
-                std::ostringstream oss;
-                oss << std::setprecision(15) << v;
-                return oss.str();
-            }
-
-            case FieldDescriptor::TYPE_INT32:
-            case FieldDescriptor::TYPE_SINT32:
-            case FieldDescriptor::TYPE_SFIXED32:
-            case FieldDescriptor::TYPE_FIXED32:
-            case FieldDescriptor::TYPE_UINT32:
-                return std::to_string(field->default_value_int32());
-
-            case FieldDescriptor::TYPE_INT64:
-            case FieldDescriptor::TYPE_SINT64:
-            case FieldDescriptor::TYPE_SFIXED64:
-            case FieldDescriptor::TYPE_FIXED64:
-            case FieldDescriptor::TYPE_UINT64:
-                return std::to_string(field->default_value_int64()) + "n";
-
-            case FieldDescriptor::TYPE_BOOL:
-                return field->default_value_bool() ? "true" : "false";
-
-            case FieldDescriptor::TYPE_STRING: {
-                std::string val = STRING_VIEW_TO_STRING(field->default_value_string());
-            
-                // 手动转义（避免依赖 absl）
-                auto replace_all = [](std::string& str, const std::string& from, const std::string& to) {
-                    size_t start_pos = 0;
-                    while ((start_pos = str.find(from, start_pos)) != std::string::npos) {
-                        str.replace(start_pos, from.length(), to);
-                        start_pos += to.length();
-                    }
-                };
-                replace_all(val, "\\", "\\\\");
-                replace_all(val, "\"", "\\\"");
-                replace_all(val, "\n", "\\n");
-            
-                return "\"" + val + "\"";
-            }
-
-            case FieldDescriptor::TYPE_BYTES:
-                return "new collections.Uint8Array([])";
-
-            case FieldDescriptor::TYPE_ENUM:
-                return GetQualifiedEnumName(field->enum_type()) + "." +
-                       STRING_VIEW_TO_STRING(field->default_value_enum()->name());
-
-            default:
-                return "undefined";
+/**
+ * 处理 string 字段显式设置的默认值
+ * 
+ * @param field
+ * @return
+ */
+std::string DefaultValueForString(const FieldDescriptor* field)
+{
+    std::string val = STRING_VIEW_TO_STRING(field->default_value_string());
+    
+    auto replaceAll = [](std::string& str, const std::string& from, const std::string& to) {
+        size_t startPos = 0;
+        while ((startPos = str.find(from, startPos)) != std::string::npos) {
+            str.replace(startPos, from.length(), to);
+            startPos += to.length();
         }
+    };
+    replaceAll(val, "\\", "\\\\");
+    replaceAll(val, "\"", "\\\"");
+    replaceAll(val, "\n", "\\n");
+
+    return "\"" + val + "\"";
+}
+
+/**
+ * 处理 bytes 字段显式设置的默认值
+ * 
+ * @param field
+ * @return
+ */
+std::string DefaultValueForBytes(const FieldDescriptor* field)
+{
+    std::string val = STRING_VIEW_TO_STRING(field->default_value_string());
+    std::ostringstream utf8Stream;
+
+    // 遍历每个字符，转换成 UTF-8 对应的 uint8 值
+    for (size_t i = 0; i < val.size(); ++i) {
+        if (i > 0) {
+            utf8Stream << ", ";
+        }
+        utf8Stream << static_cast<unsigned int>(static_cast<unsigned char>(val[i]));
     }
 
-    // 无 default 情况保持原逻辑
+    std::string utf8String = utf8Stream.str();
+    return "new " + GetUint8ArrayType() + "([" + utf8String + "])";
+}
+
+/**
+ * 处理显式设置了默认值的字段
+ * 
+ * @param field
+ * @return
+ */
+std::string DealWithHasDefaultValue(const FieldDescriptor* field)
+{
+    switch (field->type()) {
+        case FieldDescriptor::TYPE_FLOAT:
+        case FieldDescriptor::TYPE_DOUBLE:
+            return DefaultValueForFloatAndDouble(field);
+        case FieldDescriptor::TYPE_INT32:
+        case FieldDescriptor::TYPE_SINT32:
+        case FieldDescriptor::TYPE_SFIXED32:
+        case FieldDescriptor::TYPE_FIXED32:
+        case FieldDescriptor::TYPE_UINT32:
+            return std::to_string(field->default_value_int32());
+        case FieldDescriptor::TYPE_INT64:
+        case FieldDescriptor::TYPE_SINT64:
+        case FieldDescriptor::TYPE_SFIXED64:
+        case FieldDescriptor::TYPE_FIXED64:
+        case FieldDescriptor::TYPE_UINT64:
+            return std::to_string(field->default_value_int64()) + "n";
+        case FieldDescriptor::TYPE_BOOL:
+            return field->default_value_bool() ? "true" : "false";
+        case FieldDescriptor::TYPE_STRING:
+            return DefaultValueForString(field);
+        case FieldDescriptor::TYPE_BYTES:
+            return DefaultValueForBytes(field);
+        case FieldDescriptor::TYPE_ENUM:
+            return GetEnumFullNameWithNamespace(field->enum_type()) + "." +
+                   STRING_VIEW_TO_STRING(field->default_value_enum()->name());
+        default:
+            return "undefined";
+    }
+}
+
+/**
+ * 处理未显式设置默认值的字段
+ * 
+ * @param field
+ * @return
+ */
+std::string DealWithNoDefaultValue(const FieldDescriptor* field)
+{
     if (field->is_map()) {
-        return "new collections.Map()";
+        return "new " + GetMapType() + "()";
     }
     if (field->is_repeated()) {
-        return "new collections.Array()";
+        return "new " + GetArrayType() + "()";
     }
-
     switch (field->type()) {
         case FieldDescriptor::TYPE_FLOAT:
         case FieldDescriptor::TYPE_DOUBLE:
@@ -433,18 +649,37 @@ std::string DefaultValue(const FieldDescriptor* field)
         case FieldDescriptor::TYPE_STRING:
             return "\"\"";
         case FieldDescriptor::TYPE_BYTES:
-            return "new collections.Uint8Array()";
+            return "new " + GetUint8ArrayType() + "()";
         case FieldDescriptor::TYPE_ENUM: {
             const EnumDescriptor* enm = field->enum_type();
             if (enm->value_count() > 0)
-                return GetQualifiedEnumName(enm) + "." + STRING_VIEW_TO_STRING(enm->value(0)->name());
+                return GetEnumFullNameWithNamespace(enm) + "." + STRING_VIEW_TO_STRING(enm->value(0)->name());
             else
                 return "0";
         }
         case FieldDescriptor::TYPE_MESSAGE:
-            return "new " + GetQualifiedMessageName(field->message_type()) + "()";
+            return "new " + GetMessageFullNameWithNamespace(field->message_type()) + "()";
         default:
             return "undefined";
+    }
+}
+
+/**
+ * 支持 protobuf 各类型字段（含 repeated、map、enum、message 等），根据字段类型与默认值生成对应的 ArkTS 默认值字符串。
+ * 
+ * @param field
+ * @return
+ */
+std::string DefaultValue(const FieldDescriptor* field)
+{
+    if (!field) {
+        return "undefined";
+    }
+
+    if (field->has_default_value()) {
+        return DealWithHasDefaultValue(field);
+    } else {
+        return DealWithNoDefaultValue(field);
     }
 }
 
@@ -460,7 +695,7 @@ std::string GetFieldAccessName(const FieldDescriptor* field)
         return "";
     }
 
-    std::string name = STRING_VIEW_TO_STRING(field->name());
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
     std::string accessName;
 
     if (field->type() == FieldDescriptor::TYPE_ENUM) {
@@ -478,13 +713,24 @@ std::string GetFieldAccessName(const FieldDescriptor* field)
 }
 
 /**
+ * 生成message对应接口名
+ * 
+ * @param msgName
+ * @return
+ */
+std::string GetInterfaceName(std::string_view msgName)
+{
+    return std::string("I") + GetArkTSSafeIdentifier(msgName);
+}
+
+/**
  * 打印单个字段的关键信息，便于调试或生成日志。
  * 
  * @param field
  */
 void PrintProcessField(const FieldDescriptor* field)
 {
-    std::string name = SanitizeIdentifier(field->name());
+    std::string name = STRING_VIEW_TO_STRING(field->name());
     std::string type = MapProtoTypeToArkTS(field);
     std::string defaultValue = field->has_default_value() ? DefaultValue(field) : "None";
 
@@ -545,25 +791,24 @@ std::string GetEnumValuesCondition(const FieldDescriptor* field, std::string par
 /**
  * 生成外部 imports（包括 collections 与依赖文件 imports）。
  * 
- * @param printer
+ * @param root
  * @param file
  */
-void Generator::GenerateImports(io::Printer& printer, const FileDescriptor* file) const
+void Generator::GenerateImports(PbFileNode* root, const FileDescriptor* file) const
 {
     bool needCollections = NeedsCollections(file);
-    if (needCollections) {
-        printer.Print("import { collections } from '@kit.ArkTS';\n");
+    if (needCollections && g_options.sendable) {
+        root->AddImport("collections", "@kit.ArkTS");
     }
 
     std::set<std::string> imported;
     for (int i = 0; i < file->dependency_count(); ++i) {
         const FileDescriptor* dep = file->dependency(i);
-        if (!dep) continue;
-
+        if (!dep) {
+            continue;
+        }
         std::string depFile = StripProtoSuffix(dep->name());
         std::string alias = GetProtoModuleName(dep);
-
-        // 获取 package
         std::string package = STRING_VIEW_TO_STRING(dep->package());
         if (!package.empty()) {
             size_t dotPos = package.find('.');
@@ -571,15 +816,11 @@ void Generator::GenerateImports(io::Printer& printer, const FileDescriptor* file
                 package = package.substr(0, dotPos);
             }
             alias = package;
-
-            // 防止重复导入
             if (imported.count(alias) == 0) {
-                printer.Print("import { $alias$ } from './$file$';\n", "alias", alias, "file", depFile);
+                root->AddImport(alias, "./" + depFile);
                 imported.insert(alias);
             }
-        }
-        else {
-            // 无 package，导入所有顶层 message 名称
+        } else {
             std::vector<std::string> msgNames;
             for (int j = 0; j < dep->message_type_count(); ++j) {
                 const Descriptor* msg = dep->message_type(j);
@@ -587,113 +828,107 @@ void Generator::GenerateImports(io::Printer& printer, const FileDescriptor* file
                     msgNames.push_back(STRING_VIEW_TO_STRING(msg->name()));
                 }
             }
-
-            if (!msgNames.empty()) {
+            if (!msgNames.empty() && imported.count(depFile) == 0) {
                 std::string joined;
                 for (size_t k = 0; k < msgNames.size(); ++k) {
-                    if (k > 0) {
-                        joined += ", ";
-                    }
+                    if (k) joined += ", ";
                     joined += msgNames[k];
                 }
-
-                if (imported.count(depFile) == 0) {
-                    printer.Print("import { $msgs$ } from './$file$';\n", "msgs", joined, "file", depFile);
-                    imported.insert(depFile);
-                }
+                root->AddImport(joined, "./" + depFile);
+                imported.insert(depFile);
             }
         }
     }
-
-    // TODO：等待修改为真正的Native动态库
-    printer.Print("import { encode } from './protobuf';\n");
-    printer.Print("import { decode } from './protobuf';\n");
-    printer.Print("\n");
+    // TODO:换为真正的 protobuf native 库
+    root->AddImport("encode", "./protobuf");
+    root->AddImport("decode", "./protobuf");
+    root->AddImport("addFileDescriptor", "./protobuf");
+    root->AddText("");
 }
 
 /**
- * 生成 package 对应的 export namespace ... {
+ * 根据 proto 文件的 package 信息，生成对应的命名空间节点树（namespace tree）。
  * 
- * @param printer
+ * @param root
  * @param file
- * @param outNsParts
+ * @return
  */
-void Generator::GeneratePackageNamespaceBegin(io::Printer& printer, const FileDescriptor* file,
-                                              std::vector<std::string>& outNsParts) const
+std::vector<PbNsNode*> Generator::GeneratePackageNamespace(PbFileNode* root, const FileDescriptor* file) const
 {
-    std::string pkg = STRING_VIEW_TO_STRING(file->package());
-    outNsParts.clear();
-    if (!pkg.empty()) {
-        std::stringstream ss(pkg);
-        std::string part;
-        while (std::getline(ss, part, '.')) {
-            outNsParts.push_back(part);
-        }
-        for (const auto& ns : outNsParts) {
-            printer.Print("export namespace $ns$ {\n", "ns", ns);
-            printer.Indent();
-        }
+    std::vector<PbNsNode*> created;
+    if (!root || !file) {
+        return created;
     }
-}
 
-/**
- * 生成 package namespace 结束（与 Begin 对应）
- * 
- * @param printer
- * @param nsParts
- */
-void Generator::GeneratePackageNamespaceEnd(io::Printer& printer, const std::vector<std::string>& nsParts) const
-{
-    if (!nsParts.empty()) {
-        for (size_t i = 0; i < nsParts.size(); ++i) {
-            printer.Outdent();
-            printer.Print("}\n");
-        }
+    const std::string packageName = STRING_VIEW_TO_STRING(file->package());
+    if (packageName.empty()) {
+        return created;
     }
+
+    PbNsNode* currentParent = nullptr; // 当前父节点
+    std::stringstream ss(packageName);
+    std::string nsPart;
+
+    while (std::getline(ss, nsPart, '.')) {
+        if (!currentParent) {
+            // 第一层 namespace 挂在 root（PbFileNode）下
+            currentParent = root->AddNamespace(nsPart);
+        } else {
+            // 后续层挂在上一层 namespace 下
+            currentParent = currentParent->AddNamespace(nsPart);
+        }
+
+        if (!currentParent) {
+            break; // 安全检查
+        }
+        created.push_back(currentParent);
+    }
+
+    return created;
 }
 
 /**
  * 根据 protobuf 的枚举描述（EnumDescriptor），输出对应的 ArkTS 枚举声明
  * 
- * @param printer
+ * @param parent
  * @param enm
  */
-void Generator::GenerateEnumDefinition(io::Printer& printer, const EnumDescriptor* enm) const
+void Generator::GenerateEnumDefinition(PbBaseNodeTree* parent, const EnumDescriptor* enm) const
 {
-    printer.Print("export enum $name$ {\n", "name", STRING_VIEW_TO_STRING(enm->name()));
-    printer.Indent();
-
+    PbEnumNode* enumNode = AddEnumSafe(parent, STRING_VIEW_TO_STRING(enm->name()));
+    if (!enumNode) {
+        // TODO throw
+        LOG("AddEnumSafe failed");
+    }
     for (int i = 0; i < enm->value_count(); ++i) {
         const EnumValueDescriptor* val = enm->value(i);
-        printer.Print("$value$ = $num$", "value", val->name(), "num", std::to_string(val->number()));
-        printer.Print(i == enm->value_count() - 1 ? "\n" : ",\n");
+        enumNode->AddValue(STRING_VIEW_TO_STRING(val->name()), val->number());
     }
-
-    printer.Outdent();
-    printer.Print("}\n");
 }
 
 /**
  * 遍历当前文件中的所有枚举类型，为每个枚举调用 GenerateEnumDefinition，输出对应的 ArkTS 枚举声明。
- *
- * @param printer
+ * 
+ * @param parent
  * @param file
  */
-void Generator::GenerateFileLevelEnums(io::Printer& printer, const FileDescriptor* file) const
+void Generator::GenerateFileLevelEnums(PbBaseNodeTree* parent, const FileDescriptor* file) const
 {
     for (int i = 0; i < file->enum_type_count(); ++i) {
-        GenerateEnumDefinition(printer, file->enum_type(i));
-        printer.Print("\n");
+        GenerateEnumDefinition(parent, file->enum_type(i));
+    }
+    if (file->enum_type_count() != 0) {
+        parent->AddText("");
     }
 }
 
 /**
  * 生成嵌套类型（包括 message 与 enum，使用 namespace 包裹）
  * 
- * @param printer
+ * @param parent
  * @param msg
  */
-void Generator::GenerateNestedTypes(io::Printer& printer, const Descriptor* msg) const
+void Generator::GenerateNestedTypes(PbBaseNodeTree* parent, const Descriptor* msg) const
 {
     bool hasNested = false;
 
@@ -706,6 +941,9 @@ void Generator::GenerateNestedTypes(io::Printer& printer, const Descriptor* msg)
         }
     }
     if (msg->enum_type_count() > 0) {
+        if (g_options.sendable == true) {
+            LOG("Error! The 'Sendable' annotation cannot be applied to nested types.");
+        }
         hasNested = true;
     }
 
@@ -714,14 +952,12 @@ void Generator::GenerateNestedTypes(io::Printer& printer, const Descriptor* msg)
     }
 
     // 打开父级 namespace（以 Parent 名称为 namespace）
-    printer.Print("export namespace $Msg$ {\n", "Msg", STRING_VIEW_TO_STRING(msg->name()));
-    printer.Indent();
+    PbNsNode* messageNamespaceNode = AddNamespaceSafe(parent, GetArkTSSafeIdentifier(msg->name()));
 
     // === 先生成嵌套 Enum ===
     for (int i = 0; i < msg->enum_type_count(); ++i) {
         const EnumDescriptor* enumDesc = msg->enum_type(i);
-        GenerateEnumDefinition(printer, enumDesc);  // 调用已有的 enum 生成函数
-        printer.Print("\n");
+        GenerateEnumDefinition(messageNamespaceNode, enumDesc);
     }
 
     // === 再生成嵌套 Message ===
@@ -730,61 +966,163 @@ void Generator::GenerateNestedTypes(io::Printer& printer, const Descriptor* msg)
         if (nested->options().map_entry()) {
             continue; // 跳过 map_entry
         }
-        GenerateMessage(printer, nested); // 递归生成嵌套类型
+        GenerateMessage(messageNamespaceNode, nested);
     }
-
-    printer.Outdent();
-    printer.Print("}\n\n");
 }
 
 /**
  * 构造函数生成
  * 
- * @param printer
+ * @param classNode
  * @param msg
  * @param requiredFields
  */
-void Generator::GenerateConstructorForMessage(io::Printer& printer, const Descriptor* msg,
+void Generator::GenerateConstructorForMessage(PbClassNode* classNode, const Descriptor* msg,
                                               const std::vector<const FieldDescriptor*>& requiredFields) const
 {
-    printer.Print("\nconstructor(properties?: $Msg$) {\n", "Msg", STRING_VIEW_TO_STRING(msg->name()));
-    printer.Indent();
+    const std::string typeName = STRING_VIEW_TO_STRING(msg->name());
+    std::string ifaceTypeName = GetInterfaceName(msg->name());
+    std::string param = "properties";
     
-    // 初始化每个字段的默认值
-    printer.Print("if (properties !== undefined) {\n");
-    printer.Indent();
+    PbFunNode* constructorFunc = classNode->AddMethod("constructor", "void", "");
+    constructorFunc->AddParam(param, ifaceTypeName, true);
     
+    std::ostringstream constructorBody;
+    constructorBody << "if (" + param + " !== undefined) {\n";
     // 检查必填字段
     if (!requiredFields.empty()) {
-        printer.Print("$Msg$.checkRequiredFields(properties);\n", "Msg", STRING_VIEW_TO_STRING(msg->name()));
+        constructorBody << "  " + STRING_VIEW_TO_STRING(msg->name()) + ".checkRequiredFields(" + param + ");\n";
     }
     
     // 遍历所有字段
     for (int i = 0; i < msg->field_count(); ++i) {
         const FieldDescriptor* field = msg->field(i);
-        const std::string fieldName = STRING_VIEW_TO_STRING(field->name());
-        printer.Print("this.$name$ = properties.$name$;\n", "name", fieldName);
+        const std::string fieldName = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+        constructorBody << "  this." + fieldName + " = " + param + "." + fieldName + ";\n";
     }
 
-    printer.Outdent();
-    printer.Print("}\n");
-
+    constructorBody << "}\n";
     // 完成构造函数部分
-    printer.Outdent();
-    printer.Print("}\n\n");
+    constructorFunc->SetBody(constructorBody.str());
+}
+
+/**
+ * 处理 required 类型 enum
+ * 
+ * @param classNode
+ * @param field
+ * @param defaultNum
+ * @param param
+ * @param enumValuesCondition
+ */
+void DealWithRequiredEnumField(PbClassNode* classNode, const FieldDescriptor* field, int defaultNum, std::string param, 
+                          std::string enumValuesCondition)
+{
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+    std::string _name = "_" + name;
+    
+    classNode->AddProperty(_name, ENUMTYPE, "private", false,
+                           std::to_string(defaultNum));
+
+    PbFunNode* getFunc = classNode->AddMethod(name, ENUMTYPE, "get");
+    std::ostringstream getBody;
+    getBody << "return this." << _name << ";";
+    getFunc->SetBody(getBody.str());
+
+    PbFunNode* setFunc = classNode->AddMethod(name, "void", "set");
+    setFunc->AddParam(param, ENUMTYPE, false);
+    std::ostringstream setBody;
+    setBody << "if (" + enumValuesCondition + ") {\n"
+            << "  throw new Error('invalid enum code');\n"
+            << "}\n"
+            << "this." + _name + " = " + param + ";";
+    setFunc->SetBody(setBody.str());
+}
+
+/**
+ * 处理 optional 类型 enum
+ * 
+ * @param classNode
+ * @param field
+ * @param defaultNum
+ * @param param
+ * @param enumValuesCondition
+ */
+void DealWithOptionalEnumField(PbClassNode* classNode, const FieldDescriptor* field, int defaultNum, std::string param, 
+                          std::string enumValuesCondition)
+{
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+    std::string _name = "_" + name;
+
+    classNode->AddProperty(_name, ENUMTYPE, "private", true, "");
+
+    PbFunNode* getFunc = classNode->AddMethod(name, ENUMTYPE + " | undefined", "get");
+    std::ostringstream getBody;
+    getBody << "return this." << _name << " === undefined ? " << std::to_string(defaultNum) << " : this." <<
+                                                                                                        _name << ";";
+    getFunc->SetBody(getBody.str());
+
+    PbFunNode* setFunc = classNode->AddMethod(name, "void", "set");
+    setFunc->AddParam(param, ENUMTYPE + " | undefined", false);
+    std::ostringstream setBody;
+    setBody << "if (" + param + " !== undefined && (" + enumValuesCondition + ")) {\n"
+            << "  throw new Error('invalid enum code');\n"
+            << "}\n"
+            << "this." + _name + " = " + param + ";";
+    setFunc->SetBody(setBody.str());
+
+    if (field->has_presence()) {
+        PbFunNode* hasFunc = classNode->AddMethod(ToCamelCase("has_" + name), "boolean", "public");
+        std::ostringstream hasBody;
+        hasBody << "return this." << _name << " !== undefined;";
+        hasFunc->SetBody(hasBody.str());
+    }
+}
+
+/**
+ * 处理 repeated 类型 enum
+ * 
+ * @param classNode
+ * @param field
+ */
+void DealWithRepeatedEnumField(PbClassNode* classNode, const FieldDescriptor* field)
+{
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+    std::string _name = "_" + name;
+
+    std::string enumArrayType = GetArrayType() + "<number>";
+    classNode->AddProperty(_name, enumArrayType, "private", false, DefaultValue(field));
+
+    PbFunNode* getFunc = classNode->AddMethod(name, enumArrayType, "get");
+    std::ostringstream getBody;
+    getBody << "return this." << _name << ";";
+    getFunc->SetBody(getBody.str());
+    
+    PbFunNode* setFunc = classNode->AddMethod(name, "void", "set");
+    std::string outerParam = "values";
+    std::string param = "code";
+    std::string enumValuesCondition = GetEnumValuesCondition(field, param);
+    setFunc->AddParam(outerParam, enumArrayType, false);
+    std::ostringstream setBody;
+    setBody << "if (" + outerParam + " !== undefined) {\n"
+            << "  for (let " + param + " of " + outerParam + ") {\n"
+            << "    if (" + enumValuesCondition + ") {\n"
+            << "      throw new Error('invalid enum code');\n"
+            << "    }\n"
+            << "  }\n"
+            << "  this." + _name + " = " + outerParam + ";\n"
+            << "}\n";
+    setFunc->SetBody(setBody.str());
 }
 
 /**
  * 根据枚举字段的 required、optional、repeated 属性，生成对应的成员变量、getter/setter 方法及枚举值合法性检查逻辑。
  * 
- * @param printer
+ * @param classNode
  * @param field
  */
-void Generator::GenerateEnumField(io::Printer& printer, const FieldDescriptor* field) const
+void Generator::GenerateEnumField(PbClassNode* classNode, const FieldDescriptor* field) const
 {
-    std::string name = SanitizeIdentifier(field->name());
-    std::string _name = "_" + name;
-    std::string enumName = GetQualifiedEnumName(field->enum_type());
     const EnumDescriptor* enm = field->enum_type();
 
     int defaultNum = 0;
@@ -794,202 +1132,156 @@ void Generator::GenerateEnumField(io::Printer& printer, const FieldDescriptor* f
         defaultNum = enm->value(0)->number();
     }
 
-    std::string parameter = "code";
+    std::string param = "code";
     // 枚举值合法性检查条件，例如：code !== 0 && code !== 1 && code !== 2
-    std::string enumValuesCondition = GetEnumValuesCondition(field, parameter);
-
+    std::string enumValuesCondition = GetEnumValuesCondition(field, param);
+    
     // ======== REQUIRED ========
     if (field->is_required()) {
-        printer.Print("private $_name$: number = $def$;\n", "_name", _name, "def", std::to_string(defaultNum));
-
-        printer.Print(
-            "get $name$(): number {\n"
-            "  return this.$_name$;\n"
-            "}\n\n",
-            "name", name, "_name", _name);
-
-        printer.Print(
-            "set $name$($parameter$: number) {\n"
-            "  if (" + enumValuesCondition + ") {\n"
-            "    throw new Error('invalid enum value');\n"
-            "  }\n"
-            "  this.$_name$ = $parameter$;\n"
-            "}\n\n",
-            "name", name, "_name", _name, "parameter", parameter);
+        DealWithRequiredEnumField(classNode, field, defaultNum, param,
+                                  enumValuesCondition);
     }
     // ======== OPTIONAL ========
     else if (field->is_optional()) {
-        printer.Print("private $_name$?: number;\n", "_name", _name);
-
-        printer.Print(
-            "get $name$(): number | undefined {\n"
-            "  return this.$_name$ === undefined ? $default$ : this.$_name$;\n"
-            "}\n\n",
-            "name", name, "_name", _name, "default", std::to_string(defaultNum));
-
-        printer.Print(
-            "set $name$(code: number | undefined) {\n"
-            "  if (code !== undefined && (" + enumValuesCondition + ")) {\n"
-            "    throw new Error('invalid enum code');\n"
-            "  }\n"
-            "  this.$_name$ = code;\n"
-            "}\n\n",
-            "name", name, "_name", _name);
-
-        if (field->has_presence()) {
-            printer.Print(
-                "public has$name$(): boolean {\n"
-                "  return this.$_name$ !== undefined;\n"
-                "}\n\n",
-                "name", name, "_name", _name);
-        }
+        DealWithOptionalEnumField(classNode, field, defaultNum, param,
+                                  enumValuesCondition);
     }
     // ======== REPEATED ========
     else if (field->is_repeated()) {
-        printer.Print("private $_name$: collections.Array<number> = $default$;\n",  "_name", _name, "default", DefaultValue(field));
-
-        printer.Print(
-            "get $name$(): collections.Array<number> {\n"
-            "  return this.$_name$;\n"
-            "}\n\n",
-            "name", name, "_name", _name);
-
-        printer.Print(
-            "set $name$(values: collections.Array<number>) {\n"
-            "  if (values !== undefined) {\n"
-            "    for (let code of values) {\n"
-            "      if (" + enumValuesCondition + ") {\n"
-            "        throw new Error('invalid enum code');\n"
-            "      }\n"
-            "    }\n"
-            "    this.$_name$ = values;\n"
-            "  }\n"
-            "}\n\n",
-            "name", name, "_name", _name);
+        DealWithRepeatedEnumField(classNode, field);
     }
 }
 
 /**
  * 生成 map 类型字段的 ArkTS 成员定义代码。
  * 
- * @param printer
+ * @param classNode
  * @param field
  */
-void Generator::GenerateMapField(io::Printer& printer, const FieldDescriptor* field) const
+void Generator::GenerateMapField(PbClassNode* classNode, const FieldDescriptor* field) const
 {
-    std::string name = SanitizeIdentifier(field->name());
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
     std::string type = MapProtoTypeToArkTS(field);
+    std::string mapType = GetMapType();
     
     const Descriptor* entry = field->message_type();
-    const FieldDescriptor* key_field = entry->map_key();
-    const FieldDescriptor* val_field = entry->map_value();
+    const FieldDescriptor* keyField = entry->map_key();
+    const FieldDescriptor* valField = entry->map_value();
     
-    if (val_field->type() == FieldDescriptor::TYPE_ENUM) {
+    if (valField->type() == FieldDescriptor::TYPE_ENUM) {
         std::string _name = "_" + name;
-        std::string keyType  = MapProtoTypeToArkTS(key_field);
-        printer.Print("private $_name$: $type$ = $default$;\n", "_name", _name, "type", type, "default", DefaultValue(field));
-        printer.Print(
-            "get $name$(): collections.Map<$keyType$, number> {\n"
-            "  return this.$_name$;\n"
-            "}\n\n",
-            "name", name, "keyType", keyType, "_name", _name);
-
-        printer.Print(
-            "set $name$(enumMap: collections.Map<$keyType$, number>) {\n"
-            "  if (enumMap !== undefined) {\n"
-            "    enumMap.forEach((code: number, key: $keyType$) => {\n"
-            "      if (" + GetEnumValuesCondition(val_field, "code") + ") {\n"
-            "        throw new Error('invalid enum code');\n"
-            "      }\n"
-            "    });\n"
-            "    this.$_name$ = enumMap;\n"
-            "  }\n"
-            "}\n\n",
-            "name", name, "keyType", keyType, "_name", _name);
+        std::string keyType  = MapProtoTypeToArkTS(keyField);
+        classNode->AddProperty(_name, type, "private", false, DefaultValue(field));
+        std::string getReturnType = "" + mapType + "<" + keyType + ", " + ENUMTYPE + ">";
+        PbFunNode* getFunc = classNode->AddMethod(name, getReturnType, "get");
+        std::ostringstream getBody;
+        getBody << "return this." << _name << ";";
+        getFunc->SetBody(getBody.str());
+        
+        PbFunNode* setFunc = classNode->AddMethod(name, "void", "set");
+        std::string outerParam = "enumMap";
+        std::string param = "code";
+        setFunc->AddParam(outerParam, getReturnType, false);
+        std::ostringstream setBody;
+        setBody << "if (" + outerParam + " !== undefined) {\n"
+                << "  " + outerParam + ".forEach((" + param + ": " + ENUMTYPE + ", key: " + keyType + ") => {\n"
+                << "    if (" + GetEnumValuesCondition(valField, "code") + ") {\n"
+                << "      throw new Error('invalid enum code');\n"
+                << "    }\n"
+                << "  });\n"
+                << "  this." + _name + " = " + outerParam + ";\n"
+                << "}\n";
+        setFunc->SetBody(setBody.str());
     } else {
-        printer.Print("$name$: $type$ = $default$;\n", "name", name, "type", type, "default", DefaultValue(field));
+        classNode->AddProperty(name, type, "", false, DefaultValue(field));
     }
-    
 }
 
 /**
  * 生成 repeated 类型字段的 ArkTS 成员定义代码。
  * 
- * @param printer
+ * @param classNode
  * @param field
  */
-void Generator::GenerateRepeatedField(io::Printer& printer, const FieldDescriptor* field) const
+void Generator::GenerateRepeatedField(PbClassNode* classNode, const FieldDescriptor* field) const
 {
-    std::string name = SanitizeIdentifier(field->name());
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
     std::string type = MapProtoTypeToArkTS(field);
-    printer.Print("$name$: $type$ = $default$;\n", "name", name, "type", type, "default", DefaultValue(field));
+    classNode->AddProperty(name, type, "", false, DefaultValue(field));
 }
 
 /**
  * 生成 optional 类型字段的 ArkTS 成员定义代码。
  * 
- * @param printer
+ * @param classNode
  * @param field
  */
-void Generator::GenerateOptionalField(io::Printer& printer, const FieldDescriptor* field) const
+void Generator::GenerateOptionalField(PbClassNode* classNode, const FieldDescriptor* field) const
 {
-    std::string name = SanitizeIdentifier(field->name());
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
     std::string type = MapProtoTypeToArkTS(field);
     if (field->has_presence()) {
         std::string _name = "_" + name;
-        printer.Print("private $_name$?: $type$;\n", "_name", _name, "type", type);
-        printer.Print(
-            "get $name$(): $type$ | undefined {\n"
-            "  return this.$_name$ === undefined ? $default$ : this.$_name$;\n"
-            "}\n\n",
-            "name", name, "_name", _name, "type", type, "default", DefaultValue(field));
-        printer.Print(
-            "set $name$(value: $type$ | undefined) {\n"
-            "  this.$_name$ = value;\n"
-            "}\n\n",
-            "name", name, "_name", _name, "type", type);
-        printer.Print("public has$name$(): boolean {\n  return this.$_name$ !== undefined;\n}\n\n", "name", name, "_name", _name);
+        
+        classNode->AddProperty(_name, type, "private", true, "");
+        
+        PbFunNode* getFunc = classNode->AddMethod(name, type + " | undefined", "get");
+        std::ostringstream getBody;
+        getBody << "return this." << _name << " === undefined ? " << DefaultValue(field) << " : this." << _name << ";";
+        getFunc->SetBody(getBody.str());
+        
+        PbFunNode* setFunc = classNode->AddMethod(name, "void", "set");
+        std::string param = "value";
+        setFunc->AddParam(param, type + " | undefined", false);
+        std::ostringstream setBody;
+        setBody << "this." + _name + " = " + param + ";";
+        setFunc->SetBody(setBody.str());
+        
+        PbFunNode* hasFunc = classNode->AddMethod(ToCamelCase("has_" + name), "boolean", "public");
+        std::ostringstream hasBody;
+        hasBody << "return this." << _name << " !== undefined;";
+        hasFunc->SetBody(hasBody.str());
     } else {
-        printer.Print("$name$?: $type$ = $default$;\n", "name", name, "type", type, "default", DefaultValue(field));
+        classNode->AddProperty(name, type, "", true, DefaultValue(field));
     }
 }
 
 /**
  * 根据字段类型（map、enum、repeated、required、optional）分别调用对应生成逻辑，输出成员变量及其默认值、访问器等定义。
  * 
- * @param printer
+ * @param classNode
  * @param field
  */
-void Generator::GenerateFieldDeclaration(io::Printer& printer, const FieldDescriptor* field) const
+void Generator::GenerateFieldDeclaration(PbClassNode* classNode, const FieldDescriptor* field) const
 {
     if (!field) {
         return;
     }
     
-    std::string name = SanitizeIdentifier(field->name());
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
     std::string type = MapProtoTypeToArkTS(field);
 
     // Field labels (required/optional/repeated) are not allowed on map fields
     if (field->is_map()) {
-        GenerateMapField(printer, field);
+        GenerateMapField(classNode, field);
         return ;
     }
     // enum is special
     if (field->enum_type()) {
-        GenerateEnumField(printer, field);
+        GenerateEnumField(classNode, field);
         return ;
     }
     // repeated
     if (field->is_repeated()) {
-        GenerateRepeatedField(printer, field);
+        GenerateRepeatedField(classNode, field);
     }
     // required
     else if (field->is_required()) {
-        printer.Print("$name$: $type$ = $default$;\n", "name", name, "type", type, "default", DefaultValue(field));
+        classNode->AddProperty(name, type, "", false, DefaultValue(field));
     }
     // singular and optional
     else if (field->is_optional()) {
-        GenerateOptionalField(printer, field);
+        GenerateOptionalField(classNode, field);
     }
     // unknown field
     else {
@@ -1000,78 +1292,269 @@ void Generator::GenerateFieldDeclaration(io::Printer& printer, const FieldDescri
 /**
  * 生成 ArkTS 端的必填字段检查方法。该方法会在运行时验证指定对象中所有 required 字段是否已定义。
  * 
- * @param printer
+ * @param classNode
  * @param msg
  * @param requiredFields
  */
-void Generator::GenerateCheckRequiredFields(io::Printer& printer, const Descriptor* msg,
+void Generator::GenerateCheckRequiredFields(PbClassNode* classNode, const Descriptor* msg,
                                             const std::vector<const FieldDescriptor*>& requiredFields) const
 {
     if (requiredFields.empty()) {
         return;
     }
     
-    printer.Print("private static checkRequiredFields(obj: ESObject): void {\n");
-    printer.Indent();
+    std::string param = "obj";
+    PbFunNode* checkRequiredFieldsFunc = classNode->AddMethod("checkRequiredFields", "void", 
+                                                              "private static");
+    checkRequiredFieldsFunc->AddParam(param, "ESObject", false);
+    
+    std::ostringstream checkRequiredFieldsBody;
     for (const auto* field : requiredFields) {
-        std::string name = STRING_VIEW_TO_STRING(field->name());
+        std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
         std::string accessName = GetFieldAccessName(field);
         
-        printer.Print(
-            "if (obj['$accessName$'] === undefined) {\n"
-            "  throw new Error(\"Required field '$name$' is missing\");\n"
-            "}\n",
-            "accessName", accessName, "name", name);
+        checkRequiredFieldsBody << "if (" + param + "['" + accessName + "'] === undefined) {\n"
+                                << "  throw new Error(\"Required field '" + name + "' is missing\");\n"
+                                << "}\n";
     }
-    printer.Outdent();
-    printer.Print("}\n");
-    printer.Print("\n");
+    
+    checkRequiredFieldsFunc->SetBody(checkRequiredFieldsBody.str());
 }
 
 /**
  * 生成 ArkTS 端的 encode 静态方法。该方法用于将指定的 message 实例编码为 ArrayBuffer。
  * 
- * @param printer
+ * @param classNode
  * @param msg
  * @param requiredFields
  */
-void Generator::GenerateEncodeMethod(io::Printer& printer, const Descriptor* msg, const std::vector<const FieldDescriptor*>& requiredFields) const
+void Generator::GenerateEncodeMethod(PbClassNode* classNode, const Descriptor* msg,
+                                     const std::vector<const FieldDescriptor*>& requiredFields) const
 {
-    const std::string typeName = STRING_VIEW_TO_STRING(msg->name());
-    printer.Print("public static encode(message: $typeName$): ArrayBuffer {\n", "typeName", typeName);
-    printer.Print("  return encode(message, $typeName$.DESC_BASE64, $typeName$.getTypeUrl());\n", "typeName", typeName);
-    printer.Print("}\n");
-    printer.Print("\n");
+    const std::string typeName = GetArkTSSafeIdentifier(msg->name());
+    std::string ifaceTypeName = GetInterfaceName(msg->name());
+    std::string param = "message";
+    
+    PbFunNode* encodeFunc = classNode->AddMethod("encode", "ArrayBuffer", "public static");
+    encodeFunc->AddParam(param, ifaceTypeName, false);
+    
+    std::ostringstream encodeBody;
+    encodeBody << "return encode(" + param + ", " + typeName + ".getTypeUrl());\n";
+
+    encodeFunc->SetBody(encodeBody.str());
 }
 
 /**
  * 该方法用于根据可选的属性对象创建并返回当前 message 类型的实例。
  * 
- * @param printer
+ * @param classNode
  * @param msg
  */
-void Generator::GenerateCreateMethod(io::Printer& printer, const Descriptor* msg) const
+void Generator::GenerateCreateMethod(PbClassNode* classNode, const Descriptor* msg) const
 {
-    const std::string typeName = STRING_VIEW_TO_STRING(msg->name());
-    printer.Print("public static create(properties?: $typeName$): $typeName$ {\n", "typeName", typeName);
-    printer.Print("  return new $typeName$(properties);\n", "typeName", typeName);
-    printer.Print("}\n");
-    printer.Print("\n");
+    const std::string typeName = GetArkTSSafeIdentifier(msg->name());
+    std::string ifaceTypeName = GetInterfaceName(msg->name());
+    std::string param = "properties";
+    
+    PbFunNode* createFunc = classNode->AddMethod("create", typeName, "public static");
+    createFunc->AddParam(param, ifaceTypeName, true);
+
+    std::ostringstream createBody;
+    createBody << "return new " + typeName + "(" + param + ");\n";
+
+    createFunc->SetBody(createBody.str());
+}
+
+/**
+ * verify map type field
+ * 
+ * @param verifyBody
+ * @param field
+ * @param param
+ */
+void VerifyWithMapType(std::ostringstream &verifyBody, const FieldDescriptor* field, std::string param)
+{
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+    std::string accessName = GetFieldAccessName(field);
+    const Descriptor* entry = field->message_type();
+    const FieldDescriptor* keyField = entry->map_key();
+    const FieldDescriptor* valField = entry->map_value();
+
+    verifyBody << "if (keys.includes('" + accessName + "')) {\n" << "  if (!(" + param + "['" + accessName +
+        "'] instanceof " + GetMapType() + ")) return '" + name + ": " + GetMapType() + " expected';\n"
+        << "  try {\n"
+        << "    " + param + "['" + accessName + "'].forEach((value: ESObject, key: ESObject) => {\n";
+    // 键检查
+    std::string keyType = MapProtoScalarTypeToArkTS(keyField);
+    verifyBody << "      if (typeof key !== '" + keyType + "') throw new Error('" + name +
+        ": map key string expected');\n";
+    // 值检查
+    if (valField->type() == FieldDescriptor::TYPE_MESSAGE) {
+        std::string nestedValType = GetMessageFullNameWithNamespace(valField->message_type());
+        verifyBody << "      const err = " + nestedValType + ".verify(value);\n";
+        verifyBody << "      if (err) throw new Error('" + name + ": ' + err);\n";
+    } else if (valField->type() == FieldDescriptor::TYPE_ENUM) {
+        std::string enumName = GetEnumFullNameWithNamespace(valField->enum_type());
+        verifyBody << "      const _vals = Object.values(" + enumName + ").filter(v => typeof v === 'number');\n";
+        verifyBody << "      if (!_vals.includes(value)) throw new Error('" + name + ": map value enum expected');\n";
+    } else if (valField->type() == FieldDescriptor::TYPE_BYTES) {
+        verifyBody << "      if (!(value instanceof " + GetUint8ArrayType() + ")) throw new Error('" + name +
+            ": map value " + GetUint8ArrayType() + " expected');\n";
+    } else {
+        std::string valType = MapProtoTypeToArkTS(valField);
+        verifyBody << "      if (typeof value !== '" + valType + "') throw new Error('" + name + ": map value " +
+            valType + " expected');\n";
+    }
+    verifyBody << "    });\n";
+    verifyBody << "  } catch (error) { return error.message; }\n";
+    verifyBody << "}\n";
+}
+
+/**
+ * verify repeated type field
+ * 
+ * @param verifyBody
+ * @param field
+ * @param param
+ */
+void VerifyWithRepeatedType(std::ostringstream &verifyBody, const FieldDescriptor* field, std::string param)
+{
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+    std::string accessName = GetFieldAccessName(field);
+    
+    verifyBody << "if (keys.includes('" + accessName + "')) {\n";
+    verifyBody << "  if (!(" + param + "['" + accessName + "'] instanceof " + GetArrayType() + ")) return '" + name +
+        ": " + GetArrayType() + " expected';\n";
+    if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
+        std::string nestedType = GetMessageFullNameWithNamespace(field->message_type());
+        verifyBody << "  for (let i = 0; i < obj['" + accessName + "'].length; i++) {\n";
+        verifyBody << "    const err = " + nestedType + ".verify(" + param + "['" + accessName + "'][i]);\n";
+        verifyBody << "    if (err) return '" + name + ".' + err;\n";
+        verifyBody << "  }\n";
+    } else if (field->type() == FieldDescriptor::TYPE_ENUM) {
+        std::string enumName = GetEnumFullNameWithNamespace(field->enum_type());
+        verifyBody << "  const _vals = Object.values(" + enumName + ").filter(v => typeof v === 'number');\n";
+        verifyBody << "  for (let i = 0; i < " + param + "['" + accessName + "'].length; i++) {\n";
+        verifyBody << "    if (!_vals.includes(" + param + "['" + accessName + "'][i])) return '" + name +
+            ": enum[] expected';\n";
+        verifyBody << "  }\n";
+    } else if (field->type() == FieldDescriptor::TYPE_BYTES) {
+        verifyBody << "  for (let i = 0; i < " + param + "['" + accessName + "'].length; i++) {\n";
+        verifyBody << "    if (!(" + param + "['" + accessName + "'][i] instanceof " + GetUint8ArrayType() +
+            ")) return '" + name + ": " + GetUint8ArrayType() + " expected';\n";
+        verifyBody << "  }\n";
+    } else {
+        verifyBody << "  for (let i = 0; i < " + param + "['" + accessName + "'].length; i++) {\n";
+        verifyBody << "    if (typeof " + param + "['" + accessName + "'][i] !== '" +
+            MapProtoScalarTypeToArkTS(field) + "') return '" + name + ": " +
+            MapProtoScalarTypeToArkTS(field) + "[] expected';\n";
+        verifyBody << "  }\n";
+    }
+    verifyBody << "}\n";
+}
+
+/**
+ * verify required type field
+ * 
+ * @param verifyBody
+ * @param field
+ * @param param
+ */
+void VerifyWithRequiredType(std::ostringstream &verifyBody, const FieldDescriptor* field, std::string param)
+{
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+    std::string accessName = GetFieldAccessName(field);
+    std::string basicType = MapProtoTypeToArkTS(field);
+    
+    verifyBody << "if (!keys.includes('" + accessName + "')) {\n";
+    verifyBody << "  return '" + name + ": missing required field';\n";
+    verifyBody << "} else {\n";
+
+    switch (field->type()) {
+        case FieldDescriptor::TYPE_MESSAGE: {
+            std::string nestedType = GetMessageFullNameWithNamespace(field->message_type());
+            verifyBody << "  if (typeof " + param + "['" + accessName + "'] !== 'object' || " + param +
+                "['" + accessName + "'] === null) return '" + name + ": object expected';\n";
+            verifyBody << "  const err_" + name + " = " + nestedType + ".verify(" + param + "['" + accessName + "']);\n";
+            verifyBody << "  if (err_" + name + ") return '" + name + ".' + err_" + name + ";\n";
+            break;
+        }
+        case FieldDescriptor::TYPE_ENUM: {
+            std::string enumName = GetEnumFullNameWithNamespace(field->enum_type());
+            verifyBody << "  if (typeof " + param + "['" + accessName + "'] !== 'number') return '" + name +
+                ": enum value expected';\n";
+            verifyBody << "  const _vals = Object.values(" + enumName + ").filter(v => typeof v === 'number');\n";
+            verifyBody << "  if (!_vals.includes(" + param + "['" + accessName + "'])) return '" + name +
+                ": invalid enum value';\n";
+            break;
+        }
+        case FieldDescriptor::TYPE_BYTES:
+            verifyBody << "  if (!(" + param + "['" + accessName + "'] instanceof " + GetUint8ArrayType() + "))\n";
+            verifyBody << "    return '" + name + ": " + GetUint8ArrayType() + " expected';\n";
+            break;
+        default:
+            verifyBody << "  if (typeof " + param + "['" + accessName + "'] !== '" + basicType + "')\n";
+            verifyBody << "    return '" + name + ": " + basicType + " expected';\n";
+            break;
+    }
+    verifyBody << "}\n";
+}
+
+/**
+ * verify singular and optional type field
+ * @param verifyBody
+ * @param field
+ * @param param
+ */
+void VerifyWithSingularAndOptionalType(std::ostringstream &verifyBody, const FieldDescriptor* field, std::string param)
+{
+    std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+    std::string accessName = GetFieldAccessName(field);
+    std::string basicType = MapProtoTypeToArkTS(field);
+    verifyBody << "if (keys.includes('" + accessName + "')) {\n";
+    switch (field->type()) {
+        case FieldDescriptor::TYPE_MESSAGE: {
+            std::string nestedType = GetMessageFullNameWithNamespace(field->message_type());
+            verifyBody << "  const err_" + name + " = " + nestedType + ".verify(" + param + "['" + accessName + "']);\n";
+            verifyBody << "  if (err_" + name + ") return '" + name + ".' + err_" + name + ";\n";
+            break;
+        }
+        case FieldDescriptor::TYPE_ENUM: {
+            std::string enumName = GetEnumFullNameWithNamespace(field->enum_type());
+            verifyBody << "  const _vals = Object.values(" + enumName + ").filter(v => typeof v === 'number');\n";
+            verifyBody << "  if (!_vals.includes(" + param + "['" + accessName + "'])) return '" + name +
+                ": enum value expected';\n";
+            break;
+        }
+        case FieldDescriptor::TYPE_BYTES:
+            verifyBody << "  if (!(" + param + "['" + accessName + "'] instanceof " + GetUint8ArrayType() +
+                ")) return '" + name + ": " + GetUint8ArrayType() + " expected';\n";
+            break;
+        default:
+            verifyBody << "  if (typeof " + param + "['" + accessName + "'] !== '" + basicType + "') return '" + name +
+                ": " + basicType + " expected';\n";
+            break;
+    }
+    verifyBody << "}\n";
 }
 
 /**
  * 生成 ArkTS 端的 verify 静态方法。该方法用于验证传入对象是否符合当前 message 的类型约束，
  * 包括类型检查、必填字段检查、map/repeated/enum/message 等特殊字段的递归校验。
  * 
- * @param printer
+ * @param classNode
  * @param msg
  */
-void Generator::GenerateVerifyMethod(io::Printer& printer, const Descriptor* msg) const
+void Generator::GenerateVerifyMethod(PbClassNode* classNode, const Descriptor* msg) const
 {
-    printer.Print("public static verify(obj: ESObject): string | null {\n");
-    printer.Indent();
-    printer.Print("if (typeof obj !== 'object' || obj === null) return 'object expected';\n");
-    printer.Print("const keys = Object.keys(obj);\n\n");
+    std::string param = "obj";
+    
+    PbFunNode* verifyFunc = classNode->AddMethod("verify", "string | null", "public static");
+    verifyFunc->AddParam(param, "ESObject", false);
+    
+    std::ostringstream verifyBody;
+    verifyBody << "if (typeof " + param + " !== 'object' || " + param + " === null) return 'object expected';\n"
+                << "const keys = Object.keys(" + param + ");\n";
 
     for (int i = 0; i < msg->field_count(); ++i) {
         const FieldDescriptor* field = msg->field(i);
@@ -1079,310 +1562,121 @@ void Generator::GenerateVerifyMethod(io::Printer& printer, const Descriptor* msg
             continue;
         }
 
-        std::string name = STRING_VIEW_TO_STRING(field->name());
+        std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
         std::string accessName = GetFieldAccessName(field);
         std::string basicType = MapProtoTypeToArkTS(field);
-
+        
         // ========== map ==========
         if (field->is_map()) {
-            const Descriptor* entry = field->message_type();
-            const FieldDescriptor* key_field = entry->map_key();
-            const FieldDescriptor* val_field = entry->map_value();
-
-            printer.Print("if (keys.includes('$access$')) {\n", "access", accessName);
-            printer.Indent();
-            printer.Print("if (!(obj['$access$'] instanceof collections.Map)) return '$name$: Map expected';\n",
-                          "access", accessName, "name", name);
-            printer.Print("try {\n");
-            printer.Indent();
-            printer.Print("obj['$access$'].forEach((value: ESObject, key: ESObject) => {\n", "access", accessName);
-            printer.Indent();
-
-            // 键检查
-            switch (key_field->type()) {
-                case FieldDescriptor::TYPE_STRING:
-                    printer.Print("if (typeof key !== 'string') throw new Error('$name$: map key string expected');\n",
-                                  "name", name);
-                    break;
-                case FieldDescriptor::TYPE_INT64:
-                case FieldDescriptor::TYPE_UINT64:
-                case FieldDescriptor::TYPE_SINT64:
-                case FieldDescriptor::TYPE_FIXED64:
-                case FieldDescriptor::TYPE_SFIXED64:
-                    printer.Print("if (typeof key !== 'bigint') throw new Error('$name$: map key bigint expected');\n",
-                                  "name", name);
-                    break;
-                default:
-                    printer.Print("if (typeof key !== 'number') throw new Error('$name$: map key number expected');\n",
-                                  "name", name);
-                    break;
-            }
-
-            // 值检查
-            if (val_field->type() == FieldDescriptor::TYPE_MESSAGE) {
-                std::string nestedValType = GetQualifiedMessageName(val_field->message_type());
-                printer.Print("const err = $Type$.verify(value);\n", "Type", nestedValType);
-                printer.Print("if (err) throw new Error('$name$: ' + err);\n", "name", name);
-            } else if (val_field->type() == FieldDescriptor::TYPE_ENUM) {
-                std::string enumName = GetQualifiedEnumName(val_field->enum_type());
-                printer.Print("const _vals = Object.values($Enum$).filter(v => typeof v === 'number');\n", "Enum", enumName);
-                printer.Print("if (!_vals.includes(value)) throw new Error('$name$: map value enum expected');\n",
-                              "name", name);
-            } else if (val_field->type() == FieldDescriptor::TYPE_BYTES) {
-                printer.Print("if (!(value instanceof collections.Uint8Array)) throw new Error('$name$: map value Uint8Array expected');\n",
-                              "name", name);
-            } else {
-                std::string valType = MapProtoTypeToArkTS(val_field);
-                printer.Print("if (typeof value !== '$type$') throw new Error('$name$: map value $type$ expected');\n",
-                              "name", name, "type", valType);
-            }
-
-            printer.Outdent();
-            printer.Print("});\n");
-            printer.Outdent();
-            printer.Print("} catch (error) { return error.message; }\n");
-            printer.Outdent();
-            printer.Print("}\n\n");
+            VerifyWithMapType(verifyBody, field, param);
             continue;
         }
-
         // ========== repeated ==========
         if (field->is_repeated()) {
-            printer.Print("if (keys.includes('$access$')) {\n", "access", accessName);
-            printer.Indent();
-            printer.Print("if (!(obj['$access$'] instanceof collections.Array)) return '$name$: Array expected';\n",
-                          "access", accessName, "name", name);
-
-            if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
-                std::string nestedType = GetQualifiedMessageName(field->message_type());
-                printer.Print("for (let i = 0; i < obj['$access$'].length; i++) {\n", "access", accessName);
-                printer.Indent();
-                printer.Print("const err = $Type$.verify(obj['$access$'][i]);\n", "Type", nestedType, "access", accessName);
-                printer.Print("if (err) return '$name$.' + err;\n", "name", name);
-                printer.Outdent();
-                printer.Print("}\n");
-            } else if (field->type() == FieldDescriptor::TYPE_ENUM) {
-                std::string enumName = GetQualifiedEnumName(field->enum_type());
-                printer.Print("const _vals = Object.values($Enum$).filter(v => typeof v === 'number');\n", "Enum", enumName);
-                printer.Print("for (let i = 0; i < obj['$access$'].length; i++) {\n", "access", accessName);
-                printer.Indent();
-                printer.Print("if (!_vals.includes(obj['$access$'][i])) return '$name$: enum[] expected';\n",
-                              "access", accessName, "name", name);
-                printer.Outdent();
-                printer.Print("}\n");
-            } else if (field->type() == FieldDescriptor::TYPE_BYTES) {
-                printer.Print("for (let i = 0; i < obj['$access$'].length; i++) {\n", "access", accessName);
-                printer.Indent();
-                printer.Print("if (!(obj['$access$'][i] instanceof collections.Uint8Array)) return '$name$: Uint8Array[] expected';\n",
-                              "access", accessName, "name", name);
-                printer.Outdent();
-                printer.Print("}\n");
-            } else {
-                printer.Print("for (let i = 0; i < obj['$access$'].length; i++) {\n", "access", accessName);
-                printer.Indent();
-                printer.Print("if (typeof obj['$access$'][i] !== '$type$') return '$name$: $type$[] expected';\n",
-                              "access", accessName, "name", name, "type", MapProtoScalarTypeToArkTS(field));
-                printer.Outdent();
-                printer.Print("}\n");
-            }
-
-            printer.Outdent();
-            printer.Print("}\n\n");
+            VerifyWithRepeatedType(verifyBody, field, param);
             continue;
         }
-
         // ========== required ==========
         if (field->is_required()) {
-            printer.Print("if (!keys.includes('$access$')) {\n", "access", accessName);
-            printer.Indent();
-            printer.Print("return '$name$: missing required field';\n", "name", name);
-            printer.Outdent();
-            printer.Print("} else {\n");
-            printer.Indent();
-        
-            switch (field->type()) {
-                case FieldDescriptor::TYPE_MESSAGE: {
-                    std::string nestedType = GetQualifiedMessageName(field->message_type());
-                    printer.Print("if (typeof obj['$access$'] !== 'object' || obj['$access$'] === null)\n",
-                                  "access", accessName);
-                    printer.Indent();
-                    printer.Print("return '$name$: object expected';\n",
-                                  "name", name);
-                    printer.Outdent();
-                    printer.Print("const err_$name$ = $Type$.verify(obj['$access$']);\n",
-                                  "name", name, "access", accessName, "Type", nestedType);
-                    printer.Print("if (err_$name$) return '$name$.' + err_$name$;\n",
-                                  "name", name, "name", name);
-                    break;
-                }
-                case FieldDescriptor::TYPE_ENUM: {
-                    std::string enumName = GetQualifiedEnumName(field->enum_type());
-                    printer.Print("if (typeof obj['$access$'] !== 'number')\n",
-                                  "access", accessName);
-                    printer.Indent();
-                    printer.Print("return '$name$: enum value expected';\n",
-                                  "name", name);
-                    printer.Outdent();
-                    printer.Print("const _vals = Object.values($Enum$).filter(v => typeof v === 'number');\n",
-                                  "Enum", enumName);
-                    printer.Print("if (!_vals.includes(obj['$access$'])) return '$name$: invalid enum value';\n",
-                                  "access", accessName, "name", name);
-                    break;
-                }
-                case FieldDescriptor::TYPE_BYTES:
-                    printer.Print("if (!(obj['$access$'] instanceof collections.Uint8Array))\n",
-                                  "access", accessName);
-                    printer.Indent();
-                    printer.Print("return '$name$: Uint8Array expected';\n",
-                                  "name", name);
-                    printer.Outdent();
-                    break;
-                default:
-                    printer.Print("if (typeof obj['$access$'] !== '$type$')\n",
-                                  "access", accessName, "type", basicType);
-                    printer.Indent();
-                    printer.Print("return '$name$: $type$ expected';\n",
-                                  "name", name, "type", basicType);
-                    printer.Outdent();
-                    break;
-            }
-        
-            printer.Outdent();
-            printer.Print("}\n\n"); // 结束 else
+            VerifyWithRequiredType(verifyBody, field, param);
             continue;
         }
-
         // ========== optional / singular ==========
-        printer.Print("if (keys.includes('$access$')) {\n", "access", accessName);
-        printer.Indent();
-
-        switch (field->type()) {
-            case FieldDescriptor::TYPE_MESSAGE: {
-                std::string nestedType = GetQualifiedMessageName(field->message_type());
-                printer.Print("const err_$name$ = $Type$.verify(obj['$access$']);\n",
-                              "name", name, "access", accessName, "Type", nestedType);
-                printer.Print("if (err_$name$) return '$name$.' + err_$name$;\n",
-                              "name", name, "name", name);
-                break;
-            }
-            case FieldDescriptor::TYPE_ENUM: {
-                std::string enumName = GetQualifiedEnumName(field->enum_type());
-                printer.Print("const _vals = Object.values($Enum$).filter(v => typeof v === 'number');\n", "Enum", enumName);
-                printer.Print("if (!_vals.includes(obj['$access$'])) return '$name$: enum value expected';\n",
-                              "access", accessName, "name", name);
-                break;
-            }
-            case FieldDescriptor::TYPE_BYTES:
-                printer.Print("if (!(obj['$access$'] instanceof collections.Uint8Array)) return '$name$: Uint8Array expected';\n",
-                              "access", accessName, "name", name);
-                break;
-            default:
-                printer.Print("if (typeof obj['$access$'] !== '$type$') return '$name$: $type$ expected';\n",
-                              "access", accessName, "name", name, "type", basicType);
-                break;
-        }
-
-        printer.Outdent();
-        printer.Print("}\n\n");
+        VerifyWithSingularAndOptionalType(verifyBody, field, param);
     }
-
-    printer.Print("return null;\n");
-    printer.Outdent();
-    printer.Print("}\n\n");
+    verifyBody << "return null;";
+    verifyFunc->SetBody(verifyBody.str());
 }
-
 
 /**
  * decode 方法生成
  * 
- * @param printer
+ * @param classNode
  * @param msg
  * @param requiredFields
  */
-void Generator::GenerateDecodeMethod(io::Printer& printer, const Descriptor* msg, const std::vector<const FieldDescriptor*>& requiredFields) const
+void Generator::GenerateDecodeMethod(PbClassNode* classNode, const Descriptor* msg,
+                                     const std::vector<const FieldDescriptor*>& requiredFields) const
 {
-    const std::string typeName = STRING_VIEW_TO_STRING(msg->name());
-    printer.Print("public static decode(buffer: ArrayBuffer): $Msg$ {\n", "Msg", typeName);
-    printer.Indent();
-    printer.Print("const obj: ESObject = decode(buffer, $typeName$.DESC_BASE64, $typeName$.getTypeUrl());\n", "typeName", typeName);
+    const std::string typeName = GetArkTSSafeIdentifier(msg->name());
+    std::string param = "buffer";
+    
+    PbFunNode* decodeFunc = classNode->AddMethod("decode", typeName, "public static");
+    decodeFunc->AddParam(param, "ArrayBuffer", false);
+    
+    std::ostringstream decodeBody;
+    decodeBody << "const obj: ESObject = decode(" + param + ", " + typeName + ".getTypeUrl());\n";
 
     // optional default value patch
     for (int i = 0; i < msg->field_count(); ++i) {
         const FieldDescriptor* field = msg->field(i);
         if (field->is_optional() && field->has_default_value()) {
-            printer.Print(
-                "if (obj['$name$'] === undefined) {\n"
-                "  obj['$name$'] = $default$;\n"
-                "}\n",
-                "name", field->name(),
-                "default", DefaultValue(field));
+            decodeBody << "if (obj['" + STRING_VIEW_TO_STRING(field->name()) + "'] === undefined) {\n"
+                << "  obj['" + STRING_VIEW_TO_STRING(field->name()) + "'] = " + DefaultValue(field) + ";\n"
+                << "}\n";
         }
     }
 
     if (!requiredFields.empty()) {
-        printer.Print("$Msg$.checkRequiredFields(obj);\n", "Msg", STRING_VIEW_TO_STRING(msg->name()));
+        decodeBody << "" + GetArkTSSafeIdentifier(msg->name()) + ".checkRequiredFields(obj);\n";
     }
-    printer.Print("return new $Msg$();\n", "Msg", STRING_VIEW_TO_STRING(msg->name()));
-    printer.Outdent();
-    printer.Print("}\n\n");
+    decodeBody << "return new " + GetArkTSSafeIdentifier(msg->name()) + "();\n";
+    
+    decodeFunc->SetBody(decodeBody.str());
 }
 
 /**
  * 为消息类型生成 `getTypeUrl` 方法，返回该消息类型的标准类型 URL。
  * 如果消息包含嵌套的消息类型，则递归构建类型 URL。
  * 
- * @param printer 用于输出的打印流。
- * @param msg 当前待生成的消息描述符，表示需要生成 `getTypeUrl` 方法的消息类型。
+ * @param classNode
+ * @param msg
  */
-void Generator::GenerateGetTypeUrlMethod(io::Printer& printer, const Descriptor* msg) const
+void Generator::GenerateGetTypeUrlMethod(PbClassNode* classNode, const Descriptor* msg) const
 {
     // 获取消息类型的包名和消息类型名称
     const FileDescriptor* file = msg->file();
     std::string package = STRING_VIEW_TO_STRING(file->package());
     std::string messageName = STRING_VIEW_TO_STRING(msg->name());
+    std::string param = "typeUrlPrefix";
 
-    // 生成 `getTypeUrl` 方法的代码
-    printer.Print("public static getTypeUrl(): string {\n");
+    PbFunNode* getTypeUrlFunc = classNode->AddMethod("getTypeUrl", "string", "public static");
+    
+    getTypeUrlFunc->AddParam(param, "string", true);
+
+    std::ostringstream getTypeUrlBody;
+    getTypeUrlBody << "if (" + param + " === undefined) {\n"
+        << "  " + param + " = \"type.googleapis.com\";\n"
+        << "}\n";
 
     // 检查是否为嵌套消息
     if (msg->containing_type() != nullptr) {
         // 如果是嵌套消息，则递归获取父消息的类型 URL
-        std::string parentTypeUrl = GetQualifiedMessageName(msg->containing_type());
-        printer.Print("  return \"$parentTypeUrl$.$msg$\";\n", "parentTypeUrl", parentTypeUrl, "msg", messageName);
+        std::string parentTypeUrl = GetMessageFullNameWithNamespace(msg->containing_type());
+        getTypeUrlBody << "return " + param + " + \"/" + parentTypeUrl + "." + messageName + "\";\n";
     } else {
         // 如果是顶层消息
         if (package != "") {
-            printer.Print("  return \"$package$.$msg$\";\n", "package", package, "msg", messageName);
+            getTypeUrlBody << "return " + param + " + \"/" + package + "." + messageName + "\";";
         } else {
-            printer.Print("  return \"$msg$\";\n", "msg", messageName);
+            getTypeUrlBody << "return " + param + " + \"/" + messageName + "\";";
         }
     }
-    
-    printer.Print("}\n\n");
+
+    getTypeUrlFunc->SetBody(getTypeUrlBody.str());
 }
 
 /**
- * 生成 ArkTS 端 oneof 字段的定义与访问方法。
- * 
- * @param printer
- * @param msg
- * @param oneof_idx
+ * 获取 oneof 所有成员类型的联合（去重）
+ * @param oneOf
+ * @return
  */
-void Generator::GenerateOneOfField(io::Printer& printer, const Descriptor* msg, int oneof_idx) const
+std::string GetUnionAllTypes(const OneofDescriptor* oneOf)
 {
-    const OneofDescriptor* oneof = msg->oneof_decl(oneof_idx);
-    
-    if (oneof->field_count() == 1) {
-        // proto3 optional 或者 single field oneof，处理为 optional
-        GenerateFieldDeclaration(printer, oneof->field(0));
-        return ;
-    }
-    
-    // 先声明 _result 的类型为所有成员类型的联合（去重）
     std::unordered_set<std::string> seenTypes;
     std::string unionTypes;
-    for (int i = 0; i < oneof->field_count(); ++i) {
-        const FieldDescriptor* field = oneof->field(i);
+    for (int i = 0; i < oneOf->field_count(); ++i) {
+        const FieldDescriptor* field = oneOf->field(i);
         std::string t = MapProtoTypeToArkTS(field);
         if (seenTypes.insert(t).second) { // 只有新类型才添加
             if (!unionTypes.empty()) {
@@ -1394,62 +1688,93 @@ void Generator::GenerateOneOfField(io::Printer& printer, const Descriptor* msg, 
     if (unionTypes.empty()) {
         unionTypes = "ESObject";
     }
-    
-    printer.Print("private _$oneofName$: $union$ | undefined;\n", "oneofName", SanitizeIdentifier(oneof->name()), "union", unionTypes);
+    return unionTypes;
+}
 
-    // 成员私有字段
-    for (int i = 0; i < oneof->field_count(); ++i) {
-        const FieldDescriptor* field = oneof->field(i);
-        printer.Print("private _$name$?: $type$;\n",
-        "name", SanitizeIdentifier(field->name()),
-        "type", MapProtoTypeToArkTS(field));
-    }
-    printer.Print("\n");
-        
+/**
+ * 生成 oneof 的 getter、setter 方法
+ * @param classNode
+ * @param oneOf
+ * @param oneOfName
+ */
+void GenerateOneOfGetterAndSetter(PbClassNode* classNode, const OneofDescriptor* oneOf, std::string oneOfName)
+{
     // set/get 方法：每个 set 会清除其他成员并设置 _result
-    for (int i = 0; i < oneof->field_count(); ++i) {
-        const FieldDescriptor* field = oneof->field(i);
-        std::string methodName = STRING_VIEW_TO_STRING(field->name());
-        std::string name = SanitizeIdentifier(field->name());
+    for (int i = 0; i < oneOf->field_count(); ++i) {
+        const FieldDescriptor* field = oneOf->field(i);
+        std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
         std::string type = MapProtoTypeToArkTS(field);
-        
-        std::string parameter = "value";
-        
+        std::string param = "value";
+
         // set 方法
-        printer.Print("set $name$($parameter$: $type$ | undefined) {\n", "name", name, "type", type, "parameter", parameter);
+        PbFunNode* setFunc = classNode->AddMethod(name, "void", "set");
+        setFunc->AddParam(param,type + " | undefined", false);
+        std::ostringstream setBody;
         // 清除其他成员
-        for (int j = 0; j < oneof->field_count(); ++j) {
+        for (int j = 0; j < oneOf->field_count(); ++j) {
             if (j == i) {
                 continue;
             }
-            printer.Print("  this._$other$ = undefined;\n", "other", SanitizeIdentifier(oneof->field(j)->name()));
+            setBody << "this._" << GetConvertName(STRING_VIEW_TO_STRING(oneOf->field(j)->name())) << " = undefined;\n";
         }
         // 设置当前成员和 result
         if (field->enum_type()) {
             std::string enumValuesCondition = GetEnumValuesCondition(field, "value");
-            printer.Print("  if (" + enumValuesCondition + ") {\n"
-                          "    throw new Error('invalid enum code');\n"
-                          "  }\n");
+            setBody << "if (" << enumValuesCondition << ") {\n" << "  throw new Error('invalid enum code');\n" << "}\n";
         }
-        printer.Print("  this._$name$ = $parameter$;\n", "name", name, "parameter", parameter);
-        printer.Print("  this._$oneofName$ = $parameter$;\n", "oneofName", SanitizeIdentifier(oneof->name()), "parameter", parameter);
-        printer.Print("}\n\n");
+        // 设置当前字段与 result 字段
+        setBody << "this._" << name << " = " << param << ";\n";
+        setBody << "this._" << oneOfName << " = " << param << ";\n";
+        setFunc->SetBody(setBody.str());
+
+        PbFunNode* getFunc = classNode->AddMethod(name, type + " | undefined", "get");
+        std::ostringstream getBody;
+        getBody << "return this._" << name << ";";
+        getFunc->SetBody(getBody.str());
+    }
+}
+
+/**
+ * 生成 ArkTS 端 oneof 字段的定义与访问方法。
+ * 
+ * @param classNode
+ * @param msg
+ * @param oneOfIdx
+ */
+void Generator::GenerateOneOfField(PbClassNode* classNode, const Descriptor* msg, int oneOfIdx) const
+{
+    const OneofDescriptor* oneOf = msg->oneof_decl(oneOfIdx);
+    if (oneOf->field_count() == 1) {
+        // proto3 optional 或者 single field oneof，处理为 optional
+        GenerateFieldDeclaration(classNode, oneOf->field(0));
+        return ;
+    }
     
-        // get 方法
-        printer.Print("get $name$(): $type$ | undefined {\n  return this._$name$;\n}\n\n", "name", name, "type", type);
+    std::string unionTypes = GetUnionAllTypes(oneOf);
+    std::string oneOfName = GetConvertName(STRING_VIEW_TO_STRING(oneOf->name()));
+    
+    classNode->AddProperty("_" + oneOfName, unionTypes + " | undefined", "private", false,"");
+
+    // 成员私有字段
+    for (int i = 0; i < oneOf->field_count(); ++i) {
+        const FieldDescriptor* field = oneOf->field(i);
+        classNode->AddProperty("_" + GetConvertName(STRING_VIEW_TO_STRING(field->name())), MapProtoTypeToArkTS(field),
+                               "private", true, "");
     }
 
-    // result getter
-    printer.Print("get $oneofName$(): $union$ | undefined {\n  return this._$oneofName$;\n}\n\n",
-    "oneofName", SanitizeIdentifier(oneof->name()), "union", unionTypes);
+    // set/get 方法：每个 set 会清除其他成员并设置 _result
+    GenerateOneOfGetterAndSetter(classNode, oneOf, oneOfName);
+
+    PbFunNode* resultGetter = classNode->AddMethod(oneOfName, unionTypes + " | undefined", "get");
+    resultGetter->SetBody("return this._" + oneOfName + ";");
 }
 
 /**
  * 生成当前文件的 Base64 编码 Descriptor。
  * 
- * @param printer
+ * @param root
  */
-void Generator::GenerateDesc(io::Printer& printer) const
+void Generator::GenerateDesc(PbFileNode* root) const
 {
     // 构造完整 descriptorSet（包含当前文件及其依赖）
     FileDescriptorSet descriptorSet;
@@ -1482,278 +1807,216 @@ void Generator::GenerateDesc(io::Printer& printer) const
     }
 
     // 控制行宽，添加换行与缩进
+    const int maxLine = 100;
+    const std::string indent = "        "; // 与 ArkTS 类属性体内缩进保持一致
     std::ostringstream formatted;
-    const int maxLine = 80;
-    std::string indent = "        "; // 两层缩进（4 空格 * 2）
-    for (size_t i = 0; i < base64.size(); i += maxLine) {
-        std::string segment = base64.substr(i, maxLine);
-        formatted << indent << "\"" << segment << "\"";
-        if (i + maxLine < base64.size()) {
-            formatted << " +\n";
+
+    formatted << "\n" << indent << "\""; // 起始引号
+    for (size_t i = 0; i < base64.size(); ++i) {
+        formatted << base64[i];
+        if ((i + 1) % maxLine == 0 && i + 1 < base64.size()) {
+            formatted << "\" +\n" << indent << "\"";
         }
     }
-
-    // 打印结果：赋值换行 + 两层缩进的 Base64 段
-    printer.Print("private static DESC_BASE64: string =\n$desc$\n\n", "desc", formatted.str());
+    formatted << "\""; // 结尾引号和分号
+    
+    root->AddProperty("DESC_BASE64", "string", "let", false, formatted.str());
+    root->AddText("");
 }
 
 /**
- * 生成 ArkTS 中的 message 类定义。
+ * 为每个 message 生成对应的接口（interface I<Msg>），
+ * 形式为：
+ *   export interface IMsg {
+ *     field1?: type | undefined;
+ *     field2?: type | undefined;
+ *     ...
+ *   }
  * 
- * @param printer
+ * @param parent
  * @param msg
  */
-void Generator::GenerateMessage(io::Printer& printer, const Descriptor* msg) const
+void Generator::GenerateMessageInterface(PbBaseNodeTree* parent, const Descriptor* msg) const
 {
-    if (msg->options().map_entry()) {
-        return; // 跳过 protobuf 自动生成的 map entry
+    if (!msg || !parent) {
+        return;
+    }
+    
+    // 接口名称：I + MessageName
+    std::string interfaceName = GetInterfaceName(msg->name());
+    PbInterfaceNode* interfaceNode = AddInterfaceSafe(parent, interfaceName);
+    if (!interfaceNode) {
+        // TODO throw
+        LOG("AddInterfaceSafe failed");
     }
 
-    // TODO: 根据选项生成 sendable
-    printer.Print("@Sendable\n");
-    printer.Print("export class $Msg$ {\n", "Msg", STRING_VIEW_TO_STRING(msg->name()));
-    printer.Indent();
-
-    GenerateDesc(printer);
-
-    std::vector<const FieldDescriptor*> requiredFields;
-
-    std::unordered_set<const OneofDescriptor*> processedOneofs;
-    
     for (int i = 0; i < msg->field_count(); ++i) {
         const FieldDescriptor* field = msg->field(i);
-        
+        if (!field) {
+            continue;
+        }
+
+        std::string name = GetConvertName(STRING_VIEW_TO_STRING(field->name()));
+        std::string type = MapProtoTypeToArkTS(field);
+
+        if (field->is_repeated() || field->is_map() || field->is_required()) {
+            interfaceNode->AddProperty(name, type, "", false, "");
+        } else {
+            interfaceNode->AddProperty(name, type + "| undefined", "", true, "");
+        }
+    }
+    
+    parent->AddText("");
+}
+
+/**
+ * 处理 message 中的 field
+ * 
+ * @param classNode
+ * @param msg
+ * @param requiredFields
+ */
+void Generator::GenerateField(PbClassNode* classNode, const Descriptor* msg,
+                              std::vector<const FieldDescriptor*> &requiredFields) const
+{
+    std::unordered_set<const OneofDescriptor*> processedOneOfs;
+    for (int i = 0; i < msg->field_count(); ++i) {
+        const FieldDescriptor* field = msg->field(i);
+
         PrintProcessField(field);
-        
-        const OneofDescriptor* oneof = field->containing_oneof();
-        
+
+        const OneofDescriptor* oneOf = field->containing_oneof();
+
         // 注意： proto3 中 optional 会被视为 oneof，proto2 中 optional 被视为 oneof
-        if (oneof) {
+        if (oneOf) {
             // 如果这个 oneof 已经处理过，跳过后续字段
-            if (processedOneofs.count(oneof)) {
+            if (processedOneOfs.count(oneOf)) {
                 continue;
             }
             // 只在 oneof 第一个字段时生成一次整个 oneof block
-            GenerateOneOfField(printer, msg, oneof->index());
-            processedOneofs.insert(oneof);
+            GenerateOneOfField(classNode, msg, oneOf->index());
+            processedOneOfs.insert(oneOf);
         } else {
             // 非 oneof 普通字段
-            GenerateFieldDeclaration(printer, field);
+            GenerateFieldDeclaration(classNode, field);
             if (field->is_required()) {
                 requiredFields.push_back(field);
             }
         }
     }
+}
 
-    // ---------- constructor ----------
-    GenerateConstructorForMessage(printer, msg, requiredFields);
+/**
+ * 生成 ArkTS 中的 message 类定义。
+ * 
+ * @param parent
+ * @param msg
+ */
+void Generator::GenerateMessage(PbBaseNodeTree* parent, const Descriptor* msg) const
+{
+    LOG("== [MessageGen] 开始生成 message");
 
-    // ---------- check required fields ----------
-    GenerateCheckRequiredFields(printer, msg, requiredFields);
-    
-    // ---------- create ----------
-    GenerateCreateMethod(printer, msg);
-    
-    // ---------- encode ----------
-    GenerateEncodeMethod(printer, msg, requiredFields);
-    
-    // ---------- decode ----------
-    GenerateDecodeMethod(printer, msg, requiredFields);
-    
-    // ---------- verify ----------
-    GenerateVerifyMethod(printer, msg);
-    
-    // ---------- getTypeUrl ----------
-    GenerateGetTypeUrlMethod(printer, msg);
+    LOG("→ 阶段 1: 生成接口定义 (interface)");
+    GenerateMessageInterface(parent, msg);
 
-    printer.Outdent();
-    printer.Print("}\n\n");
+    LOG("→ 阶段 2: 创建类节点");
+    PbClassNode* classNode = AddClassSafe(parent, GetArkTSSafeIdentifier(msg->name()),
+                                          GetInterfaceName(msg->name()));
+    if (!classNode) {
+        // TODO throw
+        LOG("AddClassSafe failed");
+    }
+    LOG("→ 阶段 3: 新增注解");
+    if (g_options.sendable) {
+        classNode->AddAnnotation("Sendable");
+    }
+    
+    LOG("→ 阶段 4: 生成字段声明");
+    std::vector<const FieldDescriptor*> requiredFields;
+    GenerateField(classNode, msg, requiredFields);
 
-    // ---------- nested types ----------
-    GenerateNestedTypes(printer, msg);
+    LOG("→ 阶段 5: 生成构造函数");
+    GenerateConstructorForMessage(classNode, msg, requiredFields);
+
+    LOG("→ 阶段 6: 生成必填字段检查方法");
+    GenerateCheckRequiredFields(classNode, msg, requiredFields);
+
+    LOG("→ 阶段 7: 生成 create 方法");
+    GenerateCreateMethod(classNode, msg);
+
+    LOG("→ 阶段 8: 生成 encode 方法");
+    GenerateEncodeMethod(classNode, msg, requiredFields);
+
+    LOG("→ 阶段 9: 生成 decode 方法");
+    GenerateDecodeMethod(classNode, msg, requiredFields);
+
+    LOG("→ 阶段 10: 生成 verify 方法");
+    GenerateVerifyMethod(classNode, msg);
+
+    LOG("→ 阶段 11: 生成 getTypeUrl 方法");
+    GenerateGetTypeUrlMethod(classNode, msg);
+
+    LOG("→ 阶段 12: 生成嵌套类型");
+    GenerateNestedTypes(parent, msg);
 }
 
 /**
  * 生成指定文件中的所有 message 类。
  * 
- * @param printer
+ * @param parent
  * @param file
  */
-void Generator::GenerateAllMessages(io::Printer& printer, const FileDescriptor* file) const
+void Generator::GenerateAllMessages(PbBaseNodeTree* parent, const FileDescriptor* file) const
 {
     for (int i = 0; i < file->message_type_count(); ++i) {
-        GenerateMessage(printer, file->message_type(i));
+        GenerateMessage(parent, file->message_type(i));
+    }
+    if (file->message_type_count() != 0) {
+        parent->AddText("");
     }
 }
 
 /**
  * 生成单个 proto 文件的完整 ArkTS 输出内容。
  * 
- * @param printer
+ * @param root
  * @param file
+ * @return
  */
-void Generator::GenerateFileContent(io::Printer& printer, const FileDescriptor* file) const
+std::string Generator::GenerateFileContent(PbFileNode* root, const FileDescriptor* file) const
 {
+    LOG("== [ArkTS Generator] 开始生成文件");
+    
     // imports
-    GenerateImports(printer, file);
-
-    // package begin
-    std::vector<std::string> nsParts;
-    GeneratePackageNamespaceBegin(printer, file, nsParts);
-
+    LOG("→ 阶段 1: 生成 import 节点");
+    GenerateImports(root, file);
+    
+    LOG("→ 阶段 2: 生成 DESC 全局代码");
+    root->AddProperty("addFileDescriptorSuccess", "boolean", "let", false, "false");
+    GenerateDesc(root);
+    root->AddText("if (!addFileDescriptorSuccess) {");
+    root->AddText("  addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);");
+    root->AddText("}\n");
+    
+    // package namespaces
+    LOG("→ 阶段 3: 生成 package 命名空间");
+    auto namespaceList = GeneratePackageNamespace(root, file);
+    
+    PbBaseNodeTree* targetNamespaceNode = root;
+    if (!namespaceList.empty()) {
+        targetNamespaceNode = namespaceList.back();
+    }
+    
     // file-level enums
-    GenerateFileLevelEnums(printer, file);
-
+    LOG("→ 阶段 4: 生成文件级枚举定义");
+    GenerateFileLevelEnums(targetNamespaceNode, file);
+    
     // messages
-    GenerateAllMessages(printer, file);
-
-    // package end
-    GeneratePackageNamespaceEnd(printer, nsParts);
-}
-
-/**
- * 生成 Any 类型的构造函数
- * 
- * @param printer
- */
-void GenerateAnyConstructor(io::Printer& printer)
-{
-    printer.Print(
-        "constructor(properties?: Any) {\n"
-        "  if (properties !== undefined) {\n"
-        "    this.type_url = properties.type_url || \"\";\n"  // 如果没有传递，使用空字符串作为默认值
-        "    this.value = properties.value || new collections.Uint8Array();\n"  // 如果没有传递，初始化为空的 Uint8Array
-        "  }\n"
-        "}\n\n"
-    );
-}
-
-/**
- * 生成 Any 类型的字段声明部分
- * 
- * @param printer
- */
-void GenerateAnyFieldDeclaration(io::Printer& printer)
-{
-    printer.Print("type_url: string = \"\";\n");
-    printer.Print("value: collections.Uint8Array = new collections.Uint8Array();\n");
-}
-
-/**
- * 生成 Any 类型的 PackFrom 方法
- * 
- * @param printer
- */
-void GenerateAnyPackFrom(io::Printer& printer)
-{
-    printer.Print(
-        "public PackFrom(message: ESObject): boolean {\n"
-        "  if (!message || typeof message !== 'object') return false;\n"
-        "  this.type_url = \"type.googleapis.com/\" + message.constructor.name;\n"
-        "  return true;\n"
-        "}\n\n"
-    );
-}
-
-/**
- * 生成 Any 类型的 PackFromWithPrefix 方法
- * 
- * @param printer
- */
-void GenerateAnyPackFromWithPrefix(io::Printer& printer)
-{
-    printer.Print(
-        "public PackFromWithPrefix(message: ESObject, typeUrlPrefix: string): boolean {\n"
-        "  if (!message || typeof message !== 'object') return false;\n"
-        "  this.type_url = typeUrlPrefix + \"/\" + message.constructor.name;\n"
-        "  return true;\n"
-        "}\n\n"
-    );
-}
-
-/**
- * 生成 Any 类型的 UnpackTo 方法
- * 
- * @param printer
- */
-void GenerateAnyUnpackTo(io::Printer& printer)
-{
-    printer.Print(
-        "public UnpackTo<T>(typeUrl: string): T | null {\n"
-        "  if (this.type_url !== typeUrl) return null;\n"
-        "  return null;\n"
-        "}\n\n"
-    );
-}
-
-/**
- * 生成 Any 类型的 create 方法
- * 
- * @param printer
- */
-void GenerateAnyCreate(io::Printer& printer)
-{
-    printer.Print(
-        "public static create(properties?: Any): Any {\n"
-        "  return new Any(properties);\n"
-        "}\n\n"
-    );
-}
-
-/**
- * 生成 Any 类型的 verify 方法
- * 
- * @param printer
- */
-void GenerateAnyVerify(io::Printer& printer)
-{
-    printer.Print(
-        "public static verify(obj: ESObject): string | null {\n"
-        "  if (typeof obj !== 'object' || obj === null) return 'object expected';\n"
-        "  if (!obj['type_url'] || typeof obj['type_url'] !== 'string') return 'type_url: string expected';\n"
-        "  if (!(obj['value'] instanceof collections.Uint8Array)) return 'value: Uint8Array expected';\n"
-        "  return null;\n"
-        "}\n\n"
-    );
-}
-
-/**
- * 生成内置类型 `google.protobuf.Any` 的 ArkTS 实现文件。
- * 
- * @param context
- */
-void Generator::GenerateAnyFile(GeneratorContext* context) const
-{
-    std::string output_filename = GetArkTSOutputFileName(g_current_file->name());
-    std::unique_ptr<google::protobuf::io::ZeroCopyOutputStream> out(context->Open(output_filename));
-    io::Printer printer(out.get(), '$');
-
-    printer.Print("import { collections } from \"@kit.ArkTS\";\n\n");
+    LOG("→ 阶段 5: 生成所有 message 定义");
+    GenerateAllMessages(targetNamespaceNode, file);
     
-    printer.Print("export namespace google {\n");
-    printer.Indent();
-    printer.Print("export namespace protobuf {\n");
-    printer.Indent();
-    printer.Print("@Sendable\n");
-    printer.Print("export class Any {\n");
-    printer.Indent();
-    
-    GenerateAnyFieldDeclaration(printer);  // 生成字段
-    
-    // 生成方法
-    GenerateAnyConstructor(printer);  // 生成构造函数
-    GenerateAnyPackFrom(printer);  // PackFrom
-    GenerateAnyPackFromWithPrefix(printer);  // PackFromWithPrefix
-    GenerateAnyUnpackTo(printer);  // UnpackTo
-    GenerateAnyCreate(printer);  // create
-    GenerateAnyVerify(printer);  // verify
-
-    printer.Outdent();
-    printer.Print("}\n");
-    printer.Outdent();
-    printer.Print("}\n");
-    printer.Outdent();
-    printer.Print("}\n");
+    LOG("✓ 阶段 6: 文件生成完成");
+    return root->GetTreeNodeStr();
 }
 
 /**
@@ -1765,20 +2028,16 @@ void Generator::GenerateAnyFile(GeneratorContext* context) const
 void Generator::GenerateSingleFile(const FileDescriptor* file, GeneratorContext* context) const
 {
     LOG("Generating file: " + STRING_VIEW_TO_STRING(file->name()));  // 记录日志
-    
     g_current_file = file;
-
-    // 处理特殊文件 any.proto
-    if (file->name() == "any.proto") {
-        GenerateAnyFile(context);
-        return;
-    }
-
-    std::string output_filename = GetArkTSOutputFileName(file->name());
-    std::unique_ptr<google::protobuf::io::ZeroCopyOutputStream> out(context->Open(output_filename));
+    
+    std::string outputFilename = GetArkTSOutputFileName(file->name());
+    std::unique_ptr<google::protobuf::io::ZeroCopyOutputStream> out(context->Open(outputFilename));
     io::Printer printer(out.get(), '$');
-
-    GenerateFileContent(printer, file);
+    
+    PbFileNode root(StripProtoSuffix(file->name()));
+    std::string content = GenerateFileContent(&root, file);
+    printer.Print(content);
+    LOG(root.GetTreeStructure());
 }
 
 /**
@@ -1838,7 +2097,12 @@ void Generator::GenerateFilesInDepOrder(const std::vector<const FileDescriptor*>
 bool Generator::GenerateAll(const std::vector<const FileDescriptor*>& files, const std::string& parameter,
                  GeneratorContext* context, std::string* error) const
 {
-    // TODO: parameter 处理
+    std::vector<std::pair<std::string, std::string> > optionPairs;
+    ParseGeneratorParameter(parameter, &optionPairs);
+    if (!g_options.ParseFromOptions(optionPairs, error)) {
+        return false;
+    }
+    
     GenerateFilesInDepOrder(files, context);
     return true;
 }
@@ -1855,7 +2119,7 @@ int main(int argc, char** argv)
     // 记录程序启动日志
     google::protobuf::compiler::arkts::LOG("Program started.");
     
-    std::unique_ptr<google::protobuf::compiler::CodeGenerator>
-                                                    generator(new google::protobuf::compiler::arkts::Generator());
+    std::unique_ptr<google::protobuf::compiler::CodeGenerator> 
+        generator(new google::protobuf::compiler::arkts::Generator());
     return google::protobuf::compiler::PluginMain(argc, argv, generator.get());
 }
