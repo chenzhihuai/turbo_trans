@@ -102,6 +102,12 @@ export interface JsonNode {
    * @returns The ESObject deserialized from this JsonNode.
    */
   toPlainObject(): ESObject;
+
+  /**
+   * Asynchronous operation: Deserializes the JsonNode into an ESObject.
+   * @returns The ESObject deserialized from this JsonNode.
+   */
+  toPlainObjectAsync(): Promise<ESObject>;
 }
 
 /**

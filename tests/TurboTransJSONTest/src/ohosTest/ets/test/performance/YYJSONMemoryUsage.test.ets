@@ -14,7 +14,7 @@
  */
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, it, TestType } from '@ohos/hypium';
-import { parse, stringify } from '@hadss/turbo-trans-json';
+import { parse, stringify } from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import { waitForGC } from '../../utils/SleepUtil';
 import { loadDataToString } from '../../utils/DataLoaderUtil';
 import { measureMem } from '../../utils/PerformanceUtil';

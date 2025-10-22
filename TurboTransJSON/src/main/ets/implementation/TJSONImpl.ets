@@ -27,7 +27,7 @@ import {
   TypeKey,
   TypeUtils
 } from '@hadss/turbo-trans-core';
-import { parse, parseInc, parseIncAsync, RawJsonNode, stringify, stringifyToBuffer } from '../../../../Index';
+import { parse, parseInc, parseIncAsync, RawJsonNode, stringify, stringifyToBuffer } from 'libturbotransjson.so';
 import { ITJSON, TJSONOptions } from '../interface/TJSON';
 import { JsonNode } from '../interface/JsonNode';
 import { PlainJsonDecoder } from './decoding/PlainJsonDecoding';

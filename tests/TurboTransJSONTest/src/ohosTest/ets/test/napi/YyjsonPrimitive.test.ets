@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { parse, stringify } from '@hadss/turbo-trans-json';
+import { parse, stringify } from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import { describe, expect, it } from '@ohos/hypium';
 
 export default function YyjsonPrimitiveTest() {

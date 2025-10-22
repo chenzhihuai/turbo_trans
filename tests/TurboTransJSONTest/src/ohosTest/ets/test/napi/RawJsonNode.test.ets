@@ -15,7 +15,7 @@
 
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { RawJsonNode as JsonNode } from '@hadss/turbo-trans-json'
+import { RawJsonNode as JsonNode } from '@hadss/turbo-trans-json/src/main/ets/napi/Index'
 import { util } from '@kit.ArkTS';
 import { BusinessError } from '@kit.BasicServicesKit';
 

@@ -115,6 +115,12 @@ export class RawJsonNode {
   decodeFromArrayBuffer(): void;
 
   /**
+   * Asynchronous operation: Deserialize json data into yyjson format data.
+   * @note This function is internal to the serialization library.
+   */
+  decodeFromArrayBufferAsync(): Promise<void>;
+
+  /**
    * Retrieves the value at the specified JSON path.
    * @note This function is internal to the serialization library.
    * @param path JSON path string (for example: `"user.name"` or `"items[0].id"`).

@@ -547,3 +547,101 @@ size_t yyjson_util::GetBlockSize(size_t byteLength)
     }
     return blockSize;
 }
+
+void yyjson_util::ParseIncAsync(napi_env env, void* data)
+{
+    AsyncData* asyncData = static_cast<AsyncData*>(data);
+    yyjson_read_flag flg = asyncData->flag | GetDefaultReadFlag();
+    yyjson_util::unique_yyjson_incr_state state(yyjson_incr_new(asyncData->data,
+        asyncData->byteLength, flg, nullptr));
+
+    if (state.get() == nullptr) {
+        asyncData->errorMsg = YYJSONErrorMessages.find(YYJSON_CREATE_STATE_FAILED)->second;
+        return;
+    }
+
+    yyjson_read_err err;
+    size_t readSoFar = 0;
+    size_t blockSize = yyjson_util::GetBlockSize(asyncData->byteLength);
+    yyjson_doc* doc = nullptr;
+    do {
+        readSoFar += blockSize;
+        if (readSoFar > asyncData->byteLength) {
+            readSoFar = asyncData->byteLength;
+        }
+        doc = yyjson_incr_read(state.get(), readSoFar, &err);
+        if (err.code == YYJSON_READ_SUCCESS) {
+            break;
+        }
+        if (err.code != YYJSON_READ_ERROR_MORE) {
+            asyncData->errorMsg = GetErrorMsgByYYJSONReadErr(asyncData->data, asyncData->byteLength, err);
+            return;
+        }
+    } while (readSoFar < asyncData->byteLength);
+
+    if (doc == nullptr) {
+        asyncData->errorMsg = GetErrorMsgByYYJSONReadErr(asyncData->data, asyncData->byteLength, err);
+        return;
+    }
+
+    asyncData->doc = doc;
+    asyncData->success = true;
+}
+
+inline void RejectPromiseWithError(napi_env env, napi_deferred deferred, const std::string& errorMsg)
+{
+    napi_value error_msg;
+    napi_create_string_utf8(env, errorMsg.c_str(), errorMsg.length(), &error_msg);
+
+    napi_value error;
+    napi_create_error(env, nullptr, error_msg, &error);
+
+    napi_reject_deferred(env, deferred, error);
+}
+
+void yyjson_util::ParseIncAsyncCompleted(napi_env env, napi_status status, void* data)
+{
+    AsyncData* asyncData = static_cast<AsyncData*>(data);
+    if (asyncData->success && asyncData->doc != nullptr) {
+        yyjson_val* root = yyjson_doc_get_root(asyncData->doc);
+        napi_value result = YYJSONToNapi(env, root, DEFAULT);
+        napi_resolve_deferred(env, asyncData->deferred, result);
+    } else {
+        RejectPromiseWithError(env, asyncData->deferred, asyncData->errorMsg);
+    }
+    yyjson_doc_free(asyncData->doc);
+    delete asyncData;
+}
+
+void yyjson_util::ParseJsonNodeAsyncCompleted(napi_env env, napi_status status, void* data)
+{
+    AsyncData* asyncData = static_cast<AsyncData*>(data);
+    if (asyncData->success && asyncData->doc != nullptr) {
+        (asyncData->obj)->root_ = yyjson_doc_get_root(asyncData->doc);
+        (asyncData->obj)->doc_ = asyncData->doc;
+        napi_value undefinedValue;
+        napi_get_undefined(env, &undefinedValue);
+        napi_resolve_deferred(env, asyncData->deferred, undefinedValue);
+    } else {
+        RejectPromiseWithError(env, asyncData->deferred, asyncData->errorMsg);
+    }
+    delete asyncData;
+}
+
+yyjson_read_flag yyjson_util::GetDefaultReadFlag()
+{
+    return YYJSON_READ_NOFLAG |
+            // Allow a trailing comma after the last element of an object or array.
+            YYJSON_READ_ALLOW_TRAILING_COMMAS |
+            // Allow recognition of 1e999, NaN, inf, and -Infinity.
+            YYJSON_READ_ALLOW_INF_AND_NAN |
+            // Allow numbers that exceed the double range to be represented as raw strings.
+            YYJSON_READ_BIGNUM_AS_RAW;
+}
+
+yyjson_write_flag yyjson_util::GetDefaultWriteFlag()
+{
+    return YYJSON_WRITE_NOFLAG |
+            // Support serialization of NaN and Infinity.
+            YYJSON_WRITE_ALLOW_INF_AND_NAN;
+}
