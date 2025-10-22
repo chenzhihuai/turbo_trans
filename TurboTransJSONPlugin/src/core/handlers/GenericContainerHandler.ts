@@ -496,7 +496,7 @@ class ArrayListHandler extends GenericContainerHandler {
   readonly argsCount = 1 as const;
 
   protected getTypeKeyString(): string {
-    return `'array'`;
+    return `'ArrayList'`;
   }
 
   protected getSerializerName(): string {
@@ -519,7 +519,7 @@ class HashMapHandler extends GenericContainerHandler {
   readonly argsCount = 2 as const;
 
   protected getTypeKeyString(): string {
-    return `'map'`;
+    return `'HashMap'`;
   }
 
   protected getSerializerName(): string {
@@ -542,7 +542,7 @@ class HashSetHandler extends GenericContainerHandler {
   readonly argsCount = 1 as const;
 
   protected getTypeKeyString(): string {
-    return `'set'`;
+    return `'HashSet'`;
   }
 
   protected getSerializerName(): string {
@@ -564,7 +564,7 @@ class ListHandler extends GenericContainerHandler {
   readonly argsCount = 1 as const;
 
   protected getTypeKeyString(): string {
-    return `'array'`;
+    return `'List'`;
   }
 
   protected getSerializerName(): string {
