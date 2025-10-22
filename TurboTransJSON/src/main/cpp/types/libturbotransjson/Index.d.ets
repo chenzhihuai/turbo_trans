@@ -14,6 +14,9 @@
  */
 import { List } from '@kit.ArkTS';
 
+export const registerObject: (key: string, value: ESObject) => void;
+export const getObject: (key: string) => ESObject;
+
 /**
  * Deserialize a JSON string into an ESObject object.
  * @note This function is internal to the serialization library.
