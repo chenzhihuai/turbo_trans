@@ -44,6 +44,7 @@ import PerformanceTestWithoutVerifyDecodingType from './performance/PerformanceW
 import PerformanceTestWithVerifyDecodingType from './performance/PerformanceWithVerifyType.test';
 import MemoryTestWithoutVerifyDecodingType from './performance/MemoryWithoutVerifyType.test';
 import MemoryTestWithVerifyDecodingType from './performance/MemoryWithVerifyType.test';
+import VerifyEncodingTypeTest from './arkts/VerifyEncodingType.test';
 import WorkWithRetrofitTest from './integration/retrofit/WorkWithRetrofit.test';
 import TraceTest from './logger/Trace.test';
 
@@ -59,6 +60,7 @@ export default function testsuite() {
   GenericSerializationTest();
   PolymorphicSerializationTest();
   UnionTypeSerializationTest();
+  VerifyEncodingTypeTest();
   CoerceInputValuesTest();
   CustomSerializerTest();
   SerialNameDecoratorTest();

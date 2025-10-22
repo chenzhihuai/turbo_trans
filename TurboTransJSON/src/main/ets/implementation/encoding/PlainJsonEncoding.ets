@@ -212,7 +212,12 @@ export class PlainJsonEncoder implements Encoder {
     return new Object();
   }
 
-  encodeUndefinedElement(_object: object, _key: string, _element: undefined): void {
+  encodeUndefinedElement(_object: object, _key: string, element: undefined): void {
+    // Explicit verification here because `undefined` WILL NOT call `encodeUndefined`
+    // (due to hidden option explicitUndefined = false).
+    if (this.json.options.verifyEncodingType) {
+      verifySingleType(element, 'undefined', 'undefined');
+    }
     // We intentionally encode nothing here in respect of hidden option explictUndefined = false.
   }
 
@@ -220,6 +225,11 @@ export class PlainJsonEncoder implements Encoder {
     // Remember that we have hidden options encodeDefaults = true and explictUndefined = false.
     if (this.json.options.explicitNulls) {
       object[key] = this.encodeNull(element);
+    } else {
+      // Explicit verification here because `null` MAY NOT call `encodeNull` (due to option explicitNulls = false).
+      if (this.json.options.verifyEncodingType) {
+        verifySingleType(element, 'null', 'null');
+      }
     }
   }
 
