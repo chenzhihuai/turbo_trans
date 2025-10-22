@@ -85,7 +85,8 @@ export namespace SerializationErrorCodes {
   export const DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH = '1113';
 
   /**
-   * Error: Indicating that the decoding value's type does not match the expected type when `verifyDecodingType` option is on.
+   * Error: Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   export const DECODE_TYPE_MISMATCH = '1200';
 

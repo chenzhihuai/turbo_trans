@@ -307,7 +307,8 @@ export interface TJSONOptions {
   explicitNulls?: boolean;
 
   /**
-   * Controls whether to validate type compatibility between the actual value and its declared type during serialization.
+   * Controls whether to validate type compatibility between the actual value and its declared type
+   * during serialization.
    *
    * For any value being serialized (e.g., a class property, a standalone value),
    * it checks if the value's type matches its declared type:
