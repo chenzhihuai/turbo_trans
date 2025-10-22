@@ -14,7 +14,7 @@
  */
 
 import { SerializationError, SerializationErrorCodes } from '@hadss/turbo-trans-core';
-import { TJSON } from '@hadss/turbo-trans-json';
+import { json } from '@hadss/turbo-trans-json';
 import { describe, expect, it } from '@ohos/hypium';
 import { GroupOwner } from 'turbotransjsontest/ets/model/GroupOwner';
 import { Person } from 'turbotransjsontest/ets/model/Person';
@@ -23,13 +23,13 @@ import { Place } from 'turbotransjsontest/ets/model/Place';
 
 export default function GenericSerializationTest() {
   describe('GenericSerializationTest', () => {
-    const hmjson = TJSON;
+    const tjson = json({ verifyType: true });
     const toEncode = createToEncode();
     const toDecode = getToDecode();
 
     it('encodeToEncode_withoutTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        hmjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode);
+        tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -41,7 +41,7 @@ export default function GenericSerializationTest() {
 
     it('encodeToEncode_withoutGenericTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        hmjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode, GroupOwner);
+        tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode, GroupOwner);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -53,7 +53,7 @@ export default function GenericSerializationTest() {
 
     it('encodeToEncode_with1GenericTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        hmjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode,
+        tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode,
           { classKey: GroupOwner, genericTypes: [PersonWithDefaults] });
         expect().assertFail();
       } catch (e) {
@@ -65,7 +65,7 @@ export default function GenericSerializationTest() {
     });
 
     it('encodeToEncode_with2GenericTypeInfo_success', 0, () => {
-      const encoded = hmjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(
+      const encoded = tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(
         toEncode, { classKey: GroupOwner, genericTypes: [PersonWithDefaults, Person] });
       expect(encoded).assertContain('"owner":{"gender":true,"age":32,"name":"Team Leader","money":888888888}');
       expect(encoded).assertContain('"group":[' +
@@ -89,7 +89,7 @@ export default function GenericSerializationTest() {
 
     it('decodeToDecode_withoutTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(toDecode, GroupOwner);
+        tjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(toDecode, GroupOwner);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -101,7 +101,7 @@ export default function GenericSerializationTest() {
 
     it('decodeToDecode_with1TypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
+        tjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
           toDecode, { classKey: GroupOwner, genericTypes: [PersonWithDefaults] });
         expect().assertFail();
       } catch (e) {
@@ -113,7 +113,7 @@ export default function GenericSerializationTest() {
     });
 
     it('decodeToDecode_with2GenericTypeInfo_success', 0, () => {
-      const decoded = hmjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
+      const decoded = tjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
         toDecode, { classKey: GroupOwner, genericTypes: [PersonWithDefaults, Person] }
       );
       expect(decoded.owner.gender).assertEqual(true);

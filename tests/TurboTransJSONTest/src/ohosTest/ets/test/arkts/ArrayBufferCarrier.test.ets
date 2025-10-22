@@ -14,16 +14,16 @@
  */
 import { describe, expect, it } from '@ohos/hypium';
 import { util } from '@kit.ArkTS';
-import { TJSON } from '@hadss/turbo-trans-json';
+import { json } from '@hadss/turbo-trans-json';
 import { Person } from 'turbotransjsontest/ets/model/Person';
 
 export default function ArrayBufferCarrierTest() {
   describe('ArrayBufferCarrierTest', () => {
-    const hmjson = TJSON;
+    const tjson = json({ verifyType: true });
 
     it('codec', 0, () => {
       const toEncode = new Person(true, 66, 'yening', 1_000n);
-      const encodedBuffer = hmjson.encodeToBuffer(toEncode);
+      const encodedBuffer = tjson.encodeToBuffer(toEncode);
       const encodedString = '{"gender":true,"age":66,"name":"yening","money":1000}';
       const encodedBufferContent = bufferToUint8Array(encodedBuffer);
       const encodedStringContent = stringToUint8Array(encodedString);
@@ -33,7 +33,7 @@ export default function ArrayBufferCarrierTest() {
         expect(encodedBufferContent[i] === encodedStringContent[i]).assertEqual(true);
       }
 
-      const decoded = hmjson.decodeFromBuffer<Person>(encodedBuffer, Person);
+      const decoded = tjson.decodeFromBuffer<Person>(encodedBuffer, Person);
       expect(decoded.gender).assertEqual(true);
       expect(decoded.age).assertEqual(66);
       expect(decoded.name).assertEqual('yening');

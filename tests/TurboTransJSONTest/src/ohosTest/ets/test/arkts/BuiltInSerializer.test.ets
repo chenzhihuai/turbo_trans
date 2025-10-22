@@ -1179,18 +1179,20 @@ export default function BuiltInSerializerTest() {
     });
 
     it('transCollectionsMap_withSerializableValue', 0, () => {
+      const verifyDecodingTypeTJson = json({ verifyType: true });
       const model = new HasCollectionsMapPropertyModel(new collections.Map());
       model.prop.set('0', new SendableModel(undefined, null, true, 666, 'good0', 888n, new collections.Array()));
       model.prop.set('1', new SendableModel(undefined, null, true, 666, 'good1', 888n, new collections.Array()));
       model.prop.set('2', new SendableModel(undefined, null, true, 666, 'good2', 888n, new collections.Array()));
       model.prop.set('3', new SendableModel(undefined, null, true, 666, 'good3', 888n, new collections.Array()));
-      const encoded = TJSON.encodeToString(model, HasCollectionsMapPropertyModel);
+      const encoded = verifyDecodingTypeTJson.encodeToString(model, HasCollectionsMapPropertyModel);
       expect(encoded).assertContain('"0":{"p1":null,"p2":true,"p3":666,"p4":"good0","p5":888,"p6":[]}');
       expect(encoded).assertContain('"1":{"p1":null,"p2":true,"p3":666,"p4":"good1","p5":888,"p6":[]}');
       expect(encoded).assertContain('"2":{"p1":null,"p2":true,"p3":666,"p4":"good2","p5":888,"p6":[]}');
       expect(encoded).assertContain('"3":{"p1":null,"p2":true,"p3":666,"p4":"good3","p5":888,"p6":[]}');
 
-      const decoded = TJSON.decodeFromString<HasCollectionsMapPropertyModel>(encoded, HasCollectionsMapPropertyModel);
+      const decoded = verifyDecodingTypeTJson.decodeFromString<HasCollectionsMapPropertyModel>(
+        encoded, HasCollectionsMapPropertyModel);
       expect(decoded.prop.get('0')?.p4).assertEqual('good0');
       expect(decoded.prop.get('1')?.p4).assertEqual('good1');
       expect(decoded.prop.get('2')?.p4).assertEqual('good2');
