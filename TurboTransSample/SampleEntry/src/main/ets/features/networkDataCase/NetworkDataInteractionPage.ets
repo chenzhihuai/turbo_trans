@@ -17,15 +17,10 @@ import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { socket } from '@kit.NetworkKit';
-import { BusinessError } from '@kit.BasicServicesKit';
-import { http } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { Person } from 'sampleentry/ets/model/Person';
-
-class SocketInfo {
-  message: ArrayBuffer = new ArrayBuffer(1);
-  remoteInfo: socket.SocketRemoteInfo = {} as socket.SocketRemoteInfo;
-}
+import { collections } from '@kit.ArkTS';
+import { createConnect, startRequest } from '../../common/NetworkConstants';
+import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @HMRouter({ pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE })
 @Component
@@ -38,104 +33,6 @@ export default struct NetworkDataInteractionPage {
 
   aboutToDisappear(): void {
     this.tcpServer.off("connect");
-  }
-
-  // 构建HTTP响应报文
-  buildHttpResponse(): string {
-    const person = new Person(true, 29, 'dty', 100_000n)
-    // 序列化
-    const perSonStr = TJSON.encodeToString(person, Person);
-
-    const body = perSonStr;
-    return [
-      'HTTP/1.1 200 OK',
-      'Content-Type: text/html; charset=utf-8',
-      'Content-Length: ' + body.length,
-      'Connection: close',
-      '',
-      body
-    ].join('\r\n');
-  }
-
-  createConnect() {
-    // 绑定本地IP地址和端口，进行监听。
-    let ipAddress: socket.NetAddress = {} as socket.NetAddress;
-    ipAddress.address = "127.0.0.1";
-    ipAddress.port = 8080;
-    this.tcpServer.listen(ipAddress).then(() => {
-      console.info('tcpServer listen success');
-    }).catch((err: BusinessError) => {
-      console.error('tcpServer listen fail');
-    });
-
-    // 订阅TCPSocketServer的connect事件，客户端与服务端建立连接后，返回一个TCPSocketConnection对象，用于与客户端通信。
-    this.tcpServer.on("connect", (client: socket.TCPSocketConnection) => {
-      // client即为建立连接后获取到的连接对象，可以通过该对象订阅TCPSocketConnection相关的事件。
-      client.on("close", () => {
-        console.info("tcpServer on close success");
-      });
-      client.on("message", (value: SocketInfo) => {
-        let buffer = value.message;
-        let dataView = new DataView(buffer);
-        let str = "";
-        for (let i = 0; i < dataView.byteLength; ++i) {
-          str += String.fromCharCode(dataView.getUint8(i));
-        }
-        console.info("tcpServer received message--:" + str);
-        console.info("tcpServer received address--:" + value.remoteInfo.address);
-        console.info("tcpServer received family--:" + value.remoteInfo.family);
-        console.info("tcpServer received port--:" + value.remoteInfo.port);
-        console.info("tcpServer received size--:" + value.remoteInfo.size);
-
-        // 向客户端发送数据。
-        let tcpSendOptions: socket.TCPSendOptions = {} as socket.TCPSendOptions;
-        tcpSendOptions.data = this.buildHttpResponse();
-        console.log('111111111',tcpSendOptions.data);
-        client.send(tcpSendOptions).then(() => {
-          console.info('tcpServer send success');
-        }).catch((err: Object) => {
-          console.error('tcpServer send fail: ' + JSON.stringify(err));
-        });
-
-        // 关闭与客户端的连接。
-        client.close().then(() => {
-          console.info('tcpServer close success');
-        }).catch((err: BusinessError) => {
-          console.error('tcpServer close fail');
-        });
-
-        // 取消TCPSocketConnection相关的事件订阅。
-        setTimeout(() => {
-          client.off("message");
-          client.off("close");
-        }, 10 * 1000);
-      });
-    });
-  }
-
-  startRequest() {
-    // 创建请求对象
-    let httpRequest = http.createHttp();
-
-    httpRequest.request(
-      "http://127.0.0.1:8080",
-      {
-        method: http.RequestMethod.POST,
-        header: { 'Content-Type': 'application/json' },
-        extraData: "data to send",
-      },
-      (err: BusinessError, data: http.HttpResponse) => {
-        if (!err) {
-          console.info('tcpServer响应码：', data.responseCode);
-          console.info('tcpServer响应体：', JSON.stringify(data.result));
-          const dataArr = TJSON.decodeFromString<Person>(data.result as string,Person)
-          this.logString = `tcpServer响应体：${data.result}\n 反序列化: \n${dataArr.name}`
-        } else {
-          console.error('tcpServer请求失败：', JSON.stringify(err));
-        }
-        httpRequest.destroy(); // 销毁请求对象
-      }
-    );
   }
 
   build() {
@@ -158,16 +55,20 @@ export default struct NetworkDataInteractionPage {
       }) {
         // 删除本地存储的状态数据
         Button('创建服务端连接').onClick(() => {
-          this.createConnect();
+          const SerializableObj: SerializableTestClass =
+            new SerializableTestClass('manger', 18, 'woman', new collections.Array<number>(4, 5, 6));
+          createConnect(this.tcpServer, 8080, SerializableObj);
           this.getUIContext().getPromptAction().showToast({
-            message:'创建服务端连接成功',
-            duration:1000
-          })
+            message: '创建服务端连接成功',
+            duration: 1000
+          });
         }).height($r('app.float.vp_40'));
 
         //从本地存储反序列化并恢复状态
-        Button('请求服务端数据').onClick(() => {
-          this.startRequest();
+        Button('请求服务端数据').onClick(async () => {
+          const data = await startRequest('http://127.0.0.1:8080');
+          const dataArr = TJSON.decodeFromString<SerializableTestClass>(data, SerializableTestClass);
+          this.logString = `tcpServer响应体：${data}\n 反序列化: \n${dataArr.name}`;
         }).height($r('app.float.vp_40'));
       }.width('100%')
       .margin({ left: $r('app.float.vp_16') })

@@ -16,7 +16,7 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { SendableTestClass } from './SendableTestClass';
+import { SendableTestClass } from '../../model/sendableCase/SendableTestClass';
 import { collections } from '@kit.ArkTS';
 import { SerializableTestClass } from 'sampleentry/ets/features/comprehensiveUseCase/SerializableTestClass';
 
