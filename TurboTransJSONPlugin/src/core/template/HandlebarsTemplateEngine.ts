@@ -125,13 +125,13 @@ export class HandlebarsTemplateEngine {
           return false;
         }
 
-        // 条件2: No `undefined` type property
-        if (kind === 'undefined') {
+        // 条件2: No `undefined` or  `null` type property
+        if (kind === 'undefined' || kind === 'null') {
           return false;
         }
 
         // 条件3: No union type property - 检查是否为联合类型
-        if (prop.type.kind === PropertyKind.UNION) {
+        if (kind === PropertyKind.UNION) {
           return false;
         }
 
