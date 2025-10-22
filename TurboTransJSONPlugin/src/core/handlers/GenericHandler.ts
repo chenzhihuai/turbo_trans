@@ -108,7 +108,7 @@ export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
                 } else {
                   return ${sourceValue}${structure.isOptional ? '' : '!'};
                 }
-              })()`
+              })()`;
     } else {
       return `((): ${structure.sourceText}${structure.isOptional ? ' | undefined' : ''} => {
                 const origin: ESObject = ${sourceValue};
@@ -117,7 +117,7 @@ export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
                 } else {
                   return ${sourceValue}${structure.isOptional ? '' : '!'};
                 }
-              })()`
+              })()`;
     }
   }
 }

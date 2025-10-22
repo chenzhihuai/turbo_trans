@@ -30,7 +30,7 @@ export function turboTransJsonPlugin(hvigor: Hvigor,
   options: TurboTransJsonPluginOptions = DEFAULT_OPTIONS): HvigorPlugin {
   return {
     pluginId: PLUGIN_ID,
-    apply(node: HvigorNode) {
+    apply(node: HvigorNode): void {
       TurboTransJSONPluginManager.getInstance(hvigor).initialization(node, options);
     }
   };

@@ -53,7 +53,7 @@ export function initializeTypeHandlers(): TypeHandlerRegistry {
   registry.register(createTupleTypeHandlers());
 
   // 8. 注册日期处理器（1个Handler）
-  registry.register(createDateHandler())
+  registry.register(createDateHandler());
 
   // 9. 注册其他处理器（如DecimalHandler）
   registry.registerAll([

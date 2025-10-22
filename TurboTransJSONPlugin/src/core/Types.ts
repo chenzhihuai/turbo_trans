@@ -49,11 +49,11 @@ export enum PropertyKind {
   ENUM = 'enum',            // new EnumSerializer<number>('Habit', [['HAVE_FUN', 0], ['READING', 1], ['SPORT', 2]])
   TUPLE = "tuple",          // new TupleSerializer<[string, number]>([string, number])
   ARRAY_LIST = 'arrayList',       // new ArrayListSerializer<T>(elementSerializer)
-  HASH_MAP = "hashMap",           // new HashMapSerializer<K,V>(keySerializer, valueSerializer)
-  HASH_SET = "hashSet",           // new HashSetSerializer<T>(elementSerializer)
-  LIST = "list",                 // new ListSerializer<T>(elementSerializer)
-  Date = "date",                  // new DateSerializer()
-  Decimal = "decimal", // new DecimalSerializer()
+  HASH_MAP = 'hashMap',           // new HashMapSerializer<K,V>(keySerializer, valueSerializer)
+  HASH_SET = 'hashSet',           // new HashSetSerializer<T>(elementSerializer)
+  LIST = 'list',                 // new ListSerializer<T>(elementSerializer)
+  Date = 'date',                  // new DateSerializer()
+  Decimal = 'decimal', // new DecimalSerializer()
 
   // ===== 未知类型（需要 @Transient） =====
   UNKNOWN = 'unknown', // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient

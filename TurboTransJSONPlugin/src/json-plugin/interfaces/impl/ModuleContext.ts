@@ -16,13 +16,15 @@
 import { HvigorNode } from '@ohos/hvigor'
 import { IModuleContext } from '../IModuleContext'
 import SerializationPathUtil from '../../../core/utils/SerializationPathUtil';
+import { OhosHapContext } from '@ohos/hvigor-ohos-plugin';
+import { ModuleBuildProfile } from '@ohos/hvigor-ohos-plugin/src/options/build/module-build-profile';
 
 export class ModuleContextImpl implements IModuleContext {
   readonly node: HvigorNode
-  readonly moduleContext: any
+  readonly moduleContext: OhosHapContext
   readonly scanFiles: string[] = []
 
-  constructor(node: HvigorNode, moduleContext: any) {
+  constructor(node: HvigorNode, moduleContext: OhosHapContext) {
     this.node = node
     this.moduleContext = moduleContext
   }
@@ -30,7 +32,7 @@ export class ModuleContextImpl implements IModuleContext {
   /**
    * 获取模块的buildProfile配置
    */
-  get buildProfileOpt(): any {
+  get buildProfileOpt(): ModuleBuildProfile.ModuleBuildOpt {
     return this.moduleContext.getBuildProfileOpt();
   }
 

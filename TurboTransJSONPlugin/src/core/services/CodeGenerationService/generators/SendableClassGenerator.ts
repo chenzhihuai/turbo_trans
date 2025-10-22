@@ -165,7 +165,7 @@ export class SendableClassGenerator {
     const statements: string[] = [];
     let constructorCall
     if (result.constructorParams.length > 0) {
-      const constructorProps: PropertyAnalysis[]  = []
+      const constructorProps: PropertyAnalysis[]  = [];
       result.properties.forEach((p) => {
         const isConstructorProp = result.constructorParams.find((cp) => cp.name === p.name);
         if (isConstructorProp) {

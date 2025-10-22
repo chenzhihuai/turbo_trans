@@ -121,7 +121,7 @@ export class BuildProfileUpdaterImpl {
       for (const target of config.targets) {
         Logger.info(`target.source.sourceRoots is target: ${target}`);
         if (!target.source) {
-          target.source = {}
+          target.source = {};
         }
         if (!target.source.sourceRoots) {
           target.source.sourceRoots = [];

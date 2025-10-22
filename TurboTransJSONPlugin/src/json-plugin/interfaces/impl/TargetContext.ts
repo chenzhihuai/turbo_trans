@@ -34,7 +34,8 @@ export class TargetContextImpl implements ITargetContext {
   }
 
   private get targetOpt(): ModuleBuildProfile.ModuleTargetBuildOpt {
-    return this.context.buildProfileOpt.targets?.find((item: any) => item.name === this.target.getTargetName())!
+    return this.context.buildProfileOpt.targets?.find(
+      (item: ModuleBuildProfile.ModuleTargetBuildOpt) => item.name === this.target.getTargetName())!;
   }
 
   /**
