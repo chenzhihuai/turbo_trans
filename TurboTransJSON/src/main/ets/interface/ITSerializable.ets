@@ -27,8 +27,7 @@ export interface ITSerializable {
   /**
    * Converts the object to a JSON string representation.
    *
-   * @param { T } - The type of the object being serialized.
-   * @param { TypeKey<T> } typeKey - Same as the typeKey parameter in the `ITJSON.encodeToString` method,
+   * @param { TypeKey } typeKey - Same as the typeKey parameter in the `ITJSON.encodeToString` method,
    * specifying the type information to use for serialization.
    * @returns { string } A JSON string representing the object.
    * @throws { SerializationError } 1000 - Internal Error.
@@ -50,7 +49,7 @@ export interface ITSerializable {
    * during serialization or deserialization.
    * @see { ITJSON.encodeToString } - Follows the same `typeKey` parameter definition as this method.
    */
-  toJson<T>(typeKey?: TypeKey<T>): string;
+  toJson(typeKey?: TypeKey): string;
 
   /**
    * Converts the object to a `lang.ISendable` object.

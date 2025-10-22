@@ -37,7 +37,7 @@ export interface ITJSON {
    * Serializes an object to a string using the serializer associated with the specified `typeKey`.
    *
    * @param { T } value - The object to be serialized.
-   * @param { TypeKey<T> } typeKey - The type key corresponding to the `value` parameter, which indicates
+   * @param { TypeKey } typeKey - The type key corresponding to the `value` parameter, which indicates
    *   the type of the `value` and its generic parameter types.
    *   - When the `value` is of an `object` type with no generic parameters, the `typeKey` parameter can be omitted.
    * @returns { string } The serialized JSON string.
@@ -59,13 +59,13 @@ export interface ITJSON {
    * @throws { SerializationError } 1401 - Cannot process with any member of the union type
    * during serialization or deserialization.
    */
-  encodeToString<T>(value: T, typeKey?: TypeKey<T>): string;
+  encodeToString<T>(value: T, typeKey?: TypeKey): string;
 
   /**
    * Serializes an object to an ArrayBuffer using the serializer associated with the specified `typeKey`.
    *
    * @param { T } value - The object to be serialized.
-   * @param { TypeKey<T> } typeKey - The type key corresponding to the `value` parameter, which indicates
+   * @param { TypeKey } typeKey - The type key corresponding to the `value` parameter, which indicates
    *   the type of the `value` and its generic parameter types.
    *   - When the `value` is of an `object` type with no generic parameters, the `typeKey` parameter can be omitted.
    * @returns { ArrayBuffer } The serialized ArrayBuffer.
@@ -87,13 +87,13 @@ export interface ITJSON {
    * @throws { SerializationError } 1401 - Cannot process with any member of the union type
    * during serialization or deserialization.
    */
-  encodeToBuffer<T>(value: T, typeKey?: TypeKey<T>): ArrayBuffer;
+  encodeToBuffer<T>(value: T, typeKey?: TypeKey): ArrayBuffer;
 
   /**
    * Deserializes an object from a JSON string using the serializer associated with the specified `typeKey`.
    *
    * @param { string } jsonString - The JSON string from which the object will be deserialized.
-   * @param { TypeKey<T> } typeKey - The type key corresponding to the target object type,
+   * @param { TypeKey } typeKey - The type key corresponding to the target object type,
    * indicating the type of the resulting object and its generic parameter types.
    * @returns { T } The deserialized object.
    * @throws { SerializationError } 1000 - Internal Error.
@@ -129,13 +129,13 @@ export interface ITJSON {
    * @throws { SerializationError } 1502 - Required property is not found in serialized data
    * during deserialization in `strict` mode.
    */
-  decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T;
+  decodeFromString<T>(jsonString: string, typeKey: TypeKey): T;
 
   /**
    * Deserializes an object from a JSON ArrayBuffer using the serializer associated with the specified `typeKey`.
    *
    * @param { ArrayBuffer } buffer - The JSON ArrayBuffer from which the object will be deserialized.
-   * @param { TypeKey<T> } typeKey - The type key corresponding to the target object type,
+   * @param { TypeKey } typeKey - The type key corresponding to the target object type,
    * indicating the type of the resulting object and its generic parameter types.
    * @returns { T } The deserialized object.
    * @throws { SerializationError } 1000 - Internal Error.
@@ -171,13 +171,13 @@ export interface ITJSON {
    * @throws { SerializationError } 1502 - Required property is not found in serialized data
    * during deserialization in `strict` mode.
    */
-  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T;
+  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T;
 
   /**
    * Deserializes an object from a JSON ArrayBuffer using the serializer associated with the specified `typeKey`.
    *
    * @param { ArrayBuffer } buffer - The JSON ArrayBuffer from which the object will be deserialized.
-   * @param { TypeKey<T> } typeKey - The type key corresponding to the target object type,
+   * @param { TypeKey } typeKey - The type key corresponding to the target object type,
    * indicating the type of the resulting object and its generic parameter types.
    * @returns { Promise<T> } A promise that resolves to the deserialized object.
    * @throws { SerializationError } 1000 - Internal Error.
@@ -213,7 +213,7 @@ export interface ITJSON {
    * @throws { SerializationError } 1502 - Required property is not found in serialized data
    * during deserialization in `strict` mode.
    */
-  decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): Promise<T>;
+  decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T>;
 
   /**
    * Deserializes a JsonNode from a JSON string.
@@ -237,7 +237,7 @@ export interface ITJSON {
    * Deserializes an object from a JsonNode.
    *
    * @param { JsonNode } jsonNode - The JsonNode from which the object will be deserialized.
-   * @param { TypeKey<T> } typeKey - The type key corresponding to the target object type,
+   * @param { TypeKey } typeKey - The type key corresponding to the target object type,
    * indicating the type of the resulting object and its generic parameter types.
    * @returns { T } The deserialized object.
    * @throws { SerializationError } 1000 - Internal Error.
@@ -274,7 +274,7 @@ export interface ITJSON {
    * during deserialization in `strict` mode.
    * @throws { SerializationError } 1700 - Method cannot be used because of an invalid JsonNode type.
    */
-  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T;
+  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T;
 
   /**
    * Converts a generated sendable version class object into its original class object.

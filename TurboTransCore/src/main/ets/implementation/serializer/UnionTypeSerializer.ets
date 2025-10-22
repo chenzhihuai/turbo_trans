@@ -36,12 +36,12 @@ import { UndefinedSerializer } from './UndefinedSerializer';
  * @brief The serializer for union type serialization and deserialization.
  */
 export class UnionTypeSerializer<T> extends Serializer<T> {
-  readonly unionTypeKey: UnionTypeKey<T>;
+  readonly unionTypeKey: UnionTypeKey;
   private readonly displayName: string;
   readonly serialName: string;
   readonly serialDescriptor: SerialDescriptor;
 
-  constructor(unionTypeKey: UnionTypeKey<T>) {
+  constructor(unionTypeKey: UnionTypeKey) {
     super();
     this.unionTypeKey = unionTypeKey;
     this.displayName = TypeUtils.getDisplayName(this.unionTypeKey);
@@ -72,7 +72,7 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
               builder.element({ elementName, descriptor: BigintSerializer.INSTANCE.serialDescriptor });
               break;
             default:
-              const _exhaustiveCheck: FixedTypeKey<T> | ClassKey<T> | GenericClassKey<T> = singleValueKey;
+              const _exhaustiveCheck: FixedTypeKey | ClassKey | GenericClassKey = singleValueKey;
               break;
           }
         });

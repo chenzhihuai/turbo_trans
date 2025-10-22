@@ -34,12 +34,10 @@ export default function PolymorphicSerializationTest() {
     const tjson = json({
       verifyDecodingType: true,
       serializersModule: serializersModule(builder => {
-        builder.polymorphic<Root, Child>(Root, Child);
-        builder.polymorphic<Root, ChildWithAdditionalGenericParameter<ESObject>>(
-          Root, ChildWithAdditionalGenericParameter);
-        builder.polymorphic<Child, Grandchild>(Child, Grandchild);
-        builder.polymorphic<ChildWithAdditionalGenericParameter<ESObject>, GrandchildThatRemovedGenericParameter>(
-          ChildWithAdditionalGenericParameter, GrandchildThatRemovedGenericParameter);
+        builder.polymorphic(Root, Child);
+        builder.polymorphic(Root, ChildWithAdditionalGenericParameter);
+        builder.polymorphic(Child, Grandchild);
+        builder.polymorphic(ChildWithAdditionalGenericParameter, GrandchildThatRemovedGenericParameter);
       })
     });
     const root = new Root(true);

@@ -33,12 +33,12 @@ export interface SerializersModule {
   /**
    * Resolves a serializer for a specific type using its type key.
    * @param { T } - The type for which to resolve a serializer.
-   * @param { TypeKey<T> } typeKey - The type key identifying the target type.
+   * @param { TypeKey } typeKey - The type key identifying the target type.
    * @returns { Serializer<T> } A serializer capable of handling type `T`.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    */
-  resolveSerializer<T>(typeKey: TypeKey<T>): Serializer<T>;
+  resolveSerializer<T>(typeKey: TypeKey): Serializer<T>;
 
   /**
    * Retrieves a contextual serializer for a generic type.
@@ -46,15 +46,15 @@ export interface SerializersModule {
    * Used for types that depend on generic parameters, combining a fixed type definition
    * with specific generic type parameters to create a specialized serializer.
    * @param { T } - The target type for the serializer.
-   * @param { FixedTypeKey<T> } fixedTypeKey - The fixed base type key.
-   * @param { readonly TypeKey<ESObject>[] } genericTypes - The type keys for generic parameters.
+   * @param { FixedTypeKey } fixedTypeKey - The fixed base type key.
+   * @param { readonly TypeKey[] } genericTypes - The type keys for generic parameters.
    * @returns { Serializer<T> } A contextual serializer for the specific type instantiation.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
    * @throws { SerializationError } 1004 - The serializer entry for specific type is not registered.
    */
   getContextual<T>(
-    fixedTypeKey: FixedTypeKey<T>,
-    genericTypes: readonly TypeKey<ESObject>[]
+    fixedTypeKey: FixedTypeKey,
+    genericTypes: readonly TypeKey[]
   ): Serializer<T>;
 
   /**
@@ -63,8 +63,8 @@ export interface SerializersModule {
    * Determines the appropriate serializer for a specific derived type in a polymorphic
    * hierarchy, using the runtime value to identify the concrete type.
    * @param { T } - The base type of the polymorphic hierarchy.
-   * @param { ClassKey<T> } baseClassKey - The class key for the base type.
-   * @param { readonly TypeKey<ESObject>[] } genericTypes - The type keys for generic arguments.
+   * @param { ClassKey } baseClassKey - The class key for the base type.
+   * @param { readonly TypeKey[] } genericTypes - The type keys for generic arguments.
    * @param { T } value - The actual value to serialize, used to determine the concrete type.
    * @returns { SerializeStrategy<T> } A serializer for the concrete type of the value.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
@@ -75,8 +75,8 @@ export interface SerializersModule {
    * @throws { SerializationError } 1304 - Polymorphic type mark is not valid.
    */
   getConcretePolymorphicSerializer<T>(
-    baseClassKey: ClassKey<T>,
-    genericTypes: readonly TypeKey<ESObject>[],
+    baseClassKey: ClassKey,
+    genericTypes: readonly TypeKey[],
     value: T
   ): SerializeStrategy<T>;
 
@@ -86,8 +86,8 @@ export interface SerializersModule {
    * Determines the appropriate deserializer for a specific derived type in a polymorphic
    * hierarchy, using the serial name from the serialized data.
    * @param { T } - The base type of the polymorphic hierarchy.
-   * @param { ClassKey<T> } baseClassKey - The class key for the base type.
-   * @param { readonly TypeKey<ESObject>[] } genericTypes - The type keys for generic parameters.
+   * @param { ClassKey } baseClassKey - The class key for the base type.
+   * @param { readonly TypeKey[] } genericTypes - The type keys for generic parameters.
    * @param { string } serialName - The serial name identifying the concrete type.
    * @returns { DeserializeStrategy<T> } A deserializer for the concrete type.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
@@ -95,8 +95,8 @@ export interface SerializersModule {
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    */
   getConcretePolymorphicDeserializer<T>(
-    baseClassKey: ClassKey<T>,
-    genericTypes: readonly TypeKey<ESObject>[],
+    baseClassKey: ClassKey,
+    genericTypes: readonly TypeKey[],
     serialName: string
   ): DeserializeStrategy<T>;
 
@@ -106,7 +106,7 @@ export interface SerializersModule {
    * Determines the appropriate serializer for the specific member type of a union
    * that matches the runtime value.
    * @param { T } - The union type.
-   * @param { UnionTypeKey<T> } unionTypeKey - The type key for the union type.
+   * @param { UnionTypeKey } unionTypeKey - The type key for the union type.
    * @param { T } value - The actual value to serialize, used to determine the union member type.
    * @returns { SerializeStrategy<T> } A serializer for the specific union member type.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
@@ -116,7 +116,7 @@ export interface SerializersModule {
    * @throws { SerializationError } 1401 - Cannot process with any member of the union type
    * during serialization or deserialization.
    */
-  getConcreteUnionTypeSerializer<T>(unionTypeKey: UnionTypeKey<T>, value: T): SerializeStrategy<T>;
+  getConcreteUnionTypeSerializer<T>(unionTypeKey: UnionTypeKey, value: T): SerializeStrategy<T>;
 
   /**
    * Retrieves a concrete deserializer for a union type based on a serial name.
@@ -124,7 +124,7 @@ export interface SerializersModule {
    * Determines the appropriate deserializer for the specific member type of a union
    * identified by the serial name from the serialized data.
    * @param { T } - The union type.
-   * @param { UnionTypeKey<T> } unionTypeKey - The type key for the union.
+   * @param { UnionTypeKey } unionTypeKey - The type key for the union.
    * @param { string } serialName - The serial name identifying the union member type.
    * @returns { DeserializeStrategy<T> } A deserializer for the specific union member type.
    * @throws { SerializationError } 1003 - Insufficient type information for generic parameters.
@@ -135,7 +135,7 @@ export interface SerializersModule {
    * @throws { SerializationError } 1404 - Cannot deserialize union type mark value's corresponding type via union type.
    */
   getConcreteUnionTypeDeserializer<T>(
-    unionTypeKey: UnionTypeKey<T>,
+    unionTypeKey: UnionTypeKey,
     serialName: string,
   ): DeserializeStrategy<T>;
 
@@ -158,10 +158,10 @@ export interface SerializersModuleBuilder {
   /**
    * Registers a contextual serializer entry.
    * @param { T } - The type for which to register a contextual serializer.
-   * @param { FixedTypeKey<T> } fixedTypeKey - The fixed type key to associate with the serializer.
+   * @param { FixedTypeKey } fixedTypeKey - The fixed type key to associate with the serializer.
    * @param { SerializerEntry<T> } entry - The serializer entry.
    */
-  contextual<T>(fixedTypeKey: FixedTypeKey<T>, entry: SerializerEntry<T>): void;
+  contextual<T>(fixedTypeKey: FixedTypeKey, entry: SerializerEntry<T>): void;
 
   /**
    * Registers a polymorphic relationship between a base class and a derived class.
@@ -169,10 +169,10 @@ export interface SerializersModuleBuilder {
    * Establishes that the derived class is part of the polymorphic hierarchy rooted at the base class.
    * @param { T } - The base class type.
    * @param { U } - The derived class type, which extends `T`.
-   * @param { ClassKey<T> } baseClassKey - The class key for the base class.
-   * @param { ClassKey<U> } derivedClassKey - The class key for the derived class.
+   * @param { ClassKey } baseClassKey - The class key for the base class.
+   * @param { ClassKey } derivedClassKey - The class key for the derived class.
    */
-  polymorphic<T, U extends T>(baseClassKey: ClassKey<T>, derivedClassKey: ClassKey<U>): void;
+  polymorphic(baseClassKey: ClassKey, derivedClassKey: ClassKey): void;
 
   /**
    * Includes another `SerializersModule` into the current configuration.
