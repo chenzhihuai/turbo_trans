@@ -1,12 +1,16 @@
 import { hvigor } from '@ohos/hvigor'
 
-const defaultPath = "/TurboTransProtobufPlugin/bin/protoc-gen-ArkTSPlugin.exe";
+const defaultProtocPath = "/TurboTransProtobufPlugin/bin/protoc.exe";
+const defaultPluginPath = "./TurboTransProtobufPlugin/bin/protoc-gen-ArkTSPlugin.exe";
+const defaultOptInfo = "namePattern=CamelCase,sendable=true";
+const defaultSaveInfo = "./TurboTransProtobufPlugin/generated/ArkTS";
 
 export class PBConfig {
   exePath: string;
+  pluginPath: string;
   scanDir: string;
   saveDir: string;
-  sendableFlag: boolean;
+  optInfo: string;
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, string> = {};
 
@@ -14,11 +18,12 @@ export class PBConfig {
     this.paras = paras;
   }
 
-  constructor(sendableFlag: boolean = true) {
+  constructor() {
     this.exePath = "";
     this.scanDir = "";
     this.saveDir = "";
-    this.sendableFlag = sendableFlag;
+    this.optInfo = "";
+    this.pluginPath =  "";
   }
 
   public parseParas() {
@@ -29,18 +34,12 @@ export class PBConfig {
         this.scanDir = value;
       } else if (key == "saveDir") {
         this.saveDir = value;
-      } else if (key == "sendable") {
-        if (value == "false") {
-          this.sendableFlag = false;
-        } else {
-          this.sendableFlag = true;
-        }
+      } else if (key == "optInfo") {
+        this.optInfo = value;
+      } else if (key == "pluginPath") {
+        this.pluginPath = value;
       } else {
-        if (typeof value == "string") {
-          this.otheMap.set(key, value);
-        } else {
-          console.log('type unknown.');
-        }
+        this.otheMap.set(key, value);
       }
     })
   }
@@ -49,21 +48,13 @@ export class PBConfig {
     if (this.exePath == "") {
       this.exePath = this.getDefaultExePath();
     }
-    if (this.scanDir == "") {
-      console.log('scanDir is lost.');
-      return "";
-    }
-    if (this.saveDir == "") {
-      console.log('saveDir is lost.');
-      return "";
-    }
 
     let str: string = '\"' + this.exePath + '\"';
-    str += " scanDir=" + this.scanDir;
-    str += " saveDir=" + this.saveDir;
-    if (this.sendableFlag) {
-      str += " sendable";
-    }
+
+    str += this.getPluginPath();
+    str += this.getSavePath();
+    str += this.getoptInfo();
+
     this.otheMap.forEach((value, key) => {
       str += " " + key;
       if ((value != null) && (value != "")) {
@@ -77,7 +68,40 @@ export class PBConfig {
   private getDefaultExePath(): string {
     const rootNode = hvigor.getRootNode();
     const moduleFile = rootNode.nodeDir;
-    let exePath = moduleFile.getPath() + defaultPath;
+    let exePath = moduleFile.getPath() + defaultProtocPath;
     return exePath;
+  }
+
+  private getPluginPath(): string {
+    let pluginPathStr = " --plugin=protoc-gen-ArkTSPlugin=";
+
+    if (this.pluginPath == "") {
+      pluginPathStr += defaultPluginPath;
+    } else {
+      pluginPathStr += this.pluginPath;
+    }
+    return pluginPathStr;
+  }
+
+  private getSavePath(): string {
+    let savePathStr = " --ArkTSPlugin_out=";
+
+    if (this.saveDir == "") {
+      savePathStr += defaultSaveInfo;
+    } else {
+      savePathStr += this.saveDir;
+    }
+    return savePathStr;
+  }
+
+  private getoptInfo(): string {
+    let optInfoStr = " --ArkTSPlugin_opt=";
+
+    if (this.optInfo == "") {
+      optInfoStr += defaultOptInfo;
+    } else {
+      optInfoStr += this.optInfo;
+    }
+    return optInfoStr;
   }
 }
