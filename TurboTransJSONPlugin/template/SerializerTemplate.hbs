@@ -107,7 +107,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
 
   {{! 序列化方法：返回ESObject }}
   serialize(encoder: Encoder, value: {{#if class.generics.isGeneric}}{{class.className}}<{{genericParametersString class.generics.parameters}}>{{else}}{{class.className}}{{/if}}): ESObject {
-    {{#if (canReturnDirectly class.properties)}}
+    {{#if (canReturnDirectly class)}}
     {{! 性能优化：只包含基础类型时直接返回对象 }}
     return value;
     {{else}}

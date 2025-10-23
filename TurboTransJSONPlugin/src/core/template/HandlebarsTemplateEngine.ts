@@ -14,7 +14,7 @@
  */
 
 import * as Handlebars from 'handlebars';
-import { ConstructorParam, DeserializationMode, GenerationContext, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
+import { ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
@@ -102,7 +102,33 @@ export class HandlebarsTemplateEngine {
     });
 
     // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
-    this.registerHelper('canReturnDirectly', (properties: PropertyAnalysis[]) => {
+    this.registerHelper('canReturnDirectly', (classAnalysis: ClassAnalysis) => {
+
+      // 检查类装饰器是否包含非@Serializable装饰器
+      const classDecorators = classAnalysis.originalClass?.getDecorators() || [];
+      const hasNonSerializableDecorator = classDecorators.some(decorator => 
+        decorator.getName() !== 'Serializable'
+      );
+      if (hasNonSerializableDecorator) {
+        return false;
+      }
+
+      // 检查属性装饰器是否包含非@Serializable 装饰器
+      const props = classAnalysis.originalClass?.getProperties();
+      if (props && Array.isArray(props)) {
+        for (const prop of props) {
+          const decorators = prop.getDecorators();
+          if (decorators && Array.isArray(decorators)) {
+            const hasNonSerializableDecorator = decorators.some(decorator => !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName()));
+            if (hasNonSerializableDecorator) {
+              return false;
+            }
+          }
+        }
+      }
+
+      const properties = classAnalysis.properties;
+      
       if (!Array.isArray(properties)) {
         return false;
       }
@@ -126,7 +152,7 @@ export class HandlebarsTemplateEngine {
         }
 
         // 条件2: No `undefined` type property
-        if (kind === 'undefined') {
+        if (kind === 'undefined' || kind === 'null') {
           return false;
         }
 
