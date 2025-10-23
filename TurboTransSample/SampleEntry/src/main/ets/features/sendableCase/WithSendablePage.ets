@@ -18,7 +18,7 @@ import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { SendableTestClass } from '../../model/sendableCase/SendableTestClass';
 import { collections } from '@kit.ArkTS';
-import { SerializableTestClass } from 'sampleentry/ets/features/comprehensiveUseCase/SerializableTestClass';
+import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @HMRouter({ pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE })
 @Component
@@ -35,7 +35,7 @@ export default struct WithSendablePage {
     const sendableObj: SendableTestClass =
       new SendableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
 
-    const serializableObj =
+    const serializableObj:SerializableTestClass =
       new SerializableTestClass(sendableObj.name, sendableObj.age, sendableObj.sex, sendableObj.arr);
 
     // 序列化
