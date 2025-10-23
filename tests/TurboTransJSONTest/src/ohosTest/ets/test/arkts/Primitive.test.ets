@@ -333,7 +333,7 @@ export default function PrimitiveTest() {
     });
 
     it('decodeBigintString_returnBigintOrThrowError', 0, () => {
-      const tjson = json({ verifyType: true });
+      const tjson = json({ verifyDecodingType: true });
       const decoded1 = tjson.decodeFromString<bigint>('-666', 'bigint');
       expect(decoded1).assertEqual(-666n);
 

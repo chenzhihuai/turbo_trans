@@ -32,7 +32,7 @@ import { Root } from 'turbotransjsontest/ets/model/polymorphic/Root';
 export default function PolymorphicSerializationTest() {
   describe('PolymorphicSerializationTest', () => {
     const tjson = json({
-      verifyType: true,
+      verifyDecodingType: true,
       serializersModule: serializersModule(builder => {
         builder.polymorphic<Root, Child>(Root, Child);
         builder.polymorphic<Root, ChildWithAdditionalGenericParameter<ESObject>>(

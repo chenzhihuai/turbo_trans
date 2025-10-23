@@ -19,7 +19,7 @@ import { Person } from 'turbotransjsontest/ets/model/Person';
 
 export default function ArrayBufferCarrierTest() {
   describe('ArrayBufferCarrierTest', () => {
-    const tjson = json({ verifyType: true });
+    const tjson = json({ verifyDecodingType: true });
 
     it('codec', 0, () => {
       const toEncode = new Person(true, 66, 'yening', 1_000n);

@@ -33,7 +33,7 @@ const mixedUnionTypeKey = [...purePrimitiveUnionTypeKey, ...pureClassUnionTypeKe
 export default function UnionTypeSerializationTest() {
   describe('UnionTypeSerializationTest', () => {
     const tjson = json({
-      verifyType: true,
+      verifyDecodingType: true,
       serializersModule: serializersModule(builder => {
         builder.polymorphic<Root, Child>(Root, Child);
       })

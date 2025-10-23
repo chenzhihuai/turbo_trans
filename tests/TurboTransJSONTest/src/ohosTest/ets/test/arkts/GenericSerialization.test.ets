@@ -23,7 +23,7 @@ import { Place } from 'turbotransjsontest/ets/model/Place';
 
 export default function GenericSerializationTest() {
   describe('GenericSerializationTest', () => {
-    const tjson = json({ verifyType: true });
+    const tjson = json({ verifyDecodingType: true });
     const toEncode = createToEncode();
     const toDecode = getToDecode();
 

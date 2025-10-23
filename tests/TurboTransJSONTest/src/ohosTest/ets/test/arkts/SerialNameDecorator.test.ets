@@ -22,7 +22,7 @@ import { SerialNameModel } from 'turbotransjsontest/ets/model/SerialNameModel';
 export default function SerialNameDecoratorTest() {
   describe('SerialNameDecoratorTest', () => {
     const tjson = json({
-      verifyType: true,
+      verifyDecodingType: true,
       serializersModule: serializersModule(builder => {
         builder.polymorphic<Person, SerialNameModel>(Person, SerialNameModel);
       })

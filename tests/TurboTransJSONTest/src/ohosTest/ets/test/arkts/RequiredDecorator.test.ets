@@ -21,7 +21,7 @@ import { StrictModeChampion } from 'turbotransjsontest/ets/model/StrictModeChamp
 
 export default function RequiredDecoratorTest() {
   describe('RequiredDecoratorTest', () => {
-    const tjson = json({ verifyType: true });
+    const tjson = json({ verifyDecodingType: true });
     const toDecode1 = '{"winner":{"gender":true,"age":30,"name":"Super Man","money":88888888}}';
     const toDecode2 = '{"winner":{"gender":true,"age":30,"name":"Super Man","money":88888888},"cashPrize":0}';
     const toDecode3 = '{"winner":{"gender":true,"age":30,"name":"Super Man","money":88888888},"cashPrize":5000000}';

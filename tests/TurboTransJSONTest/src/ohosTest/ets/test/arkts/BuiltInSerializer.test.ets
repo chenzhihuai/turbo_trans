@@ -1179,7 +1179,7 @@ export default function BuiltInSerializerTest() {
     });
 
     it('transCollectionsMap_withSerializableValue', 0, () => {
-      const verifyDecodingTypeTJson = json({ verifyType: true });
+      const verifyDecodingTypeTJson = json({ verifyDecodingType: true });
       const model = new HasCollectionsMapPropertyModel(new collections.Map());
       model.prop.set('0', new SendableModel(undefined, null, true, 666, 'good0', 888n, new collections.Array()));
       model.prop.set('1', new SendableModel(undefined, null, true, 666, 'good1', 888n, new collections.Array()));
