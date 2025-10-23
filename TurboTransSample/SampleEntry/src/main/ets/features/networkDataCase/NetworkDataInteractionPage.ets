@@ -32,7 +32,7 @@ export default struct NetworkDataInteractionPage {
   tcpServer: socket.TCPSocketServer = socket.constructTCPSocketServerInstance();
 
   aboutToDisappear(): void {
-    this.tcpServer.off("connect");
+    this.tcpServer.off('connect');
   }
 
   build() {
@@ -55,9 +55,9 @@ export default struct NetworkDataInteractionPage {
       }) {
         // 删除本地存储的状态数据
         Button('创建服务端连接').onClick(() => {
-          const SerializableObj: SerializableTestClass =
+          const serializableObj: SerializableTestClass =
             new SerializableTestClass('manger', 18, 'woman', new collections.Array<number>(4, 5, 6));
-          createConnect(this.tcpServer, 8080, SerializableObj);
+          createConnect(this.tcpServer, 8080, serializableObj);
           this.getUIContext().getPromptAction().showToast({
             message: '创建服务端连接成功',
             duration: 1000

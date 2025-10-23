@@ -26,9 +26,9 @@ import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/Serial
 @Concurrent
 function createConnectTaskFunc(sendableObj: SendableTestClass) {
   let tcpServer: socket.TCPSocketServer = socket.constructTCPSocketServerInstance();
-  const SerializableObj: SerializableTestClass =
+  const serializableObj: SerializableTestClass =
     new SerializableTestClass(sendableObj.name, sendableObj.age, sendableObj.sex, sendableObj.arr);
-  createConnect(tcpServer,8081,SerializableObj);
+  createConnect(tcpServer,8081,serializableObj);
   taskpool.Task.sendData('success');
 }
 
@@ -44,7 +44,7 @@ export default struct ComprehensiveUsePage {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '综合使用场景';
   @Local logString: string = '';
-  @Local SerializableObj: SerializableTestClass =
+  @Local serializableTestObj: SerializableTestClass =
     new SerializableTestClass('manger', 18, 'woman', new collections.Array<number>(4, 5, 6));
   private sendableObj: SendableTestClass =
     new SendableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
@@ -68,7 +68,7 @@ export default struct ComprehensiveUsePage {
             .fontColor($r('app.color.text_primary'))
             .width(80);
 
-          Text(this.SerializableObj.name)
+          Text(this.serializableTestObj.name)
             .fontSize(14)
             .fontColor($r('app.color.text_secondary'))
             .layoutWeight(1)
@@ -83,7 +83,7 @@ export default struct ComprehensiveUsePage {
             .fontColor($r('app.color.text_primary'))
             .width(80);
 
-          Text(this.SerializableObj.age.toString())
+          Text(this.serializableTestObj.age.toString())
             .fontSize(14)
             .fontColor($r('app.color.text_secondary'))
             .layoutWeight(1)
@@ -98,7 +98,7 @@ export default struct ComprehensiveUsePage {
             .fontColor($r('app.color.text_primary'))
             .width(80);
 
-          Text(this.SerializableObj.sex)
+          Text(this.serializableTestObj.sex)
             .fontSize(14)
             .fontColor($r('app.color.text_secondary'))
             .layoutWeight(1)
@@ -113,7 +113,7 @@ export default struct ComprehensiveUsePage {
             .fontColor($r('app.color.text_primary'))
             .width(80);
 
-          Text(this.SerializableObj.arr.toString())
+          Text(this.serializableTestObj.arr.toString())
             .fontSize(14)
             .fontColor($r('app.color.text_secondary'))
             .layoutWeight(1)
@@ -150,7 +150,7 @@ export default struct ComprehensiveUsePage {
           this.requestTask.onReceiveData((dataArr:string)=>{
             console.log('tcpServer--2',dataArr);
             this.logString = `请求服务端数据：${dataArr}`
-            this.SerializableObj = TJSON.decodeFromString<SerializableTestClass>(dataArr, SerializableTestClass)
+            this.serializableTestObj = TJSON.decodeFromString<SerializableTestClass>(dataArr, SerializableTestClass)
           })
         }).height($r('app.float.vp_40'));
       }.width('100%')

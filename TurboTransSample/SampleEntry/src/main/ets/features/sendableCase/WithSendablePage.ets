@@ -18,7 +18,7 @@ import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { SendableTestClass } from '../../model/sendableCase/SendableTestClass';
 import { collections } from '@kit.ArkTS';
-import { SerializableTestClass } from 'sampleentry/ets/features/comprehensiveUseCase/SerializableTestClass';
+import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @HMRouter({ pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE })
 @Component
@@ -35,7 +35,7 @@ export default struct WithSendablePage {
     const sendableObj: SendableTestClass =
       new SendableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
 
-    const serializableObj =
+    const serializableObj:SerializableTestClass =
       new SerializableTestClass(sendableObj.name, sendableObj.age, sendableObj.sex, sendableObj.arr);
 
     // 序列化
@@ -53,8 +53,8 @@ export default struct WithSendablePage {
       { classKey: 'collections.Array', genericTypes: ['number'] });
     const serializableTest = TJSON.decodeFromString<SerializableTestClass>(sendableStr, SerializableTestClass);
     this.logString = `序列化: \n` +
-      ` nameStr: ${nameStr}\n ageStr: ${ageStr}\n sexStr: ${sexStr}\n arrStr: ${arrStr}\n sendableStr: ${sendableStr}\n`
-      + `反序列化: \n` +
+      ` nameStr: ${nameStr}\n ageStr: ${ageStr}\n sexStr: ${sexStr}\n arrStr: ${arrStr}\n `+
+      `sendableStr: ${sendableStr}\n` + `反序列化: \n` +
       ` nameObj: ${nameObj}\n ageObj: ${ageObj}\n sexObj: ${sexObj}\n arrObj: ${arrObj}\n` +
       ` serializableTest.name: ${serializableTest.name}\n serializableTest.arr: ${serializableTest.arr}\n `;
   }

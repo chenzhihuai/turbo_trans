@@ -1,17 +1,17 @@
-import { http, socket } from "@kit.NetworkKit";
+import { http, socket } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { SerializableTestClass } from "sampleentry/ets/model/sendableCase/SerializableTestClass";
-import { TJSON } from "@hadss/turbo-trans-json";
+import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
+import { TJSON } from '@hadss/turbo-trans-json';
 
 export class SocketInfo {
-  message: ArrayBuffer = new ArrayBuffer(1);
-  remoteInfo: socket.SocketRemoteInfo = {} as socket.SocketRemoteInfo;
+  public message: ArrayBuffer = new ArrayBuffer(1);
+  public remoteInfo: socket.SocketRemoteInfo = {} as socket.SocketRemoteInfo;
 }
 
-export function createConnect(tcpServer: socket.TCPSocketServer, port: number,SerializableObj: SerializableTestClass) {
+export function createConnect(tcpServer: socket.TCPSocketServer, port: number,serializableObj: SerializableTestClass) {
   // 绑定本地IP地址和端口，进行监听。
   let ipAddress: socket.NetAddress = {} as socket.NetAddress;
-  ipAddress.address = "127.0.0.1";
+  ipAddress.address = '127.0.0.1';
   ipAddress.port = port;
   tcpServer.listen(ipAddress).then(() => {
     console.info('tcpServer listen success');
@@ -23,8 +23,8 @@ export function createConnect(tcpServer: socket.TCPSocketServer, port: number,Se
   tcpServer.on("connect", (client: socket.TCPSocketConnection) => {
     // client即为建立连接后获取到的连接对象，可以通过该对象订阅TCPSocketConnection相关的事件。
     client.on("close", () => {
-      console.info("tcpServer on close success");
-      tcpServer.off("connect");
+      console.info('tcpServer on close success');
+      tcpServer.off('connect');
     });
     client.on("message", (value: SocketInfo) => {
       let buffer = value.message;
@@ -33,15 +33,15 @@ export function createConnect(tcpServer: socket.TCPSocketServer, port: number,Se
       for (let i = 0; i < dataView.byteLength; ++i) {
         str += String.fromCharCode(dataView.getUint8(i));
       }
-      console.info("tcpServer received message--:" + str);
-      console.info("tcpServer received address--:" + value.remoteInfo.address);
-      console.info("tcpServer received family--:" + value.remoteInfo.family);
-      console.info("tcpServer received port--:" + value.remoteInfo.port);
-      console.info("tcpServer received size--:" + value.remoteInfo.size);
+      console.info('tcpServer received message--:' + str);
+      console.info('tcpServer received address--:' + value.remoteInfo.address);
+      console.info('tcpServer received family--:' + value.remoteInfo.family);
+      console.info('tcpServer received port--:' + value.remoteInfo.port);
+      console.info('tcpServer received size--:' + value.remoteInfo.size);
 
       // 向客户端发送数据。
       let tcpSendOptions: socket.TCPSendOptions = {} as socket.TCPSendOptions;
-      tcpSendOptions.data = buildHttpResponse(SerializableObj);
+      tcpSendOptions.data = buildHttpResponse(serializableObj);
       console.log('111111111', tcpSendOptions.data);
       client.send(tcpSendOptions).then(() => {
         console.info('tcpServer send success');
@@ -58,17 +58,17 @@ export function createConnect(tcpServer: socket.TCPSocketServer, port: number,Se
 
       // 取消TCPSocketConnection相关的事件订阅。
       setTimeout(() => {
-        client.off("message");
-        client.off("close");
+        client.off('message');
+        client.off('close');
       }, 10 * 1000);
     });
   });
 }
 
 // 构建HTTP响应报文
-export function buildHttpResponse(SerializableObj: SerializableTestClass): string {
+export function buildHttpResponse(serializableObj: SerializableTestClass): string {
   // 序列化
-  const body = TJSON.encodeToString(SerializableObj, SerializableTestClass);
+  const body = TJSON.encodeToString(serializableObj, SerializableTestClass);
   return [
     'HTTP/1.1 200 OK',
     'Content-Type: text/html; charset=utf-8',
@@ -89,7 +89,7 @@ export async function startRequest(address:string):Promise<string> {
     {
       method: http.RequestMethod.POST,
       header: { 'Content-Type': 'application/json' },
-      extraData: "data to send",
+      extraData: 'data to send',
     }).then((data: http.HttpResponse)=>{
     console.info('tcpServer响应码：', data.responseCode);
     console.info('tcpServer响应体：', JSON.stringify(data.result));

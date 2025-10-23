@@ -22,10 +22,10 @@ import { Serializable } from '@hadss/turbo-trans-core';
 @Serializable()
 // @ObservedV2
 export class SerializableTestClass {
-  name: string;
-  age: number;
-  sex: string;
-  arr: collections.Array<number>;
+  public name: string;
+  public age: number;
+  public sex: string;
+  public arr: collections.Array<number>;
 
   constructor(name: string, age: number, sex: string, arr: collections.Array<number>) {
     this.name = name;
