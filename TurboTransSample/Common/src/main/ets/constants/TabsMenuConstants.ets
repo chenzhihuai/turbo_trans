@@ -38,6 +38,18 @@ export class TabsMenuConstants {
       title: $r('app.string.tab_advanced_demo'),
       iconSelected: $r('sys.symbol.arrow_right_folder_fill'),
       iconNormal: $r('sys.symbol.arrow_right_folder_circle'),
+    },
+    {
+      index: 2,
+      title: $r('app.string.protobuf_base'),
+      iconSelected: $r('sys.symbol.arrow_right_folder_fill'),
+      iconNormal: $r('sys.symbol.arrow_right_folder_circle'),
+    },
+    {
+      index: 3,
+      title: $r('app.string.protobuf_third'),
+      iconSelected: $r('sys.symbol.arrow_right_folder_fill'),
+      iconNormal: $r('sys.symbol.arrow_right_folder_circle'),
     }
   ];
   // ========== 基础使用 ==========
@@ -96,6 +108,35 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.lazy_load_JsonNode'),
       pathInfo: { pageUrl: PageRouteConstants.LAZY_LOAD_JSONNODE_PAGE }
+    }
+  ];
+  // ========== protobuf基本用法使用 ==========
+  static PROTOBUF_BASE_USE: MainPageListItem[] = [
+    {
+      title: $r('app.string.protobuf_encode'),
+      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_ENCODE }
+    },
+    {
+      title: $r('app.string.protobuf_decode'),
+      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_DECODE }
+    }
+  ];
+  // ========== protobuf其他语言交互 ==========
+  static PROTOBUF_THIRD_USE: MainPageListItem[] = [
+    {
+      title: $r('app.string.protobuf_cpp_encode'),
+      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_CPP_ENCODE }
+    },
+    {
+      title: $r('app.string.protobuf_cpp_decode'),
+      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_CPP_DECODE }
+    }, {
+    title: $r('app.string.protobuf_js_encode'),
+    pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_JS_ENCODE }
+  },
+    {
+      title: $r('app.string.protobuf_js_decode'),
+      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_JS_DECODE }
     }
   ];
 }

@@ -1,0 +1,1 @@
+export { getRepeatedTestPb3DecodeRes, getRepeatedTestPb3EncodeRes } from 'libprotobufthirdparty.so';

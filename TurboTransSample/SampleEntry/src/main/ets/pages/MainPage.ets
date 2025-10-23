@@ -19,6 +19,8 @@ import { TabBarConfig, TabsMenuConstants } from 'common/src/main/ets/constants/T
 import BasicDemo from './BasicDemo';
 import { BaseContainerStyles, PageRouteConstants } from 'common';
 import AdvancedDemo from './AdvancedDemo';
+import ProtobufBase from './ProtobufBase';
+import ProtobufAdvanced from './ProtobufAdvanced';
 
 @HMRouter({ pageUrl: PageRouteConstants.MAIN_PAGE })
 @Component
@@ -74,6 +76,10 @@ export default struct MainPage {
         BasicDemo();
       } else if (index === 1) {
         AdvancedDemo();
+      } else if (index === 2) {
+        ProtobufBase();
+      }else if (index === 3) {
+        ProtobufAdvanced();
       }
     } else {
       // 占位符，显示加载状态
@@ -145,6 +151,46 @@ export default struct MainPage {
           }.height('100%');
         }
         .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[1]));
+
+        TabContent() {
+          Column() {
+            Text($r('app.string.main_title'))
+              .fontSize(24)
+              .fontWeight(FontWeight.Bold)
+              .align(Alignment.Bottom)
+              .padding({ left: 20, right: 20, bottom: 12 })
+              .height($r('app.string.title_height'))
+              .width('100%')
+              .backgroundColor($r('app.color.main_content_background'));
+
+            Column() {
+              this.TabContentBuilder(2);
+            }
+            .backgroundColor($r('app.color.main_content_background'))
+            .height('100%');
+          }.height('100%');
+        }
+        .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[2]));
+
+        TabContent() {
+          Column() {
+            Text($r('app.string.main_title'))
+              .fontSize(24)
+              .fontWeight(FontWeight.Bold)
+              .align(Alignment.Bottom)
+              .padding({ left: 20, right: 20, bottom: 12 })
+              .height($r('app.string.title_height'))
+              .width('100%')
+              .backgroundColor($r('app.color.main_content_background'));
+
+            Column() {
+              this.TabContentBuilder(3);
+            }
+            .backgroundColor($r('app.color.main_content_background'))
+            .height('100%');
+          }.height('100%');
+        }
+        .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[3]));
       }
       .width('100%')
       .height('100%')

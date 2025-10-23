@@ -594,7 +594,7 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
   const google::protobuf::Reflection *reflection = msg->GetReflection();
   CHECK_COND(!desc || !!reflection, false, "failed to create js object");
   std::vector<napi_value> value_vec;
-  std::vector<const char *> value_key_vec;
+  std::vector<std::string> value_key_vec;
 
   value_vec.reserve(desc->field_count());
   value_key_vec.reserve(desc->field_count());
@@ -604,9 +604,9 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
   for (int32_t i = 0; i < desc->field_count(); i++) {
     const google::protobuf::FieldDescriptor *field = desc->field(i);
     absl::string_view field_name = field->name();
-    std::string prop_name_cover_str = PropertyToJs(std::string(field_name));
+    std::string prop_name_cover_str = PropertyToJs(std::move(std::string(field_name)));
     LOGD("parse name is %{public}s ", prop_name_cover_str.c_str());
-    value_key_vec.push_back(prop_name_cover_str.c_str());
+    value_key_vec.push_back(std::move(prop_name_cover_str));
     auto file_type = field->type();
     auto it = map.find(file_type);
     if (it == map.end()) {
@@ -614,7 +614,8 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
       continue;
     }
     auto func = map[file_type];
-
+    napi_value prop_value;
+    napi_create_object(env,&prop_value);
     if (field->is_repeated()) {
       if (field->is_map()) {
         LOGE("not support map ,name is %{public}s ", prop_name_cover_str.c_str());
@@ -633,22 +634,28 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
 //                 "failed to create js array,field name is %{public}s", prop_name_cover_str.c_str());
 
       for (int32_t j = 0; j < field_cout; j++) {
-        napi_value prop_value;
-        bool res = func(env, msg, field, &prop_value, j);
-        if (!res || napi_set_element(env, value_vec[i], j, prop_value) != napi_ok) {
+        napi_value prop_index_value;
+        bool res = func(env, msg, field, &prop_index_value, j);
+        if (!res || napi_set_element(env, prop_value, j, prop_index_value) != napi_ok) {
           LOGE("get array element error ,field is %{public}s,index is %{public}d", prop_name_cover_str.c_str(), j);
           continue;
         }
       }
     } else {
-      bool res = func(env, msg, field, &value_vec[i], 0);
+      bool res = func(env, msg, field, &prop_value, 0);
       if (!res) {
         LOGE("get element error ,field is %{public}s", prop_name_cover_str.c_str());
         return false;
       }
     }
+    value_vec.push_back(prop_value);
   }
-  napi_create_object_with_named_properties(env, value, desc->field_count(), value_key_vec.data(), value_vec.data());
+    std::vector<const char *> c_str_vec;
+    c_str_vec.reserve(desc->field_count());
+    for(const auto &s:value_key_vec){
+        c_str_vec.push_back(s.c_str());
+    }
+  napi_create_object_with_named_properties(env, value, desc->field_count(), c_str_vec.data(), value_vec.data());
 
   return true;
 }

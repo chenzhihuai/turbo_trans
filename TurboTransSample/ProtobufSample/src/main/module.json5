@@ -1,0 +1,12 @@
+{
+  "module": {
+    "name": "ProtobufSample",
+    "type": "shared",
+    "description": "$string:shared_desc",
+    "deviceTypes": [
+      "default"
+    ],
+    "deliveryWithInstall": true,
+    "pages": "$profile:main_pages"
+  }
+}

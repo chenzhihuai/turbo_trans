@@ -9,6 +9,9 @@
     "common": "file:../Common",
     "@hadss/turbo-trans-core": "file:../../TurboTransCore",
     "@hadss/turbo-trans-json": "file:../../TurboTransJSON",
+    "@hadss/protobuf-sample": "file:../ProtobufSample",
     "@hadss/hmrouter": "^1.2.0-beta.1"
-  }
+  },
+  "devDependencies": {},
+  "dynamicDependencies": {}
 }

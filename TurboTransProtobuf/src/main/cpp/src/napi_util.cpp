@@ -113,7 +113,7 @@ napi_status turbo_trans::napi_util::GetUint8Array(napi_env env, napi_value arg, 
 
 napi_status turbo_trans::napi_util::GetArrayBuffer(napi_env env, napi_value arg, void **data, size_t *buffer_size) {
 
-  CHECK_NAPI_STATUS(napi_get_arraybuffer_info(env, arg, data, buffer_size), "napi get typedarray error");
+  CHECK_NAPI_STATUS(napi_get_arraybuffer_info(env, arg, data, buffer_size), "napi get arraybuffer error");
   return napi_ok;
 }
 bool turbo_trans::napi_util::CheckObject(napi_env env, napi_value arg) {

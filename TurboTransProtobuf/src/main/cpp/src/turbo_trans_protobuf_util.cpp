@@ -50,7 +50,6 @@ napi_value turbo_trans::turbo_trans_protobuf_util::AddFileDescriptor(napi_env en
   return res;
 }
 
-
 napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info info) {
   size_t argc = 2;
   napi_value args[2] = {};
@@ -80,6 +79,12 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_cal
       protobuf_util::DynamicMessageFactorySingleton::GetInstance()->GetPrototype(msg_desc);
   google::protobuf::Message *msg = prototype->New();
   if (!msg->ParseFromArray(data_ptr, data_length)) {
+    std::string error = msg->InitializationErrorString();
+    if (!error.empty()) {
+      LOGE("can not parse from array , name is %{public}s", error.c_str());
+    } else {
+      LOGE("can not parse from array , name is %{public}s", "反序列化失败：数据格式错误或不匹配");
+    }
     LOGE("can not parse from array , name is %{public}s", namespace_str.c_str());
     return nullptr;
   }

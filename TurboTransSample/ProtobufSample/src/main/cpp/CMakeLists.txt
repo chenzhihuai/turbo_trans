@@ -1,0 +1,36 @@
+# the minimum version of CMake.
+cmake_minimum_required(VERSION 3.5.0)
+project(myNpmLib)
+
+set(NATIVERENDER_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR})
+
+
+set(NATIVERENDER_ROOT_PATH ${CMAKE_CURRENT_SOURCE_DIR})
+add_compile_options(-D_FORTIFY_SOURCE=2)
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -DNDEBUG -flto")
+SET(CMAKE_EXPORT_COMPILE_COMMANDS on)
+add_compile_options(-ftime-trace)
+
+if(DEFINED PACKAGE_FIND_FILE)
+    include(${PACKAGE_FIND_FILE})
+endif()
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "Release")
+endif()
+set(protobuf_BUILD_TESTS OFF)
+set(protobuf_WITH_ZLIB OFF)
+
+set(PROTOBUF_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../third_party/protobuf")
+add_definitions("-DLOG_TAG=\"testTag\"")
+add_subdirectory(${PROTOBUF_SRC_DIR} ${CMAKE_BINARY_DIR}/protobuf)
+
+include_directories(${NATIVERENDER_ROOT_PATH}
+                    ${NATIVERENDER_ROOT_PATH}/include
+                    ${PROTOBUF_SRC_DIR}/src/include)
+
+add_library(protobufsample SHARED napi_init.cpp include/protobuf_cpp.h src/protobuf_cpp.cpp protobuf/repeated_test_pb3.pb.cc protobuf/repeated_test_pb3.pb.h)
+target_link_libraries(protobufsample PRIVATE
+                      protobuf::libprotobuf)
+target_link_libraries(protobufsample PUBLIC libace_napi.z.so libhilog_ndk.z.so libhitrace_ndk.z.so)
+#target_include_directories(protobufsample PRIVATE ${GENERATED_DIR})
+

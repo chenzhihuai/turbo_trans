@@ -135,6 +135,38 @@
     {
       "name": "state_demo",
       "value": "与状态管理协作"
+    },
+    {
+      "name": "protobuf_base",
+      "value": "protobuf基本用法"
+    },
+    {
+      "name": "protobuf_third",
+      "value": "protobuf其他语言交互"
+    },
+    {
+      "name": "protobuf_encode",
+      "value": "protobuf编码"
+    },
+    {
+      "name": "protobuf_decode",
+      "value": "protobuf解码"
+    },
+    {
+      "name": "protobuf_cpp_encode",
+      "value": "protobuf cpp编码"
+    },
+    {
+      "name": "protobuf_cpp_decode",
+      "value": "protobuf cpp解码"
+    },
+    {
+      "name": "protobuf_js_encode",
+      "value": "protobuf js编码"
+    },
+    {
+      "name": "protobuf_js_decode",
+      "value": "protobuf js解码"
     }
   ]
 }
