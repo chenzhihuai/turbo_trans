@@ -150,24 +150,25 @@ export class SerializerGenerator {
         this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
       }
       // 区分枚举
-      if (dependency.typeKind === TypeKind.CLASS) {
-        const tempClassAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl);
-        if (!tempClassAnalysis.decorators.serializable) {
-          TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
-        }
+      if (dependency.typeKind !== TypeKind.CLASS) {
+        return;
+      }
+      const tempClassAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl);
+      if (!tempClassAnalysis.decorators.serializable) {
+        TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
+      }
 
-        const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
-          StringConstants.SERIALIZER;
+      const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
+        StringConstants.SERIALIZER;
 
-        // 如果这个类是泛型类，需要导入这个类的序列化器工厂
-        if (tempClassAnalysis.decorators.serializable) {
-          if (source.type === 'imported') {
-            this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${serializerName}`);
-          }
-        } else {
-          // 从 tempSerializer 目录（index.ets）导入
-          this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
+      // 如果这个类是泛型类，需要导入这个类的序列化器工厂
+      if (tempClassAnalysis.decorators.serializable) {
+        if (source.type === 'imported') {
+          this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${serializerName}`);
         }
+      } else {
+        // 从 tempSerializer 目录（index.ets）导入
+        this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
       }
     });
   }
