@@ -42,12 +42,12 @@ export default function PolymorphicSerializationTest() {
     });
     const root = new Root(true);
     const child = new Child(true, 40);
-    const person = new Person(true, 22, 'He Jiyuan', 1_000_000n);
+    const person = new Person(true, 22, 'My Name', 1_000_000n);
     const childWithAdditionalGenericParameter = new ChildWithAdditionalGenericParameter<Person>(false, person);
     const grandchild = new Grandchild(true, 20, 'Wow!');
     const grandchildThatRemoveGenericParameter = new GrandchildThatRemovedGenericParameter(false, person, 3_000_000n);
 
-    const personJson = '{"gender":true,"age":22,"name":"He Jiyuan","money":1000000}';
+    const personJson = '{"gender":true,"age":22,"name":"My Name","money":1000000}';
 
     it('codecRoot_viaRoot', 0, () => {
       const encoded = tjson.encodeToString<Root>(root, Root);
@@ -115,7 +115,7 @@ export default function PolymorphicSerializationTest() {
       expect(g.rootProperty).assertEqual(false);
       expect(g.childWithAdditionalGenericParameterProperty.gender).assertEqual(true);
       expect(g.childWithAdditionalGenericParameterProperty.age).assertEqual(22);
-      expect(g.childWithAdditionalGenericParameterProperty.name).assertEqual('He Jiyuan');
+      expect(g.childWithAdditionalGenericParameterProperty.name).assertEqual('My Name');
       expect(g.childWithAdditionalGenericParameterProperty.money).assertEqual(1_000_000n);
       expect(g.grandChildThatRemovedGenericParameterProperty).assertEqual(3_000_000n);
     });

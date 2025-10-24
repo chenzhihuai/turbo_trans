@@ -358,7 +358,7 @@ export interface TJSONOptions {
    *
    * @default false
    */
-  disableSourceReuse?: boolean;
+  disableObjectReuse?: boolean;
 
   /**
    * Controls whether unknown properties in serialized data are ignored during deserialization.

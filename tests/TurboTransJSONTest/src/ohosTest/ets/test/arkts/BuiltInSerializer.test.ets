@@ -51,39 +51,39 @@ export default function BuiltInSerializerTest() {
     // -------------------------------- Tuple --------------------------------
     it('codecTuple_whenElementSerializerCountMatchesElementCount_expectSuccess', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
       const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number', 'boolean'] }; // 3 element serializers.
 
       const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
-      expect(encoded).assertEqual('["Ye Ning",40,true]');
+      expect(encoded).assertEqual('["My Name",40,true]');
 
       const decoded = TJSON.decodeFromString<MyTupleType>(encoded, typeKey);
       expect(decoded.length).assertEqual(3);
-      expect(decoded[0]).assertEqual('Ye Ning');
+      expect(decoded[0]).assertEqual('My Name');
       expect(decoded[1]).assertEqual(40);
       expect(decoded[2]).assertEqual(true);
     });
 
     it('codecTuple_whenElementSerializerCountExceedElementCount_expectSuccess', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
       const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number', 'boolean', 'bigint'] }; // 4 element serializers.
 
       const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
-      expect(encoded).assertEqual('["Ye Ning",40,true]');
+      expect(encoded).assertEqual('["My Name",40,true]');
 
       const decoded = TJSON.decodeFromString<MyTupleType>(encoded, typeKey);
       expect(decoded.length).assertEqual(3);
-      expect(decoded[0]).assertEqual('Ye Ning');
+      expect(decoded[0]).assertEqual('My Name');
       expect(decoded[1]).assertEqual(40);
       expect(decoded[2]).assertEqual(true);
     });
 
     it('codecTuple_whenElementSerializerCountLessThanElementCount_throwsCountMismatchError', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
       const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number'] }; // 2 element serializers.
 
@@ -99,7 +99,7 @@ export default function BuiltInSerializerTest() {
       }
 
       try {
-        const decoded = TJSON.decodeFromString<MyTupleType>('["Ye Ning",40,true]', typeKey);
+        const decoded = TJSON.decodeFromString<MyTupleType>('["My Name",40,true]', typeKey);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -112,7 +112,7 @@ export default function BuiltInSerializerTest() {
 
     it('encodeTuple_withIncorrectElementsInfo_expectSuccess', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
       // 4 element serializers, but only the first 3 element serializers are used,
       // and the [1] element serializer is not correct.
       const typeKey: TypeKey =
@@ -121,7 +121,7 @@ export default function BuiltInSerializerTest() {
       const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
       // This might be tricky, although the [1] element serializer is not correct,
       // but there is NO type verify during serialization, so it finally serializes the [1] element successfully.
-      expect(encoded).assertEqual('["Ye Ning",40,true]');
+      expect(encoded).assertEqual('["My Name",40,true]');
     });
 
     it('decodeTuple_withIncorrectElementsInfoAndVerifyDecodingTypeIsOn_expectThrowTypeMismatchError', 0, () => {
@@ -134,7 +134,7 @@ export default function BuiltInSerializerTest() {
         { classKey: 'Tuple', genericTypes: ['string', 'string', 'boolean', 'bigint'] };
 
       try {
-        const decoded = hmjson.decodeFromString<MyTupleType>('["Ye Ning",40,true]', typeKey);
+        const decoded = hmjson.decodeFromString<MyTupleType>('["My Name",40,true]', typeKey);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);

@@ -31,10 +31,10 @@ import {
 import { Person } from 'turbotransjsontest/ets/model/Person';
 import {
   CustomPropertySerializerFactoryDemoModel
-} from '../../../../main/ets/model/customserializer/CustomPropertySerializerFactoryDemoModel';
-import { GenericParameterHolder } from '../../../../main/ets/model/customserializer/GenericParameterHolder';
+} from 'turbotransjsontest/ets/model/customserializer/CustomPropertySerializerFactoryDemoModel';
+import { GenericParameterHolder } from 'turbotransjsontest/ets/model/customserializer/GenericParameterHolder';
 import { Trophy } from '../../../../generated/ets/model/Trophy';
-import { Place } from '../../../../main/ets/model/Place';
+import { Place } from 'turbotransjsontest/ets/model/Place';
 
 export default function CustomSerializerTest() {
   describe('CustomSerializerTest', () => {

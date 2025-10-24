@@ -22,9 +22,9 @@ export default function ArrayBufferCarrierTest() {
     const tjson = json({ verifyDecodingType: true });
 
     it('codec', 0, () => {
-      const toEncode = new Person(true, 66, 'yening', 1_000n);
+      const toEncode = new Person(true, 66, 'My Name', 1_000n);
       const encodedBuffer = tjson.encodeToBuffer(toEncode);
-      const encodedString = '{"gender":true,"age":66,"name":"yening","money":1000}';
+      const encodedString = '{"gender":true,"age":66,"name":"My Name","money":1000}';
       const encodedBufferContent = bufferToUint8Array(encodedBuffer);
       const encodedStringContent = stringToUint8Array(encodedString);
       expect(encodedBufferContent.length === encodedStringContent.length).assertEqual(true);
@@ -36,7 +36,7 @@ export default function ArrayBufferCarrierTest() {
       const decoded = tjson.decodeFromBuffer<Person>(encodedBuffer, Person);
       expect(decoded.gender).assertEqual(true);
       expect(decoded.age).assertEqual(66);
-      expect(decoded.name).assertEqual('yening');
+      expect(decoded.name).assertEqual('My Name');
       expect(decoded.money).assertEqual(1_000n);
     });
 
