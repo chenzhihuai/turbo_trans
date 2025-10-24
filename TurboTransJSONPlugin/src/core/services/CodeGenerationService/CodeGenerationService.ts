@@ -63,7 +63,7 @@ export class CodeGenerationService {
     // 创建输出文件
     const outputSourceFile = TsMorphUtil.getProject().createSourceFile(outputPath, '', { overwrite: true });
     // 生成原始类结构
-    this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results);
+    this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results, context);
     const serializableGeneratorContext: (GenerationContext | string)[] = [];
     for (const classAnalysis of results) {
       serializableGeneratorContext.push(this.serializerGenerator.generate(outputSourceFile, classAnalysis, context));
