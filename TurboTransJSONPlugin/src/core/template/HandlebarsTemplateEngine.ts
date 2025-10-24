@@ -103,67 +103,82 @@ export class HandlebarsTemplateEngine {
 
     // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
     this.registerHelper('canReturnDirectly', (classAnalysis: ClassAnalysis) => {
-
       // 检查类装饰器是否包含非@Serializable装饰器
-      const classDecorators = classAnalysis.originalClass?.getDecorators() || [];
-      const hasNonSerializableDecorator = classDecorators.some(decorator => 
-        decorator.getName() !== 'Serializable'
-      );
-      if (hasNonSerializableDecorator) {
+      if (this.hasNonSerializableClassDecorator(classAnalysis)) {
         return false;
       }
 
       // 检查属性装饰器是否包含非@Serializable 装饰器
-      const props = classAnalysis.originalClass?.getProperties();
-      if (props && Array.isArray(props)) {
-        for (const prop of props) {
-          const decorators = prop.getDecorators();
-          if (decorators && Array.isArray(decorators)) {
-            const hasNonSerializableDecorator = decorators.some(decorator => !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName()));
-            if (hasNonSerializableDecorator) {
-              return false;
-            }
-          }
-        }
+      if (this.hasNonSerializablePropertyDecorators(classAnalysis)) {
+        return false;
       }
 
       const properties = classAnalysis.properties;
-      
+
       if (!Array.isArray(properties)) {
         return false;
       }
 
-      return properties.every(prop => {
-        // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
-        if (prop.decorators.isTransient) {
-          return false;
-        }
-
-        // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
-        if (prop.decorators.serialName && prop.decorators.serialName !== prop.name) {
-          return false;
-        }
-
-        // 条件1: All properties are basic type（null, boolean, number, string, bigint）
-        const kind = prop.type?.kind;
-        const primitives = ['null', 'boolean', 'number', 'string', 'bigint'];
-        if (!primitives.includes(kind)) {
-          return false;
-        }
-
-        // 条件2: No `undefined` type property
-        if (kind === 'undefined' || kind === 'null') {
-          return false;
-        }
-
-        // 条件3: No union type property - 检查是否为联合类型
-        if (prop.type.kind === PropertyKind.UNION) {
-          return false;
-        }
-
-        return true;
-      });
+      return properties.every(prop => this.isPropertyValidForDirectReturn(prop));
     });
+  }
+
+  private hasNonSerializableClassDecorator(classAnalysis: ClassAnalysis): boolean {
+    const classDecorators = classAnalysis.originalClass?.getDecorators() || [];
+    return classDecorators.some(decorator =>
+      decorator.getName() !== 'Serializable'
+    );
+  }
+
+  private hasNonSerializablePropertyDecorators(classAnalysis: ClassAnalysis): boolean {
+    const props = classAnalysis.originalClass?.getProperties();
+    if (!props || !Array.isArray(props)) {
+      return false;
+    }
+
+    for (const prop of props) {
+      const decorators = prop.getDecorators();
+      if (decorators && Array.isArray(decorators)) {
+        const hasNonSerializableDecorator = decorators.some(decorator =>
+          !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())
+        );
+        if (hasNonSerializableDecorator) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private isPropertyValidForDirectReturn(prop: PropertyAnalysis): boolean {
+    // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
+    if (prop.decorators.isTransient) {
+      return false;
+    }
+
+    // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
+    if (prop.decorators.serialName && prop.decorators.serialName !== prop.name) {
+      return false;
+    }
+
+    // 条件1: All properties are basic type（null, boolean, number, string, bigint）
+    const kind = prop.type?.kind;
+    const primitives = ['null', 'boolean', 'number', 'string', 'bigint'];
+    if (!primitives.includes(kind)) {
+      return false;
+    }
+
+    // 条件2: No `undefined` type property
+    if (kind === 'undefined' || kind === 'null') {
+      return false;
+    }
+
+    // 条件3: No union type property - 检查是否为联合类型
+    if (prop.type.kind === PropertyKind.UNION) {
+      return false;
+    }
+
+    return true;
   }
 
   private registerFormattingHelpers(): void {

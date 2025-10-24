@@ -202,7 +202,7 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
 
     // 类装饰器上面没有@Sendable or @Serializable({ generateSendable: true })装饰器
     if (classDetails.classDecl.getDecorator('Sendable')) {
-      return structure.sourceText
+      return structure.sourceText;
     } else {
       throw new CustomError(`Type ${classDetails.classDecl.getName()} is not sendable.
         please add @Sendable or @Serializable({ generateSendable: true })`, ErrorCodes.NOT_SENDABLE);
