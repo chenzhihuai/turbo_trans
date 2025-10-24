@@ -47,7 +47,7 @@ export class PolymorphicSerializer<T> extends Serializer<T> {
     this.baseClassKey = baseClassKey;
     this.genericTypes = genericTypes;
     this.typeKey = { classKey: this.baseClassKey, genericTypes: this.genericTypes };
-    this.displayName = TypeUtils.getDisplayName<T>(this.typeKey);
+    this.displayName = TypeUtils.getDisplayName(this.typeKey);
     this.serialName =
       serializersModule.getContextual<T>(this.baseClassKey, this.genericTypes).serialDescriptor.serialName;
     this.serialDescriptor = buildSerialDescriptor(this.serialName, SerialKind.POLYMORPHIC);
