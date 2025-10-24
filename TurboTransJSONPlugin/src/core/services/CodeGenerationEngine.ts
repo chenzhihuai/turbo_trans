@@ -16,6 +16,8 @@
 import { ClassAnalysis, IGeneratedFile, IGenerationResult, Logger, ITaskContext, GeneratedFileInfo } from '..';
 import { CodeAnalysisService } from './CodeAnalysisService';
 import { CodeGenerationService } from './CodeGenerationService';
+import { SendableMergeabilityRegistry } from '../analyzers/SendableMergeabilityRegistry';
+import { SendableMergeChecker } from '../analyzers/SendableMergeChecker';
 
 export class CodeGenerationEngine {
   private readonly analysisService: CodeAnalysisService
@@ -46,25 +48,56 @@ export class CodeGenerationEngine {
     const generatedFiles: IGeneratedFile[] = []
     const skippedFiles: string[] = []
 
-    // 重置分析结果
+    // 重置分析结果和合并性注册表
     this.allClassAnalysis = []
+    SendableMergeabilityRegistry.clear()
 
     Logger.info(`开始处理 ${scanFiles.length} 个源文件`)
 
-    // 逐文件处理：分析 → 直接生成
+    // ========== 阶段1：分析所有文件并检查合并性 ==========
+    Logger.debug(`[阶段1] 开始分析所有文件`)
+    const fileAnalysisMap = new Map<string, ClassAnalysis[]>()
+
+    // 步骤1.1：分析所有文件的基本信息
     for (const filePath of scanFiles) {
-      try {
-        const generatedFile = this.processFileUnified(filePath, context)
-        if (generatedFile) {
-          generatedFiles.push(generatedFile)
-          Logger.debug(`成功处理文件: ${filePath}`)
-        } else {
-          Logger.debug(`跳过文件（无@Serializable类）: ${filePath}`)
-        }
-      } catch (error: any) {
-        Logger.error(`处理文件失败: ${filePath}, 错误: ${error.message}\n${error.stack}`)
+      const classAnalysis = this.analysisService.analyzeFile(filePath)
+
+      if (classAnalysis.length === 0) {
         skippedFiles.push(filePath)
-        throw error
+        Logger.debug(`跳过文件（无@Serializable类）: ${filePath}`)
+        continue
+      }
+
+      // 保存分析结果
+      fileAnalysisMap.set(filePath, classAnalysis)
+      this.allClassAnalysis.push(...classAnalysis)
+    }
+
+    Logger.debug(`[阶段1.1] 完成基本分析，共 ${this.allClassAnalysis.length} 个类`)
+
+    // 步骤1.2：检查所有类的合并性并注册到全局注册表
+    Logger.debug(`[阶段1.2] 开始检查合并性并注册`)
+    for (const analysis of this.allClassAnalysis) {
+      // 仅对启用 generateSendable 的类检查合并性
+      if (analysis.decorators.serializable?.generateSendable) {
+        analysis.canMerge = SendableMergeChecker.check(analysis)
+        SendableMergeabilityRegistry.register(analysis.className, analysis.canMerge)
+      } else {
+        // 未启用 generateSendable 的类，注册为不可合并
+        SendableMergeabilityRegistry.register(analysis.className, false)
+      }
+    }
+
+    // ========== 阶段2：生成所有文件 ==========
+    Logger.debug(`[阶段2] 开始生成所有文件`)
+
+    for (const [filePath, classAnalysis] of fileAnalysisMap.entries()) {
+      const generatedFile = this.generationService.generateForSourceFile(filePath, classAnalysis, context)
+      if (generatedFile) {
+        generatedFiles.push(generatedFile)
+        Logger.debug(`成功处理文件: ${filePath}`)
+      } else {
+        Logger.warn(`文件生成失败: ${filePath}`)
       }
     }
 
@@ -141,5 +174,6 @@ export class CodeGenerationEngine {
   cleanup(): void {
     this.analysisService.dispose()
     this.allClassAnalysis = []
+    SendableMergeabilityRegistry.clear()
   }
 }

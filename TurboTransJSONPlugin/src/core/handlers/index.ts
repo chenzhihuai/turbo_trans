@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-/**
- * @brief Type for runtime annotation.
- */
-export type Annotation = object; // FIXME by 叶宁 尚不明确装饰器在运行时应该怎么表示，待明确
+export type { ITypeHandler, TypeContext } from './ITypeHandler';
+
+export { TypeHandlerRegistry } from './TypeHandlerRegistry';

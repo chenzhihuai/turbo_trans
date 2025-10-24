@@ -17,6 +17,8 @@
 #define HMSERIALIZATION_YYJSON_UTIL_H
 
 #include <memory>
+#include <string>
+#include "json_node.h"
 #include "yyjson.h"
 #include "napi/native_api.h"
 
@@ -27,6 +29,11 @@
 #define LIKELY(x)   (x)
 #define UNLIKELY(x) (x)
 #endif
+
+typedef enum YYJSONToNapiMode {
+    DEFAULT = 0,
+    JSONNODE = 1,
+} YYJSONToNapiMode;
 
 namespace yyjson_util {
 struct yyjson_doc_deleter {
@@ -70,6 +77,17 @@ struct CharPtrDeleter {
     }
 };
 
+struct AsyncData {
+    JsonNode *obj;
+    napi_deferred deferred;
+    char *data;
+    size_t byteLength;
+    uint32_t flag;
+    yyjson_doc* doc;
+    bool success;
+    std::string errorMsg;
+};
+
 using unique_yyjson_doc = std::unique_ptr<yyjson_doc, yyjson_doc_deleter>;
 
 using unique_yyjson_incr_state = std::unique_ptr<yyjson_incr_state, yyjson_incr_state_deleter>;
@@ -82,16 +100,20 @@ using unique_char_ptr = std::unique_ptr<char[], CharPtrDeleter>;
 inline napi_value g_napiTrue;
 inline napi_value g_napiFalse;
 
-/**
- * 将yyjson值转换为Node-API值
- * @param env
- * @param val
- * @return
- */
-napi_value YYJSONToNapi(napi_env env, yyjson_val *val);
+constexpr int64_t numberMinValue = -9007199254740992LL; // -2^53
+constexpr int64_t numberMaxValue = 9007199254740992LL; // 2^53
 
 /**
- * 将Node-API值转换为yyjson可变值
+ * Convert a yyjson value into a Node-API value.
+ * @param env
+ * @param val
+ * @param mode
+ * @return
+ */
+napi_value YYJSONToNapi(napi_env env, yyjson_val *val, size_t mode);
+
+/**
+ * Convert a Node-API value into a mutable yyjson value.
  * @param env
  * @param doc
  * @param value
@@ -100,11 +122,46 @@ napi_value YYJSONToNapi(napi_env env, yyjson_val *val);
 yyjson_mut_val* NapiToYYJSON(napi_env env, yyjson_mut_doc* doc, napi_value value);
 
 /**
- * 获取流式解析块大小
+ * Get the block size for streaming parsing.
  * @param byteLength
  * @return
  */
 size_t GetBlockSize(size_t byteLength);
+
+/**
+ * Asynchronously performs incremental JSON parsing (Incremental JSON Parsing).
+ * @param env
+ * @param data
+ */
+void ParseIncAsync(napi_env env, void* data);
+
+/**
+ * Completion callback for asynchronous incremental JSON parsing.
+ * @param env
+ * @param status
+ * @param data
+ */
+void ParseIncAsyncCompleted(napi_env env, napi_status status, void* data);
+
+/**
+ * Completion callback for asynchronous JSON node parsing.
+ * @param env
+ * @param status
+ * @param data
+ */
+void ParseJsonNodeAsyncCompleted(napi_env env, napi_status status, void* data);
+
+/**
+ * get default yyjson read flag
+ * @return
+ */
+yyjson_read_flag GetDefaultReadFlag();
+
+/**
+ * get default yyjson write flag
+ * @return
+ */
+yyjson_write_flag GetDefaultWriteFlag();
 }
 
 #endif // HMSERIALIZATION_YYJSON_UTIL_H

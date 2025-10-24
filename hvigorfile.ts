@@ -1,6 +1,6 @@
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
+import { turboTransJsonPlugin } from "@hadss/turbo-trans-json-plugin";
 import { appPlugin } from "@hadss/hmrouter-plugin";
 
 // import { ClassTransformerCodeGenPlugin } from 'quick-transformer-codegen-plugin';
@@ -8,13 +8,11 @@ import { appPlugin } from "@hadss/hmrouter-plugin";
 export default {
   system: appTasks,
   plugins: [
-    serializationJsonGenerator(hvigor, {
+    turboTransJsonPlugin(hvigor, {
       ignoreModuleNames: ['TurboTransCore' , 'TurboTransJSON',  'PerformanceBaseline'],
       scanDir: ['src/main/ets'],
-      saveGeneratedFile: false,
-      deserializationMode: 'coarse',
+      deserializationMode: 'performance',
       importRewrite: {
-        enableImportRewrite: true,
         scanPaths: ['src/main/ets', 'src/ohosTest/ets'],
         preserveOriginalImports: false
       }

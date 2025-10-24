@@ -31,6 +31,3 @@ export class Tier0 {
     this.tier1 = tier1;
   }
 }
-
-
-

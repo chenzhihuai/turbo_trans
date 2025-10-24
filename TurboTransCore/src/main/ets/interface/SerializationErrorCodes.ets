@@ -73,9 +73,40 @@ export namespace SerializationErrorCodes {
   export const INVALID_MAP_KEY_TYPE = '1111';
 
   /**
-   * Error: Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
+   * Error: Indicates that the number of elements in the tuple data to be serialized exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  export const ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH = '1112';
+
+  /**
+   * Error: Indicating that the number of elements in the serialized tuple data exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  export const DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH = '1113';
+
+  /**
+   * Error: Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   export const DECODE_TYPE_MISMATCH = '1200';
+
+  /**
+   * Error: Indicates the decoded value cannot be converted to `bigint` despite having a compatible type.
+   *
+   * This error is triggered when the value's type is theoretically convertible to `bigint` (e.g., `number` or `string`)
+   * but contains invalid content that prevents successful conversion.
+   *
+   * Trigger scenarios:
+   * - `number` values that are non-integers (e.g., Number.NaN, Number.Infinity, 12.34).
+   * - `string` values that cannot be parsed as integers (e.g., ' ', 'abc', '12.34').
+   */
+  export const DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION = '1201';
+
+  /**
+   * Error: Indicating that the encoding value's type
+   * does not match the expected type when `verifyEncodingType` option is on.
+   */
+  export const ENCODE_TYPE_MISMATCH = '1210';
 
   /**
    * Error: Sub type is not registered within the scope of polymorphic root type.
@@ -147,4 +178,14 @@ export namespace SerializationErrorCodes {
    * Error: Cannot convert a non-generated sendable object to origin class object.
    */
   export const CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = '1600';
+
+  /**
+   * Error: Method cannot be used because of an invalid JsonNode type.
+   */
+  export const METHOD_CANNOT_BE_USED_BY_INVALID_TYPE = '1700';
+
+  /**
+   * Error: The method execution resulted in an unexpected return value.
+   */
+  export const METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE = '1701';
 }

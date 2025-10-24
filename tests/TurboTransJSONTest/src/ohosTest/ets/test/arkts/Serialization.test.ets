@@ -24,7 +24,7 @@ import {
   stringifyToBuffer,
   stringifyToBufferWithOptions,
   stringifyWithOptions
-} from '@hadss/turbo-trans-json';
+} from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import buffer from '@ohos.buffer';
 import util from '@ohos.util';
 import { InternalConstants } from '@hadss/turbo-trans-core';
@@ -96,7 +96,7 @@ export default function SerializationTest() {
       buffer = stringifyToBuffer(intV);
       expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
-      expect(typeof res).assertEqual('bigint');
+      expect(typeof res).assertEqual('number');
 
       let doubleV = 1.1;
       res = stringify(doubleV);
@@ -112,7 +112,7 @@ export default function SerializationTest() {
       buffer = stringifyToBuffer(bigintV);
       expect(convertArrayBufferToString(buffer)).assertEqual(res);
       res = parse(res);
-      expect(typeof res).assertEqual('bigint');
+      expect(typeof res).assertEqual('number');
 
       let stringV = 'aaa';
       res = stringify(stringV);
@@ -250,7 +250,7 @@ export default function SerializationTest() {
 
       let str2: string = '0';
       res = parse(str2);
-      expect(res).assertEqual(0n);
+      expect(res).assertEqual(0);
 
       let str3: string = '0.1';
       res = parse(str3);
@@ -259,7 +259,7 @@ export default function SerializationTest() {
       // -9007199254740992~9007199254740992(-2^53~2^53)
       let str4: string = '-9007199254740992';
       res = parse(str4);
-      expect(res).assertEqual(-9007199254740992n);
+      expect(res).assertEqual(-9007199254740992);
 
       let str5: string = '-9007199254740993';
       res = parse(str5);
@@ -267,7 +267,7 @@ export default function SerializationTest() {
 
       let str6: string = '9007199254740992';
       res = parse(str6);
-      expect(res).assertEqual(9007199254740992n);
+      expect(res).assertEqual(9007199254740992);
 
       let str7: string = '9007199254740993';
       res = parse(str7);
@@ -480,9 +480,9 @@ export default function SerializationTest() {
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
       expect(res['v0002']).assertEqual(0.1052);
-      expect(res['v0003']).assertEqual(2108488986n);
+      expect(res['v0003']).assertEqual(2108488986);
       expect(res['v0004']).assertEqual("Sayings of the Century");
-      expect(res['v0005']).assertEqual(1033923723001n);
+      expect(res['v0005']).assertEqual(1033923723001);
       expect(res['v0006']).assertEqual(112233445566778899n);
       expect(res['v0007']).assertEqual(112233445566778898n);
       expect(res['v0008'])
@@ -490,7 +490,7 @@ export default function SerializationTest() {
       expect(res['v0009']).assertEqual("2001-07-02 01:02:03");
       expect(res['v0010']).assertEqual(420910.192);
       expect(res['v0011']).assertEqual(0.10522);
-      expect(res['v0012']).assertEqual(2108488983n);
+      expect(res['v0012']).assertEqual(2108488983);
       expect(res['v0013']).assertEqual("Sayings of the Century");
       expect(res['v0014']).assertEqual(9007199254740995n);
       expect(res['v0015']).assertEqual(9007199254740996n);
@@ -508,9 +508,9 @@ export default function SerializationTest() {
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
       expect(res['v0002']).assertEqual(0.1052);
-      expect(res['v0003']).assertEqual(2108488986n);
+      expect(res['v0003']).assertEqual(2108488986);
       expect(res['v0004']).assertEqual("Sayings of the Century");
-      expect(res['v0005']).assertEqual(1033923723001n);
+      expect(res['v0005']).assertEqual(1033923723001);
       expect(res['v0006']).assertEqual(112233445566778899n);
       expect(res['v0007']).assertEqual(112233445566778898n);
       expect(res['v0008'])
@@ -518,7 +518,7 @@ export default function SerializationTest() {
       expect(res['v0009']).assertEqual("2001-07-02 01:02:03");
       expect(res['v0010']).assertEqual(420910.192);
       expect(res['v0011']).assertEqual(0.10522);
-      expect(res['v0012']).assertEqual(2108488983n);
+      expect(res['v0012']).assertEqual(2108488983);
       expect(res['v0013']).assertEqual("Sayings of the Century");
       expect(res['v0014']).assertEqual(9007199254740995n);
       expect(res['v0015']).assertEqual(9007199254740996n);
@@ -622,7 +622,7 @@ export default function SerializationTest() {
       expect(res['truncated']).assertTrue();
       expect(res['in_reply_to_user_id']).assertNull();
       expect(res['favorited']).assertFalse();
-      expect(res['retweet_count']).assertEqual(4n);
+      expect(res['retweet_count']).assertEqual(4);
 
       let entityStr = stringify(res['entities']);
       expect(entityStr)
@@ -640,11 +640,11 @@ export default function SerializationTest() {
       let indicesStr = stringify(arrEntityValueObj['indices']);
       expect(indicesStr).assertEqual('[3,19]');
       let arrIndicesObj: ESObject = parse(indicesStr);
-      expect(arrIndicesObj[0]).assertEqual(3n);
-      expect(arrIndicesObj[1]).assertEqual(19n);
+      expect(arrIndicesObj[0]).assertEqual(3);
+      expect(arrIndicesObj[1]).assertEqual(19);
 
       expect(arrEntityValueObj["screen_name"]).assertEqual('PostGradProblem');
-      expect(arrEntityValueObj["id"]).assertEqual(271572434n);
+      expect(arrEntityValueObj["id"]).assertEqual(271572434);
       expect(arrEntityValueObj["price"]).assertEqual(5.5);
     });
 
@@ -763,7 +763,7 @@ export default function SerializationTest() {
       const YYJSON_READ_NOFLAG = 0;
       str = '{"age":25,"name":"kennen"}';
       esObj = parseWithOptions(str, YYJSON_READ_NOFLAG);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       /** Read the input data in-situ.
@@ -783,7 +783,7 @@ export default function SerializationTest() {
       const YYJSON_READ_STOP_WHEN_DONE = 1 << 1;
       str = '{"age":25,"name":"kennen"}..';
       esObj = parseWithOptions(str, YYJSON_READ_STOP_WHEN_DONE);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       /** Allow single trailing comma at the end of an object or array,
@@ -791,14 +791,14 @@ export default function SerializationTest() {
       const YYJSON_READ_ALLOW_TRAILING_COMMAS = 1 << 2;
       str = '{"age":25,"name":"kennen",}';
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_TRAILING_COMMAS);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       /** Allow C-style single-line and mult-line comments (non-standard). */
       const YYJSON_READ_ALLOW_COMMENTS = 1 << 3;
       str = '{"age":25,\n\/\/ comments\n"name":"kennen"}';
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_COMMENTS);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       /** Allow inf/nan number and literal, case-insensitive,
@@ -830,7 +830,7 @@ export default function SerializationTest() {
       const YYJSON_READ_ALLOW_INVALID_UNICODE = 1 << 6;
       str = '{"age":25,"name":"\uD800XYZ"}';
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_INVALID_UNICODE);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('\uD800XYZ');
 
       /** Read big numbers as raw strings. These big numbers include integers that
@@ -848,7 +848,7 @@ export default function SerializationTest() {
       const YYJSON_READ_ALLOW_BOM = 1 << 8;
       str = '\uFEFF' + '{"age":25,"name":"kennen"}';
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_BOM);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       /** Allow extended number formats (non-standard):
@@ -859,9 +859,9 @@ export default function SerializationTest() {
       str = `{"age1":${'.123'},"age2":${'0x7B'},"age3":${'123.'},"age4":${'+123'}}`;
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_EXT_NUMBER);
       expect(esObj['age1']).assertEqual(0.123);
-      expect(esObj['age2']).assertEqual(123n);
+      expect(esObj['age2']).assertEqual(123);
       expect(esObj['age3']).assertEqual(123.0);
-      expect(esObj['age4']).assertEqual(123n);
+      expect(esObj['age4']).assertEqual(123);
 
       /** Allow extended escape sequences in strings (non-standard):
       - Additional escapes: `\a`, `\e`, `\v`, ``\'``, `\?`, `\0`.
@@ -884,14 +884,14 @@ export default function SerializationTest() {
       const YYJSON_READ_ALLOW_EXT_WHITESPACE = 1 << 11;
       str = '{\v"age"\f:\v25,\f"name"\v:\f"kennen"\v}';
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_EXT_WHITESPACE);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       /** Allow strings enclosed in single quotes (non-standard), such as ``'ab'``. */
       const YYJSON_READ_ALLOW_SINGLE_QUOTED_STR = 1 << 12;
       str = '{\'age\':25,\'name\':"kennen"}';
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_SINGLE_QUOTED_STR);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       /** Allow object keys without quotes (non-standard), such as `{a:1,b:2}`.
@@ -900,7 +900,7 @@ export default function SerializationTest() {
       const YYJSON_READ_ALLOW_UNQUOTED_KEY = 1 << 13;
       str = '{age:25,name:"kennen"}';
       esObj = parseWithOptions(str, YYJSON_READ_ALLOW_UNQUOTED_KEY);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
     });
 
@@ -924,7 +924,7 @@ export default function SerializationTest() {
       const YYJSON_READ_NOFLAG = 0;
       buffer = convertStringToArrayBuffer('{"age":25,"name":"kennen"}');
       esObj = parseIncWithOptions(buffer, YYJSON_READ_NOFLAG);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       const YYJSON_READ_INSITU = 1 << 0;
@@ -937,7 +937,7 @@ export default function SerializationTest() {
       const YYJSON_READ_STOP_WHEN_DONE = 1 << 1;
       buffer = convertStringToArrayBuffer('{"age":25,"name":"kennen"}..');
       esObj = parseIncWithOptions(buffer, YYJSON_READ_STOP_WHEN_DONE);
-      expect(esObj['age']).assertEqual(25n);
+      expect(esObj['age']).assertEqual(25);
       expect(esObj['name']).assertEqual('kennen');
 
       const YYJSON_READ_NUMBER_AS_RAW = 1 << 5;

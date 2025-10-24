@@ -124,7 +124,17 @@ export default function DefinedErrorTest() {
       {
         inputFormat: TurboTransError.DECODE_TYPE_MISMATCH,
         args: ['string', 'number'],
-        outputFormat: '[TurboTrans ERROR]DECODE_TYPE_MISMATCH 1200 Expect `%{public}s`, but got `%{public}s` instead.'
+        outputFormat: '[TurboTrans ERROR]DECODE_TYPE_MISMATCH 1200 Expect `%{public}s`, but got `%{public}s` instead during deserialization.'
+      },
+      {
+        inputFormat: TurboTransError.ENCODE_TYPE_MISMATCH,
+        args: ['string', 'undefined'],
+        outputFormat: '[TurboTrans ERROR]ENCODE_TYPE_MISMATCH 1210 Expect `%{public}s`, but got `%{public}s` instead during serialization.'
+      },
+      {
+        inputFormat: TurboTransError.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION,
+        args: [12.34, 'number'],
+        outputFormat: '[TurboTrans ERROR]DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION 1201 Failed to convert to `bigint` when decoding `bigint`: expect a valid integer `number` or `string`, but got `%{public}s` (type: `%{public}s`).'
       },
       {
         inputFormat: TurboTransError.UNREGISTERED_SUBTYPE,
@@ -195,6 +205,18 @@ export default function DefinedErrorTest() {
         inputFormat: TurboTransError.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT,
         args: ['ASendable'],
         outputFormat: '[TurboTrans ERROR]CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT 1600 Cannot convert a non-generated sendable object of `%{public}s` type to origin class object.'
+      },
+      {
+        inputFormat: TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
+        args: ['JsonObject'],
+        outputFormat: '[TurboTrans ERROR]METHOD_CANNOT_BE_USED_BY_INVALID_TYPE 1700 Method cannot be used ' +
+          'because of an invalid JsonNode type: %{public}s.'
+      },
+      {
+        inputFormat: TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE,
+        args: [],
+        outputFormat: '[TurboTrans ERROR]METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE 1701 ' +
+          'The method execution resulted in an unexpected return value: undefined or null.'
       },
     ];
 

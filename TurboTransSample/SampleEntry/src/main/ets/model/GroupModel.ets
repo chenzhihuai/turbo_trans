@@ -20,7 +20,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
  * @param <T> The type of the owner.
  * @param <U> The type of the group element.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class GroupModel<T, U> {
   /**
    * The owner of the group.

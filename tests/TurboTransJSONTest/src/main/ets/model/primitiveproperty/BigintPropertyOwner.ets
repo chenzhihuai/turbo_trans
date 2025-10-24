@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
 /**
  * @brief A model that holds a `bigint` type property.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class BigintPropertyOwner {
   p0: bigint;
 

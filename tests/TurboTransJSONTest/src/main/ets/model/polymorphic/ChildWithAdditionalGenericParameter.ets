@@ -19,7 +19,7 @@ import { Root } from './Root';
  * @brief A derived class of root, and has additional generic parameter.
  * @param <T> Generic parameter.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class ChildWithAdditionalGenericParameter<T> extends Root {
   /**
    * A childWithAdditionalGenericParameter property.

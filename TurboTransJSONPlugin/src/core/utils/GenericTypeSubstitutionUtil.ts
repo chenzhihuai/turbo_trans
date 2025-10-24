@@ -14,9 +14,9 @@
  */
 
 import { TypeNode } from 'ts-morph';
-import { PropertyAnalysis, TypeAnalysisResult, TypeStructure, PropertyKind, TypeDependency } from '..';
+import { PropertyAnalysis, TypeStructure, PropertyKind, TypeDependency } from '..';
+import { TypeHandlerRegistry } from '../handlers';
 import { DeepCopyUtil } from './DeepCopyUtil';
-import { SyntaxKindTypeAnalyzer } from '../analyzers/SyntaxKindTypeAnalyzer';
 
 export class GenericTypeSubstitutionUtil {
   /**
@@ -52,19 +52,9 @@ export class GenericTypeSubstitutionUtil {
     const newProperty: PropertyAnalysis = DeepCopyUtil.copyPropertyAnalysis(property);
 
     // 递归替换类型结构中的泛型参数
-    newProperty.type = this.substituteTypeAnalysisResult(newProperty.type, genericMapping);
+    newProperty.type = this.substituteTypeStructure(newProperty.type, genericMapping);
 
     return newProperty;
-  }
-
-  private static substituteTypeAnalysisResult(typeResult: TypeAnalysisResult, mapping: Map<string, TypeNode>): TypeAnalysisResult {
-    const newStructure = this.substituteTypeStructure(typeResult.structure, mapping);
-
-    return {
-      kind: newStructure.kind,  // 使用替换后结构的 kind
-      structure: newStructure,
-      dependencies: newStructure.dependencies || []  // 使用替换后结构的依赖
-    };
   }
 
   private static substituteTypeStructure(typeStructure: TypeStructure, mapping: Map<string, TypeNode>): TypeStructure {
@@ -92,43 +82,27 @@ export class GenericTypeSubstitutionUtil {
       );
     }
 
-    if (newStructure.innerDetails) {
-      newStructure.innerDetails = this.substituteTypeStructure(newStructure.innerDetails, mapping);
-    }
-
     if (newStructure.args) {
       newStructure.args = newStructure.args.map(
         arg => this.substituteTypeStructure(arg, mapping)
       );
     }
 
-      // 重新计算依赖信息
-      newStructure.dependencies = this.collectDependenciesFromChildren(newStructure);
+    // 重新计算依赖信息
+    newStructure.dependencies = this.collectDependenciesFromChildren(newStructure);
 
     return newStructure;
   }
 
   private static constructTypeStructureFromTypeName(typeNode: TypeNode): TypeStructure {
-    return SyntaxKindTypeAnalyzer.analyzeType(typeNode, []).structure
+    return TypeHandlerRegistry.getInstance().parseType(typeNode, { depth: 0, genericParams: [] })
   }
 
-  private static collectDependenciesFromChildren(children: any): TypeDependency[] {
+  private static collectDependenciesFromChildren(children: TypeStructure): TypeDependency[] {
     const allDependencies: TypeDependency[] = [];
 
-    if (children.element && children.element.dependencies) {
-      allDependencies.push(...children.element.dependencies);
-    }
-    if (children.key && children.key.dependencies) {
-      allDependencies.push(...children.key.dependencies);
-    }
-    if (children.value && children.value.dependencies) {
-      allDependencies.push(...children.value.dependencies);
-    }
-    if (children.inner && children.inner.dependencies) {
-      allDependencies.push(...children.inner.dependencies);
-    }
-    if (children.members) {
-      for (const member of children.members) {
+    if (children.unionDetails) {
+      for (const member of children.unionDetails) {
         if (member.dependencies) {
           allDependencies.push(...member.dependencies);
         }

@@ -31,7 +31,7 @@ class UndefinedKindModelSerializer extends Serializer<UndefinedKindModel> {
   }
 
   serialize(encoder: Encoder, _value: UndefinedKindModel): ESObject {
-    return encoder.encodeUndefined();
+    return encoder.encodeUndefined(undefined);
   }
 
   deserialize(_decoder: Decoder, _plain: ESObject): UndefinedKindModel {
@@ -42,7 +42,7 @@ class UndefinedKindModelSerializer extends Serializer<UndefinedKindModel> {
 /**
  * @brief A model that serializes to `undefined` kind.
  */
-@Serializable({ with: UndefinedKindModelSerializer.INSTANCE, deserializationMode: 'coarse' })
+@Serializable({ with: UndefinedKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class UndefinedKindModel {
   p0: string;
 

@@ -13,14 +13,21 @@
  * limitations under the License.
  */
 import { Serializable } from '@hadss/turbo-trans-core';
-import { CoerceInputValuesBaseModel } from './CoerceInputValuesBaseModel';
 
 /**
- * @brief A class that demonstrates for coerceInputValues option, deserialization in `precise` mode.
+ * @brief A demonstration model class that supports source reuse.
  */
-@Serializable({ deserializationMode: 'coarse' })
-export class CoerceInputValuesCoarseModel extends CoerceInputValuesBaseModel {
-  constructor(age: number) {
-    super(age);
+@Serializable()
+export class SourceReusableModel {
+  public gender: boolean;
+  public age: number;
+  public name: string;
+  public money: bigint;
+
+  constructor(gender: boolean, age: number, name: string, money: bigint) {
+    this.gender = gender;
+    this.age = age;
+    this.name = name;
+    this.money = money;
   }
 }

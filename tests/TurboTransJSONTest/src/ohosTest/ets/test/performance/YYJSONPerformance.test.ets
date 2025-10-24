@@ -14,7 +14,7 @@
  */
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
-import { parse, stringify } from '@hadss/turbo-trans-json';
+import { parse, stringify } from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import { loadDataToString } from '../../utils/DataLoaderUtil';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
@@ -133,7 +133,7 @@ export default function YYJSONPerformanceTest() {
       expect(esObj[0]['actor']['gravatar_id']).assertEqual("a7cec1f75a06a5f8ab53139515da5d99");
       expect(esObj[1]['actor']['avatar_url']).assertEqual("https://secure.gravatar.com/avatar/51c8c8adbe8abff73c" +
         "622a734afae4b0?d=https://a248.e.akamai.net/assets.github.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png");
-      expect(esObj[esObj.length - 1]['payload']['forkee']['owner']['id']).assertEqual(1354081n);
+      expect(esObj[esObj.length - 1]['payload']['forkee']['owner']['id']).assertEqual(1354081);
 
       PrintOnePerformanceResult('yyjson', 'medium', mediumRes);
 

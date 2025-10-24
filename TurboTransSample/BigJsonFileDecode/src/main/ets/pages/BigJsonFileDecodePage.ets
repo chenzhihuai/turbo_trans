@@ -14,7 +14,7 @@
  */
 
 import { HMRouter } from "@hadss/hmrouter";
-import { TJSON } from "@hadss/turbo-trans-json";
+import { TJSON } from '@hadss/turbo-trans-json';
 import { PageRouteConstants, PageConstants, CaseDescriptor } from "common";
 import promptAction from '@ohos.promptAction';
 import { systemDateTime } from "@kit.BasicServicesKit";
@@ -342,7 +342,8 @@ export default struct BigJsonFileDecodePage {
                 const startTime = systemDateTime.getTime(true);
 
                 // 执行解析
-                let obj: ESObject = await TJSON.streamDecodeAsync(this.json);
+                let jsonNode = TJSON.decodeToJsonNodeFromBuffer(this.json);
+                let obj: ESObject = await jsonNode.toPlainObjectAsync();
                 this.json = null;
 
                 // 计算耗时

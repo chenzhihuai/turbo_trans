@@ -61,9 +61,36 @@ export enum TurboTransError {
    */
   INVALID_MAP_KEY_TYPE = 'INVALID_MAP_KEY_TYPE',
   /**
-   * Error: Indicating that the decoding value's type does not match the expected type when `verifyType` option is on.
+   * Error: Indicates that the number of elements in the tuple data to be serialized exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH = 'ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH',
+  /**
+   * Error: Indicating that the number of elements in the serialized tuple data exceeds
+   * the number of available element serializers in the tuple serializer.
+   */
+  DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH = 'DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH',
+  /**
+   * Error: Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
    */
   DECODE_TYPE_MISMATCH = 'DECODE_TYPE_MISMATCH',
+  /**
+   * Error: Indicates the decoded value cannot be converted to `bigint` despite having a compatible type.
+   *
+   * This error is triggered when the value's type is theoretically convertible to `bigint` (e.g., `number` or `string`)
+   * but contains invalid content that prevents successful conversion.
+   *
+   * Trigger scenarios:
+   * - `number` values that are non-integers (e.g., Number.NaN, Number.Infinity, 12.34).
+   * - `string` values that cannot be parsed as integers (e.g., ' ', 'abc', '12.34').
+   */
+  DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION = 'DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION',
+  /**
+   * Error: Indicating that the encoding value's type
+   * does not match the expected type when `verifyEncodingType` option is on.
+   */
+  ENCODE_TYPE_MISMATCH = 'ENCODE_TYPE_MISMATCH',
   /**
    * Error: Sub type is not registered within the scope of polymorphic root type.
    */
@@ -120,7 +147,15 @@ export enum TurboTransError {
   /**
    * Error: Cannot convert a non-generated sendable object to origin class object.
    */
-  CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = 'CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT'
+  CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT = 'CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT',
+  /**
+   * Error: Method cannot be used because of an invalid JsonNode type.
+   */
+  METHOD_CANNOT_BE_USED_BY_INVALID_TYPE = 'METHOD_CANNOT_BE_USED_BY_INVALID_TYPE',
+  /**
+   * Error: The method execution resulted in an unexpected return value.
+   */
+  METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE = 'METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE'
 }
 
 /**
@@ -183,9 +218,25 @@ export const DEFINED_ERROR: Map<string, ErrorInfo> = new Map<TurboTransError, Er
       errorCode: Number.parseInt(SerializationErrorCodes.INVALID_MAP_KEY_TYPE),
       errorMsg: 'Encounter structure kind map key `%s`, and structure kind map key is not allowed in TJSONOptions.'
     }],
+    [TurboTransError.ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH, {
+      errorCode: Number.parseInt(SerializationErrorCodes.ENCODE_TUPLE_SERIALIZER_COUNT_MISMATCH),
+      errorMsg: 'Tuple data of type `%s` to be serialized contains %i elements, but its serializer only has %i element serializers (insufficient for encoding).'
+    }],
+    [TurboTransError.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH, {
+      errorCode: Number.parseInt(SerializationErrorCodes.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH),
+      errorMsg: 'Tuple serialized data for tuple type `%s` contains %i elements, but its serializer only has %i element serializers (insufficient for decoding).'
+    }],
     [TurboTransError.DECODE_TYPE_MISMATCH, {
       errorCode: Number.parseInt(SerializationErrorCodes.DECODE_TYPE_MISMATCH),
-      errorMsg: 'Expect `%s`, but got `%s` instead.'
+      errorMsg: 'Expect `%s`, but got `%s` instead during deserialization.'
+    }],
+    [TurboTransError.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION, {
+      errorCode: Number.parseInt(SerializationErrorCodes.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION),
+      errorMsg: 'Failed to convert to `bigint` when decoding `bigint`: expect a valid integer `number` or `string`, but got `%s` (type: `%s`).'
+    }],
+    [TurboTransError.ENCODE_TYPE_MISMATCH, {
+      errorCode: Number.parseInt(SerializationErrorCodes.ENCODE_TYPE_MISMATCH),
+      errorMsg: 'Expect `%s`, but got `%s` instead during serialization.'
     }],
     [TurboTransError.UNREGISTERED_SUBTYPE, {
       errorCode: Number.parseInt(SerializationErrorCodes.UNREGISTERED_SUBTYPE),
@@ -242,6 +293,14 @@ export const DEFINED_ERROR: Map<string, ErrorInfo> = new Map<TurboTransError, Er
     [TurboTransError.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT, {
       errorCode: Number.parseInt(SerializationErrorCodes.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT),
       errorMsg: 'Cannot convert a non-generated sendable object of `%s` type to origin class object.'
+    }],
+    [TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, {
+      errorCode: Number.parseInt(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE),
+      errorMsg: 'Method cannot be used because of an invalid JsonNode type: %s.'
+    }],
+    [TurboTransError.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE, {
+      errorCode: Number.parseInt(SerializationErrorCodes.METHOD_EXECUTION_RESULTED_IN_UNEXPECTED_RETURN_VALUE),
+      errorMsg: 'The method execution resulted in an unexpected return value: undefined or null.'
     }],
   ]
 );

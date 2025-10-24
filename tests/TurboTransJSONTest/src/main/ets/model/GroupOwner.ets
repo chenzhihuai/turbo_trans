@@ -22,7 +22,7 @@ import { Place } from './Place';
  * @param <T> The type of the owner.
  * @param <U> The type of the group element.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class GroupOwner<T, U> {
   /**
    * The owner of the group.

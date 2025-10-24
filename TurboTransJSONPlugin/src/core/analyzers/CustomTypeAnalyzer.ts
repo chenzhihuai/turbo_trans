@@ -281,8 +281,18 @@ export class CustomTypeAnalyzer {
 
   private parseTypeAliasDetails(typeAliasDecl: TypeAliasDeclaration): TypeAliasDetails {
     const aliasedType = typeAliasDecl.getTypeNodeOrThrow().getText()
-    // 为了防止循环依赖问题，这里只进行识别type类型，具体类型解析交给SyntaxKindTypeAnalyzer来处理
-    return { kind: TypeKind.TYPE, aliasedType }
+
+    // 解析实际类型节点，填充 resolvedType
+    const actualTypeNode = typeAliasDecl.getTypeNodeOrThrow();
+    const { TypeHandlerRegistry } = require('../handlers/TypeHandlerRegistry');
+
+    // 递归解析实际类型结构
+    const resolvedType = TypeHandlerRegistry.getInstance().parseType(actualTypeNode, {
+      depth: 0,
+      genericParams: []
+    });
+
+    return { kind: TypeKind.TYPE, aliasedType, resolvedType }
   }
 
   private resolveImportPath(moduleSpecifier: string, sourceFile: SourceFile): string | null {

@@ -42,8 +42,8 @@ export class NullSerializer extends Serializer<null> {
     super();
   }
 
-  serialize(encoder: Encoder, _value: null): ESObject {
-    return encoder.encodeNull();
+  serialize(encoder: Encoder, value: null): ESObject {
+    return encoder.encodeNull(value);
   }
 
   deserialize(decoder: Decoder, plain: ESObject): null {

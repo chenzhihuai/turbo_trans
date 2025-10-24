@@ -31,7 +31,7 @@ class NullKindModelSerializer extends Serializer<NullKindModel> {
   }
 
   serialize(encoder: Encoder, _value: NullKindModel): ESObject {
-    return encoder.encodeNull();
+    return encoder.encodeNull(null);
   }
 
   deserialize(_decoder: Decoder, _plain: ESObject): NullKindModel {
@@ -42,7 +42,7 @@ class NullKindModelSerializer extends Serializer<NullKindModel> {
 /**
  * @brief A model that serializes to `null` kind.
  */
-@Serializable({ with: NullKindModelSerializer.INSTANCE, deserializationMode: 'coarse' })
+@Serializable({ with: NullKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class NullKindModel {
   p0: string;
 

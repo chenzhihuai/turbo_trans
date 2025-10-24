@@ -19,7 +19,7 @@ import { Person } from './Person';
  * @brief A Class nearly the same as Person class except for the constructor.
  * @see {@link Person}
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class PersonWithDefaults {
   public gender: boolean = false;
   public age: number = 0;

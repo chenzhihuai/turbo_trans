@@ -42,7 +42,7 @@ class BooleanKindModelSerializer extends Serializer<BooleanKindModel> {
 /**
  * @brief A model that serializes to `boolean` kind.
  */
-@Serializable({ with: BooleanKindModelSerializer.INSTANCE, deserializationMode: 'coarse' })
+@Serializable({ with: BooleanKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class BooleanKindModel {
   value: boolean;
 

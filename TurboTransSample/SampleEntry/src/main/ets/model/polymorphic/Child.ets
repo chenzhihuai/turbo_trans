@@ -18,7 +18,7 @@ import { Root } from './Root';
 /**
  * @brief A derived class of root class and has no additional generic parameter.
  */
-@Serializable({ deserializationMode: 'coarse' })
+@Serializable({ deserializationMode: 'performance' })
 export class Child extends Root {
   /**
    * A child property.

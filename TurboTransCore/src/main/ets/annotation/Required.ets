@@ -14,7 +14,12 @@
  */
 
 /**
- * @brief Marks a property as required during deserialization, enforcing validation even if the property has a default value.
+ * @brief Marks a property as required during deserialization.
+ *
+ * This decorator enforces validation of the property's presence and validity
+ * in the serialized data, even if the property has a defined default value.
+ *
+ * @note This decorator only affects the deserialization process.
  */
 export function Required(): PropertyDecorator {
   return () => {

@@ -17,7 +17,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
 /**
  * @brief A model that holds a `null` type property.
  */
-@Serializable({ deserializationMode: 'precise' })
+@Serializable({ deserializationMode: 'strict' })
 export class StrictModeNullPropertyOwner {
   p0: null;
 

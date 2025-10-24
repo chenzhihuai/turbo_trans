@@ -13,25 +13,24 @@
  * limitations under the License.
  */
 import { Serializable } from '@hadss/turbo-trans-core';
-import { WithCustomEntrySerializerFactory } from './WithCustomEntrySerializerEntry';
+import { CustomClassSerializerDemoModelSerializer } from './CustomClassSerializerDemoModelSerializer';
 
 /**
- * @brief This is a class for demonstrating how to handle the with parameter in @Serializable.
+ * @brief Demo model for custom serializer on class.
  */
-@Serializable({ with: new WithCustomEntrySerializerFactory(), deserializationMode: 'coarse' })
-export class WithCustomEntry<T> {
-  /**
-   * A concrete type property.
-   */
-  concreteTypeProperty: string;
-  /**
-   * A generic type property.
-   */
-  genericTypeProperty: T;
+@Serializable({
+  with: new CustomClassSerializerDemoModelSerializer(),
+  deserializationMode: 'performance'
+})
+export class CustomClassSerializerDemoModel {
+  public name: string;
+  public age: number;
+  public gender: boolean;
 
-  constructor(concreteTypeProperty: string, genericTypeProperty: T) {
-    this.concreteTypeProperty = concreteTypeProperty;
-    this.genericTypeProperty = genericTypeProperty;
+  constructor(name: string, age: number, gender: boolean) {
+    this.name = name;
+    this.age = age;
+    this.gender = gender;
   }
 }
 

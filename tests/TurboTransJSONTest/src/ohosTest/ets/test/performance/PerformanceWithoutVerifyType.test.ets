@@ -40,13 +40,13 @@ function PrintOnePerformanceResult(funcName: string, dataName: string, res: Arra
   console.log('-------------------------------------------');
 }
 
-export default function PerformanceTestWithoutVerifyType() {
-  describe('PerformanceTestWithoutVerifyType', () => {
+export default function PerformanceTestWithoutVerifyDecodingType() {
+  describe('PerformanceTestWithoutVerifyDecodingType', () => {
 
     const hmjson = TJSON;
 
-    it('checkVerifyType', 0, () => {
-      expect(hmjson.options.verifyType).assertEqual(false);
+    it('checkVerifyDecodingType', 0, () => {
+      expect(hmjson.options.verifyDecodingType).assertEqual(false);
     });
 
     it('SmallPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {

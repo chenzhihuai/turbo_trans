@@ -14,7 +14,7 @@
  */
 import { TJSON } from '@hadss/turbo-trans-json';
 import { describe, expect, it } from '@ohos/hypium';
-import { Tier0 } from 'turbotransjsontest/ets/model/sendable/containingsendableproperty/Tier0';
+import { Tier0 } from '../../../../main/ets/model/sendable/containingsendableproperty/Tier0';
 import { Tier1 } from '../../../../main/ets/model/sendable/containingsendableproperty/Tier1';
 import { Tier2 } from '../../../../main/ets/model/sendable/containingsendableproperty/Tier2';
 

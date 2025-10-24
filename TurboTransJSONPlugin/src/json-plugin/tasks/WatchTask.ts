@@ -19,10 +19,6 @@ import { TaskConstants } from '../constants/TaskConstants';
 import { ITargetContext } from '../interfaces/ITargetContext';
 import { BaseTask } from './BaseTask';
 
-/**
- * 监听任务
- * 监听文件变化并自动增量生成
- */
 export class WatchTask extends BaseTask {
   readonly taskName: string = TaskConstants.WATCH_TASK;
   readonly dependencies: string[] = []; // CLI任务无依赖
@@ -30,43 +26,34 @@ export class WatchTask extends BaseTask {
 
   private watcher?: chokidar.FSWatcher;
 
-
   async run(context: ITargetContext): Promise<void> {
-    try {
-      Logger.info('开始执行文件监听任务');
+    Logger.info('Start the file listening task');
 
-      const watchPaths = this.getScanFiles(context);
-      if (watchPaths.length === 0) {
-        Logger.info('没有文件需要监听');
-        return;
-      }
-
-      Logger.info(`开始监听文件变化: ${watchPaths.join(', ')}`);
-
-      // 创建文件监听器
-      this.watcher = chokidar.watch(watchPaths, {
-        persistent: true,
-        ignoreInitial: false // 初始时也触发一次
-      });
-
-      // 设置事件监听器
-      this.setupWatchEvents(context);
-
-      Logger.info('文件监听已启动，按 Ctrl+C 停止监听');
-
-      return new Promise(_resolve => {
-        // 进程会一直运行，直到用户手动停止
-        // resolve永远不会被调用，除非出现错误或用户停止
-      });
-    } catch (error) {
-      Logger.error(`文件监听任务启动失败: ${error}`);
-      throw error;
+    const watchPaths = this.getScanFiles(context);
+    if (watchPaths.length === 0) {
+      Logger.info('There are no files to listen to');
+      return;
     }
+
+    Logger.info(`Start listening for file changes: ${watchPaths.join(', ')}`);
+
+    // 创建文件监听器
+    this.watcher = chokidar.watch(watchPaths, {
+      persistent: true,
+      ignoreInitial: false // 初始时也触发一次
+    });
+
+    // 设置事件监听器
+    this.setupWatchEvents(context);
+
+    Logger.info('File monitoring has been started. Press Ctrl+C to stop the monitoring');
+
+    return new Promise(_resolve => {
+      // 进程会一直运行，直到用户手动停止
+      // resolve永远不会被调用，除非出现错误或用户停止
+    });
   }
 
-  /**
-   * 设置文件监听事件
-   */
   private setupWatchEvents(context: ITargetContext): void {
     if (!this.watcher) return
 
@@ -84,43 +71,29 @@ export class WatchTask extends BaseTask {
 
     this.watcher
       .on('add', (filePath: string) => {
-        Logger.info(`检测到新文件: ${filePath}`)
+        Logger.info(`New file detected: ${filePath}`)
         debouncedGenerate(filePath)
       })
       .on('change', (filePath: string) => {
-        Logger.info(`检测到文件变化: ${filePath}`)
+        Logger.info(`File change detected: ${filePath}`)
         debouncedGenerate(filePath)
       })
       .on('unlink', (filePath: string) => {
-        Logger.info(`检测到文件删除: ${filePath}`)
+        Logger.info(`File deletion detected: ${filePath}`)
         debouncedGenerate(filePath)
       })
       .on('error', (error: unknown) => {
-        Logger.error(`文件监听出错: ${error}`)
+        Logger.error(`File monitoring error: ${error}`)
       })
       .on('ready', () => {
-        Logger.info('初始文件扫描完成，开始监听文件变化...')
+        Logger.info('The initial file scan is complete. Start listening for file changes...')
       })
   }
 
-  /**
-   * 执行代码生成
-   */
   private generateCode(scanFile: string, context: ITargetContext): void {
     // 统一处理：逐文件分析 → 直接生成
     const processingResult = this.engine.processFileUnified(scanFile, context)
 
-    Logger.info(`代码生成完成，输出路径${processingResult?.outputPath}`)
-
-  }
-
-  onError(error: Error, _context: ITargetContext): void {
-    Logger.error(`监听任务执行出错: ${error.message}\n${error.stack}`)
-
-    // 清理资源
-    if (this.watcher) {
-      this.watcher.close().then(()=>{})
-      this.watcher = undefined
-    }
+    Logger.info(`The code generation is complete, and the output path is ${processingResult?.outputPath}`)
   }
 }

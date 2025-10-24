@@ -19,11 +19,11 @@ import { PathConstants} from '../../../core';
 import { IModuleContext } from '../IModuleContext'
 import { ITargetContext } from '../ITargetContext'
 import SerializationPathUtil from '../../../core/utils/SerializationPathUtil';
+import { CustomError, ErrorCodes } from '../../../core/utils/CustomError';
 
 export class TargetContextImpl implements ITargetContext {
   readonly target: Target
   readonly context: IModuleContext
-  private readonly targetOpt: ModuleBuildProfile.ModuleTargetBuildOpt
 
   private readonly DEFAULT_SOURCE_ROOT = PathConstants.DEFAULT_SOURCE_ROOT
   private readonly GENERATED_ROOT = PathConstants.GENERATED_ROOT
@@ -31,7 +31,11 @@ export class TargetContextImpl implements ITargetContext {
   constructor(target: Target, context: IModuleContext) {
     this.target = target
     this.context = context
-    this.targetOpt = context.buildProfileOpt.targets?.find((item: any) => item.name === target.getTargetName())!
+  }
+
+  private get targetOpt(): ModuleBuildProfile.ModuleTargetBuildOpt {
+    return this.context.buildProfileOpt.targets?.find(
+      (item: ModuleBuildProfile.ModuleTargetBuildOpt) => item.name === this.target.getTargetName())!;
   }
 
   /**
@@ -143,7 +147,7 @@ export class TargetContextImpl implements ITargetContext {
     const sourceRoot = sourceRoots.find(root => normalizedAbsolutePath.startsWith(root))
 
     if (!sourceRoot) {
-      throw new Error(`无法找到匹配的源根路径: ${normalizedAbsolutePath}。可用的源根路径: ${sourceRoots.join(', ')}`)
+      throw new CustomError(`无法找到匹配的源根路径: ${normalizedAbsolutePath}。可用的源根路径: ${sourceRoots.join(', ')}`, ErrorCodes.ROOT_DIRECTROY_NOT_FOUND)
     }
 
     // 计算相对路径，移除源根路径的尾部分隔符进行计算

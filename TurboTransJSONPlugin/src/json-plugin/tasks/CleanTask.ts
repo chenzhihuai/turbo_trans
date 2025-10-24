@@ -13,40 +13,24 @@
  * limitations under the License.
  */
 
-import fs from 'fs'
 import { ITask, Logger } from '../../core';
 import { TaskConstants } from '../constants/TaskConstants';
 import { ITargetContext } from '../interfaces/ITargetContext';
+import SerializationPathUtil from '../../core/utils/SerializationPathUtil';
 
-/**
- * 清理任务
- * 删除所有生成的序列化代码文件
- */
 export class CleanTask implements ITask {
   readonly taskName: string = TaskConstants.CLEAN_TASK
   readonly dependencies: string[] = [] // CLI任务无依赖
   readonly postDependencies: string[] = [] // CLI任务无依赖
 
   run(context: ITargetContext): void {
-    try {
-      Logger.info('开始执行代码清理任务')
+    Logger.info('Start the code cleaning task')
 
-      const generatedRootDir = context.getOutputRoot()
-      
-      if (fs.existsSync(generatedRootDir)) {
-        Logger.info(`清理生成目录: ${generatedRootDir}`)
-        fs.rmSync(generatedRootDir, { recursive: true, force: true })
-        Logger.info('生成目录清理完成')
-      } else {
-        Logger.info(`生成目录不存在，无需清理: ${generatedRootDir}`)
-      }
-    } catch (error) {
-      Logger.error(`代码清理任务执行失败: ${error}`)
-      throw error
+    const generatedRootDir = context.getOutputRoot()
+
+    if (SerializationPathUtil.exist(generatedRootDir)) {
+      Logger.info(`Clean up the generated directory: ${generatedRootDir}`)
+      SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true })
     }
-  }
-
-  onError(error: Error, context: ITargetContext): void {
-    Logger.error(`清理任务执行出错: ${error.message}\n${error.stack}`)
   }
 }

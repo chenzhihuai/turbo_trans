@@ -42,8 +42,8 @@ export class UndefinedSerializer extends Serializer<undefined> {
     super();
   }
 
-  serialize(encoder: Encoder, _value: undefined): ESObject {
-    return encoder.encodeUndefined();
+  serialize(encoder: Encoder, value: undefined): ESObject {
+    return encoder.encodeUndefined(value);
   }
 
   deserialize(decoder: Decoder, plain: ESObject): undefined {

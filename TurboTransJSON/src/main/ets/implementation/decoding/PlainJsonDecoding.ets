@@ -15,7 +15,6 @@
 import {
   DecodedElementIndex,
   Decoder,
-  DeserializeStrategy,
   InternalConstants,
   PrimitiveKind,
   SerialDescriptor,
@@ -31,13 +30,16 @@ import {
 import { ITJSON } from '../../interface/TJSON';
 
 /**
- * todo by 叶宁 补充注释
+ * @brief An decoder implementation for JSON deserialization.
+ *
+ * This class is designed to be stateless, meaning it contains no data specific to the objects to be deserialized.
+ * Its behavior is only dependent on the `ITJSON` instance it uses.
  */
 export class PlainJsonDecoder implements Decoder {
   readonly json: ITJSON;
   readonly serializersModule: SerializersModule;
   private readonly undefinedOrNullType: readonly TypeUtils.JsType[] = ['undefined', 'null'];
-  private readonly numberOrBigintType: readonly TypeUtils.JsType[] = ['number', 'bigint'];
+  private readonly numberOrBigintOrStringType: readonly TypeUtils.JsType[] = ['number', 'bigint', 'string'];
   private readonly primitiveKindMapKeyRetrieveFnMap: ReadonlyMap<PrimitiveKind, (key: string) => ESObject>;
 
   constructor(json: ITJSON) {
@@ -119,62 +121,142 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeUndefined(plain: ESObject): undefined {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.undefinedOrNullType, 'undefined');
     }
     return undefined;
   }
 
   decodeNull(plain: ESObject): null {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.undefinedOrNullType, 'null');
     }
     return null;
   }
 
   decodeBoolean(plain: ESObject): boolean {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'boolean', 'boolean');
     }
     return plain;
   }
 
   decodeNumber(plain: ESObject): number {
-    if (this.json.options.verifyType) {
-      verifyMultiType(plain, this.numberOrBigintType, 'number');
-    }
-    if (typeof plain === 'bigint') {
-      return Number(plain);
+    if (this.json.options.verifyDecodingType) {
+      verifyMultiType(plain, this.numberOrBigintOrStringType, 'number');
+      if (typeof plain === 'bigint') {
+        TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type.' +
+          ' This conversion WILL cause precision loss.');
+        return Number(plain);
+      }
+      if (typeof plain === 'string') {
+        TurboTransLogger.warn('When decoding `number` type, `string` values will be converted to `number` type.' +
+          ' This MAY result in unexpected conversion (e.g., `\'abc\'` to `NaN` or `\'\'` to `0`).');
+        return Number(plain);
+      }
     }
     return plain;
   }
 
   decodeString(plain: ESObject): string {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'string', 'string');
     }
     return plain;
   }
 
   decodeBigint(plain: ESObject): bigint {
-    if (this.json.options.verifyType) {
-      verifyMultiType(plain, this.numberOrBigintType, 'bigint');
-    }
-    if (typeof plain === 'number') {
-      return BigInt(plain);
+    if (this.json.options.verifyDecodingType) {
+      verifyMultiType(plain, this.numberOrBigintOrStringType, 'bigint');
+      if (typeof plain === 'number') {
+        try {
+          return BigInt(plain);
+        } catch (e) {
+          this.onConvertToBigintFailed(plain, 'number');
+        }
+      }
+      if (typeof plain === 'string') {
+        try {
+          return BigInt(plain);
+        } catch (e) {
+          this.onConvertToBigintFailed(plain, 'string');
+        }
+      }
     }
     return plain;
   }
 
+  private onConvertToBigintFailed(plain: ESObject, type: string): never {
+    const sanitizedPlain = this.sanitize(plain);
+    TurboTransLogger.error(TurboTransError.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION, sanitizedPlain, type);
+    throw new SerializationError(
+      SerializationErrorCodes.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION,
+      `Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`${sanitizedPlain}\` (type: \`${type}\`).`
+    );
+  }
+
+  /**
+   * Sanitizes the input value to prevent sensitive information exposure while preserving debugging utility.
+   * - Numbers are returned as-is (no extra processing) to maintain consistency with other scenarios.
+   * - Strings are processed to filter sensitive data and truncate excessive length.
+   *
+   * @param value - The original value to sanitize (supports number or string type).
+   * @returns The sanitized value (preserves the original type).
+   */
+  private sanitize(value: number | string): number | string {
+    // Return numbers directly without modification
+    if (typeof value === 'number') {
+      return value;
+    }
+
+    // Process string values
+    if (typeof value === 'string') {
+      // 1. Filter sensitive information
+      const sensitivePatterns = [
+        // Match sensitive URL parameters (e.g., password=xxx, token=xxx)
+        /(password|token|secret|auth)=[^&]*/gi,
+        // Match JWT tokens (3-segment Base64 structure)
+        /[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
+        // Match Chinese phone numbers (11-digit numeric)
+        /1[3-9]\d{9}/g
+      ];
+
+      let processed = value;
+      for (const pattern of sensitivePatterns) {
+        processed = processed.replace(pattern, (match) => {
+          // Keep key name for parameter-like sensitive data (e.g., "password=***")
+          if (match.includes('=')) {
+            const splits = match.split('=');
+            const key = splits[0];
+            return `${key}=***`;
+          }
+          // Replace other sensitive data with placeholder
+          return '[sensitive]';
+        });
+      }
+
+      // 2. Truncate long strings (when exceeding max safe length)
+      const MAX_SAFE_LENGTH = 64;
+      if (processed.length > MAX_SAFE_LENGTH) {
+        return `${processed.slice(0, MAX_SAFE_LENGTH)}... [truncated]`;
+      }
+
+      return processed;
+    }
+
+    // Fallback (should not be triggered as input is restricted to number | string)
+    return value;
+  }
+
   decodeEnum(enumDescriptor: SerialDescriptor, plain: ESObject): number {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'string', 'enum');
     }
     return enumDescriptor.decodeElementIndex(plain);
   }
 
   decodeArray<T>(elementSerializer: Serializer<T>, plain: ESObject): T[] {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyArrayType(plain, 'Array');
     }
     const length: number = plain.length;
@@ -185,8 +267,33 @@ export class PlainJsonDecoder implements Decoder {
     return result;
   }
 
+  decodeTuple<T extends ESObject[]>(elementSerializers: Serializer<ESObject>[], plain: ESObject): T {
+    if (this.json.options.verifyDecodingType) {
+      verifyArrayType(plain, 'Tuple');
+    }
+    const length: number = plain.length;
+    if (length > elementSerializers.length) {
+      const rawTupleTypeName = elementSerializers.map((it: Serializer<ESObject>) => `\`${it.serialName}\``);
+      const tupleTypeName = `[${rawTupleTypeName.join(', ')}]`;
+      const actualCount = length;
+      const expectCount = elementSerializers.length;
+      TurboTransLogger.error(
+        TurboTransError.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH, tupleTypeName, actualCount, expectCount);
+      throw new SerializationError(
+        SerializationErrorCodes.DECODE_TUPLE_SERIALIZER_COUNT_MISMATCH,
+        `Tuple serialized data for tuple type \`${tupleTypeName}\` contains ${actualCount} elements, but its serializer only has ${expectCount} element serializers (insufficient for decoding).`
+      );
+    }
+    const result: T = new Array(length) as T;
+    for (let i = 0; i < length; i++) {
+      const elementSerializer: Serializer<ESObject> = elementSerializers[i];
+      result[i] = elementSerializer.deserialize(this, plain[i]);
+    }
+    return result;
+  }
+
   decodeSet<T>(elementSerializer: Serializer<T>, plain: ESObject): Set<T> {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyArrayType(plain, 'Set');
     }
     const length: number = plain.length;
@@ -201,7 +308,7 @@ export class PlainJsonDecoder implements Decoder {
     if (!PrimitiveKind.isPrimitiveKind(keySerializer.serialDescriptor.kind)) {
       return this.decodeStructureKeyMap<K, V>(keySerializer, valueSerializer, plain);
     }
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'object', 'Map');
     }
     const keys = Object.keys(plain);
@@ -233,7 +340,7 @@ export class PlainJsonDecoder implements Decoder {
         `Encounter structure kind map key \`${serialName}\`, and structure kind map key is not allowed in jsonOptions.`
       );
     }
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifyArrayType(plain, 'Map');
     }
     const size: number = plain.length;
@@ -247,7 +354,7 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   private allowStructureMapKey(): boolean {
-    return false; // todo by 叶宁 读取配置项 in 6.1
+    return false;
   }
 
   private removeNonNegativeIntegerStringKeyPrefix(key: string): string {
@@ -258,7 +365,7 @@ export class PlainJsonDecoder implements Decoder {
   }
 
   decodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, plain: ESObject): Record<K, V> {
-    if (this.json.options.verifyType) {
+    if (this.json.options.verifyDecodingType) {
       verifySingleType(plain, 'object', 'Record');
     }
     const keys = Object.keys(plain);
@@ -275,7 +382,7 @@ export class PlainJsonDecoder implements Decoder {
   decodeElementIndex(descriptor: SerialDescriptor, key: string, value: ESObject): number {
     const index = descriptor.elementDecodingNames.indexOf(key);
     if (index === -1) {
-      if (this.json.options.ignoreUnkownKeys) {
+      if (this.json.options.ignoreUnknownKeys) {
         return DecodedElementIndex.IGNORED_NAME;
       }
       return DecodedElementIndex.UNKNOWN_NAME;
@@ -316,77 +423,6 @@ export class PlainJsonDecoder implements Decoder {
   private isUndefinedOrNullKind(descriptor: SerialDescriptor): boolean {
     return descriptor.kind === PrimitiveKind.UNDEFINED || descriptor.kind === PrimitiveKind.NULL;
   }
-
-  decodeUndefinedElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): undefined {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeUndefined(elementValue);
-  }
-
-  private getElementKey(
-    descriptor: SerialDescriptor,
-    index: number,
-  ): string {
-    return descriptor.getElementDecodingName(index);
-  }
-
-  decodeNullElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): null {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeNull(elementValue);
-  }
-
-  decodeBooleanElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): boolean {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeBoolean(elementValue);
-  }
-
-  decodeNumberElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): number {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeNumber(elementValue);
-  }
-
-  decodeStringElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): string {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeString(elementValue);
-  }
-
-  decodeBigintElement(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-  ): bigint {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return this.decodeBigint(elementValue);
-  }
-
-  decodeSerializableElement<T>(
-    plain: ESObject,
-    descriptor: SerialDescriptor,
-    index: number,
-    deserializer: DeserializeStrategy<T>,
-  ): T {
-    const elementValue: ESObject = plain[this.getElementKey(descriptor, index)];
-    return deserializer.deserialize(this, elementValue);
-  }
 }
 
 function verifySingleType(
@@ -422,6 +458,6 @@ function throwTypeMismatchError(expectedTypeName: string, actualType: TypeUtils.
   TurboTransLogger.error(TurboTransError.DECODE_TYPE_MISMATCH, expectedTypeName, actualType);
   throw new SerializationError(
     SerializationErrorCodes.DECODE_TYPE_MISMATCH,
-    `Expect \`${expectedTypeName}\`, but got \`${actualType}\` instead.`
+    `Expect \`${expectedTypeName}\`, but got \`${actualType}\` instead during deserialization.`
   );
 }

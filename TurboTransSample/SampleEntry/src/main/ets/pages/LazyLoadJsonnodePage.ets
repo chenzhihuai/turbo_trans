@@ -13,14 +13,10 @@
  * limitations under the License.
  */
 
-import { HMRouter } from "@hadss/hmrouter";
-import { PageRouteConstants, PageConstants, CaseDescriptor, LogContainer } from "common";
+import { HMRouter } from '@hadss/hmrouter';
+import { CaseDescriptor, LogContainer, PageConstants, PageRouteConstants } from 'common';
 import { buffer } from '@kit.ArkTS';
-import {
-  JsonNodeType,
-  JsonNode,
-  TJSON,
-} from '@hadss/turbo-trans-json';
+import { JsonNode, JsonNodeType, TJSON } from '@hadss/turbo-trans-json';
 import promptAction from '@ohos.promptAction';
 
 class JsonMethod {
@@ -29,7 +25,7 @@ class JsonMethod {
   requiresParam: boolean = false;
   paramPlaceholder: string = '';
   supportedTypes: JsonNodeType[] = [];
-};
+}
 
 // JSON类型选项
 interface JsonTypeOption {
@@ -43,31 +39,45 @@ interface JsonTypeOption {
 @Component
 export default struct LazyLoadJsonnodePage {
   private desc: ResourceStr = $r('app.string.lazy_load_jsonnode_desc');
-
   @State private jsonObjectStr: string = '';
   @State private jsonArrayStr: string = '';
   @State private jsonPrimitiveStr: string = '';
   @State private jsonNullStr: string = '';
   @State private currentJsonStr: string = '';
   @State private currentJsonType: string = 'object';
-
   @State private jsonNode: JsonNode | null = null;
   @State private currentJsonNodeType: JsonNodeType = JsonNodeType.JSON_NULL;
-
   @State private selectedMethod: string = 'at';
   @State private methodParam: string = '';
-
   @State private executionResult: string = '执行结果将显示在这里';
   @State private showParamInput: boolean = true;
-
   // JSON类型选项
   private jsonTypeOptions: JsonTypeOption[] = [
-    { name: 'object', label: 'JsonObject', value: 'object', type: JsonNodeType.JSON_OBJECT },
-    { name: 'array', label: 'JsonArray', value: 'array', type: JsonNodeType.JSON_ARRAY },
-    { name: 'primitive', label: 'JsonPrimitive', value: 'primitive', type: JsonNodeType.JSON_PRIMITIVE },
-    { name: 'null', label: 'JsonNull', value: 'null', type: JsonNodeType.JSON_NULL }
+    {
+      name: 'object',
+      label: 'JsonObject',
+      value: 'object',
+      type: JsonNodeType.JSON_OBJECT
+    },
+    {
+      name: 'array',
+      label: 'JsonArray',
+      value: 'array',
+      type: JsonNodeType.JSON_ARRAY
+    },
+    {
+      name: 'primitive',
+      label: 'JsonPrimitive',
+      value: 'primitive',
+      type: JsonNodeType.JSON_PRIMITIVE
+    },
+    {
+      name: 'null',
+      label: 'JsonNull',
+      value: 'null',
+      type: JsonNodeType.JSON_NULL
+    }
   ];
-
   private allMethods: Array<JsonMethod> = [
     {name: 'at', label: 'at #JsonPointer查询#', requiresParam: true, paramPlaceholder: '输入JsonPointer (如: /address/city)',
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]},
@@ -75,7 +85,7 @@ export default struct LazyLoadJsonnodePage {
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
     {name: 'jsonType', label: 'jsonType #获取类型#', requiresParam: false, paramPlaceholder: '',
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
-    {name: 'toString', label: 'toString #转换为字符串#', requiresParam: false, paramPlaceholder: '',
+    {name: 'toJSON', label: 'toJSON #转换为JSON字符串#', requiresParam: false, paramPlaceholder: '',
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
     {name: 'has', label: 'has #判断键存在#', requiresParam: true, paramPlaceholder: '输入键名',
       supportedTypes: [JsonNodeType.JSON_OBJECT]},
@@ -130,7 +140,7 @@ export default struct LazyLoadJsonnodePage {
 
     // 默认使用JSON对象
     this.currentJsonStr = this.jsonObjectStr;
-    this.jsonNode = TJSON.parseToJsonNodeFromBuffer(buffer.from(this.currentJsonStr).buffer);
+    this.jsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer.from(this.currentJsonStr).buffer);
 
     if (this.jsonNode) {
       this.currentJsonNodeType = this.jsonNode.jsonType();
@@ -163,7 +173,7 @@ export default struct LazyLoadJsonnodePage {
         break;
     }
 
-    this.jsonNode = TJSON.parseToJsonNodeFromString(this.currentJsonStr);
+    this.jsonNode = TJSON.decodeToJsonNodeFromString(this.currentJsonStr);
 
     if (this.jsonNode) {
       this.currentJsonNodeType = this.jsonNode.jsonType();
@@ -190,6 +200,7 @@ export default struct LazyLoadJsonnodePage {
     this.selectedMethod = method.name;
     this.showParamInput = method.requiresParam;
   }
+
   // 执行选择的方法
   private executeMethod() {
     if (!this.jsonNode) {
@@ -235,8 +246,8 @@ export default struct LazyLoadJsonnodePage {
           this.executionResult = `${this.getJsonNodeTypeName(result)}`;
           break;
 
-        case 'toString':
-          result = this.jsonNode.toString();
+        case 'toJSON':
+          result = this.jsonNode.toJSON();
           this.executionResult = `${result}`;
           break;
 
@@ -320,7 +331,7 @@ export default struct LazyLoadJsonnodePage {
         case 'boolean':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.boolean();
+            result = primitive.booleanOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'boolean方法只能在布尔类型的JsonPrimitive上使用';
@@ -330,7 +341,7 @@ export default struct LazyLoadJsonnodePage {
         case 'number':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.number();
+            result = primitive.numberOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'number方法只能在数字类型的JsonPrimitive上使用';
@@ -340,7 +351,7 @@ export default struct LazyLoadJsonnodePage {
         case 'string':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.string();
+            result = primitive.stringOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'string方法只能在字符串类型的JsonPrimitive上使用';
@@ -350,7 +361,7 @@ export default struct LazyLoadJsonnodePage {
         case 'bigint':
           if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
             const primitive = this.jsonNode.jsonPrimitive();
-            result = primitive.bigint();
+            result = primitive.bigintOrThrow();
             this.executionResult = `${result}`;
           } else {
             this.executionResult = 'bigint方法只能在字符串类型的JsonPrimitive上使用';
@@ -375,11 +386,11 @@ export default struct LazyLoadJsonnodePage {
   }
 
   // 格式化结果显示
-  private formatResult(result: ESObject): string {
+  private formatResult(result: JsonNode): string {
     if (result === null || result === undefined) {
       return 'null';
     }
-    return String(result);
+    return result.toJSON();
   }
 
   // 获取JsonNode类型名称
@@ -402,35 +413,35 @@ export default struct LazyLoadJsonnodePage {
     Scroll() { // 外层加 Scroll，防止超出页面显示不完整
       Column() {
         // 1：标题 + 介绍部分
-        CaseDescriptor({desc: this.desc});
+        CaseDescriptor({ desc: this.desc });
 
         // 2：类型选择和展示区
         Column() {
           Text() {
             Span('JsonObject')
               .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(0))
+              .onClick(() => this.changeJsonType(0));
 
             Span('|')
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
 
             Span('JsonArray')
               .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(1))
+              .onClick(() => this.changeJsonType(1));
 
             Span('|')
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
 
             Span('JsonPrimitive')
               .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(2))
+              .onClick(() => this.changeJsonType(2));
 
             Span('|')
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
 
             Span('JsonNull')
               .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(3))
+              .onClick(() => this.changeJsonType(3));
           }
           .lineHeight($r('app.float.desc_line_height'))
           .wordBreak(WordBreak.BREAK_ALL)
@@ -460,7 +471,7 @@ export default struct LazyLoadJsonnodePage {
         .alignItems(HorizontalAlign.Start);
 
         // 3：日志展示区
-        LogContainer({logString: this.executionResult});
+        LogContainer({ logString: this.executionResult });
 
         // 4：方法执行区
         Column() {
@@ -470,25 +481,31 @@ export default struct LazyLoadJsonnodePage {
               .fontWeight(FontWeight.Medium)
               .textAlign(TextAlign.Start)
               .margin({ right: 12 })
-              .flexShrink(0)
+              .flexShrink(0);
 
-            Select(this.filteredMethods().map(m => { return { value: m.label } as SelectOption; }))
+            Select(this.filteredMethods().map(m => {
+              return { value: m.label } as SelectOption;
+            }))
               .value(this.selectedMethod)
-              .onSelect((index: number) => { this.handleMethodChange(index); })
-              .flexGrow(1)
+              .onSelect((index: number) => {
+                this.handleMethodChange(index);
+              })
+              .flexGrow(1);
           }
           .width('95%')
-          .margin({ bottom: 10 })
+          .margin({ bottom: 10 });
 
           if (this.showParamInput) {
-            TextInput({ placeholder: this.filteredMethods().find(m => m.name === this.selectedMethod)?.paramPlaceholder || '输入参数' })
+            TextInput({
+              placeholder: this.filteredMethods().find(m => m.name === this.selectedMethod)?.paramPlaceholder || '输入参数'
+            })
               .placeholderColor(0x999999)
               .width('95%')
               .height(40)
               .margin({ bottom: 10 })
               .onChange((value) => {
                 this.methodParam = value;
-              })
+              });
           }
 
           Button('执行方法', { type: ButtonType.Capsule })
@@ -497,7 +514,7 @@ export default struct LazyLoadJsonnodePage {
             .fontColor($r('app.color.color_white'))
             .backgroundColor($r('app.color.text_blue'))
             .margin({ bottom: 15 })
-            .onClick(() => this.executeMethod())
+            .onClick(() => this.executeMethod());
         }
         .margin({
           left: $r('app.float.vp_16'),
@@ -510,7 +527,7 @@ export default struct LazyLoadJsonnodePage {
         left: $r('app.float.vp_16'),
         right: $r('app.float.vp_16'),
         bottom: $r('app.float.vp_8')
-      })
-    }
+      });
+    };
   }
 }
