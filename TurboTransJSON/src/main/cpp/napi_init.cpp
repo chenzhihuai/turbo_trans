@@ -37,6 +37,10 @@ static napi_value Init(napi_env env, napi_value exports)
             nullptr, json_utils::StringifyWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"stringifyToBufferWithOptions",
             nullptr, json_utils::StringifyToBufferWithOptions, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"setCrossThreadObject", nullptr, json_utils::SetCrossThreadObject, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
+        {"getCrossThreadObject", nullptr, json_utils::GetCrossThreadObject, nullptr, nullptr, nullptr, napi_default,
+            nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
 
