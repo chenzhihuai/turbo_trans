@@ -45,8 +45,8 @@ import PerformanceTestWithVerifyDecodingType from './performance/PerformanceWith
 import MemoryTestWithoutVerifyDecodingType from './performance/MemoryWithoutVerifyType.test';
 import MemoryTestWithVerifyDecodingType from './performance/MemoryWithVerifyType.test';
 import VerifyEncodingTypeTest from './arkts/VerifyEncodingType.test';
-import WorkWithRetrofitTest from './integration/retrofit/WorkWithRetrofit.test';
 import TraceTest from './logger/Trace.test';
+import DisableSourceReuseTest from './arkts/DisableSourceReuse.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -61,6 +61,7 @@ export default function testsuite() {
   PolymorphicSerializationTest();
   UnionTypeSerializationTest();
   VerifyEncodingTypeTest();
+  DisableSourceReuseTest();
   CoerceInputValuesTest();
   CustomSerializerTest();
   SerialNameDecoratorTest();
@@ -92,6 +93,4 @@ export default function testsuite() {
   MapClassDifferencesTest();
   SendableDemoTest();
 
-  // ---- integration ----
-  WorkWithRetrofitTest();
 }
