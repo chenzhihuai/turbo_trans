@@ -29,7 +29,7 @@ export function createConnect(tcpServer: socket.TCPSocketServer, port: number,se
     client.on("message", (value: SocketInfo) => {
       let buffer = value.message;
       let dataView = new DataView(buffer);
-      let str = "";
+      let str = '';
       for (let i = 0; i < dataView.byteLength; ++i) {
         str += String.fromCharCode(dataView.getUint8(i));
       }
