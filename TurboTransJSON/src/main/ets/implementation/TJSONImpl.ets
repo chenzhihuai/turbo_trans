@@ -60,6 +60,7 @@ export class TJSONImpl implements ITJSON {
     this.options = {
       explicitNulls: options?.explicitNulls ?? true,
       verifyEncodingType: options?.verifyEncodingType ?? false,
+      disableSourceReuse: options?.disableSourceReuse ?? false,
       ignoreUnknownKeys: options?.ignoreUnknownKeys ?? false,
       verifyDecodingType: options?.verifyDecodingType ?? false,
       coerceInputValues: options?.coerceInputValues ?? false,

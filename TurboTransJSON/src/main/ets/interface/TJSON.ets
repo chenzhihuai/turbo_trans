@@ -107,6 +107,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -147,6 +149,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -187,6 +191,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -245,6 +251,8 @@ export interface ITJSON {
    * exceeds the number of available element serializers in the tuple serializer.
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
    * @throws { SerializationError } 1300 - Sub type is not registered within the scope of polymorphic root type.
    * @throws { SerializationError } 1302 - Cannot read polymorphic type mark on non-object serialized data
    * during deserialization.
@@ -331,6 +339,26 @@ export interface TJSONOptions {
    * @default false
    */
   verifyEncodingType?: boolean;
+
+  /**
+   * Controls whether the serializer is allowed to reuse the source object directly during serialization.
+   *
+   * Context:
+   * Normally, the serializer creates a new object and writes values from the source object into it
+   * (considering configurations like the @SerialName decorator). For very simple objects, the serializer
+   * may optimize by returning the source object directly (instead of creating a new one) to reduce overhead.
+   *
+   * Purpose of this option:
+   * This optimization SHOULD be disabled when the source class works with state variable mechanisms (V1 and V2).
+   * Reusing the source object in such cases may lead to unexpected serialization results.
+   * Set this option to `true` to explicitly disable the optimization.
+   *
+   * Note:
+   * - This option only affects serialization.
+   *
+   * @default false
+   */
+  disableSourceReuse?: boolean;
 
   /**
    * Controls whether unknown properties in serialized data are ignored during deserialization.

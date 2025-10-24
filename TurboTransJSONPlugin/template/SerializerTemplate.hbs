@@ -109,11 +109,18 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
   serialize(encoder: Encoder, value: {{#if class.generics.isGeneric}}{{class.className}}<{{genericParametersString class.generics.parameters}}>{{else}}{{class.className}}{{/if}}): ESObject {
     {{#if (canReturnDirectly class)}}
     {{! 性能优化：只包含基础类型时直接返回对象 }}
-    return value;
+      if (encoder.allowSourceReuse()) {
+        return value;
+      }
+      return this.innerSerialize(encoder, value);
     {{else}}
+      return this.innerSerialize(encoder, value);
+    {{/if}}
+  }
+
+  private innerSerialize(encoder: Encoder, value: {{#if class.generics.isGeneric}}{{class.className}}<{{genericParametersString class.generics.parameters}}>{{else}}{{class.className}}{{/if}}): ESObject { 
     const keys = this.serialDescriptor.elementNames;
     const result = encoder.newObject();
-
     {{#each properties}}
       {{! 根据类型选择编码方法 }}
       {{#if (eqPrimitiveType analysis.type.kind)}}
@@ -124,7 +131,6 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
     {{/each}}
 
     return result;
-    {{/if}}
   }
   
   {{! 动态包含反序列化模板 - 使用从上下文传递的deserializeTemplate参数 }}

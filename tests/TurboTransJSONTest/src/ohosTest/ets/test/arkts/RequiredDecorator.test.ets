@@ -14,21 +14,21 @@
  */
 
 import { SerializationError, SerializationErrorCodes } from '@hadss/turbo-trans-core';
-import { TJSON } from '@hadss/turbo-trans-json';
+import { json } from '@hadss/turbo-trans-json';
 import { describe, expect, it } from '@ohos/hypium';
 import { Champion } from 'turbotransjsontest/ets/model/Champion';
 import { StrictModeChampion } from 'turbotransjsontest/ets/model/StrictModeChampion';
 
 export default function RequiredDecoratorTest() {
   describe('RequiredDecoratorTest', () => {
-    const hmjson = TJSON;
+    const tjson = json({ verifyDecodingType: true });
     const toDecode1 = '{"winner":{"gender":true,"age":30,"name":"Super Man","money":88888888}}';
     const toDecode2 = '{"winner":{"gender":true,"age":30,"name":"Super Man","money":88888888},"cashPrize":0}';
     const toDecode3 = '{"winner":{"gender":true,"age":30,"name":"Super Man","money":88888888},"cashPrize":5000000}';
 
     it('decodeInPreciseMode_withoutCashPrizeInStrictMode_throwMissingRequiredPropertyError', 0, () => {
       try {
-        hmjson.decodeFromString<StrictModeChampion>(toDecode1, StrictModeChampion);
+        tjson.decodeFromString<StrictModeChampion>(toDecode1, StrictModeChampion);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -38,12 +38,12 @@ export default function RequiredDecoratorTest() {
     });
 
     it('decode_withDefaultCashPrize_success', 0, () => {
-      const decoded = hmjson.decodeFromString<Champion>(toDecode2, Champion);
+      const decoded = tjson.decodeFromString<Champion>(toDecode2, Champion);
       expect(decoded.cashPrize).assertEqual(0n);
     });
 
     it('decode_withNonDefaultCashPrize_success', 0, () => {
-      const decoded = hmjson.decodeFromString<Champion>(toDecode3, Champion);
+      const decoded = tjson.decodeFromString<Champion>(toDecode3, Champion);
       expect(decoded.cashPrize).assertEqual(5_000_000n);
     });
   });

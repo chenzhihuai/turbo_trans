@@ -91,6 +91,18 @@ export namespace SerializationErrorCodes {
   export const DECODE_TYPE_MISMATCH = '1200';
 
   /**
+   * Error: Indicates the decoded value cannot be converted to `bigint` despite having a compatible type.
+   *
+   * This error is triggered when the value's type is theoretically convertible to `bigint` (e.g., `number` or `string`)
+   * but contains invalid content that prevents successful conversion.
+   *
+   * Trigger scenarios:
+   * - `number` values that are non-integers (e.g., Number.NaN, Number.Infinity, 12.34).
+   * - `string` values that cannot be parsed as integers (e.g., ' ', 'abc', '12.34').
+   */
+  export const DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION = '1201';
+
+  /**
    * Error: Indicating that the encoding value's type
    * does not match the expected type when `verifyEncodingType` option is on.
    */

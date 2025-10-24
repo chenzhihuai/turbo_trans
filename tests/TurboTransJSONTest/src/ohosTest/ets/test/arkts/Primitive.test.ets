@@ -18,7 +18,7 @@ import { NullPropertyOwner } from 'turbotransjsontest/ets/model/primitivepropert
 import {
   StrictModeNullPropertyOwner
 } from 'turbotransjsontest/ets/model/primitiveproperty/StrictModeNullPropertyOwner';
-import { TJSON } from '@hadss/turbo-trans-json';
+import { json, TJSON } from '@hadss/turbo-trans-json';
 import { SerializationError, SerializationErrorCodes } from '@hadss/turbo-trans-core';
 
 export default function PrimitiveTest() {
@@ -333,163 +333,168 @@ export default function PrimitiveTest() {
     });
 
     it('decodeBigintString_returnBigintOrThrowError', 0, () => {
-      const decoded1 = TJSON.decodeFromString<bigint>('-666', 'bigint');
+      const tjson = json({ verifyDecodingType: true });
+      const decoded1 = tjson.decodeFromString<bigint>('-666', 'bigint');
       expect(decoded1).assertEqual(-666n);
 
-      const decoded2 = TJSON.decodeFromString<bigint>('-666.0', 'bigint');
+      const decoded2 = tjson.decodeFromString<bigint>('-666.0', 'bigint');
       expect(decoded2).assertEqual(-666n);
 
       try {
-        const decoded3 = TJSON.decodeFromString<bigint>('-666.6', 'bigint');
+        const decoded3 = tjson.decodeFromString<bigint>('-666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`-666.6\` (type: \`number\`).`);
       }
 
       try {
-        const decoded4 = TJSON.decodeFromString<bigint>('-0666.6', 'bigint');
+        const decoded4 = tjson.decodeFromString<bigint>('-0666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded100 = TJSON.decodeFromString<bigint>('-0', 'bigint');
+      const decoded100 = tjson.decodeFromString<bigint>('-0', 'bigint');
       expect(decoded100).assertEqual(0n);
 
-      const decoded101 = TJSON.decodeFromString<bigint>('-0.0', 'bigint');
+      const decoded101 = tjson.decodeFromString<bigint>('-0.0', 'bigint');
       expect(decoded101).assertEqual(0n);
 
-      const decoded102 = TJSON.decodeFromString<bigint>('0', 'bigint');
+      const decoded102 = tjson.decodeFromString<bigint>('0', 'bigint');
       expect(decoded102).assertEqual(0n);
 
-      const decoded103 = TJSON.decodeFromString<bigint>('0.0', 'bigint');
+      const decoded103 = tjson.decodeFromString<bigint>('0.0', 'bigint');
       expect(decoded103).assertEqual(0n);
 
       try {
-        const decoded104 = TJSON.decodeFromString<bigint>('+0', 'bigint');
+        const decoded104 = tjson.decodeFromString<bigint>('+0', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded105 = TJSON.decodeFromString<bigint>('+0.0', 'bigint');
+        const decoded105 = tjson.decodeFromString<bigint>('+0.0', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded200 = TJSON.decodeFromString<bigint>('666', 'bigint');
+      const decoded200 = tjson.decodeFromString<bigint>('666', 'bigint');
       expect(decoded200).assertEqual(666n);
 
-      const decoded201 = TJSON.decodeFromString<bigint>('666.0', 'bigint');
+      const decoded201 = tjson.decodeFromString<bigint>('666.0', 'bigint');
       expect(decoded201).assertEqual(666n);
 
       try {
-        const decoded202 = TJSON.decodeFromString<bigint>('666.6', 'bigint');
+        const decoded202 = tjson.decodeFromString<bigint>('666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`666.6\` (type: \`number\`).`);
       }
 
       try {
-        const decoded203 = TJSON.decodeFromString<bigint>('+666', 'bigint');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
-
-      try {
-        const decoded204 = TJSON.decodeFromString<bigint>('+666.0', 'bigint');
+        const decoded203 = tjson.decodeFromString<bigint>('+666', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded205 = TJSON.decodeFromString<bigint>('+666.6', 'bigint');
+        const decoded204 = tjson.decodeFromString<bigint>('+666.0', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded206 = TJSON.decodeFromString<bigint>('0666.6', 'bigint');
+        const decoded205 = tjson.decodeFromString<bigint>('+666.6', 'bigint');
+        expect().assertFail();
+      } catch (e) {
+        expect(e.message).assertContain('no digit after sign');
+      }
+
+      try {
+        const decoded206 = tjson.decodeFromString<bigint>('0666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded207 = TJSON.decodeFromString<bigint>('+0666.6', 'bigint');
+        const decoded207 = tjson.decodeFromString<bigint>('+0666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded300 = TJSON.decodeFromString<bigint>('-1e6', 'bigint');
+      const decoded300 = tjson.decodeFromString<bigint>('-1e6', 'bigint');
       expect(decoded300).assertEqual(-1_000_000n);
 
-      const decoded301 = TJSON.decodeFromString<bigint>('-1.101e6', 'bigint');
+      const decoded301 = tjson.decodeFromString<bigint>('-1.101e6', 'bigint');
       expect(decoded301).assertEqual(-1_101_000n);
 
       try {
-        const decoded302 = TJSON.decodeFromString<bigint>('-1.101e-2', 'bigint');
+        const decoded302 = tjson.decodeFromString<bigint>('-1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`-0.01101\` (type: \`number\`).`);
       }
 
       try {
-        const decoded303 = TJSON.decodeFromString<bigint>('-01.101e-2', 'bigint');
+        const decoded303 = tjson.decodeFromString<bigint>('-01.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded304 = TJSON.decodeFromString<bigint>('1e6', 'bigint');
+      const decoded304 = tjson.decodeFromString<bigint>('1e6', 'bigint');
       expect(decoded304).assertEqual(1_000_000n);
 
-      const decoded305 = TJSON.decodeFromString<bigint>('1.101e6', 'bigint');
+      const decoded305 = tjson.decodeFromString<bigint>('1.101e6', 'bigint');
       expect(decoded305).assertEqual(1_101_000n);
 
       try {
-        const decoded306 = TJSON.decodeFromString<bigint>('1.101e-2', 'bigint');
+        const decoded306 = tjson.decodeFromString<bigint>('1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertEqual('The number cannot be converted to a BigInt because it is not an integer');
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`0.01101\` (type: \`number\`).`);
       }
 
       try {
-        const decoded307 = TJSON.decodeFromString<bigint>('01.101e-2', 'bigint');
+        const decoded307 = tjson.decodeFromString<bigint>('01.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded308 = TJSON.decodeFromString<bigint>('+1e6', 'bigint');
+        const decoded308 = tjson.decodeFromString<bigint>('+1e6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded309 = TJSON.decodeFromString<bigint>('+1.101e6', 'bigint');
+        const decoded309 = tjson.decodeFromString<bigint>('+1.101e6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded310 = TJSON.decodeFromString<bigint>('+1.101e-2', 'bigint');
+        const decoded310 = tjson.decodeFromString<bigint>('+1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded311 = TJSON.decodeFromString<bigint>('+01.101e-2', 'bigint');
+        const decoded311 = tjson.decodeFromString<bigint>('+01.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');

@@ -155,6 +155,18 @@ export interface Encoder {
   encodeRecord<K extends number | string, V>(valueSerializer: Serializer<V>, value: Record<K, V>): ESObject;
 
   /**
+   * Determines whether the serializer is allowed to reuse the original source object during serialization.
+   *
+   * This method provides a way for serializers to check if reusing the source object (instead of creating a new one)
+   * is permitted, based on the encoder's internal configuration. It decouples the serializer from direct dependencies
+   * on the JSON options type definition, while controlling the "source object reuse" optimization.
+   *
+   * @returns { boolean } - `true` if reusing the source object is allowed (optimization enabled),
+   * `false` otherwise (force creating new objects).
+   */
+  allowSourceReuse(): boolean;
+
+  /**
    * Creates a new empty object to be used as a container for serialized elements.
    * @returns { object } A new empty object ready to receive encoded elements.
    */

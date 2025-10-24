@@ -210,23 +210,26 @@ export default function VerifyEncodingTypeTest() {
       }
 
       const encodedOff100 = verifyOff.encodeToString(numberPropertyOwner, NullPropertyOwner);
-      // This test case is actually INCORRECT,
-      // the plugin incorrectly returns `value` in NullPropertyOwnerSerializer.serialize method.
-      // The correct assertEqual should be '{}'.
-      expect(encodedOff100).assertEqual('{"p0":666.6}');
-      const encodedOn100 = verifyOn.encodeToString(numberPropertyOwner, NullPropertyOwner);
-      // This test case is actually INCORRECT,
-      // the plugin incorrectly returns `value` in NullPropertyOwnerSerializer.serialize method.
-      // The correct assertion should be throws `ENCODE_TYPE_MISMATCH` `SerializationError`.
-      expect(encodedOn100).assertEqual('{"p0":666.6}');
+      expect(encodedOff100).assertEqual('{}');
+      try {
+        const encodedOn100 = verifyOn.encodeToString(numberPropertyOwner, NullPropertyOwner);
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.ENCODE_TYPE_MISMATCH);
+        expect(e.message).assertEqual('Expect `null`, but got `number` instead during serialization.');
+      }
 
       const encodedOff101 = verifyOffAndExplictNulls.encodeToString(numberPropertyOwner, NullPropertyOwner);
       expect(encodedOff101).assertEqual('{"p0":666.6}');
-      const encodedOn101 = verifyOnAndExplictNulls.encodeToString(numberPropertyOwner, NullPropertyOwner);
-      // This test case is actually INCORRECT,
-      // the plugin incorrectly returns `value` in NullPropertyOwnerSerializer.serialize method.
-      // The correct assertion should be throws `ENCODE_TYPE_MISMATCH` `SerializationError`.
-      expect(encodedOn101).assertEqual('{"p0":666.6}');
+      try {
+        const encodedOn101 = verifyOnAndExplictNulls.encodeToString(numberPropertyOwner, NullPropertyOwner);
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.ENCODE_TYPE_MISMATCH);
+        expect(e.message).assertEqual('Expect `null`, but got `number` instead during serialization.');
+      }
 
     });
 
