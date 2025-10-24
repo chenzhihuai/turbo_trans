@@ -31,23 +31,23 @@ import { buildSerialDescriptor } from '../descriptor/UniversalSerialDescriptor';
  * @brief The serializer for polymorphic serialization and deserialization.
  */
 export class PolymorphicSerializer<T> extends Serializer<T> {
-  readonly baseClassKey: ClassKey<T>;
-  readonly genericTypes: readonly TypeKey<ESObject>[];
-  private readonly typeKey: TypeKey<T>;
+  readonly baseClassKey: ClassKey;
+  readonly genericTypes: readonly TypeKey[];
+  private readonly typeKey: TypeKey;
   private readonly displayName: string;
   readonly serialName: string;
   readonly serialDescriptor: SerialDescriptor;
 
   constructor(
     serializersModule: SerializersModule,
-    baseClassKey: ClassKey<T>,
-    genericTypes: readonly TypeKey<ESObject>[]
+    baseClassKey: ClassKey,
+    genericTypes: readonly TypeKey[]
   ) {
     super();
     this.baseClassKey = baseClassKey;
     this.genericTypes = genericTypes;
     this.typeKey = { classKey: this.baseClassKey, genericTypes: this.genericTypes };
-    this.displayName = TypeUtils.getDisplayName<T>(this.typeKey);
+    this.displayName = TypeUtils.getDisplayName(this.typeKey);
     this.serialName =
       serializersModule.getContextual<T>(this.baseClassKey, this.genericTypes).serialDescriptor.serialName;
     this.serialDescriptor = buildSerialDescriptor(this.serialName, SerialKind.POLYMORPHIC);

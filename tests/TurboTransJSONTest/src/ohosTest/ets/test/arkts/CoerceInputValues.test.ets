@@ -423,7 +423,7 @@ function testSinglePropertyScaffold(
   it(`${testCaseNamePrefix}_in${deserializationModeClause}Mode_${verifyDecodingTypeWithClause}VerifyDecodingType_${coerceInputValuesWithClause}CoerceInputValues_${resultClause}`,
     0,
     () => {
-      const typeKey: ClassKey<CoerceInputValuesBaseModel> = testCase.deserializationMode === 'performance' ?
+      const typeKey: ClassKey = testCase.deserializationMode === 'performance' ?
         CoerceInputValuesPerformanceModel : CoerceInputValuesStrictModel;
       if (testCase.result.type === 'success') {
         const decoded = testCase.hmjson.decodeFromString<CoerceInputValuesBaseModel>(toDecode, typeKey);

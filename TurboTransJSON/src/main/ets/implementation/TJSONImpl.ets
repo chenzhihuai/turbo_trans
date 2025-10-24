@@ -60,7 +60,7 @@ export class TJSONImpl implements ITJSON {
     this.options = {
       explicitNulls: options?.explicitNulls ?? true,
       verifyEncodingType: options?.verifyEncodingType ?? false,
-      disableSourceReuse: options?.disableSourceReuse ?? false,
+      disableObjectReuse: options?.disableObjectReuse ?? false,
       ignoreUnknownKeys: options?.ignoreUnknownKeys ?? false,
       verifyDecodingType: options?.verifyDecodingType ?? false,
       coerceInputValues: options?.coerceInputValues ?? false,
@@ -78,12 +78,12 @@ export class TJSONImpl implements ITJSON {
     });
   }
 
-  encodeToString<T>(value: T, typeKey?: TypeKey<T> | undefined): string {
+  encodeToString<T>(value: T, typeKey?: TypeKey | undefined): string {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_STRING, TRACE_TASK_ID_ARK_TS);
     let plain: ESObject = undefined;
     try {
-      const completeTypeKey = this.completeTypeKeyForSerialization<T>(value, typeKey);
-      const serializer = this.serializersModule.resolveSerializer(completeTypeKey);
+      const completeTypeKey = this.completeTypeKeyForSerialization(value, typeKey);
+      const serializer = this.serializersModule.resolveSerializer<T>(completeTypeKey);
       plain = serializer.serialize(this.encoder, value);
     } finally {
       TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_ENCODE_TO_STRING, TRACE_TASK_ID_ARK_TS);
@@ -107,7 +107,7 @@ export class TJSONImpl implements ITJSON {
     );
   }
 
-  private completeTypeKeyForSerialization<T>(value: T, typeKey: TypeKey<T> | undefined): TypeKey<T> {
+  private completeTypeKeyForSerialization(value: ESObject, typeKey: TypeKey | undefined): TypeKey {
     if (!TypeUtils.isObject(value) && typeKey === undefined) {
       TurboTransLogger.error(TurboTransError.TYPE_INFO_NOT_SPECIFIED);
       throw new SerializationError(
@@ -115,15 +115,15 @@ export class TJSONImpl implements ITJSON {
         'TypeKey parameter must be set when serialize an non-object value.'
       );
     }
-    return typeKey ?? TypeUtils.getClassKey<T>(value as object);
+    return typeKey ?? TypeUtils.getClassKey(value as object);
   }
 
-  encodeToBuffer<T>(value: T, typeKey?: TypeKey<T> | undefined): ArrayBuffer {
+  encodeToBuffer<T>(value: T, typeKey?: TypeKey | undefined): ArrayBuffer {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_BUFFER, TRACE_TASK_ID_ARK_TS);
     let plain: ESObject = undefined;
     try {
-      const completeTypeKey = this.completeTypeKeyForSerialization<T>(value, typeKey);
-      const serializer = this.serializersModule.resolveSerializer(completeTypeKey);
+      const completeTypeKey = this.completeTypeKeyForSerialization(value, typeKey);
+      const serializer = this.serializersModule.resolveSerializer<T>(completeTypeKey);
       plain = serializer.serialize(this.encoder, value);
     } finally {
       TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_ENCODE_TO_BUFFER, TRACE_TASK_ID_ARK_TS);
@@ -138,7 +138,7 @@ export class TJSONImpl implements ITJSON {
     }
   }
 
-  decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T {
+  decodeFromString<T>(jsonString: string, typeKey: TypeKey): T {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
@@ -150,14 +150,14 @@ export class TJSONImpl implements ITJSON {
     }
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
     try {
-      const serializer = this.serializersModule.resolveSerializer(typeKey);
+      const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
       TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
     }
   }
 
-  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): T {
+  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
@@ -169,14 +169,14 @@ export class TJSONImpl implements ITJSON {
     }
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
     try {
-      const serializer = this.serializersModule.resolveSerializer(typeKey);
+      const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
       TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
     }
   }
 
-  async decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey<T>): Promise<T> {
+  async decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T> {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
@@ -188,7 +188,7 @@ export class TJSONImpl implements ITJSON {
     }
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_ARK_TS);
     try {
-      const serializer = this.serializersModule.resolveSerializer(typeKey);
+      const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
       TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_ARK_TS);
@@ -231,7 +231,7 @@ export class TJSONImpl implements ITJSON {
     }
   }
 
-  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey<T>): T {
+  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_JSON_NODE, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject = undefined;
     try {
@@ -241,7 +241,7 @@ export class TJSONImpl implements ITJSON {
     }
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_JSON_NODE, TRACE_TASK_ID_ARK_TS);
     try {
-      const serializer = this.serializersModule.resolveSerializer(typeKey);
+      const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
       TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_JSON_NODE, TRACE_TASK_ID_ARK_TS);
