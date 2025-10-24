@@ -76,6 +76,17 @@ export enum TurboTransError {
    */
   DECODE_TYPE_MISMATCH = 'DECODE_TYPE_MISMATCH',
   /**
+   * Error: Indicates the decoded value cannot be converted to `bigint` despite having a compatible type.
+   *
+   * This error is triggered when the value's type is theoretically convertible to `bigint` (e.g., `number` or `string`)
+   * but contains invalid content that prevents successful conversion.
+   *
+   * Trigger scenarios:
+   * - `number` values that are non-integers (e.g., Number.NaN, Number.Infinity, 12.34).
+   * - `string` values that cannot be parsed as integers (e.g., ' ', 'abc', '12.34').
+   */
+  DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION = 'DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION',
+  /**
    * Error: Indicating that the encoding value's type
    * does not match the expected type when `verifyEncodingType` option is on.
    */
@@ -218,6 +229,10 @@ export const DEFINED_ERROR: Map<string, ErrorInfo> = new Map<TurboTransError, Er
     [TurboTransError.DECODE_TYPE_MISMATCH, {
       errorCode: Number.parseInt(SerializationErrorCodes.DECODE_TYPE_MISMATCH),
       errorMsg: 'Expect `%s`, but got `%s` instead during deserialization.'
+    }],
+    [TurboTransError.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION, {
+      errorCode: Number.parseInt(SerializationErrorCodes.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION),
+      errorMsg: 'Failed to convert to `bigint` when decoding `bigint`: expect a valid integer `number` or `string`, but got `%s` (type: `%s`).'
     }],
     [TurboTransError.ENCODE_TYPE_MISMATCH, {
       errorCode: Number.parseInt(SerializationErrorCodes.ENCODE_TYPE_MISMATCH),

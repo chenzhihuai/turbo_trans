@@ -39,7 +39,7 @@ export class PlainJsonDecoder implements Decoder {
   readonly json: ITJSON;
   readonly serializersModule: SerializersModule;
   private readonly undefinedOrNullType: readonly TypeUtils.JsType[] = ['undefined', 'null'];
-  private readonly numberOrBigintType: readonly TypeUtils.JsType[] = ['number', 'bigint'];
+  private readonly numberOrBigintOrStringType: readonly TypeUtils.JsType[] = ['number', 'bigint', 'string'];
   private readonly primitiveKindMapKeyRetrieveFnMap: ReadonlyMap<PrimitiveKind, (key: string) => ESObject>;
 
   constructor(json: ITJSON) {
@@ -143,11 +143,17 @@ export class PlainJsonDecoder implements Decoder {
 
   decodeNumber(plain: ESObject): number {
     if (this.json.options.verifyDecodingType) {
-      verifyMultiType(plain, this.numberOrBigintType, 'number');
-    }
-    if (typeof plain === 'bigint') {
-      TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type. This conversion may cause precision loss, especially for values outside the safe integer range (beyond Number.MAX_SAFE_INTEGER or below Number.MIN_SAFE_INTEGER).');
-      return Number(plain);
+      verifyMultiType(plain, this.numberOrBigintOrStringType, 'number');
+      if (typeof plain === 'bigint') {
+        TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type.' +
+          ' This conversion WILL cause precision loss.');
+        return Number(plain);
+      }
+      if (typeof plain === 'string') {
+        TurboTransLogger.warn('When decoding `number` type, `string` values will be converted to `number` type.' +
+          ' This MAY result in unexpected conversion (e.g., `\'abc\'` to `NaN` or `\'\'` to `0`).');
+        return Number(plain);
+      }
     }
     return plain;
   }
@@ -161,13 +167,85 @@ export class PlainJsonDecoder implements Decoder {
 
   decodeBigint(plain: ESObject): bigint {
     if (this.json.options.verifyDecodingType) {
-      verifyMultiType(plain, this.numberOrBigintType, 'bigint');
-    }
-    if (typeof plain === 'number') {
-      TurboTransLogger.warn('When decoding `bigint` type, `number` values will be converted to `bigint` type. This could indicate a serialized data mismatch or error.');
-      return BigInt(plain);
+      verifyMultiType(plain, this.numberOrBigintOrStringType, 'bigint');
+      if (typeof plain === 'number') {
+        try {
+          return BigInt(plain);
+        } catch (e) {
+          this.onConvertToBigintFailed(plain, 'number');
+        }
+      }
+      if (typeof plain === 'string') {
+        try {
+          return BigInt(plain);
+        } catch (e) {
+          this.onConvertToBigintFailed(plain, 'string');
+        }
+      }
     }
     return plain;
+  }
+
+  private onConvertToBigintFailed(plain: ESObject, type: string): never {
+    const sanitizedPlain = this.sanitize(plain);
+    TurboTransLogger.error(TurboTransError.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION, sanitizedPlain, type);
+    throw new SerializationError(
+      SerializationErrorCodes.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION,
+      `Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`${sanitizedPlain}\` (type: \`${type}\`).`
+    );
+  }
+
+  /**
+   * Sanitizes the input value to prevent sensitive information exposure while preserving debugging utility.
+   * - Numbers are returned as-is (no extra processing) to maintain consistency with other scenarios.
+   * - Strings are processed to filter sensitive data and truncate excessive length.
+   *
+   * @param value - The original value to sanitize (supports number or string type).
+   * @returns The sanitized value (preserves the original type).
+   */
+  private sanitize(value: number | string): number | string {
+    // Return numbers directly without modification
+    if (typeof value === 'number') {
+      return value;
+    }
+
+    // Process string values
+    if (typeof value === 'string') {
+      // 1. Filter sensitive information
+      const sensitivePatterns = [
+        // Match sensitive URL parameters (e.g., password=xxx, token=xxx)
+        /(password|token|secret|auth)=[^&]*/gi,
+        // Match JWT tokens (3-segment Base64 structure)
+        /[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
+        // Match Chinese phone numbers (11-digit numeric)
+        /1[3-9]\d{9}/g
+      ];
+
+      let processed = value;
+      for (const pattern of sensitivePatterns) {
+        processed = processed.replace(pattern, (match) => {
+          // Keep key name for parameter-like sensitive data (e.g., "password=***")
+          if (match.includes('=')) {
+            const splits = match.split('=');
+            const key = splits[0];
+            return `${key}=***`;
+          }
+          // Replace other sensitive data with placeholder
+          return '[sensitive]';
+        });
+      }
+
+      // 2. Truncate long strings (when exceeding max safe length)
+      const MAX_SAFE_LENGTH = 64;
+      if (processed.length > MAX_SAFE_LENGTH) {
+        return `${processed.slice(0, MAX_SAFE_LENGTH)}... [truncated]`;
+      }
+
+      return processed;
+    }
+
+    // Fallback (should not be triggered as input is restricted to number | string)
+    return value;
   }
 
   decodeEnum(enumDescriptor: SerialDescriptor, plain: ESObject): number {

@@ -21,7 +21,8 @@ import { SerialNameModel } from 'turbotransjsontest/ets/model/SerialNameModel';
 
 export default function SerialNameDecoratorTest() {
   describe('SerialNameDecoratorTest', () => {
-    const hmjson = json({
+    const tjson = json({
+      verifyDecodingType: true,
       serializersModule: serializersModule(builder => {
         builder.polymorphic<Person, SerialNameModel>(Person, SerialNameModel);
       })
@@ -29,7 +30,7 @@ export default function SerialNameDecoratorTest() {
     const toEncode1 = new SerialNameModel(true, 16, 'Hu Tao', 1_000_000n, 'Good Job!', 'none');
 
     it('codec_viaSerialNameModel', 0, () => {
-      const encoded1 = hmjson.encodeToString<SerialNameModel>(toEncode1, SerialNameModel);
+      const encoded1 = tjson.encodeToString<SerialNameModel>(toEncode1, SerialNameModel);
       expect(encoded1).assertContain('"gender":true');
       expect(encoded1).assertContain('"age":16');
       expect(encoded1).assertContain('"name":"Hu Tao"');
@@ -39,7 +40,7 @@ export default function SerialNameDecoratorTest() {
       expect(encoded1).not().assertContain('"punish":');
       expect(encoded1).assertContain('"reserved_prop_2":"none"');
 
-      const decoded1 = hmjson.decodeFromString<SerialNameModel>(encoded1, SerialNameModel);
+      const decoded1 = tjson.decodeFromString<SerialNameModel>(encoded1, SerialNameModel);
       expect(decoded1.gender).assertEqual(true);
       expect(decoded1.age).assertEqual(16);
       expect(decoded1.name).assertEqual('Hu Tao');
@@ -49,7 +50,7 @@ export default function SerialNameDecoratorTest() {
     });
 
     it('codec_viaSerialNameModel|undefined', 0, () => {
-      const encoded1 = hmjson.encodeToString<SerialNameModel | undefined>(toEncode1, [SerialNameModel, 'undefined']);
+      const encoded1 = tjson.encodeToString<SerialNameModel | undefined>(toEncode1, [SerialNameModel, 'undefined']);
       expect(encoded1).assertContain('"gender":true');
       expect(encoded1).assertContain('"age":16');
       expect(encoded1).assertContain('"name":"Hu Tao"');
@@ -60,7 +61,7 @@ export default function SerialNameDecoratorTest() {
       expect(encoded1).assertContain('"reserved_prop_2":"none"');
       expect(encoded1).assertContain('"union_type":"SerialNameModel"');
 
-      let decoded1 = hmjson.decodeFromString<SerialNameModel | undefined>(encoded1, [SerialNameModel, 'undefined']);
+      let decoded1 = tjson.decodeFromString<SerialNameModel | undefined>(encoded1, [SerialNameModel, 'undefined']);
       expect(decoded1).not().assertEqual(undefined);
       decoded1 = decoded1 as SerialNameModel;
       expect(decoded1.gender).assertEqual(true);
@@ -72,7 +73,7 @@ export default function SerialNameDecoratorTest() {
     });
 
     it('codec_viaSerialPerson', 0, () => {
-      const encoded1 = hmjson.encodeToString<Person>(toEncode1, Person);
+      const encoded1 = tjson.encodeToString<Person>(toEncode1, Person);
       expect(encoded1).assertContain('"gender":true');
       expect(encoded1).assertContain('"age":16');
       expect(encoded1).assertContain('"name":"Hu Tao"');
@@ -83,7 +84,7 @@ export default function SerialNameDecoratorTest() {
       expect(encoded1).assertContain('"reserved_prop_2":"none"');
       expect(encoded1).assertContain('"polymorphic_type":"SerialNameModel"');
 
-      let decoded1 = hmjson.decodeFromString<Person>(encoded1, Person);
+      let decoded1 = tjson.decodeFromString<Person>(encoded1, Person);
       expect(decoded1 instanceof SerialNameModel).assertEqual(true);
       const snm = decoded1 as SerialNameModel;
       expect(snm.gender).assertEqual(true);
@@ -95,7 +96,7 @@ export default function SerialNameDecoratorTest() {
     });
 
     it('codec_viaPerson|undefined', 0, () => {
-      const encoded1 = hmjson.encodeToString<Person | undefined>(toEncode1, [Person, 'undefined']);
+      const encoded1 = tjson.encodeToString<Person | undefined>(toEncode1, [Person, 'undefined']);
       expect(encoded1).assertContain('"gender":true');
       expect(encoded1).assertContain('"age":16');
       expect(encoded1).assertContain('"name":"Hu Tao"');
@@ -107,7 +108,7 @@ export default function SerialNameDecoratorTest() {
       expect(encoded1).assertContain('"union_type":"turbotransjsontest/ets/model/Person.ets/Person.class"');
       expect(encoded1).assertContain('"polymorphic_type":"SerialNameModel"');
 
-      let decoded1 = hmjson.decodeFromString<Person | undefined>(encoded1, [Person, 'undefined']);
+      let decoded1 = tjson.decodeFromString<Person | undefined>(encoded1, [Person, 'undefined']);
       expect(decoded1).not().assertEqual(undefined);
       expect(decoded1 instanceof SerialNameModel).assertEqual(true);
       const snm = decoded1 as SerialNameModel;

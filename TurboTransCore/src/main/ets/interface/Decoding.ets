@@ -69,23 +69,10 @@ export interface Decoder {
    * @throws { SerializationError } 1200 - Indicating that the decoding value's type
    * does not match the expected type when `verifyDecodingType` option is on.
    *
-   * @note JSON-specific behavior: When the provided plain data is `bigint` type, JSON implementations
+   * @note JSON-specific behavior: When the provided plain data is `bigint` or `string` type, JSON implementations
    * will automatically convert it to a `number` using `Number(plain)` during the decoding process.
    */
   decodeNumber(plain: ESObject): number;
-
-  /**
-   * Decodes the provided plain data to a `bigint` type value.
-   *
-   * @param { ESObject } plain - The plain data to be decoded into `bigint` type.
-   * @returns { bigint } The decoded `bigint` type value.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
-   * does not match the expected type when `verifyDecodingType` option is on.
-   *
-   * @note JSON-specific behavior: When the provided plain data is `number` type, JSON implementations
-   * will automatically convert it to a `bigint` using `Bigint(plain)` during the decoding process.
-   */
-  decodeBigint(plain: ESObject): bigint;
 
   /**
    * Decodes the provided plain data to a `string` type value.
@@ -96,6 +83,21 @@ export interface Decoder {
    * does not match the expected type when `verifyDecodingType` option is on.
    */
   decodeString(plain: ESObject): string;
+
+  /**
+   * Decodes the provided plain data to a `bigint` type value.
+   *
+   * @param { ESObject } plain - The plain data to be decoded into `bigint` type.
+   * @returns { bigint } The decoded `bigint` type value.
+   * @throws { SerializationError } 1200 - Indicating that the decoding value's type
+   * does not match the expected type when `verifyDecodingType` option is on.
+   * @throws { SerializationError } 1201 - Indicates the decoded value cannot be converted to `bigint`
+   * despite having a compatible type.
+   *
+   * @note JSON-specific behavior: When the provided plain data is `number` or `string` type, JSON implementations
+   * will automatically convert it to a `bigint` using `Bigint(plain)` during the decoding process.
+   */
+  decodeBigint(plain: ESObject): bigint;
 
   /**
    * Decodes the provided plain data into an element index corresponding to the target `enum` type.
@@ -200,8 +202,6 @@ export interface Decoder {
    * @returns The element index corresponding to the key;
    * may return {@link DecodedElementIndex.UNKNOWN_NAME} if the key does not map to a known property,
    * or {@link DecodedElementIndex.IGNORED_NAME} to indicate the property should be ignored.
-   * @throws { SerializationError } 1200 - Indicating that the decoding value's type does not match the expected type
-   * when `verifyType` option is on.
    */
   decodeElementIndex(descriptor: SerialDescriptor, key: string, value: ESObject): number;
 
