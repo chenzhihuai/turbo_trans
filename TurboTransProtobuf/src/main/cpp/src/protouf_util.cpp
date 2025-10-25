@@ -260,25 +260,106 @@ bool JsToMessageGroup(const napi_env env, google::protobuf::Message *msg,
   return true;
 }
 
+static bool JsToMessageMapValueHandle(napi_env env,
+                                      google::protobuf::Message *msg,
+                                      const google::protobuf::FieldDescriptor *field,
+                                      napi_value value) {
+    turbo_trans::protobuf_util::ConverterSingleton &instance = turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+    auto map = instance.getJsToMessageFunctionMap();
+
+    auto file_type = field->type();
+    auto it = map.find(file_type);
+    if (it == map.end()) {
+        LOGW("not exist cover js to message function ,type is %{public}d", file_type);
+        return false;
+    }
+    auto func = map[file_type];
+    bool success = false;
+    if (!field->is_repeated()) {
+        success = func(env, msg, field, value, false);
+    } else {
+        if (field->is_map()) {
+            LOGI("Start map value handle, value is map");
+            success = func(env, msg, field, value, false);
+        } else {
+            success = func(env, msg, field, value, true);
+        }
+    }
+    return success;
+}
+
+static bool NextDone(napi_env env, napi_value nextResult) {
+    napi_value done = nullptr;
+    napi_get_named_property(env, nextResult, "done", &done);
+    bool isDone = false;
+    napi_get_value_bool(env, done, &isDone);
+    return isDone;
+}
+
+bool JsToMessageMap(const napi_env env, google::protobuf::Message *msg,
+    const google::protobuf::FieldDescriptor *field, napi_value map, bool is_repeated = false) {
+    
+    napi_value napiSize = nullptr;
+    napi_get_named_property(env, map, "size", &napiSize);
+    int32_t size = 0;
+    napi_get_value_int32(env, napiSize, &size);
+    LOGI("JsToMessageMap, map size %{public}d ", size);
+    if (size <= 0) {
+        return true;
+    }
+
+    napi_value keyFun = nullptr;
+    napi_value iterableIterator = nullptr;
+    napi_get_named_property(env, map, "keys", &keyFun);
+    napi_call_function(env, map, keyFun, 0, nullptr, &iterableIterator);
+    
+    napi_value getFun = nullptr;
+    napi_get_named_property(env, map, "get", &getFun);
+
+    napi_value nextFun = nullptr;
+    napi_value nextResult = nullptr;
+    napi_get_named_property(env, iterableIterator, "next", &nextFun);
+    napi_call_function(env, iterableIterator, nextFun, 0, nullptr, &nextResult);
+    while (!NextDone(env, nextResult)) {
+        napi_value napiKey = nullptr;
+        napi_get_named_property(env, nextResult, "value", &napiKey);
+        napi_value napiValue = nullptr;
+        napi_call_function(env, map, getFun, 1, &napiKey, &napiValue);        
+        google::protobuf::Message* map_entry = msg->GetReflection()->AddMessage(msg, field);
+        // 设置key
+        const google::protobuf::FieldDescriptor* key_field = map_entry->GetDescriptor()->FindFieldByName("key");
+        if (key_field) {
+            JsToMessageMapValueHandle(env, map_entry, key_field, napiKey);
+        }
+        // 设置value
+        const google::protobuf::FieldDescriptor* value_field = map_entry->GetDescriptor()->FindFieldByName("value");
+        if (value_field) {
+            JsToMessageMapValueHandle(env, map_entry, value_field, napiValue);
+        }
+        
+        napi_call_function(env, iterableIterator, nextFun, 0, nullptr, &nextResult);
+    }
+
+    return true;
+}
+
 bool JsToMessageMessage(const napi_env env, google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
-
-
-  turbo_trans::protobuf_util::ConverterSingleton &instance =
-      turbo_trans::protobuf_util::ConverterSingleton::getInstance();
-  std::string field_name = std::string(field->name());
-  LOGI("JsToMessageMessage ,field name is %{public}s ", field_name.c_str());
-  if (field->is_map()) {
-    return true; // TODO map解析
-  }
-  if (!is_repeated) {
-    google::protobuf::Message *property_message = msg->GetReflection()->MutableMessage(msg, field);
-    instance.JsToMessage(env, value, property_message);
-  } else {
-    google::protobuf::Message *property_message = msg->GetReflection()->AddMessage(msg, field);
-    instance.JsToMessage(env, value, property_message);
-  }
-  return true;
+    turbo_trans::protobuf_util::ConverterSingleton &instance = turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+    std::string field_name = std::string(field->name());
+    LOGI("JsToMessageMessage ,field name is %{public}s ", field_name.c_str());
+    if (field->is_map()) {
+        JsToMessageMap(env, msg, field, value);
+        return true;
+    }
+    if (!is_repeated) {
+        google::protobuf::Message *property_message = msg->GetReflection()->MutableMessage(msg, field);
+        instance.JsToMessage(env, value, property_message);
+    } else {
+        google::protobuf::Message *property_message = msg->GetReflection()->AddMessage(msg, field);
+        instance.JsToMessage(env, value, property_message);
+    }
+    return true;
 }
 
 bool MessageToJsDouble(const napi_env env, const google::protobuf::Message *msg,
@@ -504,25 +585,80 @@ bool MessageToJsBytes(const napi_env env, const google::protobuf::Message *msg,
   return true;
 }
 
+static bool MessageToJsMapValueHandle(napi_env env,
+                                      const google::protobuf::Message *msg,
+                                      const google::protobuf::FieldDescriptor *field,
+                                      napi_value *value) {
+    turbo_trans::protobuf_util::ConverterSingleton &instance = turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+    auto map = instance.getMessageToJsFunctionMap();
+
+    auto file_type = field->type();
+    auto it = map.find(file_type);
+    if (it == map.end()) {
+        LOGW("not exist cover js to message function ,type is %{public}d", file_type);
+        return false;
+    }
+    auto func = map[file_type];
+    bool success;
+    if (!field->is_repeated()) {
+        success = func(env, msg, field, value, 0);
+    } else {
+        if (field->is_map()) {
+            LOGI("Start map value handle, value is map");
+            success = func(env, msg, field, value, 0);
+        } else {
+            success = func(env, msg, field, value, 0);
+        }
+    }
+    return success;
+}
+
+bool MessageToJsMessageMap(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+    auto *reflection = msg->GetReflection();
+
+    const google::protobuf::FieldDescriptor* key_field = field->message_type()->FindFieldByName("key");
+    const google::protobuf::FieldDescriptor* value_field = field->message_type()->FindFieldByName("value");
+    
+    int map_size = reflection->FieldSize(*msg, field);
+    if (map_size <= 0) {
+        return false;
+    }
+    for (int i = 0; i < map_size; ++i) {
+        const google::protobuf::Message& entry = reflection->GetRepeatedMessage(*msg, field, i);
+        napi_value napiKey = nullptr;
+        MessageToJsMapValueHandle(env, &entry, key_field, &napiKey);
+
+        napi_value napiValue = nullptr;
+        MessageToJsMapValueHandle(env, &entry, value_field, &napiValue);
+        
+        napi_set_property(env, *value, napiKey, napiValue);
+    }
+    return true;
+}
+
 bool MessageToJsMessage(const napi_env env, const google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
-  auto *reflection = msg->GetReflection();
-  if (field->is_map() || field->message_type()->full_name() == "google.protobuf.Any" ||
-      field->containing_oneof() != nullptr || field->full_name() == "inner_person_") {
-    return true; // TODO map解析
-  }
-  const google::protobuf::Message *val;
-  if (field->is_repeated()) {
-    val = &(reflection->GetRepeatedMessage(*msg, field, index));
-  } else {
-    val = &(reflection->GetMessage(*msg, field));
-  }
-  turbo_trans::protobuf_util::ConverterSingleton &instance =
-      turbo_trans::protobuf_util::ConverterSingleton::getInstance();
-  CHECK_COND(instance.MessageToJs(env, val, value), false,
-             "error cover message to js ,type is message,field name is %{public}s", std::string(field->name()).c_str());
+    auto *reflection = msg->GetReflection();
+    if (field->is_map() || field->message_type()->full_name() == "google.protobuf.Any" ||
+        field->containing_oneof() != nullptr || field->full_name() == "inner_person_") {
+        if (field->is_map()) {
+            MessageToJsMessageMap(env, msg, field, value);
+        }
+        return true;
+    }
+    const google::protobuf::Message *val;
+    if (field->is_repeated()) {
+        val = &(reflection->GetRepeatedMessage(*msg, field, index));
+    } else {
+        val = &(reflection->GetMessage(*msg, field));
+    }
+    turbo_trans::protobuf_util::ConverterSingleton &instance =
+        turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+    CHECK_COND(instance.MessageToJs(env, val, value), false,
+        "error cover message to js ,type is message,field name is %{public}s", std::string(field->name()).c_str());
 
-  return true;
+    return true;
 }
 
 bool MessageToJsGroup(const napi_env env, const google::protobuf::Message *msg,
@@ -590,156 +726,155 @@ turbo_trans::protobuf_util::ConverterSingleton &turbo_trans::protobuf_util::Conv
 
 bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, const google::protobuf::Message *msg,
                                                                  napi_value *value) {
-  const google::protobuf::Descriptor *desc = msg->GetDescriptor();
-  const google::protobuf::Reflection *reflection = msg->GetReflection();
-  CHECK_COND(!desc || !!reflection, false, "failed to create js object");
-  std::vector<napi_value> value_vec;
-  std::vector<std::string> value_key_vec;
+    const google::protobuf::Descriptor *desc = msg->GetDescriptor();
+    const google::protobuf::Reflection *reflection = msg->GetReflection();
+    CHECK_COND(!desc || !!reflection, false, "failed to create js object");
+    std::vector<napi_value> value_vec;
+    std::vector<std::string> value_key_vec;
 
-  value_vec.reserve(desc->field_count());
-  value_key_vec.reserve(desc->field_count());
+    value_vec.reserve(desc->field_count());
+    value_key_vec.reserve(desc->field_count());
 
-  protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
-  auto map = instance.getMessageToJsFunctionMap();
-  for (int32_t i = 0; i < desc->field_count(); i++) {
-    const google::protobuf::FieldDescriptor *field = desc->field(i);
-    absl::string_view field_name = field->name();
-    std::string prop_name_cover_str = PropertyToJs(std::move(std::string(field_name)));
-    LOGD("parse name is %{public}s ", prop_name_cover_str.c_str());
-    value_key_vec.push_back(std::move(prop_name_cover_str));
-    auto file_type = field->type();
-    auto it = map.find(file_type);
-    if (it == map.end()) {
-      LOGW("not exist cover js to message function ,type is %{public}d", file_type);
-      continue;
-    }
-    auto func = map[file_type];
-    napi_value prop_value;
-    napi_create_object(env,&prop_value);
-    if (field->is_repeated()) {
-      if (field->is_map()) {
-        LOGE("not support map ,name is %{public}s ", prop_name_cover_str.c_str());
-        continue;
-      }
-      int32_t field_cout = reflection->FieldSize(*msg, field);
-      if (field_cout == 0) {
-        LOGD("array size is zero,field name is %{public}s", prop_name_cover_str.c_str());
-      }
-      napi_status status = napi_create_array_with_length(env, field_cout, &value_vec[i]);
-      if (status != napi_ok) {
-        LOGE("failed to create js array,field name is %{public}s", prop_name_cover_str.c_str());
-        return false;
-      }
-//      CHECK_COND(napi_create_array_with_length(env, field_cout, &value_vec[i]) != napi_ok, false,
-//                 "failed to create js array,field name is %{public}s", prop_name_cover_str.c_str());
-
-      for (int32_t j = 0; j < field_cout; j++) {
-        napi_value prop_index_value;
-        bool res = func(env, msg, field, &prop_index_value, j);
-        if (!res || napi_set_element(env, prop_value, j, prop_index_value) != napi_ok) {
-          LOGE("get array element error ,field is %{public}s,index is %{public}d", prop_name_cover_str.c_str(), j);
-          continue;
+    protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
+    auto map = instance.getMessageToJsFunctionMap();
+    for (int32_t i = 0; i < desc->field_count(); i++) {
+        const google::protobuf::FieldDescriptor *field = desc->field(i);
+        absl::string_view field_name = field->name();
+        std::string prop_name_cover_str = PropertyToJs(std::move(std::string(field_name)));
+        LOGD("parse name is %{public}s ", prop_name_cover_str.c_str());
+        value_key_vec.push_back(std::move(prop_name_cover_str));
+        auto file_type = field->type();
+        auto it = map.find(file_type);
+        if (it == map.end()) {
+            LOGW("not exist cover js to message function ,type is %{public}d", file_type);
+            continue;
         }
-      }
-    } else {
-      bool res = func(env, msg, field, &prop_value, 0);
-      if (!res) {
-        LOGE("get element error ,field is %{public}s", prop_name_cover_str.c_str());
-        return false;
-      }
+        auto func = map[file_type];
+        napi_value prop_value;
+        napi_create_object(env,&prop_value);
+        if (field->is_repeated()) {
+            if (field->is_map()) {
+                bool res = func(env, msg, field, &prop_value, 0);
+                value_vec.push_back(prop_value);
+                continue;
+            }
+            int32_t field_cout = reflection->FieldSize(*msg, field);
+            if (field_cout == 0) {
+                LOGD("array size is zero,field name is %{public}s", prop_name_cover_str.c_str());
+            }
+            napi_status status = napi_create_array_with_length(env, field_cout, &value_vec[i]);
+            if (status != napi_ok) {
+                LOGE("failed to create js array,field name is %{public}s", prop_name_cover_str.c_str());
+                return false;
+            }
+            for (int32_t j = 0; j < field_cout; j++) {
+                napi_value prop_index_value;
+                bool res = func(env, msg, field, &prop_index_value, j);
+                if (!res || napi_set_element(env, prop_value, j, prop_index_value) != napi_ok) {
+                    LOGE("get array element error ,field is %{public}s,index is %{public}d", prop_name_cover_str.c_str(), j);
+                    continue;
+                }
+            }
+        } else {
+            bool res = func(env, msg, field, &prop_value, 0);
+            if (!res) {
+                LOGE("get element error ,field is %{public}s", prop_name_cover_str.c_str());
+                return false;
+            }
+        }
+        value_vec.push_back(prop_value);
     }
-    value_vec.push_back(prop_value);
-  }
     std::vector<const char *> c_str_vec;
     c_str_vec.reserve(desc->field_count());
-    for(const auto &s:value_key_vec){
+    for(const auto &s:value_key_vec) {
         c_str_vec.push_back(s.c_str());
     }
-  napi_create_object_with_named_properties(env, value, desc->field_count(), c_str_vec.data(), value_vec.data());
+    napi_create_object_with_named_properties(env, value, desc->field_count(), c_str_vec.data(), value_vec.data());
 
-  return true;
+    return true;
 }
 
 
 bool turbo_trans::protobuf_util::ConverterSingleton::JsToMessage(napi_env env, napi_value value,
                                                                  google::protobuf::Message *msg) {
 //  CHECK_COND(turbo_trans::napi_util::CheckObject(env, value), false, "value is not object");
-  const google::protobuf::Descriptor *desc = msg->GetDescriptor();
-  const google::protobuf::Reflection *reflection = msg->GetReflection();
-  if (!desc || !reflection) {
-    LOGE("Protobuf message has no descriptor");
-    napi_throw_error(env, nullptr, "Protobuf message has no descriptor");
-    return false;
-  }
-  napi_value prop_names;
-  CHECK_COND(napi_get_property_names(env, value, &prop_names) == napi_ok, false, "Failed to get property names");
-  uint32_t prop_length;
-  CHECK_COND(napi_get_array_length(env, prop_names, &prop_length) == napi_ok, false, "Failed to get property count");
-  for (uint32_t i = 0; i < prop_length; i++) {
-    napi_value prop_name;
-    CHECK_COND(napi_get_element(env, prop_names, i, &prop_name) == napi_ok, false,
-               "Failed to get element ,index is %{public}d", i);
-    std::string prop_name_str;
-    CHECK_COND(turbo_trans::napi_util::GetStringUtf8(env, prop_name, &prop_name_str) == napi_ok, false,
+    const google::protobuf::Descriptor *desc = msg->GetDescriptor();
+    const google::protobuf::Reflection *reflection = msg->GetReflection();
+    if (!desc || !reflection) {
+        LOGE("Protobuf message has no descriptor");
+        napi_throw_error(env, nullptr, "Protobuf message has no descriptor");
+        return false;
+    }
+    napi_value prop_names;
+    CHECK_COND(napi_get_property_names(env, value, &prop_names) == napi_ok, false, "Failed to get property names");
+    uint32_t prop_length;
+    CHECK_COND(napi_get_array_length(env, prop_names, &prop_length) == napi_ok, false, "Failed to get property count");
+    for (uint32_t i = 0; i < prop_length; i++) {
+        napi_value prop_name;
+        CHECK_COND(napi_get_element(env, prop_names, i, &prop_name) == napi_ok, false,
+                   "Failed to get element ,index is %{public}d", i);
+        std::string prop_name_str;
+        CHECK_COND(turbo_trans::napi_util::GetStringUtf8(env, prop_name, &prop_name_str) == napi_ok, false,
                "Failed to get property name ,index is %{public}d", i);
 
-    std::string prop_name_cover_str = PropertyToMessage(prop_name_str);
-    const google::protobuf::FieldDescriptor *field;
-    if (desc->FindFieldByName(prop_name_cover_str)) {
-      field = desc->FindFieldByName(prop_name_cover_str);
-    } else if (desc->FindFieldByName(prop_name_str)) {
-      field = desc->FindFieldByName(prop_name_str);
-    } else {
-      continue;
-    }
-    napi_value prop_value;
-    CHECK_COND(napi_get_named_property(env, value, prop_name_str.c_str(), &prop_value) == napi_ok, false,
-               "Failed to get property value ,property name is %{public}d", i);
-    protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
-    auto map = instance.getJsToMessageFunctionMap();
-    auto file_type = field->type();
-    auto it = map.find(file_type);
-    if (it == map.end()) {
-      LOGW("not exist cover js to message function ,type is %{public}d", file_type);
-      continue;
-    }
-    auto func = map[file_type];
-    bool success;
-    LOGD("Start converting from JS to message, current field is %{public}s", prop_name_str.c_str());
-    if (!field->is_repeated()) {
-      success = func(env, msg, field, prop_value, false);
-      continue;
-    } else {
-      if (field->is_map()) {
-        LOGE("not support map ,name is %{public}s ", prop_name_cover_str.c_str());
-        continue;
-      }
-      uint32_t array_length;
-      CHECK_COND((napi_get_array_length(env, prop_value, &array_length) == napi_ok), false,
-                 "error get arr length ,error name is %{public}s ", prop_name_cover_str.c_str());
-      if (array_length == 0) {
-        LOGD("array length is 0,prop name is  %{public}s ", prop_name_cover_str.c_str());
-        continue;
-      }
-      for (uint32_t j = 0; j < array_length; j++) {
-        napi_value element;
-        CHECK_COND((napi_get_element(env, prop_value, j, &element) == napi_ok), false,
-                   "error get element error name is %{public}s ,index is %{public}d", prop_name_cover_str.c_str(), j);
-        success = func(env, msg, field, element, true);
-        if (!success) {
-          LOGE("error get element error name is %{public}s ,index is %{public}d", prop_name_cover_str.c_str(), j);
+        std::string prop_name_cover_str = PropertyToMessage(prop_name_str);
+        const google::protobuf::FieldDescriptor *field;
+        if (desc->FindFieldByName(prop_name_cover_str)) {
+            field = desc->FindFieldByName(prop_name_cover_str);
+        } else if (desc->FindFieldByName(prop_name_str)) {
+            field = desc->FindFieldByName(prop_name_str);
+        } else {
+            continue;
         }
-      }
+        napi_value prop_value;
+        CHECK_COND(napi_get_named_property(env, value, prop_name_str.c_str(), &prop_value) == napi_ok, false,
+               "Failed to get property value ,property name is %{public}d", i);
+        protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
+        auto map = instance.getJsToMessageFunctionMap();
+        auto file_type = field->type();
+        auto it = map.find(file_type);
+        if (it == map.end()) {
+            LOGW("not exist cover js to message function ,type is %{public}d", file_type);
+            continue;
+        }
+        auto func = map[file_type];
+        bool success;
+        LOGD("Start converting from JS to message, current field is %{public}s", prop_name_str.c_str());
+        if (!field->is_repeated()) {
+            success = func(env, msg, field, prop_value, false);
+            continue;
+        } else {
+            if (field->is_map()) {
+                success = func(env, msg, field, prop_value, false);
+                continue;
+            }
+            uint32_t array_length;
+            CHECK_COND((napi_get_array_length(env, prop_value, &array_length) == napi_ok), false,
+                 "error get arr length ,error name is %{public}s ", prop_name_cover_str.c_str());
+            if (array_length == 0) {
+                LOGD("array length is 0,prop name is  %{public}s ", prop_name_cover_str.c_str());
+                continue;
+            }
+            for (uint32_t j = 0; j < array_length; j++) {
+                napi_value element;
+                CHECK_COND((napi_get_element(env, prop_value, j, &element) == napi_ok), false,
+                           "error get element error name is %{public}s ,index is %{public}d", prop_name_cover_str.c_str(), j);
+                success = func(env, msg, field, element, true);
+                if (!success) {
+                    LOGE("error get element error name is %{public}s ,index is %{public}d", prop_name_cover_str.c_str(), j);
+                }
+            }
+        }
+        if (!success) {
+            LOGE("cover js to message error ,type is %{public}d,current field name is %{public}s", file_type,
+                 prop_name_cover_str.c_str());
+        }
+        LOGD("end converting from JS to message, current field is %{public}s", prop_name_cover_str.c_str());
     }
-    if (!success) {
-      LOGE("cover js to message error ,type is %{public}d,current field name is %{public}s", file_type,
-           prop_name_cover_str.c_str());
-    }
-    LOGD("end converting from JS to message, current field is %{public}s", prop_name_cover_str.c_str());
-  }
 
-  return true;
+    return true;
 }
+
 std::string snakeToCamel(const std::string &snake) {
   std::string camel;
   bool nextUpper = false; // 标记下一个字符是否需要大写
