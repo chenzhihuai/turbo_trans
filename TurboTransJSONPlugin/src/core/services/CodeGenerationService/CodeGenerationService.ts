@@ -109,6 +109,7 @@ export class CodeGenerationService {
   }
 
   private generateSendableFile(result: ClassAnalysis, context: ITaskContext): void {
+    Logger.debug(`类 ${result.className} 采用独立Sendable文件生成`);
     const sendableOutputPath = SerializationPathUtil.mapToSendableOutputPath(result.className, context);
     context.ensureOutputDirectory(sendableOutputPath);
     const sendableImportManager = new ImportManager();

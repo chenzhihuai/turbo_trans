@@ -110,6 +110,8 @@ export class SendableClassGenerator {
     properties.forEach(property => {
       const propertyName = property.getName();
 
+      Logger.debug(`Converting property ${propertyName} to sendable`);
+
       // 从分析结果中找到对应的属性信息
       const propertyAnalysis = result.properties.find(p => p.name === propertyName);
       if (!propertyAnalysis) {
@@ -117,8 +119,13 @@ export class SendableClassGenerator {
         return;
       }
 
+      Logger.debug(`Found property ${propertyName} analysis info: ${propertyAnalysis.name} ${propertyAnalysis.type.sourceText}`);
+
       // 转换类型为Sendable兼容类型
       const sendableType = this.convertToSendableType(propertyAnalysis.type);
+
+      Logger.debug(`Converted type ${propertyAnalysis.type.sourceText} to ${sendableType}`);
+
       if (sendableType !== propertyAnalysis.type.sourceText) {
         property.setType(sendableType);
         Logger.debug(`属性 ${propertyName} 类型从 ${propertyAnalysis.type.sourceText} 转换为 ${sendableType}`);

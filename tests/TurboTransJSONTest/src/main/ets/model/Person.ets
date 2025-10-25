@@ -21,7 +21,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
  * @note No generic parameters, referenced generic types, or class hierarchies.
  * @note Property descriptions are omitted as they are not essential for demonstration purposes.
  */
-@Serializable({ deserializationMode: 'performance' })
+@Serializable({ deserializationMode: 'performance', generateSendable: true })
 export class Person {
   public gender: boolean;
   public age: number;
