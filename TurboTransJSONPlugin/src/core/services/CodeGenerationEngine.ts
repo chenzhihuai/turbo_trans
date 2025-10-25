@@ -18,6 +18,7 @@ import { CodeAnalysisService } from './CodeAnalysisService';
 import { CodeGenerationService } from './CodeGenerationService';
 import { SendableMergeabilityRegistry } from '../analyzers/SendableMergeabilityRegistry';
 import { SendableMergeChecker } from '../analyzers/SendableMergeChecker';
+import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 
 export class CodeGenerationEngine {
   private readonly analysisService: CodeAnalysisService
@@ -174,6 +175,7 @@ export class CodeGenerationEngine {
   cleanup(): void {
     this.analysisService.dispose()
     this.allClassAnalysis = []
+    CustomTypeAnalyzer.getInstance().clearCache()
     SendableMergeabilityRegistry.clear()
   }
 }

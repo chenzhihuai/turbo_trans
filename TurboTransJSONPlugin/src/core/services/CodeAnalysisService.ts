@@ -16,61 +16,52 @@
 import { ClassDeclaration, ModuleKind, Project, ScriptTarget } from 'ts-morph';
 import { ClassAnalysis, DecoratorConstants, Logger } from '..';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
+import { TsMorphUtil } from '../utils/TsMorphUtil';
 
 export class CodeAnalysisService {
-  private readonly project: Project
-
-  constructor() {
-    // 初始化TypeScript项目，使用标准的编译选项
-    this.project = new Project({
-      compilerOptions: {
-        target: ScriptTarget.ES2021,
-        module: ModuleKind.ES2022,
-        strict: true
-      }
-    })
-  }
+  constructor() { }
 
   analyzeFile(filePath: string): ClassAnalysis[] {
-    Logger.debug(`开始分析文件: ${filePath}`)
+    Logger.debug(`开始分析文件: ${filePath}`);
 
-    const sourceFile = this.project.addSourceFileAtPath(filePath)
-    const classes = sourceFile.getClasses()
-    const results: ClassAnalysis[] = []
+    const sourceFile = TsMorphUtil.getProject().addSourceFileAtPath(filePath);
+    const classes = sourceFile.getClasses();
+    const results: ClassAnalysis[] = [];
 
     for (const cls of classes) {
-      const classAnalysis = this.analyzeClass(cls)
+      const classAnalysis = this.analyzeClass(cls);
       if (classAnalysis) {
-        results.push(classAnalysis)
+        results.push(classAnalysis);
       } else {
-        Logger.debug(`${cls.getName()}无@Serializable装饰器，跳过分析`)
+        Logger.debug(`${cls.getName()}无@Serializable装饰器，跳过分析`);
       }
     }
 
-    Logger.debug(`文件分析完成: ${filePath}, 发现 ${results.length} 个@Serializable类`)
+    Logger.debug(`文件分析完成: ${filePath}, 发现 ${results.length} 个@Serializable类`);
 
-    return results
+    return results;
   }
 
   private analyzeClass(cls: ClassDeclaration): ClassAnalysis | null {
-    const decorators = cls.getDecorators()
+    const decorators = cls.getDecorators();
 
     for (const decorator of decorators) {
       if (decorator.getName() === DecoratorConstants.SERIALIZABLE) {
         // 找到@Serializable装饰器，开始分析
-        return ClassAnalyzer.analyzeClass(cls)
+        return ClassAnalyzer.analyzeClass(cls);
       }
     }
 
     // 没有@Serializable装饰器，跳过
-    return null
+    return null;
   }
 
   dispose(): void {
     // 清理项目资源
-    const sourceFiles = this.project.getSourceFiles()
-    sourceFiles.forEach(sourceFile => {
-      this.project.removeSourceFile(sourceFile)
-    })
+    const sourceFiles = TsMorphUtil.getProject().getSourceFiles();
+    Logger.info(`code analysis Clearing ${sourceFiles.length} source files...`);
+    sourceFiles.forEach((sourceFile) => {
+      TsMorphUtil.getProject().removeSourceFile(sourceFile);
+    });
   }
 }

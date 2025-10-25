@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { TypeNode, SyntaxKind } from 'ts-morph';
+import { TypeNode, SyntaxKind, InferTypeNode } from 'ts-morph';
 import { ITypeHandler, TypeContext } from './ITypeHandler';
 import { PropertyKind, TypeStructure, Logger } from '..';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
@@ -30,7 +30,7 @@ export class TypeHandlerRegistry {
   /** 类型名称到Handler的快速查找表（支持多个候选） */
   private nameMap: Map<string, ITypeHandler[]> = new Map();
 
-  private constructor() {}
+  private constructor() { }
 
   /**
    * 获取单例实例
@@ -132,6 +132,7 @@ export class TypeHandlerRegistry {
    * @returns 类型结构
    */
   parseType(typeNode: TypeNode, context: TypeContext): TypeStructure {
+
     // 字面量类型检测：除了 null 和 undefined，其他字面量类型都不支持
     if (typeNode.getKind() === SyntaxKind.LiteralType) {
       const literal = typeNode.asKindOrThrow(SyntaxKind.LiteralType);
@@ -142,11 +143,21 @@ export class TypeHandlerRegistry {
       if (literalKind !== SyntaxKind.NullKeyword && literalKind !== SyntaxKind.UndefinedKeyword) {
         throw new CustomError(
           `不支持字面量类型 '${typeNode.getText()}'（无论出现在何处）。\n` +
-            `不支持的字面量类型包括：字符串字面量（如 'admin'）、数字字面量（如 123）、布尔字面量（如 true）。\n` +
-            `即使在联合类型、Type 别名、泛型参数中使用字面量也不支持。\n` +
-            `请使用基础类型：string、number、boolean 替代字面量类型。`,
+          `不支持的字面量类型包括：字符串字面量（如 'admin'）、数字字面量（如 123）、布尔字面量（如 true）。\n` +
+          `即使在联合类型、Type 别名、泛型参数中使用字面量也不支持。\n` +
+          `请使用基础类型：string、number、boolean 替代字面量类型。`,
           ErrorCodes.LITERAL_NOT_SOPPORT);
       }
+    }
+
+    // 处理 ParenthesizedType (括号类型)例如 (string|number)
+    if (typeNode.getKind() === SyntaxKind.ParenthesizedType) {
+      // 对于括号类型，我们解析其内部的类型
+      const parenthesizedType = typeNode.asKindOrThrow(SyntaxKind.ParenthesizedType);
+      const innerTypeNode = parenthesizedType.getTypeNode();
+
+      // 递归解析括号内的类型
+      return this.parseType(innerTypeNode, context);
     }
 
     const handler = this.findHandler(typeNode, context);

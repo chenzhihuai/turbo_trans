@@ -18,6 +18,7 @@ import { ITaskContext, ClassAnalysis, StringConstants, PropertyKind } from '../.
 import { ImportManager } from '../shared/ImportManager';
 import { SerializerGenerator } from './SerializerGenerator';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
+import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 
 /**
  * 序列化器文件信息
@@ -34,10 +35,9 @@ export class TempSerializerGenerator {
   private static INSTANCE: TempSerializerGenerator = new TempSerializerGenerator();
   private readonly TEMP_SERIALIZER_DIR_NAME: string = 'tempSerializer';
   private context: ITaskContext | null = null;
-  private project: Project | null = null;
   private serializerFiles: Map<string, SerializerFileInfo> = new Map();
 
-  private constructor() {}
+  private constructor() { }
 
   static getInstance(): TempSerializerGenerator {
     return this.INSTANCE;
@@ -45,13 +45,6 @@ export class TempSerializerGenerator {
 
   init(context: ITaskContext): void {
     this.context = context;
-    const project = new Project();
-    project.manipulationSettings.set({
-      quoteKind: QuoteKind.Single,
-      indentationText: IndentationText.TwoSpaces
-    });
-    this.project = project;
-
     // 确保 tempSerializer 目录存在
     const tempDir = this.getTempSerializerDir();
     if (!SerializationPathUtil.exist(tempDir)) {
@@ -82,7 +75,7 @@ export class TempSerializerGenerator {
     const filePath = SerializationPathUtil.pathResolve(this.getTempSerializerDir(), uniqueFileName);
 
     // 创建独立的 SourceFile 和 ImportManager
-    const sourceFile = this.project!.createSourceFile(filePath, '', { overwrite: true });
+    const sourceFile = TsMorphUtil.getProject().createSourceFile(filePath, '', { overwrite: true });
     const importManager = new ImportManager();
     importManager.setContext(this.context!);
 
@@ -111,11 +104,11 @@ export class TempSerializerGenerator {
     importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
 
     classAnalysis.properties.forEach((property) => {
-      if ([
-        PropertyKind.COLLECTIONS_ARRAY,
-        PropertyKind.COLLECTIONS_MAP,
-        PropertyKind.COLLECTIONS_SET
-      ].includes(property.type.kind)) {
+      if (
+        [PropertyKind.COLLECTIONS_ARRAY, PropertyKind.COLLECTIONS_MAP, PropertyKind.COLLECTIONS_SET].includes(
+          property.type.kind
+        )
+      ) {
         importManager.registerArkTSImports(['collections']);
       }
     });
@@ -125,7 +118,7 @@ export class TempSerializerGenerator {
     // 1. 保存所有序列化器文件
     for (const [_, fileInfo] of this.serializerFiles) {
       // 添加导入语句
-      fileInfo.importManager.getImportDeclarations().forEach(importDeclaration => {
+      fileInfo.importManager.getImportDeclarations().forEach((importDeclaration) => {
         fileInfo.sourceFile.addImportDeclaration({
           moduleSpecifier: importDeclaration.specifier,
           namedImports: [...new Set(importDeclaration.names)]
@@ -143,7 +136,7 @@ export class TempSerializerGenerator {
 
   private generateIndexFile(): void {
     const indexFilePath = SerializationPathUtil.pathResolve(this.getTempSerializerDir(), 'index.ets');
-    const indexSourceFile = this.project!.createSourceFile(indexFilePath, '', { overwrite: true });
+    const indexSourceFile = TsMorphUtil.getProject().createSourceFile(indexFilePath, '', { overwrite: true });
 
     // 检测类名冲突
     const classNameMap = new Map<string, SerializerFileInfo[]>();
@@ -191,7 +184,7 @@ export class TempSerializerGenerator {
     // 将路径前缀转换为 PascalCase
     const pascalPrefix = fileInfo.pathPrefix
       .split('_')
-      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
       .join('');
 
     return `${pascalPrefix}${fileInfo.className}${StringConstants.SERIALIZER}`;

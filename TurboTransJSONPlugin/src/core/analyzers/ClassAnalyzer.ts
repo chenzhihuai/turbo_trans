@@ -17,6 +17,7 @@ import {
   ClassDeclaration,
   ConstructorDeclaration,
   Decorator,
+  NewExpression,
   PropertyDeclaration,
   SyntaxKind,
   TypeNode
@@ -39,6 +40,8 @@ import { GenericTypeSubstitutionUtil } from '../utils/GenericTypeSubstitutionUti
 import { TypeHandlerRegistry } from '../handlers';
 import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
+import { Logger } from '../logger/Logger';
+import { TsMorphUtil } from '../utils/TsMorphUtil';
 
 export class ClassAnalyzer {
   /**
@@ -47,12 +50,14 @@ export class ClassAnalyzer {
    * @returns 类分析结果
    */
   public static analyzeClass(classDecl: ClassDeclaration): ClassAnalysis {
+    Logger.debug(`Analyzing class ${classDecl.wasForgotten()}`);
     const className = classDecl.getNameOrThrow(`Class name is undefined in ${classDecl.getSourceFile().getFilePath()}`);
     const sourceFilePath = classDecl.getSourceFile().getFilePath();
+    Logger.warn(`Analyzing class ${className} ${sourceFilePath}`);
 
     const generics: GenericInfo = {
       isGeneric: classDecl.getTypeParameters().length > 0,
-      parameters: classDecl.getTypeParameters().map(p => p.getName())
+      parameters: classDecl.getTypeParameters().map((p) => p.getName())
     };
     // 分析继承信息
     const inheritance: InheritanceInfo = this.analyzeInheritanceInfo(classDecl);
@@ -100,13 +105,13 @@ export class ClassAnalyzer {
       const genericTypeArguments: TypeNode[] = [];
       const typeArgs = typeNode.getTypeArguments();
       if (typeArgs && typeArgs.length > 0) {
-        typeArgs.forEach(arg => {
+        typeArgs.forEach((arg) => {
           genericTypeArguments.push(arg);
         });
       }
       const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(baseClassName, cls.getSourceFile());
       if (!classDecl) {
-        throw new CustomError("class decl does not exist", ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+        throw new CustomError('class decl does not exist', ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
       }
       const baseClassAnalysis = this.analyzeClass(classDecl);
       return {
@@ -124,8 +129,10 @@ export class ClassAnalyzer {
    * @param inheritanceInfo 继承信息
    * @returns 构造函数参数数组
    */
-  private static analyzeConstructorParameters(classDecl: ClassDeclaration,
-    inheritanceInfo?: InheritanceInfo): ConstructorParam[] {
+  private static analyzeConstructorParameters(
+    classDecl: ClassDeclaration,
+    inheritanceInfo?: InheritanceInfo
+  ): ConstructorParam[] {
     // 1. 首先检查当前类是否有显式构造函数
     const constructors = classDecl.getConstructors();
 
@@ -244,13 +251,19 @@ export class ClassAnalyzer {
    * @param genericParameters 泛型参数
    * @returns 属性分析数组
    */
-  private static analyzeOwnProperties(cls: ClassDeclaration, constructorParams: ConstructorParam[],
-    genericParameters: string[]): PropertyAnalysis[] {
+  private static analyzeOwnProperties(
+    cls: ClassDeclaration,
+    constructorParams: ConstructorParam[],
+    genericParameters: string[]
+  ): PropertyAnalysis[] {
     const ownProperties: PropertyAnalysis[] = [];
     const props = cls.getProperties();
     for (const prop of props) {
-      const propertyAnalysis: PropertyAnalysis =
-        this.createPropertyAnalysis(prop, constructorParams, genericParameters);
+      const propertyAnalysis: PropertyAnalysis = this.createPropertyAnalysis(
+        prop,
+        constructorParams,
+        genericParameters
+      );
 
       // 检测 UNKNOWN 类型
       if (propertyAnalysis.type.kind === PropertyKind.UNKNOWN) {
@@ -260,7 +273,8 @@ export class ClassAnalyzer {
         if (!hasTransient && !hasCustomSerializer) {
           // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
           throw new CustomError(
-            `不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name}' (类: ${cls.getName()})。\n` +
+            `不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name
+            }' (类: ${cls.getName()})。\n` +
             `请选择以下任一解决方案：\n` +
             `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
             `     @Transient()\n` +
@@ -285,10 +299,13 @@ export class ClassAnalyzer {
    * @param inheritance 继承信息
    * @returns 分类后的属性对象
    */
-  private static classifyProperties(ownProperties: PropertyAnalysis[], inheritance: InheritanceInfo): {
-    inheritedProperties: PropertyAnalysis[],
-    overriddenProperties: PropertyAnalysis[],
-    properties: PropertyAnalysis[]
+  private static classifyProperties(
+    ownProperties: PropertyAnalysis[],
+    inheritance: InheritanceInfo
+  ): {
+    inheritedProperties: PropertyAnalysis[];
+    overriddenProperties: PropertyAnalysis[];
+    properties: PropertyAnalysis[];
   } {
     if (!inheritance.isInherited || !inheritance.baseClassAnalysis) {
       // 没有继承，所有属性都是自有属性
@@ -302,11 +319,11 @@ export class ClassAnalyzer {
     // 递归收集所有祖先属性 - 传递泛型参数进行替换
     const allAncestorProperties = this.collectAllAncestorProperties(
       inheritance.baseClassAnalysis,
-      inheritance.genericTypeArguments || []  // 传递子类指定的泛型参数
+      inheritance.genericTypeArguments || [] // 传递子类指定的泛型参数
     );
 
     // 构建自有属性名称集合，用于快速查找重写
-    const ownPropertyNames = new Set(ownProperties.map(prop => prop.name));
+    const ownPropertyNames = new Set(ownProperties.map((prop) => prop.name));
 
     // 分类祖先属性：被重写的 vs 继承的
     const inheritedProperties: PropertyAnalysis[] = [];
@@ -319,8 +336,8 @@ export class ClassAnalyzer {
     }
 
     // 确定当前类中的重写属性
-    const overriddenProperties = ownProperties.filter(prop =>
-      allAncestorProperties.some(ancestorProp => ancestorProp.name === prop.name)
+    const overriddenProperties = ownProperties.filter((prop) =>
+      allAncestorProperties.some((ancestorProp) => ancestorProp.name === prop.name)
     );
 
     // 合并最终属性：继承的 + 当前类的（重写优先）
@@ -339,19 +356,18 @@ export class ClassAnalyzer {
    * @param childGenericArguments 子类泛型参数
    * @returns 所有祖先属性数组
    */
-  private static collectAllAncestorProperties(classAnalysis: ClassAnalysis,
-    childGenericArguments: TypeNode[] = []): PropertyAnalysis[] {
+  private static collectAllAncestorProperties(
+    classAnalysis: ClassAnalysis,
+    childGenericArguments: TypeNode[] = []
+  ): PropertyAnalysis[] {
     const allProperties: PropertyAnalysis[] = [];
 
     // 1. 构建泛型替换映射
     const parentGenericParams = classAnalysis.generics.parameters || [];
-    const genericMapping = GenericTypeSubstitutionUtil.buildGenericMapping(
-      parentGenericParams,
-      childGenericArguments
-    );
+    const genericMapping = GenericTypeSubstitutionUtil.buildGenericMapping(parentGenericParams, childGenericArguments);
 
     // 2. 对父类自有属性进行泛型替换
-    const substitutedProperties = classAnalysis.ownProperties.map(property =>
+    const substitutedProperties = classAnalysis.ownProperties.map((property) =>
       GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping)
     );
 
@@ -361,7 +377,7 @@ export class ClassAnalyzer {
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
       const ancestorProperties = this.collectAllAncestorProperties(
         classAnalysis.inheritance.baseClassAnalysis,
-        classAnalysis.inheritance.genericTypeArguments || []  // 传递当前层的泛型参数
+        classAnalysis.inheritance.genericTypeArguments || [] // 传递当前层的泛型参数
       );
       allProperties.push(...ancestorProperties);
     }
@@ -396,18 +412,30 @@ export class ClassAnalyzer {
    * @param genericParameters 泛型参数
    * @returns 属性分析对象
    */
-  private static createPropertyAnalysis(prop: PropertyDeclaration, constructorParams: ConstructorParam[],
-    genericParameters: string[]): PropertyAnalysis {
+  private static createPropertyAnalysis(
+    prop: PropertyDeclaration,
+    constructorParams: ConstructorParam[],
+    genericParameters: string[]
+  ): PropertyAnalysis {
     const name = prop.getName();
-    const typeNode = prop.getTypeNodeOrThrow();
+    let typeNode = prop.getTypeNode();
+    if (!typeNode) {
+      typeNode = this.analyzePropertyType(prop);
+    }
+
+    if (!typeNode) {
+      throw new CustomError(`无法分析属性 '${name}' 的类型。请检查属性声明。`, ErrorCodes.TYPE_NOT_SUPPORT);
+    }
+
     const defaultValue: string | undefined = this.analyzeDefaultValue(prop, constructorParams);
     const decorators = this.analyzePropertyDecorators(prop);
     const type = TypeHandlerRegistry.getInstance().parseType(typeNode, { genericParams: genericParameters, depth: 0 });
     type.isOptional = prop.hasQuestionToken();
 
-
-    const constructorParam = constructorParams.find(param => param.name === name);
-    const isParamOptional = constructorParam ? constructorParam.isOptional || constructorParam.defaultValue !== undefined : true;
+    const constructorParam = constructorParams.find((param) => param.name === name);
+    const isParamOptional = constructorParam
+      ? constructorParam.isOptional || constructorParam.defaultValue !== undefined
+      : true;
 
     let isMust = decorators.isRequired || !this.isOptional(prop, defaultValue, type);
     if (constructorParam) {
@@ -436,6 +464,107 @@ export class ClassAnalyzer {
     };
   }
 
+  private static analyzePropertyType(prop: PropertyDeclaration): TypeNode | undefined {
+    const name = prop.getName();
+    let typeNode = prop.getTypeNode();
+
+    // 如果已经能获取到类型节点，则直接返回
+    if (typeNode) {
+      return typeNode;
+    }
+
+    Logger.warn(`无法获取属性${name}的类型，使用typeChecker方式获取类型`);
+    let type = TsMorphUtil.getTypeChecker().getTypeAtLocation(prop);
+    let typeText = type.getText();
+
+    Logger.warn(`typeChecker方式获取类型: ${typeText} `);
+
+    // 处理 import('...').Type 格式
+    typeText = this.simplifyImportType(typeText);
+
+    // 如果类型是 any，尝试通过初始化器获取更具体的类型
+    if (typeText === 'any') {
+      const result = this.getTypeFromInitializer(prop, name);
+      if (result) {
+        return result;
+      }
+    }
+
+    // 如果仍然无法确定类型，则抛出异常
+    if (typeText === 'any') {
+      throw new CustomError(`无法获取属性${name}的类型，需要显示声明`, ErrorCodes.TYPE_NOT_SUPPORT);
+    }
+
+    Logger.info(`使用typeChecker方式获取类型成功: ${typeText}`);
+    prop.setType(typeText);
+    return prop.getTypeNode();
+  }
+
+  /**
+   * 简化 import('...').Type 格式的类型名称
+   * @param typeText 完整的类型文本
+   * @returns 简化后的类型名称
+   */
+  private static simplifyImportType(typeText: string): string {
+    // 匹配 import('...').Type 或 import("...").Type 模式
+    const importPattern = /import\s*\(\s*['"][^'"]*['"]\s*\)\.(.+)/;
+    const match = typeText.match(importPattern);
+
+    if (match) {
+      // 返回简化后的类型名称
+      return match[1];
+    }
+
+    // 如果不是 import 形式，返回原类型名
+    return typeText;
+  }
+
+  private static getTypeFromInitializer(prop: PropertyDeclaration, propName: string): TypeNode | undefined {
+    const initializer = prop.getInitializer();
+    if (!initializer) {
+      return undefined;
+    }
+
+    Logger.warn(`无法获取属性${propName}的类型，使用初始化器获取类型: ${initializer.getText()}`);
+    const initializerType = TsMorphUtil.getTypeChecker().getTypeAtLocation(initializer);
+    let typeText = initializerType.getText();
+    Logger.warn(`使用初始化器获取类型: ${typeText}`);
+
+    if (typeText !== 'any') {
+      prop.setType(typeText);
+      return prop.getTypeNode();
+    }
+
+
+    if (initializer.getKind() !== SyntaxKind.NewExpression) {
+      return undefined;
+    }
+
+    const newExpression = initializer as NewExpression;
+    const expression = newExpression.getExpression();
+    if (!expression) {
+      return undefined;
+    }
+
+    const exprText = expression.getText();
+    const supportedTypes = ['Map', 'Set', 'WeakMap', 'WeakSet', 'Array', 'Object', 'ArrayList', 'HashMap', 'HashSet', 'LinkedList'];
+
+    if (!supportedTypes.includes(exprText)) {
+      return undefined;
+    }
+
+    // 获取完整的类型参数信息
+    const typeArgs = newExpression.getTypeArguments();
+    if (typeArgs.length > 0) {
+      typeText = `${exprText}<${typeArgs.map(arg => arg.getText()).join(', ')}>`;
+    } else {
+      typeText = exprText;
+    }
+
+    prop.setType(typeText);
+    return prop.getTypeNode();
+  }
+
   /**
    * 判断属性是否为可选属性
    * @param node 属性声明节点
@@ -461,9 +590,9 @@ export class ClassAnalyzer {
 
     // 4. 联合类型判断
     if (
-      type.kind === PropertyKind.UNION
-      && type.unionDetails
-      && type.unionDetails.some(member => member.kind === PropertyKind.UNDEFINED)
+      type.kind === PropertyKind.UNION &&
+      type.unionDetails &&
+      type.unionDetails.some((member) => member.kind === PropertyKind.UNDEFINED)
     ) {
       return true;
     }
@@ -477,8 +606,10 @@ export class ClassAnalyzer {
    * @param constructorParams 构造函数参数
    * @returns 默认值字符串
    */
-  private static analyzeDefaultValue(prop: PropertyDeclaration,
-    constructorParams: ConstructorParam[]): string | undefined {
+  private static analyzeDefaultValue(
+    prop: PropertyDeclaration,
+    constructorParams: ConstructorParam[]
+  ): string | undefined {
     // 1. 优先构造函数默认值
     const param = constructorParams.find((item) => item.name === prop.getName());
     if (param && param.defaultValue) {
@@ -505,7 +636,7 @@ export class ClassAnalyzer {
     let serialName: string | undefined;
     let _with: string | undefined;
 
-    decorators.forEach(decorator => {
+    decorators.forEach((decorator) => {
       const name = decorator.getName();
 
       switch (name) {
