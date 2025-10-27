@@ -12,8 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Serializable, SerialName, Transient } from '@hadss/turbo-trans-core';
-import { Person } from '../Person';
+import { Serializable, SerialName } from '@hadss/turbo-trans-core';
 import { SendableModel } from './SendableModel';
 import { collections } from '@kit.ArkTS';
 
@@ -100,30 +99,65 @@ export class AnotherCanOptimize extends CanOptimize {
   }
 }
 
+// Classes decorated with @Sendable require all their derived classes to also be decorated with @Sendable.
+// This is a system-enforced constraint.
+// Therefore, there is no definition like `AnotherCanOptimize2 extends SendableModel` here.
+
+/**
+ * @brief A mock external class decorator (not provided by the serialization library).
+ *
+ * Usage of such external decorators WILL prevent the source class from being merged with its sendable version.
+ */
 function ExternalClassDecorator(): ClassDecorator {
   return () => {
   };
 }
 
+/**
+ * @brief A mock external property decorator (not provided by the serialization library).
+ *
+ * Usage of such external decorators WILL prevent the source class from being merged with its sendable version.
+ */
 function ExternalPropertyDecorator(): PropertyDecorator {
   return () => {
   };
 }
 
+/**
+ * @brief A mock external method decorator (not provided by the serialization library).
+ *
+ * Usage of such external decorators WILL prevent the source class from being merged with its sendable version.
+ */
 function ExternalMethodDecorator(): MethodDecorator {
   return () => {
   };
 }
 
+/**
+ * @brief A demonstration model that cannot be optimized (Case 1).
+ *
+ * This class cannot be optimized because it uses an external class decorator.
+ */
 @ExternalClassDecorator()
-@Serializable({ generateSendable: true, deserializationMode: 'performance' })
+@Serializable({ generateSendable: true })
 export class CannotOptimize1 {
 }
 
+/**
+ * @brief A demonstration model that cannot be optimized (Case 2).
+ *
+ * This class cannot be optimized because it declares a generic parameter,
+ * even though the generic parameter is not used in any of its properties or methods.
+ */
 @Serializable({ generateSendable: true })
 export class CannotOptimize2<T> {
 }
 
+/**
+ * @brief A demonstration model that cannot be optimized (Case 3).
+ *
+ * This class cannot be optimized because it uses an external property decorator.
+ */
 @Serializable({ generateSendable: true })
 export class CannotOptimize3 {
   @ExternalPropertyDecorator()
@@ -134,6 +168,11 @@ export class CannotOptimize3 {
   }
 }
 
+/**
+ * @brief A demonstration model that cannot be optimized (Case 4).
+ *
+ * This class cannot be optimized because it uses an external method decorator.
+ */
 @Serializable({ generateSendable: true })
 export class CannotOptimize4 {
   @ExternalMethodDecorator()
@@ -142,19 +181,14 @@ export class CannotOptimize4 {
   }
 }
 
+/**
+ * @brief A demonstration model that cannot be optimized (Case 5).
+ *
+ * This class cannot be optimized because it contains a property of type `Array`,
+ * which is not supported by the sendable mechanism.
+ */
 @Serializable({ generateSendable: true })
 export class CannotOptimize5 {
-  @Transient()
-  public p0: Date = new Date();
-
-  constructor(p0?: Date) {
-    this.p0 = p0 ?? this.p0;
-  }
-}
-
-
-@Serializable({ generateSendable: true })
-export class CannotOptimize6 {
   public p0: Array<string>;
 
   constructor(p0: Array<string>) {
@@ -162,17 +196,13 @@ export class CannotOptimize6 {
   }
 }
 
+/**
+ * @brief A demonstration model that cannot be optimized (Case 6).
+ *
+ * This class cannot be optimized because its parent class is not optimizeable.
+ */
 @Serializable({ generateSendable: true })
-export class CannotOptimize7 {
-  public p0: Person;
-
-  constructor(p0: Person) {
-    this.p0 = p0;
-  }
-}
-
-@Serializable({ generateSendable: true })
-export class CannotOptimize8 extends CannotOptimize6 {
+export class CannotOptimize6 extends CannotOptimize5 {
   public p100: string;
 
   constructor(p0: Array<string>, p100: string) {
