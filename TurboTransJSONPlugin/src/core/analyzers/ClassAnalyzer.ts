@@ -99,26 +99,29 @@ export class ClassAnalyzer {
    */
   private static analyzeInheritanceInfo(cls: ClassDeclaration): InheritanceInfo {
     const heritageClaus = cls.getHeritageClauses();
-    if (heritageClaus.length > 0) {
-      const typeNode = heritageClaus[0].getTypeNodes()[0];
-      const baseClassName = heritageClaus[0].getTypeNodes()[0].getExpression().getText();
-      const genericTypeArguments: TypeNode[] = [];
-      const typeArgs = typeNode.getTypeArguments();
-      if (typeArgs && typeArgs.length > 0) {
-        typeArgs.forEach((arg) => {
-          genericTypeArguments.push(arg);
-        });
+    Logger.debug(`分析类的继承信息: ${cls.getName()} ${heritageClaus.length} ${heritageClaus.map(c => c.getText()).join(',')}`);
+    for (const clause of heritageClaus) {
+      const token = clause.getToken();
+      // 接口实现
+      if (token !== SyntaxKind.ExtendsKeyword) {
+        continue;
       }
-      const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(baseClassName, cls.getSourceFile());
-      if (!classDecl) {
-        throw new CustomError('class decl does not exist', ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+
+      for (const typeNode of clause.getTypeNodes()) {
+        const className = typeNode.getExpression().getText();
+        const args = typeNode.getTypeArguments();
+        Logger.debug(`继承信息: text: ${className} getTypeArguments: ${args.map(type => type.getText()).join(', ')}`);
+        const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(className, cls.getSourceFile());
+        if (!classDecl) {
+          throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+        }
+        const baseClassAnalysis = this.analyzeClass(classDecl);
+        return {
+          isInherited: true,
+          baseClassAnalysis,
+          genericTypeArguments: args
+        };
       }
-      const baseClassAnalysis = this.analyzeClass(classDecl);
-      return {
-        isInherited: true,
-        baseClassAnalysis,
-        genericTypeArguments
-      };
     }
     return { isInherited: false };
   }
