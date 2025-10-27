@@ -46,7 +46,7 @@ export class HandlebarsTemplateEngine {
     return template({ deserializeTemplate: templateName, ...context });
   }
 
-  renderRegister(context: GenerationContext) {
+  renderRegister(context: GenerationContext): string {
     const template = this.serializationRegisterTemplate;
 
     if (!template) {
