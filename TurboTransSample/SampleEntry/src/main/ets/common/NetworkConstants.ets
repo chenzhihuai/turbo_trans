@@ -20,13 +20,13 @@ export function createConnect(tcpServer: socket.TCPSocketServer, port: number,se
   });
 
   // 订阅TCPSocketServer的connect事件，客户端与服务端建立连接后，返回一个TCPSocketConnection对象，用于与客户端通信。
-  tcpServer.on("connect", (client: socket.TCPSocketConnection) => {
+  tcpServer.on('connect', (client: socket.TCPSocketConnection) => {
     // client即为建立连接后获取到的连接对象，可以通过该对象订阅TCPSocketConnection相关的事件。
-    client.on("close", () => {
+    client.on('close', () => {
       console.info('tcpServer on close success');
       tcpServer.off('connect');
     });
-    client.on("message", (value: SocketInfo) => {
+    client.on('message', (value: SocketInfo) => {
       let buffer = value.message;
       let dataView = new DataView(buffer);
       let str = '';

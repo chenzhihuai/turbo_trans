@@ -22,7 +22,7 @@ import {
  */
 @Serializable({
   with: new CustomClassSerializerFactoryDemoModelSerializerFactory(),
-  deserializationMode: 'coarse'
+  deserializationMode: 'performance'
 })
 export class CustomClassSerializerFactoryDemoModel<T> {
   /**

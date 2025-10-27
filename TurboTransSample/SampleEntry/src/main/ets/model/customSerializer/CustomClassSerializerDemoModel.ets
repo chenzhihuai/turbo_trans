@@ -20,7 +20,7 @@ import { CustomClassSerializerDemoModelSerializer } from './CustomClassSerialize
  */
 @Serializable({
   with: new CustomClassSerializerDemoModelSerializer(),
-  deserializationMode: 'coarse'
+  deserializationMode: 'performance'
 })
 export class CustomClassSerializerDemoModel {
   public name: string;
