@@ -42,6 +42,7 @@ export class MergedSendableClassGenerator {
 
     // 4. 生成三个核心方法
     this.generateConvertToSendableMethod(classDecl, classAnalysis); // 返回自身
+    this.generateToOriginMethod(classDecl, classAnalysis);
     this.generateToJsonMethod(classDecl, classAnalysis);
 
     Logger.debug(`成功生成合并版Sendable类: ${classAnalysis.className}`);
@@ -128,6 +129,28 @@ export class MergedSendableClassGenerator {
     });
 
     Logger.debug(`为合并版Sendable类 ${classAnalysis.className} 生成convertToSendable方法（返回自身）`);
+  }
+
+  private generateToOriginMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {
+    // 检查是否已存在该方法
+    if (classDecl.getMethod('toOrigin')) {
+      Logger.warn(`类 ${classAnalysis.className} 已存在toOrigin方法，跳过生成`);
+      return;
+    }
+
+    // 合并版Sendable类的convertToSendable方法返回自身
+    let returnType = classAnalysis.className;
+    if (classAnalysis.generics.parameters.length > 0) {
+      returnType += `<${classAnalysis.generics.parameters.join(', ')}>`;
+    }
+
+    classDecl.addMethod({
+      name: 'toOrigin',
+      returnType: returnType,
+      statements: ['return this;'] // 直接返回自身
+    });
+
+    Logger.debug(`为合并版Sendable类 ${classAnalysis.className} 生成toOrigin方法（返回自身）`);
   }
 
   private generateToJsonMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {

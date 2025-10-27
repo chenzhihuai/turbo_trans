@@ -21,14 +21,13 @@ import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
 import { CustomError, ErrorCodes } from '../../../utils/CustomError';
+import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 
 export class OriginalClassGenerator {
-  private readonly project: Project;
   private readonly importManager: ImportManager;
   private readonly mergedSendableGenerator: MergedSendableClassGenerator;
 
   constructor(importManager: ImportManager) {
-    this.project = new Project();
     this.importManager = importManager;
     this.mergedSendableGenerator = new MergedSendableClassGenerator();
   }
@@ -40,7 +39,9 @@ export class OriginalClassGenerator {
     const contentWithoutImports = this.copySourceFileContentWithoutImports(originalSourceFile);
 
     // 2. 创建临时源文件进行AST操作
-    const tempSourceFile = this.project.createSourceFile('temp.ts', contentWithoutImports, { overwrite: true });
+    const tempSourceFile = TsMorphUtil.getProject().createSourceFile('temp.ts', contentWithoutImports, {
+      overwrite: true
+    });
 
     for (const result of results) {
       const className = result.className;
@@ -66,12 +67,17 @@ export class OriginalClassGenerator {
     const originalDir = SerializationPathUtil.dirname(originalFilePath);
 
     // 创建临时源文件用于AST操作
-    const tempSourceFile =
-      this.project.createSourceFile('temp-original.ts', originalSourceFile.getFullText(), { overwrite: true });
+    const tempSourceFile = TsMorphUtil.getProject().createSourceFile(
+      'temp-original.ts',
+      originalSourceFile.getFullText(),
+      {
+        overwrite: true
+      }
+    );
 
     // 移除所有import声明
     const importDeclarations = tempSourceFile.getImportDeclarations();
-    importDeclarations.forEach(importDecl => {
+    importDeclarations.forEach((importDecl) => {
       const specifier = importDecl.getModuleSpecifierValue();
       const names = importDecl.getNamedImports().map((names) => names.getName());
 
@@ -79,12 +85,12 @@ export class OriginalClassGenerator {
       if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
         // 路径存在，使用模块化路径计算
         const importOriginAbsWithExt = importOriginAbs + '.ets';
-        names.forEach(name => {
+        names.forEach((name) => {
           this.importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
         });
       } else {
         // 不存在该路径，说明可能为包名，暂时不动
-        names.forEach(name => {
+        names.forEach((name) => {
           this.importManager.registerCustomImport(specifier, name);
         });
       }
@@ -104,8 +110,8 @@ export class OriginalClassGenerator {
 
   private addITSerializableInterface(classDecl: ClassDeclaration): void {
     // 检查是否已经实现了接口
-    const existingImplements = classDecl.getImplements().map(impl => impl.getText());
-    if (existingImplements.some(impl => impl.includes('ITSerializable'))) {
+    const existingImplements = classDecl.getImplements().map((impl) => impl.getText());
+    if (existingImplements.some((impl) => impl.includes('ITSerializable'))) {
       Logger.warn(`类 ${classDecl.getName()} 已经实现了ITSerializable接口, 跳过接口添加`);
       return;
     }
@@ -215,11 +221,11 @@ export class OriginalClassGenerator {
           type: {
             ...p.type,
             isOptional: isConstructorProp.isOptional
-          },
+          }
         });
       }
     });
-    
+
     const assignmentProps = classAnalysis.properties.filter((p) => {
       return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
     });
@@ -233,7 +239,7 @@ export class OriginalClassGenerator {
     if (assignmentProps.length > 0) {
       statements.push('');
       statements.push('// 非构造函数属性赋值');
-      assignmentProps.forEach(prop => {
+      assignmentProps.forEach((prop) => {
         const assignment = this.generatePropertyAssignment(prop);
         statements.push(`sendable.${prop.name} = ${assignment};`);
       });
@@ -271,10 +277,6 @@ export class OriginalClassGenerator {
     const handler = registry.getHandlerForKind(prop.type.kind);
 
     // TO_SENDABLE: 普通对象 -> Sendable对象
-    return handler.generatePropertyConversion(
-      prop.type,
-      sourceValue,
-      ConversionDirection.TO_SENDABLE
-    );
+    return handler.generatePropertyConversion(prop.type, sourceValue, ConversionDirection.TO_SENDABLE);
   }
 }

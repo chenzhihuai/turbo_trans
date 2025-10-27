@@ -19,17 +19,16 @@ import { GeneratedFileInfo, ImportTransformService } from '../types/ImportRewrit
 import { ImportScanStrategyImpl } from '../strategies/ImportScanStrategy';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 import { ErrorCodes } from '../../utils/CustomError';
+import { TsMorphUtil } from '../../utils/TsMorphUtil';
 
 /**
  * 导入转换服务实现
  * 基于 ts-morph 的导入语句重写服务
  */
 export class ImportTransformServiceImpl implements ImportTransformService {
-  private readonly project: Project;
   private readonly scanStrategy: ImportScanStrategyImpl;
 
   constructor() {
-    this.project = new Project();
     this.scanStrategy = new ImportScanStrategyImpl();
   }
 
@@ -40,7 +39,7 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     preserveOriginalImports: boolean = false
   ): void {
     try {
-      const sourceFile = this.project.addSourceFileAtPath(filePath);
+      const sourceFile = TsMorphUtil.getProject().addSourceFileAtPath(filePath);
 
       const rewriteCount = this.processImportDeclarations(
         sourceFile,
@@ -67,7 +66,9 @@ export class ImportTransformServiceImpl implements ImportTransformService {
 
     for (const importDecl of importDeclarations) {
       const matchedInfo = this.scanStrategy.shouldRewriteImport(
-        importDecl, sourceFile.getFilePath(), generatedFileInfos
+        importDecl,
+        sourceFile.getFilePath(),
+        generatedFileInfos
       );
 
       if (matchedInfo) {
@@ -86,10 +87,7 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     preserveOriginalImports: boolean
   ): void {
     const originalModuleSpecifier = importDecl.getModuleSpecifierValue();
-    const newModuleSpecifier = SerializationPathUtil.calculateModularImportPath(
-      matchedInfo.generatedFilePath,
-      context
-    );
+    const newModuleSpecifier = SerializationPathUtil.calculateModularImportPath(matchedInfo.generatedFilePath, context);
 
     if (preserveOriginalImports) {
       this.replaceWithCommentedOriginal(importDecl, originalModuleSpecifier, newModuleSpecifier);
@@ -106,10 +104,9 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     const originalImportText = importDecl.getFullText().trim();
     const commentedOriginal = `// ${originalImportText}`;
 
-    const newImportText = importDecl.getFullText().replace(
-      new RegExp(`(['"]?)${this.escapeRegExp(originalModuleSpecifier)}\\1`, 'g'),
-      `'${newModuleSpecifier}'`
-    );
+    const newImportText = importDecl
+      .getFullText()
+      .replace(new RegExp(`(['"]?)${this.escapeRegExp(originalModuleSpecifier)}\\1`, 'g'), `'${newModuleSpecifier}'`);
 
     importDecl.replaceWithText(`${commentedOriginal}\n${newImportText.trim()}`);
   }

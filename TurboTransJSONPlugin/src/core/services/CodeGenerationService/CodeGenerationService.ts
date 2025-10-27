@@ -21,22 +21,15 @@ import { ImportManager } from './shared/ImportManager';
 import { ClassAnalysis, IGeneratedFile, Logger, ITaskContext } from '../..';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
+import { TsMorphUtil } from '../../utils/TsMorphUtil';
 
 export class CodeGenerationService {
-  private readonly project: Project;
   private readonly importManger: ImportManager;
   private readonly originalClassGenerator: OriginalClassGenerator;
   private readonly serializerGenerator: SerializerGenerator;
   private readonly sendableGenerator: SendableClassGenerator;
 
   constructor() {
-    // 初始化TypeScript项目，用于代码生成
-    this.project = new Project();
-    this.project.manipulationSettings.set({
-      quoteKind: QuoteKind.Single,
-      indentationText: IndentationText.TwoSpaces
-    });
-
     this.importManger = new ImportManager();
 
     this.originalClassGenerator = new OriginalClassGenerator(this.importManger);
@@ -53,9 +46,12 @@ export class CodeGenerationService {
     return this.generateMainModelFile(sourcePath, results, context);
   }
 
-  private generateMainModelFile(sourceFileAbs: string, results: ClassAnalysis[],
-    context: ITaskContext): IGeneratedFile | null {
-    const originalSourceFile = this.project.addSourceFileAtPath(sourceFileAbs);
+  private generateMainModelFile(
+    sourceFileAbs: string,
+    results: ClassAnalysis[],
+    context: ITaskContext
+  ): IGeneratedFile | null {
+    const originalSourceFile = TsMorphUtil.getProject().addSourceFileAtPath(sourceFileAbs);
     // 计算输出路径
     const outputPath = context.mapToOutputPath(sourceFileAbs);
     // 确保输出目录存在
@@ -65,14 +61,14 @@ export class CodeGenerationService {
       throw new CustomError(`输出路径无效: ${outputPath}`, ErrorCodes.INVALID_OUTPUT_FAIL);
     }
     // 创建输出文件
-    const outputSourceFile = this.project.createSourceFile(outputPath, '', { overwrite: true });
+    const outputSourceFile = TsMorphUtil.getProject().createSourceFile(outputPath, '', { overwrite: true });
     // 生成原始类结构
     this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results);
     for (const classAnalysis of results) {
       this.serializerGenerator.generate(outputSourceFile, classAnalysis, context);
     }
     // 添加导入语句
-    this.importManger.getImportDeclarations().forEach(importDeclaration => {
+    this.importManger.getImportDeclarations().forEach((importDeclaration) => {
       outputSourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
         namedImports: [...new Set(importDeclaration.names)]
@@ -115,13 +111,13 @@ export class CodeGenerationService {
     const sendableImportManager = new ImportManager();
     sendableImportManager.setContext(context);
     sendableImportManager.registerArkTSImports(['lang']);
-    const sendableSourceFile = this.project.createSourceFile(sendableOutputPath, '', { overwrite: true });
+    const sendableSourceFile = TsMorphUtil.getProject().createSourceFile(sendableOutputPath, '', { overwrite: true });
     this.sendableGenerator.generate(sendableSourceFile, result, sendableImportManager);
     if (this.sendableGenerator.needsCollectionsImport(result)) {
       this.importManger.registerArkTSImports(['collections']);
     }
     this.importManger.registerCustomTypeImport(sendableOutputPath, `Sendable${result.className}`);
-    sendableImportManager.getImportDeclarations().forEach(importDeclaration => {
+    sendableImportManager.getImportDeclarations().forEach((importDeclaration) => {
       sendableSourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
         namedImports: [...new Set(importDeclaration.names)]
