@@ -14,6 +14,7 @@
  */
 
 import { ITask, Logger, ImportRewriteServiceImpl, ConfigManager, CodeGenerationEngine } from '../../core';
+import { BuildProfileUpdaterImpl } from '../../core/import-rewrite/services/BuildProfileUpdater';
 import { ITargetContext } from '../interfaces/ITargetContext';
 
 export abstract class BaseTask implements ITask {
@@ -22,6 +23,7 @@ export abstract class BaseTask implements ITask {
   abstract readonly postDependencies: string[];
 
   protected readonly engine = new CodeGenerationEngine();
+  protected readonly buildProfileUpdater = new BuildProfileUpdaterImpl();
 
   protected getScanFiles(context: ITargetContext): string[] {
     const scanFiles = context.getCurrentTargetScanFiles();
@@ -36,6 +38,8 @@ export abstract class BaseTask implements ITask {
 
   protected processWithLogging(scanFiles: string[], context: ITargetContext, taskName: string) {
     Logger.debug(`Start executing ${taskName} and process ${scanFiles.length} files`);
+
+    this.buildProfileUpdater.updateSourceRoots(context); // 更新builde-profile.json5中的sourceRoot
 
     const processingResult = this.engine.processFilesUnified(scanFiles, context);
 
@@ -69,7 +73,6 @@ export abstract class BaseTask implements ITask {
 
     // 执行导入重写
     const importRewriteService = new ImportRewriteServiceImpl();
-    importRewriteService.updateSourceRoots(context); // 更新builde-profile.json5中的sourceRoot
     importRewriteService.rewriteImports(
       context,
       generatedFileInfos,

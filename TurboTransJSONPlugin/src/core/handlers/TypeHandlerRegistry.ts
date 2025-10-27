@@ -30,8 +30,7 @@ export class TypeHandlerRegistry {
   /** 类型名称到Handler的快速查找表（支持多个候选） */
   private nameMap: Map<string, ITypeHandler[]> = new Map();
 
-  private constructor() {
-  }
+  private constructor() {}
 
   /**
    * 获取单例实例
@@ -75,7 +74,7 @@ export class TypeHandlerRegistry {
    * @param handlers 处理器数组
    */
   registerAll(handlers: ITypeHandler[]): void {
-    handlers.forEach(handler => this.register(handler));
+    handlers.forEach((handler) => this.register(handler));
   }
 
   // ==================== 处理器查找 ====================
@@ -180,6 +179,12 @@ export class TypeHandlerRegistry {
     const handler = this.getHandlerForKind(structure.kind);
 
     return handler.generateInstantiation(structure);
+  }
+
+  generateTypeKey(structure: TypeStructure): string {
+    const handler = this.getHandlerForKind(structure.kind);
+
+    return handler.generateTypeKey(structure);
   }
 
   // ==================== 辅助方法 ====================

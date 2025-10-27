@@ -23,8 +23,7 @@ import { Child } from 'turbotransjsontest/ets/model/polymorphic/Child';
 import { Root } from 'turbotransjsontest/ets/model/polymorphic/Root';
 
 type PurePrimitiveUnionType = undefined | null | boolean | number | string | bigint;
-const purePrimitiveUnionTypeKey: UnionTypeKey<PurePrimitiveUnionType> =
-  ['undefined', 'null', 'boolean', 'number', 'string', 'bigint'];
+const purePrimitiveUnionTypeKey: UnionTypeKey = ['undefined', 'null', 'boolean', 'number', 'string', 'bigint'];
 type PureClassUnionType = Person | Root;
 const pureClassUnionTypeKey = [Person, Root];
 type MixedUnionType = PurePrimitiveUnionType | PureClassUnionType;
@@ -35,7 +34,7 @@ export default function UnionTypeSerializationTest() {
     const tjson = json({
       verifyDecodingType: true,
       serializersModule: serializersModule(builder => {
-        builder.polymorphic<Root, Child>(Root, Child);
+        builder.polymorphic(Root, Child);
       })
     });
 

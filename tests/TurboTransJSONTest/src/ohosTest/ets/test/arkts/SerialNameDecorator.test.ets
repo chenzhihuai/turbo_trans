@@ -24,7 +24,7 @@ export default function SerialNameDecoratorTest() {
     const tjson = json({
       verifyDecodingType: true,
       serializersModule: serializersModule(builder => {
-        builder.polymorphic<Person, SerialNameModel>(Person, SerialNameModel);
+        builder.polymorphic(Person, SerialNameModel);
       })
     });
     const toEncode1 = new SerialNameModel(true, 16, 'Hu Tao', 1_000_000n, 'Good Job!', 'none');

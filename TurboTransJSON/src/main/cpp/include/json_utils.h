@@ -98,6 +98,22 @@ napi_value StringifyWithOptions(napi_env env, napi_callback_info info);
  * @return
  */
 napi_value StringifyToBufferWithOptions(napi_env env, napi_callback_info info);
+
+/**
+ * Set an ESObject for cross-thread communication using a unique identifier within a category.
+ * @param env
+ * @param info
+ * @return
+ */
+napi_value SetCrossThreadObject(napi_env env, napi_callback_info info);
+
+/**
+ * Get a cross-thread ESObject using a unique identifier within a category.
+ * @param env
+ * @param info
+ * @return
+ */
+napi_value GetCrossThreadObject(napi_env env, napi_callback_info info);
 }
 
 #endif // HMSERIALIZATION_JSON_UTILS_H

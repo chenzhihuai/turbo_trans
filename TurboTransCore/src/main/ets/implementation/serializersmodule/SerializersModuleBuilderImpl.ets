@@ -22,14 +22,14 @@ import { SerializersModuleImpl } from './SerializersModuleImpl';
  * @note This class is internal to the serialization library.
  */
 export class SerializersModuleBuilderImpl implements SerializersModuleBuilder {
-  private readonly serializersEntryMap: Map<FixedTypeKey<ESObject>, SerializerEntry<ESObject>> = new Map();
-  private readonly polymorphicMap: Map<ClassKey<ESObject>, Set<ClassKey<ESObject>>> = new Map();
+  private readonly serializersEntryMap: Map<FixedTypeKey, SerializerEntry<ESObject>> = new Map();
+  private readonly polymorphicMap: Map<ClassKey, Set<ClassKey>> = new Map();
 
-  contextual<T>(fixedTypeKey: FixedTypeKey<T>, entry: SerializerEntry<T>): void {
+  contextual<T>(fixedTypeKey: FixedTypeKey, entry: SerializerEntry<T>): void {
     this.serializersEntryMap.set(fixedTypeKey, entry);
   }
 
-  polymorphic<T, U extends T>(baseClassKey: ClassKey<T>, derivedClassKey: ClassKey<U>): void {
+  polymorphic(baseClassKey: ClassKey, derivedClassKey: ClassKey): void {
     if (!this.polymorphicMap.has(baseClassKey)) {
       this.polymorphicMap.set(baseClassKey, new Set());
     }

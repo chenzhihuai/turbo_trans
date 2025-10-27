@@ -26,19 +26,9 @@ import { ITargetContext } from '../../../json-plugin/interfaces/ITargetContext';
  */
 export class ImportRewriteServiceImpl implements IImportRewriteService {
   private readonly transformService: ImportTransformServiceImpl;
-  private readonly buildProfileUpdater: BuildProfileUpdaterImpl;
 
   constructor() {
     this.transformService = new ImportTransformServiceImpl();
-    this.buildProfileUpdater = new BuildProfileUpdaterImpl();
-  }
-
-  /**
-   * 更新构建配置中的源根目录
-   * @param context 构建任务上下文
-   */
-  updateSourceRoots(context: ITargetContext): void {
-    this.buildProfileUpdater.updateSourceRoots(context);
   }
 
   /**

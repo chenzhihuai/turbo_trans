@@ -14,7 +14,7 @@
  */
 
 import * as Handlebars from 'handlebars';
-import { ConstructorParam, DeserializationMode, GenerationContext, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
+import { ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
@@ -102,28 +102,71 @@ export class HandlebarsTemplateEngine {
     });
 
     // 条件：All properties are basic type + No undefined + No union type + No @Transient + No @SerialName
-    this.registerHelper('canReturnDirectly', (properties: PropertyAnalysis[]) => {
+    this.registerHelper('canReturnDirectly', (classAnalysis: ClassAnalysis) => {
+      // 检查类装饰器是否包含非@Serializable装饰器
+      if (this.hasNonSerializableClassDecorator(classAnalysis)) {
+        return false;
+      }
+
+      // 检查属性装饰器是否包含非@Serializable 装饰器
+      if (this.hasNonSerializablePropertyDecorators(classAnalysis)) {
+        return false;
+      }
+
+      const properties = classAnalysis.properties;
+
       if (!Array.isArray(properties)) {
         return false;
       }
 
-      return properties.every(prop => {
-        // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
-        if (prop.decorators.isTransient) {
-          return false;
-        }
+      return properties.every(prop => this.isPropertyValidForDirectReturn(prop));
+    });
+  }
 
-        // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
-        if (prop.decorators.serialName && prop.decorators.serialName !== prop.name) {
-          return false;
-        }
+  private hasNonSerializableClassDecorator(classAnalysis: ClassAnalysis): boolean {
+    const classDecorators = classAnalysis.originalClass?.getDecorators() || [];
+    return classDecorators.some(decorator =>
+      decorator.getName() !== 'Serializable'
+    );
+  }
 
-        // 条件1: All properties are basic type（null, boolean, number, string, bigint）
-        const kind = prop.type?.kind;
-        const primitives = ['null', 'boolean', 'number', 'string', 'bigint'];
-        if (!primitives.includes(kind)) {
-          return false;
+  private hasNonSerializablePropertyDecorators(classAnalysis: ClassAnalysis): boolean {
+    const props = classAnalysis.originalClass?.getProperties();
+    if (!props || !Array.isArray(props)) {
+      return false;
+    }
+
+    for (const prop of props) {
+      const decorators = prop.getDecorators();
+      if (decorators && Array.isArray(decorators)) {
+        const hasNonSerializableDecorator = decorators.some(decorator =>
+          !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())
+        );
+        if (hasNonSerializableDecorator) {
+          return true;
         }
+      }
+    }
+    return false;
+  }
+
+  private isPropertyValidForDirectReturn(prop: PropertyAnalysis): boolean {
+    // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
+    if (prop.decorators.isTransient) {
+      return false;
+    }
+
+    // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
+    if (prop.decorators.serialName && prop.decorators.serialName !== prop.name) {
+      return false;
+    }
+
+    // 条件1: All properties are basic type（null, boolean, number, string, bigint）
+    const kind = prop.type?.kind;
+    const primitives = ['null', 'boolean', 'number', 'string', 'bigint'];
+    if (!primitives.includes(kind)) {
+      return false;
+    }
 
         // 条件2: No `undefined` or  `null` type property
         if (kind === 'undefined' || kind === 'null') {
@@ -135,9 +178,7 @@ export class HandlebarsTemplateEngine {
           return false;
         }
 
-        return true;
-      });
-    });
+    return true;
   }
 
   private registerFormattingHelpers(): void {

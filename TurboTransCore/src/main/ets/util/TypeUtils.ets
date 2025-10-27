@@ -54,7 +54,7 @@ export namespace TypeUtils {
    * @param typeKey The type key.
    * @returns The name for display.
    */
-  export function getDisplayName<T>(typeKey: TypeKey<T>): string {
+  export function getDisplayName(typeKey: TypeKey): string {
     if (Array.isArray(typeKey)) {
       return `(${typeKey.map(getDisplayName).join(' | ')})`;
     }
@@ -65,9 +65,9 @@ export namespace TypeUtils {
       return typeKey.name;
     }
     if (typeKey.genericTypes.length === 0) {
-      return getDisplayName<T>(typeKey.classKey);
+      return getDisplayName(typeKey.classKey);
     }
-    return `${getDisplayName<T>(typeKey.classKey)}<${typeKey.genericTypes.map(getDisplayName).join(', ')}>`;
+    return `${getDisplayName(typeKey.classKey)}<${typeKey.genericTypes.map(getDisplayName).join(', ')}>`;
   }
 
   /**
@@ -98,7 +98,7 @@ export namespace TypeUtils {
    * @param typeKey The type key.
    * @returns true if the type key is a primitive type key, false otherwise.
    */
-  export function isPrimitiveType(typeKey: TypeKey<ESObject>): boolean {
+  export function isPrimitiveType(typeKey: TypeKey): boolean {
     return typeKey === BuiltInTypeKey.UNDEFINED ||
       typeKey === BuiltInTypeKey.NULL ||
       typeKey === BuiltInTypeKey.BOOLEAN ||
@@ -112,7 +112,7 @@ export namespace TypeUtils {
    * @param typeKey The type key.
    * @returns true if the type key is a class key, false otherwise.
    */
-  export function isClassKey(typeKey: TypeKey<ESObject>): boolean {
+  export function isClassKey(typeKey: TypeKey): boolean {
     return typeof typeKey === 'function' ||
       typeKey === BuiltInTypeKey.ARRAY ||
       typeKey === BuiltInTypeKey.TUPLE ||
@@ -135,7 +135,7 @@ export namespace TypeUtils {
    * @param value The object value.
    * @returns The class key of the object value.
    */
-  export function getClassKey<T>(value: object): ClassKey<T> {
+  export function getClassKey(value: object): ClassKey {
     const valueConstructor: Function = value.constructor;
     switch (valueConstructor) {
       case Array:

@@ -922,7 +922,7 @@ export default function VerifyEncodingTypeTest() {
     });
 
     it('encodingViaMap', 0, () => {
-      const mapTypeKey: TypeKey<ESObject> = { classKey: 'Map', genericTypes: ['string', 'string'] };
+      const mapTypeKey: TypeKey = { classKey: 'Map', genericTypes: ['string', 'string'] };
       try {
         const encodedOff1 = verifyOff.encodeToString(undefined, mapTypeKey);
         expect().assertFail();
@@ -1059,7 +1059,7 @@ export default function VerifyEncodingTypeTest() {
     });
 
     it('encodingViaRecord', 0, () => {
-      const mapTypeKey: TypeKey<ESObject> = { classKey: 'Record', genericTypes: ['string', 'string'] };
+      const mapTypeKey: TypeKey = { classKey: 'Record', genericTypes: ['string', 'string'] };
       try {
         const encodedOff1 = verifyOff.encodeToString(undefined, mapTypeKey);
         expect().assertFail();

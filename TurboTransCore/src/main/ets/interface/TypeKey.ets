@@ -17,36 +17,27 @@
  * @brief Represents a key that identifies a type in the serialization system.
  *
  * This type can represent either a single type or a union of types.
- * @param { T } - The type identified by this key.
  */
-export type TypeKey<T> = SingleTypeKey<T> | UnionTypeKey<T>;
+export type TypeKey = SingleTypeKey | UnionTypeKey;
 
 /**
  * @brief Represents a key that identifies a single type (not a union).
  *
  * Can be either a fixed type (non-generic) or a generic class type with generic parameters.
- * @param { T } - The single type identified by this key.
  */
-export type SingleTypeKey<T> = FixedTypeKey<T> | GenericClassKey<T>;
+export type SingleTypeKey = FixedTypeKey | GenericClassKey;
 
 /**
  * @brief Represents a key for a fixed (non-generic) type.
  *
  * Combines primitive types and non-generic class types.
- * @param { T } - The fixed type identified by this key.
  */
-export type FixedTypeKey<T> = PrimitiveKey<T> | ClassKey<T>;
+export type FixedTypeKey = PrimitiveKey | ClassKey;
 
 /**
  * @brief Represents a key for primitive types.
  */
-export type PrimitiveKey<T> =
-  'undefined' |
-  'null' |
-  'boolean' |
-  'number' |
-  'string' |
-  'bigint';
+export type PrimitiveKey = 'undefined' | 'null' | 'boolean' | 'number' | 'string' | 'bigint';
 
 /**
  * @brief Represents a key for class/structured types.
@@ -55,7 +46,7 @@ export type PrimitiveKey<T> =
  * Can be either a constructor function (for custom classes) or a string identifier 
  * (for built-in types).
  */
-export type ClassKey<T> =
+export type ClassKey =
   Function |
   'Array' |
   'Tuple' |
@@ -74,27 +65,25 @@ export type ClassKey<T> =
 
 /**
  * @brief Represents a key for generic class types, including their generic parameters types.
- * @param { T } - The generic type identified by this key.
  */
-export interface GenericClassKey<T> {
+export interface GenericClassKey {
   /**
    * The base class key for the generic type.
    */
-  classKey: ClassKey<T>;
+  classKey: ClassKey;
 
   /**
    * The type keys for the generic parameters.
    */
-  genericTypes: readonly TypeKey<ESObject>[];
+  genericTypes: readonly TypeKey[];
 }
 
 /**
  * @brief Represents a key for union types, composed of multiple single type keys.
  *
  * A union type key is an array of the individual type keys that make up the union.
- * @param { T } - The union type identified by this key.
  */
-export type UnionTypeKey<T> = SingleTypeKey<T>[];
+export type UnionTypeKey = SingleTypeKey[];
 
 /**
  * @brief Contains constant type keys for built-in types.

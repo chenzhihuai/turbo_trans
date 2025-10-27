@@ -27,13 +27,13 @@ import { buildSerialDescriptor } from '../descriptor/UniversalSerialDescriptor';
  */
 export class WithEntryContextualSerializer<T> extends Serializer<T> {
   private readonly withEntry: SerializerEntry<T>;
-  private readonly genericTypes: readonly TypeKey<ESObject>[];
+  private readonly genericTypes: readonly TypeKey[];
   readonly serialName: string;
   readonly serialDescriptor: SerialDescriptor;
 
   constructor(
     withEntry: SerializerEntry<T>,
-    genericTypes: readonly TypeKey<ESObject>[]
+    genericTypes: readonly TypeKey[]
   ) {
     super();
     this.withEntry = withEntry;

@@ -209,7 +209,7 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   allowSourceReuse(): boolean {
-    return !this.json.options.disableSourceReuse;
+    return !this.json.options.disableObjectReuse;
   }
 
   newObject(): object {

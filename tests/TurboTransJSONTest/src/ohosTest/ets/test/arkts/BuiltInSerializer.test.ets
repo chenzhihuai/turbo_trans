@@ -37,7 +37,7 @@ export default function BuiltInSerializerTest() {
     arrayLikeTestCases.forEach((testCase: ArrayLikeTestCase<ESObject>) => {
       it(`codecArray<${testCase.elementTypeName}>_checkDeepEquals`, 0, () => {
         const toEncodeArray: Array<ESObject> = testCase.toEncode;
-        const arrayTypeKey: TypeKey<Array<ESObject>> = { classKey: 'Array', genericTypes: [testCase.elementTypeKey] };
+        const arrayTypeKey: TypeKey = { classKey: 'Array', genericTypes: [testCase.elementTypeKey] };
         const expectedDecoded: Array<ESObject> = testCase.decoded;
 
         const encoded = TJSON.encodeToString<Array<ESObject>>(toEncodeArray, arrayTypeKey);
@@ -51,40 +51,40 @@ export default function BuiltInSerializerTest() {
     // -------------------------------- Tuple --------------------------------
     it('codecTuple_whenElementSerializerCountMatchesElementCount_expectSuccess', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
-      const typeKey: TypeKey<MyTupleType> =
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
+      const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number', 'boolean'] }; // 3 element serializers.
 
       const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
-      expect(encoded).assertEqual('["Ye Ning",40,true]');
+      expect(encoded).assertEqual('["My Name",40,true]');
 
       const decoded = TJSON.decodeFromString<MyTupleType>(encoded, typeKey);
       expect(decoded.length).assertEqual(3);
-      expect(decoded[0]).assertEqual('Ye Ning');
+      expect(decoded[0]).assertEqual('My Name');
       expect(decoded[1]).assertEqual(40);
       expect(decoded[2]).assertEqual(true);
     });
 
     it('codecTuple_whenElementSerializerCountExceedElementCount_expectSuccess', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
-      const typeKey: TypeKey<MyTupleType> =
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
+      const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number', 'boolean', 'bigint'] }; // 4 element serializers.
 
       const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
-      expect(encoded).assertEqual('["Ye Ning",40,true]');
+      expect(encoded).assertEqual('["My Name",40,true]');
 
       const decoded = TJSON.decodeFromString<MyTupleType>(encoded, typeKey);
       expect(decoded.length).assertEqual(3);
-      expect(decoded[0]).assertEqual('Ye Ning');
+      expect(decoded[0]).assertEqual('My Name');
       expect(decoded[1]).assertEqual(40);
       expect(decoded[2]).assertEqual(true);
     });
 
     it('codecTuple_whenElementSerializerCountLessThanElementCount_throwsCountMismatchError', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
-      const typeKey: TypeKey<MyTupleType> =
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
+      const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number'] }; // 2 element serializers.
 
       try {
@@ -99,7 +99,7 @@ export default function BuiltInSerializerTest() {
       }
 
       try {
-        const decoded = TJSON.decodeFromString<MyTupleType>('["Ye Ning",40,true]', typeKey);
+        const decoded = TJSON.decodeFromString<MyTupleType>('["My Name",40,true]', typeKey);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -112,16 +112,16 @@ export default function BuiltInSerializerTest() {
 
     it('encodeTuple_withIncorrectElementsInfo_expectSuccess', 0, () => {
       type MyTupleType = [string, number, boolean];
-      const tuple: MyTupleType = ['Ye Ning', 40, true]; // 3 elements.
+      const tuple: MyTupleType = ['My Name', 40, true]; // 3 elements.
       // 4 element serializers, but only the first 3 element serializers are used,
       // and the [1] element serializer is not correct.
-      const typeKey: TypeKey<MyTupleType> =
+      const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'string', 'boolean', 'bigint'] };
 
       const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
       // This might be tricky, although the [1] element serializer is not correct,
       // but there is NO type verify during serialization, so it finally serializes the [1] element successfully.
-      expect(encoded).assertEqual('["Ye Ning",40,true]');
+      expect(encoded).assertEqual('["My Name",40,true]');
     });
 
     it('decodeTuple_withIncorrectElementsInfoAndVerifyDecodingTypeIsOn_expectThrowTypeMismatchError', 0, () => {
@@ -130,11 +130,11 @@ export default function BuiltInSerializerTest() {
       type MyTupleType = [string, number, boolean];
       // 4 element serializers, but only the first 3 element serializers are used,
       // and the [1] element serializer is not correct.
-      const typeKey: TypeKey<MyTupleType> =
+      const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'string', 'boolean', 'bigint'] };
 
       try {
-        const decoded = hmjson.decodeFromString<MyTupleType>('["Ye Ning",40,true]', typeKey);
+        const decoded = hmjson.decodeFromString<MyTupleType>('["My Name",40,true]', typeKey);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -147,7 +147,7 @@ export default function BuiltInSerializerTest() {
     it('codecZeroLengthTuple_expectSuccess', 0, () => {
       type MyTupleType = [];
       const tuple: MyTupleType = []; // 0 elements.
-      const typeKey: TypeKey<MyTupleType> = 'Tuple';
+      const typeKey: TypeKey = 'Tuple';
 
       const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
       expect(encoded).assertEqual('[]');
@@ -165,7 +165,7 @@ export default function BuiltInSerializerTest() {
         testCase.toEncodeElements.forEach((element: ESObject) => {
           toEncodeSet.add(element);
         });
-        const setTypeKey: TypeKey<Set<ESObject>> = { classKey: 'Set', genericTypes: [testCase.elementTypeKey] };
+        const setTypeKey: TypeKey = { classKey: 'Set', genericTypes: [testCase.elementTypeKey] };
 
         const encoded = TJSON.encodeToString<Set<ESObject>>(toEncodeSet, setTypeKey);
         testCase.encodedOccurrences.forEach(occurrence => {
@@ -799,7 +799,7 @@ export default function BuiltInSerializerTest() {
           testCase.toEncode.forEach((element: ESObject) => {
             toEncodeCollectionsArray.push(element);
           });
-          const collectionsArrayTypeKey: TypeKey<collections.Array<lang.ISendable>> =
+          const collectionsArrayTypeKey: TypeKey =
             { classKey: 'collections.Array', genericTypes: [testCase.elementTypeKey] };
           const expectedDecoded: collections.Array<lang.ISendable> = new collections.Array();
           testCase.decoded.forEach((element: ESObject) => {
@@ -828,7 +828,7 @@ export default function BuiltInSerializerTest() {
           testCase.toEncodeElements.forEach((element: ESObject) => {
             toEncodeCollectionsSet.add(element);
           });
-          const collectionsSetTypeKey: TypeKey<collections.Set<lang.ISendable>> =
+          const collectionsSetTypeKey: TypeKey =
             { classKey: 'collections.Set', genericTypes: [testCase.elementTypeKey] };
 
           const encoded =
@@ -1651,7 +1651,7 @@ export default function BuiltInSerializerTest() {
         testCase.toEncode.forEach((element: ESObject) => {
           toEncodeArrayList.add(element);
         });
-        const arrayListTypeKey: TypeKey<ArrayList<ESObject>> =
+        const arrayListTypeKey: TypeKey =
           { classKey: 'ArrayList', genericTypes: [testCase.elementTypeKey] };
         const expectedDecoded: ArrayList<ESObject> = new ArrayList();
         testCase.decoded.forEach((element: ESObject) => {
@@ -2210,8 +2210,7 @@ export default function BuiltInSerializerTest() {
         testCase.toEncodeElements.forEach((element: ESObject) => {
           toEncodeHashSet.add(element);
         });
-        const hashSetTypeKey: TypeKey<HashSet<ESObject>> =
-          { classKey: 'HashSet', genericTypes: [testCase.elementTypeKey] };
+        const hashSetTypeKey: TypeKey = { classKey: 'HashSet', genericTypes: [testCase.elementTypeKey] };
 
         const encoded = TJSON.encodeToString<HashSet<ESObject>>(toEncodeHashSet, hashSetTypeKey);
         testCase.encodedOccurrences.forEach(occurrence => {
@@ -2231,7 +2230,7 @@ export default function BuiltInSerializerTest() {
         testCase.toEncode.forEach((element: ESObject) => {
           toEncodeList.add(element);
         });
-        const listTypeKey: TypeKey<List<ESObject>> = { classKey: 'List', genericTypes: [testCase.elementTypeKey] };
+        const listTypeKey: TypeKey = { classKey: 'List', genericTypes: [testCase.elementTypeKey] };
         const expectedDecoded: List<ESObject> = new List();
         testCase.decoded.forEach((element: ESObject) => {
           expectedDecoded.add(element);
@@ -2251,7 +2250,7 @@ export default function BuiltInSerializerTest() {
 interface ArrayLikeTestCase<T> {
   elementTypeName: string,
   toEncode: T[],
-  elementTypeKey: TypeKey<T>,
+  elementTypeKey: TypeKey,
   encoded: string,
   decoded: T[]
 }
@@ -2284,7 +2283,8 @@ function createArrayLikeTestCases(): ArrayLikeTestCase<ESObject>[] {
     decoded: a3
   };
 
-  // 省略了`-0`和`-0.0`的用例, 因为assertDeepEquals中`-0`和`0`以及`-0.0`和`0`的对比结果是不相等, 可能是因为使用的Object.is()方法进行的判断.
+  // 省略了`-0`和`-0.0`的用例, 因为assertDeepEquals中`-0`和`0`以及`-0.0`和`0`的对比结果是不相等,
+  // 可能是因为使用的Object.is()方法进行的判断.
 
   const a4 = [-666, -666.6, 0, 0.0, 666, 666.6];
   const c4: ArrayLikeTestCase<number> = {
@@ -2320,7 +2320,7 @@ function createArrayLikeTestCases(): ArrayLikeTestCase<ESObject>[] {
 interface SetLikeTestCase<T> {
   elementTypeName: string,
   toEncodeElements: T[],
-  elementTypeKey: TypeKey<T>,
+  elementTypeKey: TypeKey,
   encodedOccurrences: Occurrence[],
 
   // Checking deep equality between two sets is complex (especially with object elements),
@@ -2362,7 +2362,8 @@ function createSetLikeTestCases(): SetLikeTestCase<ESObject>[] {
     decodedElementsCount: 2
   };
 
-  // 省略了`-0`和`-0.0`的用例, 因为assertDeepEquals中`-0`和`0`以及`-0.0`和`0`的对比结果是不相等, 可能是因为使用的Object.is()方法进行的判断.
+  // 省略了`-0`和`-0.0`的用例, 因为assertDeepEquals中`-0`和`0`以及`-0.0`和`0`的对比结果是不相等,
+  // 可能是因为使用的Object.is()方法进行的判断.
 
   const tee4 = [-666, -666.6, 0, 0.0, 666, 666.6];
   const c4: SetLikeTestCase<number> = {

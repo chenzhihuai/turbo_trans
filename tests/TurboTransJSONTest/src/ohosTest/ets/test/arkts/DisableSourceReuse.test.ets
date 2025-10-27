@@ -18,8 +18,8 @@ import { SourceReusableModel } from 'turbotransjsontest/ets/model/disablesourcer
 
 export default function DisableSourceReuseTest() {
   describe('DisableSourceReuseTest', () => {
-    const enableSourceReuseJson = json({ disableSourceReuse: false });
-    const disableSourceReuseJson = json({ disableSourceReuse: true });
+    const enableSourceReuseJson = json({ disableObjectReuse: false });
+    const disableSourceReuseJson = json({ disableObjectReuse: true });
     const source = new SimulateObservedV2SourceReusableModel(true, 33.3, 'My Name', 888n);
 
     it('encodeSource_enableSourceReuse_willGetUnexpectedResult', 0, () => {
