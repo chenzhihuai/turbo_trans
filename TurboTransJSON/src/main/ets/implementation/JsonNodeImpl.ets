@@ -50,7 +50,7 @@ export class JsonNodeImpl implements JsonNode {
   private rawJsonNodeType: JsonNodeType | undefined;
 
   private changeRawValue(): void {
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const type = this.rawValue.getType();
       if (type === null || type === undefined || type === NATIVE_TYPE.JSON_NODE_TYPE_NULL) {
         this.rawJsonNodeType = JsonNodeType.JSON_NULL;
@@ -80,7 +80,7 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   private init(): void {
-    if (this.rawValue instanceof RawJsonNode && !this.alreadyInit) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null && !this.alreadyInit) {
       this.rawValue.decodeFromArrayBuffer();
       this.alreadyInit = true;
     }
@@ -108,7 +108,7 @@ export class JsonNodeImpl implements JsonNode {
 
   at(pointer: string): JsonNode {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const value = this.rawValue.at(pointer);
       if (value === null || value === undefined) {
         return new JsonNullImpl();
@@ -142,7 +142,7 @@ export class JsonNodeImpl implements JsonNode {
 
   jsonObject(): JsonObject {
     this.init();
-    if (this.rawValue instanceof RawJsonNode && this.rawJsonNodeType === JsonNodeType.JSON_OBJECT) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null && this.rawJsonNodeType === JsonNodeType.JSON_OBJECT) {
       return new JsonObjectImpl(this.rawValue);
     }
     TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
@@ -152,7 +152,7 @@ export class JsonNodeImpl implements JsonNode {
 
   jsonArray(): JsonArray {
     this.init();
-    if (this.rawValue instanceof RawJsonNode && this.rawJsonNodeType === JsonNodeType.JSON_ARRAY) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null && this.rawJsonNodeType === JsonNodeType.JSON_ARRAY) {
       return new JsonArrayImpl(this.rawValue);
     }
     TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
@@ -172,7 +172,7 @@ export class JsonNodeImpl implements JsonNode {
 
   getObjectValue(key: string): JsonNode {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const value = this.rawValue.getValue(key);
       if (value === null || value === undefined) {
         return new JsonNullImpl();
@@ -190,7 +190,7 @@ export class JsonNodeImpl implements JsonNode {
 
   getArrayValue(index: number): JsonNode {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const value = this.rawValue.getArrayValue(index);
       if (value === null || value === undefined) {
         return new JsonNullImpl();
@@ -208,7 +208,7 @@ export class JsonNodeImpl implements JsonNode {
 
   getArrayValues(): List<JsonNode> {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const valueList: List<JsonNode> = new List();
       const values = this.rawValue.getArrayValues();
       for (let value of values) {
@@ -230,7 +230,7 @@ export class JsonNodeImpl implements JsonNode {
 
   getKeys(): List<string> {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       return this.rawValue.keys();
     }
     TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
@@ -240,7 +240,7 @@ export class JsonNodeImpl implements JsonNode {
 
   getValues(): List<JsonNode> {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const valueList: List<JsonNode> = new List();
       const values = this.rawValue.values();
       for (let value of values) {
@@ -262,7 +262,7 @@ export class JsonNodeImpl implements JsonNode {
 
   hasKey(key: string): boolean {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       return this.rawValue.hasKey(key);
     }
     TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
@@ -272,7 +272,7 @@ export class JsonNodeImpl implements JsonNode {
 
   getElementCount(): number {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const elementCount = this.rawValue.elementCount();
       if (elementCount === null || elementCount === undefined) {
         return 0;
@@ -287,7 +287,7 @@ export class JsonNodeImpl implements JsonNode {
 
   jsonType(): JsonNodeType {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const typeValue = this.rawJsonNodeType;
       if (typeValue === JsonNodeType.JSON_OBJECT || typeValue === JsonNodeType.JSON_ARRAY) {
         return typeValue;
@@ -305,7 +305,7 @@ export class JsonNodeImpl implements JsonNode {
 
   toJSON(): string {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const str = this.rawValue.toString();
       if (str !== null && str !== undefined) {
         return str;
@@ -325,7 +325,7 @@ export class JsonNodeImpl implements JsonNode {
 
   toBuffer(): ArrayBuffer {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const buffer = this.rawValue.toBuffer();
       if (buffer !== null && buffer !== undefined) {
         return buffer;
@@ -345,7 +345,7 @@ export class JsonNodeImpl implements JsonNode {
 
   toPlainObject(): ESObject {
     this.init();
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       return this.rawValue.toESObject();
     } else {
       TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
@@ -355,7 +355,7 @@ export class JsonNodeImpl implements JsonNode {
   }
 
   async toPlainObjectAsync(): Promise<ESObject> {
-    if (this.rawValue instanceof RawJsonNode) {
+    if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       if (!this.alreadyInit) {
         await this.rawValue.decodeFromArrayBufferAsync();
         this.alreadyInit = true;
