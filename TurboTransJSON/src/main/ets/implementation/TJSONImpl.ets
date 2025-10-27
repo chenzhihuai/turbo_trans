@@ -27,12 +27,20 @@ import {
   TypeKey,
   TypeUtils
 } from '@hadss/turbo-trans-core';
-import { parse, parseInc, parseIncAsync, RawJsonNode, stringify, stringifyToBuffer } from 'libturbotransjson.so';
+import {
+  parseIncAsyncWithOptions,
+  parseIncWithOptions,
+  parseWithOptions,
+  RawJsonNode,
+  stringifyToBufferWithOptions,
+  stringifyWithOptions
+} from 'libturbotransjson.so';
 import { ITJSON, TJSONOptions } from '../interface/TJSON';
 import { JsonNode } from '../interface/JsonNode';
 import { PlainJsonDecoder } from './decoding/PlainJsonDecoding';
 import { PlainJsonEncoder } from './encoding/PlainJsonEncoding';
 import { JsonNodeImpl } from './JsonNodeImpl';
+import { ParseOption } from './ParseOption';
 
 const TRADE_NAME_PREFIX = 'TurboTrans::';
 const TRACE_NAME_ENCODE_TO_STRING = `${TRADE_NAME_PREFIX}encodeToString`;
@@ -51,10 +59,12 @@ const TRACE_TASK_ID_NAPI = 1;
  * @brief Implement class of `ITJSON`.
  */
 export class TJSONImpl implements ITJSON {
-  readonly options: Required<TJSONOptions>;
-  readonly serializersModule: SerializersModule;
-  private encoder: Encoder;
-  private decoder: Decoder;
+  public readonly options: Required<TJSONOptions>;
+  public readonly serializersModule: SerializersModule;
+  private readonly encoder: Encoder;
+  private readonly decoder: Decoder;
+  private readonly baseStringifyOption: number;
+  private readonly baseParseOption: number;
 
   constructor(options?: TJSONOptions) {
     this.options = {
@@ -69,6 +79,8 @@ export class TJSONImpl implements ITJSON {
     this.serializersModule = this.buildSerializersModule();
     this.encoder = new PlainJsonEncoder(this);
     this.decoder = new PlainJsonDecoder(this);
+    this.baseStringifyOption = 0;
+    this.baseParseOption = ParseOption.ALLOW_SINGLE_QUOTED_STR;
   }
 
   private buildSerializersModule(): SerializersModule {
@@ -90,7 +102,7 @@ export class TJSONImpl implements ITJSON {
     }
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_STRING, TRACE_TASK_ID_NAPI);
     try {
-      return stringify(plain);
+      return stringifyWithOptions(plain, this.baseStringifyOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
@@ -130,7 +142,7 @@ export class TJSONImpl implements ITJSON {
     }
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_BUFFER, TRACE_TASK_ID_NAPI);
     try {
-      return stringifyToBuffer(plain);
+      return stringifyToBufferWithOptions(plain, this.baseStringifyOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
@@ -142,7 +154,7 @@ export class TJSONImpl implements ITJSON {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
-      plainJsonObject = parse(jsonString);
+      plainJsonObject = parseWithOptions(jsonString, this.baseParseOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
@@ -161,7 +173,7 @@ export class TJSONImpl implements ITJSON {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
-      plainJsonObject = parseInc(buffer);
+      plainJsonObject = parseIncWithOptions(buffer, this.baseParseOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
@@ -180,7 +192,7 @@ export class TJSONImpl implements ITJSON {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
-      plainJsonObject = await parseIncAsync(buffer);
+      plainJsonObject = await parseIncAsyncWithOptions(buffer, this.baseParseOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {

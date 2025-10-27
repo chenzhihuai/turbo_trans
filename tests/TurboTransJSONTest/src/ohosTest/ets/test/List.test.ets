@@ -47,6 +47,7 @@ import MemoryTestWithVerifyDecodingType from './performance/MemoryWithVerifyType
 import VerifyEncodingTypeTest from './arkts/VerifyEncodingType.test';
 import TraceTest from './logger/Trace.test';
 import DisableSourceReuseTest from './arkts/DisableSourceReuse.test';
+import ParseOptionTest from './arkts/ParseOption.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -70,6 +71,7 @@ export default function testsuite() {
   ArrayBufferCarrierTest();
   ContainingSendablePropertyTest();
   SendableConversionTest();
+  ParseOptionTest();
   SerializationTest();
   ITJSONTest();
   JsonNodeTest();
