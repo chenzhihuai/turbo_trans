@@ -1,0 +1,289 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
+import {
+  optional_test_pb2,
+  optional_test_pb2_message
+} from 'turbotransprotobuftest/ets/model/optional_test_pb2';
+
+export default function OptionalTest() {
+  describe('OptionalTest', () => {
+    // Defines a test suite. Two parameters are supported: test suite name and test suite function.
+    beforeAll(() => {
+      // Presets an action, which is performed only once before all test cases of the test suite start.
+      // This API supports only one parameter: preset action function.
+    })
+    beforeEach(() => {
+      // Presets an action, which is performed before each unit test case starts.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: preset action function.
+    })
+    afterEach(() => {
+      // Presets a clear action, which is performed after each unit test case ends.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: clear action function.
+    })
+    afterAll(() => {
+      // Presets a clear action, which is performed after all test cases of the test suite end.
+      // This API supports only one parameter: clear action function.
+    })
+
+    it('ConstructorAndCreateTest', 0, () => {
+      let optionalObject: optional_test_pb2 = new optional_test_pb2();
+      expect(optionalObject.optional_string_no_default).assertEqual('');
+      expect(optionalObject.optional_string_has_default).assertEqual('default_string');
+      expect(optionalObject.optional_enum_no_default).assertEqual(0);
+      expect(optionalObject.optional_enum_has_default).assertEqual(1);
+      expect(optionalObject.optional_message !== undefined).assertEqual(true);
+
+      expect(optionalObject.hasOptionalStringNoDefault()).assertEqual(false);
+      expect(optionalObject.hasOptionalStringHasDefault()).assertEqual(false);
+      expect(optionalObject.hasOptionalEnumNoDefault()).assertEqual(false);
+      expect(optionalObject.hasOptionalEnumHasDefault()).assertEqual(false);
+      expect(optionalObject.hasOptionalMessage()).assertEqual(false);
+
+      let optionalObject1: optional_test_pb2 = optional_test_pb2.create();
+      expect(optionalObject1.optional_string_no_default).assertEqual('');
+      expect(optionalObject1.optional_string_has_default).assertEqual('default_string');
+      expect(optionalObject1.optional_enum_no_default).assertEqual(0);
+      expect(optionalObject1.optional_enum_has_default).assertEqual(1);
+      expect(optionalObject1.optional_message !== undefined).assertEqual(true);
+
+      expect(optionalObject1.hasOptionalStringNoDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalStringHasDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalEnumNoDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalEnumHasDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalMessage()).assertEqual(false);
+
+      // TODO create 带参数
+    })
+
+    it('EncodeAndDecodeTest', 0, () => {
+      // TODO 编码和解码
+    })
+
+    it('toObjectTest', 0, () => {
+      let optionalObject: optional_test_pb2 = new optional_test_pb2();
+      let object: Record<string, ESObject> = optional_test_pb2.toObject(optionalObject);
+      expect(object['optional_string_no_default']).assertEqual(undefined);
+      expect(object['optional_string_has_default']).assertEqual(undefined);
+      expect(object['optional_enum_no_default']).assertEqual(undefined);
+      expect(object['optional_enum_has_default']).assertEqual(undefined);
+      expect(object['optional_message']).assertEqual(undefined);
+
+      optionalObject.optional_string_no_default = '111';
+      optionalObject.optional_string_has_default = '222';
+      optionalObject.optional_enum_no_default = 1;
+      optionalObject.optional_enum_has_default = 1;
+      let optionalNestedObject: optional_test_pb2_message = new optional_test_pb2_message();
+      optionalNestedObject.content = 'str';
+      optionalObject.optional_message = optionalNestedObject;
+
+      object = optional_test_pb2.toObject(optionalObject);
+      expect(object['optional_string_no_default']).assertEqual('111');
+      expect(object['optional_string_has_default']).assertEqual('222');
+      expect(object['optional_enum_no_default']).assertEqual(1);
+      expect(object['optional_enum_has_default']).assertEqual(1);
+      expect(object['optional_message']['content']).assertEqual('str');
+    })
+
+    it('toJSONTest', 0, () => {
+      let optionalObject: optional_test_pb2 = new optional_test_pb2();
+      let object: Record<string, ESObject> = optionalObject.toJSON();
+      expect(object['optional_string_no_default']).assertEqual(undefined);
+      expect(object['optional_string_has_default']).assertEqual(undefined);
+      expect(object['optional_enum_no_default']).assertEqual(undefined);
+      expect(object['optional_enum_has_default']).assertEqual(undefined);
+      expect(object['optional_message']).assertEqual(undefined);
+
+      optionalObject.optional_string_no_default = '111';
+      optionalObject.optional_string_has_default = '222';
+      optionalObject.optional_enum_no_default = 1;
+      optionalObject.optional_enum_has_default = 1;
+      let optionalNestedObject: optional_test_pb2_message = new optional_test_pb2_message();
+      optionalNestedObject.content = 'str';
+      optionalObject.optional_message = optionalNestedObject;
+
+      object = optionalObject.toJSON();
+      expect(object['optional_string_no_default']).assertEqual('111');
+      expect(object['optional_string_has_default']).assertEqual('222');
+      expect(object['optional_enum_no_default']).assertEqual(1);
+      expect(object['optional_enum_has_default']).assertEqual(1);
+      expect(object['optional_message']['content']).assertEqual('str');
+    })
+
+    it('fromObjectTest', 0, () => {
+      let optionalObject: optional_test_pb2 = new optional_test_pb2();
+      let object: Record<string, ESObject> = optional_test_pb2.toObject(optionalObject);
+
+      let optionalObject1: optional_test_pb2 = optional_test_pb2.fromObject(object);
+      expect(optionalObject1.optional_string_no_default).assertEqual('');
+      expect(optionalObject1.optional_string_has_default).assertEqual('default_string');
+      expect(optionalObject1.optional_enum_no_default).assertEqual(0);
+      expect(optionalObject1.optional_enum_has_default).assertEqual(1);
+      expect(optionalObject1.optional_message !== undefined).assertEqual(true);
+
+      expect(optionalObject1.hasOptionalStringNoDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalStringHasDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalEnumNoDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalEnumHasDefault()).assertEqual(false);
+      expect(optionalObject1.hasOptionalMessage()).assertEqual(false);
+
+      object['optional_string_no_default'] = '111';
+      object['optional_string_has_default'] = '222';
+      object['optional_enum_no_default'] = 1;
+      object['optional_enum_has_default'] = 1;
+      let optionalNestedObject: optional_test_pb2_message = new optional_test_pb2_message();
+      optionalNestedObject.content = 'str';
+      object['optional_message'] = optionalNestedObject;
+
+      optionalObject1 = optional_test_pb2.fromObject(object);
+      expect(optionalObject1.optional_string_no_default).assertEqual('111');
+      expect(optionalObject1.optional_string_has_default).assertEqual('222');
+      expect(optionalObject1.optional_enum_no_default).assertEqual(1);
+      expect(optionalObject1.optional_enum_has_default).assertEqual(1);
+      expect(optionalObject1.optional_message!.content).assertEqual('str');
+
+      expect(optionalObject1.hasOptionalStringNoDefault()).assertEqual(true);
+      expect(optionalObject1.hasOptionalStringHasDefault()).assertEqual(true);
+      expect(optionalObject1.hasOptionalEnumNoDefault()).assertEqual(true);
+      expect(optionalObject1.hasOptionalEnumHasDefault()).assertEqual(true);
+      expect(optionalObject1.hasOptionalMessage()).assertEqual(true);
+
+      let errObject: Record<string, ESObject>;
+      let fieldName: string = '';
+
+      errObject = {};
+      fieldName = 'optional_string_no_default';
+      errObject[fieldName] = 123;
+      try {
+        optionalObject1 = optional_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('optional_test_pb2.' + fieldName + ': string expected');
+      }
+
+      errObject = {};
+      fieldName = 'optional_string_has_default';
+      errObject[fieldName] = 123;
+      try {
+        optionalObject1 = optional_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('optional_test_pb2.' + fieldName + ': string expected');
+      }
+
+      errObject = {};
+      fieldName = 'optional_enum_no_default';
+      errObject[fieldName] = '123';
+      try {
+        optionalObject1 = optional_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('optional_test_pb2.' + fieldName + ': valid enum code expected');
+      }
+
+      errObject = {};
+      fieldName = 'optional_enum_has_default';
+      errObject[fieldName] = '123';
+      try {
+        optionalObject1 = optional_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('optional_test_pb2.' + fieldName + ': valid enum code expected');
+      }
+
+      errObject = {};
+      fieldName = 'optional_message';
+      errObject[fieldName] = 123;
+      try {
+        optionalObject1 = optional_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('optional_test_pb2.' + fieldName + ': object expected');
+      }
+
+      let nestedObject: Record<string, ESObject> = {};
+      let nestedObjectFieldName: string = '';
+
+      nestedObject = {};
+      nestedObjectFieldName = 'content'
+      nestedObject[nestedObjectFieldName] = 123;
+      errObject = {};
+      fieldName = 'optional_message';
+      errObject[fieldName] = nestedObject;
+      try {
+        optionalObject1 = optional_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('optional_test_pb2_message.' + nestedObjectFieldName + ': string expected');
+      }
+    })
+
+    it('verifyTest', 0, () => {
+      let optionalObject: optional_test_pb2 = new optional_test_pb2();
+      let res = optional_test_pb2.verify(optionalObject);
+      expect(res).assertEqual(null);
+
+      let plainObject = optional_test_pb2.toObject(optionalObject);
+      res = optional_test_pb2.verify(plainObject);
+      expect(res).assertEqual(null);
+
+      let fieldName: string = '';
+      let nestedObject: Record<string, ESObject> = {};
+      let nestedObjectFieldName = '';
+
+      plainObject = {};
+      fieldName = 'optional_string_no_default';
+      plainObject[fieldName] = 111;
+      res = optional_test_pb2.verify(plainObject);
+      expect(res).assertEqual('optional_test_pb2.' + fieldName + ': string expected');
+
+      plainObject = {};
+      fieldName = 'optional_string_has_default';
+      plainObject[fieldName] = 111;
+      res = optional_test_pb2.verify(plainObject);
+      expect(res).assertEqual('optional_test_pb2.' + fieldName + ': string expected');
+
+      plainObject = {};
+      fieldName = 'optional_enum_no_default';
+      plainObject[fieldName] = '111';
+      res = optional_test_pb2.verify(plainObject);
+      expect(res).assertEqual('optional_test_pb2.' + fieldName + ': valid enum code expected');
+
+      plainObject = {};
+      fieldName = 'optional_enum_has_default';
+      plainObject[fieldName] = '111';
+      res = optional_test_pb2.verify(plainObject);
+      expect(res).assertEqual('optional_test_pb2.' + fieldName + ': valid enum code expected');
+
+      plainObject = {};
+      fieldName = 'optional_message';
+      plainObject[fieldName] = 1111;
+      res = optional_test_pb2.verify(plainObject);
+      expect(res).assertEqual('optional_test_pb2.' + fieldName + ': object expected');
+
+      nestedObject = {};
+      nestedObjectFieldName = 'content';
+      nestedObject[nestedObjectFieldName] = 111;
+      plainObject = {};
+      fieldName = 'optional_message';
+      plainObject[fieldName] = nestedObject;
+      res = optional_test_pb2.verify(plainObject);
+      expect(res).assertEqual('optional_test_pb2.optional_test_pb2_message.' + nestedObjectFieldName + ': string expected');
+    })
+  })
+}

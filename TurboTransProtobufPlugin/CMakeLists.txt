@@ -15,7 +15,7 @@ add_subdirectory(${PROTOBUF_SRC_DIR} "${CMAKE_BINARY_DIR}/protobuf")
 # 可执行文件
 add_executable(${PLUGIN_NAME}
     src/arkts_generator.cpp
-)
+    src/pb_node.cpp)
 
 # 链接 protobuf
 target_link_libraries(${PLUGIN_NAME}

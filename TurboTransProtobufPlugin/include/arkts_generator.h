@@ -1,8 +1,26 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef ARKTS_GENERATOR_H
+#define ARKTS_GENERATOR_H
+
 #include <set>
 #include <string>
 #include <google/protobuf/compiler/scc.h>
 #include <google/protobuf/compiler/code_generator.h>
-#include "PBNode.h"
+#include "pb_node.h"
 
 namespace google {
 namespace protobuf {
@@ -37,7 +55,7 @@ struct GeneratorOptions {
     } logPattern;
 
     // 构造函数
-    GeneratorOptions() 
+    GeneratorOptions()
         : namePattern(DefaultPattern),  // 默认为默认命名模式
           sendable(true),        // 默认开启 sendable 注解
           logPattern(DefaultLog) // 默认日志级别为默认
@@ -45,7 +63,6 @@ struct GeneratorOptions {
 
     /**
      * 解析命令行选项
-     * 
      * @param options
      * @param error
      * @return
@@ -58,75 +75,75 @@ struct GeneratorOptions {
 // support JavaScript output, you can do so by registering an instance of this
 // CodeGenerator with the CommandLineInterface in your main() function.
 class Generator : public CodeGenerator {
- public:
-  Generator() {}
-  virtual ~Generator() {}
+public:
+    Generator() {}
+    virtual ~Generator() {}
 
-  Generator(const Generator&) = delete;
-  Generator& operator=(const Generator&) = delete;
+    Generator(const Generator&) = delete;
 
-  bool Generate(const FileDescriptor* file, const std::string& parameter,
-                GeneratorContext* context, std::string* error) const override {
-    *error = "Unimplemented Generate() method. Call GenerateAll() instead.";
-    return false;
-  }
+    Generator& operator=(const Generator&) = delete;
+    
+    bool Generate(const FileDescriptor* file, const std::string& parameter,
+                  GeneratorContext* context, std::string* error) const override
+    {
+        *error = "Unimplemented Generate() method. Call GenerateAll() instead.";
+        return false;
+    }
 
-  bool HasGenerateAll() const override { return true; }
-  
-  /**
-   * 生成所有 ArkTS 源文件的入口函数。
-   * 
-   * @param files
-   * @param parameter
-   * @param context
-   * @param error
-   * @return
-   */
-  bool GenerateAll(const std::vector<const FileDescriptor*>& files, const std::string& parameter,
+    bool HasGenerateAll() const override { return true; }
+
+    /**
+     * 生成所有 ArkTS 源文件的入口函数。
+     * @param files
+     * @param parameter
+     * @param context
+     * @param error
+     * @return
+     */
+    bool GenerateAll(const std::vector<const FileDescriptor*>& files, const std::string& parameter,
                    GeneratorContext* context, std::string* error) const override;
+    
+    uint64_t GetSupportedFeatures() const override { return FEATURE_PROTO3_OPTIONAL | FEATURE_SUPPORTS_EDITIONS; }
+    Edition GetMinimumEdition() const override { return Edition::EDITION_PROTO2; }
+    Edition GetMaximumEdition() const override { return Edition::EDITION_2023; }
 
-  uint64_t GetSupportedFeatures() const override { return FEATURE_PROTO3_OPTIONAL | FEATURE_SUPPORTS_EDITIONS; }
-  Edition GetMinimumEdition() const override { return Edition::EDITION_PROTO2; }
-  Edition GetMaximumEdition() const override { return Edition::EDITION_2023; }
-
- private:
+private:
     /**
      * 按依赖顺序生成所有 ArkTS 源文件。
-     * 
      * @param files
      * @param context
+     * @return
      */
-    void GenerateFilesInDepOrder(const std::vector<const FileDescriptor*>& files, GeneratorContext* context) const;
+    std::pair<std::string, std::string> GenerateFilesInDepOrder(const std::vector<const FileDescriptor*>& files,
+                                                                GeneratorContext* context) const;
     
     /**
      * 递归生成指定文件及其所有依赖文件的 ArkTS 源文件。
-     * 
      * @param file
      * @param context
      * @param all_files
      * @param generated
+     * @return
      */
-    void GenerateFileAndDeps(const FileDescriptor* file, GeneratorContext* context,
+    std::pair<std::string, std::string> GenerateFileAndDeps(const FileDescriptor* file, GeneratorContext* context,
                     std::set<const FileDescriptor*>* all_files, std::set<const FileDescriptor*>* generated) const;
     
     /**
      * 生成单个 proto 文件对应的 ArkTS 源文件。
-     * 
      * @param file
      * @param context
+     * @return
      */
-    void GenerateSingleFile(const FileDescriptor* file, GeneratorContext* context) const;
+    std::string GenerateSingleFile(const FileDescriptor* file, GeneratorContext* context) const;
     
     /**
      * 生成内置类型 `google.protobuf.Any` 的 ArkTS 实现文件。
-     * 
      * @param context
      */
     void GenerateAnyFile(GeneratorContext* context) const;
     
     /**
      * 生成单个 proto 文件的完整 ArkTS 输出内容。
-     * 
      * @param root
      * @param file
      * @return
@@ -135,7 +152,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成外部 imports（包括 collections 与依赖文件 imports）
-     * 
      * @param root
      * @param file
      */
@@ -143,7 +159,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 根据 proto 文件的 package 信息，生成对应的命名空间节点树（namespace tree）。
-     * 
      * @param root
      * @param file
      * @return
@@ -152,7 +167,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 遍历当前文件中的所有枚举类型，为每个枚举调用 GenerateEnumDefinition，输出对应的 ArkTS 枚举声明。
-     *
      * @param parent
      * @param file
      */
@@ -160,7 +174,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 根据 protobuf 的枚举描述（EnumDescriptor），输出对应的 ArkTS 枚举声明
-     * 
      * @param parent
      * @param enm
      */
@@ -168,7 +181,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成指定文件中的所有 message 类。
-     * 
      * @param parent
      * @param file
      */
@@ -182,7 +194,6 @@ class Generator : public CodeGenerator {
      *     field2?: type | undefined;
      *     ...
      *   }
-     * 
      * @param parent
      * @param msg
      */
@@ -190,7 +201,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成 ArkTS 中的 message 类定义。
-     * 
      * @param parent
      * @param msg
      */
@@ -198,7 +208,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 处理 message 中的 field
-     * 
      * @param classNode
      * @param msg
      * @param requiredFields
@@ -208,7 +217,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 根据字段类型（map、enum、repeated、required、optional）分别调用对应生成逻辑，输出成员变量及其默认值、访问器等定义。
-     * 
      * @param classNode
      * @param field
      */
@@ -216,7 +224,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 根据枚举字段的 required、optional、repeated 属性，生成对应的成员变量、getter/setter 方法及枚举值合法性检查逻辑。
-     * 
      * @param classNode
      * @param field
      */
@@ -224,7 +231,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成 repeated 类型字段的 ArkTS 成员定义代码。
-     * 
      * @param classNode
      * @param field
      */
@@ -232,7 +238,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成 optional 类型字段的 ArkTS 成员定义代码。
-     * 
      * @param classNode
      * @param field
      */
@@ -240,7 +245,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成 map 类型字段的 ArkTS 成员定义代码。
-     * 
      * @param classNode
      * @param field
      */
@@ -248,7 +252,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 构造函数生成
-     * 
      * @param classNode
      * @param msg
      * @param requiredFields
@@ -258,7 +261,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成 ArkTS 端的必填字段检查方法。该方法会在运行时验证指定对象中所有 required 字段是否已定义。
-     * 
      * @param classNode
      * @param msg
      * @param requiredFields
@@ -268,7 +270,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 该方法用于根据可选的属性对象创建并返回当前 message 类型的实例。
-     * 
      * @param classNode
      * @param msg
      */
@@ -276,17 +277,13 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成 ArkTS 端的 encode 静态方法。该方法用于将指定的 message 实例编码为 ArrayBuffer。
-     * 
      * @param classNode
      * @param msg
-     * @param requiredFields
      */
-    void GenerateEncodeMethod(PbClassNode* classNode, const Descriptor* msg,
-                                     const std::vector<const FieldDescriptor*>& requiredFields) const;
+    void GenerateEncodeMethod(PbClassNode* classNode, const Descriptor* msg) const;
     
     /**
      * 生成 decode 方法，用于解析对象。
-     * 
      * @param classNode
      * @param msg
      * @param requiredFields
@@ -295,18 +292,37 @@ class Generator : public CodeGenerator {
                                      const std::vector<const FieldDescriptor*>& requiredFields) const;
     
     /**
+     * 从 Record<string, ESObject> 类型转换为指定 messageType
+     * @param classNode
+     * @param msg
+     */
+    void GenerateFromObjectMethod(PbClassNode* classNode, const Descriptor* msg) const;
+    
+    /**
+     * 将指定 messageType 转换为 Record<string, ESObject> 类型
+     * @param classNode
+     * @param msg
+     */
+    void GenerateToObjectMethod(PbClassNode* classNode, const Descriptor* msg) const;
+    
+    /**
+     * 将当前消息对象转换为 Record<string, ESObject> 类型，可带选项
+     * @param classNode
+     * @param msg
+     */
+    void GenerateToJSONMethod(PbClassNode* classNode, const Descriptor* msg) const;
+    
+    /**
      * 为消息类型生成 `getTypeUrl` 方法，返回该消息类型的标准类型 URL。
      * 如果消息包含嵌套的消息类型，则递归构建类型 URL。
-     * 
      * @param classNode
      * @param msg
      */
     void GenerateGetTypeUrlMethod(PbClassNode* classNode, const Descriptor* msg) const;
     
     /**
-     * 生成 ArkTS 端的 verify 静态方法。该方法用于验证传入对象是否符合当前 message 的类型约束，
+     * 生成 ArkTS 端的 verify 静态方法。该方法用于验证传入的 plain object 是否符合当前 message 的类型约束，
      * 包括类型检查、必填字段检查、map/repeated/enum/message 等特殊字段的递归校验。
-     * 
      * @param classNode
      * @param msg
      */
@@ -314,7 +330,6 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成 ArkTS 端 oneof 字段的定义与访问方法。
-     * 
      * @param classNode
      * @param msg
      * @param oneOfIdx
@@ -323,14 +338,13 @@ class Generator : public CodeGenerator {
     
     /**
      * 生成当前文件的 Base64 编码 Descriptor。
-     * 
      * @param root
+     * @param file
      */
-    void GenerateDesc(PbFileNode* root) const;
+    void GenerateDesc(PbFileNode* root, const FileDescriptor* file) const;
     
     /**
      * 生成嵌套类型（包括 message 与 enum，使用 namespace 包裹）
-     * 
      * @param parent
      * @param msg
      */
@@ -341,3 +355,5 @@ class Generator : public CodeGenerator {
 } // namespace compiler
 } // namespace protobuf
 } // namespace google
+
+#endif  // ARKTS_GENERATOR_H
