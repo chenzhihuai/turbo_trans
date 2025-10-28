@@ -18,7 +18,7 @@ import { OriginalClassGenerator } from './generators/OriginalClassGenerator';
 import { SendableClassGenerator } from './generators/SendableClassGenerator';
 import { SerializerGenerator } from './generators/SerializerGenerator';
 import { ImportManager } from './shared/ImportManager';
-import { ClassAnalysis, IGeneratedFile, Logger, ITaskContext } from '../..';
+import { ClassAnalysis, IGeneratedFile, Logger, ITaskContext, GenerationContext } from '../..';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
 import { TsMorphUtil } from '../../utils/TsMorphUtil';
@@ -64,9 +64,15 @@ export class CodeGenerationService {
     const outputSourceFile = TsMorphUtil.getProject().createSourceFile(outputPath, '', { overwrite: true });
     // 生成原始类结构
     this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results);
+    const serializableGeneratorContext: (GenerationContext | string)[] = [];
     for (const classAnalysis of results) {
-      this.serializerGenerator.generate(outputSourceFile, classAnalysis, context);
+      serializableGeneratorContext.push(this.serializerGenerator.generate(outputSourceFile, classAnalysis, context));
     }
+
+    for (const content of serializableGeneratorContext) {
+      this.serializerGenerator.generateRegistration(outputSourceFile, content);
+    }
+
     // 添加导入语句
     this.importManger.getImportDeclarations().forEach((importDeclaration) => {
       outputSourceFile.addImportDeclaration({

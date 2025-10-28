@@ -20,6 +20,9 @@ import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class HandlebarsTemplateEngine {
   private serializationTemplate?: HandlebarsTemplateDelegate;
+  private serializationRegisterTemplate?: HandlebarsTemplateDelegate;
+  private readonly registerTemplatePath: string =
+    SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerRegisterTemplate.hbs');
 
   private readonly performanceTemplatePath: string =
     SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerPerformanceTemplate.hbs');
@@ -43,6 +46,16 @@ export class HandlebarsTemplateEngine {
     return template({ deserializeTemplate: templateName, ...context });
   }
 
+  renderRegister(context: GenerationContext): string {
+    const template = this.serializationRegisterTemplate;
+
+    if (!template) {
+      throw new CustomError(`Template not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
+    }
+
+    return template(context);
+  }
+
   registerTemplate(): void {
     try {
       // 性能模式反序列化模板
@@ -55,6 +68,9 @@ export class HandlebarsTemplateEngine {
 
       const commonTemplateContent = SerializationPathUtil.readFileSync(this.commonTemplatePath).toString();
       this.serializationTemplate = this.loadTemplateFromString(commonTemplateContent);
+
+      const registerTemplateContent = SerializationPathUtil.readFileSync(this.registerTemplatePath).toString();
+      this.serializationRegisterTemplate = this.loadTemplateFromString(registerTemplateContent);
     } catch (error) {
       throw new CustomError(`Failed to register template ${error instanceof Error ? error.message : String(error)}`,
         ErrorCodes.TEMPLATE_REGISTER_FAIL);
@@ -168,15 +184,15 @@ export class HandlebarsTemplateEngine {
       return false;
     }
 
-        // 条件2: No `undefined` or  `null` type property
-        if (kind === 'undefined' || kind === 'null') {
-          return false;
-        }
+    // 条件2: No `undefined` or  `null` type property
+    if (kind === 'undefined' || kind === 'null') {
+      return false;
+    }
 
-        // 条件3: No union type property - 检查是否为联合类型
-        if (kind === PropertyKind.UNION) {
-          return false;
-        }
+    // 条件3: No union type property - 检查是否为联合类型
+    if (kind === PropertyKind.UNION) {
+      return false;
+    }
 
     return true;
   }
