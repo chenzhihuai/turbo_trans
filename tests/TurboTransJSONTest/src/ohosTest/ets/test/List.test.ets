@@ -48,6 +48,7 @@ import VerifyEncodingTypeTest from './arkts/VerifyEncodingType.test';
 import TraceTest from './logger/Trace.test';
 import DisableSourceReuseTest from './arkts/DisableSourceReuse.test';
 import ParseOptionTest from './arkts/ParseOption.test';
+import MultiThreadTest from './arkts/MultiThread.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -75,6 +76,7 @@ export default function testsuite() {
   SerializationTest();
   ITJSONTest();
   JsonNodeTest();
+  MultiThreadTest();
 
   // ---- performance ----
   YYJSONPerformanceTest();
