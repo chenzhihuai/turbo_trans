@@ -14,21 +14,42 @@
  */
 import { TJSON } from '@hadss/turbo-trans-json';
 import { describe, expect, it } from '@ohos/hypium';
-import { Tier0 } from '../../../../main/ets/model/sendable/containingsendableproperty/Tier0';
+import { Tier0 } from 'turbotransjsontest/ets/model/sendable/containingsendableproperty/Tier0';
 import { Tier1 } from '../../../../main/ets/model/sendable/containingsendableproperty/Tier1';
 import { Tier2 } from '../../../../main/ets/model/sendable/containingsendableproperty/Tier2';
+import {
+  WillBeSendableGenericPropertyHolder
+} from 'turbotransjsontest/ets/model/sendable/containingsendableproperty/WillBeSendableGenericPropertyHolder';
 
 export default function ContainingSendablePropertyTest() {
   describe('ContainingSendablePropertyTest', () => {
-    const hmjson = TJSON;
 
-    it('codecTier0', 0, () => {
-      const source = new Tier0('Tier0', new Tier1('Tier1', new Tier2('Tier2')));
-      const encoded = hmjson.encodeToString(source);
-      expect(encoded).assertEqual('{"name":"Tier0","tier1":{"name":"tier1","tier2":{"name":"tier2"}}}');
+    const tjson = TJSON;
+
+    it('trans_containingSendableProperty', 0, () => {
+      const sourceTier2 = new Tier2('Tier2'); // This is a sendable object.
+      const sourceTier1 = new Tier1('Tier1', sourceTier2); // This is a sendable object.
+      const source = new Tier0('Tier0', sourceTier1); // This is generate-sendable object.
+      const encoded = tjson.encodeToString(source);
+
+      const decoded = tjson.decodeFromString<Tier0>(encoded, Tier0);
+      expect(decoded.name).assertEqual('Tier0');
+      expect(decoded.tier1.name).assertEqual('Tier1');
+      expect(decoded.tier1.tier2.name).assertEqual('Tier2');
     });
 
-    // todo by 叶宁 补充用例
+    it('trans_containingSendablePropertyInGenericParameter', 0, () => {
+      const sourceTier2 = new Tier2('Tier2'); // This is a sendable object.
+      const sourceTier1 = new Tier1('Tier1', sourceTier2); // This is a sendable object.
+      const source = new WillBeSendableGenericPropertyHolder<Tier1>(sourceTier1); // This is generate-sendable object.
+      const encoded = tjson.encodeToString<WillBeSendableGenericPropertyHolder<Tier1>>(
+        source, { classKey: WillBeSendableGenericPropertyHolder, genericTypes: [Tier1] });
+
+      const decoded = tjson.decodeFromString<WillBeSendableGenericPropertyHolder<Tier1>>(
+        encoded, { classKey: WillBeSendableGenericPropertyHolder, genericTypes: [Tier1] });
+      expect(decoded.prop.name).assertEqual('Tier1');
+      expect(decoded.prop.tier2.name).assertEqual('Tier2');
+    });
 
   });
 }
