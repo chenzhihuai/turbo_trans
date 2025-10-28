@@ -1,6 +1,11 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "sourceOption": {
+      "workers": [
+        "./src/main/ets/workers/SendableWorker.ets"
+      ]
+    }
   },
   "buildOptionSet": [
     {
@@ -21,13 +26,17 @@
     {
       "name": "default",
       "source": {
-        "sourceRoots": ['./src/generated']
+        "sourceRoots": [
+          './src/generated'
+        ]
       }
     },
     {
       "name": "ohosTest",
       "source": {
-        "sourceRoots": ['./src/generated']
+        "sourceRoots": [
+          './src/generated'
+        ]
       }
     }
   ]

@@ -18,17 +18,14 @@ import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { socket } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { SendableTestClass } from '../../model/sendableCase/SendableTestClass';
 import { collections, taskpool } from '@kit.ArkTS';
 import { createConnect, startRequest } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @Concurrent
-function createConnectTaskFunc(sendableObj: SendableTestClass) {
+function createConnectTaskFunc(serializableTestObjNew: SerializableTestClass) {
   let tcpServer: socket.TCPSocketServer = socket.constructTCPSocketServerInstance();
-  const serializableObj: SerializableTestClass =
-    new SerializableTestClass(sendableObj.name, sendableObj.age, sendableObj.sex, sendableObj.arr);
-  createConnect(tcpServer,8081,serializableObj);
+  createConnect(tcpServer,8081,serializableTestObjNew);
   taskpool.Task.sendData('success');
 }
 
@@ -46,9 +43,9 @@ export default struct ComprehensiveUsePage {
   @Local logString: string = '';
   @Local serializableTestObj: SerializableTestClass =
     new SerializableTestClass('manger', 18, 'woman', new collections.Array<number>(4, 5, 6));
-  private sendableObj: SendableTestClass =
-    new SendableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
-  private createConnectTask: taskpool.Task = new taskpool.Task(createConnectTaskFunc, this.sendableObj);
+  private serializableTestObjNew: SerializableTestClass =
+    new SerializableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
+  private createConnectTask: taskpool.Task = new taskpool.Task(createConnectTaskFunc, this.serializableTestObjNew);
   private requestTask: taskpool.Task = new taskpool.Task(requestTaskFunc);
 
   build() {

@@ -19,7 +19,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
  * @brief A simple data class for demonstrating @SerialName annotation.
  */
 
-@Serializable()
+@Serializable({generateSendable:true})
 // @ObservedV2
 export class SerializableTestClass {
   public name: string;
