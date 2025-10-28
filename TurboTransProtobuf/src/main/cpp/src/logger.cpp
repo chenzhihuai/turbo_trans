@@ -13,22 +13,15 @@
  * limitations under the License.
  */
 
+#include "logger.h"
 #include "hilog/log.h"
 #include <cstdarg>
-#include <cstdint>
-#include <cstdio>
-void ProtobufLog(LogLevel loglevel, const char *tag, const char *filename, int32_t line, const char *format, ...) {
-  if (filename == nullptr) {
-    filename = "<unknown>";
-  }
-  const int max_length = 2048;
-  char content[max_length] = {0};
+#include <string>
+// code: ,msg:
+void turbo_trans::logger::ProtobufErrorLog(LogLevel loglevel, const char *filename, const char *format, ...) {
   va_list arg;
   va_start(arg, format);
-  int count = vsnprintf(content, max_length - 1, format, arg);
+  std::string full_format = "[" + std::string(filename) + ":%{public}d] code:%{public}d msg: " + format;
+  OH_LOG_VPrint(LOG_APP, loglevel, LOG_DOMAIN, PROTOBUF_TAG, full_format.c_str(), arg);
   va_end(arg);
-  if (count == -1) {
-    OH_LOG_Print(LOG_APP, loglevel, LOG_DOMAIN, tag, "[%{public}s:%{public}d] <illegal log format>\n", filename, line);
-  }
-  OH_LOG_Print(LOG_APP, loglevel, LOG_DOMAIN, tag, "[%{public}s:%{public}d] %{public}s\n", filename, line, content);
 }

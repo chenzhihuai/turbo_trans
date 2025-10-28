@@ -17,7 +17,8 @@ import { HMRouter } from '@hadss/hmrouter';
 import { encode } from '@hadss/turbo-trans-protobuf';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { getRepeatedTestPb3DecodeRes } from 'libprotobufsample.so';
-import { Isingular_test_pb3, singular_test_pb3, singular_test_pb3_message } from '../../../proto/singular_test_pb3';
+import { Irepeated_test_pb3, repeated_test_pb3_message } from '../../../proto/repeated_test_pb3';
+import { util } from '@kit.ArkTS';
 
 @HMRouter({ pageUrl: PageRouteConstants.BASIC_PROTOBUF_CPP_DECODE })
 @Component
@@ -25,22 +26,23 @@ export default struct ProtobufEncode {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '基础类型序列化';
   @State logString: string = '';
-  @State encodeRes: ArrayBuffer | undefined = undefined;
+  encodeRes: ArrayBuffer | undefined = undefined;
 
-  aboutToAppear(): void {
-    let message: Isingular_test_pb3 =
-      new singular_test_pb3({
-        singular_string_no_default: "123",
-        singular_bytes_no_default: new Uint8Array([12, 34, 5]),
-        singular_enum_no_default: 1,
-        singular_message: new singular_test_pb3_message({ content: "345" })
-      });
+  async aboutToAppear(): Promise<void> {
+    let message: Irepeated_test_pb3 = {
+      repeated_string: ["abc", "def"],
+      repeated_bytes: [new Uint8Array([12, 3, 5, 2]), new Uint8Array([4, 2, 4, 2, 3, 4])],
+      repeated_enum: [2, 1, 1, 0],
+      repeated_message: [new repeated_test_pb3_message({ content: "test" }),
+        new repeated_test_pb3_message({ content: "demo" })]
+    }
+    await import("../../../proto/repeated_test_pb3");
     console.log("begin encode native");
-    let res = encode(message, "singular_test_pb3");
+    let res = encode(message, "repeated_test_pb3");
     this.encodeRes = res;
-    this.logString = JSON.stringify(res);
-    import("../../../proto/required_test_pb2");
-    import("../../../proto/singular_test_pb3");
+    let decoder = util.TextDecoder.create("utf-8");
+    let decodeStr = decoder.decodeToString(new Uint8Array(res));
+    this.logString = decodeStr;
   }
 
   build() {

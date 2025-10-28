@@ -43,12 +43,18 @@ class ConverterSingleton {
   using JsToMessageFunction = std::function<bool(const napi_env, google::protobuf::Message *,
                                                  const google::protobuf::FieldDescriptor *, napi_value, bool)>;
   // key=>Type ,value 转换方法
-  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> jsToMessageFunctionMap;
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> js_to_message_function_map;
 
   using MessageToJsFunction = std::function<bool(const napi_env, const google::protobuf::Message *,
                                                  const google::protobuf::FieldDescriptor *, napi_value *, int32_t)>;
 
-  std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> messageToJsFunctionMap;
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> message_to_js_function_map;
+
+  using GetFieldDescriptorFunction =
+      std::function<bool(const google::protobuf::Descriptor *desc, const std::string &property_name,
+                              const google::protobuf::FieldDescriptor *&field)>;
+  std::vector<GetFieldDescriptorFunction> get_field_descriptor_function_vec;
+
 
   public:
   static ConverterSingleton &getInstance();
@@ -76,6 +82,13 @@ class ConverterSingleton {
   std::string PropertyToMessage(std::string propertyName);
 
   /**
+   * 根据名称获取field
+   * @param propertyName
+   * @return
+   */
+  bool GetFieldDescriptorByName(const google::protobuf::Descriptor *desc, std::string propertyName,
+                                const google::protobuf::FieldDescriptor *&field);
+  /**
    * message类型转换为js，比如在pb中定义的是var关键字，在ets中生成的结果是PB_var,需要将var的值赋值给PB_var,输入是var，输出是PB_var
    * @param propertyName
    * @return
@@ -85,13 +98,14 @@ class ConverterSingleton {
    * 获取map
    * @return
    */
-  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> &getJsToMessageFunctionMap() {
-    return jsToMessageFunctionMap;
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> &GetJsToMessageFunctionMap() {
+    return js_to_message_function_map;
   }
 
-  std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> &getMessageToJsFunctionMap() {
-    return messageToJsFunctionMap;
+  std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> &GetMessageToJsFunctionMap() {
+    return message_to_js_function_map;
   }
+  std::vector<GetFieldDescriptorFunction> &GetFieldDescriptorFunctionVec() { return get_field_descriptor_function_vec; }
 };
 
 

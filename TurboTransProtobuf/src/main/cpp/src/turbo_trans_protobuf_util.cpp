@@ -65,7 +65,6 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_cal
   void *data_ptr = nullptr;
   size_t data_length = 0;
   turbo_trans::napi_util::GetArrayBuffer(env, args[0], &data_ptr, &data_length);
-
   std::string namespace_str;
   turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
 
@@ -77,7 +76,7 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_cal
   }
   const google::protobuf::Message *prototype =
       protobuf_util::DynamicMessageFactorySingleton::GetInstance()->GetPrototype(msg_desc);
-  google::protobuf::Message *msg = prototype->New();
+  std::unique_ptr<google::protobuf::Message> msg(prototype->New());
   if (!msg->ParseFromArray(data_ptr, data_length)) {
     std::string error = msg->InitializationErrorString();
     if (!error.empty()) {
@@ -90,7 +89,7 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_cal
   }
   protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
   napi_value res = nullptr;
-  bool success = instance.MessageToJs(env, msg, &res);
+  bool success = instance.MessageToJs(env, msg.get(), &res);
   if (!success) {
     LOGE("message to js error");
   }
@@ -116,24 +115,22 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Encode(napi_env env, napi_cal
 
   const google::protobuf::Message *prototype =
       protobuf_util::DynamicMessageFactorySingleton::GetInstance()->GetPrototype(msg_desc);
-  google::protobuf::Message *msg = prototype->New();
+  std::unique_ptr<google::protobuf::Message> msg(prototype->New());
   protobuf_util::ConverterSingleton &instance = protobuf_util::ConverterSingleton::getInstance();
 
-  instance.JsToMessage(env, args[0], msg);
+  instance.JsToMessage(env, args[0], msg.get());
   LOGD("msg is %{public}s", msg->DebugString().c_str());
 
-  size_t serialized_size = msg->ByteSizeLong();
-  void *buffer = malloc(sizeof(uint8_t) * serialized_size);
-  bool serialize_status = msg->SerializeToArray(buffer, serialized_size);
-  if (!serialize_status) {
-    LOGE("msg SerializeToArray error");
-    return nullptr;
-  }
+size_t serialized_size = msg->ByteSizeLong();
   void *arr_buf_ptr = nullptr;
   napi_value arraybuffer = nullptr;
   napi_create_arraybuffer(env, serialized_size, &arr_buf_ptr, &arraybuffer);
+ 
+  bool serialize_status = msg->SerializeToArray(static_cast<char*>(arr_buf_ptr),serialized_size);
+  if (!serialize_status) {
+    return nullptr;
+  }
   if (arr_buf_ptr != nullptr) {
-    memcpy(arr_buf_ptr, buffer, serialized_size);
     return arraybuffer;
   } else {
     return nullptr;

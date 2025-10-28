@@ -15,22 +15,34 @@
 
 #ifndef TURBO_TRANS_LOGGER_H
 #define TURBO_TRANS_LOGGER_H
-namespace turbo_trans {
-namespace logger{
+#include <string>
 #include "hilog/log.h"
 #include <cstdint>
-
-void ProtobufLog(LogLevel loglevel, const char *tag, const char *filename, int32_t line, const char *format, ...) ;
-
+namespace turbo_trans {
+namespace logger {
 
 #define PROTOBUF_TAG "TURBO_TRANS_PROTOBUF_TAG"
 #define APP_LOG_DOMAIN 0x00D00
 
-#define LOGE(...) ((void)OH_LOG_Print(LOG_APP,LOG_ERROR,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
-#define LOGI(...) ((void)OH_LOG_Print(LOG_APP,LOG_INFO,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
-#define LOGW(...) ((void)OH_LOG_Print(LOG_APP,LOG_WARN,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
-#define LOGD(...) ((void)OH_LOG_Print(LOG_APP,LOG_DEBUG,APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
-}// namespace logger
+void ProtobufErrorLog(LogLevel loglevel, const char *filename, const char *format, ...);
+template <typename... Args>
+void ProtobufLog(LogLevel loglevel, const char *filename, int32_t line, int32_t error_code, const std::string &format,
+                 Args &&...args) {
+  if (filename == nullptr) {
+    filename = "<unknown>";
+  }
+  turbo_trans::logger::ProtobufErrorLog(loglevel, filename, format.c_str(), line, error_code,
+                                        std::forward<Args>(args)...);
+}
+
+#define LOG_E(error_code, format, arg...)                                                                              \
+  turbo_trans::logger::ProtobufLog(LOG_ERROR, __FILE_NAME__, __LINE__, error_code, format, ##arg)
+
+#define LOGE(...) ((void)OH_LOG_Print(LOG_APP, LOG_ERROR, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+#define LOGI(...) ((void)OH_LOG_Print(LOG_APP, LOG_INFO, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+#define LOGW(...) ((void)OH_LOG_Print(LOG_APP, LOG_WARN, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+#define LOGD(...) ((void)OH_LOG_Print(LOG_APP, LOG_DEBUG, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
+} // namespace logger
 } // namespace turbo_trans
 
 

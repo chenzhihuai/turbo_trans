@@ -18,25 +18,25 @@
 #include "napi_util.h"
 
 napi_status turbo_trans::napi_util::GetDouble(napi_env env, napi_value arg, double *value) {
-  napi_valuetype value_type = napi_undefined;
-  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
-  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
+//  napi_valuetype value_type = napi_undefined;
+//  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
+//  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
   CHECK_NAPI_STATUS(napi_get_value_double(env, arg, value), "Failed to get double type");
   return napi_ok;
 }
 napi_status turbo_trans::napi_util::GetFloat(napi_env env, napi_value arg, float *value) {
-  napi_valuetype value_type = napi_undefined;
-  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
-  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
+//  napi_valuetype value_type = napi_undefined;
+//  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
+//  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
   double double_value;
   CHECK_NAPI_STATUS(napi_get_value_double(env, arg, &double_value), "Failed to get double type");
   *value = static_cast<float>(double_value);
   return napi_ok;
 }
 napi_status turbo_trans::napi_util::GetInt32(napi_env env, napi_value arg, int32_t *value) {
-  napi_valuetype value_type = napi_undefined;
-  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
-  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
+//  napi_valuetype value_type = napi_undefined;
+//  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
+//  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
   CHECK_NAPI_STATUS(napi_get_value_int32(env, arg, value), "Failed to get int32 type");
   return napi_ok;
 }
@@ -55,9 +55,9 @@ napi_status turbo_trans::napi_util::GetInt64(napi_env env, napi_value arg, int64
   return napi_ok;
 }
 napi_status turbo_trans::napi_util::GetUInt32(napi_env env, napi_value arg, uint32_t *value) {
-  napi_valuetype value_type = napi_undefined;
-  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
-  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
+//  napi_valuetype value_type = napi_undefined;
+//  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
+//  CHECK_COND(value_type == napi_number, napi_number_expected, "Type is not as expected number");
   CHECK_NAPI_STATUS(napi_get_value_uint32(env, arg, value), "Failed to get uint32 type");
   return napi_ok;
 }
@@ -79,16 +79,16 @@ napi_status turbo_trans::napi_util::GetUInt64(napi_env env, napi_value arg, uint
 }
 
 napi_status turbo_trans::napi_util::GetBool(napi_env env, napi_value arg, bool *value) {
-  napi_valuetype value_type = napi_undefined;
-  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
-  CHECK_COND(value_type == napi_boolean, napi_boolean_expected, "Type is not as expected bool");
+//  napi_valuetype value_type = napi_undefined;
+//  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
+//  CHECK_COND(value_type == napi_boolean, napi_boolean_expected, "Type is not as expected bool");
   CHECK_NAPI_STATUS(napi_get_value_bool(env, arg, value), "Failed to get bool type");
   return napi_ok;
 }
 napi_status turbo_trans::napi_util::GetStringUtf8(napi_env env, napi_value arg, std::string *value) {
-  napi_valuetype value_type = napi_undefined;
-  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
-  CHECK_COND(value_type == napi_string, napi_string_expected, "Type is not as expected string");
+//  napi_valuetype value_type = napi_undefined;
+//  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
+//  CHECK_COND(value_type == napi_string, napi_string_expected, "Type is not as expected string");
   size_t result_length;
   CHECK_NAPI_STATUS(napi_get_value_string_utf8(env, arg, nullptr, 0, &result_length), "Failed to get string type");
   value->resize(result_length);
@@ -99,10 +99,10 @@ napi_status turbo_trans::napi_util::GetStringUtf8(napi_env env, napi_value arg, 
 
 napi_status turbo_trans::napi_util::GetUint8Array(napi_env env, napi_value arg, size_t *length, void **data,
                                                   napi_value *arraybuffer, size_t *byte_offset) {
-  napi_valuetype value_type = napi_undefined;
-  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
-  bool isTypeArray = false;
-  CHECK_NAPI_STATUS(napi_is_typedarray(env, arg, &isTypeArray), "napi value is not a type array");
+//  napi_valuetype value_type = napi_undefined;
+//  CHECK_NAPI_STATUS(napi_typeof(env, arg, &value_type), "Failed to get type");
+//  bool isTypeArray = false;
+//  CHECK_NAPI_STATUS(napi_is_typedarray(env, arg, &isTypeArray), "napi value is not a type array");
 
   napi_typedarray_type array_type;
   CHECK_NAPI_STATUS(napi_get_typedarray_info(env, arg, &array_type, length, data, arraybuffer, byte_offset),
