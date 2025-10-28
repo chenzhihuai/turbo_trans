@@ -343,6 +343,46 @@ bool JsToMessageMap(const napi_env env, google::protobuf::Message *msg,
     return true;
 }
 
+bool JsToMessageOther(const napi_env env, google::protobuf::Message *msg, napi_value value, std::string propName, std::string propNameCover) {
+    if ((propNameCover == "") || (propNameCover[0] != '_')) {
+        return false;
+    }
+    std::string fieldStr = propNameCover.substr(1); // remove '_'的字串
+    const google::protobuf::Descriptor *desc = msg->GetDescriptor();
+    const google::protobuf::FieldDescriptor *field = desc->FindFieldByName(fieldStr);
+    if (field == nullptr) {
+        return false;
+    }
+
+    napi_value prop_value;
+    CHECK_COND(napi_get_named_property(env, value, propName.c_str(), &prop_value) == napi_ok, false,
+               "JsToMessageOther, Failed to get property value ,property name is %{public}s", propName.c_str());
+    
+    napi_valuetype type;
+    napi_status status = napi_typeof(env, prop_value, &type);
+    if (status != napi_ok) {
+        LOGI("JsToMessageOther, napi_typeof error");
+        return false;
+    }
+    if (type == napi_undefined) {
+        LOGI("JsToMessageOther, type is undefined");
+        return false; // ignore
+    }
+
+    turbo_trans::protobuf_util::ConverterSingleton &instance = turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+    auto map = instance.getJsToMessageFunctionMap();
+
+    auto file_type = field->type();
+    auto it = map.find(file_type);
+    if (it == map.end()) {
+        LOGW("JsToMessageOther, not exist cover js to message function ,type is %{public}d", file_type);
+        return false;
+    }
+    auto func = map[file_type];
+    bool success = func(env, msg, field, prop_value, false);
+    return success;
+}
+
 bool JsToMessageMessage(const napi_env env, google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
     turbo_trans::protobuf_util::ConverterSingleton &instance = turbo_trans::protobuf_util::ConverterSingleton::getInstance();
@@ -637,6 +677,16 @@ bool MessageToJsMessageMap(const napi_env env, const google::protobuf::Message *
     return true;
 }
 
+bool MessageToJsMessageOneOf(const napi_env env, const google::protobuf::Message *msg,
+                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
+    turbo_trans::protobuf_util::ConverterSingleton &instance =
+        turbo_trans::protobuf_util::ConverterSingleton::getInstance();
+    const google::protobuf::Message *nextMsg = &(msg->GetReflection()->GetMessage(*msg, field));
+    instance.MessageToJs(env, nextMsg, value);
+    
+    return true;
+}
+
 bool MessageToJsMessage(const napi_env env, const google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
     auto *reflection = msg->GetReflection();
@@ -644,6 +694,9 @@ bool MessageToJsMessage(const napi_env env, const google::protobuf::Message *msg
         field->containing_oneof() != nullptr || field->full_name() == "inner_person_") {
         if (field->is_map()) {
             MessageToJsMessageMap(env, msg, field, value);
+        }
+        if (field->containing_oneof() != nullptr) {
+            bool success = MessageToJsMessageOneOf(env, msg, field, value);
         }
         return true;
     }
@@ -724,6 +777,22 @@ turbo_trans::protobuf_util::ConverterSingleton &turbo_trans::protobuf_util::Conv
   return instance;
 }
 
+bool MessageToJsIsOneOf(const google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field) {
+    if (field->containing_oneof() == nullptr) {
+        return false;
+    }
+    const google::protobuf::OneofDescriptor* oneOfdesc = field->containing_oneof();
+    const google::protobuf::Reflection *reflection = msg->GetReflection();
+    const google::protobuf::FieldDescriptor* setField = reflection->GetOneofFieldDescriptor(*msg, oneOfdesc);
+    if (setField == nullptr) {
+        return false;
+    }
+    if (setField->name() == field->name()) {
+        return false;
+    }
+    return true;
+}
+
 bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, const google::protobuf::Message *msg,
                                                                  napi_value *value) {
     const google::protobuf::Descriptor *desc = msg->GetDescriptor();
@@ -739,6 +808,9 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
     auto map = instance.getMessageToJsFunctionMap();
     for (int32_t i = 0; i < desc->field_count(); i++) {
         const google::protobuf::FieldDescriptor *field = desc->field(i);
+        if (MessageToJsIsOneOf(msg, field)) {
+            continue;
+        }
         absl::string_view field_name = field->name();
         std::string prop_name_cover_str = PropertyToJs(std::move(std::string(field_name)));
         LOGD("parse name is %{public}s ", prop_name_cover_str.c_str());
@@ -789,7 +861,7 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
     for(const auto &s:value_key_vec) {
         c_str_vec.push_back(s.c_str());
     }
-    napi_create_object_with_named_properties(env, value, desc->field_count(), c_str_vec.data(), value_vec.data());
+    napi_create_object_with_named_properties(env, value, c_str_vec.size(), c_str_vec.data(), value_vec.data());
 
     return true;
 }
@@ -824,6 +896,7 @@ bool turbo_trans::protobuf_util::ConverterSingleton::JsToMessage(napi_env env, n
         } else if (desc->FindFieldByName(prop_name_str)) {
             field = desc->FindFieldByName(prop_name_str);
         } else {
+            JsToMessageOther(env, msg, value, prop_name_str, prop_name_cover_str);
             continue;
         }
         napi_value prop_value;
