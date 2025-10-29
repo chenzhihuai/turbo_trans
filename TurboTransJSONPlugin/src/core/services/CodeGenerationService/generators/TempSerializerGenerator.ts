@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import { IndentationText, Project, QuoteKind, SourceFile } from 'ts-morph';
-import { ITaskContext, ClassAnalysis, StringConstants, PropertyKind, InterfaceAnalysis } from '../../..';
+import { SourceFile } from 'ts-morph';
+import { ITaskContext, ClassAnalysis, StringConstants, InterfaceAnalysis } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { SerializerGenerator } from './SerializerGenerator';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
@@ -105,14 +105,38 @@ export class TempSerializerGenerator {
   private registerImports(classAnalysis: ClassAnalysis | InterfaceAnalysis, importManager: ImportManager) {
     // 注册源文件导入
     importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
+    // 拷贝源文件导入
+    let sourceFile: SourceFile;
+    if ((classAnalysis as ClassAnalysis).originalClass) {
+      sourceFile = (classAnalysis as ClassAnalysis).originalClass!.getSourceFile();
+    } else {
+      sourceFile = (classAnalysis as InterfaceAnalysis).originalInterface!.getSourceFile();
+    }
 
-    classAnalysis.properties.forEach((property) => {
-      if (
-        [PropertyKind.COLLECTIONS_ARRAY, PropertyKind.COLLECTIONS_MAP, PropertyKind.COLLECTIONS_SET].includes(
-          property.type.kind
-        )
-      ) {
-        importManager.registerArkTSImports(['collections']);
+    sourceFile.getSourceFile().getImportDeclarations().forEach(importDecl => {
+      const specifier = importDecl.getModuleSpecifierValue();
+      const names = importDecl.getNamedImports().map((names) => names.getName());
+      const defaultImport = importDecl.getDefaultImport();
+      const originalDir = SerializationPathUtil.dirname(classAnalysis.sourceFilePath);
+
+      const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
+      if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
+        // 路径存在，使用模块化路径计算
+        const importOriginAbsWithExt = importOriginAbs + '.ets';
+        names.forEach((name) => {
+          importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
+        });
+        if (defaultImport) {
+          importManager.registerDefaultImport(importOriginAbsWithExt, defaultImport.getText());
+        }
+      } else {
+        // 不存在该路径，说明可能为包名，暂时不动
+        names.forEach((name) => {
+          importManager.registerCustomImport(specifier, name);
+        });
+        if (defaultImport) {
+          importManager.registerDefaultImport(specifier, defaultImport.getText());
+        }
       }
     });
   }
@@ -125,6 +149,12 @@ export class TempSerializerGenerator {
         fileInfo.sourceFile.addImportDeclaration({
           moduleSpecifier: importDeclaration.specifier,
           namedImports: [...new Set(importDeclaration.names)]
+        });
+      });
+      fileInfo.importManager.getDefaultImport().forEach((importDeclaration) => {
+        fileInfo.sourceFile.addImportDeclaration({
+          moduleSpecifier: importDeclaration.specifier,
+          defaultImport: importDeclaration.name
         });
       });
       // 格式化代码
