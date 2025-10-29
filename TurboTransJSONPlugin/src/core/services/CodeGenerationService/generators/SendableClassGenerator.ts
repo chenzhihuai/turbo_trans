@@ -20,6 +20,7 @@ import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
+import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
@@ -271,6 +272,33 @@ export class SendableClassGenerator {
     if (needsCollections) {
       importManager.registerArkTSImports(['collections']);
     }
+    // 3. 拷贝源文件导入
+    result.originalClass?.getSourceFile().getImportDeclarations().forEach(importDecl => {
+      const specifier = importDecl.getModuleSpecifierValue();
+      const names = importDecl.getNamedImports().map((names) => names.getName());
+      const defaultImport = importDecl.getDefaultImport();
+      const originalDir = SerializationPathUtil.dirname(result.sourceFilePath);
+
+      const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
+      if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
+        // 路径存在，使用模块化路径计算
+        const importOriginAbsWithExt = importOriginAbs + '.ets';
+        names.forEach((name) => {
+          importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
+        });
+        if (defaultImport) {
+          importManager.registerDefaultImport(importOriginAbsWithExt, defaultImport.getText());
+        }
+      } else {
+        // 不存在该路径，说明可能为包名，暂时不动
+        names.forEach((name) => {
+          importManager.registerCustomImport(specifier, name);
+        });
+        if (defaultImport) {
+          importManager.registerDefaultImport(specifier, defaultImport.getText());
+        }
+      }
+    });
   }
 
   private convertConstructorParameterTypes(classDecl: ClassDeclaration, result: ClassAnalysis): void {

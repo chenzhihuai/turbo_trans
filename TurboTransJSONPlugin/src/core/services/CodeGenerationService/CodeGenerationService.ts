@@ -82,6 +82,12 @@ export class CodeGenerationService {
         namedImports: [...new Set(importDeclaration.names)]
       });
     });
+    this.importManger.getDefaultImport().forEach((importDeclaration) => {
+      outputSourceFile.addImportDeclaration({
+        moduleSpecifier: importDeclaration.specifier,
+        defaultImport: importDeclaration.name
+      });
+    });
     // 格式化代码
     outputSourceFile.formatText();
     // 保存文件
@@ -129,6 +135,12 @@ export class CodeGenerationService {
       sendableSourceFile.addImportDeclaration({
         moduleSpecifier: importDeclaration.specifier,
         namedImports: [...new Set(importDeclaration.names)]
+      });
+    });
+    sendableImportManager.getDefaultImport().forEach((importDeclaration) => {
+      sendableSourceFile.addImportDeclaration({
+        moduleSpecifier: importDeclaration.specifier,
+        defaultImport: importDeclaration.name
       });
     });
     sendableSourceFile.formatText();

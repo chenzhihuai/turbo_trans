@@ -25,6 +25,7 @@ interface ImportInfo {
 
 export class ImportManager {
   private imports: Map<string, ImportInfo> = new Map();
+  private defaultImports: Map<string, string> = new Map();
   // 跟踪类型名称到模块路径的映射，用于去重
   private typeToModulePath: Map<string, string> = new Map();
   // 路径映射器
@@ -93,6 +94,14 @@ export class ImportManager {
     }
   }
 
+  registerDefaultImport(modulePath: string, importedName: string): void {
+    if (this.defaultImports.has(modulePath)) {
+      return;
+    }
+
+    this.defaultImports.set(modulePath, importedName);
+  }
+
   /**
    * 判断是否为模块化路径（不以 . 或 / 开头，不是 @开头的包名）
    */
@@ -131,6 +140,14 @@ export class ImportManager {
       imports.push({ specifier: specifier, names: infos.importedNames });
     }
     return imports;
+  }
+
+  getDefaultImport(): Array<{ specifier: string, name: string }> {
+    const defaultImports: Array<{ specifier: string, name: string }> = [];
+    for (const [specifier, info] of this.defaultImports) {
+      defaultImports.push({ specifier: specifier, name: info });
+    }
+    return defaultImports;
   }
 
   clear(): void {

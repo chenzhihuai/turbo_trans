@@ -81,8 +81,8 @@ export class SerializerGenerator {
 
   /**
    * 生成注册语句
-   * @param result
-   * @param context
+   * @param sourceFile
+   * @param content
    */
   generateRegistration(sourceFile: SourceFile, content: GenerationContext | string): void {
     // 添加到源文件
@@ -153,12 +153,26 @@ export class SerializerGenerator {
       this.registerPropertyImports(property.type.dependencies);
     }
 
+    const baseClass = result.inheritance.baseClassAnalysis
     // 注册继承类导入
-    if (result.inheritance.baseClassAnalysis &&
-      result.inheritance.baseClassAnalysis.sourceFilePath !== result.sourceFilePath) {
-      this.importManager.registerCustomTypeImport(result.inheritance.baseClassAnalysis.sourceFilePath,
-        result.inheritance.baseClassAnalysis.className);
+    if (baseClass && baseClass.sourceFilePath !== result.sourceFilePath) {
+      // 导入继承的类
+      this.importManager.registerCustomTypeImport(baseClass.sourceFilePath, baseClass.className);
+
+      // 导入继承类中属性需要的导入
+      baseClass.ownProperties.forEach(property => {
+        this.registerInheritancePropertyImports(property.type.dependencies);
+      });
     }
+  }
+
+  private registerInheritancePropertyImports(dependencies: TypeDependency[]): void {
+    dependencies.forEach((dependency: TypeDependency) => {
+      const source = dependency.source;
+      if (source.type === 'local') {
+        this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
+      }
+    });
   }
 
   private registerPropertyImports(dependencies: TypeDependency[]): void {
