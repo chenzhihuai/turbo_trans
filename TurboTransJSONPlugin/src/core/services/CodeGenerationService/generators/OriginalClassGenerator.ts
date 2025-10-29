@@ -81,6 +81,7 @@ export class OriginalClassGenerator {
     importDeclarations.forEach((importDecl) => {
       const specifier = importDecl.getModuleSpecifierValue();
       const names = importDecl.getNamedImports().map((names) => names.getName());
+      const defaultImport = importDecl.getDefaultImport();
 
       const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
       if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
@@ -89,11 +90,17 @@ export class OriginalClassGenerator {
         names.forEach((name) => {
           this.importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
         });
+        if (defaultImport) {
+          this.importManager.registerDefaultImport(importOriginAbsWithExt, defaultImport.getText());
+        }
       } else {
         // 不存在该路径，说明可能为包名，暂时不动
         names.forEach((name) => {
           this.importManager.registerCustomImport(specifier, name);
         });
+        if (defaultImport) {
+          this.importManager.registerDefaultImport(specifier, defaultImport.getText());
+        }
       }
       // 先删除源文件导入，统一注册到importManger中处理
       importDecl.remove();
@@ -233,14 +240,19 @@ export class OriginalClassGenerator {
 
   private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
     const constructorProps: PropertyAnalysis[] = [];
-    classAnalysis.properties.forEach((p) => {
-      const isConstructorProp = classAnalysis.constructorParams.find((cp) => cp.name === p.name);
-      if (isConstructorProp) {
+    // 遍历 constructorParams 按顺序处理
+    classAnalysis.constructorParams.forEach((cp) => {
+      // 查找 classAnalysis.properties 中是否存在该属性
+      const matchingProperty = classAnalysis.properties.find((p) => p.name === cp.name);
+
+      // 如果找到匹配的属性，按顺序添加到 constructorProps
+      if (matchingProperty) {
         constructorProps.push({
-          ...p,
+          ...matchingProperty,
           type: {
-            ...p.type,
-            isOptional: isConstructorProp.isOptional
+            ...matchingProperty.type,
+            // 使用 constructorParam 中的 isOptional
+            isOptional: cp.isOptional,
           }
         });
       }
