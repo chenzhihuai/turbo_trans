@@ -30,19 +30,19 @@ export default struct BasicSerialization {
 
   buildLogString() {
     // 序列化
-    const numVar = TJSON.encodeToString(1, 'number');
-    const strVar = TJSON.encodeToString('study', 'string');
-    const boolVar = TJSON.encodeToString(true, 'boolean');
-    const nullVar = TJSON.encodeToString(null, 'null');
-    const undefinedVar = TJSON.encodeToString(undefined, 'undefined');
+    const numVar = TJSON.toString(1, 'number');
+    const strVar = TJSON.toString('study', 'string');
+    const boolVar = TJSON.toString(true, 'boolean');
+    const nullVar = TJSON.toString(null, 'null');
+    const undefinedVar = TJSON.toString(undefined, 'undefined');
     // 反序列化
-    const num: number = TJSON.decodeFromString<number>(numVar, 'number');
-    const str: string = TJSON.decodeFromString<string>(strVar, 'string');
-    const bool: boolean = TJSON.decodeFromString<boolean>(boolVar, 'boolean');
-    const null_: null = TJSON.decodeFromString<null>(nullVar, 'null');
-    const undefined_: undefined = TJSON.decodeFromString<undefined>(undefinedVar, 'undefined');
+    const num: number = TJSON.fromString<number>(numVar, 'number');
+    const str: string = TJSON.fromString<string>(strVar, 'string');
+    const bool: boolean = TJSON.fromString<boolean>(boolVar, 'boolean');
+    const null_: null = TJSON.fromString<null>(nullVar, 'null');
+    const undefined_: undefined = TJSON.fromString<undefined>(undefinedVar, 'undefined');
 
-    this.logString =`序列化: \n`+
+    this.logString = `序列化: \n` +
       ` numVar: ${numVar}\n strVar: ${strVar}\n boolVar: ${boolVar}\n nullVar: ${nullVar}\n undefinedVar: ${undefinedVar}\n` +
       `反序列化: \n` +
       ` num: ${num}\n str: ${str}\n bool: ${bool}\n null: ${null_}\n undefined: ${undefined_}`;
@@ -58,7 +58,7 @@ export default struct BasicSerialization {
       CaseDescriptor({
         desc: this.title
       });
-      LogContainer({logString: this.logString})
+      LogContainer({ logString: this.logString });
     }.attributeModifier(this.baseContainerStyles);
   }
 }

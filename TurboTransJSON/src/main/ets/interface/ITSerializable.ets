@@ -27,7 +27,7 @@ export interface ITSerializable {
   /**
    * Converts the object to a JSON string representation.
    *
-   * @param { TypeKey } typeKey - Same as the typeKey parameter in the `ITJSON.encodeToString` method,
+   * @param { TypeKey } typeKey - Same as the typeKey parameter in the `ITJSON.toString` method,
    * specifying the type information to use for serialization.
    * @returns { string } A JSON string representing the object.
    * @throws { SerializationError } 1000 - Internal Error.
@@ -47,7 +47,7 @@ export interface ITSerializable {
    * By now, we can only handle primitive type and non-generic class type.
    * @throws { SerializationError } 1401 - Cannot process with any member of the union type
    * during serialization or deserialization.
-   * @see { ITJSON.encodeToString } - Follows the same `typeKey` parameter definition as this method.
+   * @see { ITJSON.toString } - Follows the same `typeKey` parameter definition as this method.
    */
   toJson(typeKey?: TypeKey): string;
 

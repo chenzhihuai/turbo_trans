@@ -29,7 +29,7 @@ export default function GenericSerializationTest() {
 
     it('encodeToEncode_withoutTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode);
+        tjson.toString<GroupOwner<PersonWithDefaults, Person>>(toEncode);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -41,7 +41,7 @@ export default function GenericSerializationTest() {
 
     it('encodeToEncode_withoutGenericTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode, GroupOwner);
+        tjson.toString<GroupOwner<PersonWithDefaults, Person>>(toEncode, GroupOwner);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -53,7 +53,7 @@ export default function GenericSerializationTest() {
 
     it('encodeToEncode_with1GenericTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(toEncode,
+        tjson.toString<GroupOwner<PersonWithDefaults, Person>>(toEncode,
           { classKey: GroupOwner, genericTypes: [PersonWithDefaults] });
         expect().assertFail();
       } catch (e) {
@@ -65,7 +65,7 @@ export default function GenericSerializationTest() {
     });
 
     it('encodeToEncode_with2GenericTypeInfo_success', 0, () => {
-      const encoded = tjson.encodeToString<GroupOwner<PersonWithDefaults, Person>>(
+      const encoded = tjson.toString<GroupOwner<PersonWithDefaults, Person>>(
         toEncode, { classKey: GroupOwner, genericTypes: [PersonWithDefaults, Person] });
       expect(encoded).assertContain('"owner":{"gender":true,"age":32,"name":"Team Leader","money":888888888}');
       expect(encoded).assertContain('"group":[' +
@@ -89,7 +89,7 @@ export default function GenericSerializationTest() {
 
     it('decodeToDecode_withoutTypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        tjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(toDecode, GroupOwner);
+        tjson.fromString<GroupOwner<PersonWithDefaults, Person>>(toDecode, GroupOwner);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -101,7 +101,7 @@ export default function GenericSerializationTest() {
 
     it('decodeToDecode_with1TypeInfo_throwTypeInfoIncompleteError', 0, () => {
       try {
-        tjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
+        tjson.fromString<GroupOwner<PersonWithDefaults, Person>>(
           toDecode, { classKey: GroupOwner, genericTypes: [PersonWithDefaults] });
         expect().assertFail();
       } catch (e) {
@@ -113,7 +113,7 @@ export default function GenericSerializationTest() {
     });
 
     it('decodeToDecode_with2GenericTypeInfo_success', 0, () => {
-      const decoded = tjson.decodeFromString<GroupOwner<PersonWithDefaults, Person>>(
+      const decoded = tjson.fromString<GroupOwner<PersonWithDefaults, Person>>(
         toDecode, { classKey: GroupOwner, genericTypes: [PersonWithDefaults, Person] }
       );
       expect(decoded.owner.gender).assertEqual(true);

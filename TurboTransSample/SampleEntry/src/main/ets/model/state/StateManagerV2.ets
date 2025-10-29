@@ -37,10 +37,10 @@ export class StateManagerV2 {
   private preferencesStore: preferences.Preferences | null = null;
   private readonly PREFS_NAME = 'app_global_state';
   private readonly STATE_KEY = 'serialized_state';
-  private context: common.BaseContext
+  private context: common.BaseContext;
 
   constructor(context: common.BaseContext) {
-    this.context = context
+    this.context = context;
     this.globalState = new AppGlobalState();
     this.initPreferences();
   }
@@ -59,7 +59,7 @@ export class StateManagerV2 {
       }
 
       // 使用序列化库将状态转换为JSON
-      const serializedState: string = TJSON.encodeToString(this.globalState);
+      const serializedState: string = TJSON.toString(this.globalState);
 
       // 保存到首选项
       this.preferencesStore.putSync(this.STATE_KEY, serializedState);
@@ -89,7 +89,7 @@ export class StateManagerV2 {
 
       if (serializedState) {
         // 使用序列化库从JSON恢复状态
-        const restoredState = TJSON.decodeFromString<AppGlobalState>(serializedState, AppGlobalState);
+        const restoredState = TJSON.fromString<AppGlobalState>(serializedState, AppGlobalState);
         this.globalState = restoredState;
 
         console.info('State restored successfully');
@@ -140,7 +140,7 @@ export class StateManagerV2 {
 
   public exportStateAsJson(): string {
     try {
-      const serializedState: string = TJSON.encodeToString(this.globalState);
+      const serializedState: string = TJSON.toString(this.globalState);
       this.globalState.addRecentAction('State exported as JSON');
       return serializedState;
     } catch (error) {
@@ -204,7 +204,7 @@ export class StateManagerV2 {
 
   private initPreferences(): void {
     try {
-      this.preferencesStore = preferences.getPreferencesSync(this.context, {name: this.PREFS_NAME});
+      this.preferencesStore = preferences.getPreferencesSync(this.context, { name: this.PREFS_NAME });
     } catch (error) {
       console.error('Failed to initialize preferences:', error);
     }

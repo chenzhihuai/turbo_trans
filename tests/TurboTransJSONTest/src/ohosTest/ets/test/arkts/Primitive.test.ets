@@ -25,13 +25,13 @@ export default function PrimitiveTest() {
   describe('PrimitiveTest', () => {
 
     it('encodeUndefined_viaUndefined_returnNullString', 0, () => {
-      const encoded = TJSON.encodeToString<undefined>(undefined, 'undefined');
+      const encoded = TJSON.toString<undefined>(undefined, 'undefined');
       expect(encoded).assertEqual('null');
     });
 
     it('decodeUndefinedString_viaUndefined_throwError', 0, () => {
       try {
-        const decoded = TJSON.decodeFromString<undefined>('undefined', 'undefined');
+        const decoded = TJSON.fromString<undefined>('undefined', 'undefined');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('unexpected character');
@@ -40,18 +40,18 @@ export default function PrimitiveTest() {
     });
 
     it('decodeNullString_viaUndefined_returnUndefined', 0, () => {
-      const decoded = TJSON.decodeFromString<undefined>('null', 'undefined');
+      const decoded = TJSON.fromString<undefined>('null', 'undefined');
       expect(decoded).assertEqual(undefined);
     });
 
     it('encodeNull_viaNull_returnNullString', 0, () => {
-      const encoded = TJSON.encodeToString<null>(null, 'null');
+      const encoded = TJSON.toString<null>(null, 'null');
       expect(encoded).assertEqual('null');
     });
 
     it('decodeUndefinedString_viaNull_throwError', 0, () => {
       try {
-        const decoded = TJSON.decodeFromString<null>('undefined', 'null');
+        const decoded = TJSON.fromString<null>('undefined', 'null');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('unexpected character');
@@ -60,219 +60,219 @@ export default function PrimitiveTest() {
     });
 
     it('decodeNullString_viaNull_returnNull', 0, () => {
-      const decoded = TJSON.decodeFromString<null>('null', 'null');
+      const decoded = TJSON.fromString<null>('null', 'null');
       expect(decoded).assertEqual(null);
     });
 
     it('encodeBoolean_viaBoolean_returnBooleanString', 0, () => {
-      const encoded1 = TJSON.encodeToString<boolean>(true, 'boolean');
+      const encoded1 = TJSON.toString<boolean>(true, 'boolean');
       expect(encoded1).assertEqual('true');
 
-      const encoded2 = TJSON.encodeToString<boolean>(false, 'boolean');
+      const encoded2 = TJSON.toString<boolean>(false, 'boolean');
       expect(encoded2).assertEqual('false');
     });
 
     it('decodeBooleanString_viaBoolean_returnBoolean', 0, () => {
-      const decoded1 = TJSON.decodeFromString<boolean>('true', 'boolean');
+      const decoded1 = TJSON.fromString<boolean>('true', 'boolean');
       expect(decoded1).assertEqual(true);
 
-      const decoded2 = TJSON.decodeFromString<boolean>('false', 'boolean');
+      const decoded2 = TJSON.fromString<boolean>('false', 'boolean');
       expect(decoded2).assertEqual(false);
     });
 
     it('encodeFiniteNumber_viaNumber_returnFiniteNumberString', 0, () => {
-      const encoded1 = TJSON.encodeToString<number>(-666, 'number');
+      const encoded1 = TJSON.toString<number>(-666, 'number');
       expect(encoded1).assertEqual('-666');
 
-      const encoded2 = TJSON.encodeToString<number>(-666.0, 'number');
+      const encoded2 = TJSON.toString<number>(-666.0, 'number');
       expect(encoded2).assertEqual('-666');
 
-      const encoded3 = TJSON.encodeToString<number>(-666.6, 'number');
+      const encoded3 = TJSON.toString<number>(-666.6, 'number');
       expect(encoded3).assertEqual('-666.6');
 
       // Note that -0666.6 is not a legal number
 
-      const encoded100 = TJSON.encodeToString<number>(-0, 'number');
+      const encoded100 = TJSON.toString<number>(-0, 'number');
       expect(encoded100).assertEqual('0');
 
-      const encoded101 = TJSON.encodeToString<number>(-0.0, 'number');
+      const encoded101 = TJSON.toString<number>(-0.0, 'number');
       expect(encoded101).assertEqual('0');
 
-      const encoded102 = TJSON.encodeToString<number>(0, 'number');
+      const encoded102 = TJSON.toString<number>(0, 'number');
       expect(encoded102).assertEqual('0');
 
-      const encoded103 = TJSON.encodeToString<number>(0.0, 'number');
+      const encoded103 = TJSON.toString<number>(0.0, 'number');
       expect(encoded103).assertEqual('0');
 
-      const encoded104 = TJSON.encodeToString<number>(+0, 'number');
+      const encoded104 = TJSON.toString<number>(+0, 'number');
       expect(encoded104).assertEqual('0');
 
-      const encoded105 = TJSON.encodeToString<number>(+0.0, 'number');
+      const encoded105 = TJSON.toString<number>(+0.0, 'number');
       expect(encoded105).assertEqual('0');
 
-      const encoded200 = TJSON.encodeToString<number>(666, 'number');
+      const encoded200 = TJSON.toString<number>(666, 'number');
       expect(encoded200).assertEqual('666');
 
-      const encoded201 = TJSON.encodeToString<number>(666.0, 'number');
+      const encoded201 = TJSON.toString<number>(666.0, 'number');
       expect(encoded201).assertEqual('666');
 
-      const encoded202 = TJSON.encodeToString<number>(666.6, 'number');
+      const encoded202 = TJSON.toString<number>(666.6, 'number');
       expect(encoded202).assertEqual('666.6');
 
-      const encoded203 = TJSON.encodeToString<number>(+666, 'number');
+      const encoded203 = TJSON.toString<number>(+666, 'number');
       expect(encoded203).assertEqual('666');
 
-      const encoded204 = TJSON.encodeToString<number>(+666.0, 'number');
+      const encoded204 = TJSON.toString<number>(+666.0, 'number');
       expect(encoded204).assertEqual('666');
 
-      const encoded205 = TJSON.encodeToString<number>(+666.6, 'number');
+      const encoded205 = TJSON.toString<number>(+666.6, 'number');
       expect(encoded205).assertEqual('666.6');
 
       // Note that +0666.6 is not a legal number
     });
 
     it('decodeFiniteNumberString_viaNumber_returnFiniteNumberOrThrowError', 0, () => {
-      const decoded1 = TJSON.decodeFromString<number>('-666', 'number');
+      const decoded1 = TJSON.fromString<number>('-666', 'number');
       expect(decoded1).assertEqual(-666);
 
-      const decoded2 = TJSON.decodeFromString<number>('-666.0', 'number');
+      const decoded2 = TJSON.fromString<number>('-666.0', 'number');
       expect(decoded2).assertEqual(-666);
 
-      const decoded3 = TJSON.decodeFromString<number>('-666.6', 'number');
+      const decoded3 = TJSON.fromString<number>('-666.6', 'number');
       expect(decoded3).assertEqual(-666.6);
 
       try {
-        const decoded4 = TJSON.decodeFromString<number>('-0666.6', 'number');
+        const decoded4 = TJSON.fromString<number>('-0666.6', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded100 = TJSON.decodeFromString<number>('-0', 'number');
+      const decoded100 = TJSON.fromString<number>('-0', 'number');
       expect(decoded100).assertEqual(0);
 
-      const decoded101 = TJSON.decodeFromString<number>('-0.0', 'number');
+      const decoded101 = TJSON.fromString<number>('-0.0', 'number');
       expect(decoded101).assertEqual(0);
 
-      const decoded102 = TJSON.decodeFromString<number>('0', 'number');
+      const decoded102 = TJSON.fromString<number>('0', 'number');
       expect(decoded102).assertEqual(0);
 
-      const decoded103 = TJSON.decodeFromString<number>('0.0', 'number');
+      const decoded103 = TJSON.fromString<number>('0.0', 'number');
       expect(decoded103).assertEqual(0);
 
       try {
-        const decoded104 = TJSON.decodeFromString<number>('+0', 'number');
+        const decoded104 = TJSON.fromString<number>('+0', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded105 = TJSON.decodeFromString<number>('+0.0', 'number');
+        const decoded105 = TJSON.fromString<number>('+0.0', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded200 = TJSON.decodeFromString<number>('666', 'number');
+      const decoded200 = TJSON.fromString<number>('666', 'number');
       expect(decoded200).assertEqual(666);
 
-      const decoded201 = TJSON.decodeFromString<number>('666.0', 'number');
+      const decoded201 = TJSON.fromString<number>('666.0', 'number');
       expect(decoded201).assertEqual(666);
 
-      const decoded202 = TJSON.decodeFromString<number>('666.6', 'number');
+      const decoded202 = TJSON.fromString<number>('666.6', 'number');
       expect(decoded202).assertEqual(666.6);
 
       try {
-        const decoded203 = TJSON.decodeFromString<number>('+666', 'number');
+        const decoded203 = TJSON.fromString<number>('+666', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded204 = TJSON.decodeFromString<number>('+666.0', 'number');
+        const decoded204 = TJSON.fromString<number>('+666.0', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded205 = TJSON.decodeFromString<number>('+666.6', 'number');
+        const decoded205 = TJSON.fromString<number>('+666.6', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded206 = TJSON.decodeFromString<number>('0666.6', 'number');
+        const decoded206 = TJSON.fromString<number>('0666.6', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded207 = TJSON.decodeFromString<number>('+0666.6', 'number');
+        const decoded207 = TJSON.fromString<number>('+0666.6', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded300 = TJSON.decodeFromString<number>('-1e6', 'number');
+      const decoded300 = TJSON.fromString<number>('-1e6', 'number');
       expect(decoded300).assertEqual(-1_000_000);
 
-      const decoded301 = TJSON.decodeFromString<number>('-1.101e6', 'number');
+      const decoded301 = TJSON.fromString<number>('-1.101e6', 'number');
       expect(decoded301).assertEqual(-1_101_000);
 
-      const decoded302 = TJSON.decodeFromString<number>('-1.101e-2', 'number');
+      const decoded302 = TJSON.fromString<number>('-1.101e-2', 'number');
       expect(decoded302).assertClose(-0.0101, 0.1);
 
       try {
-        const decoded303 = TJSON.decodeFromString<number>('-01.101e-2', 'number');
+        const decoded303 = TJSON.fromString<number>('-01.101e-2', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded304 = TJSON.decodeFromString<number>('1e6', 'number');
+      const decoded304 = TJSON.fromString<number>('1e6', 'number');
       expect(decoded304).assertEqual(1_000_000);
 
-      const decoded305 = TJSON.decodeFromString<number>('1.101e6', 'number');
+      const decoded305 = TJSON.fromString<number>('1.101e6', 'number');
       expect(decoded305).assertEqual(1_101_000);
 
-      const decoded306 = TJSON.decodeFromString<number>('1.101e-2', 'number');
+      const decoded306 = TJSON.fromString<number>('1.101e-2', 'number');
       expect(decoded306).assertClose(0.0101, 0.1);
 
       try {
-        const decoded307 = TJSON.decodeFromString<number>('01.101e-2', 'number');
+        const decoded307 = TJSON.fromString<number>('01.101e-2', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded308 = TJSON.decodeFromString<number>('+1e6', 'number');
+        const decoded308 = TJSON.fromString<number>('+1e6', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded309 = TJSON.decodeFromString<number>('+1.101e6', 'number');
+        const decoded309 = TJSON.fromString<number>('+1.101e6', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded310 = TJSON.decodeFromString<number>('+1.101e-2', 'number');
+        const decoded310 = TJSON.fromString<number>('+1.101e-2', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded311 = TJSON.decodeFromString<number>('+01.101e-2', 'number');
+        const decoded311 = TJSON.fromString<number>('+01.101e-2', 'number');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
@@ -280,52 +280,52 @@ export default function PrimitiveTest() {
     });
 
     it('encodeNonFiniteNumber_returnNonFiniteNumberString', 0, () => {
-      const encoded1 = TJSON.encodeToString<number>(Number.NEGATIVE_INFINITY, 'number');
+      const encoded1 = TJSON.toString<number>(Number.NEGATIVE_INFINITY, 'number');
       expect(encoded1).assertEqual('-Infinity');
 
-      const encoded2 = TJSON.encodeToString<number>(Number.POSITIVE_INFINITY, 'number');
+      const encoded2 = TJSON.toString<number>(Number.POSITIVE_INFINITY, 'number');
       expect(encoded2).assertEqual('Infinity');
 
-      const encoded3 = TJSON.encodeToString<number>(Number.NaN, 'number');
+      const encoded3 = TJSON.toString<number>(Number.NaN, 'number');
       expect(encoded3).assertEqual('NaN');
     });
 
     it('decodeNonFiniteNumberString_returnNonFiniteNumber', 0, () => {
-      const decoded1 = TJSON.decodeFromString<number>('-Infinity', 'number');
+      const decoded1 = TJSON.fromString<number>('-Infinity', 'number');
       expect(decoded1).assertEqual(Number.NEGATIVE_INFINITY);
 
-      const decoded2 = TJSON.decodeFromString<number>('Infinity', 'number');
+      const decoded2 = TJSON.fromString<number>('Infinity', 'number');
       expect(decoded2).assertEqual(Number.POSITIVE_INFINITY);
 
-      const decoded3 = TJSON.decodeFromString<number>('NaN', 'number');
+      const decoded3 = TJSON.fromString<number>('NaN', 'number');
       expect(decoded3).assertNaN();
     });
 
     it('encodeString_returnStringString', 0, () => {
-      const encoded = TJSON.encodeToString<string>('abc', 'string');
+      const encoded = TJSON.toString<string>('abc', 'string');
       expect(encoded).assertEqual('"abc"');
     });
 
     it('decodeStringString_returnString', 0, () => {
-      const decoded = TJSON.decodeFromString<string>('"abc"', 'string');
+      const decoded = TJSON.fromString<string>('"abc"', 'string');
       expect(decoded).assertEqual('abc');
     });
 
     it('encodeBigint_returnBigintString', 0, () => {
-      const encoded1 = TJSON.encodeToString<bigint>(-666n, 'bigint');
+      const encoded1 = TJSON.toString<bigint>(-666n, 'bigint');
       expect(encoded1).assertEqual('-666');
 
       // Note that -0666n is not a legal bigint.
 
-      const encoded100 = TJSON.encodeToString<bigint>(-0n, 'bigint');
+      const encoded100 = TJSON.toString<bigint>(-0n, 'bigint');
       expect(encoded100).assertEqual('0');
 
-      const encoded102 = TJSON.encodeToString<bigint>(0n, 'bigint');
+      const encoded102 = TJSON.toString<bigint>(0n, 'bigint');
       expect(encoded102).assertEqual('0');
 
       // Note that +0n is not a legal bigint.
 
-      const encoded200 = TJSON.encodeToString<bigint>(666n, 'bigint');
+      const encoded200 = TJSON.toString<bigint>(666n, 'bigint');
       expect(encoded200).assertEqual('666');
 
       // Note that 0666n is not a legal bigint.
@@ -334,14 +334,14 @@ export default function PrimitiveTest() {
 
     it('decodeBigintString_returnBigintOrThrowError', 0, () => {
       const tjson = json({ verifyDecodingType: true });
-      const decoded1 = tjson.decodeFromString<bigint>('-666', 'bigint');
+      const decoded1 = tjson.fromString<bigint>('-666', 'bigint');
       expect(decoded1).assertEqual(-666n);
 
-      const decoded2 = tjson.decodeFromString<bigint>('-666.0', 'bigint');
+      const decoded2 = tjson.fromString<bigint>('-666.0', 'bigint');
       expect(decoded2).assertEqual(-666n);
 
       try {
-        const decoded3 = tjson.decodeFromString<bigint>('-666.6', 'bigint');
+        const decoded3 = tjson.fromString<bigint>('-666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message)
@@ -349,46 +349,46 @@ export default function PrimitiveTest() {
       }
 
       try {
-        const decoded4 = tjson.decodeFromString<bigint>('-0666.6', 'bigint');
+        const decoded4 = tjson.fromString<bigint>('-0666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded100 = tjson.decodeFromString<bigint>('-0', 'bigint');
+      const decoded100 = tjson.fromString<bigint>('-0', 'bigint');
       expect(decoded100).assertEqual(0n);
 
-      const decoded101 = tjson.decodeFromString<bigint>('-0.0', 'bigint');
+      const decoded101 = tjson.fromString<bigint>('-0.0', 'bigint');
       expect(decoded101).assertEqual(0n);
 
-      const decoded102 = tjson.decodeFromString<bigint>('0', 'bigint');
+      const decoded102 = tjson.fromString<bigint>('0', 'bigint');
       expect(decoded102).assertEqual(0n);
 
-      const decoded103 = tjson.decodeFromString<bigint>('0.0', 'bigint');
+      const decoded103 = tjson.fromString<bigint>('0.0', 'bigint');
       expect(decoded103).assertEqual(0n);
 
       try {
-        const decoded104 = tjson.decodeFromString<bigint>('+0', 'bigint');
+        const decoded104 = tjson.fromString<bigint>('+0', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded105 = tjson.decodeFromString<bigint>('+0.0', 'bigint');
+        const decoded105 = tjson.fromString<bigint>('+0.0', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded200 = tjson.decodeFromString<bigint>('666', 'bigint');
+      const decoded200 = tjson.fromString<bigint>('666', 'bigint');
       expect(decoded200).assertEqual(666n);
 
-      const decoded201 = tjson.decodeFromString<bigint>('666.0', 'bigint');
+      const decoded201 = tjson.fromString<bigint>('666.0', 'bigint');
       expect(decoded201).assertEqual(666n);
 
       try {
-        const decoded202 = tjson.decodeFromString<bigint>('666.6', 'bigint');
+        const decoded202 = tjson.fromString<bigint>('666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message)
@@ -396,48 +396,48 @@ export default function PrimitiveTest() {
       }
 
       try {
-        const decoded203 = tjson.decodeFromString<bigint>('+666', 'bigint');
+        const decoded203 = tjson.fromString<bigint>('+666', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded204 = tjson.decodeFromString<bigint>('+666.0', 'bigint');
+        const decoded204 = tjson.fromString<bigint>('+666.0', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded205 = tjson.decodeFromString<bigint>('+666.6', 'bigint');
+        const decoded205 = tjson.fromString<bigint>('+666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded206 = tjson.decodeFromString<bigint>('0666.6', 'bigint');
+        const decoded206 = tjson.fromString<bigint>('0666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded207 = tjson.decodeFromString<bigint>('+0666.6', 'bigint');
+        const decoded207 = tjson.fromString<bigint>('+0666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded300 = tjson.decodeFromString<bigint>('-1e6', 'bigint');
+      const decoded300 = tjson.fromString<bigint>('-1e6', 'bigint');
       expect(decoded300).assertEqual(-1_000_000n);
 
-      const decoded301 = tjson.decodeFromString<bigint>('-1.101e6', 'bigint');
+      const decoded301 = tjson.fromString<bigint>('-1.101e6', 'bigint');
       expect(decoded301).assertEqual(-1_101_000n);
 
       try {
-        const decoded302 = tjson.decodeFromString<bigint>('-1.101e-2', 'bigint');
+        const decoded302 = tjson.fromString<bigint>('-1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message)
@@ -445,20 +445,20 @@ export default function PrimitiveTest() {
       }
 
       try {
-        const decoded303 = tjson.decodeFromString<bigint>('-01.101e-2', 'bigint');
+        const decoded303 = tjson.fromString<bigint>('-01.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded304 = tjson.decodeFromString<bigint>('1e6', 'bigint');
+      const decoded304 = tjson.fromString<bigint>('1e6', 'bigint');
       expect(decoded304).assertEqual(1_000_000n);
 
-      const decoded305 = tjson.decodeFromString<bigint>('1.101e6', 'bigint');
+      const decoded305 = tjson.fromString<bigint>('1.101e6', 'bigint');
       expect(decoded305).assertEqual(1_101_000n);
 
       try {
-        const decoded306 = tjson.decodeFromString<bigint>('1.101e-2', 'bigint');
+        const decoded306 = tjson.fromString<bigint>('1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message)
@@ -466,35 +466,35 @@ export default function PrimitiveTest() {
       }
 
       try {
-        const decoded307 = tjson.decodeFromString<bigint>('01.101e-2', 'bigint');
+        const decoded307 = tjson.fromString<bigint>('01.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded308 = tjson.decodeFromString<bigint>('+1e6', 'bigint');
+        const decoded308 = tjson.fromString<bigint>('+1e6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded309 = tjson.decodeFromString<bigint>('+1.101e6', 'bigint');
+        const decoded309 = tjson.fromString<bigint>('+1.101e6', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded310 = tjson.decodeFromString<bigint>('+1.101e-2', 'bigint');
+        const decoded310 = tjson.fromString<bigint>('+1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded311 = tjson.decodeFromString<bigint>('+01.101e-2', 'bigint');
+        const decoded311 = tjson.fromString<bigint>('+01.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
@@ -503,20 +503,20 @@ export default function PrimitiveTest() {
 
     it('encodeUndefinedProperty_willBeAbsent', 0, () => {
       const model = new UndefinedPropertyOwner(undefined);
-      const encoded = TJSON.encodeToString<UndefinedPropertyOwner>(model);
+      const encoded = TJSON.toString<UndefinedPropertyOwner>(model);
       expect(encoded).not().assertContain('"p0":');
     });
 
     it('decodeAbsentElement_viaUndefined_returnUndefined', 0, () => {
       const encoded = '{}';
-      const decoded = TJSON.decodeFromString<UndefinedPropertyOwner>(encoded, UndefinedPropertyOwner);
+      const decoded = TJSON.fromString<UndefinedPropertyOwner>(encoded, UndefinedPropertyOwner);
       expect(decoded.p0).assertEqual(undefined);
     });
 
     it('decodeUndefinedElement_viaUndefined_throwError', 0, () => {
       const jsonString = '{"p0":undefined}';
       try {
-        const decoded = TJSON.decodeFromString<UndefinedPropertyOwner>(jsonString, UndefinedPropertyOwner);
+        const decoded = TJSON.fromString<UndefinedPropertyOwner>(jsonString, UndefinedPropertyOwner);
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('unexpected character');
@@ -526,20 +526,20 @@ export default function PrimitiveTest() {
 
     it('decodeNullElement_viaUndefined_ReturnUndefined', 0, () => {
       const jsonString = '{"p0":null}';
-      const decoded = TJSON.decodeFromString<UndefinedPropertyOwner>(jsonString, UndefinedPropertyOwner);
+      const decoded = TJSON.fromString<UndefinedPropertyOwner>(jsonString, UndefinedPropertyOwner);
       expect(decoded.p0).assertEqual(undefined);
     });
 
     it('decodeAbsentElement_viaNull_returnUndefined', 0, () => {
       const encoded = '{}';
-      const decoded = TJSON.decodeFromString<NullPropertyOwner>(encoded, NullPropertyOwner);
+      const decoded = TJSON.fromString<NullPropertyOwner>(encoded, NullPropertyOwner);
       expect(decoded.p0).assertEqual(null);
     });
 
     it('decodeAbsentElement_viaNullInStrictMode_throwMissingRequiredPropertiesError', 0, () => {
       const encoded = '{}';
       try {
-        const decoded = TJSON.decodeFromString<StrictModeNullPropertyOwner>(encoded, StrictModeNullPropertyOwner);
+        const decoded = TJSON.fromString<StrictModeNullPropertyOwner>(encoded, StrictModeNullPropertyOwner);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -551,7 +551,7 @@ export default function PrimitiveTest() {
     it('decodeUndefinedElement_viaNull_throwError', 0, () => {
       const jsonString = '{"p0":undefined}';
       try {
-        const decoded = TJSON.decodeFromString<NullPropertyOwner>(jsonString, NullPropertyOwner);
+        const decoded = TJSON.fromString<NullPropertyOwner>(jsonString, NullPropertyOwner);
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('unexpected character');
@@ -561,7 +561,7 @@ export default function PrimitiveTest() {
 
     it('decodeNullElement_viaNull_ReturnNull', 0, () => {
       const jsonString = '{"p0":null}';
-      const decoded = TJSON.decodeFromString<NullPropertyOwner>(jsonString, NullPropertyOwner);
+      const decoded = TJSON.fromString<NullPropertyOwner>(jsonString, NullPropertyOwner);
       expect(decoded.p0).assertEqual(null);
     });
   });

@@ -33,21 +33,21 @@ export default function TraceTest() {
 
       const tJson = TJSON;
 
-      const ignored1 = tJson.encodeToString<Trophy>(trophy, Trophy);
+      const ignored1 = tJson.toString<Trophy>(trophy, Trophy);
 
-      const ignored2 = tJson.encodeToBuffer<Trophy>(trophy, Trophy);
+      const ignored2 = tJson.toBuffer<Trophy>(trophy, Trophy);
 
-      const ignored3 = tJson.decodeFromString<Trophy>(trophyJson, Trophy);
+      const ignored3 = tJson.fromString<Trophy>(trophyJson, Trophy);
 
-      const ignored4 = tJson.decodeFromBuffer<Trophy>(ignored2, Trophy);
+      const ignored4 = tJson.fromBuffer<Trophy>(ignored2, Trophy);
 
-      const ignored5 = await tJson.decodeFromBufferAsync<Trophy>(ignored2, Trophy);
+      const ignored5 = await tJson.fromBufferAsync<Trophy>(ignored2, Trophy);
 
-      const ignored6 = tJson.decodeToJsonNodeFromString(trophyJson);
+      const ignored6 = tJson.toJsonNodeFromString(trophyJson);
 
-      const ignored7 = tJson.decodeToJsonNodeFromBuffer(ignored2);
+      const ignored7 = tJson.toJsonNodeFromBuffer(ignored2);
 
-      const ignored8 = tJson.decodeFromJsonNode<Trophy>(ignored6, Trophy);
+      const ignored8 = tJson.fromJsonNode<Trophy>(ignored6, Trophy);
 
       try {
         const willBeSendable = new WillBeSendable('will be sendable');
@@ -69,21 +69,21 @@ export default function TraceTest() {
 
       const tJson = TJSON;
 
-      const ignored1 = tJson.encodeToString<Trophy>(trophy, Trophy);
+      const ignored1 = tJson.toString<Trophy>(trophy, Trophy);
 
-      const ignored2 = tJson.encodeToBuffer<Trophy>(trophy, Trophy);
+      const ignored2 = tJson.toBuffer<Trophy>(trophy, Trophy);
 
-      const ignored3 = tJson.decodeFromString<Trophy>(trophyJson, Trophy);
+      const ignored3 = tJson.fromString<Trophy>(trophyJson, Trophy);
 
-      const ignored4 = tJson.decodeFromBuffer<Trophy>(ignored2, Trophy);
+      const ignored4 = tJson.fromBuffer<Trophy>(ignored2, Trophy);
 
-      const ignored5 = await tJson.decodeFromBufferAsync<Trophy>(ignored2, Trophy);
+      const ignored5 = await tJson.fromBufferAsync<Trophy>(ignored2, Trophy);
 
-      const ignored6 = tJson.decodeToJsonNodeFromString(trophyJson);
+      const ignored6 = tJson.toJsonNodeFromString(trophyJson);
 
-      const ignored7 = tJson.decodeToJsonNodeFromBuffer(ignored2);
+      const ignored7 = tJson.toJsonNodeFromBuffer(ignored2);
 
-      const ignored8 = tJson.decodeFromJsonNode<Trophy>(ignored6, Trophy);
+      const ignored8 = tJson.fromJsonNode<Trophy>(ignored6, Trophy);
 
       try {
         const willBeSendable = new WillBeSendable('will be sendable');

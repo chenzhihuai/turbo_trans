@@ -35,19 +35,19 @@ export default struct PolymorphicSerialization {
   buildLogString() {
     const data = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('child.json');
     const decoder = util.TextDecoder.create('utf-8');
-    const fullText = decoder.decodeToString(data)
-    const child = TJSON.decodeFromString<Child>(fullText, Child);
-    const childStr = TJSON.encodeToString(child, Child);
+    const fullText = decoder.decodeToString(data);
+    const child = TJSON.fromString<Child>(fullText, Child);
+    const childStr = TJSON.toString(child, Child);
 
-    const grandchild = TJSON.decodeFromString<Grandchild>(fullText, Grandchild);
-    const grandchildStr = TJSON.encodeToString(grandchild, Grandchild);
+    const grandchild = TJSON.fromString<Grandchild>(fullText, Grandchild);
+    const grandchildStr = TJSON.toString(grandchild, Grandchild);
 
-    const root = TJSON.decodeFromString<Root>(fullText, Root);
-    const rootStr = TJSON.encodeToString(root, Root);
+    const root = TJSON.fromString<Root>(fullText, Root);
+    const rootStr = TJSON.toString(root, Root);
 
     this.logString = `反序列化成child对象,转换成字符串: \n${childStr}\n` +
-      `反序列化成grandChild对象，转换成字符串:: \n${grandchildStr}\n`+
-      `反序列化成root对象，转换成字符串:: \n${rootStr}\n`
+      `反序列化成grandChild对象，转换成字符串:: \n${grandchildStr}\n` +
+      `反序列化成root对象，转换成字符串:: \n${rootStr}\n`;
   }
 
   build() {
@@ -60,7 +60,7 @@ export default struct PolymorphicSerialization {
       CaseDescriptor({
         desc: this.title
       });
-      LogContainer({logString: this.logString})
+      LogContainer({ logString: this.logString });
     }.attributeModifier(this.baseContainerStyles);
   }
 }

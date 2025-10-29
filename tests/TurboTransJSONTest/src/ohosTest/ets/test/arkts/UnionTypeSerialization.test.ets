@@ -39,63 +39,63 @@ export default function UnionTypeSerializationTest() {
     });
 
     it('codecUndefined_viaPurePrimitiveUnionType', 0, () => {
-      const encoded = tjson.encodeToString<PurePrimitiveUnionType>(undefined, purePrimitiveUnionTypeKey);
+      const encoded = tjson.toString<PurePrimitiveUnionType>(undefined, purePrimitiveUnionTypeKey);
       expect(encoded).assertEqual('null');
 
-      const decoded = tjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
+      const decoded = tjson.fromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
       expect(decoded).assertEqual(null); // This is tricky!
     });
 
     it('codecNull_viaPurePrimitiveUnionType', 0, () => {
-      const encoded = tjson.encodeToString<PurePrimitiveUnionType>(null, purePrimitiveUnionTypeKey);
+      const encoded = tjson.toString<PurePrimitiveUnionType>(null, purePrimitiveUnionTypeKey);
       expect(encoded).assertEqual('null');
 
-      const decoded = tjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
+      const decoded = tjson.fromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
       expect(decoded).assertEqual(null);
     });
 
     it('codecBoolean_viaPurePrimitiveUnionType', 0, () => {
-      const encoded = tjson.encodeToString<PurePrimitiveUnionType>(true, purePrimitiveUnionTypeKey);
+      const encoded = tjson.toString<PurePrimitiveUnionType>(true, purePrimitiveUnionTypeKey);
       expect(encoded).assertEqual('true');
 
-      const decoded = tjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
+      const decoded = tjson.fromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
       expect(decoded).assertEqual(true);
     });
 
     it('codecNumber_viaPurePrimitiveUnionType', 0, () => {
-      const encoded = tjson.encodeToString<PurePrimitiveUnionType>(666, purePrimitiveUnionTypeKey);
+      const encoded = tjson.toString<PurePrimitiveUnionType>(666, purePrimitiveUnionTypeKey);
       expect(encoded).assertEqual('666');
 
-      const decoded = tjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
+      const decoded = tjson.fromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
       expect(decoded).assertEqual(666);
     });
 
     it('codecString_viaPurePrimitiveUnionType', 0, () => {
-      const encoded = tjson.encodeToString<PurePrimitiveUnionType>('Hello World', purePrimitiveUnionTypeKey);
+      const encoded = tjson.toString<PurePrimitiveUnionType>('Hello World', purePrimitiveUnionTypeKey);
       expect(encoded).assertEqual('"Hello World"');
 
-      const decoded = tjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
+      const decoded = tjson.fromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
       expect(decoded).assertEqual('Hello World');
     });
 
     it('codecBigint_viaPurePrimitiveUnionType', 0, () => {
-      const encoded = tjson.encodeToString<PurePrimitiveUnionType>(888n, purePrimitiveUnionTypeKey);
+      const encoded = tjson.toString<PurePrimitiveUnionType>(888n, purePrimitiveUnionTypeKey);
       expect(encoded).assertEqual('888');
 
-      const decoded = tjson.decodeFromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
+      const decoded = tjson.fromString<PurePrimitiveUnionType>(encoded, purePrimitiveUnionTypeKey);
       expect(decoded).assertEqual(888); // This is tricky!
     });
 
     it('codecPerson_viaPureClassUnionType', 0, () => {
       const encoded =
-        tjson.encodeToString<PureClassUnionType>(new Person(true, 16, 'Hu Tao', 1_000_000n), pureClassUnionTypeKey);
+        tjson.toString<PureClassUnionType>(new Person(true, 16, 'Hu Tao', 1_000_000n), pureClassUnionTypeKey);
       expect(encoded).assertContain('"gender":true');
       expect(encoded).assertContain('"age":16');
       expect(encoded).assertContain('"name":"Hu Tao"');
       expect(encoded).assertContain('"money":1000000');
       expect(encoded).assertContain('"union_type":"turbotransjsontest/ets/model/Person.ets/Person.class"');
 
-      const decoded = tjson.decodeFromString<PureClassUnionType>(encoded, pureClassUnionTypeKey);
+      const decoded = tjson.fromString<PureClassUnionType>(encoded, pureClassUnionTypeKey);
       expect(decoded instanceof Person).assertEqual(true);
       const decodedPerson = decoded as Person;
       expect(decodedPerson.gender).assertEqual(true);
@@ -106,27 +106,27 @@ export default function UnionTypeSerializationTest() {
 
     it('codecRoot_viaPureClassUnionType', 0, () => {
       const encoded =
-        tjson.encodeToString<PureClassUnionType>(new Root(true), pureClassUnionTypeKey);
+        tjson.toString<PureClassUnionType>(new Root(true), pureClassUnionTypeKey);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"union_type":"turbotransjsontest/ets/model/polymorphic/Root.ets/Root.class"');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Root.ets/Root.class"');
 
-      const decoded = tjson.decodeFromString<PureClassUnionType>(encoded, pureClassUnionTypeKey);
+      const decoded = tjson.fromString<PureClassUnionType>(encoded, pureClassUnionTypeKey);
       expect(decoded instanceof Root).assertEqual(true);
       const decodedPerson = decoded as Root;
       expect(decodedPerson.rootProperty).assertEqual(true);
     });
 
     it('codecChild_viaPureClassUnionType', 0, () => {
-      const encoded = tjson.encodeToString<PureClassUnionType>(new Child(true, 16), pureClassUnionTypeKey);
+      const encoded = tjson.toString<PureClassUnionType>(new Child(true, 16), pureClassUnionTypeKey);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"childProperty":16');
       expect(encoded).assertContain('"union_type":"turbotransjsontest/ets/model/polymorphic/Root.ets/Root.class"');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Child.ets/Child.class"');
 
-      const decoded = tjson.decodeFromString<PureClassUnionType>(encoded, pureClassUnionTypeKey);
+      const decoded = tjson.fromString<PureClassUnionType>(encoded, pureClassUnionTypeKey);
       expect(decoded instanceof Child).assertEqual(true);
       const decodedPerson = decoded as Child;
       expect(decodedPerson.rootProperty).assertEqual(true);
@@ -134,63 +134,63 @@ export default function UnionTypeSerializationTest() {
     });
 
     it('codecUndefined_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>(undefined, mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>(undefined, mixedUnionTypeKey);
       expect(encoded).assertContain('null');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded).assertEqual(null); // This is tricky!
     });
 
     it('codecNull_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>(null, mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>(null, mixedUnionTypeKey);
       expect(encoded).assertContain('null');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded).assertEqual(null);
     });
 
     it('codecBoolean_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>(true, mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>(true, mixedUnionTypeKey);
       expect(encoded).assertContain('true');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded).assertEqual(true);
     });
 
     it('codecNumber_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>(666, mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>(666, mixedUnionTypeKey);
       expect(encoded).assertContain('666');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded).assertEqual(666);
     });
 
     it('codecString_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>('Hello World', mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>('Hello World', mixedUnionTypeKey);
       expect(encoded).assertContain('"Hello World"');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded).assertEqual('Hello World');
     });
 
     it('codecBigint_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>(888n, mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>(888n, mixedUnionTypeKey);
       expect(encoded).assertContain('888');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded).assertEqual(888); // This is tricky!
     });
 
     it('codecPerson_viaMixedUnionType', 0, () => {
       const encoded =
-        tjson.encodeToString<MixedUnionType>(new Person(true, 16, 'Hu Tao', 1_000_000n), mixedUnionTypeKey);
+        tjson.toString<MixedUnionType>(new Person(true, 16, 'Hu Tao', 1_000_000n), mixedUnionTypeKey);
       expect(encoded).assertContain('"gender":true');
       expect(encoded).assertContain('"age":16');
       expect(encoded).assertContain('"name":"Hu Tao"');
       expect(encoded).assertContain('"money":1000000');
       expect(encoded).assertContain('"union_type":"turbotransjsontest/ets/model/Person.ets/Person.class"');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded instanceof Person).assertEqual(true);
       const decodedPerson = decoded as Person;
       expect(decodedPerson.gender).assertEqual(true);
@@ -200,27 +200,27 @@ export default function UnionTypeSerializationTest() {
     });
 
     it('codecRoot_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>(new Root(true), mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>(new Root(true), mixedUnionTypeKey);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"union_type":"turbotransjsontest/ets/model/polymorphic/Root.ets/Root.class"');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Root.ets/Root.class"');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded instanceof Root).assertEqual(true);
       const decodedPerson = decoded as Root;
       expect(decodedPerson.rootProperty).assertEqual(true);
     });
 
     it('codecChild_viaMixedUnionType', 0, () => {
-      const encoded = tjson.encodeToString<MixedUnionType>(new Child(true, 16), mixedUnionTypeKey);
+      const encoded = tjson.toString<MixedUnionType>(new Child(true, 16), mixedUnionTypeKey);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"childProperty":16');
       expect(encoded).assertContain('"union_type":"turbotransjsontest/ets/model/polymorphic/Root.ets/Root.class"');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Child.ets/Child.class"');
 
-      const decoded = tjson.decodeFromString<MixedUnionType>(encoded, mixedUnionTypeKey);
+      const decoded = tjson.fromString<MixedUnionType>(encoded, mixedUnionTypeKey);
       expect(decoded instanceof Child).assertEqual(true);
       const decodedPerson = decoded as Child;
       expect(decodedPerson.rootProperty).assertEqual(true);
