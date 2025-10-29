@@ -139,8 +139,8 @@ export class HandlebarsTemplateEngine {
     });
 
     this.registerHelper('isClassType', (cls: ClassAnalysis | InterfaceAnalysis) => {
-      return !!(cls as ClassAnalysis).originalClass
-    })
+      return !!(cls as ClassAnalysis).originalClass;
+    });
   }
 
   private hasNonSerializableClassDecorator(classAnalysis: ClassAnalysis): boolean {

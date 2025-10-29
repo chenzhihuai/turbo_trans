@@ -148,32 +148,31 @@ export class ClassAnalyzer {
       if (token !== SyntaxKind.ExtendsKeyword) {
         continue;
       }
+      const typeNode = clause.getTypeNodes()[0]; // 继承关系只能继承一个类或者接口
 
-      for (const typeNode of clause.getTypeNodes()) {
-        const className = typeNode.getExpression().getText();
-        const args = typeNode.getTypeArguments();
-        Logger.debug(`继承信息: text: ${className} getTypeArguments: ${args.map(type => type.getText()).join(', ')}`);
-        const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(className, cls.getSourceFile());
-        if (!classDecl) {
-          throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
-        }
-        if (classDecl instanceof InterfaceDeclaration) {
-          const baseClassAnalysis = this.analyzeInterface(classDecl);
-          return {
-            isInherited: true,
-            baseClassAnalysis,
-            genericTypeArguments: args
-          };
-        } else {
-          const baseClassAnalysis = this.analyzeClass(classDecl);
-          return {
-            isInherited: true,
-            baseClassAnalysis,
-            genericTypeArguments: args
-          };
-        }
-
+      const className = typeNode.getExpression().getText();
+      const args = typeNode.getTypeArguments();
+      Logger.debug(`继承信息: text: ${className} getTypeArguments: ${args.map(type => type.getText()).join(', ')}`);
+      const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(className, cls.getSourceFile());
+      if (!classDecl) {
+        throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
       }
+      if (classDecl instanceof InterfaceDeclaration) {
+        const baseClassAnalysis = this.analyzeInterface(classDecl);
+        return {
+          isInherited: true,
+          baseClassAnalysis,
+          genericTypeArguments: args
+        };
+      } else {
+        const baseClassAnalysis = this.analyzeClass(classDecl);
+        return {
+          isInherited: true,
+          baseClassAnalysis,
+          genericTypeArguments: args
+        };
+      }
+
     }
     return { isInherited: false };
   }
@@ -344,7 +343,7 @@ export class ClassAnalyzer {
           } else {
             // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
             throw new CustomError(`不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name
-              }' (接口: ${cls.getName()})`, ErrorCodes.TYPE_NOT_SUPPORT)
+              }' (接口: ${cls.getName()})`, ErrorCodes.TYPE_NOT_SUPPORT);
           }
         }
       }

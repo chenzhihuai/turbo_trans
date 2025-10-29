@@ -50,42 +50,19 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     const typeArgs = typeRef.getTypeArguments();
 
     // ✅ 递归解析泛型参数
-    const dependencies: TypeDependency[] = [];
-    const parsedArgs: TypeStructure[] = typeArgs.map(arg => {
-      const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
-      const argStructure = TypeHandlerRegistry.getInstance().parseType(arg, {
-        ...context,
-        depth: context.depth + 1
-      });
-      dependencies.push(...argStructure.dependencies);
-      return argStructure;
-    });
+    const { dependencies, parsedArgs } = this.parseGenericArguments(typeArgs, context);
 
     // ✅ 查找类型定义并收集依赖
     const typeDependency = CustomTypeAnalyzer.getInstance()
       .findDefinition(customTypeName, typeRef.getSourceFile());
 
     if (!typeDependency) {
-      // 未找到类型定义，返回 UNKNOWN 类型结构
-      // ClassAnalyzer 会检查是否有 @Transient 注解来决定如何处理
-      return {
-        kind: PropertyKind.UNKNOWN,
-        depth: 0,
-        sourceText: customTypeName,
-        args: [],
-        dependencies: []
-      };
+      return this.handleMissingTypeDependency(customTypeName);
     }
 
     // 处理 Type 类型别名：直接使用已解析的类型结构
     if (typeDependency.typeKind === TypeKind.TYPE) {
-      const typeAliasDetails = typeDependency.details as TypeAliasDetails;
-
-      return {
-        ...typeAliasDetails.resolvedType,
-        sourceText: typeNode.getText(), // 保留类型别名名称用于生成代码
-        dependencies: [typeDependency, ...typeAliasDetails.resolvedType.dependencies]
-      };
+      return this.handleTypeAlias(typeDependency, typeNode);
     }
 
     // 计算深度
@@ -120,6 +97,46 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
         dependencies: []
       };
     }
+  }
+
+  private parseGenericArguments(typeArgs: TypeNode[], context: TypeContext): { 
+    dependencies: TypeDependency[]; 
+    parsedArgs: TypeStructure[] 
+  } {
+    const dependencies: TypeDependency[] = [];
+    const parsedArgs: TypeStructure[] = typeArgs.map(arg => {
+      const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
+      const argStructure = TypeHandlerRegistry.getInstance().parseType(arg, {
+        ...context,
+        depth: context.depth + 1
+      });
+      dependencies.push(...argStructure.dependencies);
+      return argStructure;
+    });
+    
+    return { dependencies, parsedArgs };
+  }
+
+  private handleMissingTypeDependency(customTypeName: string): TypeStructure {
+    // 未找到类型定义，返回 UNKNOWN 类型结构
+    // ClassAnalyzer 会检查是否有 @Transient 注解来决定如何处理
+    return {
+      kind: PropertyKind.UNKNOWN,
+      depth: 0,
+      sourceText: customTypeName,
+      args: [],
+      dependencies: []
+    };
+  }
+
+  private handleTypeAlias(typeDependency: TypeDependency, typeNode: TypeNode): TypeStructure {
+    const typeAliasDetails = typeDependency.details as TypeAliasDetails;
+
+    return {
+      ...typeAliasDetails.resolvedType,
+      sourceText: typeNode.getText(), // 保留类型别名名称用于生成代码
+      dependencies: [typeDependency, ...typeAliasDetails.resolvedType.dependencies]
+    };
   }
 
   // ==================== 阶段3: 序列化器配置 ====================

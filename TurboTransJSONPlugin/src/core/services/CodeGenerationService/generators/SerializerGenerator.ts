@@ -18,6 +18,7 @@ import { ImportManager } from '../shared/ImportManager';
 import {
   ClassAnalysis,
   ClassDetails,
+  DependencySource,
   DeserializationMode,
   GenerationContext,
   InterfaceAnalysis,
@@ -162,47 +163,72 @@ export class SerializerGenerator {
 
   private registerPropertyImports(dependencies: TypeDependency[]): void {
     dependencies.forEach((dependency: TypeDependency) => {
-      const source = dependency.source;
-      if (source.type !== 'imported' && source.type !== 'local') {
-        return;
-      }
-      if (source.type === 'imported') {
-        this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
-      }
-      // 区分枚举
-      if (dependency.typeKind == TypeKind.CLASS) {
-
-        const tempClassAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl);
-        if (!tempClassAnalysis.decorators.serializable) {
-          TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
-        }
-
-        const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
-          StringConstants.SERIALIZER;
-
-        // 如果这个类是泛型类，需要导入这个类的序列化器工厂
-        if (tempClassAnalysis.decorators.serializable) {
-          if (source.type === 'imported') {
-            this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${serializerName}`);
-          }
-        } else {
-          // 从 tempSerializer 目录（index.ets）导入
-          this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
-        }
-      }
-
-      if (dependency.typeKind == TypeKind.INTERFACE) {
-
-        const tempClassAnalysis = ClassAnalyzer.analyzeInterface((dependency.details as InterfaceDetails).interfaceDecl);
-        TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
-
-        const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
-          StringConstants.SERIALIZER;
-
-        // 从 tempSerializer 目录（index.ets）导入
-        this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
-      }
+      this.processDependency(dependency);
     });
+  }
+
+  private processDependency(dependency: TypeDependency): void {
+    const source = dependency.source;
+
+    // 提前返回，减少嵌套
+    if (source.type !== 'imported' && source.type !== 'local') {
+      return;
+    }
+
+    if (source.type === 'imported') {
+      this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
+    }
+
+    // 根据类型种类分别处理
+    switch (dependency.typeKind) {
+      case TypeKind.CLASS:
+        this.processClassDependency(dependency, source);
+        break;
+
+      case TypeKind.INTERFACE:
+        this.processInterfaceDependency(dependency);
+        break;
+    }
+  }
+
+  private processClassDependency(dependency: TypeDependency, source: DependencySource): void {
+    const classDetails = dependency.details as ClassDetails;
+    const tempClassAnalysis = ClassAnalyzer.analyzeClass(classDetails.classDecl);
+
+    if (!tempClassAnalysis.decorators.serializable) {
+      TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
+    }
+
+    const serializerName = classDetails.isGeneric ? StringConstants.SERIALIZER_FACTORY :
+      StringConstants.SERIALIZER;
+
+    if (tempClassAnalysis.decorators.serializable) {
+      this.handleSerializableClass(dependency, source, serializerName);
+    } else {
+      // 从 tempSerializer 目录（index.ets）导入
+      this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
+    }
+  }
+
+  private handleSerializableClass(dependency: TypeDependency, source: DependencySource, serializerName: string): void {
+    if (source.type === 'imported') {
+      this.importManager.registerCustomTypeImport(
+        source.sourceFilePath!,
+        `${dependency.typeName}${serializerName}`
+      );
+    }
+  }
+
+  private processInterfaceDependency(dependency: TypeDependency): void {
+    const interfaceDetails = dependency.details as InterfaceDetails;
+    const tempClassAnalysis = ClassAnalyzer.analyzeInterface(interfaceDetails.interfaceDecl);
+    TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
+
+    const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
+      StringConstants.SERIALIZER;
+
+    // 从 tempSerializer 目录（index.ets）导入
+    this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
   }
 
   private generateCustomSerializerRegistration(sourceFile: SourceFile, result: ClassAnalysis): string {

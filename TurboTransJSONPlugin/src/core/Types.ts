@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-import { Interface } from 'readline';
 import { ClassDeclaration, InterfaceDeclaration, TypeNode } from 'ts-morph';
 
 // ============= 基础枚举类型 =============
