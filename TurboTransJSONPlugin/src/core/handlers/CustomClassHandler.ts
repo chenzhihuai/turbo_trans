@@ -23,7 +23,8 @@ import {
   TypeDependency,
   ClassDetails,
   TypeKind,
-  TypeAliasDetails
+  TypeAliasDetails,
+  InterfaceDetails
 } from '../Types';
 import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
@@ -87,23 +88,38 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
       };
     }
 
-    if (typeDependency.typeKind === TypeKind.INTERFACE) {
-      throw new CustomError(`CustomClassHandler: ${customTypeName} is an interface, please use Class instead.`, ErrorCodes.TYPE_NOT_SUPPORT);
-    }
-
     // 计算深度
     const maxArgDepth = parsedArgs.length > 0
       ? Math.max(...parsedArgs.map(arg => arg.depth))
       : 0;
 
-    return {
-      kind: this.kind,
-      depth: parsedArgs.length > 0 ? 1 + maxArgDepth : 0,
-      sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
-      classDetails: typeDependency.details as ClassDetails,
-      args: parsedArgs, // ✅ 填充泛型参数
-      dependencies: [typeDependency, ...dependencies] // ✅ 填充依赖
-    };
+    if (typeDependency.typeKind === TypeKind.INTERFACE) {
+      return {
+        kind: this.kind,
+        depth: parsedArgs.length > 0 ? 1 + maxArgDepth : 0,
+        sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
+        interfaceDetails: typeDependency.details as InterfaceDetails,
+        args: parsedArgs, // ✅ 填充泛型参数
+        dependencies: [typeDependency, ...dependencies] // ✅ 填充依赖
+      };
+    } else if (typeDependency.typeKind === TypeKind.CLASS) {
+      return {
+        kind: this.kind,
+        depth: parsedArgs.length > 0 ? 1 + maxArgDepth : 0,
+        sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
+        classDetails: typeDependency.details as ClassDetails,
+        args: parsedArgs, // ✅ 填充泛型参数
+        dependencies: [typeDependency, ...dependencies] // ✅ 填充依赖
+      };
+    } else {
+      return {
+        kind: PropertyKind.UNKNOWN,
+        depth: 0,
+        sourceText: customTypeName,
+        args: [],
+        dependencies: []
+      };
+    }
   }
 
   // ==================== 阶段3: 序列化器配置 ====================

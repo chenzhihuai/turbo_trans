@@ -20,6 +20,8 @@ import {
   ClassDetails,
   DeserializationMode,
   GenerationContext,
+  InterfaceAnalysis,
+  InterfaceDetails,
   ITaskContext,
   Logger,
   PropertyAnalysis,
@@ -47,11 +49,11 @@ export class SerializerGenerator {
     this.templateEngine = new HandlebarsTemplateEngine();
   }
 
-  generate(sourceFile: SourceFile, result: ClassAnalysis, context: ITaskContext): GenerationContext | string {
+  generate(sourceFile: SourceFile, result: ClassAnalysis | InterfaceAnalysis, context: ITaskContext): GenerationContext | string {
     // 检查是否使用自定义序列化器
-    if (result.decorators.serializable?.with) {
+    if (result.decorators?.serializable?.with) {
       // 使用自定义序列化器，仅生成注册语句
-      return this.generateCustomSerializerRegistration(sourceFile, result);
+      return this.generateCustomSerializerRegistration(sourceFile, result as ClassAnalysis);
     }
 
     // 1. 注册必要的导入
@@ -63,7 +65,7 @@ export class SerializerGenerator {
       properties: this.propertyAnalysisToPropertyGenerationInfo(result.properties),
       serialNameConstant: this.generateSerialNameConstant(result, context)
     };
-    const templateMode = result.decorators.serializable?.deserializationMode
+    const templateMode = result.decorators?.serializable?.deserializationMode
       ? result.decorators.serializable?.deserializationMode
       : ConfigManager.getInstance().getConfig().deserializationMode;
 
@@ -90,7 +92,9 @@ export class SerializerGenerator {
     }
   }
 
-  private registerImports(result: ClassAnalysis): void {
+  private registerImports(result: ClassAnalysis | InterfaceAnalysis): void {
+    Logger.debug('SerializerGenerator', 'registerImports', `注册导入: ${result.className}`);
+
     // 收集所有需要的内置序列化器
     const requiredBuiltinSerializers = this.getAllRequiredSerializers(result.properties);
 
@@ -103,13 +107,13 @@ export class SerializerGenerator {
 
     // 注册装饰器导入
     result.ownProperties.forEach(property => {
-      if (property.decorators.serialName) {
+      if (property.decorators?.serialName) {
         this.importManager.registerCoreImports(['SerialName']);
       }
-      if (property.decorators.isRequired) {
+      if (property.decorators?.isRequired) {
         this.importManager.registerCoreImports(['Required']);
       }
-      if (property.decorators.isTransient) {
+      if (property.decorators?.isTransient) {
         this.importManager.registerCoreImports(['Transient']);
       }
     });
@@ -132,11 +136,11 @@ export class SerializerGenerator {
 
     // 根据属性注册序列化器导入
     for (const property of result.properties) {
-      if (property.decorators.isTransient) {
+      if (property.decorators?.isTransient) {
         continue;
       }
 
-      if (property.decorators.with) {
+      if (property.decorators?.with) {
         if (this.containsGenericType(property.type)) {
           this.importManager.registerCoreImports(['WithEntrySerializer']);
         } else {
@@ -166,23 +170,35 @@ export class SerializerGenerator {
         this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
       }
       // 区分枚举
-      if (dependency.typeKind !== TypeKind.CLASS) {
-        return;
-      }
-      const tempClassAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl);
-      if (!tempClassAnalysis.decorators.serializable) {
-        TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
-      }
+      if (dependency.typeKind == TypeKind.CLASS) {
 
-      const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
-        StringConstants.SERIALIZER;
-
-      // 如果这个类是泛型类，需要导入这个类的序列化器工厂
-      if (tempClassAnalysis.decorators.serializable) {
-        if (source.type === 'imported') {
-          this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${serializerName}`);
+        const tempClassAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl);
+        if (!tempClassAnalysis.decorators.serializable) {
+          TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
         }
-      } else {
+
+        const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
+          StringConstants.SERIALIZER;
+
+        // 如果这个类是泛型类，需要导入这个类的序列化器工厂
+        if (tempClassAnalysis.decorators.serializable) {
+          if (source.type === 'imported') {
+            this.importManager.registerCustomTypeImport(source.sourceFilePath!, `${dependency.typeName}${serializerName}`);
+          }
+        } else {
+          // 从 tempSerializer 目录（index.ets）导入
+          this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
+        }
+      }
+
+      if (dependency.typeKind == TypeKind.INTERFACE) {
+
+        const tempClassAnalysis = ClassAnalyzer.analyzeInterface((dependency.details as InterfaceDetails).interfaceDecl);
+        TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
+
+        const serializerName = (dependency.details as ClassDetails).isGeneric ? StringConstants.SERIALIZER_FACTORY :
+          StringConstants.SERIALIZER;
+
         // 从 tempSerializer 目录（index.ets）导入
         this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
       }
@@ -221,13 +237,16 @@ export class SerializerGenerator {
         return;
       }
 
-      if (type.kind === PropertyKind.GENERIC || type.kind === PropertyKind.OBJECT) {
+      if (type.kind === PropertyKind.GENERIC) {
         return; // 跳过类和泛型，这俩没有内置序列化器
       }
       // 获取当前类型的序列化器名称
       const handler = this.registry.getHandlerForKind(type.kind);
       const metadata = handler.getSerializerMetadata(type);
-      requiredSerializers.add(metadata.name);
+      Logger.debug(`Analyzing type ${type.sourceText}, metadata ${metadata.name}`);
+      if (type.kind !== PropertyKind.OBJECT) { // Object类型需要判断泛型类型对应序列化器
+        requiredSerializers.add(metadata.name);
+      }
 
       // 递归分析泛型参数
       if (type.args && type.args.length > 0) {
@@ -267,7 +286,7 @@ export class SerializerGenerator {
   private propertyAnalysisToPropertyGenerationInfo(properties: PropertyAnalysis[]): PropertyGenerationInfo[] {
     return properties.filter((prop) => {
       // 排除@Transient的属性
-      if (prop.decorators.isTransient) {
+      if (prop.decorators?.isTransient) {
         return false;
       }
       // 容错机制：排除 UNKNOWN 类型（双保险，理论上分析阶段已强制要求有 @Transient）
@@ -279,15 +298,15 @@ export class SerializerGenerator {
     }).map((prop) => {
       const handler = this.registry.getHandlerForKind(prop.type.kind);
       // ✅ 传递with参数给Handler，让Handler处理自定义序列化器
-      const serializer = handler.getSerializerMetadata(prop.type, prop.decorators.with);
+      const serializer = handler.getSerializerMetadata(prop.type, prop.decorators?.with);
       return { analysis: prop, serializer };
     });
   };
 
-  private generateSerialNameConstant(result: ClassAnalysis, context: ITaskContext): string {
+  private generateSerialNameConstant(result: ClassAnalysis | InterfaceAnalysis, context: ITaskContext): string {
     const relativePath = context.calculateSourceRootToModuleRoot(result.sourceFilePath);
     const serialName = SerializationPathUtil.join(context.getPackageName(), relativePath, result.className + '.class')
       .replaceAll(SerializationPathUtil.sep, '/');
-    return result.decorators.serialName || serialName;
+    return result.decorators?.serialName || serialName;
   }
 }

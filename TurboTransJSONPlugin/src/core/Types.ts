@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration, TypeNode } from 'ts-morph';
+import { Interface } from 'readline';
+import { ClassDeclaration, InterfaceDeclaration, TypeNode } from 'ts-morph';
 
 // ============= 基础枚举类型 =============
 
@@ -54,6 +55,7 @@ export enum PropertyKind {
   LIST = 'list',                 // new ListSerializer<T>(elementSerializer)
   Date = 'date',                  // new DateSerializer()
   Decimal = 'decimal', // new DecimalSerializer()
+  INTERFACE = 'interface', // new AnySerializer<T>(interfaceDeclaration)
 
   // ===== 未知类型（需要 @Transient） =====
   UNKNOWN = 'unknown', // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
@@ -94,6 +96,20 @@ export interface ClassAnalysis {
   canMerge?: boolean;
 }
 
+export interface InterfaceAnalysis {
+  className: string;
+  sourceFilePath: string;
+  originalInterface: InterfaceDeclaration;
+  generics: GenericInfo;
+  inheritance: InheritanceInfo;
+  decorators?: ClassDecorators;
+
+  ownProperties: PropertyAnalysis[];        // 当前接口自己定义的属性
+  inheritedProperties: PropertyAnalysis[];  // 从父类继承且未重写的属性
+  overriddenProperties: PropertyAnalysis[]; // 重写了父类的属性
+  properties: PropertyAnalysis[];           // 所有属性的合并视图(重写后的属性会覆盖父类属性，只保留一个)
+}
+
 // ============= 第二层：类的核心特性 =============
 
 /**
@@ -111,7 +127,7 @@ export interface GenericInfo {
  */
 export interface InheritanceInfo {
   isInherited: boolean;               // 是否继承其他类
-  baseClassAnalysis?: ClassAnalysis;  // 直接父类的详细信息
+  baseClassAnalysis?: ClassAnalysis | InterfaceAnalysis;  // 直接父类的详细信息
   genericTypeArguments?: TypeNode[];    // 继承时传入的泛型参数
 }
 
@@ -154,7 +170,7 @@ export interface ConstructorParam {
 export interface PropertyAnalysis {
   name: string;                   // 属性名称
   defaultValue?: string;          // 默认值表达式字符串
-  decorators: PropertyDecorators; // 装饰器信息
+  decorators?: PropertyDecorators; // 装饰器信息
   isMust: boolean;                // 精确模式下反序列化时的必要性
   type: TypeStructure;       // 完整的类型分析结果（详细类型信息）
 }
@@ -185,6 +201,7 @@ export interface TypeStructure {
   dependencies: TypeDependency[]; // 依赖信息列表（包含完整导入信息）
   enumDetails?: EnumDetails;      // 枚举类型详细信息（仅当kind=ENUM时）
   classDetails?: ClassDetails;    // 枚举类型详细信息（仅当kind=OBJECT时）
+  interfaceDetails?: InterfaceDetails; //（仅当kind=INTERFACE时）
   unionDetails?: TypeStructure[]; // Union types 的成员类型
   isOptional?: boolean;           // 是否可选
 }
@@ -265,6 +282,7 @@ export interface ClassDetails {
  */
 export interface InterfaceDetails {
   kind: TypeKind.INTERFACE;
+  interfaceDecl: InterfaceDeclaration;
   isGeneric: boolean;             // 是否为泛型接口
 }
 
@@ -284,7 +302,7 @@ export interface TypeAliasDetails {
  * 阅读路径：GenerationContext → 类分析 → 属性生成信息 → 模板和配置
  */
 export interface GenerationContext {
-  class: ClassAnalysis;           // 类分析结果
+  class: ClassAnalysis | InterfaceAnalysis;           // 类分析结果
   properties: PropertyGenerationInfo[]; // 属性生成信息列表
   serialNameConstant: string;
 }

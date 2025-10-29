@@ -14,7 +14,7 @@
  */
 
 import * as Handlebars from 'handlebars';
-import { ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
+import { ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, InterfaceAnalysis, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
@@ -137,6 +137,10 @@ export class HandlebarsTemplateEngine {
 
       return properties.every(prop => this.isPropertyValidForDirectReturn(prop));
     });
+
+    this.registerHelper('isClassType', (cls: ClassAnalysis | InterfaceAnalysis) => {
+      return !!(cls as ClassAnalysis).originalClass
+    })
   }
 
   private hasNonSerializableClassDecorator(classAnalysis: ClassAnalysis): boolean {
@@ -168,12 +172,12 @@ export class HandlebarsTemplateEngine {
 
   private isPropertyValidForDirectReturn(prop: PropertyAnalysis): boolean {
     // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
-    if (prop.decorators.isTransient) {
+    if (prop.decorators?.isTransient) {
       return false;
     }
 
     // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
-    if (prop.decorators.serialName && prop.decorators.serialName !== prop.name) {
+    if (prop.decorators?.serialName && prop.decorators.serialName !== prop.name) {
       return false;
     }
 
@@ -203,7 +207,7 @@ export class HandlebarsTemplateEngine {
     });
 
     this.registerHelper('formatPropertyName', (property: PropertyAnalysis) => {
-      return property.decorators.serialName || property.name;
+      return property.decorators?.serialName || property.name;
     });
 
     this.registerHelper('toLowerCase', (str: string) => {
@@ -226,18 +230,18 @@ export class HandlebarsTemplateEngine {
       });
 
     this.registerHelper('postConstructorAssignments',
-      (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) => {
-        return properties.filter(prop => {
-          return !constructorParam.some((cp) => cp.name === prop.analysis.name);
+      (constructorParam?: ConstructorParam[], properties?: PropertyGenerationInfo[]) => {
+        return properties?.filter(prop => {
+          return !constructorParam?.some((cp) => cp.name === prop.analysis.name);
         });
       });
   }
 
   private registerConstructorHelpers(): void {
     this.registerHelper('getCtorProperties',
-      (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) => {
-        return constructorParam.map(param => {
-          const prop = properties.find(p => p.analysis.name === param.name);
+      (constructorParam?: ConstructorParam[], properties?: PropertyGenerationInfo[]) => {
+        return constructorParam?.map(param => {
+          const prop = properties?.find(p => p.analysis.name === param.name);
           // ✅ 允许构造函数参数包含@Transient属性
           // 如果在properties中找不到，说明该属性被@Transient过滤掉了，跳过
           if (!prop) {
