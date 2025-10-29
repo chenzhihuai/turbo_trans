@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration, Project, SourceFile, SyntaxKind } from 'ts-morph';
+import { ClassDeclaration, SourceFile } from 'ts-morph';
 import { ClassAnalysis, ClassDetails, Logger, PropertyAnalysis, PropertyKind, TypeKind, TypeStructure } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
