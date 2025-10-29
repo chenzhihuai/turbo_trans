@@ -14,7 +14,7 @@
  */
 
 import { IndentationText, Project, QuoteKind, SourceFile } from 'ts-morph';
-import { ITaskContext, ClassAnalysis, StringConstants, PropertyKind } from '../../..';
+import { ITaskContext, ClassAnalysis, StringConstants, PropertyKind, InterfaceAnalysis } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { SerializerGenerator } from './SerializerGenerator';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
@@ -25,6 +25,7 @@ import { TsMorphUtil } from '../../../utils/TsMorphUtil';
  */
 interface SerializerFileInfo {
   className: string; // 类名（如 "Person"）
+  isGeneric: boolean;
   sourceFile: SourceFile; // ts-morph SourceFile
   importManager: ImportManager; // 独立的导入管理器
   uniqueFileName: string; // 唯一文件名（如 "model_user_PersonSerializer.ets"）
@@ -62,7 +63,7 @@ export class TempSerializerGenerator {
   /**
    * 生成单个类的序列化器文件
    */
-  generateSerializer(classAnalysis: ClassAnalysis): void {
+  generateSerializer(classAnalysis: ClassAnalysis | InterfaceAnalysis): void {
     const uniqueKey = this.getUniqueKey(classAnalysis);
 
     // 检查是否已生成，避免重复
@@ -84,7 +85,8 @@ export class TempSerializerGenerator {
 
     // 生成序列化器代码
     const serializerGenerator = new SerializerGenerator(importManager);
-    serializerGenerator.generate(sourceFile, classAnalysis, this.context!);
+    const serializableGeneratorContext = serializerGenerator.generate(sourceFile, classAnalysis, this.context!);
+    serializerGenerator.generateRegistration(sourceFile, serializableGeneratorContext);
 
     // 提取路径前缀用于别名生成
     const pathPrefix = this.extractPathPrefix(classAnalysis.sourceFilePath);
@@ -92,6 +94,7 @@ export class TempSerializerGenerator {
     // 保存文件信息
     this.serializerFiles.set(uniqueKey, {
       className: classAnalysis.className,
+      isGeneric: classAnalysis.generics.isGeneric,
       sourceFile,
       importManager,
       uniqueFileName,
@@ -99,7 +102,7 @@ export class TempSerializerGenerator {
     });
   }
 
-  private registerImports(classAnalysis: ClassAnalysis, importManager: ImportManager) {
+  private registerImports(classAnalysis: ClassAnalysis | InterfaceAnalysis, importManager: ImportManager) {
     // 注册源文件导入
     importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
 
@@ -141,7 +144,7 @@ export class TempSerializerGenerator {
     // 检测类名冲突
     const classNameMap = new Map<string, SerializerFileInfo[]>();
     for (const [_, fileInfo] of this.serializerFiles) {
-      const serializerName = `${fileInfo.className}${StringConstants.SERIALIZER}`;
+      const serializerName = `${fileInfo.className}${fileInfo.isGeneric ? StringConstants.SERIALIZER_FACTORY : StringConstants.SERIALIZER}`;
       if (!classNameMap.has(serializerName)) {
         classNameMap.set(serializerName, []);
       }
@@ -194,7 +197,7 @@ export class TempSerializerGenerator {
    * 生成唯一的序列化器文件名
    * 示例：model/user/Person.ets → model_user_PersonSerializer.ets
    */
-  private generateUniqueFileName(classAnalysis: ClassAnalysis): string {
+  private generateUniqueFileName(classAnalysis: ClassAnalysis | InterfaceAnalysis): string {
     const prefix = this.extractPathPrefix(classAnalysis.sourceFilePath);
 
     if (prefix) {
@@ -238,7 +241,7 @@ export class TempSerializerGenerator {
     return cleanedDirPath.replace(/[\\/]/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
   }
 
-  private getUniqueKey(classAnalysis: ClassAnalysis): string {
+  private getUniqueKey(classAnalysis: ClassAnalysis | InterfaceAnalysis): string {
     return `${classAnalysis.sourceFilePath}#${classAnalysis.className}`;
   }
 }

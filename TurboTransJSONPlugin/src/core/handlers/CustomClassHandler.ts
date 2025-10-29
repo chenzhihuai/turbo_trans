@@ -23,7 +23,8 @@ import {
   TypeDependency,
   ClassDetails,
   TypeKind,
-  TypeAliasDetails
+  TypeAliasDetails,
+  InterfaceDetails
 } from '../Types';
 import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
@@ -49,6 +50,59 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     const typeArgs = typeRef.getTypeArguments();
 
     // ✅ 递归解析泛型参数
+    const { dependencies, parsedArgs } = this.parseGenericArguments(typeArgs, context);
+
+    // ✅ 查找类型定义并收集依赖
+    const typeDependency = CustomTypeAnalyzer.getInstance()
+      .findDefinition(customTypeName, typeRef.getSourceFile());
+
+    if (!typeDependency) {
+      return this.handleMissingTypeDependency(customTypeName);
+    }
+
+    // 处理 Type 类型别名：直接使用已解析的类型结构
+    if (typeDependency.typeKind === TypeKind.TYPE) {
+      return this.handleTypeAlias(typeDependency, typeNode);
+    }
+
+    // 计算深度
+    const maxArgDepth = parsedArgs.length > 0
+      ? Math.max(...parsedArgs.map(arg => arg.depth))
+      : 0;
+
+    if (typeDependency.typeKind === TypeKind.INTERFACE) {
+      return {
+        kind: this.kind,
+        depth: parsedArgs.length > 0 ? 1 + maxArgDepth : 0,
+        sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
+        interfaceDetails: typeDependency.details as InterfaceDetails,
+        args: parsedArgs, // ✅ 填充泛型参数
+        dependencies: [typeDependency, ...dependencies] // ✅ 填充依赖
+      };
+    } else if (typeDependency.typeKind === TypeKind.CLASS) {
+      return {
+        kind: this.kind,
+        depth: parsedArgs.length > 0 ? 1 + maxArgDepth : 0,
+        sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
+        classDetails: typeDependency.details as ClassDetails,
+        args: parsedArgs, // ✅ 填充泛型参数
+        dependencies: [typeDependency, ...dependencies] // ✅ 填充依赖
+      };
+    } else {
+      return {
+        kind: PropertyKind.UNKNOWN,
+        depth: 0,
+        sourceText: customTypeName,
+        args: [],
+        dependencies: []
+      };
+    }
+  }
+
+  private parseGenericArguments(typeArgs: TypeNode[], context: TypeContext): { 
+    dependencies: TypeDependency[]; 
+    parsedArgs: TypeStructure[] 
+  } {
     const dependencies: TypeDependency[] = [];
     const parsedArgs: TypeStructure[] = typeArgs.map(arg => {
       const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
@@ -59,50 +113,29 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
       dependencies.push(...argStructure.dependencies);
       return argStructure;
     });
+    
+    return { dependencies, parsedArgs };
+  }
 
-    // ✅ 查找类型定义并收集依赖
-    const typeDependency = CustomTypeAnalyzer.getInstance()
-      .findDefinition(customTypeName, typeRef.getSourceFile());
+  private handleMissingTypeDependency(customTypeName: string): TypeStructure {
+    // 未找到类型定义，返回 UNKNOWN 类型结构
+    // ClassAnalyzer 会检查是否有 @Transient 注解来决定如何处理
+    return {
+      kind: PropertyKind.UNKNOWN,
+      depth: 0,
+      sourceText: customTypeName,
+      args: [],
+      dependencies: []
+    };
+  }
 
-    if (!typeDependency) {
-      // 未找到类型定义，返回 UNKNOWN 类型结构
-      // ClassAnalyzer 会检查是否有 @Transient 注解来决定如何处理
-      return {
-        kind: PropertyKind.UNKNOWN,
-        depth: 0,
-        sourceText: customTypeName,
-        args: [],
-        dependencies: []
-      };
-    }
-
-    // 处理 Type 类型别名：直接使用已解析的类型结构
-    if (typeDependency.typeKind === TypeKind.TYPE) {
-      const typeAliasDetails = typeDependency.details as TypeAliasDetails;
-
-      return {
-        ...typeAliasDetails.resolvedType,
-        sourceText: typeNode.getText(), // 保留类型别名名称用于生成代码
-        dependencies: [typeDependency, ...typeAliasDetails.resolvedType.dependencies]
-      };
-    }
-
-    if (typeDependency.typeKind === TypeKind.INTERFACE) {
-      throw new CustomError(`CustomClassHandler: ${customTypeName} is an interface, please use Class instead.`, ErrorCodes.TYPE_NOT_SUPPORT);
-    }
-
-    // 计算深度
-    const maxArgDepth = parsedArgs.length > 0
-      ? Math.max(...parsedArgs.map(arg => arg.depth))
-      : 0;
+  private handleTypeAlias(typeDependency: TypeDependency, typeNode: TypeNode): TypeStructure {
+    const typeAliasDetails = typeDependency.details as TypeAliasDetails;
 
     return {
-      kind: this.kind,
-      depth: parsedArgs.length > 0 ? 1 + maxArgDepth : 0,
-      sourceText: typeNode.getText(), // ✅ 使用完整类型文本（包含泛型参数）
-      classDetails: typeDependency.details as ClassDetails,
-      args: parsedArgs, // ✅ 填充泛型参数
-      dependencies: [typeDependency, ...dependencies] // ✅ 填充依赖
+      ...typeAliasDetails.resolvedType,
+      sourceText: typeNode.getText(), // 保留类型别名名称用于生成代码
+      dependencies: [typeDependency, ...typeAliasDetails.resolvedType.dependencies]
     };
   }
 

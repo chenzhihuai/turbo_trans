@@ -97,10 +97,13 @@ export class CustomTypeAnalyzer {
     return null;
   }
 
-  public findClassDeclFromClassName(className: string, sourceFile: SourceFile): ClassDeclaration | null {
+  public findClassDeclFromClassName(className: string, sourceFile: SourceFile): ClassDeclaration | InterfaceDeclaration | null {
     const res = this.findDefinition(className, sourceFile);
     if (res && res.typeKind === TypeKind.CLASS) {
       return (res.details as ClassDetails).classDecl;
+    }
+    if (res && res.typeKind === TypeKind.INTERFACE) {
+      return (res.details as InterfaceDetails).interfaceDecl;
     }
     return null;
   }
@@ -277,6 +280,7 @@ export class CustomTypeAnalyzer {
   private parseInterfaceDetails(interfaceDecl: InterfaceDeclaration): InterfaceDetails {
     return {
       kind: TypeKind.INTERFACE,
+      interfaceDecl,
       isGeneric: interfaceDecl.getTypeParameters().length > 0
     };
   }
