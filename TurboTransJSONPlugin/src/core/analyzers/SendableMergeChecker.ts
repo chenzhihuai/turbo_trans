@@ -123,7 +123,7 @@ export class SendableMergeChecker {
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
       // TODO: 完善debug日志
       Logger.debug(`${classAnalysis.className}的父类不可合并`);
-      return this.check(classAnalysis.inheritance.baseClassAnalysis);
+      return this.check(classAnalysis.inheritance.baseClassAnalysis as ClassAnalysis);
     }
 
     // 所有条件满足，可以合并
@@ -185,7 +185,7 @@ export class SendableMergeChecker {
 
     // Optional/Nullable/Union类型：所有成员都必须是Sendable类型
     if ((kind === PropertyKind.UNION || kind === PropertyKind.OPTIONAL || kind === PropertyKind.NULLABLE) &&
-    typeStructure.unionDetails) {
+      typeStructure.unionDetails) {
       return typeStructure.unionDetails.every(member => this.isSendableType(member, contextClass));
     }
 

@@ -17,13 +17,16 @@ import {
   ClassDeclaration,
   ConstructorDeclaration,
   Decorator,
+  InterfaceDeclaration,
   NewExpression,
   PropertyDeclaration,
+  PropertySignature,
   SyntaxKind,
   TypeNode
 } from 'ts-morph';
 import {
   ClassAnalysis,
+  InterfaceAnalysis,
   ClassDecorators,
   ConstructorParam,
   DeserializationMode,
@@ -42,6 +45,7 @@ import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 import { Logger } from '../logger/Logger';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
+import { logger } from 'handlebars';
 
 export class ClassAnalyzer {
   /**
@@ -93,11 +97,49 @@ export class ClassAnalyzer {
   }
 
   /**
+     * 分析接口的完整结构，包括属性、继承关系等信息
+     * @param interfaceDecl 接口声明节点
+     * @returns 接口分析结果
+     */
+  public static analyzeInterface(interfaceDecl: InterfaceDeclaration): InterfaceAnalysis {
+    const interfaceName = interfaceDecl.getName();
+    if (!interfaceName) {
+      throw new CustomError(`Interface name is undefined in ${interfaceDecl.getSourceFile().getFilePath()}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+    }
+    const sourceFilePath = interfaceDecl.getSourceFile().getFilePath();
+    const generics: GenericInfo = {
+      isGeneric: interfaceDecl.getTypeParameters().length > 0,
+      parameters: interfaceDecl.getTypeParameters().map((p) => p.getName())
+    };
+
+    // 分析继承信息 - 接口不需要分析继承信息
+    const inheritance: InheritanceInfo = this.analyzeInheritanceInfo(interfaceDecl);
+
+    // 分析自己的属性
+    const ownProperties = this.analyzeOwnProperties(interfaceDecl, [], generics.parameters);
+
+    // 属性分类
+    const propertyClassification = this.classifyProperties(ownProperties, inheritance);
+
+    return {
+      className: interfaceName,
+      sourceFilePath,
+      originalInterface: interfaceDecl,
+      generics,
+      inheritance,
+      ownProperties,
+      inheritedProperties: propertyClassification.inheritedProperties,
+      overriddenProperties: propertyClassification.overriddenProperties,
+      properties: propertyClassification.properties,
+    };
+  }
+
+  /**
    * 分析类的继承信息
    * @param cls 类声明
    * @returns 继承信息对象
    */
-  private static analyzeInheritanceInfo(cls: ClassDeclaration): InheritanceInfo {
+  private static analyzeInheritanceInfo(cls: ClassDeclaration | InterfaceDeclaration): InheritanceInfo {
     const heritageClaus = cls.getHeritageClauses();
     Logger.debug(`分析类的继承信息: ${cls.getName()} ${heritageClaus.length} ${heritageClaus.map(c => c.getText()).join(',')}`);
     for (const clause of heritageClaus) {
@@ -106,15 +148,23 @@ export class ClassAnalyzer {
       if (token !== SyntaxKind.ExtendsKeyword) {
         continue;
       }
+      const typeNode = clause.getTypeNodes()[0]; // 继承关系只能继承一个类或者接口
 
-      for (const typeNode of clause.getTypeNodes()) {
-        const className = typeNode.getExpression().getText();
-        const args = typeNode.getTypeArguments();
-        Logger.debug(`继承信息: text: ${className} getTypeArguments: ${args.map(type => type.getText()).join(', ')}`);
-        const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(className, cls.getSourceFile());
-        if (!classDecl) {
-          throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
-        }
+      const className = typeNode.getExpression().getText();
+      const args = typeNode.getTypeArguments();
+      Logger.debug(`继承信息: text: ${className} getTypeArguments: ${args.map(type => type.getText()).join(', ')}`);
+      const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(className, cls.getSourceFile());
+      if (!classDecl) {
+        throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+      }
+      if (classDecl instanceof InterfaceDeclaration) {
+        const baseClassAnalysis = this.analyzeInterface(classDecl);
+        return {
+          isInherited: true,
+          baseClassAnalysis,
+          genericTypeArguments: args
+        };
+      } else {
         const baseClassAnalysis = this.analyzeClass(classDecl);
         return {
           isInherited: true,
@@ -122,6 +172,7 @@ export class ClassAnalyzer {
           genericTypeArguments: args
         };
       }
+
     }
     return { isInherited: false };
   }
@@ -146,10 +197,11 @@ export class ClassAnalyzer {
 
     // 2. 当前类没有显式构造函数，查找继承链
     if (inheritanceInfo && inheritanceInfo.isInherited) {
+      const baseClassAnalysis = inheritanceInfo.baseClassAnalysis as ClassAnalysis;
       // 递归查找父类的构造函数
       return this.analyzeConstructorParameters(
-        inheritanceInfo.baseClassAnalysis!.originalClass!,
-        inheritanceInfo.baseClassAnalysis!.inheritance!
+        baseClassAnalysis.originalClass!,
+        baseClassAnalysis.inheritance
       );
     }
 
@@ -255,7 +307,7 @@ export class ClassAnalyzer {
    * @returns 属性分析数组
    */
   private static analyzeOwnProperties(
-    cls: ClassDeclaration,
+    cls: ClassDeclaration | InterfaceDeclaration,
     constructorParams: ConstructorParam[],
     genericParameters: string[]
   ): PropertyAnalysis[] {
@@ -270,23 +322,29 @@ export class ClassAnalyzer {
 
       // 检测 UNKNOWN 类型
       if (propertyAnalysis.type.kind === PropertyKind.UNKNOWN) {
-        const hasTransient = propertyAnalysis.decorators.isTransient;
-        const hasCustomSerializer = !!propertyAnalysis.decorators.with;
+        const hasTransient = propertyAnalysis.decorators?.isTransient;
+        const hasCustomSerializer = !!propertyAnalysis.decorators?.with;
 
         if (!hasTransient && !hasCustomSerializer) {
-          // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
-          throw new CustomError(
-            `不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name
-            }' (类: ${cls.getName()})。\n` +
-            `请选择以下任一解决方案：\n` +
-            `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
-            `     @Transient()\n` +
-            `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};\n\n` +
-            `  2. 添加 @Serializable({with: CustomSerializer}) 指定自定义序列化器：\n` +
-            `     @Serializable({with: DateSerializer.INSTANCE})\n` +
-            `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`,
-            ErrorCodes.TYPE_NOT_SUPPORT
-          );
+          if (prop instanceof PropertyDeclaration) {
+            // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
+            throw new CustomError(
+              `不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name
+              }' (类: ${cls.getName()})。\n` +
+              `请选择以下任一解决方案：\n` +
+              `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
+              `     @Transient()\n` +
+              `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};\n\n` +
+              `  2. 添加 @Serializable({with: CustomSerializer}) 指定自定义序列化器：\n` +
+              `     @Serializable({with: DateSerializer.INSTANCE})\n` +
+              `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`,
+              ErrorCodes.TYPE_NOT_SUPPORT
+            );
+          } else {
+            // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
+            throw new CustomError(`不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name
+              }' (接口: ${cls.getName()})`, ErrorCodes.TYPE_NOT_SUPPORT);
+          }
         }
       }
 
@@ -360,7 +418,7 @@ export class ClassAnalyzer {
    * @returns 所有祖先属性数组
    */
   private static collectAllAncestorProperties(
-    classAnalysis: ClassAnalysis,
+    classAnalysis: ClassAnalysis | InterfaceAnalysis,
     childGenericArguments: TypeNode[] = []
   ): PropertyAnalysis[] {
     const allProperties: PropertyAnalysis[] = [];
@@ -416,7 +474,7 @@ export class ClassAnalyzer {
    * @returns 属性分析对象
    */
   private static createPropertyAnalysis(
-    prop: PropertyDeclaration,
+    prop: PropertyDeclaration | PropertySignature,
     constructorParams: ConstructorParam[],
     genericParameters: string[]
   ): PropertyAnalysis {
@@ -430,8 +488,8 @@ export class ClassAnalyzer {
       throw new CustomError(`无法分析属性 '${name}' 的类型。请检查属性声明。`, ErrorCodes.TYPE_NOT_SUPPORT);
     }
 
-    const defaultValue: string | undefined = this.analyzeDefaultValue(prop, constructorParams);
-    const decorators = this.analyzePropertyDecorators(prop);
+    const defaultValue: string | undefined = prop instanceof PropertyDeclaration ? this.analyzeDefaultValue(prop, constructorParams) : undefined;
+    const decorators = prop instanceof PropertyDeclaration ? this.analyzePropertyDecorators(prop) : undefined;
     const type = TypeHandlerRegistry.getInstance().parseType(typeNode, { genericParams: genericParameters, depth: 0 });
     type.isOptional = prop.hasQuestionToken();
 
@@ -440,14 +498,14 @@ export class ClassAnalyzer {
       ? constructorParam.isOptional || constructorParam.defaultValue !== undefined
       : true;
 
-    let isMust = decorators.isRequired || !this.isOptional(prop, defaultValue, type);
+    let isMust = decorators?.isRequired || !this.isOptional(prop, defaultValue, type);
     if (constructorParam) {
       isMust = isParamOptional ? isMust : true;
     }
 
     // @Transient 属性的构造函数参数验证
     // 检查构造函数参数是否可选或有默认值
-    if (decorators.isTransient && constructorParam && !isParamOptional) {
+    if (decorators?.isTransient && constructorParam && !isParamOptional) {
       throw new CustomError(
         `@Transient 属性 '${name}' 的构造函数参数必须是可选的或有默认值。\n` +
         `因为 @Transient 属性不参与序列化，反序列化时无法从外部数据获取值。\n` +
@@ -467,7 +525,7 @@ export class ClassAnalyzer {
     };
   }
 
-  private static analyzePropertyType(prop: PropertyDeclaration): TypeNode | undefined {
+  private static analyzePropertyType(prop: PropertyDeclaration | PropertySignature): TypeNode | undefined {
     const name = prop.getName();
     let typeNode = prop.getTypeNode();
 
@@ -522,7 +580,7 @@ export class ClassAnalyzer {
     return typeText;
   }
 
-  private static getTypeFromInitializer(prop: PropertyDeclaration, propName: string): TypeNode | undefined {
+  private static getTypeFromInitializer(prop: PropertyDeclaration | PropertySignature, propName: string): TypeNode | undefined {
     const initializer = prop.getInitializer();
     if (!initializer) {
       return undefined;
@@ -575,7 +633,7 @@ export class ClassAnalyzer {
    * @param type 类型结构
    * @returns 是否为可选属性
    */
-  private static isOptional(node: PropertyDeclaration, defaultValue: string | undefined, type: TypeStructure): boolean {
+  private static isOptional(node: PropertyDeclaration | PropertySignature, defaultValue: string | undefined, type: TypeStructure): boolean {
     // 1. 语法上带 ?（prop?: T, param?: T）
     if (node.hasQuestionToken()) {
       return true;
