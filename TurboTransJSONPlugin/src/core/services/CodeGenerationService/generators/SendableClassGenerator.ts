@@ -38,7 +38,7 @@ export class SendableClassGenerator {
     this.updateInheritanceToSendable(sendableClass, result);
 
     // 4.移除实现关系，否则会出现属性类型变化，但是接口定义类型未修改情况
-    this.removeImplements(sendableClass)
+    this.removeImplements(sendableClass);
 
     // 4. 剔除所有装饰器
     this.removeAllDecorators(sendableClass);
