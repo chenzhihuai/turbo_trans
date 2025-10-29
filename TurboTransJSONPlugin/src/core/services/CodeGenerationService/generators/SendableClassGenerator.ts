@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
+import { ClassDeclaration, Project, SourceFile, SyntaxKind } from 'ts-morph';
 import { ClassAnalysis, ClassDetails, Logger, PropertyAnalysis, PropertyKind, TypeKind, TypeStructure } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
@@ -36,6 +36,9 @@ export class SendableClassGenerator {
 
     // 3. 修改继承的类名
     this.updateInheritanceToSendable(sendableClass, result);
+
+    // 4.移除实现关系，否则会出现属性类型变化，但是接口定义类型未修改情况
+    this.removeImplements(sendableClass)
 
     // 4. 剔除所有装饰器
     this.removeAllDecorators(sendableClass);
@@ -77,6 +80,13 @@ export class SendableClassGenerator {
     const extendsClause = classDecl.getExtendsOrThrow();
     const sendableBaseClassName = `Sendable${result.inheritance.baseClassAnalysis?.className}`;
     extendsClause.setExpression(sendableBaseClassName);
+  }
+
+  private removeImplements(classDecl: ClassDeclaration): void {
+    const implementsClauses = classDecl.getImplements();
+    implementsClauses.forEach(imple => {
+      classDecl.removeImplements(imple);
+    });
   }
 
   private removeAllDecorators(classDecl: ClassDeclaration): void {
