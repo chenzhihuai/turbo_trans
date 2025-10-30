@@ -19,15 +19,18 @@ import { ITask, Logger, TurboTransJsonPluginOptions, ConfigManager, TempSerializ
 import { TargetContextImpl } from './interfaces/impl/TargetContext';
 import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
 import { IModuleContext } from './interfaces/IModuleContext';
-import { CodeProcessingTask} from './tasks/CodeProcessingTask';
+import { CodeProcessingTask } from './tasks/CodeProcessingTask';
 import { CleanTask } from './tasks/CleanTask';
 import { GenerateTask } from './tasks/GenerateTask';
 import { WatchTask } from './tasks/WatchTask';
 import SerializationPathUtil from '../core/utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../core/utils/CustomError';
 import { TaskConstants } from './constants/TaskConstants';
+import { TsMorphUtil } from '../core/utils/TsMorphUtil';
+import { CustomTypeAnalyzer } from '../core/analyzers/CustomTypeAnalyzer';
+import { SendableMergeabilityRegistry } from '../core/analyzers/SendableMergeabilityRegistry';
 
-export class JSONExecuteController  {
+export class JSONExecuteController {
   private readonly node: HvigorNode;
   private readonly options: TurboTransJsonPluginOptions;
   tasks: Set<ITask> = new Set();
@@ -63,28 +66,41 @@ export class JSONExecuteController  {
   }
 
   private initTasks() {
-    this.tasks.add(new CodeProcessingTask())
-    this.tasks.add(new CleanTask())
-    this.tasks.add(new GenerateTask())
-    this.tasks.add(new WatchTask())
+    this.tasks.add(new CodeProcessingTask());
+    this.tasks.add(new CleanTask());
+    this.tasks.add(new GenerateTask());
+    this.tasks.add(new WatchTask());
+  }
+
+  private taskCleanUp(): void {
+    const sourceFiles = TsMorphUtil.getProject().getSourceFiles();
+    Logger.info(`code analysis Clearing ${sourceFiles.length} source files...`);
+    sourceFiles.forEach((sourceFile) => {
+      TsMorphUtil.getProject().removeSourceFile(sourceFile);
+    });
+    CustomTypeAnalyzer.getInstance().clearCache();
+    SendableMergeabilityRegistry.clear();
   }
 
   private registerHvigorTasks(target: Target, context: IModuleContext) {
     const targetContext = new TargetContextImpl(target, context);
-    this.tasks.forEach(task => {
+    this.tasks.forEach((task) => {
       this.node.registerTask({
         name: task.taskName,
         run: async () => {
           try {
             Logger.info(`${task.taskName} run`);
-            TempSerializerGenerator.getInstance().init(targetContext)
-            const result = task.run(targetContext)
+            TempSerializerGenerator.getInstance().init(targetContext);
+            const result = task.run(targetContext);
             // clean任务不需要生成序列化器
             if (task.taskName !== TaskConstants.CLEAN_TASK) {
-              TempSerializerGenerator.getInstance().saveFile()
+              TempSerializerGenerator.getInstance().saveFile();
             }
             if (result instanceof Promise) {
-              await result
+              await result;
+            }
+            if (task.taskName === TaskConstants.GENERATE_TASK || task.taskName === TaskConstants.CODE_PROCESSING_TASK) {
+              this.taskCleanUp();
             }
             Logger.info(`${task.taskName} end`);
           } catch (error) {
@@ -94,24 +110,25 @@ export class JSONExecuteController  {
               const err = error as Error;
               Logger.error(`Error: ${err.constructor.name}: ${ErrorCodes.INTERNAL_ERROR} ${err.message}\n${err.stack}`);
             }
+            this.taskCleanUp();
             throw new Error('serialization execute failed');
           }
         },
-        dependencies: task.dependencies.map(dep => `${target.getTargetName()}@${dep}`),
-        postDependencies: task.postDependencies.map(dep => `${target.getTargetName()}@${dep}`)
+        dependencies: task.dependencies.map((dep) => `${target.getTargetName()}@${dep}`),
+        postDependencies: task.postDependencies.map((dep) => `${target.getTargetName()}@${dep}`)
       });
     });
 
-    const cleanTask = this.node.getTaskByName('clean')
+    const cleanTask = this.node.getTaskByName('clean');
     if (cleanTask) {
-      cleanTask.beforeRun(()=>{
-        const generatedRootDir = targetContext.getOutputRoot()
+      cleanTask.beforeRun(() => {
+        const generatedRootDir = targetContext.getOutputRoot();
 
         if (SerializationPathUtil.exist(generatedRootDir)) {
-          Logger.info(`Clean up the generated directory: ${generatedRootDir}`)
-          SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true })
+          Logger.info(`Clean up the generated directory: ${generatedRootDir}`);
+          SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true });
         }
-      })
+      });
     }
   }
 }

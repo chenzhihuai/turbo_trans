@@ -18,7 +18,6 @@ import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { socket } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { collections } from '@kit.ArkTS';
 import { createConnect, startRequest } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
@@ -56,8 +55,8 @@ export default struct NetworkDataInteractionPage {
         // 删除本地存储的状态数据
         Button('创建服务端连接').onClick(() => {
           const serializableObj: SerializableTestClass =
-            new SerializableTestClass('manger', 18, 'woman', new collections.Array<number>(4, 5, 6));
-          createConnect(this.tcpServer, 8080, serializableObj);
+            new SerializableTestClass('manger', 18, 'woman', Array<number>(4, 5, 6));
+          createConnect(this.tcpServer, 8080, serializableObj.convertToSendable());
           this.getUIContext().getPromptAction().showToast({
             message: '创建服务端连接成功',
             duration: 1000

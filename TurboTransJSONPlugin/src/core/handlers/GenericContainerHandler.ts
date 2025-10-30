@@ -18,6 +18,7 @@ import { PropertyKind, TypeStructure, SerializerMetadata, TypeDependency } from 
 import { ITypeHandler, TypeContext, ConversionDirection } from './ITypeHandler';
 import { BaseTypeHandler } from './BaseTypeHandler';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
+import { Logger } from '../logger/Logger';
 
 abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeHandler {
   abstract readonly name: string;
@@ -71,6 +72,8 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
   private parseArrayLiteral(typeNode: ArrayTypeNode, context: TypeContext): TypeStructure {
     const elementTypeNode = typeNode.getElementTypeNode();
 
+    Logger.debug('GenericHandler.parseArrayLiteral', typeNode.getText(), elementTypeNode.getText(), elementTypeNode.getKind());
+
     // 递归解析元素类型
     const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
     const elementType = TypeHandlerRegistry.getInstance().parseType(elementTypeNode, {
@@ -94,16 +97,19 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
     const typeArgs = typeNode.getTypeArguments();
 
     if (typeArgs.length !== this.argsCount) {
-      throw new CustomError(`${this.name} expects ${this.argsCount} type argument(s), got ${typeArgs.length}`,
-        ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(
+        `${this.name} expects ${this.argsCount} type argument(s), got ${typeArgs.length}`,
+        ErrorCodes.GENERIC_NOT_MATCH
+      );
     }
 
     // 收集所有依赖
     const allDependencies: TypeDependency[] = [];
 
     // 解析所有泛型参数
-    const parsedArgs: TypeStructure[] = typeArgs.map(argNode => {
+    const parsedArgs: TypeStructure[] = typeArgs.map((argNode) => {
       const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
+      Logger.debug(`[GenericContainerHandler] parse: ${typeNode.getText()} -> ${typeNode.getKind()}`);
       const argStructure = TypeHandlerRegistry.getInstance().parseType(argNode, {
         ...context,
         depth: context.depth + 1
@@ -142,8 +148,10 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
 
   generateInstantiation(structure: TypeStructure): string {
     if (!structure.args || structure.args.length !== this.argsCount) {
-      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length ||
-        0}`, ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(
+        `${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length || 0}`,
+        ErrorCodes.GENERIC_NOT_MATCH
+      );
     }
 
     if (this.argsCount === 1) {
@@ -155,8 +163,10 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
 
   generateTypeDeclaration(structure: TypeStructure): string {
     if (!structure.args || structure.args.length !== this.argsCount) {
-      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length ||
-        0}`, ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(
+        `${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length || 0}`,
+        ErrorCodes.GENERIC_NOT_MATCH
+      );
     }
 
     if (this.argsCount === 1) {
@@ -191,6 +201,13 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
    * Array<T>, Set<T>, collections.Array<T>
    */
   protected generateSingleArgInstantiation(structure: TypeStructure): string {
+    Logger.info(
+      'generateSingleArgInstantiation: sourceText: %s, kind: %s, args: sourceText %s, kind: %s',
+      structure.sourceText,
+      structure.kind,
+      structure.args.map((arg) => arg.sourceText).join(','),
+      structure.args.map((arg) => arg.kind).join(',')
+    );
     const serializerName = this.getSerializerName();
     const elementType = structure.args[0];
     const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
@@ -205,6 +222,7 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
    * Map<K,V>, Record<K,V>, collections.Map<K,V>
    */
   protected generateDoubleArgInstantiation(structure: TypeStructure): string {
+    Logger.info('generateDoubleArgInstantiation:', structure.sourceText, structure.kind, structure.args.join(','));
     const serializerName = this.getSerializerName();
     const keyType = structure.args[0];
     const valueType = structure.args[1];
@@ -244,8 +262,10 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
 
   generateSendableTypeDeclaration(structure: TypeStructure): string {
     if (!structure.args || structure.args.length !== this.argsCount) {
-      throw new CustomError(`${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length ||
-        0}`, ErrorCodes.GENERIC_NOT_MATCH);
+      throw new CustomError(
+        `${this.name}: expected ${this.argsCount} type argument(s), got ${structure.args?.length || 0}`,
+        ErrorCodes.GENERIC_NOT_MATCH
+      );
     }
 
     // 递归获取TypeHandlerRegistry（通过全局单例）

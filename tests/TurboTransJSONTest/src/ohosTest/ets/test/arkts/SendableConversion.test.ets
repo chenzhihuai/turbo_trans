@@ -16,79 +16,90 @@ import { describe, expect, it } from '@ohos/hypium';
 import { collections } from '@kit.ArkTS';
 import { SendableModel } from '../../../../main/ets/model/sendable/SendableModel';
 import { Person } from 'turbotransjsontest/ets/model/Person';
-import { ITSerializable, TJSON } from '@hadss/turbo-trans-json';
+import { TJSON } from '@hadss/turbo-trans-json';
 import { SerializationErrorCodes } from '@hadss/turbo-trans-core';
+import {
+  AnotherCanOptimize,
+  CannotOptimize1,
+  CannotOptimize2,
+  CannotOptimize3,
+  CannotOptimize4,
+  CannotOptimize5,
+  CannotOptimize6,
+  CanOptimize
+} from 'turbotransjsontest/ets/model/sendable/OptimizeSendable';
 
 export default function SendableConversionTest() {
   describe('SendableConversionTest', () => {
     const hmjson = TJSON;
 
     it('convertNonGenerateSendableSerializableClassObjectToSendable_returnUndefined', 0, () => {
-      const origin = new Person(false, 16, 'Hu tao', 5_000_000n);
+      const source = new Person(false, 16, 'My Name', 5_000_000n);
       try {
-        const convertedSendable = (origin as ITSerializable).convertToSendable();
+        const convertedSendable = source.convertToSendable();
         expect(convertedSendable).assertEqual(undefined);
       } catch (e) {
         expect().assertFail();
       }
     });
 
-    // todo by 叶宁 取消注释该用例, 依赖于@钟宇飞
-    // const cannotOptimizeTestCases = [
-    //   new CannotOptimize1(),
-    //   new CannotOptimize2<SendableModel>(),
-    //   new CannotOptimize3('p0 value'),
-    //   new CannotOptimize4(),
-    //   new CannotOptimize5(new Date()),
-    //   new CannotOptimize6(['abc', 'def', 'so cool', 'so happy']),
-    //   new CannotOptimize7(new Person(false, 16, 'Hu Tao', 5_000_000n)),
-    //   new CannotOptimize8(['very good string', 'very happy string'], 'very wonderful string')
-    // ];
+    const cannotOptimizeTestCases = [
+      new CannotOptimize1(),
+      new CannotOptimize2<SendableModel>(),
+      new CannotOptimize3('A string'),
+      new CannotOptimize4(),
+      new CannotOptimize5(['A string', 'B string', 'C string']),
+      new CannotOptimize6(['A string', 'B string', 'C string'], 'These are all good string')
+    ];
 
-    // todo by 叶宁 取消注释该用例, 依赖于@钟宇飞
-    // cannotOptimizeTestCases.forEach(testCase => {
-    //   const cannotOptimizeInstance = testCase;
-    //   const classSimpleName = cannotOptimizeInstance.constructor.name;
-    //   it(`convert${classSimpleName}ToAndFromSendable`, 0, () => {
-    //     const origin = cannotOptimizeInstance;
-    //     const convertedSendable = (origin as IHMSerializable).convertToSendable();
-    //     expect(convertedSendable).not().assertEqual(undefined);
-    //     expect(convertedSendable).not().assertEqual(origin);
-    //
-    //     const convertedOrigin: ESObject = hmjson.toOrigin(convertedSendable!);
-    //     expect(convertedOrigin).not().assertEqual(convertedSendable);
-    //   });
-    // });
+    cannotOptimizeTestCases.forEach(testCase => {
+      const instance = testCase;
+      const classSimpleName = instance.constructor.name;
+      it(`convert${classSimpleName}ToAndFromSendable_notSameObject`, 0, () => {
+        const origin = instance;
+        const convertedSendable = origin.convertToSendable();
+        expect(convertedSendable).not().assertEqual(undefined);
+        expect(convertedSendable).not().assertEqual(origin);
 
-    // todo by 叶宁 取消注释该用例, 依赖于@钟宇飞
-    // it('convertCanOptimizeToAndFromSendable', 0, () => {
-    //   const origin = new CanOptimize(undefined, null, true, 666.666, 'good string', 888n,
-    //     new SendableModel(undefined, null, false, 123.456, 'bad string', 613n, new collections.Array('abc', 'def')));
-    //   const convertedSendable = (origin as IHMSerializable).convertToSendable();
-    //   expect(convertedSendable).not().assertEqual(undefined);
-    //   expect(convertedSendable).assertEqual(origin);
-    //
-    //   const convertedOrigin = hmjson.toOrigin<CanOptimize>(convertedSendable!);
-    //   expect(convertedOrigin).assertEqual(convertedSendable);
-    // });
+        const convertedOrigin: ESObject = hmjson.toOrigin(convertedSendable!);
+        expect(convertedOrigin).not().assertEqual(origin);
+        expect(convertedOrigin).not().assertEqual(convertedSendable);
+      });
+    });
 
-    // todo by 叶宁 取消注释该用例, 依赖于@钟宇飞
-    // it('convertAnotherCanOptimizeToAndFromSendable', 0, () => {
-    //   const sendableModel =
-    //     new SendableModel(undefined, null, false, 123.456, 'bad string', 613n, new collections.Array('abc', 'def'));
-    //   const originCanOptimize = new CanOptimize(undefined, null, true, 666.666, 'good string', 888n, sendableModel);
-    //   const originAnotherCanOptimize = new AnotherCanOptimize(undefined, null, false, 888.888,
-    //     'happy string', 613n, sendableModel, originCanOptimize);
-    //   const convertedSendableAnotherCanOptimize = (originAnotherCanOptimize as IHMSerializable).convertToSendable();
-    //   expect(convertedSendableAnotherCanOptimize).not().assertEqual(undefined);
-    //   expect(convertedSendableAnotherCanOptimize).assertEqual(originAnotherCanOptimize);
-    //   expect((convertedSendableAnotherCanOptimize as object)['p100']).assertEqual(originCanOptimize);
-    //
-    //   const convertedOriginAnotherCanOptimize =
-    //     hmjson.toOrigin<AnotherCanOptimize>(convertedSendableAnotherCanOptimize!);
-    //   expect(convertedOriginAnotherCanOptimize).assertEqual(convertedSendableAnotherCanOptimize);
-    //   expect(convertedOriginAnotherCanOptimize.p100).assertEqual(originCanOptimize);
-    // });
+    const canOptimize = new CanOptimize(undefined, null, true, 666.666, 'good string', 888n,
+      new collections.Array(),
+      new SendableModel(undefined, null, false, 123.456, 'bad string', 613n, new collections.Array('abc', 'def'))
+    );
+
+    it('convertCanOptimizeToAndFromSendable_isSameObject', 0, () => {
+      const origin = canOptimize;
+      const convertedSendable = origin.convertToSendable();
+      expect(convertedSendable).not().assertEqual(undefined);
+      expect(convertedSendable).assertEqual(canOptimize);
+
+      const convertedOrigin = hmjson.toOrigin<CanOptimize>(convertedSendable!);
+      expect(convertedOrigin).assertEqual(convertedSendable);
+      expect(convertedOrigin).assertEqual(origin);
+    });
+
+    it('convertAnotherCanOptimizeToAndFromSendable_isSameObject', 0, () => {
+      const sendableModel =
+        new SendableModel(undefined, null, false, 123.456, 'bad string', 613n, new collections.Array('abc', 'def'));
+      const originCanOptimize = canOptimize;
+      const originAnotherCanOptimize = new AnotherCanOptimize(
+        undefined, null, true, 666.6, 'A string', 888n, new collections.Array(), sendableModel, originCanOptimize);
+      const convertedSendableAnotherCanOptimize = originAnotherCanOptimize.convertToSendable();
+      expect(convertedSendableAnotherCanOptimize).not().assertEqual(undefined);
+      expect(convertedSendableAnotherCanOptimize).assertEqual(originAnotherCanOptimize);
+      expect((convertedSendableAnotherCanOptimize as object)['p100']).assertEqual(originCanOptimize);
+
+      const convertedOriginAnotherCanOptimize =
+        hmjson.toOrigin<AnotherCanOptimize>(convertedSendableAnotherCanOptimize!);
+      expect(convertedOriginAnotherCanOptimize).assertEqual(convertedSendableAnotherCanOptimize);
+      expect(convertedOriginAnotherCanOptimize).assertEqual(originAnotherCanOptimize);
+      expect(convertedOriginAnotherCanOptimize.p100).assertEqual(originCanOptimize);
+    });
 
     it('convertNonGeneratedSendableToOrigin_throwError', 0, () => {
       const nonGeneratedSendable = new SendableModel(

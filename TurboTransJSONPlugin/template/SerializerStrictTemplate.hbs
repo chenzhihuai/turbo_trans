@@ -63,14 +63,20 @@ deserialize(decoder: Decoder, plain: ESObject): {{class.className}}{{#if class.g
     );
   }
 
-  {{! 构造函数参数（形参名和属性名一致）}}
-  const result = new {{class.className}}{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}}(
-    {{#each (getCtorProperties class.constructorParams properties)}}
-    {{#unless analysis.decorators.isTransient}}
-    {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}},
-    {{/unless}}
-    {{/each}}
-  );
+  
+
+  {{#if (isClassType class)}}
+    {{! 解码构造函数属性（直接反序列化）}}
+    {{! 构造函数参数（形参名和属性名一致）}}
+    const result = new {{class.className}}{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}}(
+      {{#each (getCtorProperties class.constructorParams properties)}}
+      {{#unless analysis.decorators.isTransient}}
+      {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}},
+      {{/unless}}
+      {{/each}});
+  {{else}}
+    const result: ESObject = {};
+  {{/if}}
 
   {{! 可选属性赋值（构造函数外的属性）}}
   {{#each (postConstructorAssignments class.constructorParams properties)}}
@@ -81,5 +87,5 @@ deserialize(decoder: Decoder, plain: ESObject): {{class.className}}{{#if class.g
   {{/unless}}
   {{/each}}
 
-  return result;
+  return result as {{class.className}}{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}};
 }
