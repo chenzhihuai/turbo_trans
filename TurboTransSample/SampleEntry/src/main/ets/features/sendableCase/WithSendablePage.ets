@@ -16,15 +16,15 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { collections, ErrorEvent, MessageEvents, worker } from '@kit.ArkTS';
+import { ErrorEvent, lang, MessageEvents, worker } from '@kit.ArkTS';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @HMRouter({ pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE })
-@Component
+@ComponentV2
 export default struct WithSendablePage {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '结合sendable使用';
-  @State logString: string = '';
+  @Local logString: string = '';
 
   aboutToAppear(): void {
     this.buildLogString();
@@ -36,13 +36,14 @@ export default struct WithSendablePage {
 
     // 注册onmessage回调，捕获宿主线程接收到来自其创建的Worker通过workerPort.postMessage接口发送的消息。该回调在宿主线程执行
     workerInstance.onmessage = (e: MessageEvents) => {
-      let data: string = e.data;
+      let data:lang.ISendable = e.data as lang.ISendable;
       console.info('workerInstance onmessage is: ', JSON.stringify(data));
 
-      const sendableStr = TJSON.encodeToString(data, SerializableTestClass);
+      const serializableObj:SerializableTestClass = TJSON.toOrigin<SerializableTestClass>(data)
+      const sendableStr = TJSON.encodeToString(serializableObj, SerializableTestClass);
       const serializableTest = TJSON.decodeFromString<SerializableTestClass>(sendableStr, SerializableTestClass);
-      this.logString = `多线程获取的数据\n序列化: \n` + `sendableStr: ${sendableStr}\n`
-        + `反序列化: \n` +
+      this.logString = `多线程获取的数据\n序列化: \n` + `sendableStr: ${sendableStr}\n` +
+        `反序列化: \n` +
         ` serializableTest.name: ${serializableTest.name}\n serializableTest.arr: ${serializableTest.arr}\n `;
     }
 
@@ -63,10 +64,10 @@ export default struct WithSendablePage {
     }
 
     const serializableObj:SerializableTestClass =
-      new SerializableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
+      new SerializableTestClass('John', 20, 'man',[1, 2, 3]);
 
     // 发送消息给Worker线程
-    workerInstance.postMessage(serializableObj);
+    workerInstance.postMessage(serializableObj.convertToSendable());
 
     setTimeout(()=>{
       //销毁Worker线程并停止Worker线程接收消息

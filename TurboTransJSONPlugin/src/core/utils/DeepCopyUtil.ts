@@ -29,7 +29,10 @@ export class DeepCopyUtil {
     };
   }
 
-  private static copyPropertyDecorators(original: PropertyDecorators): PropertyDecorators {
+  private static copyPropertyDecorators(original?: PropertyDecorators): PropertyDecorators | undefined {
+    if (!original) {
+      return undefined;
+    }
     return {
       serialName: original.serialName,
       isRequired: original.isRequired,
@@ -141,6 +144,7 @@ export class DeepCopyUtil {
   private static copyInterfaceDetails(original: InterfaceDetails): InterfaceDetails {
     return {
       kind: original.kind,
+      interfaceDecl: original.interfaceDecl,
       isGeneric: original.isGeneric
     };
   }

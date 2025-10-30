@@ -20,14 +20,14 @@ import { Serializable } from '@hadss/turbo-trans-core';
  */
 
 @Serializable({generateSendable:true})
-// @ObservedV2
+@ObservedV2
 export class SerializableTestClass {
-  public name: string;
-  public age: number;
-  public sex: string;
-  public arr: collections.Array<number>;
+  @Trace public name: string;
+  @Trace public age: number;
+  @Trace public sex: string;
+  @Trace public arr: Array<number>;
 
-  constructor(name: string, age: number, sex: string, arr: collections.Array<number>) {
+  constructor(name: string, age: number, sex: string, arr: Array<number>) {
     this.name = name;
     this.age = age;
     this.sex = sex;

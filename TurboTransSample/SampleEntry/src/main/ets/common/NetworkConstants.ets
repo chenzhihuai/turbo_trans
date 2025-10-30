@@ -1,14 +1,15 @@
 import { http, socket } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 import { TJSON } from '@hadss/turbo-trans-json';
+import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
+import { lang } from '@kit.ArkTS';
 
 export class SocketInfo {
   public message: ArrayBuffer = new ArrayBuffer(1);
   public remoteInfo: socket.SocketRemoteInfo = {} as socket.SocketRemoteInfo;
 }
 
-export function createConnect(tcpServer: socket.TCPSocketServer, port: number,serializableObj: SerializableTestClass) {
+export function createConnect(tcpServer: socket.TCPSocketServer, port: number,serializableObj: lang.ISendable) {
   // 绑定本地IP地址和端口，进行监听。
   let ipAddress: socket.NetAddress = {} as socket.NetAddress;
   ipAddress.address = '127.0.0.1';
@@ -66,9 +67,10 @@ export function createConnect(tcpServer: socket.TCPSocketServer, port: number,se
 }
 
 // 构建HTTP响应报文
-export function buildHttpResponse(serializableObj: SerializableTestClass): string {
+export function buildHttpResponse(serializableObj: lang.ISendable): string {
   // 序列化
-  const body = TJSON.encodeToString(serializableObj, SerializableTestClass);
+  let serializableTest:SerializableTestClass = TJSON.toOrigin<SerializableTestClass>(serializableObj)
+  const body = TJSON.encodeToString(serializableTest, SerializableTestClass);
   return [
     'HTTP/1.1 200 OK',
     'Content-Type: text/html; charset=utf-8',

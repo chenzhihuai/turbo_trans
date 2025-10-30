@@ -18,14 +18,14 @@ import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { socket } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { collections, taskpool } from '@kit.ArkTS';
+import { lang, taskpool } from '@kit.ArkTS';
 import { createConnect, startRequest } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @Concurrent
-function createConnectTaskFunc(serializableTestObjNew: SerializableTestClass) {
+function createConnectTaskFunc(serializableTestObjNew: lang.ISendable) {
   let tcpServer: socket.TCPSocketServer = socket.constructTCPSocketServerInstance();
-  createConnect(tcpServer,8081,serializableTestObjNew);
+  createConnect(tcpServer, 8081, serializableTestObjNew);
   taskpool.Task.sendData('success');
 }
 
@@ -42,10 +42,11 @@ export default struct ComprehensiveUsePage {
   private title: string = '综合使用场景';
   @Local logString: string = '';
   @Local serializableTestObj: SerializableTestClass =
-    new SerializableTestClass('manger', 18, 'woman', new collections.Array<number>(4, 5, 6));
+    new SerializableTestClass('manger', 18, 'woman', [4, 5, 6]);
   private serializableTestObjNew: SerializableTestClass =
-    new SerializableTestClass('John', 20, 'man', new collections.Array<number>(1, 2, 3));
-  private createConnectTask: taskpool.Task = new taskpool.Task(createConnectTaskFunc, this.serializableTestObjNew);
+    new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
+  private createConnectTask: taskpool.Task =
+    new taskpool.Task(createConnectTaskFunc, this.serializableTestObjNew.convertToSendable());
   private requestTask: taskpool.Task = new taskpool.Task(requestTaskFunc);
 
   build() {
@@ -143,12 +144,12 @@ export default struct ComprehensiveUsePage {
         }).height($r('app.float.vp_40'));
 
         Button('请求服务端数据').onClick(() => {
-          taskpool.execute(this.requestTask)
-          this.requestTask.onReceiveData((dataArr:string)=>{
-            console.log('tcpServer--2',dataArr);
-            this.logString = `请求服务端数据：${dataArr}`
-            this.serializableTestObj = TJSON.decodeFromString<SerializableTestClass>(dataArr, SerializableTestClass)
-          })
+          taskpool.execute(this.requestTask);
+          this.requestTask.onReceiveData((dataArr: string) => {
+            console.log('tcpServer--2', dataArr);
+            this.logString = `请求服务端数据：${dataArr}`;
+            this.serializableTestObj = TJSON.decodeFromString<SerializableTestClass>(dataArr, SerializableTestClass);
+          });
         }).height($r('app.float.vp_40'));
       }.width('100%')
       .margin({ left: $r('app.float.vp_16') })

@@ -49,9 +49,6 @@ export abstract class BaseTask implements ITask {
     Logger.info(`${taskName} completed: generate ${totalGenerated} files and skip ${totalSkipped} files`);
 
     this.executeImportRewrite(context, taskName);
-
-    this.engine.cleanup();
-
     return processingResult;
   }
 
@@ -83,4 +80,5 @@ export abstract class BaseTask implements ITask {
   }
 
   abstract run(context: ITargetContext): void | Promise<void>;
+
 }

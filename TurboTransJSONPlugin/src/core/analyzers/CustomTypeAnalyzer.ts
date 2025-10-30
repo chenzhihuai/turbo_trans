@@ -32,16 +32,14 @@ import {
   TypeKind
 } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
+import { TsMorphUtil } from '../utils/TsMorphUtil';
 
 export class CustomTypeAnalyzer {
   private static readonly INSTANCE: CustomTypeAnalyzer = new CustomTypeAnalyzer();
-  private project: Project;
   /** 类型查找缓存 <名称+路径，依赖地址> */
   private searchCache = new Map<string, TypeDependency | null>();
 
-  private constructor() {
-    this.project = new Project();
-  }
+  private constructor() { }
 
   public static getInstance(): CustomTypeAnalyzer {
     return this.INSTANCE;
@@ -99,12 +97,19 @@ export class CustomTypeAnalyzer {
     return null;
   }
 
-  public findClassDeclFromClassName(className: string, sourceFile: SourceFile): ClassDeclaration | null {
+  public findClassDeclFromClassName(className: string, sourceFile: SourceFile): ClassDeclaration | InterfaceDeclaration | null {
     const res = this.findDefinition(className, sourceFile);
     if (res && res.typeKind === TypeKind.CLASS) {
-      return (res.details as ClassDetails).classDecl
+      return (res.details as ClassDetails).classDecl;
     }
-    return null
+    if (res && res.typeKind === TypeKind.INTERFACE) {
+      return (res.details as InterfaceDetails).interfaceDecl;
+    }
+    return null;
+  }
+
+  public clearCache(): void {
+    this.searchCache.clear();
   }
 
   private findInCurrentFile(targetName: string, sourceFile: SourceFile): TypeDependency | null {
@@ -119,7 +124,7 @@ export class CustomTypeAnalyzer {
           sourceFilePath: sourceFile.getFilePath()
         },
         details: typeDetail
-      }
+      };
     }
     return null;
   }
@@ -156,7 +161,7 @@ export class CustomTypeAnalyzer {
                     originalImport: specifierValue
                   },
                   details: typeDetail
-                }
+                };
               }
             }
           }
@@ -213,7 +218,7 @@ export class CustomTypeAnalyzer {
     let valueType: 'string' | 'number' = 'number'; // 默认为数值类型
     let numericValue = 0; // 用于自动递增的数值
 
-    const enumMembers = enumDecl.getMembers()
+    const enumMembers = enumDecl.getMembers();
     for (const member of enumMembers) {
       const memberName = member.getName();
       let memberValue: string | number;
@@ -225,7 +230,7 @@ export class CustomTypeAnalyzer {
         const initText = initializer.getText().trim();
 
         // 判断是字符串还是数值
-        if (initText.startsWith('\"') && initText.endsWith('\"')) {
+        if (initText.startsWith('"') && initText.endsWith('"')) {
           // 字符串枚举
           memberValue = initText.slice(1, -1); // 去掉引号
           literalValue = initText; // 保留引号
@@ -269,18 +274,19 @@ export class CustomTypeAnalyzer {
       kind: TypeKind.CLASS,
       classDecl,
       isGeneric: classDecl.getTypeParameters().length > 0
-    }
+    };
   }
 
   private parseInterfaceDetails(interfaceDecl: InterfaceDeclaration): InterfaceDetails {
     return {
       kind: TypeKind.INTERFACE,
-      isGeneric: interfaceDecl.getTypeParameters().length > 0,
-    }
+      interfaceDecl,
+      isGeneric: interfaceDecl.getTypeParameters().length > 0
+    };
   }
 
   private parseTypeAliasDetails(typeAliasDecl: TypeAliasDeclaration): TypeAliasDetails {
-    const aliasedType = typeAliasDecl.getTypeNodeOrThrow().getText()
+    const aliasedType = typeAliasDecl.getTypeNodeOrThrow().getText();
 
     // 解析实际类型节点，填充 resolvedType
     const actualTypeNode = typeAliasDecl.getTypeNodeOrThrow();
@@ -292,7 +298,7 @@ export class CustomTypeAnalyzer {
       genericParams: []
     });
 
-    return { kind: TypeKind.TYPE, aliasedType, resolvedType }
+    return { kind: TypeKind.TYPE, aliasedType, resolvedType };
   }
 
   private resolveImportPath(moduleSpecifier: string, sourceFile: SourceFile): string | null {
@@ -317,13 +323,13 @@ export class CustomTypeAnalyzer {
   }
 
   private getOrLoadSourceFile(filePath: string): SourceFile | null {
-    const existingFile = this.project.getSourceFile(filePath);
+    const existingFile = TsMorphUtil.getProject().getSourceFile(filePath);
     if (existingFile) {
       return existingFile;
     }
 
     if (SerializationPathUtil.exist(filePath)) {
-      return this.project.addSourceFileAtPath(filePath);
+      return TsMorphUtil.getProject().addSourceFileAtPath(filePath);
     }
 
     return null;

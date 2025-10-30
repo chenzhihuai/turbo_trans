@@ -19,10 +19,11 @@ import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
+import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
-    return !!result.decorators.serializable?.generateSendable
+    return !!result.decorators.serializable?.generateSendable;
   }
 
   generate(sourceFile: SourceFile, result: ClassAnalysis, importManager: ImportManager): void {
@@ -48,7 +49,7 @@ export class SendableClassGenerator {
     this.addSendableConstraints(sendableClass);
 
     // 8. 添加toOrigin方法
-    this.addToOriginMethod(sendableClass, result, importManager)
+    this.addToOriginMethod(sendableClass, result, importManager);
 
     // 9. 添加必要地导入语句
     this.addNecessaryImports(result, importManager);
@@ -58,12 +59,9 @@ export class SendableClassGenerator {
   }
 
   private getOriginClassDeclaration(result: ClassAnalysis): ClassDeclaration {
-    // 创建独立的Project实例来加载源文件
-    const project = new Project({ useInMemoryFileSystem: false });
-
-    let sourceFile = project.addSourceFileAtPath(result.sourceFilePath);
-
-    return sourceFile.getClassOrThrow(result.className);
+    const originalContent = result.originalClass?.getFullText();
+    const copiedSourceFile = TsMorphUtil.getProject().createSourceFile('copied-file.ts', originalContent, { overwrite: true });
+    return copiedSourceFile.getClassOrThrow(result.className);
   }
 
   private renameSendableClass(classDecl: ClassDeclaration, result: ClassAnalysis): void {
@@ -73,7 +71,7 @@ export class SendableClassGenerator {
 
   private updateInheritanceToSendable(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     if (!result.inheritance.isInherited) {
-      return
+      return;
     }
     const extendsClause = classDecl.getExtendsOrThrow();
     const sendableBaseClassName = `Sendable${result.inheritance.baseClassAnalysis?.className}`;
@@ -82,23 +80,29 @@ export class SendableClassGenerator {
 
   private removeAllDecorators(classDecl: ClassDeclaration): void {
     // 剔除类级别装饰器
-    classDecl.getDecorators().forEach(decorator => {
-      Logger.warn(`Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`);
+    classDecl.getDecorators().forEach((decorator) => {
+      Logger.warn(
+        `Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`
+      );
       decorator.remove();
     });
 
     // 剔除属性装饰器，@Sendable无法与其他装饰器共存
-    classDecl.getProperties().forEach(property => {
-      property.getDecorators().forEach(decorator => {
-        Logger.warn(`Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`);
+    classDecl.getProperties().forEach((property) => {
+      property.getDecorators().forEach((decorator) => {
+        Logger.warn(
+          `Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`
+        );
         decorator.remove();
       });
     });
 
     // 剔除方法装饰器，@Sendable无法与其他装饰器共存
-    classDecl.getMethods().forEach(method => {
-      method.getDecorators().forEach(decorator => {
-        Logger.warn(`Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`);
+    classDecl.getMethods().forEach((method) => {
+      method.getDecorators().forEach((decorator) => {
+        Logger.warn(
+          `Remove the decorator ${decorator.getName()}, because @Sendable cannot coexist with other decorators`
+        );
         decorator.remove();
       });
     });
@@ -107,19 +111,21 @@ export class SendableClassGenerator {
   private convertPropertyTypesToSendable(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     const properties = classDecl.getProperties();
 
-    properties.forEach(property => {
+    properties.forEach((property) => {
       const propertyName = property.getName();
 
       Logger.debug(`Converting property ${propertyName} to sendable`);
 
       // 从分析结果中找到对应的属性信息
-      const propertyAnalysis = result.properties.find(p => p.name === propertyName);
+      const propertyAnalysis = result.properties.find((p) => p.name === propertyName);
       if (!propertyAnalysis) {
         Logger.warn(`未找到属性 ${propertyName} 的分析信息`);
         return;
       }
 
-      Logger.debug(`Found property ${propertyName} analysis info: ${propertyAnalysis.name} ${propertyAnalysis.type.sourceText}`);
+      Logger.debug(
+        `Found property ${propertyName} analysis info: ${propertyAnalysis.name} ${propertyAnalysis.type.sourceText}`
+      );
 
       // 转换类型为Sendable兼容类型
       const sendableType = this.convertToSendableType(propertyAnalysis.type);
@@ -153,24 +159,24 @@ export class SendableClassGenerator {
   }
 
   private addToOriginMethod(classDecl: ClassDeclaration, result: ClassAnalysis, importManger: ImportManager): void {
-    let returnType = result.className
+    let returnType = result.className;
     if (result.generics.isGeneric) {
-      returnType += `<${result.generics.parameters.join(', ')}>`
+      returnType += `<${result.generics.parameters.join(', ')}>`;
     }
-    const methodBody = this.generatedToOriginMethodBody(result, returnType)
+    const methodBody = this.generatedToOriginMethodBody(result, returnType);
     classDecl.addMethod({
       name: 'toOrigin',
       returnType,
       statements: [methodBody]
-    })
+    });
 
     // 导入原始类
-    importManger.registerCustomTypeImport(result.sourceFilePath, result.className)
+    importManger.registerCustomTypeImport(result.sourceFilePath, result.className);
   }
 
   private generatedToOriginMethodBody(result: ClassAnalysis, returnType: string): string {
     const statements: string[] = [];
-    let constructorCall
+    let constructorCall;
     if (result.constructorParams.length > 0) {
       const constructorProps: PropertyAnalysis[] = [];
       result.properties.forEach((p) => {
@@ -181,29 +187,31 @@ export class SendableClassGenerator {
             type: {
               ...p.type,
               isOptional: isConstructorProp.isOptional
-            },
-          })
+            }
+          });
         }
       });
 
-      const args = constructorProps.map((prop) => {
-        return this.generatePropertyConversion(prop, 'this.');
-      }).join(', ')
+      const args = constructorProps
+        .map((prop) => {
+          return this.generatePropertyConversion(prop, 'this.');
+        })
+        .join(', ');
 
-      constructorCall = `new ${returnType}(${args})`
+      constructorCall = `new ${returnType}(${args})`;
     } else {
       constructorCall = `new ${returnType}()`;
     }
-    statements.push(`const origin = ${constructorCall};`)
+    statements.push(`const origin = ${constructorCall};`);
 
     const assignmentProps = result.properties.filter((p) => {
       return result.constructorParams.every((cp) => cp.name !== p.name);
-    })
+    });
     // 生成属性赋值语句
     if (assignmentProps.length > 0) {
       statements.push('');
       statements.push('// 非构造函数属性赋值');
-      assignmentProps.forEach(prop => {
+      assignmentProps.forEach((prop) => {
         const assignment = this.generatePropertyConversion(prop, 'this.');
         statements.push(`origin.${prop.name} = ${assignment};`);
       });
@@ -226,11 +234,7 @@ export class SendableClassGenerator {
 
     try {
       // TO_ORIGIN: Sendable对象 -> 普通对象
-      return handler.generatePropertyConversion(
-        prop.type,
-        sourceValue,
-        ConversionDirection.TO_ORIGIN
-      );
+      return handler.generatePropertyConversion(prop.type, sourceValue, ConversionDirection.TO_ORIGIN);
     } catch (error) {
       Logger.error(`生成属性转换代码失败: ${error}`);
       return sourceValue;
@@ -243,43 +247,43 @@ export class SendableClassGenerator {
 
   private addNecessaryImports(result: ClassAnalysis, importManager: ImportManager): void {
     // 1. 处理类导入
-    result.properties.forEach(property => {
-      property.type.dependencies.forEach(dependency => {
+    result.properties.forEach((property) => {
+      property.type.dependencies.forEach((dependency) => {
         if (dependency.typeKind === TypeKind.CLASS) {
-          const classAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl)
+          const classAnalysis = ClassAnalyzer.analyzeClass((dependency.details as ClassDetails).classDecl);
           if (classAnalysis.decorators.serializable?.generateSendable) {
-            importManager.registerCustomImport('./Sendable' + dependency.typeName,'Sendable'+ dependency.typeName)
+            importManager.registerCustomImport('./Sendable' + dependency.typeName, 'Sendable' + dependency.typeName);
           } else {
-            importManager.registerCustomTypeImport(dependency.source.sourceFilePath!, dependency.typeName)
+            importManager.registerCustomTypeImport(dependency.source.sourceFilePath!, dependency.typeName);
           }
         } else {
-          importManager.registerCustomTypeImport(dependency.source.sourceFilePath!, dependency.typeName)
+          importManager.registerCustomTypeImport(dependency.source.sourceFilePath!, dependency.typeName);
         }
-      })
-    })
+      });
+    });
 
-    const baseClass = result.inheritance.baseClassAnalysis
+    const baseClass = result.inheritance.baseClassAnalysis;
     if (baseClass) {
-      importManager.registerCustomImport('./Sendable' + baseClass.className,'Sendable'+ baseClass.className)
+      importManager.registerCustomImport('./Sendable' + baseClass.className, 'Sendable' + baseClass.className);
     }
     // 2. 检查是否需要collections导入
     const needsCollections = this.needsCollectionsImport(result);
     if (needsCollections) {
-      importManager.registerArkTSImports(['collections'])
+      importManager.registerArkTSImports(['collections']);
     }
   }
 
   private convertConstructorParameterTypes(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     const constructors = classDecl.getConstructors();
 
-    constructors.forEach(constructor => {
+    constructors.forEach((constructor) => {
       const parameters = constructor.getParameters();
 
-      parameters.forEach(parameter => {
+      parameters.forEach((parameter) => {
         const paramName = parameter.getName();
 
         // 从分析结果中找到对应的属性信息
-        const propertyAnalysis = result.properties.find(p => p.name === paramName);
+        const propertyAnalysis = result.properties.find((p) => p.name === paramName);
         if (!propertyAnalysis) {
           Logger.warn(`未找到构造函数参数 ${paramName} 的分析信息`);
           return;
@@ -303,8 +307,12 @@ export class SendableClassGenerator {
     }
 
     // 集合类型不需要转换（已经处理过）
-    if (typeName.startsWith('collections.') || typeName.startsWith('Array<') ||
-        typeName.startsWith('Map<') || typeName.startsWith('Set<')) {
+    if (
+      typeName.startsWith('collections.') ||
+      typeName.startsWith('Array<') ||
+      typeName.startsWith('Map<') ||
+      typeName.startsWith('Set<')
+    ) {
       return false;
     }
 
@@ -318,7 +326,7 @@ export class SendableClassGenerator {
   }
 
   public needsCollectionsImport(result: ClassAnalysis): boolean {
-    return result.properties.some(prop => {
+    return result.properties.some((prop) => {
       const typeText = this.convertToSendableType(prop.type);
       return typeText.includes('collections');
     });

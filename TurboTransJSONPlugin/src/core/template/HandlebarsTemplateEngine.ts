@@ -14,12 +14,15 @@
  */
 
 import * as Handlebars from 'handlebars';
-import { ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
+import { ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, InterfaceAnalysis, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class HandlebarsTemplateEngine {
   private serializationTemplate?: HandlebarsTemplateDelegate;
+  private serializationRegisterTemplate?: HandlebarsTemplateDelegate;
+  private readonly registerTemplatePath: string =
+    SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerRegisterTemplate.hbs');
 
   private readonly performanceTemplatePath: string =
     SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerPerformanceTemplate.hbs');
@@ -43,6 +46,16 @@ export class HandlebarsTemplateEngine {
     return template({ deserializeTemplate: templateName, ...context });
   }
 
+  renderRegister(context: GenerationContext): string {
+    const template = this.serializationRegisterTemplate;
+
+    if (!template) {
+      throw new CustomError(`Template not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
+    }
+
+    return template(context);
+  }
+
   registerTemplate(): void {
     try {
       // 性能模式反序列化模板
@@ -55,6 +68,9 @@ export class HandlebarsTemplateEngine {
 
       const commonTemplateContent = SerializationPathUtil.readFileSync(this.commonTemplatePath).toString();
       this.serializationTemplate = this.loadTemplateFromString(commonTemplateContent);
+
+      const registerTemplateContent = SerializationPathUtil.readFileSync(this.registerTemplatePath).toString();
+      this.serializationRegisterTemplate = this.loadTemplateFromString(registerTemplateContent);
     } catch (error) {
       throw new CustomError(`Failed to register template ${error instanceof Error ? error.message : String(error)}`,
         ErrorCodes.TEMPLATE_REGISTER_FAIL);
@@ -121,6 +137,10 @@ export class HandlebarsTemplateEngine {
 
       return properties.every(prop => this.isPropertyValidForDirectReturn(prop));
     });
+
+    this.registerHelper('isClassType', (cls: ClassAnalysis | InterfaceAnalysis) => {
+      return !!(cls as ClassAnalysis).originalClass;
+    });
   }
 
   private hasNonSerializableClassDecorator(classAnalysis: ClassAnalysis): boolean {
@@ -152,12 +172,12 @@ export class HandlebarsTemplateEngine {
 
   private isPropertyValidForDirectReturn(prop: PropertyAnalysis): boolean {
     // 条件4: No @Transient annotation - 如果有 @Transient 属性，不能直接返回
-    if (prop.decorators.isTransient) {
+    if (prop.decorators?.isTransient) {
       return false;
     }
 
     // 条件5: No @SerialName property - 如果有 @SerialName，不能直接返回
-    if (prop.decorators.serialName && prop.decorators.serialName !== prop.name) {
+    if (prop.decorators?.serialName && prop.decorators.serialName !== prop.name) {
       return false;
     }
 
@@ -168,15 +188,15 @@ export class HandlebarsTemplateEngine {
       return false;
     }
 
-        // 条件2: No `undefined` or  `null` type property
-        if (kind === 'undefined' || kind === 'null') {
-          return false;
-        }
+    // 条件2: No `undefined` or  `null` type property
+    if (kind === 'undefined' || kind === 'null') {
+      return false;
+    }
 
-        // 条件3: No union type property - 检查是否为联合类型
-        if (kind === PropertyKind.UNION) {
-          return false;
-        }
+    // 条件3: No union type property - 检查是否为联合类型
+    if (kind === PropertyKind.UNION) {
+      return false;
+    }
 
     return true;
   }
@@ -187,7 +207,7 @@ export class HandlebarsTemplateEngine {
     });
 
     this.registerHelper('formatPropertyName', (property: PropertyAnalysis) => {
-      return property.decorators.serialName || property.name;
+      return property.decorators?.serialName || property.name;
     });
 
     this.registerHelper('toLowerCase', (str: string) => {
@@ -210,18 +230,18 @@ export class HandlebarsTemplateEngine {
       });
 
     this.registerHelper('postConstructorAssignments',
-      (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) => {
-        return properties.filter(prop => {
-          return !constructorParam.some((cp) => cp.name === prop.analysis.name);
+      (constructorParam?: ConstructorParam[], properties?: PropertyGenerationInfo[]) => {
+        return properties?.filter(prop => {
+          return !constructorParam?.some((cp) => cp.name === prop.analysis.name);
         });
       });
   }
 
   private registerConstructorHelpers(): void {
     this.registerHelper('getCtorProperties',
-      (constructorParam: ConstructorParam[], properties: PropertyGenerationInfo[]) => {
-        return constructorParam.map(param => {
-          const prop = properties.find(p => p.analysis.name === param.name);
+      (constructorParam?: ConstructorParam[], properties?: PropertyGenerationInfo[]) => {
+        return constructorParam?.map(param => {
+          const prop = properties?.find(p => p.analysis.name === param.name);
           // ✅ 允许构造函数参数包含@Transient属性
           // 如果在properties中找不到，说明该属性被@Transient过滤掉了，跳过
           if (!prop) {

@@ -75,8 +75,8 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
       expect(decoded!.v0003).assertEqual(2108488986);
       expect(decoded!.v0004).assertEqual("Sayings of the Century");
       expect(decoded!.v0005).assertEqual(1033923723001);
-      expect(decoded!.v0006).assertEqual(112233445566778899);
-      expect(decoded!.v0007).assertEqual(112233445566778898);
+      expect(decoded!.v0006).assertEqual(112233445566778899n);
+      expect(decoded!.v0007).assertEqual(112233445566778898n);
       expect(decoded!.v0008)
         .assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id1");
       expect(decoded!.v0009).assertEqual("2001-07-02 01:02:03");
@@ -84,9 +84,9 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
       expect(decoded!.v0011).assertEqual(0.10522);
       expect(decoded!.v0012).assertEqual(2108488983);
       expect(decoded!.v0013).assertEqual("Sayings of the Century");
-      expect(decoded!.v0014).assertEqual(9007199254740995);
-      expect(decoded!.v0015).assertEqual(9007199254740996);
-      expect(decoded!.v0016).assertEqual(9007199254740997);
+      expect(decoded!.v0014).assertEqual(9007199254740995n);
+      expect(decoded!.v0015).assertEqual(9007199254740996n);
+      expect(decoded!.v0016).assertEqual(9007199254740997n);
       expect(decoded!.v0017)
         .assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
 
