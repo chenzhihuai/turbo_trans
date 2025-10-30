@@ -77,6 +77,7 @@ export class TabsMenuConstants {
   ];
   // ========== 高阶使用 ==========
   static HIGH_LEVEL_USE_PAGE_LIST: MainPageListItem[] = [
+
     {
       title: $r('app.string.with_sendable_serialization'),
       pathInfo: { pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE }
@@ -84,6 +85,14 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.cooperate_with_state_variable_v2'),
       pathInfo: { pageUrl: PageRouteConstants.COOPERATE_WITH_STATE_VARIABLE_V2_PAGE }
+    },
+    {
+      title: $r('app.string.network_data_interaction_case'),
+      pathInfo: { pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE }
+    },
+    {
+      title: $r('app.string.comprehensive_use_case'),
+      pathInfo: { pageUrl: PageRouteConstants.COMPREHENSIVE_USE_PAGE }
     },
     {
       title: $r('app.string.custom_serializer'),

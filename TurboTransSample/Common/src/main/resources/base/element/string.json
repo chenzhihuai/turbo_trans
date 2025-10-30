@@ -85,6 +85,14 @@
       "value": "与状态变量v2协作"
     },
     {
+      "name": "network_data_interaction_case",
+      "value": "网络数据交互场景"
+    },
+    {
+      "name": "comprehensive_use_case",
+      "value": "综合使用场景"
+    },
+    {
       "name": "custom_serializer",
       "value": "自定义序列化器"
     },
