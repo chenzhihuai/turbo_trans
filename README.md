@@ -198,41 +198,6 @@ export class Person {
 }
 ```
 
-## 反序列化模式
-
-为解决反序列化时的性能开销，针对可序列化类在编译期提供性能模式和严格模式两种类型，该模式通过以下两种方式指定，未配置时默认采用性能模式：
-
-1. 序列化插件配置，参考[插件基础配置](docs/PluginConfig.md#41-基础配置)，通过 `deserializationMode` 参数配置
-2. 序列化注解配置，参考[序列化注解 @Serializable](docs/Reference.md#序列化注解-serializable)，通过 `deserializationMode` 参数配置
-
-序列化插件提供严格模式和性能模式两种模板，通过上述配置，影响编译期间序列化类的模版生成；间接影响JSON字符串的反序列化过程。
-
-### 严格模式
-
-在严格模式下，会严格校验JSON字符串和反序列化类的属性对应关系：
-
-- 当序列化数据中的字段在反序列化类中不存在时，反序列化过程中会抛出异常，错误信息如下：
-
-```shell
-code: 1501
-message: 'Encounter unknown property `%s` when deserialize `%s`.'
-```
-
-针对严格模式下可能出现的上述异常，通过设置初始化 `json` 对象配置 `ignoreUnkownKeys` 为 `true` 处理，参考[TJSON序列化参数配置](docs/Reference.md#tjsonoptions)
-
-- 当反序列化类定义的非空且不存在默认值的属性，在序列化数据中不存在时，反序列化过程中也会抛出异常，错误信息如下：
-
-```shell
-code: 1502
-message: 'Missing required properties `%s` when deserialize `%s`.'
-```
-
-该异常无法通过其它手段消除，建议在定义可序列化类时，根据实际数据定义属性是否可空。
-
-### 性能模式
-
-性能模式下，在反序列化过程中，不会校验序列化数据和序列化类中属性的一一对应关系，会通过遍历序列化类的属性方式，取序列化数据中对应数据，当取出数据为空时，采用类中定义的默认值。
-
 ## API参考
 
 [查看详情](docs/Reference.md)
