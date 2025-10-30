@@ -141,7 +141,7 @@ export class OriginalClassGenerator {
     classDecl.addProperty({
       name: 'SERIAL_NAME',
       type: 'string',
-      initializer: `'${this.generateSerialNameConstant(result, context)}'`,
+      initializer: `${result.className}_SERIAL_NAME`,
       isStatic: true,
       isReadonly: true,
     });

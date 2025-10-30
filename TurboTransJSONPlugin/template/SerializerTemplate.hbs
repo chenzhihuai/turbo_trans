@@ -144,7 +144,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
 export class {{class.className}}SerializerFactory extends BaseSerializerFactory<{{class.className}}<{{genericParametersESObjString class.generics.parameters}}>> {
 
   protected getSerialName(): string {
-    return '{{serialNameConstant}}';
+    return {{class.className}}_SERIAL_NAME;
   }
 
   protected getRequiredSerializersCount(): number {

@@ -50,7 +50,6 @@ class TupleHandler extends BaseTypeHandler implements ITypeHandler {
       });
 
       Logger.info(`tuple element type: ${elementType.getText()}, ${elementStructure.kind}`);
-      
       elements.push(elementStructure);
       allDependencies.push(...elementStructure.dependencies);
       maxDepth = Math.max(maxDepth, elementStructure.depth);
@@ -75,7 +74,7 @@ class TupleHandler extends BaseTypeHandler implements ITypeHandler {
       name: serializerName,
       typeDeclaration: this.generateTypeDeclaration(structure),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
-      encodeMethod: 'encodeTuple',
+      encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
       decoderType: `${structure.sourceText} | undefined`,
       needsTypeAssertion: false
@@ -133,7 +132,7 @@ class TupleHandler extends BaseTypeHandler implements ITypeHandler {
 
     return `[${sendableElementTypes.join(', ')}]`;
   }
-  
+
   generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string {
     // 元组类型的转换无法在编译时确定具体类型，直接传递
     // 实际转换由运行时的具体类型决定
