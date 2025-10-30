@@ -608,7 +608,7 @@ export class ClassAnalyzer {
     }
 
     const exprText = expression.getText();
-    const supportedTypes = ['Map', 'Set', 'WeakMap', 'WeakSet', 'Array', 'Object', 'ArrayList', 'HashMap', 'HashSet', 'LinkedList'];
+    const supportedTypes = ['Map', 'Set', 'WeakMap', 'WeakSet', 'Array', 'Object', 'ArrayList', 'HashMap', 'HashSet', 'LinkedList', 'Decimal', 'List'];
 
     if (!supportedTypes.includes(exprText)) {
       return undefined;

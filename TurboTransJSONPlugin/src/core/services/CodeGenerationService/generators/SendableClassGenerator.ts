@@ -13,13 +13,14 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
+import { ClassDeclaration, SourceFile } from 'ts-morph';
 import { ClassAnalysis, ClassDetails, Logger, PropertyAnalysis, PropertyKind, TypeKind, TypeStructure } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
+import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
@@ -35,6 +36,9 @@ export class SendableClassGenerator {
 
     // 3. 修改继承的类名
     this.updateInheritanceToSendable(sendableClass, result);
+
+    // 4.移除实现关系，否则会出现属性类型变化，但是接口定义类型未修改情况
+    this.removeImplements(sendableClass);
 
     // 4. 剔除所有装饰器
     this.removeAllDecorators(sendableClass);
@@ -76,6 +80,13 @@ export class SendableClassGenerator {
     const extendsClause = classDecl.getExtendsOrThrow();
     const sendableBaseClassName = `Sendable${result.inheritance.baseClassAnalysis?.className}`;
     extendsClause.setExpression(sendableBaseClassName);
+  }
+
+  private removeImplements(classDecl: ClassDeclaration): void {
+    const implementsClauses = classDecl.getImplements();
+    implementsClauses.forEach(imple => {
+      classDecl.removeImplements(imple);
+    });
   }
 
   private removeAllDecorators(classDecl: ClassDeclaration): void {
@@ -271,6 +282,33 @@ export class SendableClassGenerator {
     if (needsCollections) {
       importManager.registerArkTSImports(['collections']);
     }
+    // 3. 拷贝源文件导入
+    result.originalClass?.getSourceFile().getImportDeclarations().forEach(importDecl => {
+      const specifier = importDecl.getModuleSpecifierValue();
+      const names = importDecl.getNamedImports().map((names) => names.getName());
+      const defaultImport = importDecl.getDefaultImport();
+      const originalDir = SerializationPathUtil.dirname(result.sourceFilePath);
+
+      const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
+      if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
+        // 路径存在，使用模块化路径计算
+        const importOriginAbsWithExt = importOriginAbs + '.ets';
+        names.forEach((name) => {
+          importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
+        });
+        if (defaultImport) {
+          importManager.registerDefaultImport(importOriginAbsWithExt, defaultImport.getText());
+        }
+      } else {
+        // 不存在该路径，说明可能为包名，暂时不动
+        names.forEach((name) => {
+          importManager.registerCustomImport(specifier, name);
+        });
+        if (defaultImport) {
+          importManager.registerDefaultImport(specifier, defaultImport.getText());
+        }
+      }
+    });
   }
 
   private convertConstructorParameterTypes(classDecl: ClassDeclaration, result: ClassAnalysis): void {
