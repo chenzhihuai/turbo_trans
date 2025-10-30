@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "pb_error.h"
+#include <unordered_map>
+#include "securec.h"
+
+using namespace pb_error;
+
+#define PB_ERROR_CODE_STR_LEN 256
+
+static std::unordered_map<size_t, const char*> g_pbErrorMessages = {
+    PB_ERROR_INFORMATION
+};
+
+void pb_error::PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg)
+{
+    char errorCodeStr[PB_ERROR_CODE_STR_LEN] = {'\0'};
+    if (sprintf_s(errorCodeStr, PB_ERROR_CODE_STR_LEN, "%d", errorCode + PB_NAPI_ERROR_CODE_OFFSET) == -1) {
+        napi_throw_error(env, PB_SPRINTF_S_ERROR_STR_SEPARATOR,
+                         g_pbErrorMessages.find(SPRINTF_S_ERROR)->second);
+    } else {
+        auto messageIter = g_pbErrorMessages.find(errorCode);
+        if (messageIter != g_pbErrorMessages.end()) {
+            napi_throw_error(env, errorCodeStr, messageIter->second);
+        } else {
+            napi_throw_error(env, errorCodeStr, errorMsg);
+        }
+    }
+}

@@ -28,7 +28,13 @@ include_directories(${NATIVERENDER_ROOT_PATH}
                     ${PROTOBUF_SRC_DIR}/src/include
                     ${BOUNDSCHECK_SRC_DIR}/include)
 
-add_library(turbotransprotobuf SHARED napi_init.cpp include/protobuf_util.h include/protobuf_util.h src/protouf_util.cpp src/turbo_trans_protobuf_util.cpp src/napi_util.cpp include/napi_util.h include/logger.h src/logger.cpp)
+file(GLOB_RECURSE SOURCE_FILES
+    "${NATIVERENDER_ROOT_PATH}/napi_init.cpp"
+    "${NATIVERENDER_ROOT_PATH}/src/*.cpp"
+    "${BOUNDSCHECK_SRC_DIR}/src/*.c"
+)
+
+add_library(turbotransprotobuf SHARED ${SOURCE_FILES})
 target_link_libraries(turbotransprotobuf PRIVATE
                       protobuf::libprotobuf)
 target_link_libraries(turbotransprotobuf PUBLIC libace_napi.z.so libhilog_ndk.z.so libhitrace_ndk.z.so)
