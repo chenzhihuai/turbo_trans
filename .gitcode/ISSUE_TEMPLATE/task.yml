@@ -1,0 +1,18 @@
+name: 新任务|Task
+description: 您需要进行一个新任务时，使用此模板。
+title: '[任务]: '
+labels: ['enhancement']
+type: '任务'
+body:
+  - type: textarea
+    attributes:
+      label: 需求
+      description: 依赖的需求Issue
+    validations:
+      required: false
+  - type: textarea
+    attributes:
+      label: 任务描述
+      description: 需要进行的任务具体细节，步骤
+    validations:
+      required: true
