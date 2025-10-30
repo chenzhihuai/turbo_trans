@@ -26,20 +26,3 @@ export {
   JsonNull,
   PrimitiveType
 } from './src/main/ets/interface/JsonNode';
-
-export { RawJsonNode } from 'libturbotransjson.so';
-
-export {
-  registerObject,
-  getObject,
-  parse,
-  parseInc,
-  parseIncAsync,
-  stringify,
-  stringifyToBuffer,
-  parseWithOptions,
-  parseIncWithOptions,
-  parseIncAsyncWithOptions,
-  stringifyWithOptions,
-  stringifyToBufferWithOptions,
-} from 'libturbotransjson.so';
