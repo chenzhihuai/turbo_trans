@@ -14,9 +14,6 @@
  */
 import { List } from '@kit.ArkTS';
 
-export const registerObject: (key: string, value: ESObject) => void;
-export const getObject: (key: string) => ESObject;
-
 /**
  * Deserialize a JSON string into an ESObject object.
  * @note This function is internal to the serialization library.
@@ -101,24 +98,6 @@ export const stringifyWithOptions: (obj: ESObject, options: number) => string;
  * @return An ArrayBuffer containing the given ESObject.
  */
 export const stringifyToBufferWithOptions: (obj: ESObject, options: number) => ArrayBuffer;
-
-/**
- * Set an ESObject for cross-thread communication using a unique identifier within a category.
- * @note This function is used internally to set objects that need to be accessed across threads.
- * @param category A string representing the category or context for the cross-thread object.
- * @param key A string key within the given category that uniquely identifies the object.
- * @param crossThreadObject The ESObject instance to be set for cross-thread use.
- */
-export const setCrossThreadObject: (category: string, key: string, crossThreadObject: ESObject) => void;
-
-/**
- * Get a cross-thread ESObject using a unique identifier within a category.
- * @note This function is used internally to access an ESObject that was set for cross-thread communication.
- * @param category A string representing the category or context for the cross-thread object.
- * @param key A string key within the given category that uniquely identifies the object.
- * @return The ESObject instance associated with the given category and key.
- */
-export const getCrossThreadObject: (category: string, key: string) => ESObject;
 
 @Sendable
 export class RawJsonNode {
