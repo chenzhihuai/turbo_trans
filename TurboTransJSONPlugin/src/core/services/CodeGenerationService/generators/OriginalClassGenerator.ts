@@ -203,7 +203,7 @@ export class OriginalClassGenerator {
       return;
     }
 
-    const methodBody = 'return TJSON.encodeToString(this, typeKey)';
+    const methodBody = 'return TJSON.toString(this, typeKey)';
 
     // 获取类的泛型参数
     const genericParameters = result.generics.parameters;
