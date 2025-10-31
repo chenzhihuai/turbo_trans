@@ -493,7 +493,7 @@ export default function JsonNodeTest() {
      */
     it('JsonDataTest', TestType.FUNCTION, () => {
       let buffer = loadDataToArrayBuffer('twitter2.json');
-      let jsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
+      let jsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       expect(jsonNode.jsonType()).assertEqual(JsonNodeType.JSON_OBJECT);
 
       let obj = jsonNode.jsonObject();
