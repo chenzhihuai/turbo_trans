@@ -30,15 +30,15 @@ export default struct EntityClassSerialization {
   }
 
   buildLogString() {
-    const person = new Person(true, 29, 'dty', 100_000n)
+    const person = new Person(true, 29, 'dty', 100_000n);
 
     // 序列化
-    const perSonStr = TJSON.encodeToString(person, Person);
+    const perSonStr = TJSON.toString(person, Person);
 
     // 反序列化
-    const personEntity = TJSON.decodeFromString<Person>(perSonStr,Person);
+    const personEntity = TJSON.fromString<Person>(perSonStr, Person);
     this.logString = `序列化: \n${perSonStr} \n` +
-       `反序列化: \n${personEntity}` ;
+      `反序列化: \n${personEntity}`;
   }
 
   build() {
@@ -51,7 +51,7 @@ export default struct EntityClassSerialization {
       CaseDescriptor({
         desc: this.title
       });
-      LogContainer({logString: this.logString})
+      LogContainer({ logString: this.logString });
     }.attributeModifier(this.baseContainerStyles);
   }
 }

@@ -41,13 +41,13 @@ export default struct NestedTypeSerialization {
       new Person(true, 28, 'Member 1', 100_000n),
       new Person(false, 48, 'EliteMember 4', 1_000_000_000n),
     ];
-    const groupModel =  new GroupModel<PersonWithDefaults, Person>(owner, group, group);
+    const groupModel = new GroupModel<PersonWithDefaults, Person>(owner, group, group);
 
-    const groupModelStr = TJSON.encodeToString(groupModel,
-      { classKey: GroupModel, genericTypes: [PersonWithDefaults,Person] });
+    const groupModelStr = TJSON.toString(groupModel,
+      { classKey: GroupModel, genericTypes: [PersonWithDefaults, Person] });
     // 反序列化
-    const model =  TJSON.decodeFromString<GroupModel<PersonWithDefaults, Person>>(groupModelStr,
-      { classKey: GroupModel, genericTypes: [PersonWithDefaults,Person] });
+    const model = TJSON.fromString<GroupModel<PersonWithDefaults, Person>>(groupModelStr,
+      { classKey: GroupModel, genericTypes: [PersonWithDefaults, Person] });
     this.logString = `序列化: \n${groupModelStr}\n`
       + `反序列化: \n获取到owner的age值: ${model.owner.age}`;
   }
@@ -62,7 +62,7 @@ export default struct NestedTypeSerialization {
       CaseDescriptor({
         desc: this.title
       });
-      LogContainer({logString: this.logString})
+      LogContainer({ logString: this.logString });
     }.attributeModifier(this.baseContainerStyles);
   }
 }

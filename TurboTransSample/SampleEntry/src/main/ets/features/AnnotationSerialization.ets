@@ -31,9 +31,9 @@ export default struct BasicSerialization {
 
   buildLogString() {
     const serialNameModel = new SerialNameModel(false, 29, 'dty', 100_1000n, '1111', '222');
-    const serialNameModelStr = TJSON.encodeToString(serialNameModel, SerialNameModel);
+    const serialNameModelStr = TJSON.toString(serialNameModel, SerialNameModel);
     // 反序列化
-    const model = TJSON.decodeFromString<SerialNameModel>(serialNameModelStr, SerialNameModel);
+    const model = TJSON.fromString<SerialNameModel>(serialNameModelStr, SerialNameModel);
     this.logString = `序列化: \n${serialNameModelStr}\n` + `反序列化: \n获取到award的值: ${model.award}`;
   }
 
@@ -47,7 +47,7 @@ export default struct BasicSerialization {
       CaseDescriptor({
         desc: this.title
       });
-      LogContainer({logString: this.logString})
+      LogContainer({ logString: this.logString });
     }.attributeModifier(this.baseContainerStyles);
   }
 }

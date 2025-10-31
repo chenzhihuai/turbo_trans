@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-import { HMRouter } from "@hadss/hmrouter";
+import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { PageRouteConstants, PageConstants, CaseDescriptor } from "common";
+import { CaseDescriptor, PageConstants, PageRouteConstants } from 'common';
 import promptAction from '@ohos.promptAction';
-import { systemDateTime } from "@kit.BasicServicesKit";
+import { systemDateTime } from '@kit.BasicServicesKit';
 import util from '@ohos.util';
 import { application, Context } from '@kit.AbilityKit';
 
@@ -30,10 +30,9 @@ export default struct BigJsonFileDecodePage {
     'citylots.json',
     '200MB_1.json',
     '300MB_1.json',
-  ]
+  ];
   private currentJsonFile: string = '';
   private json: ArrayBuffer | null = null;
-
   // 添加状态变量
   @State duration: number = 0;
   @State fileSize: number = 0;
@@ -81,13 +80,13 @@ export default struct BigJsonFileDecodePage {
           duration: 1000
         });
       } catch (e) {
-          this.previewText = '加载失败，文件路径不存在';
-          promptAction.showToast({
-            message: this.previewText,
-            duration: 1000
-          });
-        }
-    })
+        this.previewText = '加载失败，文件路径不存在';
+        promptAction.showToast({
+          message: this.previewText,
+          duration: 1000
+        });
+      }
+    });
   }
 
   // 生成日志内容的方法
@@ -114,7 +113,7 @@ export default struct BigJsonFileDecodePage {
           log += `Array[${value.length}]}\n`;
         } else if (value && typeof value === 'object') {
           log += `Object{${Object.keys(value).length}}}\n`;
-        } else if (value && typeof value === 'string'){
+        } else if (value && typeof value === 'string') {
           log += `"${value}"}\n`;
         } else {
           log += `${value}}\n`;
@@ -134,7 +133,8 @@ export default struct BigJsonFileDecodePage {
 
   // 递归探索对象深层值
   private exploreDeepValue(value: ESObject, path: string, depth: number): string {
-    let log = `============ 第${depth}层 ============\n` + '深搜到的第一个最底层元素:\n';;
+    let log = `============ 第${depth}层 ============\n` + '深搜到的第一个最底层元素:\n';
+    ;
     if (depth > 30) { // 防止无限递归
       return log + `${path}: [已达到最大探索深度]\n`;
     }
@@ -171,7 +171,7 @@ export default struct BigJsonFileDecodePage {
     Scroll() { // 外层加 Scroll，防止超出页面显示不完整
       Column() {
         // 1：标题 + 介绍部分
-        CaseDescriptor({desc: this.desc});
+        CaseDescriptor({ desc: this.desc });
 
         // 2：文件选择和展示区
         Column() {
@@ -179,21 +179,21 @@ export default struct BigJsonFileDecodePage {
             Span(this.jsonFiles[0])
               .fontColor($r('app.color.text_blue'))
               .onClick(() => this.changeJsonType(0))
-              .width('95%')
+              .width('95%');
 
             Span('|')
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
 
             Span(this.jsonFiles[1])
               .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(1))
+              .onClick(() => this.changeJsonType(1));
 
             Span('|')
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
 
             Span(this.jsonFiles[2])
               .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(2))
+              .onClick(() => this.changeJsonType(2));
           }
           .lineHeight($r('app.float.desc_line_height'))
           .wordBreak(WordBreak.BREAK_ALL)
@@ -228,61 +228,61 @@ export default struct BigJsonFileDecodePage {
           Text('执行结果')
             .fontWeight(FontWeight.Bold)
             .fontSize($r('app.float.font_lg'))
-            .margin({ bottom: $r('app.float.vp_2') })
+            .margin({ bottom: $r('app.float.vp_2') });
 
           Row() {
             Text('文件大小:')
               .fontSize($r('app.float.font_md'))
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
             Text(`${this.fileSize.toFixed(2)} MB`)
               .fontSize($r('app.float.font_md'))
               .fontColor($r('app.color.text_blue'))
-              .margin({ left: 8 })
+              .margin({ left: 8 });
           }
-          .margin({ bottom: 2 })
+          .margin({ bottom: 2 });
 
           Row() {
             Text('解析状态:')
               .fontSize($r('app.float.font_md'))
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
             Text(this.isParsing ? '解析中...' : (this.success ? '成功' : '未开始'))
               .fontSize($r('app.float.font_md'))
               .fontColor(this.isParsing ? Color.Red :
                 (this.success ? Color.Green : $r('app.color.text_secondary')))
-              .margin({ left: 8 })
+              .margin({ left: 8 });
           }
-          .margin({ bottom: 2 })
+          .margin({ bottom: 2 });
 
           // 显示解析耗时
           Row() {
             Text('解析耗时:')
               .fontSize($r('app.float.font_md'))
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
             Text(`${this.duration.toFixed(2)} ms`)
               .fontSize($r('app.float.font_md'))
               .fontColor($r('app.color.text_blue'))
-              .margin({ left: 8 })
+              .margin({ left: 8 });
           }
-          .margin({ bottom: 2 })
+          .margin({ bottom: 2 });
 
           // 显示解析速度
           Row() {
             Text('解析速度:')
               .fontSize($r('app.float.font_md'))
-              .fontColor($r('app.color.text_secondary'))
+              .fontColor($r('app.color.text_secondary'));
             Text(this.duration > 0 ? `${(this.fileSize * 1000 / this.duration).toFixed(2)} MB/s` : '--')
               .fontSize($r('app.float.font_md'))
               .fontColor($r('app.color.text_blue'))
-              .margin({ left: 8 })
+              .margin({ left: 8 });
           }
-          .margin({ bottom: 2 })
+          .margin({ bottom: 2 });
 
           // 结果显示区域
           Text(this.result)
             .fontSize($r('app.float.font_md'))
             .fontColor(this.success ? Color.Green : $r('app.color.text_secondary'))
             .textAlign(TextAlign.Start)
-            .width('100%')
+            .width('100%');
         }
         .margin({
           left: $r('app.float.vp_16'),
@@ -342,7 +342,7 @@ export default struct BigJsonFileDecodePage {
                 const startTime = systemDateTime.getTime(true);
 
                 // 执行解析
-                let jsonNode = TJSON.decodeToJsonNodeFromBuffer(this.json);
+                let jsonNode = TJSON.toJsonNodeFromBuffer(this.json);
                 let obj: ESObject = await jsonNode.toPlainObjectAsync();
                 this.json = null;
 
@@ -372,7 +372,7 @@ export default struct BigJsonFileDecodePage {
               } finally {
                 this.isParsing = false;
               }
-            })
+            });
         }
         .margin($r('app.float.log_display_area_margin'))
         .alignItems(HorizontalAlign.Start);
@@ -381,7 +381,7 @@ export default struct BigJsonFileDecodePage {
         left: $r('app.float.vp_16'),
         right: $r('app.float.vp_16'),
         bottom: $r('app.float.vp_8')
-      })
-    }
+      });
+    };
   }
 }

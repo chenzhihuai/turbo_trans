@@ -151,9 +151,9 @@ export class User {
 }
 ```
 
-### encodeToString
+### toString
 
-**encodeToString<T>(value: T, typeKey?: TypeKey<T>): string**
+**toString<T>(value: T, typeKey?: TypeKey<T>): string**
 
 将业务对象序列化为JSON字符串
 
@@ -170,13 +170,13 @@ export class User {
 
 ```extendtypescript
 const user = new User('zhangsan', 18, false);
-const userJson = TJSON.encodeToString(user, User);
+const userJson = TJSON.toString(user, User);
 // 输出userJson '{"name_alias":"zhangsan","age":18}'
 ```
 
-### encodeToBuffer
+### toBuffer
 
-**encodeToBuffer<T>(value: T, typeKey?: TypeKey): ArrayBuffer**
+**toBuffer<T>(value: T, typeKey?: TypeKey): ArrayBuffer**
 
 将业务对象序列化为ArrayBuffer
 
@@ -193,13 +193,13 @@ const userJson = TJSON.encodeToString(user, User);
 
 ```extendtypescript
 const user = new User('zhangsan', 18, false);
-const userJsonArrayBuffer = TJSON.encodeToBuffer(user, User);
+const userJsonArrayBuffer = TJSON.toBuffer(user, User);
 // 输出userJsonArrayBuffer [object ArrayBuffer]
 ```
 
-### decodeFromString
+### fromString
 
-**decodeFromString<T>(jsonString: string, typeKey: TypeKey<T>): T**
+**fromString<T>(jsonString: string, typeKey: TypeKey<T>): T**
 
 将JSON字符串反序列化为业务对象
 
@@ -216,15 +216,15 @@ const userJsonArrayBuffer = TJSON.encodeToBuffer(user, User);
 
 ```extendtypescript
 const user = new User('zhangsan', 18, false);
-const userJson = TJSON.encodeToString(user, User);
+const userJson = TJSON.toString(user, User);
 // 由于gender属性标记@Transient，序列化之后丢弃
-const userInstance = TJSON.decodeFromString<User>(userJson, User);
+const userInstance = TJSON.fromString<User>(userJson, User);
 // 输出userInstance name: zhangsan, age: 18, gender: undefined
 ```
 
-### decodeFromBuffer
+### fromBuffer
 
-**decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T**
+**fromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T**
 
 将JSON缓冲区反序列化为业务对象。
 
@@ -241,15 +241,15 @@ const userInstance = TJSON.decodeFromString<User>(userJson, User);
 
 ```extendtypescript
 const user = new User('zhangsan', 18, false);
-const userJsonArrayBuffer = TJSON.encodeToBuffer(user, User);
+const userJsonArrayBuffer = TJSON.toBuffer(user, User);
 // 由于gender属性标记@Transient，序列化之后丢弃
-const userInstance = TJSON.decodeFromBuffer<User>(userJsonArrayBuffer, User);
+const userInstance = TJSON.fromBuffer<User>(userJsonArrayBuffer, User);
 // 输出userInstance name: zhangsan, age: 18, gender: undefined
 ```
 
-### decodeFromBufferAsync
+### fromBufferAsync
 
-**decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T>**
+**fromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T>**
 
 异步操作，将JSON缓冲区反序列化为业务对象
 
@@ -266,41 +266,18 @@ const userInstance = TJSON.decodeFromBuffer<User>(userJsonArrayBuffer, User);
 
 ```extendtypescript
 const user = new User('zhangsan', 18, false);
-const userJsonArrayBuffer = TJSON.encodeToBuffer(user, User);
+const userJsonArrayBuffer = TJSON.toBuffer(user, User);
 // 由于gender属性标记@Transient，序列化之后丢弃
-TJSON.decodeFromBufferAsync<User>(userJsonArrayBuffer, User)
+TJSON.fromBufferAsync<User>(userJsonArrayBuffer, User)
   .then((data) => {
     const userInstance = data;
     // 输出userInstance name: zhangsan, age: 18, gender: undefined
   });
 ```
 
-### decodeToJsonNodeFromString
+### toJsonNodeFromString
 
-**decodeToJsonNodeFromString(jsonStr: string): JsonNode**
-
-JSON字符串创建JsonNode
-
-**参数：**
-
-| 参数名       | 类型       | 必填 | 说明      |
-|-----------|----------|----|---------|
-| `jsonStr` | `string` | 是  | JSON字符串 |
-
-**返回值：** `JsonNode`
-
-**示例：**
-
-```extendtypescript
-const user = new User('zhangsan', 18, false);
-const userJson = TJSON.encodeToString(user, User);
-const jsonNodeObject = TJSON.decodeToJsonNodeFromString(userJson);
-// 输出JsonNode对象
-```
-
-### decodeToJsonNodeFromBuffer
-
-**decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode**
+**toJsonNodeFromString(jsonStr: string): JsonNode**
 
 JSON字符串创建JsonNode
 
@@ -316,14 +293,37 @@ JSON字符串创建JsonNode
 
 ```extendtypescript
 const user = new User('zhangsan', 18, false);
-const userJsonArrayBuffer = TJSON.encodeToBuffer(user, User);
-const jsonNodeObject = TJSON.decodeToJsonNodeFromBuffer(userJsonArrayBuffer);
+const userJson = TJSON.toString(user, User);
+const jsonNodeObject = TJSON.toJsonNodeFromString(userJson);
 // 输出JsonNode对象
 ```
 
-### decodeFromJsonNode
+### toJsonNodeFromBuffer
 
-**decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T**
+**toJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode**
+
+JSON字符串创建JsonNode
+
+**参数：**
+
+| 参数名       | 类型       | 必填 | 说明      |
+|-----------|----------|----|---------|
+| `jsonStr` | `string` | 是  | JSON字符串 |
+
+**返回值：** `JsonNode`
+
+**示例：**
+
+```extendtypescript
+const user = new User('zhangsan', 18, false);
+const userJsonArrayBuffer = TJSON.toBuffer(user, User);
+const jsonNodeObject = TJSON.toJsonNodeFromBuffer(userJsonArrayBuffer);
+// 输出JsonNode对象
+```
+
+### fromJsonNode
+
+**fromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T**
 
 将JsonNode反序列化为业务对象。
 
@@ -340,13 +340,13 @@ const jsonNodeObject = TJSON.decodeToJsonNodeFromBuffer(userJsonArrayBuffer);
 
 ```extendtypescript
 const user = new User('zhangsan', 18, false);
-const userJson = TJSON.encodeToString(user, User);
+const userJson = TJSON.toString(user, User);
 
 // 将json字符串转JsonNode对象
-const jsonNodeObject = TJSON.decodeToJsonNodeFromString(userJson);
+const jsonNodeObject = TJSON.toJsonNodeFromString(userJson);
 
 // 将JsonNode对象反序列化为业务对象
-const userInstance = TJSON.decodeFromJsonNode<User>(jsonNode, User);
+const userInstance = TJSON.fromJsonNode<User>(jsonNode, User);
 ```
 
 ### toOrigin
@@ -425,8 +425,8 @@ const tjson = json({
 
 ## 核心接口JsonNode
 
-JsonNode对象创建方式，可以使用[ITJSON.decodeToJsonNodeFromString](#decodeToJsonNodeFromString)或[
-ITJSON.decodeToJsonNodeFromBuffer](#decodeToJsonNodeFromBuffer)方法获取。
+JsonNode对象创建方式，可以使用[ITJSON.toJsonNodeFromString](#toJsonNodeFromString)或[
+ITJSON.toJsonNodeFromBuffer](#toJsonNodeFromBuffer)方法获取。
 
 > 下述示例代码忽略`rootNode`对象（即JsonNode实例化对象）的获取，对象生成可以参考`ITJSON`相关接口。
 

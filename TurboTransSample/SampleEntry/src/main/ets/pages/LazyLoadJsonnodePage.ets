@@ -79,34 +79,107 @@ export default struct LazyLoadJsonnodePage {
     }
   ];
   private allMethods: Array<JsonMethod> = [
-    {name: 'at', label: 'at #JsonPointer查询#', requiresParam: true, paramPlaceholder: '输入JsonPointer (如: /address/city)',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]},
-    {name: 'exists', label: 'exists #检查是否存在值#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
-    {name: 'jsonType', label: 'jsonType #获取类型#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
-    {name: 'toJSON', label: 'toJSON #转换为JSON字符串#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE, JsonNodeType.JSON_NULL]},
-    {name: 'has', label: 'has #判断键存在#', requiresParam: true, paramPlaceholder: '输入键名',
-      supportedTypes: [JsonNodeType.JSON_OBJECT]},
-    {name: 'getCapacity', label: 'getCapacity #获取数组元素个数#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_ARRAY]},
-    {name: 'get', label: 'get #获取键或索引对应的值#', requiresParam: true, paramPlaceholder: '输入键名或索引',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]},
-    {name: 'keys', label: 'keys #获取所有键#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_OBJECT]},
-    {name: 'values', label: 'values #获取所有值#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]},
-    {name: 'entries', label: 'entries #获取所有键-值对#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]},
-    {name: 'boolean', label: 'boolean #获取布尔值#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]},
-    {name: 'number', label: 'number #获取数值#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]},
-    {name: 'string', label: 'string #获取字符串#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]},
-    {name: 'bigint', label: 'bigint #获取大数#', requiresParam: false, paramPlaceholder: '',
-      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]},
+    {
+      name: 'at',
+      label: 'at #JsonPointer查询#',
+      requiresParam: true,
+      paramPlaceholder: '输入JsonPointer (如: /address/city)',
+      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]
+    },
+    {
+      name: 'exists',
+      label: 'exists #检查是否存在值#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE,
+        JsonNodeType.JSON_NULL]
+    },
+    {
+      name: 'jsonType',
+      label: 'jsonType #获取类型#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE,
+        JsonNodeType.JSON_NULL]
+    },
+    {
+      name: 'toJSON',
+      label: 'toJSON #转换为JSON字符串#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE,
+        JsonNodeType.JSON_NULL]
+    },
+    {
+      name: 'has',
+      label: 'has #判断键存在#',
+      requiresParam: true,
+      paramPlaceholder: '输入键名',
+      supportedTypes: [JsonNodeType.JSON_OBJECT]
+    },
+    {
+      name: 'getCapacity',
+      label: 'getCapacity #获取数组元素个数#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_ARRAY]
+    },
+    {
+      name: 'get',
+      label: 'get #获取键或索引对应的值#',
+      requiresParam: true,
+      paramPlaceholder: '输入键名或索引',
+      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]
+    },
+    {
+      name: 'keys',
+      label: 'keys #获取所有键#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_OBJECT]
+    },
+    {
+      name: 'values',
+      label: 'values #获取所有值#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]
+    },
+    {
+      name: 'entries',
+      label: 'entries #获取所有键-值对#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]
+    },
+    {
+      name: 'boolean',
+      label: 'boolean #获取布尔值#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]
+    },
+    {
+      name: 'number',
+      label: 'number #获取数值#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]
+    },
+    {
+      name: 'string',
+      label: 'string #获取字符串#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]
+    },
+    {
+      name: 'bigint',
+      label: 'bigint #获取大数#',
+      requiresParam: false,
+      paramPlaceholder: '',
+      supportedTypes: [JsonNodeType.JSON_PRIMITIVE]
+    },
   ];
 
   // 根据当前JsonNode类型过滤后的方法列表
@@ -140,7 +213,7 @@ export default struct LazyLoadJsonnodePage {
 
     // 默认使用JSON对象
     this.currentJsonStr = this.jsonObjectStr;
-    this.jsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer.from(this.currentJsonStr).buffer);
+    this.jsonNode = TJSON.toJsonNodeFromBuffer(buffer.from(this.currentJsonStr).buffer);
 
     if (this.jsonNode) {
       this.currentJsonNodeType = this.jsonNode.jsonType();
@@ -173,7 +246,7 @@ export default struct LazyLoadJsonnodePage {
         break;
     }
 
-    this.jsonNode = TJSON.decodeToJsonNodeFromString(this.currentJsonStr);
+    this.jsonNode = TJSON.toJsonNodeFromString(this.currentJsonStr);
 
     if (this.jsonNode) {
       this.currentJsonNodeType = this.jsonNode.jsonType();

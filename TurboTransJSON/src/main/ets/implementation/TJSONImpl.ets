@@ -43,14 +43,14 @@ import { JsonNodeImpl } from './JsonNodeImpl';
 import { ParseOption } from './ParseOption';
 
 const TRADE_NAME_PREFIX = 'TurboTrans::';
-const TRACE_NAME_ENCODE_TO_STRING = `${TRADE_NAME_PREFIX}encodeToString`;
-const TRACE_NAME_ENCODE_TO_BUFFER = `${TRADE_NAME_PREFIX}encodeToBuffer`;
-const TRACE_NAME_DECODE_FROM_STRING = `${TRADE_NAME_PREFIX}decodeFromString`;
-const TRACE_NAME_DECODE_FROM_BUFFER = `${TRADE_NAME_PREFIX}decodeFromBuffer`;
-const TRACE_NAME_DECODE_FROM_BUFFER_ASYNC = `${TRADE_NAME_PREFIX}decodeFromBufferAsync`;
-const TRACE_NAME_DECODE_TO_JSON_NODE_FROM_STRING = `${TRADE_NAME_PREFIX}decodeToJsonNodeFromString`;
-const TRACE_NAME_DECODE_TO_JSON_NODE_FROM_BUFFER = `${TRADE_NAME_PREFIX}decodeToJsonNodeFromBuffer`;
-const TRACE_NAME_DECODE_FROM_JSON_NODE = `${TRADE_NAME_PREFIX}decodeFromJsonNode`;
+const TRACE_NAME_TO_STRING = `${TRADE_NAME_PREFIX}toString`;
+const TRACE_NAME_TO_BUFFER = `${TRADE_NAME_PREFIX}toBuffer`;
+const TRACE_NAME_FROM_STRING = `${TRADE_NAME_PREFIX}fromString`;
+const TRACE_NAME_FROM_BUFFER = `${TRADE_NAME_PREFIX}fromBuffer`;
+const TRACE_NAME_FROM_BUFFER_ASYNC = `${TRADE_NAME_PREFIX}fromBufferAsync`;
+const TRACE_NAME_TO_JSON_NODE_FROM_STRING = `${TRADE_NAME_PREFIX}toJsonNodeFromString`;
+const TRACE_NAME_TO_JSON_NODE_FROM_BUFFER = `${TRADE_NAME_PREFIX}toJsonNodeFromBuffer`;
+const TRACE_NAME_FROM_JSON_NODE = `${TRADE_NAME_PREFIX}fromJsonNode`;
 const TRACE_NAME_TO_ORIGIN = `${TRADE_NAME_PREFIX}toOrigin`;
 const TRACE_TASK_ID_ARK_TS = 0;
 const TRACE_TASK_ID_NAPI = 1;
@@ -90,23 +90,23 @@ export class TJSONImpl implements ITJSON {
     });
   }
 
-  encodeToString<T>(value: T, typeKey?: TypeKey | undefined): string {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_STRING, TRACE_TASK_ID_ARK_TS);
+  toString<T>(value: T, typeKey?: TypeKey | undefined): string {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_STRING, TRACE_TASK_ID_ARK_TS);
     let plain: ESObject = undefined;
     try {
       const completeTypeKey = this.completeTypeKeyForSerialization(value, typeKey);
       const serializer = this.serializersModule.resolveSerializer<T>(completeTypeKey);
       plain = serializer.serialize(this.encoder, value);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_ENCODE_TO_STRING, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_STRING, TRACE_TASK_ID_ARK_TS);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_STRING, TRACE_TASK_ID_NAPI);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_STRING, TRACE_TASK_ID_NAPI);
     try {
       return stringifyWithOptions(plain, this.baseStringifyOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_ENCODE_TO_STRING, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_STRING, TRACE_TASK_ID_NAPI);
     }
   }
 
@@ -130,133 +130,133 @@ export class TJSONImpl implements ITJSON {
     return typeKey ?? TypeUtils.getClassKey(value as object);
   }
 
-  encodeToBuffer<T>(value: T, typeKey?: TypeKey | undefined): ArrayBuffer {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_BUFFER, TRACE_TASK_ID_ARK_TS);
+  toBuffer<T>(value: T, typeKey?: TypeKey | undefined): ArrayBuffer {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_BUFFER, TRACE_TASK_ID_ARK_TS);
     let plain: ESObject = undefined;
     try {
       const completeTypeKey = this.completeTypeKeyForSerialization(value, typeKey);
       const serializer = this.serializersModule.resolveSerializer<T>(completeTypeKey);
       plain = serializer.serialize(this.encoder, value);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_ENCODE_TO_BUFFER, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_BUFFER, TRACE_TASK_ID_ARK_TS);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_ENCODE_TO_BUFFER, TRACE_TASK_ID_NAPI);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_BUFFER, TRACE_TASK_ID_NAPI);
     try {
       return stringifyToBufferWithOptions(plain, this.baseStringifyOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_ENCODE_TO_BUFFER, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_BUFFER, TRACE_TASK_ID_NAPI);
     }
   }
 
-  decodeFromString<T>(jsonString: string, typeKey: TypeKey): T {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_NAPI);
+  fromString<T>(jsonString: string, typeKey: TypeKey): T {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_STRING, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
       plainJsonObject = parseWithOptions(jsonString, this.baseParseOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_STRING, TRACE_TASK_ID_NAPI);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_STRING, TRACE_TASK_ID_ARK_TS);
     try {
       const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_STRING, TRACE_TASK_ID_ARK_TS);
     }
   }
 
-  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
+  fromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_BUFFER, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
       plainJsonObject = parseIncWithOptions(buffer, this.baseParseOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_BUFFER, TRACE_TASK_ID_NAPI);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
     try {
       const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
     }
   }
 
-  async decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T> {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_NAPI);
+  async fromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T> {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_BUFFER_ASYNC, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
       plainJsonObject = await parseIncAsyncWithOptions(buffer, this.baseParseOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_BUFFER_ASYNC, TRACE_TASK_ID_NAPI);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_ARK_TS);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_BUFFER_ASYNC, TRACE_TASK_ID_ARK_TS);
     try {
       const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_BUFFER_ASYNC, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_BUFFER_ASYNC, TRACE_TASK_ID_ARK_TS);
     }
   }
 
-  decodeToJsonNodeFromString(jsonString: string): JsonNode {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_NAPI);
+  toJsonNodeFromString(jsonString: string): JsonNode {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_NAPI);
     let rawJsonNode: RawJsonNode | undefined = undefined;
     try {
       rawJsonNode = new RawJsonNode(jsonString);
     } catch (e) {
       this.onInternalError(e);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_NAPI);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
     try {
       return new JsonNodeImpl(rawJsonNode, false);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_STRING, TRACE_TASK_ID_ARK_TS);
     }
   }
 
-  decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
+  toJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
     let rawJsonNode: RawJsonNode | undefined = undefined;
     try {
       rawJsonNode = new RawJsonNode(buffer);
     } catch (e) {
       this.onInternalError(e);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_NAPI);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
     try {
       return new JsonNodeImpl(rawJsonNode, false);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_TO_JSON_NODE_FROM_BUFFER, TRACE_TASK_ID_ARK_TS);
     }
   }
 
-  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T {
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_JSON_NODE, TRACE_TASK_ID_NAPI);
+  fromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T {
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_JSON_NODE, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject = undefined;
     try {
       plainJsonObject = jsonNode.toPlainObject();
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_JSON_NODE, TRACE_TASK_ID_NAPI);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_JSON_NODE, TRACE_TASK_ID_NAPI);
     }
-    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_DECODE_FROM_JSON_NODE, TRACE_TASK_ID_ARK_TS);
+    TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_JSON_NODE, TRACE_TASK_ID_ARK_TS);
     try {
       const serializer = this.serializersModule.resolveSerializer<T>(typeKey);
       return serializer.deserialize(this.decoder, plainJsonObject);
     } finally {
-      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_DECODE_FROM_JSON_NODE, TRACE_TASK_ID_ARK_TS);
+      TurboTransLogger.finishAsyncTraceCompat(TRACE_NAME_FROM_JSON_NODE, TRACE_TASK_ID_ARK_TS);
     }
   }
 
