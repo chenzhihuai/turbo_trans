@@ -160,7 +160,13 @@ export class PlainJsonDecoder implements Decoder {
 
   decodeString(plain: ESObject): string {
     if (this.json.options.verifyDecodingType) {
-      verifySingleType(plain, 'string', 'string');
+      verifyMultiType(plain, this.numberOrBigintOrStringType, 'string');
+      if (typeof plain === 'number') {
+        return String(plain);
+      }
+      if (typeof plain === 'bigint') {
+        return String(plain);
+      }
     }
     return plain;
   }

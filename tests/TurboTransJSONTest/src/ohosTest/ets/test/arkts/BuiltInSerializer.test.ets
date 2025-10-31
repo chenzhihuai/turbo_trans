@@ -131,7 +131,7 @@ export default function BuiltInSerializerTest() {
       // 4 element serializers, but only the first 3 element serializers are used,
       // and the [1] element serializer is not correct.
       const typeKey: TypeKey =
-        { classKey: 'Tuple', genericTypes: ['string', 'string', 'boolean', 'bigint'] };
+        { classKey: 'Tuple', genericTypes: ['string', 'number', 'string', 'bigint'] };
 
       try {
         const decoded = hmjson.decodeFromString<MyTupleType>('["My Name",40,true]', typeKey);
@@ -140,7 +140,7 @@ export default function BuiltInSerializerTest() {
         expect(e instanceof SerializationError).assertEqual(true);
         expect(e.code).assertEqual(SerializationErrorCodes.DECODE_TYPE_MISMATCH);
         expect(e.message).assertContain('Expect `string`');
-        expect(e.message).assertContain('but got `number` instead');
+        expect(e.message).assertContain('but got `boolean` instead');
       }
     });
 
