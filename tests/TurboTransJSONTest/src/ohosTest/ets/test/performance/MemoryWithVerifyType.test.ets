@@ -41,8 +41,8 @@ export default function MemoryTestWithVerifyDecodingType() {
         'small',
         'TurboTrans',
         'small.json',
-        jsonString => hmjson.decodeFromString<Small>(jsonString, Small),
-        decoded => hmjson.encodeToString<Small>(decoded, Small),
+        jsonString => hmjson.fromString<Small>(jsonString, Small),
+        decoded => hmjson.toString<Small>(decoded, Small),
         (decoded, _encoded) => {
           expect(decoded.v0000).assertEqual("2001-07-01 01:02:03");
           expect(decoded.v0001).assertEqual(420910.191);
@@ -73,9 +73,9 @@ export default function MemoryTestWithVerifyDecodingType() {
         'medium',
         'TurboTrans',
         'github_events.json',
-        jsonString => hmjson.decodeFromString<MediumItem[]>(
+        jsonString => hmjson.fromString<MediumItem[]>(
           jsonString, { classKey: 'Array', genericTypes: [MediumItem] }),
-        decoded => hmjson.encodeToString<MediumItem[]>(
+        decoded => hmjson.toString<MediumItem[]>(
           decoded, { classKey: 'Array', genericTypes: [MediumItem] }),
         (decoded, _encoded) => {
           const item = decoded[6];
@@ -123,8 +123,8 @@ export default function MemoryTestWithVerifyDecodingType() {
         'large',
         'TurboTrans',
         'twitter.json',
-        jsonString => hmjson.decodeFromString<LargeData>(jsonString, LargeData),
-        decoded => hmjson.encodeToString<LargeData>(decoded, LargeData),
+        jsonString => hmjson.fromString<LargeData>(jsonString, LargeData),
+        decoded => hmjson.toString<LargeData>(decoded, LargeData),
         (decoded, _encoded) => {
           const metadata = decoded.search_metadata;
           expect(metadata.completed_in).assertEqual(0.087);
@@ -229,8 +229,8 @@ export default function MemoryTestWithVerifyDecodingType() {
         'huge',
         'TurboTrans',
         'huge.json',
-        jsonString => hmjson.decodeFromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] }),
-        decoded => hmjson.encodeToString<X0[]>(decoded, { classKey: 'Array', genericTypes: [X0] }),
+        jsonString => hmjson.fromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] }),
+        decoded => hmjson.toString<X0[]>(decoded, { classKey: 'Array', genericTypes: [X0] }),
         (decoded, _encoded) => {
           expect(decoded.length).assertEqual(1264);
           expect(decoded[3].name).assertEqual('GeneralImprovements');
@@ -245,8 +245,8 @@ export default function MemoryTestWithVerifyDecodingType() {
         'china',
         'TurboTrans',
         'china.json',
-        jsonString => hmjson.decodeFromString<CustomGeo>(jsonString, CustomGeo),
-        decoded => hmjson.encodeToString<CustomGeo>(decoded, CustomGeo),
+        jsonString => hmjson.fromString<CustomGeo>(jsonString, CustomGeo),
+        decoded => hmjson.toString<CustomGeo>(decoded, CustomGeo),
         (decoded, _encoded) => {
           const data = decoded;
           expect(data.type).assertEqual('FeatureCollection');
@@ -274,8 +274,8 @@ export default function MemoryTestWithVerifyDecodingType() {
         'russia',
         'TurboTrans',
         'russia.json',
-        jsonString => hmjson.decodeFromString<CustomGeo>(jsonString, CustomGeo),
-        decoded => hmjson.encodeToString<CustomGeo>(decoded, CustomGeo),
+        jsonString => hmjson.fromString<CustomGeo>(jsonString, CustomGeo),
+        decoded => hmjson.toString<CustomGeo>(decoded, CustomGeo),
         (decoded, _encoded) => {
           const data = decoded;
           expect(data.type).assertEqual('FeatureCollection');

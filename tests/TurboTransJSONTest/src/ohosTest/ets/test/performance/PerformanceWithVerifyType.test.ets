@@ -59,13 +59,13 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       let decoded: Small | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<Small>(jsonString, Small);
+        decoded = hmjson.fromString<Small>(jsonString, Small);
       }, round);
       smallRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<Small>(decoded!, Small);
+        encoded = hmjson.toString<Small>(decoded!, Small);
       }, round);
       smallRes.push(encodeAverage);
 
@@ -104,13 +104,13 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       let decoded: MediumItem[] | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<MediumItem[]>(jsonString, { classKey: 'Array', genericTypes: [MediumItem] });
+        decoded = hmjson.fromString<MediumItem[]>(jsonString, { classKey: 'Array', genericTypes: [MediumItem] });
       }, round);
       mediumRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<MediumItem[]>(decoded!, { classKey: 'Array', genericTypes: [MediumItem] });
+        encoded = hmjson.toString<MediumItem[]>(decoded!, { classKey: 'Array', genericTypes: [MediumItem] });
       }, round);
       mediumRes.push(encodeAverage);
 
@@ -165,13 +165,13 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       let decoded: LargeData | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<LargeData>(jsonString, LargeData);
+        decoded = hmjson.fromString<LargeData>(jsonString, LargeData);
       }, round);
       largeRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<LargeData>(decoded!, LargeData);
+        encoded = hmjson.toString<LargeData>(decoded!, LargeData);
       }, round);
       largeRes.push(encodeAverage);
 
@@ -282,13 +282,13 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       let decoded: X0[] | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] });
+        decoded = hmjson.fromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] });
       }, round);
       hugeRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<X0[]>(decoded!, { classKey: 'Array', genericTypes: [X0] });
+        encoded = hmjson.toString<X0[]>(decoded!, { classKey: 'Array', genericTypes: [X0] });
       }, round);
       hugeRes.push(encodeAverage);
 
@@ -311,13 +311,13 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       let decoded: CustomGeo | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<CustomGeo>(jsonString, CustomGeo);
+        decoded = hmjson.fromString<CustomGeo>(jsonString, CustomGeo);
       }, round);
       chinaRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<CustomGeo>(decoded!, CustomGeo);
+        encoded = hmjson.toString<CustomGeo>(decoded!, CustomGeo);
       }, round);
       chinaRes.push(encodeAverage);
 
@@ -353,13 +353,13 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       let decoded: CustomGeo | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<CustomGeo>(jsonString, CustomGeo);
+        decoded = hmjson.fromString<CustomGeo>(jsonString, CustomGeo);
       }, round);
       russiaRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<CustomGeo>(decoded!, CustomGeo);
+        encoded = hmjson.toString<CustomGeo>(decoded!, CustomGeo);
       }, round);
       russiaRes.push(encodeAverage);
 

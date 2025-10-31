@@ -28,7 +28,7 @@ export default function RequiredDecoratorTest() {
 
     it('decodeInPreciseMode_withoutCashPrizeInStrictMode_throwMissingRequiredPropertyError', 0, () => {
       try {
-        tjson.decodeFromString<StrictModeChampion>(toDecode1, StrictModeChampion);
+        tjson.fromString<StrictModeChampion>(toDecode1, StrictModeChampion);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -38,12 +38,12 @@ export default function RequiredDecoratorTest() {
     });
 
     it('decode_withDefaultCashPrize_success', 0, () => {
-      const decoded = tjson.decodeFromString<Champion>(toDecode2, Champion);
+      const decoded = tjson.fromString<Champion>(toDecode2, Champion);
       expect(decoded.cashPrize).assertEqual(0n);
     });
 
     it('decode_withNonDefaultCashPrize_success', 0, () => {
-      const decoded = tjson.decodeFromString<Champion>(toDecode3, Champion);
+      const decoded = tjson.fromString<Champion>(toDecode3, Champion);
       expect(decoded.cashPrize).assertEqual(5_000_000n);
     });
   });

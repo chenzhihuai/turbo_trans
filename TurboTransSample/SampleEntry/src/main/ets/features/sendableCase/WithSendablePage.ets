@@ -40,8 +40,8 @@ export default struct WithSendablePage {
       console.info('workerInstance onmessage is: ', JSON.stringify(data));
 
       const serializableObj:SerializableTestClass = TJSON.toOrigin<SerializableTestClass>(data)
-      const sendableStr = TJSON.encodeToString(serializableObj, SerializableTestClass);
-      const serializableTest = TJSON.decodeFromString<SerializableTestClass>(sendableStr, SerializableTestClass);
+      const sendableStr = TJSON.toString(serializableObj, SerializableTestClass);
+      const serializableTest = TJSON.fromString<SerializableTestClass>(sendableStr, SerializableTestClass);
       this.logString = `多线程获取的数据\n序列化: \n` + `sendableStr: ${sendableStr}\n` +
         `反序列化: \n` +
         ` serializableTest.name: ${serializableTest.name}\n serializableTest.arr: ${serializableTest.arr}\n `;
@@ -67,7 +67,7 @@ export default struct WithSendablePage {
       new SerializableTestClass('John', 20, 'man',[1, 2, 3]);
 
     // 发送消息给Worker线程
-    workerInstance.postMessage(serializableObj.convertToSendable());
+    workerInstance.postMessage(serializableObj.toSendable());
 
     setTimeout(()=>{
       //销毁Worker线程并停止Worker线程接收消息

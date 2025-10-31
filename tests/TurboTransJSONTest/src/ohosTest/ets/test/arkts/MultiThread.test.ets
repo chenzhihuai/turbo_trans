@@ -30,50 +30,50 @@ import { WillBeSendable } from 'turbotransjsontest/ets/model/WillBeSendable';
 function concurrentEncodeValidModel(): string {
   const tjson = TJSON;
   const model = new MultiThreadValidStateV2Model('My Name', 66);
-  const encoded = tjson.encodeToString(model);
+  const encoded = tjson.toString(model);
   return encoded;
 }
 
 @Concurrent
 function concurrentDecodeValidModel(): lang.ISendable {
   const tjson = TJSON;
-  const decoded = tjson.decodeFromString<MultiThreadValidStateV2Model>(
+  const decoded = tjson.fromString<MultiThreadValidStateV2Model>(
     '{"name":"My Name","age":66}', MultiThreadValidStateV2Model);
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
 function concurrentEncodeInvalidModel(): string {
   const tjson = TJSON;
   const model = new MultiThreadInvalidStateV2Model('My Name', 66);
-  const encoded = tjson.encodeToString(model);
+  const encoded = tjson.toString(model);
   return encoded;
 }
 
 @Concurrent
 function concurrentDecodeInvalidModel(): lang.ISendable {
   const tjson = TJSON;
-  const decoded = tjson.decodeFromString<MultiThreadInvalidStateV2Model>(
+  const decoded = tjson.fromString<MultiThreadInvalidStateV2Model>(
     '{"name":"My Name","age":66}', MultiThreadInvalidStateV2Model);
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
 function concurrentEncodeCrossFileModel(): string {
   const tjson = TJSON;
   const model = new CrossFileMultiThreadStateV2Model('My Name', 66, new MultiThreadValidStateV2Model('Her Name', 88));
-  const encoded = tjson.encodeToString(model);
+  const encoded = tjson.toString(model);
   return encoded;
 }
 
 @Concurrent
 function concurrentDecodeCrossFileModel(): lang.ISendable {
   const tjson = TJSON;
-  const decoded = tjson.decodeFromString<CrossFileMultiThreadStateV2Model>(
+  const decoded = tjson.fromString<CrossFileMultiThreadStateV2Model>(
     '{"name":"My Name","age":66,"friend":{"name":"Her Name","age":88}}',
     CrossFileMultiThreadStateV2Model
   );
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
@@ -84,7 +84,7 @@ function concurrentEncodePolymorphic(): string {
     })
   });
   const model = new ChildMultiThreadStateV2Model('My Name', 66, 1_000_000n);
-  const encoded = tjson.encodeToString(model, MultiThreadValidStateV2Model);
+  const encoded = tjson.toString(model, MultiThreadValidStateV2Model);
   return encoded;
 }
 
@@ -102,18 +102,18 @@ function concurrentDecodePolymorphic(): lang.ISendable {
       builder.polymorphic(MultiThreadValidStateV2Model, ChildMultiThreadStateV2Model);
     })
   });
-  const decoded = tjson.decodeFromString<MultiThreadValidStateV2Model>(
+  const decoded = tjson.fromString<MultiThreadValidStateV2Model>(
     '{"name":"My Name","age":66,"money":1000000,"polymorphic_type":"turbotransjsontest/ets/model/multithread/ChildMultiThreadStateV2Model.ets/ChildMultiThreadStateV2Model.class"}',
     MultiThreadValidStateV2Model
   );
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
 function concurrentEncodeUnionType(): string {
   const tjson = TJSON;
   const model: WillBeSendable | MultiThreadValidStateV2Model = new MultiThreadValidStateV2Model('My Name', 66);
-  const encoded = tjson.encodeToString(model, [WillBeSendable, MultiThreadValidStateV2Model]);
+  const encoded = tjson.toString(model, [WillBeSendable, MultiThreadValidStateV2Model]);
   return encoded;
 }
 
@@ -128,11 +128,11 @@ function concurrentDecodeUnionType(): lang.ISendable {
     // with the specific error being: "Cannot set sendable property with mismatched type."
     verifyDecodingType: true
   });
-  const decoded = tjson.decodeFromString<WillBeSendable | MultiThreadValidStateV2Model>(
+  const decoded = tjson.fromString<WillBeSendable | MultiThreadValidStateV2Model>(
     '{"name":"My Name","age":66,"union_type":"turbotransjsontest/ets/model/multithread/MultiThreadStateV2Model.ets/MultiThreadValidStateV2Model.class"}',
     [WillBeSendable, MultiThreadValidStateV2Model]
   );
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 export default function MultiThreadTest() {
@@ -141,7 +141,7 @@ export default function MultiThreadTest() {
     it('encodeValidModel_success', 0, async () => {
       const tjson = TJSON;
       const model = new MultiThreadValidStateV2Model('My Name', 66);
-      const encoded = tjson.encodeToString(model);
+      const encoded = tjson.toString(model);
       expect(encoded).assertContain('"name":"My Name"');
       expect(encoded).assertContain('"age":66');
 
@@ -152,7 +152,7 @@ export default function MultiThreadTest() {
 
     it('decodeValidModel_success', 0, async () => {
       const tjson = TJSON;
-      const decoded = tjson.decodeFromString<MultiThreadValidStateV2Model>(
+      const decoded = tjson.fromString<MultiThreadValidStateV2Model>(
         '{"name":"My Name","age":66}', MultiThreadValidStateV2Model);
       expect(decoded.name).assertEqual('My Name');
       expect(decoded.age).assertEqual(66);
@@ -166,7 +166,7 @@ export default function MultiThreadTest() {
     it('encodeInvalidModel_throwNotInitializedError', 0, async () => {
       const tjson = TJSON;
       const model = new MultiThreadInvalidStateV2Model('My Name', 66);
-      const encoded = tjson.encodeToString(model);
+      const encoded = tjson.toString(model);
       expect(encoded).assertContain('"name":"My Name"');
       expect(encoded).assertContain('"age":66');
 
@@ -181,7 +181,7 @@ export default function MultiThreadTest() {
 
     it('decodeInvalidModel_throwNotInitializedError', 0, async () => {
       const tjson = TJSON;
-      const decoded = tjson.decodeFromString<MultiThreadInvalidStateV2Model>(
+      const decoded = tjson.fromString<MultiThreadInvalidStateV2Model>(
         '{"name":"My Name","age":66}', MultiThreadInvalidStateV2Model);
       expect(decoded.name).assertEqual('My Name');
       expect(decoded.age).assertEqual(66);
@@ -199,7 +199,7 @@ export default function MultiThreadTest() {
       const tjson = TJSON;
       const model =
         new CrossFileMultiThreadStateV2Model('My Name', 66, new MultiThreadValidStateV2Model('Her Name', 88));
-      const encoded = tjson.encodeToString(model);
+      const encoded = tjson.toString(model);
       expect(encoded).assertContain('"name":"My Name"');
       expect(encoded).assertContain('"age":66');
       expect(encoded).assertContain('"friend":{"name":"Her Name","age":88}');
@@ -212,7 +212,7 @@ export default function MultiThreadTest() {
 
     it('decodeCrossFileModel_success', 0, async () => {
       const tjson = TJSON;
-      const decoded = tjson.decodeFromString<CrossFileMultiThreadStateV2Model>(
+      const decoded = tjson.fromString<CrossFileMultiThreadStateV2Model>(
         '{"name":"My Name","age":66,"friend":{"name":"Her Name","age":88}}',
         CrossFileMultiThreadStateV2Model
       );
@@ -236,7 +236,7 @@ export default function MultiThreadTest() {
         })
       });
       const model = new ChildMultiThreadStateV2Model('My Name', 66, 1_000_000n);
-      const encoded = tjson.encodeToString(model, MultiThreadValidStateV2Model);
+      const encoded = tjson.toString(model, MultiThreadValidStateV2Model);
       expect(encoded).assertContain('"name":"My Name"');
       expect(encoded).assertContain('"age":66');
       expect(encoded).assertContain('"money":1000000');
@@ -260,7 +260,7 @@ export default function MultiThreadTest() {
           builder.polymorphic(MultiThreadValidStateV2Model, ChildMultiThreadStateV2Model);
         })
       });
-      const decoded = tjson.decodeFromString<MultiThreadValidStateV2Model>(
+      const decoded = tjson.fromString<MultiThreadValidStateV2Model>(
         '{"name":"My Name","age":66,"money":1000000,"polymorphic_type":"turbotransjsontest/ets/model/multithread/ChildMultiThreadStateV2Model.ets/ChildMultiThreadStateV2Model.class"}',
         MultiThreadValidStateV2Model
       );
@@ -282,7 +282,7 @@ export default function MultiThreadTest() {
     it('encodeUnionType_success', 0, async () => {
       const tjson = TJSON;
       const model: WillBeSendable | MultiThreadValidStateV2Model = new MultiThreadValidStateV2Model('My Name', 66);
-      const encoded = tjson.encodeToString(model, [WillBeSendable, MultiThreadValidStateV2Model]);
+      const encoded = tjson.toString(model, [WillBeSendable, MultiThreadValidStateV2Model]);
       expect(encoded).assertContain('"name":"My Name"');
       expect(encoded).assertContain('"age":66');
 
@@ -301,7 +301,7 @@ export default function MultiThreadTest() {
         // with the specific error being: "Cannot set sendable property with mismatched type."
         verifyDecodingType: true
       });
-      const decoded = tjson.decodeFromString<WillBeSendable | MultiThreadValidStateV2Model>(
+      const decoded = tjson.fromString<WillBeSendable | MultiThreadValidStateV2Model>(
         '{"name":"My Name","age":66,"union_type":"turbotransjsontest/ets/model/multithread/MultiThreadStateV2Model.ets/MultiThreadValidStateV2Model.class"}',
         [WillBeSendable, MultiThreadValidStateV2Model]
       );

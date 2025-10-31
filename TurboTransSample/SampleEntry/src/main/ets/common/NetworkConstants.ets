@@ -70,7 +70,7 @@ export function createConnect(tcpServer: socket.TCPSocketServer, port: number,se
 export function buildHttpResponse(serializableObj: lang.ISendable): string {
   // 序列化
   let serializableTest:SerializableTestClass = TJSON.toOrigin<SerializableTestClass>(serializableObj)
-  const body = TJSON.encodeToString(serializableTest, SerializableTestClass);
+  const body = TJSON.toString(serializableTest, SerializableTestClass);
   return [
     'HTTP/1.1 200 OK',
     'Content-Type: text/html; charset=utf-8',

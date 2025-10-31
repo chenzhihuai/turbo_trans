@@ -149,10 +149,10 @@ user.name = 'John';
 user.age = 25;
 
 // 序列化为 JSON
-const json = TJSON.encodeToString(user, User);
+const json = TJSON.toString(user, User);
 
 // 从 JSON 反序列化
-const userInstance = TJSON.decodeFromString<User>(json, User);
+const userInstance = TJSON.toString<User>(json, User);
 ```
 
 ### 3.3 常见类型支持
@@ -339,10 +339,10 @@ struct MainPage {
           user.role = UserRole.User;
           
           // 序列化为 JSON
-          const jsonString = TJSON.encodeToString(user, User);
+          const jsonString = TJSON.toString(user, User);
           
           // 反序列化为实体类
-          const userInstance = TJSON.decodeFromString<User>(jsonString, User);
+          const userInstance = TJSON.toString<User>(jsonString, User);
         })
     }
   }

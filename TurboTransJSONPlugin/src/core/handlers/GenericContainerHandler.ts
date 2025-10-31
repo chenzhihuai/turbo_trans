@@ -524,7 +524,7 @@ class ArrayListHandler extends GenericContainerHandler {
   }
 
   protected getSendableContainerName(): string {
-    throw new CustomError('convertToSendable ArrayList type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+    throw new CustomError('toSendable ArrayList type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
   }
 
   protected getOriginContainerName(): string {
@@ -547,7 +547,7 @@ class HashMapHandler extends GenericContainerHandler {
   }
 
   protected getSendableContainerName(): string {
-    throw new CustomError('convertToSendable HashMap type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+    throw new CustomError('toSendable HashMap type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
   }
 
   protected getOriginContainerName(): string {
@@ -570,7 +570,7 @@ class HashSetHandler extends GenericContainerHandler {
   }
 
   protected getSendableContainerName(): string {
-    throw new CustomError('convertToSendable HashSet type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+    throw new CustomError('toSendable HashSet type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
   }
   protected getOriginContainerName(): string {
     throw new CustomError('toOrgin HashSet type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
@@ -592,7 +592,7 @@ class ListHandler extends GenericContainerHandler {
   }
 
   protected getSendableContainerName(): string {
-    throw new CustomError('convertToSendable List type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
+    throw new CustomError('toSendable List type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
   }
 
   protected getOriginContainerName(): string {

@@ -303,7 +303,7 @@ export class JsonNodeImpl implements JsonNode {
     }
   }
 
-  toJSON(): string {
+  toString(): string {
     this.init();
     if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const str = this.rawValue.toString();

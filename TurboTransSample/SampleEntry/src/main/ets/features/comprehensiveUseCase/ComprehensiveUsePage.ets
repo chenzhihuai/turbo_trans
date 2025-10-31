@@ -46,7 +46,7 @@ export default struct ComprehensiveUsePage {
   private serializableTestObjNew: SerializableTestClass =
     new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
   private createConnectTask: taskpool.Task =
-    new taskpool.Task(createConnectTaskFunc, this.serializableTestObjNew.convertToSendable());
+    new taskpool.Task(createConnectTaskFunc, this.serializableTestObjNew.toSendable());
   private requestTask: taskpool.Task = new taskpool.Task(requestTaskFunc);
 
   build() {
@@ -148,7 +148,7 @@ export default struct ComprehensiveUsePage {
           this.requestTask.onReceiveData((dataArr: string) => {
             console.log('tcpServer--2', dataArr);
             this.logString = `请求服务端数据：${dataArr}`;
-            this.serializableTestObj = TJSON.decodeFromString<SerializableTestClass>(dataArr, SerializableTestClass);
+            this.serializableTestObj = TJSON.fromString<SerializableTestClass>(dataArr, SerializableTestClass);
           });
         }).height($r('app.float.vp_40'));
       }.width('100%')

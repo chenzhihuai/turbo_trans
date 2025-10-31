@@ -22,11 +22,11 @@ export default function ParseOptionTest() {
 
     it('singleQuotedKey', 0, () => {
       const jsonString1 = '{\'name\':\'Trophy Name\'}';
-      const deserialized1 = tjson.decodeFromString<Trophy>(jsonString1, Trophy);
+      const deserialized1 = tjson.fromString<Trophy>(jsonString1, Trophy);
       expect(deserialized1.name).assertEqual('Trophy Name');
 
       const jsonString2 = "{'name':'Trophy Name'}";
-      const deserialized2 = tjson.decodeFromString<Trophy>(jsonString2, Trophy);
+      const deserialized2 = tjson.fromString<Trophy>(jsonString2, Trophy);
       expect(deserialized2.name).assertEqual('Trophy Name');
     });
 

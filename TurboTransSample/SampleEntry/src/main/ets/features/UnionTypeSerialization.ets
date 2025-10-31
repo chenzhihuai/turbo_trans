@@ -32,11 +32,11 @@ export default struct PolymorphicSerialization {
   buildLogString() {
     const model = new CoerceInputValuesModel(29);
     model.cool = 10_000_000_000_000_100n;
-    const modelCoolBigintStr = TJSON.encodeToString(model, CoerceInputValuesModel);
-    const modelCoolBigint = TJSON.decodeFromString<CoerceInputValuesModel>(modelCoolBigintStr, CoerceInputValuesModel);
+    const modelCoolBigintStr = TJSON.toString(model, CoerceInputValuesModel);
+    const modelCoolBigint = TJSON.fromString<CoerceInputValuesModel>(modelCoolBigintStr, CoerceInputValuesModel);
     model.cool = false;
-    const modelCoolBoolStr = TJSON.encodeToString(model, CoerceInputValuesModel);
-    const modelCoolBool = TJSON.decodeFromString<CoerceInputValuesModel>(modelCoolBoolStr, CoerceInputValuesModel);
+    const modelCoolBoolStr = TJSON.toString(model, CoerceInputValuesModel);
+    const modelCoolBool = TJSON.fromString<CoerceInputValuesModel>(modelCoolBoolStr, CoerceInputValuesModel);
     this.logString = `序列化, cool类型为bigint: \n${modelCoolBigintStr}\n` +
       `反序列化, cool值为: \n${modelCoolBigint.cool}\n` +
       `序列化, cool类型为bool: \n${modelCoolBoolStr}\n` +

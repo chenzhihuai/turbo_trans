@@ -33,14 +33,14 @@ export default struct NestedTypeSerialization {
   buildLogString() {
     const data = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('location.json');
     const decoder = util.TextDecoder.create('utf-8');
-    const fullText = decoder.decodeToString(data)
+    const fullText = decoder.decodeToString(data);
     //从json文件中反序列化的对象
-    const geoObj = TJSON.decodeFromString<CustomGeo>(fullText, CustomGeo);
+    const geoObj = TJSON.fromString<CustomGeo>(fullText, CustomGeo);
     //序列化
-    const geoObjStr = TJSON.encodeToString(geoObj, CustomGeo)
+    const geoObjStr = TJSON.toString(geoObj, CustomGeo);
     this.logString = `反序列化: \n` +
-      `获取CustomGeo的type: ${geoObj.type}\n获取CustomGeo的features大小: ${geoObj.features.length}\n`+
-      `获取第一个feature的type: ${geoObj.features[0].type}\n获取Geometry对象的type: ${geoObj.features[0].geometry.type}\n`+
+      `获取CustomGeo的type: ${geoObj.type}\n获取CustomGeo的features大小: ${geoObj.features.length}\n` +
+      `获取第一个feature的type: ${geoObj.features[0].type}\n获取Geometry对象的type: ${geoObj.features[0].geometry.type}\n` +
       `序列化的值: \n${geoObjStr}`;
   }
 
@@ -54,7 +54,7 @@ export default struct NestedTypeSerialization {
       CaseDescriptor({
         desc: this.title
       });
-      LogContainer({logString: this.logString})
+      LogContainer({ logString: this.logString });
     }.attributeModifier(this.baseContainerStyles);
   }
 }

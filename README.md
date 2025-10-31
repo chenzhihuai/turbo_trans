@@ -95,9 +95,9 @@ export class Person {
 import { TJSON } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  encodeToString(): string {
+  toString(): string {
     const person = new Person(true, 28, 'Member 1');
-    const personStr = TJSON.encodeToString(person, Person);
+    const personStr = TJSON.toString(person, Person);
     return personStr;
   }
 }
@@ -109,10 +109,10 @@ class UserSerialization {
 import { ITJSON, json } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  encodeToString(): string {
+  toString(): string {
     const person = new Person(true, 28, 'Member 1');
     const TJSON: ITJSON = json();
-    const personStr = TJSON.encodeToString(person, Person);
+    const personStr = TJSON.toString(person, Person);
     return personStr;
   }
 }
@@ -126,9 +126,9 @@ class UserSerialization {
 import { TJSON } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  decodeFromString(): Person {
+  fromString(): Person {
     const personStr = `{"gender":true,"age":30,"name":"jim"}`;
-    const person = TJSON.decodeFromString<Person>(personStr, Person);
+    const person = TJSON.fromString<Person>(personStr, Person);
     return person;
   }
 }
@@ -140,10 +140,10 @@ class UserSerialization {
 import { ITJSON, json } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  decodeFromString(): Person {
+  fromString(): Person {
     const personStr = `{"gender":true,"age":30,"name":"jim"}`;
     const TJSON: ITJSON = json();
-    const person = TJSON.decodeFromString<Person>(personStr, Person);
+    const person = TJSON.fromString<Person>(personStr, Person);
     return person;
   }
 }
