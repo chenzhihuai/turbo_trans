@@ -237,7 +237,7 @@ export class User {
 
 ### 4.3 高级选项
 
-``extendtypescript
+```extendtypescript
 turboTransJsonPlugin(hvigor, {
   // 基础配置
   ignoreModuleNames: [/** 不需要扫描的模块名，如"SomeModule" */],
@@ -362,7 +362,7 @@ hvigorw assembleHap
 
 序列化插件额外提供命令，使用方式：
 
-``shell
+```shell
 hvigorw [taskNames...]
 ```
 
@@ -380,7 +380,7 @@ hvigorw [taskNames...]
 
 A: 确保已正确导入装饰器：
 
-``extendtypescript
+```extendtypescript
 import { Serializable, SerialName, Required, Transient } from '@hadss/turbo-trans-core';
 ```
 
