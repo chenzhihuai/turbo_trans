@@ -391,6 +391,10 @@ export class PlainJsonDecoder implements Decoder {
       if (this.json.options.ignoreUnknownKeys) {
         return DecodedElementIndex.IGNORED_NAME;
       }
+      if (key === InternalConstants.DEFAULT_POLYMORPHIC_TYPE_MARK_KEY ||
+        key === InternalConstants.DEFAULT_UNION_TYPE_MARK_KEY) {
+        return DecodedElementIndex.IGNORED_NAME;
+      }
       return DecodedElementIndex.UNKNOWN_NAME;
     }
     if (this.json.options.coerceInputValues && this.tryCoerceInputValues(descriptor, index, value)) {

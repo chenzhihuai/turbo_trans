@@ -22,6 +22,7 @@ import { SerialKind } from '../../interface/SerialKind';
 import { TurboTransError } from '../../interface/TurboTransError';
 import { TurboTransLogger } from '../../interface/TurboTransLogger';
 import { ClassKey, FixedTypeKey, GenericClassKey, UnionTypeKey } from '../../interface/TypeKey';
+import { InternalConstants } from '../../InternalConstants';
 import { ObjectUtils } from '../../util/ObjectUtils';
 import { TypeUtils } from '../../util/TypeUtils';
 import { buildSerialDescriptor } from '../descriptor/UniversalSerialDescriptor';
@@ -91,7 +92,7 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
         // This approach ensures we don't pollute the origin object.
         result = ObjectUtils.shallowCopy(result, encoder.newObject());
       }
-      result['union_type'] = concreteSerializer.serialDescriptor.serialName;
+      result[InternalConstants.DEFAULT_UNION_TYPE_MARK_KEY] = concreteSerializer.serialDescriptor.serialName;
     }
     return result;
   }
@@ -138,7 +139,7 @@ export class UnionTypeSerializer<T> extends Serializer<T> {
   }
 
   private peekTypeMarkValueViaObject(plain: object): string {
-    const typeMarkValue: ESObject = plain?.['union_type'];
+    const typeMarkValue: ESObject = plain?.[InternalConstants.DEFAULT_UNION_TYPE_MARK_KEY];
     if (typeof typeMarkValue !== 'string' || typeMarkValue === '') {
       TurboTransLogger.error(TurboTransError.UNION_TYPE_MARK_MISSING, this.displayName);
       throw new SerializationError(

@@ -23,4 +23,14 @@ export namespace InternalConstants {
    */
   export const NON_NEGATIVE_INTEGER_OBJECT_KEY_PREFIX = '\u{007F}';
 
+  /**
+   * Default polymorphic type mark key.
+   */
+  export const DEFAULT_POLYMORPHIC_TYPE_MARK_KEY = 'polymorphic_type';
+
+  /**
+   * Default union type mark key.
+   */
+  export const DEFAULT_UNION_TYPE_MARK_KEY = 'union_type';
+
 }
