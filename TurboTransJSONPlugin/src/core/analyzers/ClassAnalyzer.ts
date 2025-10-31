@@ -494,13 +494,25 @@ export class ClassAnalyzer {
     type.isOptional = prop.hasQuestionToken();
 
     const constructorParam = constructorParams.find((param) => param.name === name);
+
+    // 计算构造函数参数的可选性（用于后续验证）
     const isParamOptional = constructorParam
-      ? constructorParam.isOptional || constructorParam.defaultValue !== undefined
+      ? constructorParam.isOptional ||
+        constructorParam.defaultValue !== undefined ||
+        this.hasUndefinedInUnion(constructorParam.type)
       : true;
 
-    let isMust = decorators?.isRequired || !this.isOptional(prop, defaultValue, type);
+    let isMust: boolean;
     if (constructorParam) {
-      isMust = isParamOptional ? isMust : true;
+      // 属性在构造函数参数中，以构造函数参数的必要性为准
+      // 构造函数参数可选的条件：
+      // 1. 有显式的?标记（isOptional为true）
+      // 2. 有默认值
+      // 3. 类型字符串中包含undefined作为联合类型成员
+      isMust = !isParamOptional;
+    } else {
+      // 属性不在构造函数中，判断属性本身的必要性
+      isMust = decorators?.isRequired || !this.isOptional(prop, defaultValue, type);
     }
 
     // @Transient 属性的构造函数参数验证
@@ -683,6 +695,64 @@ export class ClassAnalyzer {
     }
 
     return undefined;
+  }
+
+  /**
+   * 检查类型字符串是否包含undefined作为联合类型成员
+   * @param typeText 类型字符串
+   * @returns 是否包含undefined作为联合类型成员
+   */
+  private static hasUndefinedInUnion(typeText: string): boolean {
+    // 移除所有空白字符
+    const normalized = typeText.replace(/\s/g, '');
+
+    // 如果类型字符串本身就是undefined
+    if (normalized === 'undefined') {
+      return true;
+    }
+
+    // 分割联合类型，但要考虑泛型中的嵌套
+    const parts = this.splitUnionType(normalized);
+
+    // 检查是否有部分恰好是undefined
+    return parts.some(part => part === 'undefined');
+  }
+
+  /**
+   * 分割联合类型，考虑泛型、数组、括号等嵌套结构
+   * @param typeText 标准化后的类型字符串（无空格）
+   * @returns 联合类型的各个部分
+   */
+  private static splitUnionType(typeText: string): string[] {
+    const parts: string[] = [];
+    let current = '';
+    let depth = 0; // 跟踪<>、[]、()的嵌套深度
+
+    for (let i = 0; i < typeText.length; i++) {
+      const char = typeText[i];
+
+      if (char === '<' || char === '[' || char === '(') {
+        depth++;
+        current += char;
+      } else if (char === '>' || char === ']' || char === ')') {
+        depth--;
+        current += char;
+      } else if (char === '|' && depth === 0) {
+        // 只在顶层分割联合类型
+        if (current) {
+          parts.push(current);
+          current = '';
+        }
+      } else {
+        current += char;
+      }
+    }
+
+    if (current) {
+      parts.push(current);
+    }
+
+    return parts;
   }
 
   /**
