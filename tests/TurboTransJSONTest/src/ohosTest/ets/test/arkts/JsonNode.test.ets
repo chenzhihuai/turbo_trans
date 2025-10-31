@@ -53,7 +53,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       const jsonObjectNode = rootNode.jsonObject();
 
-      expect(jsonObjectNode.toJSON() !== undefined).assertEqual(true);
+      expect(jsonObjectNode.toString() !== undefined).assertEqual(true);
 
       expect(jsonObjectNode.exists() === true).assertEqual(true);
 
@@ -90,13 +90,13 @@ export default function JsonNodeTest() {
 
       expect(jsonObjectNode.has(errorKey) === false).assertEqual(true);
 
-      expect(jsonObjectNode.at('/' + firstKey).toJSON() !== 'null').assertEqual(true);
+      expect(jsonObjectNode.at('/' + firstKey).toString() !== 'null').assertEqual(true);
 
-      expect(jsonObjectNode.at(errorKey).toJSON() === 'null').assertEqual(true);
+      expect(jsonObjectNode.at(errorKey).toString() === 'null').assertEqual(true);
 
-      expect(jsonObjectNode.get(firstKey)?.toJSON() !== 'null').assertEqual(true);
+      expect(jsonObjectNode.get(firstKey)?.toString() !== 'null').assertEqual(true);
 
-      expect(jsonObjectNode.get(errorKey)?.toJSON() === 'null').assertEqual(true);
+      expect(jsonObjectNode.get(errorKey)?.toString() === 'null').assertEqual(true);
 
       let valuesFlag = true;
       for (let value of jsonObjectNode.values()) {
@@ -133,7 +133,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       const jsonArrayNode = rootNode.jsonArray();
 
-      expect(jsonArrayNode.toJSON() !== undefined).assertEqual(true);
+      expect(jsonArrayNode.toString() !== undefined).assertEqual(true);
 
       expect(jsonArrayNode.exists() === true).assertEqual(true);
 
@@ -166,11 +166,11 @@ export default function JsonNodeTest() {
 
       expect(jsonArrayNode.get(0) !== null).assertEqual(true);
 
-      expect(jsonArrayNode.get(elementCount)?.toJSON() === 'null').assertEqual(true);
+      expect(jsonArrayNode.get(elementCount)?.toString() === 'null').assertEqual(true);
 
       expect(jsonArrayNode.at('/[0]') !== null).assertEqual(true);
 
-      expect(jsonArrayNode.at(`/[${elementCount}]`).toJSON() === 'null').assertEqual(true);
+      expect(jsonArrayNode.at(`/[${elementCount}]`).toString() === 'null').assertEqual(true);
 
       let valuesFlag = true;
       for (let value of jsonArrayNode.values()) {
@@ -206,7 +206,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.toJsonNodeFromString('"this is a string"');
       const jsonPrimitiveNode = rootNode.jsonPrimitive();
 
-      expect(jsonPrimitiveNode.toJSON() !== undefined).assertEqual(true);
+      expect(jsonPrimitiveNode.toString() !== undefined).assertEqual(true);
 
       expect(jsonPrimitiveNode.exists() === true).assertEqual(true);
 
@@ -403,7 +403,7 @@ export default function JsonNodeTest() {
       let rootNode: JsonNode = TJSON.toJsonNodeFromString('null');
       const jsonNullNode = rootNode.jsonNull();
 
-      expect(jsonNullNode.toJSON() !== undefined).assertEqual(true);
+      expect(jsonNullNode.toString() !== undefined).assertEqual(true);
 
       expect(jsonNullNode.exists() === false).assertEqual(true);
 
@@ -554,21 +554,21 @@ export default function JsonNodeTest() {
 
       expect(entityJsonObj.has('urls')).assertTrue();
       let arrNullObj = entityJsonObj.get('urls');
-      expect(arrNullObj.toJSON()).assertEqual('[]');
+      expect(arrNullObj.toString()).assertEqual('[]');
       expect(convertArrayBufferToString(arrNullObj.toBuffer())).assertEqual('[]');
       let arrObj = arrNullObj.jsonArray();
       expect(arrObj.getCapacity()).assertEqual(0);
-      expect(arrObj.toJSON()).assertEqual('[]');
+      expect(arrObj.toString()).assertEqual('[]');
       expect(convertArrayBufferToString(arrObj.toBuffer())).assertEqual('[]');
 
       let user_mentionsObj = entityJsonObj.get('user_mentions');
-      expect(user_mentionsObj.toJSON())
+      expect(user_mentionsObj.toString())
         .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
       expect(convertArrayBufferToString(user_mentionsObj.toBuffer()))
         .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
       arrObj = user_mentionsObj.jsonArray();
       expect(arrObj.getCapacity()).assertEqual(1);
-      expect(arrObj.toJSON())
+      expect(arrObj.toString())
         .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
       expect(convertArrayBufferToString(arrObj.toBuffer()))
         .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
@@ -649,7 +649,7 @@ export default function JsonNodeTest() {
       let otherValueObj = otherObjArrObjValueObj.jsonObject();
       let otherObjectValueObj = otherValueObj.get('key1');
       primitive = otherObjectValueObj.jsonPrimitive();
-      expect(primitive.toJSON()).assertEqual('value1');
+      expect(primitive.toString()).assertEqual('value1');
     });
   });
 }

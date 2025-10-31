@@ -57,6 +57,6 @@ export interface ITSerializable {
    * @returns { lang.ISendable | undefined } A sendable version object of the object;
    * returns undefined if `generateSendable` option in origin class is `false`.
    */
-  convertToSendable(): lang.ISendable | undefined;
+  toSendable(): lang.ISendable | undefined;
 
 }

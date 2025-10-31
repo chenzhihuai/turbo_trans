@@ -39,7 +39,7 @@ function concurrentDecodeValidModel(): lang.ISendable {
   const tjson = TJSON;
   const decoded = tjson.fromString<MultiThreadValidStateV2Model>(
     '{"name":"My Name","age":66}', MultiThreadValidStateV2Model);
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
@@ -55,7 +55,7 @@ function concurrentDecodeInvalidModel(): lang.ISendable {
   const tjson = TJSON;
   const decoded = tjson.fromString<MultiThreadInvalidStateV2Model>(
     '{"name":"My Name","age":66}', MultiThreadInvalidStateV2Model);
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
@@ -73,7 +73,7 @@ function concurrentDecodeCrossFileModel(): lang.ISendable {
     '{"name":"My Name","age":66,"friend":{"name":"Her Name","age":88}}',
     CrossFileMultiThreadStateV2Model
   );
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
@@ -106,7 +106,7 @@ function concurrentDecodePolymorphic(): lang.ISendable {
     '{"name":"My Name","age":66,"money":1000000,"polymorphic_type":"turbotransjsontest/ets/model/multithread/ChildMultiThreadStateV2Model.ets/ChildMultiThreadStateV2Model.class"}',
     MultiThreadValidStateV2Model
   );
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 @Concurrent
@@ -132,7 +132,7 @@ function concurrentDecodeUnionType(): lang.ISendable {
     '{"name":"My Name","age":66,"union_type":"turbotransjsontest/ets/model/multithread/MultiThreadStateV2Model.ets/MultiThreadValidStateV2Model.class"}',
     [WillBeSendable, MultiThreadValidStateV2Model]
   );
-  return decoded.convertToSendable();
+  return decoded.toSendable();
 }
 
 export default function MultiThreadTest() {

@@ -56,7 +56,7 @@ export default struct NetworkDataInteractionPage {
         Button('创建服务端连接').onClick(() => {
           const serializableObj: SerializableTestClass =
             new SerializableTestClass('manger', 18, 'woman', [4, 5, 6]);
-          createConnect(this.tcpServer, 8080, serializableObj.convertToSendable());
+          createConnect(this.tcpServer, 8080, serializableObj.toSendable());
           this.getUIContext().getPromptAction().showToast({
             message: '创建服务端连接成功',
             duration: 1000

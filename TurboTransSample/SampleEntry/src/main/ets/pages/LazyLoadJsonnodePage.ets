@@ -103,8 +103,8 @@ export default struct LazyLoadJsonnodePage {
         JsonNodeType.JSON_NULL]
     },
     {
-      name: 'toJSON',
-      label: 'toJSON #转换为JSON字符串#',
+      name: 'toString',
+      label: 'toString #转换为JSON字符串#',
       requiresParam: false,
       paramPlaceholder: '',
       supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY, JsonNodeType.JSON_PRIMITIVE,
@@ -319,8 +319,8 @@ export default struct LazyLoadJsonnodePage {
           this.executionResult = `${this.getJsonNodeTypeName(result)}`;
           break;
 
-        case 'toJSON':
-          result = this.jsonNode.toJSON();
+        case 'toString':
+          result = this.jsonNode.toString();
           this.executionResult = `${result}`;
           break;
 
@@ -463,7 +463,7 @@ export default struct LazyLoadJsonnodePage {
     if (result === null || result === undefined) {
       return 'null';
     }
-    return result.toJSON();
+    return result.toString();
   }
 
   // 获取JsonNode类型名称

@@ -42,7 +42,7 @@ export class CodeGenerationService {
     this.importManger.setContext(context);
     // 1. 生成Sendable文件（sendableModel目录）- 包含Sendable类
     this.generateSendableModelFiles(results, context);
-    // 2. 生成主文件（model目录）- 包含原始类、序列化器、convertToSendable方法
+    // 2. 生成主文件（model目录）- 包含原始类、序列化器、toSendable方法
     return this.generateMainModelFile(sourcePath, results, context);
   }
 

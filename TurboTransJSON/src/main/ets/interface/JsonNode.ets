@@ -89,7 +89,7 @@ export interface JsonNode {
    * Prints the JsonNode in a formatted style.
    * @returns The formatted JSON string.
    */
-  toJSON(): string;
+  toString(): string;
 
   /**
    * Converts the JsonNode to an ArrayBuffer.

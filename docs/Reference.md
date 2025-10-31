@@ -369,7 +369,7 @@ const userInstance = TJSON.fromJsonNode<User>(jsonNode, User);
 const user = new User('zhangsan', 18, false);
 
 // 将普通user对象转换为sendable对象
-const userSendable = user.convertToSendable();
+const userSendable = user.toSendable();
 
 // 将sendable对象转换为普通对象
 const userObject = TJSON.toOrigin<User>(user);
@@ -552,9 +552,9 @@ if (nodeType === JsonNodeType.JSON_OBJECT) {
 }
 ```
 
-### toJSON
+### toString
 
-**toJSON(): string**
+**toString(): string**
 
 将JsonNode序列化为JSON字符串
 
@@ -565,7 +565,7 @@ if (nodeType === JsonNodeType.JSON_OBJECT) {
 **示例：**
 
 ```extendtypescript
-const jsonString = rootNode.toJSON();
+const jsonString = rootNode.toString();
 // 输出 {"name_alias":"zhangsan","age":18}
 ```
 
@@ -692,6 +692,38 @@ PrimitiveType是JsonPrimitive类型枚举，用于获取JsonPrimitive的具体�
 | `PRIMITIVE_NUMBER`  | number类型  |
 | `PRIMITIVE_BIGINT`  | bigint类型  |
 | `PRIMITIVE_BOOLEAN` | boolean类型 |
+
+## ITSerializable接口
+ITSerializable接口实现由TurboTrans插件自动生成，通过给自定义类添加@Serializable注解，在编译之后会在`src/generted`目录，根据原始类生成一个类实现ITSerializable接口；
+该接口提供两个方法。
+> **注意:** 下述方法调用需要先通过插件编译`@Serializable`注解生成新的类之后调用
+### toJson
+**toString(typeKey?: TypeKey): string**
+
+**参数：** TypeKey 可选，当传入typeKey与实际类不一致时，会抛异常
+
+**返回值：** `string` - 返回JSON字符串
+
+**示例：**
+
+```extendtypescript
+// user对象时前面通过@Serializable注解User类之后创建的实例
+const userStr = user.toJson();
+```
+
+### toSendable
+**toSendable(): lang.ISendable | undefined**
+
+**参数：** 无
+
+**返回值：** `lang.ISendable | undefined` - 返回普通对象对应的sendable对象，当没有配置`@Serializable`的generateSendable时，返回`undefined`
+
+**示例：**
+
+```extendtypescript
+// user对象时前面通过@Serializable注解User类之后创建的实例
+const userSendable = user.toSendable();
+```
 
 ## 规格说明与使用限制
 

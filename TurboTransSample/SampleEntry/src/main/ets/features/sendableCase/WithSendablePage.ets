@@ -67,7 +67,7 @@ export default struct WithSendablePage {
       new SerializableTestClass('John', 20, 'man',[1, 2, 3]);
 
     // 发送消息给Worker线程
-    workerInstance.postMessage(serializableObj.convertToSendable());
+    workerInstance.postMessage(serializableObj.toSendable());
 
     setTimeout(()=>{
       //销毁Worker线程并停止Worker线程接收消息

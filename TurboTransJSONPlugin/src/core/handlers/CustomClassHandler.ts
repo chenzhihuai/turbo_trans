@@ -257,8 +257,8 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     if (classAnalysis.decorators.serializable?.generateSendable) {
       // 启用了generateSendable，需要调用转换方法
       if (direction === ConversionDirection.TO_SENDABLE) {
-        // 普通对象 -> Sendable对象：调用convertToSendable方法
-        return `${sourceValue}.convertToSendable()`;
+        // 普通对象 -> Sendable对象：调用toSendable方法
+        return `${sourceValue}.toSendable()`;
       } else {
         // Sendable对象 -> 普通对象：调用toOrigin方法
         return `${sourceValue}.toOrigin()`;

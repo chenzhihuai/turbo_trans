@@ -51,7 +51,7 @@ export default function TraceTest() {
 
       try {
         const willBeSendable = new WillBeSendable('will be sendable');
-        const sendableVersionWillBeSendable = willBeSendable.convertToSendable();
+        const sendableVersionWillBeSendable = willBeSendable.toSendable();
         const ignored9: ESObject = tJson.toOrigin(sendableVersionWillBeSendable);
       } catch (e) {
         // This method call will throw an error (due to the plugin's failure to generate code correctly),
@@ -87,7 +87,7 @@ export default function TraceTest() {
 
       try {
         const willBeSendable = new WillBeSendable('will be sendable');
-        const sendableVersionWillBeSendable = willBeSendable.convertToSendable();
+        const sendableVersionWillBeSendable = willBeSendable.toSendable();
         const ignored9: ESObject = tJson.toOrigin(sendableVersionWillBeSendable);
       } catch (e) {
         // This method call will throw an error (due to the plugin's failure to generate code correctly),

@@ -314,7 +314,7 @@ export default function PrimitiveTest() {
     it('decodeNumberString_withoutVerifyDecodingType_returnNumber', 0, () => {
       // 15个0, napi层会返回number.
       // 正确性可以参考YyjsonPrimitive.test.ets中的transBigint_exploreNumberBigintBorder用例.
-      const decoded = TJSON.decodeFromString<string>('9000000000000000', 'string');
+      const decoded = TJSON.fromString<string>('9000000000000000', 'string');
       expect(decoded).assertEqual(9000000000000000);
     });
 
@@ -322,14 +322,14 @@ export default function PrimitiveTest() {
       // 15个0, napi层会返回number.
       // 正确性可以参考YyjsonPrimitive.test.ets中的transBigint_exploreNumberBigintBorder用例.
       const verifyDecodingTypeTjson = json({ verifyDecodingType: true });
-      const decoded = verifyDecodingTypeTjson.decodeFromString<string>('9000000000000000', 'string');
+      const decoded = verifyDecodingTypeTjson.fromString<string>('9000000000000000', 'string');
       expect(decoded).assertEqual('9000000000000000');
     });
 
     it('decodeBigintString_withoutVerifyDecodingType_returnBigint', 0, () => {
       // 16个0, napi层会返回bigint.
       // 正确性可以参考YyjsonPrimitive.test.ets中的transBigint_exploreNumberBigintBorder用例.
-      const decoded = TJSON.decodeFromString<string>('10000000000000000', 'string');
+      const decoded = TJSON.fromString<string>('10000000000000000', 'string');
       expect(decoded).assertEqual(10000000000000000n);
     });
 
@@ -337,7 +337,7 @@ export default function PrimitiveTest() {
       // 16个0, napi层会返回bigint.
       // 正确性可以参考YyjsonPrimitive.test.ets中的transBigint_exploreNumberBigintBorder用例.
       const verifyDecodingTypeTjson = json({ verifyDecodingType: true });
-      const decoded = verifyDecodingTypeTjson.decodeFromString<string>('10000000000000000', 'string');
+      const decoded = verifyDecodingTypeTjson.fromString<string>('10000000000000000', 'string');
       expect(decoded).assertEqual('10000000000000000');
     });
 
