@@ -447,7 +447,7 @@ json pointer搜索，仅JsonObject、JsonArray类型可使用。
 **示例：**
 
 ```extendtypescript
-const addressNode = rootNode.at('age');
+const addressNode = rootNode.at('/age');
 ```
 
 ### exists

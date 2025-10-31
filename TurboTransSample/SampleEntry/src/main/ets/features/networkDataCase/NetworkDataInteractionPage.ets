@@ -66,7 +66,7 @@ export default struct NetworkDataInteractionPage {
         //从本地存储反序列化并恢复状态
         Button('请求服务端数据').onClick(async () => {
           const data = await startRequest('http://127.0.0.1:8080');
-          const dataArr = TJSON.decodeFromString<SerializableTestClass>(data, SerializableTestClass);
+          const dataArr = TJSON.fromString<SerializableTestClass>(data, SerializableTestClass);
           this.logString = `tcpServer响应体：${data}\n 反序列化: \n${dataArr.name}`;
         }).height($r('app.float.vp_40'));
       }.width('100%')

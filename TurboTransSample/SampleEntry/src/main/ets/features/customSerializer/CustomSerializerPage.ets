@@ -34,18 +34,18 @@ export default struct CustomSerializerPage {
 
   buildLogString() {
     const customSerializerModel = new CustomClassSerializerDemoModel('CustomClass', 29, true);
-    const customSerializerModelStr = TJSON.encodeToString(customSerializerModel, CustomClassSerializerDemoModel);
+    const customSerializerModelStr = TJSON.toString(customSerializerModel, CustomClassSerializerDemoModel);
     // 反序列化
     const model =
-      TJSON.decodeFromString<CustomClassSerializerDemoModel>(customSerializerModelStr, CustomClassSerializerDemoModel);
+      TJSON.fromString<CustomClassSerializerDemoModel>(customSerializerModelStr, CustomClassSerializerDemoModel);
     this.logString = `序列化: \n${customSerializerModelStr}\n` + `反序列化: \n获取到name的值: ${model.name}\n`;
 
     const customSerializerFactoryModel =
       new CustomClassSerializerFactoryDemoModel<CustomClassSerializerDemoModel>('CustomClass2', customSerializerModel);
-    const customSerializerFactoryModelStr = TJSON.encodeToString(customSerializerFactoryModel,
+    const customSerializerFactoryModelStr = TJSON.toString(customSerializerFactoryModel,
       { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CustomClassSerializerDemoModel] });
     // 反序列化
-    const factoryModel = TJSON.decodeFromString
+    const factoryModel = TJSON.fromString
     <CustomClassSerializerFactoryDemoModel<CustomClassSerializerDemoModel>>(customSerializerFactoryModelStr,
       { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CustomClassSerializerDemoModel] });
     this.logString += `泛型序列化: \n${customSerializerFactoryModelStr}\n` +
