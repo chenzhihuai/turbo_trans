@@ -14,11 +14,8 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import {
-  Ioneof_test_pb3_message,
-  oneof_test_pb3,
-  oneof_test_pb3_message
-} from 'turbotransprotobuftest/ets/model/oneof_test_pb3';
+import { Ioneof_test_pb3_message, oneof_test_pb3,
+  oneof_test_pb3_message } from '../../../../generated/ArkTS/oneof_test_pb3';
 
 export default function OneOfTest() {
   describe('OneOfTest', () => {

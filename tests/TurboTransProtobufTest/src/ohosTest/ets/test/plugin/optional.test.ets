@@ -14,10 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import {
-  optional_test_pb2,
-  optional_test_pb2_message
-} from 'turbotransprotobuftest/ets/model/optional_test_pb2';
+import { optional_test_pb2, optional_test_pb2_message } from '../../../../generated/ArkTS/optional_test_pb2';
 
 export default function OptionalTest() {
   describe('OptionalTest', () => {

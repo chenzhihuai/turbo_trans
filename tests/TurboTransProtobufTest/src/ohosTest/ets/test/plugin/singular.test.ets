@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { singular_test_pb3, singular_test_pb3_message } from 'turbotransprotobuftest/ets/model/singular_test_pb3';
+import { singular_test_pb3, singular_test_pb3_message } from '../../../../generated/ArkTS/singular_test_pb3';
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function SingularTest() {

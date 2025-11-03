@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { repeated_test_pb3, repeated_test_pb3_message } from 'turbotransprotobuftest/ets/model/repeated_test_pb3';
+import { repeated_test_pb3, repeated_test_pb3_message } from '../../../../generated/ArkTS/repeated_test_pb3';
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function RepeatedTest() {

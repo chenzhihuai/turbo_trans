@@ -1,1 +1,7 @@
-export { encode, decode , addFileDescriptor, addFileOption } from "libturbotransprotobuf.so";
+export { encode,
+  decode,
+  addFileDescriptor,
+  addFileDescriptorByUpb,
+  addFileOption,
+  decodeByUpb,
+  encodeByUpb } from "libturbotransprotobuf.so";

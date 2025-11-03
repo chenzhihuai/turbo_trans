@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { Imap_test_pb3_inner, map_test_pb3, map_test_pb3_inner } from 'turbotransprotobuftest/ets/model/map_test_pb3';
+import { Imap_test_pb3_inner, map_test_pb3, map_test_pb3_inner } from '../../../../generated/ArkTS/map_test_pb3';
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function MapTest() {

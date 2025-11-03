@@ -14,8 +14,8 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { enum_test_pb2 } from 'turbotransprotobuftest/ets/model/enum_test_pb2';
-import { enum_test_pb3 } from 'turbotransprotobuftest/ets/model/enum_test_pb3';
+import { enum_test_pb2 } from '../../../../generated/ArkTS/enum_test_pb2';
+import { enum_test_pb3 } from '../../../../generated/ArkTS/enum_test_pb3';
 
 export default function EnumTest() {
   describe('EnumTest', () => {

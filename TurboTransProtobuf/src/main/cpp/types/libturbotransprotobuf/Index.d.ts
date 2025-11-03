@@ -14,6 +14,12 @@
  */
 export const addFileDescriptor: (desc: string) => boolean;
 
+export const addFileDescriptorByUpb: (desc: string) => boolean;
+
 export const encode: (object: Object, namespaceStr: string) => ArrayBuffer;
 
+export const encodeByUpb: (object: Object, namespaceStr: string) => ArrayBuffer;
+
 export const decode: (bin: ArrayBuffer, namespaceStr: string) => Object;
+
+export const decodeByUpb: (bin: ArrayBuffer, namespaceStr: string) => Object;

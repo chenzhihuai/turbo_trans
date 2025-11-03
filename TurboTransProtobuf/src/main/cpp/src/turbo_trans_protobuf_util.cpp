@@ -18,6 +18,7 @@
 #include "google/protobuf/util/message_differencer.h"
 #include "google/protobuf/dynamic_message.h"
 #include "protobuf_util.h"
+#include "protobuf_trace.h"
 #include "napi_util.h"
 #include <cstdint>
 #include <string>
@@ -51,6 +52,7 @@ napi_value turbo_trans::turbo_trans_protobuf_util::AddFileDescriptor(napi_env en
 }
 
 napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_callback_info info) {
+
   size_t argc = 2;
   napi_value args[2] = {};
   napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
@@ -67,7 +69,8 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_cal
   turbo_trans::napi_util::GetArrayBuffer(env, args[0], &data_ptr, &data_length);
   std::string namespace_str;
   turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
-
+    turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+    tracer.Start("turbo_trans_protobuf_decode",namespace_str.c_str());
   google::protobuf::DescriptorPool &desc_pool = protobuf_util::getGlobalDescPool();
   const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespace_str);
   if (!msg_desc) {
@@ -105,6 +108,9 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Encode(napi_env env, napi_cal
 
   std::string namespace_str;
   turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
+    
+  turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+  tracer.Start("turbo_trans_protobuf_encode",namespace_str.c_str());
 
   google::protobuf::DescriptorPool &desc_pool = protobuf_util::getGlobalDescPool();
   const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespace_str);

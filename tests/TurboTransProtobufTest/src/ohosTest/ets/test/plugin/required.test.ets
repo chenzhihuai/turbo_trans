@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { required_test_pb2, required_test_pb2_message } from 'turbotransprotobuftest/ets/model/required_test_pb2';
+import { required_test_pb2, required_test_pb2_message } from '../../../../generated/ArkTS/required_test_pb2';
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function RequiredTest() {
