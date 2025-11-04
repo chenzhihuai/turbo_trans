@@ -50,11 +50,33 @@ export interface ImportScanStrategy {
   /**
    * 基于实际生成信息进行精确匹配
    * 只有实际生成了序列化代码的类才会被重写导入
+   *
+   * @param importDeclaration 导入声明
+   * @param currentFilePath 当前文件路径
+   * @param generatedFileInfos 生成文件信息列表
+   * @param context 任务上下文，用于解析文件路径
    */
   shouldRewriteImport(
     importDeclaration: ImportDeclaration,
     currentFilePath: string,
-    generatedFileInfos: GeneratedFileInfo[]
+    generatedFileInfos: GeneratedFileInfo[],
+    context: ITaskContext
+  ): GeneratedFileInfo | null;
+
+  /**
+   * 检查导出声明是否需要重写
+   * 与导入检查逻辑相同
+   *
+   * @param moduleSpecifier 导出的模块说明符（from 子句的值）
+   * @param currentFilePath 当前文件路径
+   * @param generatedFileInfos 生成文件信息列表
+   * @param context 任务上下文，用于解析文件路径
+   */
+  shouldRewriteExport(
+    moduleSpecifier: string,
+    currentFilePath: string,
+    generatedFileInfos: GeneratedFileInfo[],
+    context: ITaskContext
   ): GeneratedFileInfo | null;
 }
 

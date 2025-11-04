@@ -69,8 +69,9 @@ export class TargetContextImpl implements ITargetContext {
 
   getPackageName(): string {
     // 这里需要获取oh-package.json5中配置的name
-    // module.json5中可以出现大写，oh-package.json5中不允许，会自动转换为全小写
-    return this.context.moduleContext.getModuleName().toLowerCase()
+    const packagePath = SerializationPathUtil.pathResolve(this.getModulePath(), 'oh-package.json5')
+    const ohPackageObj = SerializationPathUtil.readJson5(packagePath)
+    return ohPackageObj.name
   }
 
   mapToOutputPath(absSourceFile: string): string {

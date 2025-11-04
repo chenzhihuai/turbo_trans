@@ -107,6 +107,12 @@ export class ImportRewriteServiceImpl implements IImportRewriteService {
       }
     }
 
+    // 添加Index.ets文件
+    const IndexFilePath = SerializationPathUtil.pathResolve(context.getModulePath(), 'Index.ets');
+    if (SerializationPathUtil.exist(IndexFilePath)) {
+      filesToUpdate.push(IndexFilePath);
+    }
+
     return filesToUpdate;
   }
 

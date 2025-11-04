@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { Project, ImportDeclaration, SourceFile } from 'ts-morph';
+import { ImportDeclaration, ExportDeclaration, SourceFile } from 'ts-morph';
 import { ITaskContext, Logger } from '../..';
 import { GeneratedFileInfo, ImportTransformService } from '../types/ImportRewriteTypes';
 import { ImportScanStrategyImpl } from '../strategies/ImportScanStrategy';
@@ -41,14 +41,22 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     try {
       const sourceFile = TsMorphUtil.getProject().addSourceFileAtPath(filePath);
 
-      const rewriteCount = this.processImportDeclarations(
+      const importRewriteCount = this.processImportDeclarations(
         sourceFile,
         context,
         generatedFileInfos,
         preserveOriginalImports
       );
 
-      this.handleRewriteResult(sourceFile, filePath, rewriteCount);
+      const exportRewriteCount = this.processExportDeclarations(
+        sourceFile,
+        context,
+        generatedFileInfos,
+        preserveOriginalImports
+      );
+
+      const totalRewriteCount = importRewriteCount + exportRewriteCount;
+      this.handleRewriteResult(sourceFile, filePath, totalRewriteCount);
     } catch (error) {
       this.handleRewriteError(error, filePath);
       throw error;
@@ -65,10 +73,12 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     let rewriteCount = 0;
 
     for (const importDecl of importDeclarations) {
+      // 传递 context 到扫描策略，以支持模块化导入处理
       const matchedInfo = this.scanStrategy.shouldRewriteImport(
         importDecl,
         sourceFile.getFilePath(),
-        generatedFileInfos
+        generatedFileInfos,
+        context
       );
 
       if (matchedInfo) {
@@ -78,6 +88,61 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     }
 
     return rewriteCount;
+  }
+
+  private processExportDeclarations(
+    sourceFile: SourceFile,
+    context: ITaskContext,
+    generatedFileInfos: GeneratedFileInfo[],
+    preserveOriginalImports: boolean
+  ): number {
+    const exportDeclarations = sourceFile.getExportDeclarations();
+    let rewriteCount = 0;
+
+    for (const exportDecl of exportDeclarations) {
+      const moduleSpecifier = exportDecl.getModuleSpecifierValue();
+
+      // 没有 moduleSpecifier 说明没有 from 子句，跳过
+      if (!moduleSpecifier) {
+        continue;
+      }
+
+      // 使用相同的扫描策略检查导出
+      const matchedInfo = this.scanStrategy.shouldRewriteExport(
+        moduleSpecifier,
+        sourceFile.getFilePath(),
+        generatedFileInfos,
+        context
+      );
+
+      if (matchedInfo) {
+        this.rewriteSingleExport(exportDecl, context, matchedInfo, preserveOriginalImports);
+        rewriteCount++;
+      }
+    }
+
+    return rewriteCount;
+  }
+
+  private rewriteSingleExport(
+    exportDecl: ExportDeclaration,
+    context: ITaskContext,
+    matchedInfo: GeneratedFileInfo,
+    preserveOriginalImports: boolean
+  ): void {
+    const originalModuleSpecifier = exportDecl.getModuleSpecifierValue();
+    if (!originalModuleSpecifier) {
+      // 如果没有 moduleSpecifier，说明没有 from 子句，不应该到这里
+      return;
+    }
+
+    const newModuleSpecifier = SerializationPathUtil.calculateModularImportPath(matchedInfo.generatedFilePath, context);
+
+    if (preserveOriginalImports) {
+      this.replaceWithCommentedOriginal(exportDecl, originalModuleSpecifier, newModuleSpecifier);
+    } else {
+      exportDecl.setModuleSpecifier(newModuleSpecifier);
+    }
   }
 
   private rewriteSingleImport(
