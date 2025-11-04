@@ -29,6 +29,7 @@ typedef enum PBErrorCode {
     NAPI_INVALID_RAW_STR = 27,              // 7027
     MEMCPY_S_ERROR = 28,                    // 7028
     SPRINTF_S_ERROR = 29,                   // 7029
+    OUT_OF_MEMORY = 30                      // 7030
 } PBErrorCode;
 
 #define PB_ERROR_INFORMATION \
@@ -60,7 +61,8 @@ typedef enum PBErrorCode {
     { NAPI_PARAM_TYPE_ERROR, "Expected param type error." },\
     { NAPI_INVALID_RAW_STR, "The error occurs when parsing a raw string that represents a number." },\
     { MEMCPY_S_ERROR, "Call memcpy_s failed." },\
-    { SPRINTF_S_ERROR, "Call sprintf_s failed." }
+    { SPRINTF_S_ERROR, "Call sprintf_s failed." },\
+    { OUT_OF_MEMORY, "Out of memory ." }
 
 void PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg);
 } // namespace pb_error
