@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.5)
 
 set(PLUGIN_NAME "protoc-gen-ArkTSPlugin")
 
+add_compile_options(-D_FORTIFY_SOURCE=2)
 set(protobuf_BUILD_SHARED_LIBS OFF)
 set(protobuf_BUILD_TESTS OFF)
 set(protobuf_WITH_ZLIB OFF)
@@ -15,7 +16,10 @@ add_subdirectory(${PROTOBUF_SRC_DIR} "${CMAKE_BINARY_DIR}/protobuf")
 # 可执行文件
 add_executable(${PLUGIN_NAME}
     src/arkts_generator.cpp
-    src/pb_node.cpp)
+    src/arkts_generator_node.cpp
+    src/arkts_generator_options.cpp
+    src/arkts_generator_logger.cpp
+    src/arkts_generator_error.cpp)
 
 # 链接 protobuf
 target_link_libraries(${PLUGIN_NAME}

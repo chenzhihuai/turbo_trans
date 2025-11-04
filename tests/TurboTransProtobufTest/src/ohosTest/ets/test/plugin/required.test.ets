@@ -44,20 +44,22 @@ export default function RequiredTest() {
       expect(requiredObject.required_string_no_default).assertEqual('');
       expect(requiredObject.required_string_has_default).assertEqual('default_string')
       expect(requiredObject.required_bytes_no_default.length).assertEqual(0);
-      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default))
-        .assertEqual(Uint8ArrayToString(new Uint8Array([100, 101, 102, 97, 117, 108, 116, 95, 115, 116, 114, 105, 110, 103])));
+      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default)).assertEqual('default_string');
       expect(requiredObject.required_enum_no_default).assertEqual(0);
       expect(requiredObject.required_enum_has_default).assertEqual(1);
       expect(requiredObject.required_message !== undefined).assertEqual(true);
+      expect(requiredObject.required_int64_no_default).assertEqual(0);
+      expect(requiredObject.required_int64_has_default).assertEqual(9223372036854775807n);
 
       let requiredObject1: required_test_pb2 = required_test_pb2.create();
       expect(requiredObject1.required_string_has_default).assertEqual('default_string')
       expect(requiredObject1.required_bytes_no_default.length).assertEqual(0);
-      expect(Uint8ArrayToString(requiredObject1.required_bytes_has_default))
-        .assertEqual(Uint8ArrayToString(new Uint8Array([100, 101, 102, 97, 117, 108, 116, 95, 115, 116, 114, 105, 110, 103])));
+      expect(Uint8ArrayToString(requiredObject1.required_bytes_has_default)).assertEqual('default_string');
       expect(requiredObject1.required_enum_no_default).assertEqual(0);
       expect(requiredObject1.required_enum_has_default).assertEqual(1);
       expect(requiredObject1.required_message !== undefined).assertEqual(true);
+      expect(requiredObject1.required_int64_no_default).assertEqual(0);
+      expect(requiredObject1.required_int64_has_default).assertEqual(9223372036854775807n);
 
       // TODO create 带参数
     })
@@ -72,11 +74,12 @@ export default function RequiredTest() {
       expect(requiredObject.required_string_no_default).assertEqual('');
       expect(requiredObject.required_string_has_default).assertEqual('default_string')
       expect(requiredObject.required_bytes_no_default.length).assertEqual(0);
-      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default))
-        .assertEqual(Uint8ArrayToString(new Uint8Array([100, 101, 102, 97, 117, 108, 116, 95, 115, 116, 114, 105, 110, 103])));
+      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default)).assertEqual('default_string');
       expect(requiredObject.required_enum_no_default).assertEqual(0);
       expect(requiredObject.required_enum_has_default).assertEqual(1);
       expect(requiredObject.required_message !== undefined).assertEqual(true);
+      expect(requiredObject.required_int64_no_default).assertEqual(0);
+      expect(requiredObject.required_int64_has_default).assertEqual(9223372036854775807n);
 
       requiredObject.required_string_no_default = '111';
       requiredObject.required_string_has_default = '222';
@@ -89,15 +92,19 @@ export default function RequiredTest() {
       let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
       requiredNestedObject.content = 'str';
       requiredObject.required_message = requiredNestedObject;
+      requiredObject.required_int64_no_default = 123n;
+      requiredObject.required_int64_has_default = 123;
 
       object = required_test_pb2.toObject(requiredObject);
-      expect(requiredObject.required_string_no_default).assertEqual('111');
-      expect(requiredObject.required_string_has_default).assertEqual('222')
-      expect(Uint8ArrayToString(requiredObject.required_bytes_no_default)).assertEqual(Uint8ArrayToString(uint8Array1));
-      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default)).assertEqual(Uint8ArrayToString(uint8Array2));
-      expect(requiredObject.required_enum_no_default).assertEqual(1);
-      expect(requiredObject.required_enum_has_default).assertEqual(0);
+      expect(object['required_string_no_default']).assertEqual('111');
+      expect(object['required_string_has_default']).assertEqual('222')
+      expect(Uint8ArrayToString(object['required_bytes_no_default'])).assertEqual(Uint8ArrayToString(uint8Array1));
+      expect(Uint8ArrayToString(object['required_bytes_has_default'])).assertEqual(Uint8ArrayToString(uint8Array2));
+      expect(object['required_enum_no_default']).assertEqual(1);
+      expect(object['required_enum_has_default']).assertEqual(0);
       expect(object['required_message']['content']).assertEqual('str');
+      expect(object['required_int64_no_default']).assertEqual(123n);
+      expect(object['required_int64_has_default']).assertEqual(123);
     })
 
     it('toJSONTest', 0, () => {
@@ -106,11 +113,12 @@ export default function RequiredTest() {
       expect(requiredObject.required_string_no_default).assertEqual('');
       expect(requiredObject.required_string_has_default).assertEqual('default_string')
       expect(requiredObject.required_bytes_no_default.length).assertEqual(0);
-      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default))
-        .assertEqual(Uint8ArrayToString(new Uint8Array([100, 101, 102, 97, 117, 108, 116, 95, 115, 116, 114, 105, 110, 103])));
+      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default)).assertEqual('default_string');
       expect(requiredObject.required_enum_no_default).assertEqual(0);
       expect(requiredObject.required_enum_has_default).assertEqual(1);
       expect(requiredObject.required_message !== undefined).assertEqual(true);
+      expect(requiredObject.required_int64_no_default).assertEqual(0);
+      expect(requiredObject.required_int64_has_default).assertEqual(9223372036854775807n);
 
       requiredObject.required_string_no_default = '111';
       requiredObject.required_string_has_default = '222';
@@ -123,15 +131,19 @@ export default function RequiredTest() {
       let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
       requiredNestedObject.content = 'str';
       requiredObject.required_message = requiredNestedObject;
+      requiredObject.required_int64_no_default = 123n;
+      requiredObject.required_int64_has_default = 123;
 
       object = requiredObject.toJSON();
-      expect(requiredObject.required_string_no_default).assertEqual('111');
-      expect(requiredObject.required_string_has_default).assertEqual('222')
-      expect(Uint8ArrayToString(requiredObject.required_bytes_no_default)).assertEqual(Uint8ArrayToString(uint8Array1));
-      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default)).assertEqual(Uint8ArrayToString(uint8Array2));
-      expect(requiredObject.required_enum_no_default).assertEqual(1);
-      expect(requiredObject.required_enum_has_default).assertEqual(0);
+      expect(object['required_string_no_default']).assertEqual('111');
+      expect(object['required_string_has_default']).assertEqual('222')
+      expect(Uint8ArrayToString(object['required_bytes_no_default'])).assertEqual(Uint8ArrayToString(uint8Array1));
+      expect(Uint8ArrayToString(object['required_bytes_has_default'])).assertEqual(Uint8ArrayToString(uint8Array2));
+      expect(object['required_enum_no_default']).assertEqual(1);
+      expect(object['required_enum_has_default']).assertEqual(0);
       expect(object['required_message']['content']).assertEqual('str');
+      expect(object['required_int64_no_default']).assertEqual(123n);
+      expect(object['required_int64_has_default']).assertEqual(123);
     })
 
     it('fromObjectTest', 0, () => {
@@ -142,11 +154,12 @@ export default function RequiredTest() {
       expect(requiredObject1.required_string_no_default).assertEqual('');
       expect(requiredObject1.required_string_has_default).assertEqual('default_string')
       expect(requiredObject1.required_bytes_no_default!.length).assertEqual(0);
-      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default))
-        .assertEqual(Uint8ArrayToString(new Uint8Array([100, 101, 102, 97, 117, 108, 116, 95, 115, 116, 114, 105, 110, 103])));
+      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default)).assertEqual('default_string');
       expect(requiredObject.required_enum_no_default).assertEqual(0);
       expect(requiredObject.required_enum_has_default).assertEqual(1);
       expect(requiredObject.required_message !== undefined).assertEqual(true);
+      expect(requiredObject.required_int64_no_default).assertEqual(0);
+      expect(requiredObject.required_int64_has_default).assertEqual(9223372036854775807n);
 
       object['required_string_no_default'] = '111';
       object['required_string_has_default'] = '222';
@@ -159,6 +172,8 @@ export default function RequiredTest() {
       let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
       requiredNestedObject.content = 'str';
       object['required_message'] = requiredNestedObject;
+      object['required_int64_no_default'] = 123n;
+      object['required_int64_has_default'] = 123;
 
       requiredObject1 = required_test_pb2.fromObject(object);
       expect(requiredObject1.required_string_no_default).assertEqual('111');
@@ -167,7 +182,9 @@ export default function RequiredTest() {
       expect(Uint8ArrayToString(requiredObject1.required_bytes_has_default)).assertEqual(Uint8ArrayToString(uint8Array2));
       expect(requiredObject1.required_enum_no_default).assertEqual(1);
       expect(requiredObject1.required_enum_has_default).assertEqual(0);
-      expect(object['required_message']['content']).assertEqual('str');
+      expect(requiredObject1.required_message.content).assertEqual('str');
+      expect(requiredObject1.required_int64_no_default).assertEqual(123n);
+      expect(requiredObject1.required_int64_has_default).assertEqual(123);
 
       let errObject: Record<string, ESObject>;
       let fieldName: string = '';
@@ -256,6 +273,26 @@ export default function RequiredTest() {
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2_message.' + nestedObjectFieldName + ': string expected');
+      }
+
+      errObject = {};
+      fieldName = 'required_int64_no_default';
+      errObject[fieldName] = '123';
+      try {
+        requiredObject1 = required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': number or bigint expected');
+      }
+
+      errObject = {};
+      fieldName = 'required_int64_has_default';
+      errObject[fieldName] = '123';
+      try {
+        requiredObject1 = required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': number or bigint expected');
       }
     })
 
@@ -409,7 +446,39 @@ export default function RequiredTest() {
       fieldName = 'required_message';
       plainObject[fieldName] = nestedObject;
       res = required_test_pb2.verify(plainObject);
-      expect(res).assertEqual('required_test_pb2.required_test_pb2_message.' + nestedObjectFieldName + ': string expected');
+      expect(res)
+        .assertEqual('required_test_pb2.required_test_pb2_message.' + nestedObjectFieldName + ': string expected');
+
+      nestedObject = {};
+      nestedObjectFieldName = 'content';
+      nestedObject[nestedObjectFieldName] = '111';
+      plainObject = {};
+      plainObject['required_string_no_default'] = '111';
+      plainObject['required_string_has_default'] = '222';
+      plainObject['required_bytes_no_default'] = uint8Array1;
+      plainObject['required_bytes_has_default'] = uint8Array2;
+      plainObject['required_enum_no_default'] = 1;
+      plainObject['required_enum_has_default'] = 0;
+      plainObject['required_message'] = nestedObject;
+      fieldName = 'required_int64_no_default';
+      res = required_test_pb2.verify(plainObject);
+      expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+
+      nestedObject = {};
+      nestedObjectFieldName = 'content';
+      nestedObject[nestedObjectFieldName] = '111';
+      plainObject = {};
+      plainObject['required_string_no_default'] = '111';
+      plainObject['required_string_has_default'] = '222';
+      plainObject['required_bytes_no_default'] = uint8Array1;
+      plainObject['required_bytes_has_default'] = uint8Array2;
+      plainObject['required_enum_no_default'] = 1;
+      plainObject['required_enum_has_default'] = 0;
+      plainObject['required_message'] = nestedObject;
+      fieldName = 'required_int64_no_default';
+      plainObject[fieldName] = '123';
+      res = required_test_pb2.verify(plainObject);
+      expect(res).assertEqual('required_test_pb2.' + fieldName + ': number or bigint expected');
     })
   })
 }

@@ -13,14 +13,17 @@
  * limitations under the License.
  */
 
-#ifndef ARKTS_GENERATOR_H
-#define ARKTS_GENERATOR_H
+#ifndef TURBO_TRANS_ARKTS_GENERATOR_H
+#define TURBO_TRANS_ARKTS_GENERATOR_H
 
 #include <set>
 #include <string>
 #include <google/protobuf/compiler/scc.h>
 #include <google/protobuf/compiler/code_generator.h>
-#include "pb_node.h"
+#include "arkts_generator_node.h"
+#include "arkts_generator_options.h"
+#include "arkts_generator_logger.h"
+#include "arkts_generator_error.h"
 
 namespace google {
 namespace protobuf {
@@ -31,44 +34,8 @@ class FieldDescriptor;
 class OneofDescriptor;
 class FileDescriptor;
 
-namespace io {
-class Printer;
-}
-
 namespace compiler {
 namespace arkts {
-
-struct GeneratorOptions {
-    // 命名模式
-    enum NamingPattern {
-        DefaultPattern, // 默认命名模式
-        CamelCase       // 驼峰命名模式
-    } namePattern;
-    
-    // sendable 注解开关
-    bool sendable;
-    
-    // 日志级别
-    enum LogPattern {
-        DefaultLog,  // 默认日志级别
-        Debug        // 调试日志级别
-    } logPattern;
-
-    // 构造函数
-    GeneratorOptions()
-        : namePattern(DefaultPattern),  // 默认为默认命名模式
-          sendable(true),        // 默认开启 sendable 注解
-          logPattern(DefaultLog) // 默认日志级别为默认
-    {}
-
-    /**
-     * 解析命令行选项
-     * @param options
-     * @param error
-     * @return
-     */
-    bool ParseFromOptions(const std::vector<std::pair<std::string, std::string> >& options, std::string* error);
-};
 
 // CodeGenerator implementation which generates a JavaScript source file and
 // header.  If you create your own protocol compiler binary and you want it to
@@ -137,12 +104,6 @@ private:
     std::string GenerateSingleFile(const FileDescriptor* file, GeneratorContext* context) const;
     
     /**
-     * 生成内置类型 `google.protobuf.Any` 的 ArkTS 实现文件。
-     * @param context
-     */
-    void GenerateAnyFile(GeneratorContext* context) const;
-    
-    /**
      * 生成单个 proto 文件的完整 ArkTS 输出内容。
      * @param root
      * @param file
@@ -156,6 +117,20 @@ private:
      * @param file
      */
     void GenerateImports(PbFileNode* root, const FileDescriptor* file) const;
+    
+    /**
+     * 生成proto文件描述符的全局注册逻辑。
+     * @param root
+     * @param file
+     */
+    void GenerateDescriptorRegister(PbFileNode* root, const FileDescriptor* file) const;
+    
+    /**
+     * 生成ArkTS代码生成选项的全局注册逻辑。
+     * @param root
+     * @param file
+     */
+    void GenerateFileOptionRegister(PbFileNode* root, const FileDescriptor* file) const;
     
     /**
      * 根据 proto 文件的 package 信息，生成对应的命名空间节点树（namespace tree）。
@@ -178,6 +153,20 @@ private:
      * @param enm
      */
     void GenerateEnumDefinition(PbBaseNodeTree* parent, const EnumDescriptor* enm) const;
+    
+    /**
+     * 生成指定文件中的所有 service 接口。
+     * @param parent
+     * @param file
+     */
+    void GenerateAllServices(PbBaseNodeTree* parent, const FileDescriptor* file) const;
+    
+    /**
+     * 生成 ArkTS 中的 service 接口定义。
+     * @param parent
+     * @param service
+     */
+    void GenerateService(PbBaseNodeTree* parent, const ServiceDescriptor* service) const;
     
     /**
      * 生成指定文件中的所有 message 类。
@@ -351,9 +340,56 @@ private:
     void GenerateNestedTypes(PbBaseNodeTree* parent, const Descriptor* msg) const;
 };
 
+// prefix type
+static constexpr std::string_view INTERFACE_PREFIX = "I";
+static constexpr std::string_view FIELD_PREFIX = "_";
+
+// ArkTS modules
+static const std::string_view ARKTS_MODULE_COLLECTIONS = "collections";
+static const std::string_view ARKTS_MODULE_LANG = "lang";
+
+// ArkTS types
+static constexpr std::string_view ARKTS_TYPE_ESOBJECT = "ESObject";
+static constexpr std::string_view ARKTS_TYPE_NUMBER = "number";
+static constexpr std::string_view ARKTS_TYPE_BIGINT = "bigint";
+static constexpr std::string_view ARKTS_TYPE_STRING = "string";
+static constexpr std::string_view ARKTS_TYPE_BOOLEAN = "boolean";
+static constexpr std::string_view ARKTS_TYPE_UINT8ARRAY = "Uint8Array";
+static constexpr std::string_view ARKTS_TYPE_ARRAY = "Array";
+static constexpr std::string_view ARKTS_TYPE_MAP = "Map";
+static constexpr std::string_view ARKTS_TYPE_ARRAYBUFFER = "ArrayBuffer";
+static constexpr std::string_view ARKTS_TYPE_RECORD = "Record";
+
+// ArkTS values
+static constexpr int64_t ARKTS_NUMBER_MAX = 9007199254740992;
+static constexpr int64_t ARKTS_NUMBER_MIN = -9007199254740992;
+
+/**
+ * enum 类型处理为 number
+ */
+static constexpr std::string_view ENUM_TYPE = ARKTS_TYPE_NUMBER;
+
+static const std::set<std::string> ArkTSReserved = {
+    // ---- ArkTS language keywords ----
+    "abstract", "any", "as", "async", "await", "bigint", "boolean", "break", "case", "catch",
+    "class", "const", "constructor", "continue", "declare", "default", "delete", "do", "else",
+    "enum", "export", "extends", "false", "final", "finally", "for", "from", "function", "get",
+    "if", "implements", "import", "in", "instanceof", "interface", "is", "let", "module",
+    "namespace", "new", "null", "number", "package", "private", "protected", "public", "return",
+    "set", "static", "super", "string", "switch", "symbol", "this", "throw", "true", "try",
+    "typeof", "undefined", "void", "while", "with", "yield",
+
+    // ---- Built-in types ----
+    "Array", "ArrayBuffer", "BigInt", "BigInt64Array", "BigUint64Array", "Boolean", "DataView",
+    "Date", "Error", "Float32Array", "Float64Array", "Function", "JSON", "Map", "Number",
+    "Object", "Promise", "RangeError", "Record", "RegExp", "Set", "SharedArrayBuffer", "String",
+    "Symbol", "Uint8Array", "Uint8ClampedArray", "Uint16Array", "Uint32Array", "WeakMap",
+    "WeakRef", "WeakSet"
+};
+
 } // namespace arkts
 } // namespace compiler
 } // namespace protobuf
 } // namespace google
 
-#endif  // ARKTS_GENERATOR_H
+#endif // TURBO_TRANS_ARKTS_GENERATOR_H

@@ -15,4 +15,5 @@ message repeated_test_pb3 {
   repeated bytes repeated_bytes = 2;
   repeated repeated_test_pb3_enum repeated_enum = 3;
   repeated repeated_test_pb3_message repeated_message = 4;
+  repeated int64 repeated_int64 = 5;
 }

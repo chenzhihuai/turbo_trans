@@ -18,4 +18,6 @@ message required_test_pb2 {
   required required_test_pb2_enum required_enum_no_default = 5;
   required required_test_pb2_enum required_enum_has_default = 6 [default = REQUIRED_TEST_PB2_ACTIVE];
   required required_test_pb2_message required_message = 7;
+  required int64 required_int64_no_default = 8;
+  required int64 required_int64_has_default = 9 [default = 9223372036854775807];
 }

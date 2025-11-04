@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
+import DefaultValueTest from './plugin/DefaultValue.test';
 import EnumTest from './plugin/enum.test';
+import KeyWordsTest from './plugin/keywords.test';
 import MapTest from './plugin/map.test';
 import OneOfTest from './plugin/oneof.test';
 import OptionalTest from './plugin/optional.test';
@@ -29,4 +31,6 @@ export default function testsuite() {
   EnumTest();
   MapTest();
   OneOfTest();
+  KeyWordsTest();
+  DefaultValueTest();
 }

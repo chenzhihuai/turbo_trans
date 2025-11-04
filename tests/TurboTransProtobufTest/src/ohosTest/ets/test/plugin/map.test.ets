@@ -547,7 +547,7 @@ export default function MapTest() {
         mapObject1 = map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key bigint expected');
+        expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key number or bigint expected');
       }
       let errorInt64Int64Map2: Map<bigint, string> = new Map();
       errorInt64Int64Map2.set(123n, 'abc');
@@ -556,7 +556,7 @@ export default function MapTest() {
         mapObject1 = map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
-        expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value bigint expected');
+        expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value number or bigint expected');
       }
 
       errObject = {};
@@ -804,12 +804,12 @@ export default function MapTest() {
       errorInt64Int64Map1.set('abc', 123n);
       plainObject[fieldName] = errorInt64Int64Map1;
       res = map_test_pb3.verify(plainObject);
-      expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key bigint expected');
+      expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key number or bigint expected');
       let errorInt64Int64Map2: Map<bigint, string> = new Map();
       errorInt64Int64Map2.set(123n, 'abc');
       plainObject[fieldName] = errorInt64Int64Map2;
       res = map_test_pb3.verify(plainObject);
-      expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value bigint expected');
+      expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value number or bigint expected');
 
       plainObject = {};
       fieldName = 'map_bool_bool';

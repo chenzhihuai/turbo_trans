@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef PB_NODE_H
-#define PB_NODE_H
+#ifndef TURBO_TRANS_ARKTS_GENERATOR_NODE_H
+#define TURBO_TRANS_ARKTS_GENERATOR_NODE_H
 
 #include <string>
 #include <vector>
@@ -22,6 +22,11 @@
 #include <memory>
 #include <utility>
 #include <algorithm>
+
+namespace google {
+namespace protobuf {
+namespace compiler {
+namespace arkts {
 
 /*
  * ============================================================
@@ -117,9 +122,12 @@ public:
     // 创建并添加子节点
     template<typename T, typename... Args>
     T* AddNode(Args&& ...args);
+    
+    virtual void AddComment(std::string comment);
 
     std::vector<std::unique_ptr<PbBaseNodeTree>> children_;
     int spaceCount_;
+    std::vector<std::string> comments_;
     
 private:
     PbBaseNodeTree(const PbBaseNodeTree&) = delete;
@@ -272,6 +280,9 @@ public:
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
+    
+    PbFunNode* AddMethod(const std::string& name, const std::string& returnType = "void",
+                         const std::string& modifier = "");
     
     PbPropertyNode* AddProperty(const std::string& name, const std::string& type,
                                 const std::string& modifier = "", bool optional = false,
@@ -490,4 +501,9 @@ inline PbEnumNode* AddEnumSafe(PbBaseNodeTree* parent, const std::string& name)
     return AddNodeSafe<PbEnumNode>(parent, name);
 }
 
-#endif  // PBNODE_H
+} // namespace arkts
+} // namespace compiler
+} // namespace protobuf
+} // namespace google
+
+#endif // TURBO_TRANS_ARKTS_GENERATOR_NODE_H

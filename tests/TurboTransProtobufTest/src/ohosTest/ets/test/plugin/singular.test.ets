@@ -45,12 +45,14 @@ export default function SingularTest() {
       expect(singularObject.singular_bytes_no_default!.length).assertEqual(0);
       expect(singularObject.singular_enum_no_default).assertEqual(0);
       expect(singularObject.singular_message !== undefined).assertEqual(true);
+      expect(singularObject.singular_int64_no_default).assertEqual(0);
 
       let singularObject1: singular_test_pb3 = singular_test_pb3.create();
       expect(singularObject1.singular_string_no_default).assertEqual('');
       expect(singularObject1.singular_bytes_no_default!.length).assertEqual(0);
       expect(singularObject1.singular_enum_no_default).assertEqual(0);
       expect(singularObject1.singular_message !== undefined).assertEqual(true);
+      expect(singularObject1.singular_int64_no_default).assertEqual(0);
 
       // TODO create 带参数
     })
@@ -66,6 +68,7 @@ export default function SingularTest() {
       expect(object['singular_bytes_no_default'].length).assertEqual(0);
       expect(object['singular_enum_no_default']).assertEqual(0);
       expect(object['singular_message']).assertEqual(undefined);
+      expect(object['singular_int64_no_default']).assertEqual(0);
 
       singularObject.singular_string_no_default = '111';
       singularObject.singular_bytes_no_default = new Uint8Array([123, 201]);
@@ -73,12 +76,15 @@ export default function SingularTest() {
       let singularNestedObject: singular_test_pb3_message = new singular_test_pb3_message();
       singularNestedObject.content = 'str';
       singularObject.singular_message = singularNestedObject;
+      singularObject.singular_int64_no_default = 123n;
 
       object = singular_test_pb3.toObject(singularObject);
       expect(object['singular_string_no_default']).assertEqual('111');
-      expect(Uint8ArrayToString(object['singular_bytes_no_default'])).assertEqual(Uint8ArrayToString(new Uint8Array([123, 201])));
+      expect(Uint8ArrayToString(object['singular_bytes_no_default']))
+        .assertEqual(Uint8ArrayToString(new Uint8Array([123, 201])));
       expect(object['singular_enum_no_default']).assertEqual(1);
       expect(object['singular_message']['content']).assertEqual('str');
+      expect(object['singular_int64_no_default']).assertEqual(123n);
     })
 
     it('toJSONTest', 0, () => {
@@ -88,6 +94,7 @@ export default function SingularTest() {
       expect(object['singular_bytes_no_default'].length).assertEqual(0);
       expect(object['singular_enum_no_default']).assertEqual(0);
       expect(object['singular_message']).assertEqual(undefined);
+      expect(object['singular_int64_no_default']).assertEqual(0);
 
       let uint8Array = new Uint8Array([123, 201]);
       singularObject.singular_string_no_default = '111';
@@ -96,12 +103,14 @@ export default function SingularTest() {
       let singularNestedObject: singular_test_pb3_message = new singular_test_pb3_message();
       singularNestedObject.content = 'str';
       singularObject.singular_message = singularNestedObject;
+      singularObject.singular_int64_no_default = 123n;
 
       object = singularObject.toJSON();
       expect(object['singular_string_no_default']).assertEqual('111');
       expect(Uint8ArrayToString(object['singular_bytes_no_default'])).assertEqual(Uint8ArrayToString(uint8Array));
       expect(object['singular_enum_no_default']).assertEqual(1);
       expect(object['singular_message']['content']).assertEqual('str');
+      expect(object['singular_int64_no_default']).assertEqual(123n);
     })
 
     it('fromObjectTest', 0, () => {
@@ -113,6 +122,7 @@ export default function SingularTest() {
       expect(singularObject1.singular_bytes_no_default!.length).assertEqual(0);
       expect(singularObject1.singular_enum_no_default).assertEqual(0);
       expect(singularObject1.singular_message !== undefined).assertEqual(true);
+      expect(singularObject1.singular_int64_no_default).assertEqual(0);
 
       expect(singularObject1.hasSingularMessage()).assertEqual(false);
 
@@ -123,12 +133,14 @@ export default function SingularTest() {
       let singularNestedObject: singular_test_pb3_message = new singular_test_pb3_message();
       singularNestedObject.content = 'str';
       object['singular_message'] = singularNestedObject;
+      object['singular_int64_no_default'] = 123n;
 
       singularObject1 = singular_test_pb3.fromObject(object);
       expect(singularObject1.singular_string_no_default).assertEqual("111");
       expect(Uint8ArrayToString(singularObject1.singular_bytes_no_default!)).assertEqual(Uint8ArrayToString(uint8Array));
       expect(singularObject1.singular_enum_no_default).assertEqual(1);
       expect(singularObject1.singular_message!.content).assertEqual('str');
+      expect(singularObject1.singular_int64_no_default).assertEqual(123n);
 
 
       let errObject: Record<string, ESObject>;
@@ -189,6 +201,16 @@ export default function SingularTest() {
       } catch (e) {
         expect(e.message).assertEqual('singular_test_pb3_message.' + nestedObjectFieldName + ': string expected');
       }
+
+      errObject = {};
+      fieldName = 'singular_int64_no_default';
+      errObject[fieldName] = '123';
+      try {
+        singularObject1 = singular_test_pb3.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('singular_test_pb3.' + fieldName + ': number or bigint expected');
+      }
     })
 
     it('verifyTest', 0, () => {
@@ -235,7 +257,14 @@ export default function SingularTest() {
       fieldName = 'singular_message';
       plainObject[fieldName] = nestedObject;
       res = singular_test_pb3.verify(plainObject);
-      expect(res).assertEqual('singular_test_pb3.singular_test_pb3_message.' + nestedObjectFieldName + ': string expected');
+      expect(res)
+        .assertEqual('singular_test_pb3.singular_test_pb3_message.' + nestedObjectFieldName + ': string expected');
+
+      plainObject = {};
+      fieldName = 'singular_int64_no_default';
+      plainObject[fieldName] = '111';
+      res = singular_test_pb3.verify(plainObject);
+      expect(res).assertEqual('singular_test_pb3.' + fieldName + ': number or bigint expected');
     })
   })
 }

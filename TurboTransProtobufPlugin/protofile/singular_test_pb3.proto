@@ -15,4 +15,5 @@ message singular_test_pb3 {
   bytes singular_bytes_no_default = 2;
   singular_test_pb3_enum singular_enum_no_default = 3;
   singular_test_pb3_message singular_message = 4;
+  int64 singular_int64_no_default = 5;
 }
