@@ -18,6 +18,7 @@ import { SerializationError, SerializationErrorCodes, TypeKey } from '@hadss/tur
 import { NumberPropertyOwner } from 'turbotransjsontest/ets/model/primitiveproperty/NumberPropertyOwner';
 import { UndefinedPropertyOwner } from 'turbotransjsontest/ets/model/primitiveproperty/UndefinedPropertyOwner';
 import { NullPropertyOwner } from 'turbotransjsontest/ets/model/primitiveproperty/NullPropertyOwner';
+import { StringPropertyOwner } from 'turbotransjsontest/ets/model/primitiveproperty/StringPropertyOwner';
 
 export default function VerifyEncodingTypeTest() {
   describe('VerifyEncodingTypeTest', () => {
@@ -1156,6 +1157,22 @@ export default function VerifyEncodingTypeTest() {
       expect(encodedOff100).assertEqual('{}');
       const encodedOn100 = verifyOn.toString([], mapTypeKey);
       expect(encodedOn100).assertEqual('{}');
+    });
+
+    it('encodingViaIncorrectPropertyOwnerModel', 0, () => {
+      const model = new UndefinedPropertyOwner(undefined);
+
+      const encodedOff1 = verifyOff.toString(model, StringPropertyOwner);
+      expect(encodedOff1).assertEqual('{"p0":null}');
+
+      try {
+        const encodedOn1 = verifyOn.toString(model, StringPropertyOwner);
+        expect().assertFail();
+      } catch (e) {
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.ENCODE_TYPE_MISMATCH);
+        expect(e.message).assertEqual('Expect `string`, but got `undefined` instead during serialization.');
+      }
     });
 
   });
