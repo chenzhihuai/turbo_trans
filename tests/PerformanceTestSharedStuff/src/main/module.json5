@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "PerformanceTestSharedStuff",
+    "type": "shared",
+    "description": "$string:module_desc",
+    "deviceTypes": [
+      "default"
+    ],
+    "deliveryWithInstall": true
+  }
+}

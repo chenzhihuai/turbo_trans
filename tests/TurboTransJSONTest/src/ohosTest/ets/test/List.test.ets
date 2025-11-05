@@ -33,7 +33,6 @@ import RawJsonNodeTest from './napi/RawJsonNode.test';
 import YyjsonPrimitiveTest from './napi/YyjsonPrimitive.test';
 import SendableDemoTest from './other/SendableDemo.test';
 import BigJsonFileTest from './performance/BigJsonFileTest.test';
-import YYJSONMemoryUsageTest from './performance/YYJSONMemoryUsage.test';
 import YYJSONPerformanceTest from './performance/YYJSONPerformance.test';
 import LoggableTest from './logger/Loggable.test';
 import CustomLogTest from './logger/CustomLog.test';
@@ -42,8 +41,6 @@ import ITJSONTest from './arkts/IHMJSONTest.test';
 import MapClassDifferencesTest from './other/MapClassDifferences.test';
 import PerformanceTestWithoutVerifyDecodingType from './performance/PerformanceWithoutVerifyType.test';
 import PerformanceTestWithVerifyDecodingType from './performance/PerformanceWithVerifyType.test';
-import MemoryTestWithoutVerifyDecodingType from './performance/MemoryWithoutVerifyType.test';
-import MemoryTestWithVerifyDecodingType from './performance/MemoryWithVerifyType.test';
 import VerifyEncodingTypeTest from './arkts/VerifyEncodingType.test';
 import TraceTest from './logger/Trace.test';
 import DisableSourceReuseTest from './arkts/DisableSourceReuse.test';
@@ -80,11 +77,8 @@ export default function testsuite() {
 
   // ---- performance ----
   YYJSONPerformanceTest();
-  YYJSONMemoryUsageTest();
   PerformanceTestWithoutVerifyDecodingType();
   PerformanceTestWithVerifyDecodingType();
-  MemoryTestWithoutVerifyDecodingType();
-  MemoryTestWithVerifyDecodingType();
   BigJsonFileTest();
 
   // ---- Logger ----

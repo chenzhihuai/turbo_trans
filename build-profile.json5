@@ -61,6 +61,14 @@
     {
       "name": "TurboTransJSONTest",
       "srcPath": "./tests/TurboTransJSONTest"
+    },
+    {
+      "name": "TurboTransMemoryTest",
+      "srcPath": "./tests/TurboTransMemoryTest",
+    },
+    {
+      "name": "PerformanceTestSharedStuff",
+      "srcPath": "./tests/PerformanceTestSharedStuff",
     }
   ]
 }

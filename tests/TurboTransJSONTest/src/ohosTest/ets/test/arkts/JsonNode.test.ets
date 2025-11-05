@@ -17,6 +17,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestT
 import { JsonNode, JsonNodeType, PrimitiveType, TJSON } from '@hadss/turbo-trans-json';
 import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
 import util from '@ohos.util';
+import { loadSharedRawFileToArrayBuffer } from 'performancetestsharedstuff';
+import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 function convertArrayBufferToString(buffer: ArrayBuffer): string {
   let decoder = util.TextDecoder.create('utf-8');
@@ -49,7 +51,7 @@ export default function JsonNodeTest() {
      * 测试：JsonObject API
      */
     it('JsonObject', TestType.FUNCTION, () => {
-      let buffer: ArrayBuffer = loadDataToArrayBuffer('small.json');
+      let buffer: ArrayBuffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'small.json');
       let rootNode: JsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       const jsonObjectNode = rootNode.jsonObject();
 
@@ -129,7 +131,7 @@ export default function JsonNodeTest() {
      * 测试：JsonArray API
      */
     it('JsonArray', TestType.FUNCTION, () => {
-      let buffer: ArrayBuffer = loadDataToArrayBuffer('github_events.json');
+      let buffer: ArrayBuffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'github_events.json');
       let rootNode: JsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       const jsonArrayNode = rootNode.jsonArray();
 
@@ -442,7 +444,7 @@ export default function JsonNodeTest() {
      * 测试：toPlainObject API
      */
     it('toPlainObjectTest', TestType.FUNCTION, () => {
-      let buffer: ArrayBuffer = loadDataToArrayBuffer('small.json');
+      let buffer: ArrayBuffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'small.json');
       let rootNode: JsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       const res: ESObject = rootNode.toPlainObject();
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
@@ -467,7 +469,7 @@ export default function JsonNodeTest() {
      * 测试：toPlainObjectAsync API
      */
     it('toPlainObjectAsyncTest', TestType.FUNCTION, async () => {
-      let buffer: ArrayBuffer = loadDataToArrayBuffer('small.json');
+      let buffer: ArrayBuffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'small.json');
       let rootNode: JsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       const res: ESObject = await rootNode.toPlainObjectAsync();
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");

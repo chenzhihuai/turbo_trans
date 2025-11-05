@@ -14,7 +14,7 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
-import { TJSON } from '@hadss/turbo-trans-json';
+import { ITSerializable, TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { socket } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
@@ -46,7 +46,10 @@ export default struct ComprehensiveUsePage {
   private serializableTestObjNew: SerializableTestClass =
     new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
   private createConnectTask: taskpool.Task =
-    new taskpool.Task(createConnectTaskFunc, this.serializableTestObjNew.toSendable());
+    new taskpool.Task(
+      createConnectTaskFunc,
+      (this.serializableTestObjNew as object as ITSerializable).toSendable()!
+    );
   private requestTask: taskpool.Task = new taskpool.Task(requestTaskFunc);
 
   build() {

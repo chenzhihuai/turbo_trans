@@ -15,14 +15,10 @@
 
 import { describe, expect, it, TestType } from '@ohos/hypium';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { loadDataToString } from '../../utils/DataLoaderUtil';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
-import { Small } from 'turbotransjsontest/ets/model/JsonFileModel/Small';
-import { MediumItem } from 'turbotransjsontest/ets/model/JsonFileModel/medium/MediumItem';
-import { LargeData } from 'turbotransjsontest/ets/model/JsonFileModel/large/LargeData';
-import { X0 } from 'turbotransjsontest/ets/model/JsonFileModel/huge/X0';
-import { CustomGeo } from 'turbotransjsontest/ets/model/JsonFileModel/china/CustomGeo';
+import { CustomGeo, LargeData, loadSharedRawFileToString, MediumItem, SmallData, X0 } from 'performancetestsharedstuff';
+import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 /**
  * 手动触发GC
@@ -54,18 +50,18 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'small.json';
       const round = 1000;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let smallRes: Array<Number> = new Array();
 
-      let decoded: Small | undefined;
+      let decoded: SmallData | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.fromString<Small>(jsonString, Small);
+        decoded = hmjson.fromString<SmallData>(jsonString, SmallData);
       }, round);
       smallRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.toString<Small>(decoded!, Small);
+        encoded = hmjson.toString<SmallData>(decoded!, SmallData);
       }, round);
       smallRes.push(encodeAverage);
 
@@ -99,7 +95,7 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'github_events.json';
       const round = 100;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let mediumRes: Array<Number> = new Array();
 
       let decoded: MediumItem[] | undefined;
@@ -135,15 +131,15 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
       expect(payload.comment).assertUndefined();
       expect(payload.commits).assertUndefined();
       expect(payload.description).assertUndefined();
-      expect(payload.distinct_size).assertUndefined();
+      expect(payload.distinctSize).assertUndefined();
       expect(payload.forkee).assertUndefined();
       expect(payload.head).assertUndefined();
       expect(payload.issue).assertUndefined();
-      expect(payload.master_branch).assertUndefined();
+      expect(payload.masterBranch).assertUndefined();
       expect(payload.pages).assertUndefined();
-      expect(payload.push_id).assertUndefined();
+      expect(payload.pushId).assertUndefined();
       expect(payload.ref).assertUndefined();
-      expect(payload.ref_type).assertUndefined();
+      expect(payload.refType).assertUndefined();
       expect(payload.size).assertUndefined();
 
       const repo = item.repo;
@@ -160,7 +156,7 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'twitter.json';
       const round = 10;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let largeRes: Array<Number> = new Array();
 
       let decoded: LargeData | undefined;
@@ -277,7 +273,7 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'huge.json';
       const round = 5;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let hugeRes: Array<Number> = new Array();
 
       let decoded: X0[] | undefined;
@@ -306,7 +302,7 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'china.json';
       const round = 5;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let chinaRes: Array<Number> = new Array();
 
       let decoded: CustomGeo | undefined;
@@ -348,7 +344,7 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'russia.json';
       const round = 5;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let russiaRes: Array<Number> = new Array();
 
       let decoded: CustomGeo | undefined;
