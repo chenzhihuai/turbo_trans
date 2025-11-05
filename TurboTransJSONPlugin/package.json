@@ -1,20 +1,22 @@
 {
   "name": "@hadss/turbo-trans-json-plugin",
   "version": "1.0.0",
-  "description": "TurboTrans Compiler Plugin",
+  "description": "TurboTransJSON Compiler Plugin for automatic serialization code generation",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "clean": "rm -rf dist"
   },
-  "keywords": [],
+  "keywords": [
+    "turbo-trans",
+    "serialization",
+    "json",
+    "harmonyos",
+    "openharmony"
+  ],
   "author": "DTSE",
   "license": "Apache-2.0",
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org"
-  },
   "dependencies": {
     "chokidar": "^4.0.3",
     "ts-morph": "^26.0.0",
@@ -28,5 +30,15 @@
     "@types/handlebars": "^4.1.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "homepage": "https://gitcode.com/openharmony-sig/turbo_trans",
+  "repository": {
+    "type": "git",
+    "url": "https://gitcode.com/openharmony-sig/turbo_trans.git",
+    "directory": "TurboTransJSONPlugin"
   }
 }

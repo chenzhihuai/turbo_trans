@@ -1,6 +1,6 @@
-# TurboTrans
+# TurboTransJSON
 
-TurboTrans 作为高性能序列化解决方案，为开发者提供了功能完备、性能高效的序列化框架。
+TurboTransJSON 作为高性能 JSON 序列化解决方案，为开发者提供了功能完备、性能高效的序列化框架。
 
 ## 特性
 
@@ -11,8 +11,8 @@ TurboTrans 作为高性能序列化解决方案，为开发者提供了功能完
 - 支持sendable
 - 支持状态变量V2
 - 支持自定义序列化器
-- 支持流式数据解析
-- 支持JSONNode懒加载
+- 支持大文件解析
+- 支持JsonNode懒加载
 
 ## 依赖系统版本
 
@@ -89,7 +89,7 @@ export class Person {
 
 ### 4. 使用TJSON进行序列化操作
 
-框架提供TJSON静态类实现序列化功能：
+框架提供TJSON默认实例实现序列化功能：
 
 ```extendtypescript
 import { TJSON } from '@hadss/turbo-trans-json';
@@ -111,8 +111,8 @@ import { ITJSON, json } from '@hadss/turbo-trans-json';
 class UserSerialization {
   toString(): string {
     const person = new Person(true, 28, 'Member 1');
-    const TJSON: ITJSON = json();
-    const personStr = TJSON.toString(person, Person);
+    const myJSON: ITJSON = json();
+    const personStr = myJSON.toString(person, Person);
     return personStr;
   }
 }
@@ -120,7 +120,7 @@ class UserSerialization {
 
 ### 5. 使用TJSON进行反序列化操作
 
-框架提供TJSON静态类实现反序列化功能：
+框架提供TJSON默认实例实现反序列化功能：
 
 ```extendtypescript
 import { TJSON } from '@hadss/turbo-trans-json';
@@ -142,8 +142,8 @@ import { ITJSON, json } from '@hadss/turbo-trans-json';
 class UserSerialization {
   fromString(): Person {
     const personStr = `{"gender":true,"age":30,"name":"jim"}`;
-    const TJSON: ITJSON = json();
-    const person = TJSON.fromString<Person>(personStr, Person);
+    const myJSON: ITJSON = json();
+    const person = myJSON.fromString<Person>(personStr, Person);
     return person;
   }
 }
@@ -200,22 +200,22 @@ export class Person {
 
 ## API参考
 
-[查看详情](docs/Reference.md)
+[查看详情](https://gitcode.com/openharmony-sig/turbo_trans/wiki/API-Reference.md)
 
 ## 插件使用说明
 
-[查看详情](docs/PluginConfig.md)
+[查看详情](TurboTransJSONPlugin/README.md)
 
 ## FAQ
 
 ## Sample参考
 
-- 开发者可以参考使用 [TurboTransSample](TurboTransSample) 的代码
+开发者可以参考使用 [TurboTransSample](https://gitcode.com/openharmony-sig/turbo_trans/tree/master/TurboTransSample) 的代码
 
 ## 贡献代码
 
-使用过程中发现任何问题都可以提 [Issue]，当然，也非常欢迎发 [PullRequest] 共建。
+使用过程中发现任何问题都可以提 [Issue](https://gitcode.com/openharmony-sig/turbo_trans/issues)，当然，也非常欢迎发 [PullRequest](https://gitcode.com/openharmony-sig/turbo_trans/pulls) 共建。
 
 ## 开源协议
 
-本项目基于 [Apache License 2.0]，请自由地享受和参与开源。
+本项目基于 [Apache License 2.0](https://gitcode.com/openharmony-sig/turbo_trans/blob/master/LICENSE)，请自由地享受和参与开源。

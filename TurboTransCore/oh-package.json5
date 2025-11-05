@@ -1,9 +1,15 @@
 {
   "name": "@hadss/turbo-trans-core",
   "version": "1.0.0",
-  "description": "Please describe the basic information.",
+  "description": "JSON 序列化框架核心库，提供类型感知的序列化和反序列化基础能力，支持复杂类型和自定义扩展",
   "main": "Index.ets",
   "author": "",
   "license": "Apache-2.0",
+  "keywords": [
+    "序列化",
+    "反序列化",
+    "JSON",
+    "serialization",
+  ],
   "dependencies": {}
 }
