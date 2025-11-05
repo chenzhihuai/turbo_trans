@@ -1,0 +1,16 @@
+{
+  "name": "performancetestsharedstuff",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "packageType": "InterfaceHar",
+  "dependencies": {
+    "class-transformer": "^0.5.1",
+    "reflect-metadata": "^0.2.0",
+    "@kwai_harmony/quick-transformer": "1.1.2",
+    "@hadss/turbo-trans-core": "file:../../TurboTransCore",
+    "@hadss/turbo-trans-json": "file:../../TurboTransJSON"
+  }
+}

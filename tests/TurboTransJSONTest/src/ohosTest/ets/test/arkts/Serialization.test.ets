@@ -28,7 +28,9 @@ import {
 import buffer from '@ohos.buffer';
 import util from '@ohos.util';
 import { InternalConstants } from '@hadss/turbo-trans-core';
-import { loadDataToArrayBuffer, loadDataToString } from '../../utils/DataLoaderUtil';
+import { testDelegatorContext } from '../../utils/TestDelegatorContext';
+import { loadSharedRawFileToArrayBuffer, loadSharedRawFileToString } from 'performancetestsharedstuff';
+import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
 
 function loadErrorData(): ArrayBuffer {
   const buf = buffer.from('{"a":}', 'utf-8');
@@ -475,7 +477,7 @@ export default function SerializationTest() {
      * 测试：parseInc
      */
     it('ParseIncTest', TestType.FUNCTION, () => {
-      let json = loadDataToArrayBuffer('small.json');
+      let json = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'small.json');
       let res: ESObject = parseInc(json);
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
@@ -503,7 +505,7 @@ export default function SerializationTest() {
      * 测试：parseIncAsync
      */
     it('parseIncAsync', TestType.FUNCTION, async () => {
-      let json = loadDataToArrayBuffer('small.json');
+      let json = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'small.json');
       let res: ESObject = await parseIncAsync(json);
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
@@ -578,7 +580,7 @@ export default function SerializationTest() {
       let buffer: ArrayBuffer;
 
       // 目标测试数据：成功
-      let json = loadDataToString('twitter.json');
+      let json = loadSharedRawFileToString(testDelegatorContext, 'twitter.json');
       let res: ESObject = parse(json);
       let str = stringify(res['statuses'][1]);
       buffer = stringifyToBuffer(res['statuses'][1]);

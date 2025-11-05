@@ -14,12 +14,13 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
-import { TJSON } from '@hadss/turbo-trans-json';
+import { ITSerializable, TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { socket } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
 import { createConnect, startRequest } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
+import { lang } from '@kit.ArkTS';
 
 @HMRouter({ pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE })
 @Component
@@ -56,7 +57,11 @@ export default struct NetworkDataInteractionPage {
         Button('创建服务端连接').onClick(() => {
           const serializableObj: SerializableTestClass =
             new SerializableTestClass('manger', 18, 'woman', [4, 5, 6]);
-          createConnect(this.tcpServer, 8080, serializableObj.toSendable());
+          createConnect(
+            this.tcpServer,
+            8080,
+            (serializableObj as object as ITSerializable).toSendable()!
+          );
           this.getUIContext().getPromptAction().showToast({
             message: '创建服务端连接成功',
             duration: 1000
