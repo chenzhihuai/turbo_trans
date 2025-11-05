@@ -26,6 +26,7 @@ class PBMessageOption {
 public:
     bool OptionHandle(napi_env env, napi_value napiGeneratorOption);
     std::string GetNameByAlias(std::string alias);
+    std::string GetAliasByName(std::string name);
     bool GetSendableFlag();
 private:
     bool FieldInfoHandle(napi_env env, napi_value naipNameArr, napi_value napiAliasArr);
@@ -38,6 +39,7 @@ class PBOption {
 public:
     static napi_value AddFileOption(napi_env env, napi_callback_info info);
     static bool GetNameByAlias(std::string typeUrl, std::string alias, std::string &name);
+    static bool GetAliasByName(std::string typeUrl, std::string name, std::string &alias);
     static bool GetSendableFlag(std::string typeUrl);
 private:
     static bool FileOptionHandle(napi_env env, napi_value fileOption);

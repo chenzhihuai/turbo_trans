@@ -36,6 +36,17 @@ std::string PBMessageOption::GetNameByAlias(std::string alias)
     return it->second;
 }
 
+std::string PBMessageOption::GetAliasByName(std::string name)
+{
+    for (auto it = fieldInfoMap_.begin(); it != fieldInfoMap_.end(); ++it) {
+        if (it->second == name) {
+            return it->first;
+        }
+    }
+
+    return "";
+}
+
 bool PBMessageOption::FieldInfoHandle(napi_env env, napi_value napiNameArr, napi_value napiAliasArr)
 {
     uint32_t nameCount = 0;
@@ -182,6 +193,28 @@ bool PBOption::FileOptionHandle(napi_env env, napi_value fileOption)
             OH_LOG_INFO(LOG_APP, "File option info handle, save data failed, index:%{public}u.", i);
             return false;
         }
+    }
+    return true;
+}
+
+bool PBOption::GetAliasByName(std::string typeUrl, std::string name, std::string &alias)
+{
+    alias = "";
+    auto it = fileOptionMap_.find(typeUrl);
+    if (it == fileOptionMap_.end()) {
+        OH_LOG_INFO(LOG_APP, "Get alias by name, type url(%{public}s) data is not exist.", typeUrl.c_str());
+        return false;
+    }
+    PBMessageOption *msgOption = it->second;
+    if (msgOption == nullptr) {
+        OH_LOG_INFO(LOG_APP, "Get alias by name, data is null.");
+        return false;
+    }
+    alias = msgOption->GetAliasByName(name);
+    if (alias == "") {
+        OH_LOG_INFO(LOG_APP, "Get alias by name, data is not exist, type url:%{public}s,name:%{public}s.",
+                    typeUrl.c_str(), name.c_str());
+        return false;
     }
     return true;
 }
