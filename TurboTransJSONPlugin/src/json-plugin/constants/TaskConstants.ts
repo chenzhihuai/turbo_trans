@@ -18,5 +18,6 @@ export class TaskConstants {
   static readonly CLEAN_TASK = 'cleanSerialization';
   static readonly WATCH_TASK = 'watchSerialization';
   static readonly CODE_PROCESSING_TASK = 'SerializationTask';
+  static readonly INIT_TASK = 'initSerialization';
   static readonly PRE_BUILD_TASK = 'PreBuild';
 }
