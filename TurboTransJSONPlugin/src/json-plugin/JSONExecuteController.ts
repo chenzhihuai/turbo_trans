@@ -23,6 +23,7 @@ import { CodeProcessingTask } from './tasks/CodeProcessingTask';
 import { CleanTask } from './tasks/CleanTask';
 import { GenerateTask } from './tasks/GenerateTask';
 import { WatchTask } from './tasks/WatchTask';
+import { InitTask } from './tasks/InitTask';
 import SerializationPathUtil from '../core/utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../core/utils/CustomError';
 import { TaskConstants } from './constants/TaskConstants';
@@ -70,6 +71,7 @@ export class JSONExecuteController {
     this.tasks.add(new CleanTask());
     this.tasks.add(new GenerateTask());
     this.tasks.add(new WatchTask());
+    this.tasks.add(new InitTask());
   }
 
   private taskCleanUp(): void {

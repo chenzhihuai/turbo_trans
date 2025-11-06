@@ -463,6 +463,30 @@ export default function JsonNodeTest() {
       expect(res['v0014']).assertEqual(9007199254740995n);
       expect(res['v0015']).assertEqual(9007199254740996n);
       expect(res['v0016']).assertEqual(9007199254740997n);
+
+      let stringValue = TJSON.toString('fromJsonNode', 'string');
+      let stringNode = TJSON.toJsonNodeFromString(stringValue);
+      let plainObject: ESObject = stringNode.toPlainObject();
+      expect(typeof plainObject === 'string').assertEqual(true);
+      expect(plainObject).assertEqual('fromJsonNode');
+
+      let numberValue = TJSON.toString(123, 'number');
+      let numberNode = TJSON.toJsonNodeFromString(numberValue);
+      plainObject = numberNode.toPlainObject();
+      expect(typeof plainObject === 'number').assertEqual(true);
+      expect(plainObject).assertEqual(123);
+
+      let bigintValue = TJSON.toString(9007199254740993n, 'bigint');
+      let bigintNode = TJSON.toJsonNodeFromString(bigintValue);
+      plainObject = bigintNode.toPlainObject();
+      expect(typeof plainObject === 'bigint').assertEqual(true);
+      expect(plainObject).assertEqual(9007199254740993n);
+
+      let booleanValue = TJSON.toString(false, 'boolean');
+      let booleanNode = TJSON.toJsonNodeFromString(booleanValue);
+      plainObject = booleanNode.toPlainObject();
+      expect(typeof plainObject === 'boolean').assertEqual(true);
+      expect(plainObject).assertEqual(false);
     });
 
     /**
@@ -488,6 +512,30 @@ export default function JsonNodeTest() {
       expect(res['v0014']).assertEqual(9007199254740995n);
       expect(res['v0015']).assertEqual(9007199254740996n);
       expect(res['v0016']).assertEqual(9007199254740997n);
+
+      let stringValue = TJSON.toString('fromJsonNode', 'string');
+      let stringNode = TJSON.toJsonNodeFromString(stringValue);
+      let plainObject: ESObject = await stringNode.toPlainObjectAsync();
+      expect(typeof plainObject === 'string').assertEqual(true);
+      expect(plainObject).assertEqual('fromJsonNode');
+
+      let numberValue = TJSON.toString(123, 'number');
+      let numberNode =  TJSON.toJsonNodeFromString(numberValue);
+      plainObject = await numberNode.toPlainObjectAsync();
+      expect(typeof plainObject === 'number').assertEqual(true);
+      expect(plainObject).assertEqual(123);
+
+      let bigintValue = TJSON.toString(9007199254740993n, 'bigint');
+      let bigintNode = TJSON.toJsonNodeFromString(bigintValue);
+      plainObject = await bigintNode.toPlainObjectAsync();
+      expect(typeof plainObject === 'bigint').assertEqual(true);
+      expect(plainObject).assertEqual(9007199254740993n);
+
+      let booleanValue = TJSON.toString(false, 'boolean');
+      let booleanNode = TJSON.toJsonNodeFromString(booleanValue);
+      plainObject = await booleanNode.toPlainObjectAsync();
+      expect(typeof plainObject === 'boolean').assertEqual(true);
+      expect(plainObject).assertEqual(false);
     });
 
     /**
