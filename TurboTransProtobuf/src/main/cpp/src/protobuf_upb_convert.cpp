@@ -18,6 +18,7 @@
 #include <functional>
 #include "napi_util.h"
 #include "protobuf_upb_convert.h"
+#include "pb_option.h"
 
 // -----------------------------------------------------------------------------------------------------------------
 // upb -> js
@@ -422,9 +423,15 @@ bool protobuf_upb_convert::JSObjectToUpbMessage(napi_env env, napi_value objVal,
         uint32_t fieldIndex = upb_MiniTableField_Number(field);
         const upb_FieldDef* fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, fieldIndex);
         std::string field_name = upb_FieldDef_Name(fieldDef);
+        
+        std::string typeUrl = upb_MessageDef_FullName(msgDef);
+        std::string alias = "";
+        if (!PBOption::GetAliasByName(typeUrl, std::string(field_name), alias)) {
+            continue;
+        }
 
         napi_value fieldVal;
-        if (napi_get_named_property(env, objVal, field_name.c_str(), &fieldVal) != napi_ok) {
+        if (napi_get_named_property(env, objVal, alias.c_str(), &fieldVal) != napi_ok) {
             continue;
         }
         
@@ -708,9 +715,15 @@ napi_value protobuf_upb_convert::UpbMessageToJSObject(napi_env env, const upb_Me
         uint32_t field_number = upb_MiniTableField_Number(field);
         const upb_FieldDef* fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, field_number);
         std::string field_name = upb_FieldDef_Name(fieldDef);
+        
+        std::string typeUrl = upb_MessageDef_FullName(msgDef);
+        std::string alias = "";
+        if (!PBOption::GetAliasByName(typeUrl, std::string(field_name), alias)) {
+            continue;
+        }
 
         napi_value jsKey;
-        napi_create_string_utf8(env, field_name.c_str(), NAPI_AUTO_LENGTH, &jsKey);
+        napi_create_string_utf8(env, alias.c_str(), NAPI_AUTO_LENGTH, &jsKey);
 
         napi_value jsVal = UpbFieldToJSObject(env, msg, field, fieldDef, arena);
         napi_set_property(env, result, jsKey, jsVal);
