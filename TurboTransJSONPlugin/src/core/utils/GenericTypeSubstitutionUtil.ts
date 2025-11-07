@@ -41,9 +41,14 @@ export class GenericTypeSubstitutionUtil {
    * 对属性类型进行泛型替换
    * @param property 原始属性分析
    * @param genericMapping 泛型参数映射 { "T": "string", "U": "number" }
+   * @param currentClassGenericParams 当前类的泛型参数列表
    * @returns 替换后的属性分析
    */
-  static substitutePropertyType(property: PropertyAnalysis, genericMapping: Map<string, TypeNode>): PropertyAnalysis {
+  static substitutePropertyType(
+    property: PropertyAnalysis,
+    genericMapping: Map<string, TypeNode>,
+    currentClassGenericParams: string[] = []
+  ): PropertyAnalysis {
     if (genericMapping.size === 0) {
       return property; // 没有泛型替换，直接返回
     }
@@ -52,12 +57,16 @@ export class GenericTypeSubstitutionUtil {
     const newProperty: PropertyAnalysis = DeepCopyUtil.copyPropertyAnalysis(property);
 
     // 递归替换类型结构中的泛型参数
-    newProperty.type = this.substituteTypeStructure(newProperty.type, genericMapping);
+    newProperty.type = this.substituteTypeStructure(newProperty.type, genericMapping, currentClassGenericParams);
 
     return newProperty;
   }
 
-  private static substituteTypeStructure(typeStructure: TypeStructure, mapping: Map<string, TypeNode>): TypeStructure {
+  private static substituteTypeStructure(
+    typeStructure: TypeStructure,
+    mapping: Map<string, TypeNode>,
+    currentClassGenericParams: string[] = []
+  ): TypeStructure {
     // 1. 处理泛型类型替换（核心逻辑）
     if (typeStructure.kind === PropertyKind.GENERIC) {
       // 对于泛型类型，sourceText 就是泛型参数名（如 "T", "U", "TData"）
@@ -65,7 +74,7 @@ export class GenericTypeSubstitutionUtil {
       if (mapping.has(genericTypeName)) {
         const substitutedTypeNode = mapping.get(genericTypeName)!;
 
-        return this.constructTypeStructureFromTypeName(substitutedTypeNode);
+        return this.constructTypeStructureFromTypeName(substitutedTypeNode, currentClassGenericParams);
       }
       // 如果没有找到对应的映射，保持原样
       return typeStructure;
@@ -78,13 +87,13 @@ export class GenericTypeSubstitutionUtil {
     // 递归替换所有子结构中的泛型类型
     if (newStructure.unionDetails) {
       newStructure.unionDetails = newStructure.unionDetails.map(
-        member => this.substituteTypeStructure(member, mapping)
+        member => this.substituteTypeStructure(member, mapping, currentClassGenericParams)
       );
     }
 
     if (newStructure.args) {
       newStructure.args = newStructure.args.map(
-        arg => this.substituteTypeStructure(arg, mapping)
+        arg => this.substituteTypeStructure(arg, mapping, currentClassGenericParams)
       );
     }
 
@@ -94,8 +103,14 @@ export class GenericTypeSubstitutionUtil {
     return newStructure;
   }
 
-  private static constructTypeStructureFromTypeName(typeNode: TypeNode): TypeStructure {
-    return TypeHandlerRegistry.getInstance().parseType(typeNode, { depth: 0, genericParams: [] })
+  private static constructTypeStructureFromTypeName(
+    typeNode: TypeNode,
+    currentClassGenericParams: string[] = []
+  ): TypeStructure {
+    return TypeHandlerRegistry.getInstance().parseType(typeNode, {
+      depth: 0,
+      genericParams: currentClassGenericParams // ✅ 传递当前类的泛型参数上下文
+    })
   }
 
   private static collectDependenciesFromChildren(children: TypeStructure): TypeDependency[] {
