@@ -17,115 +17,199 @@
 #include <unordered_map>
 #include <functional>
 #include "napi_util.h"
-#include "protobuf_upb_convert.h"
+#include "pb_error.h"
 #include "pb_option.h"
+#include "securec.h"
+#include "protobuf_upb_convert.h"
+
+using namespace protobuf_upb_convert;
 
 // -----------------------------------------------------------------------------------------------------------------
-// upb -> js
+// js -> upb
 // -----------------------------------------------------------------------------------------------------------------
-
-using JsToFieldHandler = std::function<bool(napi_env env, napi_value fieldVal, upb_Message* msg,
-    const upb_MiniTableField* field, upb_Arena* arena)>;
-
-static bool HandleStringField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                              upb_Arena* arena)
+static napi_status GetNapiStringValue(napi_env env, napi_value napiValue, upb_Arena* arena, upb_StringView* res)
 {
-    size_t value_size = 0;
-    CHECK_NAPI_STATUS(napi_get_value_string_utf8(env, fieldVal, nullptr, 0, &value_size),
-                      "Failed to get string length");
-
-    char* value_data = static_cast<char*>(upb_Arena_Malloc(arena, value_size + 1));
-    if (!value_data) return false;
-
-    CHECK_NAPI_STATUS(napi_get_value_string_utf8(env, fieldVal, value_data, value_size + 1, &value_size),
-                      "Failed to get string data");
-
-    upb_StringView value_view = {value_data, value_size};
-    upb_Message_SetString(msg, field, value_view, arena);
-    return true;
+    size_t size = 0;
+    napi_status status = napi_get_value_string_utf8(env, napiValue, nullptr, 0, &size);
+    char* data = static_cast<char*>(upb_Arena_Malloc(arena, size + 1));
+    status = napi_get_value_string_utf8(env, napiValue, data, size + 1, &size);
+    res->data = data;
+    res->size = size;
+    return status;
 }
 
-static bool HandleInt32Field(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                             upb_Arena* arena)
+static napi_status GetNapiInt32Value(napi_env env, napi_value napiValue, int32_t* res)
 {
-    int32_t value;
-    if (napi_get_value_int32(env, fieldVal, &value) != napi_ok) return false;
-    upb_Message_SetInt32(msg, field, value, arena);
-    return true;
+    return napi_get_value_int32(env, napiValue, res);
 }
 
-static bool HandleInt64Field(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                             upb_Arena* arena)
+static napi_status GetNapiUInt32Value(napi_env env, napi_value napiValue, uint32_t* res)
 {
-    int64_t value;
-    if (napi_get_value_int64(env, fieldVal, &value) != napi_ok) return false;
-    upb_Message_SetInt64(msg, field, value, arena);
-    return true;
+    return napi_get_value_uint32(env, napiValue, res);
 }
 
-static bool HandleUInt32Field(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                              upb_Arena* arena)
+static napi_status GetNapiInt64Value(napi_env env, napi_value fieldVal, const upb_FieldDef* fieldDef,
+                                     int64_t* outValue)
 {
-    uint32_t value;
-    if (napi_get_value_uint32(env, fieldVal, &value) != napi_ok) return false;
-    upb_Message_SetUInt32(msg, field, value, arena);
-    return true;
+    napi_valuetype type;
+    napi_status status = napi_typeof(env, fieldVal, &type);
+    if (type == napi_number) {
+        status = napi_get_value_int64(env, fieldVal, outValue);
+        return status;
+    } else if (type == napi_bigint) {
+        // BigInt，可能超出 int64 范围
+        bool lossless = false;
+        status = napi_get_value_bigint_int64(env, fieldVal, outValue, &lossless);
+        if (!lossless) {
+            pb_error::UpbFieldErrorHandle(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+            return napi_number_expected;
+        }
+        return status;
+    }
+    return status;
 }
 
-static bool HandleUInt64Field(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                              upb_Arena* arena)
+static napi_status GetNapiUInt64Value(napi_env env, napi_value fieldVal, const upb_FieldDef* fieldDef,
+                                      uint64_t* outValue)
 {
-    int64_t value;
-    if (napi_get_value_int64(env, fieldVal, &value) != napi_ok) return false;
-    upb_Message_SetUInt64(msg, field, value, arena);
-    return true;
+    napi_valuetype type;
+    napi_status status = napi_typeof(env, fieldVal, &type);
+    if (type == napi_number) {
+        status = napi_get_value_int64(env, fieldVal, reinterpret_cast<int64_t*>(outValue));
+        return status;
+    } else if (type == napi_bigint) {
+        // BigInt，可能超出 int64 范围
+        bool lossless = false;
+        status = napi_get_value_bigint_uint64(env, fieldVal, outValue, &lossless);
+        if (!lossless) {
+            pb_error::UpbFieldErrorHandle(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+            return napi_number_expected;
+        }
+        return status;
+    }
+    return status;
 }
 
-static bool HandleBoolField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                            upb_Arena* arena)
+static napi_status GetNapiBooleanValue(napi_env env, napi_value napiValue, bool* res)
 {
-    bool value;
-    if (napi_get_value_bool(env, fieldVal, &value) != napi_ok) return false;
-    upb_Message_SetBool(msg, field, value, arena);
-    return true;
+    return napi_get_value_bool(env, napiValue, res);
 }
 
-static bool HandleEnumField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                            upb_Arena* arena)
-{
-    int32_t value;
-    if (napi_get_value_int32(env, fieldVal, &value) != napi_ok) return false;
-    upb_Message_SetInt32(msg, field, value, arena);
-    return true;
-}
-
-static bool HandleBytesField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                             upb_Arena* arena)
+static napi_status GetNapiUint8ArrayValue(napi_env env, napi_value napiValue, upb_StringView* res)
 {
     size_t length;
     void* data;
-    size_t byte_offset;
-    turbo_trans::napi_util::GetUint8Array(env, fieldVal, &length, &data, nullptr, &byte_offset);
-    upb_StringView value_view = {reinterpret_cast<const char*>(data), length};
-    upb_Message_SetString(msg, field, value_view, arena);
+    size_t byteOffset;
+    napi_status status = turbo_trans::napi_util::GetUint8Array(env, napiValue, &length, &data, nullptr, &byteOffset);
+    res->data = reinterpret_cast<const char*>(data);
+    res->size = length;
+    return status;
+}
+
+static napi_status GetNapiDoubleValue(napi_env env, napi_value napiValue, double* res)
+{
+    return napi_get_value_double(env, napiValue, res);
+}
+
+using JsToFieldHandler = std::function<bool(napi_env env, napi_value fieldVal, const FieldContext& context)>;
+
+static bool HandleStringField(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    upb_StringView valueView;
+    if (GetNapiStringValue(env, fieldVal, context.arena, &valueView) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetString(context.msg, context.field, valueView, context.arena);
     return true;
 }
 
-static bool HandleFloatField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                             upb_Arena* arena)
+static bool HandleInt32Field(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    int32_t value;
+    if (GetNapiInt32Value(env, fieldVal, &value) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetInt32(context.msg, context.field, value, context.arena);
+    return true;
+}
+
+static bool HandleUInt32Field(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    uint32_t value;
+    if (GetNapiUInt32Value(env, fieldVal, &value) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetUInt32(context.msg, context.field, value, context.arena);
+    return true;
+}
+
+static bool HandleInt64Field(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    int64_t value = 0;
+    if (GetNapiInt64Value(env, fieldVal, context.fieldDef, &value) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetInt64(context.msg, context.field, value, context.arena);
+    return true;
+}
+
+static bool HandleUInt64Field(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    uint64_t value = 0;
+    if (GetNapiUInt64Value(env, fieldVal, context.fieldDef, &value) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetUInt64(context.msg, context.field, value, context.arena);
+    return true;
+}
+
+static bool HandleBoolField(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    bool value;
+    if (GetNapiBooleanValue(env, fieldVal, &value) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetBool(context.msg, context.field, value, context.arena);
+    return true;
+}
+
+static bool HandleEnumField(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    int32_t value;
+    if (GetNapiInt32Value(env, fieldVal, &value) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetInt32(context.msg, context.field, value, context.arena);
+    return true;
+}
+
+static bool HandleBytesField(napi_env env, napi_value fieldVal, const FieldContext& context)
+{
+    upb_StringView valueView;
+    if (GetNapiUint8ArrayValue(env, fieldVal, &valueView) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetString(context.msg, context.field, valueView, context.arena);
+    return true;
+}
+
+static bool HandleFloatField(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
     double temp;
-    if (napi_get_value_double(env, fieldVal, &temp) != napi_ok) return false;
-    upb_Message_SetFloat(msg, field, static_cast<float>(temp), arena);
+    if (GetNapiDoubleValue(env, fieldVal, &temp) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetFloat(context.msg, context.field, static_cast<float>(temp), context.arena);
     return true;
 }
 
-static bool HandleDoubleField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                              upb_Arena* arena)
+static bool HandleDoubleField(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
     double value;
-    if (napi_get_value_double(env, fieldVal, &value) != napi_ok) return false;
-    upb_Message_SetDouble(msg, field, value, arena);
+    if (GetNapiDoubleValue(env, fieldVal, &value) != napi_ok) {
+        return false;
+    }
+    upb_Message_SetDouble(context.msg, context.field, value, context.arena);
     return true;
 }
 
@@ -135,11 +219,13 @@ static std::unordered_map<upb_FieldType, JsToFieldHandler> InitJsToScalarFieldHa
         {kUpb_FieldType_String, HandleStringField},
         {kUpb_FieldType_Int32, HandleInt32Field},
         {kUpb_FieldType_SInt32, HandleInt32Field},
-        {kUpb_FieldType_Fixed32, HandleInt32Field},
+        {kUpb_FieldType_SFixed32, HandleInt32Field},
+        {kUpb_FieldType_UInt32, HandleUInt32Field},
+        {kUpb_FieldType_Fixed32, HandleUInt32Field},
         {kUpb_FieldType_Int64, HandleInt64Field},
         {kUpb_FieldType_SInt64, HandleInt64Field},
-        {kUpb_FieldType_Fixed64, HandleInt64Field},
-        {kUpb_FieldType_UInt32, HandleUInt32Field},
+        {kUpb_FieldType_SFixed64, HandleInt64Field},
+        {kUpb_FieldType_Fixed64, HandleUInt64Field},
         {kUpb_FieldType_UInt64, HandleUInt64Field},
         {kUpb_FieldType_Bool, HandleBoolField},
         {kUpb_FieldType_Enum, HandleEnumField},
@@ -159,20 +245,19 @@ static std::unordered_map<upb_FieldType, JsToFieldHandler> InitJsToScalarFieldHa
  * @param arena
  * @return
  */
-bool JSObjectToUpbMessageField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                               const upb_FieldDef* fieldDef, upb_Arena* arena)
+bool JSObjectToUpbMessageField(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
-    const upb_MessageDef* nestedMsgDef = upb_FieldDef_MessageSubDef(fieldDef);
-    upb_Message* nestedMsg = upb_Message_New(upb_MessageDef_MiniTable(nestedMsgDef), arena);
+    const upb_MessageDef* nestedMsgDef = upb_FieldDef_MessageSubDef(context.fieldDef);
+    upb_Message* nestedMsg = upb_Message_New(upb_MessageDef_MiniTable(nestedMsgDef), context.arena);
     if (!nestedMsg) {
         return false;
     }
 
-    if (!protobuf_upb_convert::JSObjectToUpbMessage(env, fieldVal, nestedMsg, nestedMsgDef, arena)) {
+    if (!protobuf_upb_convert::JSObjectToUpbMessage(env, fieldVal, nestedMsg, nestedMsgDef, context.arena)) {
         return false;
     }
 
-    upb_Message_SetMessage(msg, field, nestedMsg);
+    upb_Message_SetMessage(context.msg, context.field, nestedMsg);
     return true;
 }
 
@@ -209,6 +294,57 @@ static upb_CType GetUpbCTypeFromUpbFieldType(upb_FieldType fieldType)
     }
 }
 
+static bool JSArrayToUpbRepeatedFieldElement(napi_env env, napi_value element, upb_FieldType fieldType,
+                                             upb_MessageValue &val, const FieldContext& context)
+{
+    switch (fieldType) {
+        case kUpb_FieldType_Int32:
+        case kUpb_FieldType_SInt32:
+        case kUpb_FieldType_SFixed32:
+            return GetNapiInt32Value(env, element, &val.int32_val) == napi_ok;
+        case kUpb_FieldType_Fixed32:
+        case kUpb_FieldType_UInt32:
+            return GetNapiUInt32Value(env, element, &val.uint32_val) == napi_ok;
+        case kUpb_FieldType_Int64:
+        case kUpb_FieldType_SInt64:
+        case kUpb_FieldType_SFixed64:
+            return GetNapiInt64Value(env, element, context.fieldDef, &val.int64_val) == napi_ok;
+        case kUpb_FieldType_Fixed64:
+        case kUpb_FieldType_UInt64:
+            return GetNapiUInt64Value(env, element, context.fieldDef, &val.uint64_val) == napi_ok;
+        case kUpb_FieldType_Bool:
+            return GetNapiBooleanValue(env, element, &val.bool_val) == napi_ok;
+        case kUpb_FieldType_Float: {
+            double temp = 0;
+            if (GetNapiDoubleValue(env, element, &temp) != napi_ok) {
+                return false;
+            }
+            val.float_val = static_cast<float>(temp);
+            break;
+        }
+        case kUpb_FieldType_Double:
+            return GetNapiDoubleValue(env, element, &val.double_val) == napi_ok;
+        case kUpb_FieldType_Enum:
+            return GetNapiInt32Value(env, element, &val.int32_val) == napi_ok;
+        case kUpb_FieldType_String:
+            return GetNapiStringValue(env, element, context.arena, &val.str_val) == napi_ok;
+        case kUpb_FieldType_Bytes:
+            return GetNapiUint8ArrayValue(env, element, &val.str_val) == napi_ok;
+        case kUpb_FieldType_Message: {
+            const upb_MessageDef* subDef = upb_FieldDef_MessageSubDef(context.fieldDef);
+            upb_Message* subMsg = upb_Message_New(upb_MessageDef_MiniTable(subDef), context.arena);
+            if (!protobuf_upb_convert::JSObjectToUpbMessage(env, element, subMsg, subDef, context.arena)) {
+                return false;
+            }
+            val.msg_val = subMsg;
+            break;
+        }
+        default:
+            return false;
+    }
+    return true;
+}
+
 /**
  * js array -> upb repeated
  * @param env
@@ -219,8 +355,7 @@ static upb_CType GetUpbCTypeFromUpbFieldType(upb_FieldType fieldType)
  * @param arena
  * @return
  */
-static bool JSArrayToUpbRepeatedField(napi_env env, napi_value fieldVal, upb_Message* msg,
-                                      const upb_MiniTableField* field, const upb_FieldDef* fieldDef, upb_Arena* arena)
+static bool JSArrayToUpbRepeatedField(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
     bool isArray = false;
     napi_is_array(env, fieldVal, &isArray);
@@ -231,106 +366,35 @@ static bool JSArrayToUpbRepeatedField(napi_env env, napi_value fieldVal, upb_Mes
     uint32_t length = 0;
     napi_get_array_length(env, fieldVal, &length);
 
-    upb_FieldType fieldType = upb_MiniTableField_Type(field);
+    upb_FieldType fieldType = upb_MiniTableField_Type(context.field);
     
-    upb_MessageValue field_value = upb_Message_GetField(msg, field, upb_MessageValue{});
+    upb_MessageValue fieldValue = {.array_val = nullptr};
     upb_Array* arr = nullptr;
-    if (!field_value.array_val) {
+    
+    fieldValue = upb_Message_GetField(context.msg, context.field, fieldValue);
+    if (!fieldValue.array_val) {
         upb_CType cType = GetUpbCTypeFromUpbFieldType(fieldType);
-        arr = upb_Array_New(arena, cType);
+        arr = upb_Array_New(context.arena, cType);
         if (!arr) {
             return false;
         }
         
         upb_MessageValue new_value = {.array_val = arr};
-        upb_Message_SetBaseField(msg, field, &new_value);  // 设置数组字段
+        upb_Message_SetBaseField(context.msg, context.field, &new_value);  // 设置数组字段
     } else {
-        arr = const_cast<upb_Array*>(field_value.array_val);
+        arr = const_cast<upb_Array*>(fieldValue.array_val);
     }
     
     for (uint32_t i = 0; i < length; i++) {
         napi_value element;
         napi_get_element(env, fieldVal, i, &element);
-
         upb_MessageValue val{};
-        
-        switch (fieldType) {
-            case kUpb_FieldType_Int32:
-            case kUpb_FieldType_SInt32:
-            case kUpb_FieldType_Fixed32: {
-                int32_t v = 0;
-                if (napi_get_value_int32(env, element, &v) != napi_ok) return false;
-                val.int32_val = v;
-                break;
-            }
-            case kUpb_FieldType_Int64:
-            case kUpb_FieldType_SInt64:
-            case kUpb_FieldType_Fixed64: {
-                int64_t v = 0;
-                if (napi_get_value_int64(env, element, &v) != napi_ok) return false;
-                val.int64_val = v;
-                break;
-            }
-            case kUpb_FieldType_UInt32: {
-                uint32_t v = 0;
-                if (napi_get_value_uint32(env, element, &v) != napi_ok) return false;
-                val.uint32_val = v;
-                break;
-            }
-            case kUpb_FieldType_UInt64: {
-                int64_t v = 0;
-                if (napi_get_value_int64(env, element, &v) != napi_ok) return false;
-                val.uint64_val = static_cast<uint64_t>(v);
-                break;
-            }
-            case kUpb_FieldType_Bool: {
-                bool v = false;
-                if (napi_get_value_bool(env, element, &v) != napi_ok) return false;
-                val.bool_val = v;
-                break;
-            }
-            case kUpb_FieldType_Float: {
-                double temp = 0;
-                if (napi_get_value_double(env, element, &temp) != napi_ok) return false;
-                val.float_val = static_cast<float>(temp);
-                break;
-            }
-            case kUpb_FieldType_Double: {
-                double v = 0;
-                if (napi_get_value_double(env, element, &v) != napi_ok) return false;
-                val.double_val = v;
-                break;
-            }
-            case kUpb_FieldType_Enum: {
-                int32_t v = 0;
-                if (napi_get_value_int32(env, element, &v) != napi_ok) return false;
-                val.int32_val = v;
-                break;
-            }
-            case kUpb_FieldType_String:
-            case kUpb_FieldType_Bytes: {
-                size_t len = 0;
-                napi_get_value_string_utf8(env, element, nullptr, 0, &len);
-                char* buf = static_cast<char*>(upb_Arena_Malloc(arena, len + 1));
-                napi_get_value_string_utf8(env, element, buf, len + 1, &len);
-                val.str_val = upb_StringView{buf, len};
-                break;
-            }
-            case kUpb_FieldType_Message: {
-                const upb_MessageDef* subDef = upb_FieldDef_MessageSubDef(fieldDef);
-                upb_Message* subMsg = upb_Message_New(upb_MessageDef_MiniTable(subDef), arena);
-                if (!protobuf_upb_convert::JSObjectToUpbMessage(env, element, subMsg, subDef, arena)) {
-                    return false;
-                }
-                val.msg_val = subMsg;
-                break;
-            }
-            default:
-                return false;
+        if (!JSArrayToUpbRepeatedFieldElement(env, element, fieldType, val, {nullptr, nullptr, context.fieldDef,
+                                              context.arena})) {
+            return false;
         }
-        
-        if (!upb_Array_Append(arr, val, arena)) {
-            return false;  
+        if (!upb_Array_Append(arr, val, context.arena)) {
+            return false;
         }
     }
     return true;
@@ -340,14 +404,10 @@ static bool JSArrayToUpbRepeatedField(napi_env env, napi_value fieldVal, upb_Mes
  * js map -> upb map
  * @param env
  * @param fieldVal
- * @param msg
- * @param field
- * @param fieldDef
- * @param arena
+ * @param context
  * @return
  */
-static bool JSMapToUpbMapField(napi_env env, napi_value fieldVal, upb_Message* msg, const upb_MiniTableField* field,
-                        const upb_FieldDef* fieldDef, upb_Arena* arena)
+static bool JSMapToUpbMapField(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
     // TODO map 类型处理
     return true;
@@ -364,43 +424,55 @@ static bool JSMapToUpbMapField(napi_env env, napi_value fieldVal, upb_Message* m
  * @param arena
  * @return
  */
-static bool JSObjectToUpbScalarField(napi_env env, napi_value fieldVal, upb_Message* msg,
-                                     const upb_MiniTableField* field, const upb_FieldDef* fieldDef, upb_Arena* arena)
+static bool JSObjectToUpbScalarField(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
     // required 检查使用 FieldDef
-    if (upb_FieldDef_Label(fieldDef) == kUpb_Label_Required) {
+    if (upb_FieldDef_Label(context.fieldDef) == kUpb_Label_Required) {
         napi_valuetype valType;
         napi_typeof(env, fieldVal, &valType);
         if (valType == napi_undefined || valType == napi_null) {
-            LOGE("Required field [%s] missing", upb_FieldDef_Name(fieldDef));
+            LOGE("Required field [%s] missing", upb_FieldDef_Name(context.fieldDef));
             return false;
         }
     }
     
     static auto handlerMap = InitJsToScalarFieldHandlerMap();
-    auto it = handlerMap.find(upb_MiniTableField_Type(field));
+    auto it = handlerMap.find(upb_MiniTableField_Type(context.field));
     if (it == handlerMap.end()) {
-        LOGE("Unsupported field type: %d", upb_MiniTableField_Type(field));
+        LOGE("Unsupported field type: %d", upb_MiniTableField_Type(context.field));
         return false;
     }
-    return it->second(env, fieldVal, msg, field, arena);
+    return it->second(env, fieldVal, {context.msg, context.field, context.fieldDef, context.arena});
 }
 
-static bool JSObjectToUpbFieldByLabel(napi_env env, napi_value fieldVal, upb_Message* msg,
-                                      const upb_MiniTableField* field,const upb_FieldDef* fieldDef, upb_Arena* arena)
+static bool JSObjectToUpbFieldByLabel(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
-    if (upb_FieldDef_IsMap(fieldDef)) {
+    napi_valuetype valType;
+    napi_typeof(env, fieldVal, &valType);
+    if (valType == napi_undefined || valType == napi_null) {
+        const upb_OneofDef* oneOf = upb_FieldDef_ContainingOneof(context.fieldDef);
+        if (oneOf) {
+            return true;
+        }
+        if (upb_FieldDef_Label(context.fieldDef) != kUpb_Label_Required) {
+            return true;
+        }
+        pb_error::UpbFieldErrorHandle(env, pb_error::REQUIRED_FIELD_MISSING, upb_FieldDef_Name(context.fieldDef));
+        return false;
+    }
+    
+    if (upb_FieldDef_IsMap(context.fieldDef)) {
         // map
-        return JSMapToUpbMapField(env, fieldVal, msg, field, fieldDef, arena);
-    } else if (upb_FieldDef_IsRepeated(fieldDef)) {
+        return JSMapToUpbMapField(env, fieldVal, {context.msg, context.field, context.fieldDef, context.arena});
+    } else if (upb_FieldDef_IsRepeated(context.fieldDef)) {
         // repeated
-        return JSArrayToUpbRepeatedField(env, fieldVal, msg, field, fieldDef, arena);
-    } else if (upb_FieldDef_Type(fieldDef) == kUpb_FieldType_Message) {
+        return JSArrayToUpbRepeatedField(env, fieldVal, {context.msg, context.field, context.fieldDef, context.arena});
+    } else if (upb_FieldDef_Type(context.fieldDef) == kUpb_FieldType_Message) {
         // message
-        return JSObjectToUpbMessageField(env, fieldVal, msg, field, fieldDef, arena);
+        return JSObjectToUpbMessageField(env, fieldVal, {context.msg, context.field, context.fieldDef, context.arena});
     } else {
         // singular / optional / required
-        return JSObjectToUpbScalarField(env, fieldVal, msg, field, fieldDef, arena);
+        return JSObjectToUpbScalarField(env, fieldVal, {context.msg, context.field, context.fieldDef, context.arena});
     }
 }
 
@@ -435,7 +507,7 @@ bool protobuf_upb_convert::JSObjectToUpbMessage(napi_env env, napi_value objVal,
             continue;
         }
         
-        if (!JSObjectToUpbFieldByLabel(env, fieldVal, msg, field, fieldDef, arena)) {
+        if (!JSObjectToUpbFieldByLabel(env, fieldVal, {msg, field, fieldDef, arena})) {
             LOGE("Convert JSObject to upb message failed, field name is %{public}s", field_name.c_str());
             return false;
         }
@@ -444,10 +516,22 @@ bool protobuf_upb_convert::JSObjectToUpbMessage(napi_env env, napi_value objVal,
 }
 
 // -----------------------------------------------------------------------------------------------------------------
-// js -> upb
+// upb -> js
 // -----------------------------------------------------------------------------------------------------------------
 using FieldToJsHandler = std::function<napi_value(napi_env env, const upb_Message* msg,
     const upb_MiniTableField* field)>;
+
+static void CreateUint8ArrayFromBytes(napi_env env, upb_StringView val, napi_value* jsVal)
+{
+    napi_value arrayBuffer;
+    void* data = nullptr;
+    napi_create_arraybuffer(env, val.size, &data, &arrayBuffer);
+    if (memcpy_s(data, val.size, val.data, val.size) != EOK) {
+        free(data);
+        return ;
+    }
+    napi_create_typedarray(env, napi_uint8_array, val.size, arrayBuffer, 0, jsVal);
+}
 
 /**
  * 通用的字段转换函数，将Protobuf字段值转换为JavaScript值。
@@ -458,59 +542,48 @@ using FieldToJsHandler = std::function<napi_value(napi_env env, const upb_Messag
  */
 static napi_value HandleFieldToJs(napi_env env, upb_MessageValue val, upb_FieldType type)
 {
-    napi_value jsVal;
+    napi_value jsVal = nullptr;
     switch (type) {
-        case kUpb_FieldType_Int32: 
+        case kUpb_FieldType_Int32:
             napi_create_int32(env, val.int32_val, &jsVal);
             break;
-        case kUpb_FieldType_Float: 
+        case kUpb_FieldType_Float:
             napi_create_double(env, static_cast<double>(val.float_val), &jsVal);
             break;
-        case kUpb_FieldType_String: {
-            upb_StringView str = val.str_val;
-            napi_create_string_utf8(env, str.data, str.size, &jsVal);
+        case kUpb_FieldType_String:
+            napi_create_string_utf8(env, val.str_val.data, val.str_val.size, &jsVal);
             break;
-        }
-        case kUpb_FieldType_Bool: 
+        case kUpb_FieldType_Bool:
             napi_get_boolean(env, val.bool_val, &jsVal);
             break;
-        case kUpb_FieldType_Int64: 
-            if (val.int64_val >= protobuf_upb_convert::numberMinValue && 
-                val.int64_val <= protobuf_upb_convert::numberMaxValue) {
+        case kUpb_FieldType_Int64:
+            if (val.int64_val >= numberMinValue && val.int64_val <= numberMaxValue) {
                 napi_create_int64(env, val.int64_val, &jsVal);
             } else {
                 napi_create_bigint_uint64(env, val.int64_val, &jsVal);
             }
             break;
-        case kUpb_FieldType_UInt32: 
+        case kUpb_FieldType_UInt32:
             napi_create_uint32(env, val.uint32_val, &jsVal);
             break;
-        case kUpb_FieldType_UInt64: 
+        case kUpb_FieldType_UInt64:
             if (val.uint64_val <= protobuf_upb_convert::numberMaxValue) {
                 napi_create_int64(env, static_cast<int64_t>(val.uint64_val), &jsVal);
             } else {
                 napi_create_bigint_uint64(env, val.uint64_val, &jsVal);
             }
             break;
-        case kUpb_FieldType_Enum: 
+        case kUpb_FieldType_Enum:
             napi_create_int32(env, val.int32_val, &jsVal);
             break;
         case kUpb_FieldType_Bytes: {
-            upb_StringView str = val.str_val;
-            napi_value array_buffer;
-            void* data = nullptr;
-            napi_create_arraybuffer(env, str.size, &data, &array_buffer);
-            memcpy(data, str.data, str.size);
-            napi_value uint8_array;
-            napi_create_typedarray(env, napi_uint8_array, str.size, array_buffer, 0, &uint8_array);
-            jsVal = uint8_array;
+            CreateUint8ArrayFromBytes(env, val.str_val, &jsVal);
             break;
         }
-        case kUpb_FieldType_Double: 
+        case kUpb_FieldType_Double:
             napi_create_double(env, val.double_val, &jsVal);
             break;
-        default: 
-            napi_get_undefined(env, &jsVal);
+        default:
             break;
     }
     return jsVal;
@@ -567,6 +640,7 @@ static napi_value HandleBytesFieldToJs(napi_env env, const upb_Message* msg, con
 static napi_value HandleFloatFieldToJs(napi_env env, const upb_Message* msg, const upb_MiniTableField* field)
 {
     float val = upb_Message_GetFloat(msg, field, 0.0f);
+    
     return HandleFieldToJs(env, upb_MessageValue{.float_val = val}, kUpb_FieldType_Float);
 }
 
@@ -585,11 +659,13 @@ static std::unordered_map<upb_FieldType, FieldToJsHandler> InitScalarFieldToJsHa
         {kUpb_FieldType_String, HandleStringFieldToJs},
         {kUpb_FieldType_Int32, HandleInt32FieldToJs},
         {kUpb_FieldType_SInt32, HandleInt32FieldToJs},
-        {kUpb_FieldType_Fixed32, HandleInt32FieldToJs},
+        {kUpb_FieldType_SFixed32, HandleInt32FieldToJs},
+        {kUpb_FieldType_Fixed32, HandleUInt32FieldToJs},
+        {kUpb_FieldType_UInt32, HandleUInt32FieldToJs},
         {kUpb_FieldType_Int64, HandleInt64FieldToJs},
         {kUpb_FieldType_SInt64, HandleInt64FieldToJs},
-        {kUpb_FieldType_Fixed64, HandleInt64FieldToJs},
-        {kUpb_FieldType_UInt32, HandleUInt32FieldToJs},
+        {kUpb_FieldType_SFixed64, HandleInt64FieldToJs},
+        {kUpb_FieldType_Fixed64, HandleUInt64FieldToJs},
         {kUpb_FieldType_UInt64, HandleUInt64FieldToJs},
         {kUpb_FieldType_Bool, HandleBoolFieldToJs},
         {kUpb_FieldType_Enum, HandleEnumFieldToJs},
@@ -599,37 +675,38 @@ static std::unordered_map<upb_FieldType, FieldToJsHandler> InitScalarFieldToJsHa
     };
 }
 
-static napi_value UpbMessageFieldToJSObject(napi_env env, const upb_Message* msg, const upb_MiniTableField* field,
-                                            const upb_FieldDef* fieldDef, upb_Arena* arena)
+static napi_value UpbMessageFieldToJSObject(napi_env env, const FieldContext& context)
 {
-    const upb_Message* nested = upb_Message_GetMessage(msg, field);
+    const upb_Message* nested = upb_Message_GetMessage(context.msg, context.field);
     if (!nested) {
         napi_value undefined;
         napi_get_undefined(env, &undefined);
         return undefined;
     }
-    const upb_MessageDef* subDef = upb_FieldDef_MessageSubDef(fieldDef);
-    return protobuf_upb_convert::UpbMessageToJSObject(env, nested, subDef, arena);
+    const upb_MessageDef* subDef = upb_FieldDef_MessageSubDef(context.fieldDef);
+    return protobuf_upb_convert::UpbMessageToJSObject(env, nested, subDef, context.arena);
 }
 
-static napi_value HandleRepeatedFieldElement(napi_env env, const upb_MiniTableField* field, upb_MessageValue val)
+static napi_value HandleRepeatedFieldElement(napi_env env, const upb_MiniTableField* field,
+                                             const upb_FieldDef* fieldDef, upb_MessageValue val, upb_Arena* arena)
 {
     upb_FieldType elemType = upb_MiniTableField_Type(field);
+    if (elemType == kUpb_FieldType_Message) {
+        const upb_MessageDef* subDef = upb_FieldDef_MessageSubDef(fieldDef);
+        return protobuf_upb_convert::UpbMessageToJSObject(env, val.msg_val, subDef, arena);
+    }
     return HandleFieldToJs(env, val, elemType);  // 调用通用函数进行转换
 }
 
 /**
  * upb repeated field -> js array
  * @param env
- * @param msg
- * @param field
- * @param fieldDef
- * @param arena
+ * @param context
  * @return
  */
-static napi_value UpbRepeatedFieldToJSArray(napi_env env, const upb_Message* msg, const upb_MiniTableField* field)
+static napi_value UpbRepeatedFieldToJSArray(napi_env env, const FieldContext& context)
 {
-    const upb_Array* arr = upb_Message_GetArray(msg, field);
+    const upb_Array* arr = upb_Message_GetArray(context.msg, context.field);
     if (!arr) {
         napi_value empty;
         napi_create_array(env, &empty);
@@ -642,7 +719,7 @@ static napi_value UpbRepeatedFieldToJSArray(napi_env env, const upb_Message* msg
 
     for (size_t i = 0; i < len; ++i) {
         upb_MessageValue val = upb_Array_Get(arr, i);
-        napi_value jsElem = HandleRepeatedFieldElement(env, field, val);
+        napi_value jsElem = HandleRepeatedFieldElement(env, context.field, context.fieldDef, val, context.arena);
         napi_set_element(env, jsArray, i, jsElem);
     }
 
@@ -659,33 +736,31 @@ static napi_value UpbRepeatedFieldToJSArray(napi_env env, const upb_Message* msg
  * @param arena
  * @return
  */
-static napi_value UpbMapFieldToJSMap(napi_env env, const upb_Message* msg, const upb_MiniTableField* field,
-                                     const upb_FieldDef* fieldDef, upb_Arena* arena)
+static napi_value UpbMapFieldToJSMap(napi_env env, const FieldContext& context)
 {
     // TODO map 类型
 }
 
 
-static napi_value UpbFieldToJSObject(napi_env env, const upb_Message* msg, const upb_MiniTableField* field,
-                                     const upb_FieldDef* fieldDef, upb_Arena* arena)
+static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context)
 {
     static auto handlerMap = InitScalarFieldToJsHandlerMap();
-    upb_FieldType fieldType = upb_MiniTableField_Type(field);
+    upb_FieldType fieldType = upb_MiniTableField_Type(context.field);
     
-    if (upb_FieldDef_IsMap(fieldDef)) {
-        return UpbMapFieldToJSMap(env, msg, field, fieldDef, arena);
+    if (upb_FieldDef_IsMap(context.fieldDef)) {
+        return UpbMapFieldToJSMap(env, {context.msg, context.field, context.fieldDef, context.arena});
     }
 
-    if (upb_FieldDef_IsRepeated(fieldDef)) {
-        return UpbRepeatedFieldToJSArray(env, msg, field);
+    if (upb_FieldDef_IsRepeated(context.fieldDef)) {
+        return UpbRepeatedFieldToJSArray(env, {context.msg, context.field, context.fieldDef, context.arena});
     }
     
     if (fieldType == kUpb_FieldType_Message) {
-        return UpbMessageFieldToJSObject(env, msg, field, fieldDef, arena);
+        return UpbMessageFieldToJSObject(env, {context.msg, context.field, context.fieldDef, context.arena});
     }
     
     if (handlerMap.find(fieldType) != handlerMap.end()) {
-        return handlerMap[fieldType](env, msg, field);
+        return handlerMap[fieldType](env, context.msg, context.field);
     }
     
     napi_value undefined;
@@ -715,17 +790,10 @@ napi_value protobuf_upb_convert::UpbMessageToJSObject(napi_env env, const upb_Me
         uint32_t field_number = upb_MiniTableField_Number(field);
         const upb_FieldDef* fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, field_number);
         std::string field_name = upb_FieldDef_Name(fieldDef);
-        
-        std::string typeUrl = upb_MessageDef_FullName(msgDef);
-        std::string alias = "";
-        if (!PBOption::GetAliasByName(typeUrl, std::string(field_name), alias)) {
-            continue;
-        }
-
         napi_value jsKey;
-        napi_create_string_utf8(env, alias.c_str(), NAPI_AUTO_LENGTH, &jsKey);
+        napi_create_string_utf8(env, field_name.c_str(), NAPI_AUTO_LENGTH, &jsKey);
 
-        napi_value jsVal = UpbFieldToJSObject(env, msg, field, fieldDef, arena);
+        napi_value jsVal = UpbFieldToJSObject(env, {const_cast<upb_Message*>(msg), field, fieldDef, arena});
         napi_set_property(env, result, jsKey, jsVal);
     }
 

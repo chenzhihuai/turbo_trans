@@ -17,7 +17,6 @@
 #define TURBO_TRANS_PROTOBUF_UPB_CONVERT_H
 
 #include "napi/native_api.h"
-#include "google/protobuf/descriptor.upb_minitable.h"
 #include "upb/base/status.h"
 #include "upb/reflection/def_pool.h"
 #include "upb/reflection/def.h"
@@ -31,6 +30,13 @@
 namespace protobuf_upb_convert {
 constexpr int64_t numberMinValue = -9007199254740992LL; // -2^53
 constexpr int64_t numberMaxValue = 9007199254740992LL; // 2^53
+
+struct FieldContext {
+    upb_Message* msg;
+    const upb_MiniTableField* field;
+    const upb_FieldDef* fieldDef;
+    upb_Arena* arena;
+};
 
 /**
  * Converts a object to a Protobuf message.

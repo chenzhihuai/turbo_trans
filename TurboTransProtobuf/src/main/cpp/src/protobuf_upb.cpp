@@ -17,6 +17,8 @@
 #include "napi_util.h"
 #include "protobuf_util.h"
 #include "protobuf_upb_convert.h"
+#include "pb_error.h"
+#include "securec.h"
 #include "protobuf_upb.h"
 
 constexpr size_t PARAMETER_TWO = 2;
@@ -67,13 +69,13 @@ napi_value protobuf_upb::AddFileDescriptor(napi_env env, napi_callback_info info
     
     std::string fileDescriptor = turbo_trans::protobuf_util::Base64Decode(std::move(base64Str));
     if (fileDescriptor.empty()) {
-       return res; 
+        return res;
     }
 
     upb_DefPool* defPool = GetGlobalUpbDefPool();
     upb_Arena* arena = upb_Arena_New();
     const UPB_DESC(FileDescriptorSet)* fds = UPB_DESC(FileDescriptorSet_parse_ex)(fileDescriptor.data(),
-        fileDescriptor.size(),nullptr, 0, arena);
+        fileDescriptor.size(), nullptr, 0, arena);
     if (!fds) {
         upb_Arena_Free(arena);
         return res;
@@ -111,17 +113,16 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
 {
     napi_value undefined;
     napi_get_undefined(env, &undefined);
-    
     size_t argc = PARAMETER_TWO;
     napi_value args[PARAMETER_TWO] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
-    napi_value objVal = args[0];
     std::string namespaceStr;
     turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespaceStr);
     const upb_MessageDef* msgDef = GetMessageDescriptor(namespaceStr);
     if (!msgDef) {
         LOGE("can not get desc , name is %{public}s", namespaceStr.c_str());
+        pb_error::PBErrorHandle(env, pb_error::INVALID_NAMESPACE);
         return undefined;
     }
 
@@ -130,14 +131,13 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
     upb_Message* msg = upb_Message_New(miniTable, arena);
     if (!msg) {
         upb_Arena_Free(arena);
+        pb_error::PBErrorHandle(env, pb_error::MESSAGE_CREATION_FAILED);
         return undefined;
     }
-
-    if (!protobuf_upb_convert::JSObjectToUpbMessage(env, objVal, msg, msgDef, arena)) {
+    if (!protobuf_upb_convert::JSObjectToUpbMessage(env, args[0], msg, msgDef, arena)) {
         upb_Arena_Free(arena);
         return undefined;
     }
-    
     size_t encodedSize = 0;
     char* encodedData = nullptr;
     upb_EncodeStatus encode_status = upb_Encode(msg, miniTable, 0, arena, &encodedData, &encodedSize);
@@ -151,7 +151,10 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
     napi_create_arraybuffer(env, encodedSize, &buffer, &result);
     upb_Arena_Free(arena);
     if (buffer != nullptr) {
-        memcpy(buffer, encodedData, encodedSize);
+        if (memcpy_s(buffer, encodedSize, encodedData, encodedSize) != EOK) {
+            free(buffer);
+            return undefined;
+        }
         return result;
     }
     return undefined;
@@ -204,7 +207,6 @@ napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
     
     upb_ExtensionRegistry* ext_reg = nullptr;
     upb_DecodeStatus decode_status = upb_Decode((const char*)buffer, buffer_size, msg, miniTable, ext_reg, 0, arena);
-
     if (decode_status != kUpb_DecodeStatus_Ok) {
         upb_Arena_Free(arena);
         return res;

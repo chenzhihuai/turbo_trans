@@ -17,11 +17,12 @@
 #define TURBO_TRANS_PROTOBUF_ERROR_H
 
 #include <napi/native_api.h>
+#include <string>
 
 namespace pb_error {
 
 #define PB_NAPI_ERROR_CODE_OFFSET 7000
-#define PB_SPRINTF_S_ERROR_STR_SEPARATOR "7029"
+#define PB_SPRINTF_S_ERROR_STR_SEPARATOR "7099"
 
 typedef enum PBErrorCode {
     NAPI_PARAM_NUMBER_ERROR = 25,           // 7025
@@ -29,7 +30,11 @@ typedef enum PBErrorCode {
     NAPI_INVALID_RAW_STR = 27,              // 7027
     MEMCPY_S_ERROR = 28,                    // 7028
     SPRINTF_S_ERROR = 29,                   // 7029
-    OUT_OF_MEMORY = 30                      // 7030
+    OUT_OF_MEMORY = 30,                     // 7030
+    INVALID_NAMESPACE = 31,                 // 7031
+    MESSAGE_CREATION_FAILED = 32,           // 7032
+    REQUIRED_FIELD_MISSING = 33,            // 7033
+    BIGINT_OUT_OF_RANGE = 34,               // 7034
 } PBErrorCode;
 
 #define PB_ERROR_INFORMATION \
@@ -62,9 +67,16 @@ typedef enum PBErrorCode {
     { NAPI_INVALID_RAW_STR, "The error occurs when parsing a raw string that represents a number." },\
     { MEMCPY_S_ERROR, "Call memcpy_s failed." },\
     { SPRINTF_S_ERROR, "Call sprintf_s failed." },\
-    { OUT_OF_MEMORY, "Out of memory ." }
+    { OUT_OF_MEMORY, "Out of memory." },\
+    { INVALID_NAMESPACE, "Invalid namespace provided for message descriptor." },\
+    { MESSAGE_CREATION_FAILED, "Failed to create message from MiniTable." },\
+    { REQUIRED_FIELD_MISSING, "Required field is missing, missing field: " },\
+    { BIGINT_OUT_OF_RANGE, "BigInt value out of int64/uint64 range." },\
 
-void PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg);
+void PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg = "An unknown error occurred");
+
+void UpbFieldErrorHandle(napi_env env, size_t errorCode, std::string fieldName,
+                         const char *errorMsg = "An unknown error occurred");
 } // namespace pb_error
 
 #endif // TURBO_TRANS_PROTOBUF_ERROR_H

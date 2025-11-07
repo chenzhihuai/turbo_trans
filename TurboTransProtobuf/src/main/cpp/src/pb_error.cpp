@@ -40,3 +40,20 @@ void pb_error::PBErrorHandle(napi_env env, size_t errorCode, const char *errorMs
         }
     }
 }
+
+void pb_error::UpbFieldErrorHandle(napi_env env, size_t errorCode, std::string fieldName, const char *errorMsg)
+{
+    char errorCodeStr[PB_ERROR_CODE_STR_LEN] = {'\0'};
+    if (sprintf_s(errorCodeStr, PB_ERROR_CODE_STR_LEN, "%d", errorCode + PB_NAPI_ERROR_CODE_OFFSET) == -1) {
+        napi_throw_error(env, PB_SPRINTF_S_ERROR_STR_SEPARATOR,
+                         g_pbErrorMessages.find(SPRINTF_S_ERROR)->second);
+    } else {
+        auto messageIter = g_pbErrorMessages.find(errorCode);
+        if (messageIter != g_pbErrorMessages.end()) {
+            std::string err = std::string(messageIter->second) + fieldName + ".";
+            napi_throw_error(env, errorCodeStr, err.c_str());
+        } else {
+            napi_throw_error(env, errorCodeStr, errorMsg);
+        }
+    }
+}
