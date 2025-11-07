@@ -26,9 +26,6 @@ import { Person } from '../../Person';
  */
 @Serializable()
 export class Model2 {
-  // @终宇飞:
-  // @SerialName、@Required、@Transient的处理没有改变， 这里没有体现.
-  // 类的泛型的处理没有改变，这里也没有体现.
   p0: undefined;
   p1: undefined = undefined;
   p2: null;

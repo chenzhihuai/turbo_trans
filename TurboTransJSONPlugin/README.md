@@ -94,27 +94,33 @@ hvigorw [taskNames...]
 
 ### 可用命令
 
-| 任务                      | 说明                               |
-|-------------------------|:---------------------------------|
-| `generateSerialization` | 生成序列化器                           |
-| `cleanSerialization`    | 清空生成的序列化器                        |
-| `watchSerialization`    | 监听 @Serializable 注解文件修改，重新生成序列化器 |
+| 任务          | 说明                                                                                                          |
+|-------------|-------------------------------------------------------------------------------------------------------------|
+| `jsonSync`  | 同步模块配置并生成序列化器。该任务会扫描项目中使用 `@Serializable` 注解的模块，自动修改这些模块的 `build-profile.json5` 文件以添加必要的编译配置，然后生成对应的序列化器代码。 |
+| `jsonClean` | 清空生成的序列化器代码                                                                                                 |
+| `jsonWatch` | 监听 `@Serializable` 注解文件修改，自动重新执行同步和生成                                                                       |
 
 ### 使用示例
 
 ```bash
-# 生成序列化器
-hvigorw generateSerialization
+# 同步模块配置，生成序列化器
+hvigorw jsonSync
 
-# 清空序列化器
-hvigorw cleanSerialization
+# 清空生成的序列化器
+hvigorw jsonClean
 
 # 监听文件变化自动重新生成
-hvigorw watchSerialization
+hvigorw jsonWatch
 
 # 构建项目（自动生成序列化器）
 hvigorw assembleHap
 ```
+
+> **关于 `jsonSync` 任务的配置修改行为：**
+> 
+> `jsonSync` 任务会自动修改使用了 `@Serializable` 注解的模块的 `build-profile.json5` 文件，添加序列化插件所需的编译配置。这样做的好处：配置写入文件后，IDE可以在静态编码阶段识别生成的序列化器代码，提供更好的代码提示和类型检查
+> 
+> **使用建议：** 在项目中引入插件后，建议手动执行一次 `hvigorw jsonSync`，确保所有模块配置正确同步。之后在正常的构建流程（如 `assembleHap`）中，插件会自动处理序列化器的生成。
 
 ## 5. 完整使用示例
 
@@ -184,9 +190,15 @@ export default {
 }
 ```
 
-### 5.4 使用示例（MainPage.ets）
+### 5.4 执行同步任务
 
-```typescript
+```shell
+hvigorw jsonSync
+```
+
+### 5.5 使用示例（MainPage.ets）
+
+```extendtypescript
 import { User, UserRole } from '../model/User';
 import { TJSON } from '@hadss/turbo-trans-json';
 

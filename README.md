@@ -68,6 +68,16 @@ export default {
 }
 ```
 
+#### 同步模块配置
+
+配置插件后，建议执行同步任务以确保模块配置正确：
+
+```shell
+hvigorw jsonSync
+```
+
+该命令会扫描项目中使用 `@Serializable` 注解的模块，自动配置 `build-profile.json5` 文件并生成序列化器代码。
+
 ### 3. 标记序列化类
 
 为需要序列化的类添加 `@Serializable` 装饰器：
