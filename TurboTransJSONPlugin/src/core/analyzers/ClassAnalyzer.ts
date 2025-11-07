@@ -79,7 +79,7 @@ export class ClassAnalyzer {
     const ownProperties = this.analyzeOwnProperties(classDecl, constructorParams, generics.parameters);
 
     // 属性分类
-    const propertyClassification = this.classifyProperties(ownProperties, inheritance);
+    const propertyClassification = this.classifyProperties(ownProperties, inheritance, generics.parameters);
 
     return {
       className,
@@ -119,7 +119,7 @@ export class ClassAnalyzer {
     const ownProperties = this.analyzeOwnProperties(interfaceDecl, [], generics.parameters);
 
     // 属性分类
-    const propertyClassification = this.classifyProperties(ownProperties, inheritance);
+    const propertyClassification = this.classifyProperties(ownProperties, inheritance, generics.parameters);
 
     return {
       className: interfaceName,
@@ -358,11 +358,13 @@ export class ClassAnalyzer {
    * 对属性进行分类，区分继承属性、重写属性和自有属性
    * @param ownProperties 自有属性数组
    * @param inheritance 继承信息
+   * @param currentClassGenericParams 当前类的泛型参数列表
    * @returns 分类后的属性对象
    */
   private static classifyProperties(
     ownProperties: PropertyAnalysis[],
-    inheritance: InheritanceInfo
+    inheritance: InheritanceInfo,
+    currentClassGenericParams: string[] = []
   ): {
     inheritedProperties: PropertyAnalysis[];
     overriddenProperties: PropertyAnalysis[];
@@ -380,7 +382,8 @@ export class ClassAnalyzer {
     // 递归收集所有祖先属性 - 传递泛型参数进行替换
     const allAncestorProperties = this.collectAllAncestorProperties(
       inheritance.baseClassAnalysis,
-      inheritance.genericTypeArguments || [] // 传递子类指定的泛型参数
+      inheritance.genericTypeArguments || [], // 传递子类指定的泛型参数
+      currentClassGenericParams // 传递当前类的泛型参数列表
     );
 
     // 构建自有属性名称集合，用于快速查找重写
@@ -415,11 +418,13 @@ export class ClassAnalyzer {
    * 递归收集所有祖先类的属性，并进行泛型替换
    * @param classAnalysis 类分析结果
    * @param childGenericArguments 子类泛型参数
+   * @param currentClassGenericParams 当前类的泛型参数列表
    * @returns 所有祖先属性数组
    */
   private static collectAllAncestorProperties(
     classAnalysis: ClassAnalysis | InterfaceAnalysis,
-    childGenericArguments: TypeNode[] = []
+    childGenericArguments: TypeNode[] = [],
+    currentClassGenericParams: string[] = []
   ): PropertyAnalysis[] {
     const allProperties: PropertyAnalysis[] = [];
 
@@ -429,7 +434,7 @@ export class ClassAnalyzer {
 
     // 2. 对父类自有属性进行泛型替换
     const substitutedProperties = classAnalysis.ownProperties.map((property) =>
-      GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping)
+      GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping, currentClassGenericParams)
     );
 
     allProperties.push(...substitutedProperties);
@@ -438,7 +443,8 @@ export class ClassAnalyzer {
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
       const ancestorProperties = this.collectAllAncestorProperties(
         classAnalysis.inheritance.baseClassAnalysis,
-        classAnalysis.inheritance.genericTypeArguments || [] // 传递当前层的泛型参数
+        classAnalysis.inheritance.genericTypeArguments || [], // 传递当前层的泛型参数
+        currentClassGenericParams // 保持传递当前类的泛型参数
       );
       allProperties.push(...ancestorProperties);
     }

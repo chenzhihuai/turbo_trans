@@ -7,8 +7,8 @@ TurboTransJSON 作为高性能 JSON 序列化解决方案，为开发者提供�
 - 支持简单类型序列化
 - 支持数组、Map、Set序列化
 - 支持嵌套类型、泛型、多态、联合类型
-- 注解参数支持覆盖类和属性名称、强制默认属性、忽略某个属性
-- 支持sendable
+- 支持通过装饰器覆盖类和属性名称、将某个属性设为必须验证、忽略某个属性
+- 支持Sendable
 - 支持状态变量V2
 - 支持自定义序列化器
 - 支持大文件解析
@@ -68,11 +68,23 @@ export default {
 }
 ```
 
+#### 同步模块配置
+
+配置插件后，建议执行同步任务以确保模块配置正确：
+
+```shell
+hvigorw jsonSync
+```
+
+该命令会扫描项目中使用 `@Serializable` 注解的模块，自动配置 `build-profile.json5` 文件并生成序列化器代码。
+
 ### 3. 标记序列化类
 
 为需要序列化的类添加 `@Serializable` 装饰器：
 
 ```extendtypescript
+import { Serializable } from '@hadss/turbo-trans-core';
+
 @Serializable()
 export class Person {
   public gender: boolean;
@@ -149,7 +161,7 @@ class UserSerialization {
 }
 ```
 
-### 6. 使用注解属性进行配置
+### 6. 使用装饰器进行配置
 
 #### @SerialName 自定义字段名
 
@@ -166,18 +178,18 @@ export class Person {
 }
 ```
 
-使用该注解后，序列化时，JSON字符串中'user_age'的值会转换成 person age属性的值；反序列化时，age的属性会转成JSON字符串中'user_age'属性。
+使用该装饰器后，序列化时，JSON字符串中'user_age'的值会转换成age属性的值；反序列化时，age的属性会转成JSON字符串中'user_age'属性。
 
 #### @Required 必须验证的字段
 
-使用 `@Required` 标签之后，在反序列化时会检验该属性是否存在，不存在会抛出异常：
+使用 `@Required` 装饰器之后，在反序列化时会检验该属性是否存在，不存在时会抛出异常，即使该属性存在默认值：
 
 ```typescript
 @Serializable()
 export class Person {
   public gender: boolean;
   @Required()
-  public age: number;
+  public age: number = 18;
   @Required()
   public name: string;
 }
@@ -185,7 +197,7 @@ export class Person {
 
 #### @Transient 排除字段
 
-使用 `@Transient` 标签之后，不会对该属性进行序列化：
+使用 `@Transient` 装饰器之后，不会对该属性进行序列化和反序列化，该装饰器要求对应的属性必须要有默认值：
 
 ```typescript
 @Serializable()

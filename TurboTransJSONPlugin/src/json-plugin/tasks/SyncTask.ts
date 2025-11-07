@@ -17,8 +17,8 @@ import { TaskConstants } from '../constants/TaskConstants';
 import { ITargetContext } from '../interfaces/ITargetContext';
 import { BaseTask } from './BaseTask';
 
-export class InitTask extends BaseTask {
-  readonly taskName: string = TaskConstants.INIT_TASK;
+export class SyncTask extends BaseTask {
+  readonly taskName: string = TaskConstants.SYNC_TASK;
   readonly dependencies: string[] = []; // CLI任务无依赖
   readonly postDependencies: string[] = []; // CLI任务无依赖
 
@@ -28,6 +28,6 @@ export class InitTask extends BaseTask {
       return;
     }
 
-    this.processWithLogging(scanFiles, context, TaskConstants.INIT_TASK);
+    this.processWithLogging(scanFiles, context, TaskConstants.SYNC_TASK);
   }
 }

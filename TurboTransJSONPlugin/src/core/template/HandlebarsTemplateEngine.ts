@@ -14,7 +14,10 @@
  */
 
 import * as Handlebars from 'handlebars';
-import { ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, InterfaceAnalysis, PropertyAnalysis, PropertyGenerationInfo, PropertyKind } from '..';
+import {
+  ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, InterfaceAnalysis,
+  PropertyAnalysis, PropertyDecorators, PropertyGenerationInfo, PropertyKind
+} from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
@@ -91,6 +94,7 @@ export class HandlebarsTemplateEngine {
     this.registerFormattingHelpers();
     this.registerPropertyAnalysisHelpers();
     this.registerConstructorHelpers();
+    this.registerLogicHelpers();
   }
 
   private registerComparisonHelpers(): void {
@@ -181,6 +185,11 @@ export class HandlebarsTemplateEngine {
       return false;
     }
 
+    // 条件6: No with property - 如果有 with，不能直接返回
+    if (prop.decorators?.with) {
+      return false;
+    }
+
     // 条件1: All properties are basic type（null, boolean, number, string, bigint）
     const kind = prop.type?.kind;
     const primitives = ['null', 'boolean', 'number', 'string', 'bigint'];
@@ -250,5 +259,24 @@ export class HandlebarsTemplateEngine {
           return prop;
         }).filter(p => p !== null); // 过滤掉null值（@Transient属性）
       });
+  }
+
+  private registerLogicHelpers(): void {
+    // 逻辑与操作
+    this.registerHelper('and', (...args: unknown[]) => {
+      // args 的最后一个元素是 Handlebars 的 options 对象，需要排除
+      const values = args.slice(0, -1);
+      return values.every(val => !!val);
+    });
+
+    // 逻辑非操作
+    this.registerHelper('not', (value: unknown) => {
+      return !value;
+    });
+
+    // 检查装饰器中是否有 @with
+    this.registerHelper('hasDecoratorWith', (decorators?: PropertyDecorators) => {
+      return !!(decorators?.with);
+    });
   }
 }

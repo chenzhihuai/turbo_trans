@@ -51,7 +51,7 @@ export abstract class BaseTask implements ITask {
 
     Logger.info(`${taskName} completed: generate ${totalGenerated} files and skip ${totalSkipped} files`);
 
-    if (totalGenerated > 0 && taskName === TaskConstants.INIT_TASK) {
+    if (totalGenerated > 0 && taskName === TaskConstants.SYNC_TASK) {
       const config = context.context.buildProfileOpt;
       const buildProfilePath = SerializationPathUtil.join(context.getModulePath(), 'build-profile.json5');
 
