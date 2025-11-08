@@ -1,0 +1,124 @@
+import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, unexpect } from '@ohos/hypium';
+import { Ienum_test_pb2, enum_test_pb2 as arkts_enum_test_pb2, enum_test_pb2_enum as arkts_enum_test_pb2_enum } from './protofile/ArkTS/enum_test_pb2';
+import { enum_test_pb2 as pbjs_enum_test_pb2, enum_test_pb2_enum as pbjs_enum_test_pb2_enum } from './protofile/pbjs/pbjs';
+import { loadDataToArrayBuffer } from './utils/DataLoaderUtil';
+import { Uint8ArrayToString } from '../../utils/convert';
+
+function getHexString(data: Uint8Array): string {
+  let hexOutput = '';
+
+  for (let i = 0; i < data.length; i++) {
+    hexOutput += data[i].toString(16).padStart(2, '0') + ' ';
+    if ((i + 1) % 16 === 0) {
+      hexOutput += '\n';
+    }
+  }
+  return hexOutput;
+}
+
+function getDecimalString(data: Uint8Array): string {
+  return "" + Array.from(data).join;
+}
+
+function validateUint8Array(data: Uint8Array): number {
+  const checksum = data.reduce((sum, byte) => sum + byte, 0);
+  return checksum;
+}
+
+export default function EnumTestPb2ProtobufTest() {
+  describe('EnumTestPb2ProtobufTest', () => {
+    // Defines a test suite. Two parameters are supported: test suite name and test suite function.
+    beforeAll(() => {
+      // Presets an action, which is performed only once before all test cases of the test suite start.
+      // This API supports only one parameter: preset action function.
+    })
+    beforeEach(() => {
+      // Presets an action, which is performed before each unit test case starts.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: preset action function.
+    })
+    afterEach(() => {
+      // Presets a clear action, which is performed after each unit test case ends.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: clear action function.
+    })
+    afterAll(() => {
+      // Presets a clear action, which is performed after all test cases of the test suite end.
+      // This API supports only one parameter: clear action function.
+    })
+
+    // 功能1：读取二进制文件并反序列化，然后比较是否正确
+    it('EnumPb2ReadBinaryAndDeserializeTest', 0, () => {
+
+      // 步骤1：pbjs序列化二进制
+      let expectedEnum: pbjs_enum_test_pb2 = new pbjs_enum_test_pb2();
+      expectedEnum.requiredIntegerEnum = pbjs_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+
+      let fileData: Uint8Array = pbjs_enum_test_pb2.encode(expectedEnum).finish();
+
+      // 步骤2：反序列化
+      let deserializedIenum: Ienum_test_pb2;
+
+      try {
+        deserializedIenum = arkts_enum_test_pb2.decode(fileData.buffer as ArrayBuffer);
+        console.log('Protobuf 反序列化成功');
+      } catch (error) {
+        console.error('Protobuf 反序列化失败:', error);
+        expect(true).assertEqual(false);
+      }
+
+      const deserializedEnum: arkts_enum_test_pb2 = new arkts_enum_test_pb2(deserializedIenum);
+
+      // 步骤4：比较反序列化结果与预期值
+      console.log('=== 开始数据比较 ===');
+
+      expect(deserializedEnum.requiredIntegerEnum).assertEqual(expectedEnum.requiredIntegerEnum);
+
+      console.log('所有字段比较通过！反序列化数据与原数据一致');
+    })
+
+    // 功能2：根据给定数据进行序列化到二进制文件
+    it('EnumPb2SerializeToBinaryTest', 0, () => {
+
+      // pbjs序列化
+      let pbjsEnum: pbjs_enum_test_pb2 = new pbjs_enum_test_pb2();
+      pbjsEnum.requiredIntegerEnum = pbjs_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+
+      console.log('测试数据创建完成');
+
+      let pbjsSerializedData: ArrayBuffer;
+      try {
+        pbjsSerializedData = pbjs_enum_test_pb2.encode(pbjsEnum);
+        console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
+      } catch (error) {
+        console.error('序列化失败:', error);
+        expect(true).assertEqual(false);
+      }
+
+      // arkts序列化
+      let arktsEnum: arkts_enum_test_pb2 = new arkts_enum_test_pb2();
+      arktsEnum.requiredIntegerEnum = arkts_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+
+      console.log('测试数据创建完成');
+
+      let arktsSerializedData: ArrayBuffer;
+      try {
+        arktsSerializedData = arkts_enum_test_pb2.encode(arktsEnum);
+        console.log(`序列化成功，数据长度: ${arktsSerializedData.byteLength} 字节`);
+      } catch (error) {
+        console.error('序列化失败:', error);
+        expect(true).assertEqual(false);
+      }
+
+      // 比较16进制
+      expect(getHexString(new Uint8Array(pbjsSerializedData))).assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
+
+      // 比较10进制
+      expect(getDecimalString(new Uint8Array(pbjsSerializedData))).assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
+
+      // 比较校验和
+      expect(validateUint8Array(new Uint8Array(pbjsSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
+
+    })
+  })
+}
