@@ -24,6 +24,8 @@
 
 using namespace protobuf_upb_convert;
 
+static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context);
+
 // -----------------------------------------------------------------------------------------------------------------
 // js -> upb
 // -----------------------------------------------------------------------------------------------------------------
@@ -518,6 +520,16 @@ bool protobuf_upb_convert::JSObjectToUpbMessage(napi_env env, napi_value objVal,
 // -----------------------------------------------------------------------------------------------------------------
 // upb -> js
 // -----------------------------------------------------------------------------------------------------------------
+static bool IsSendableObject(const FieldContext& context)
+{
+    const upb_MessageDef* msgDef = upb_FieldDef_ContainingType(context.fieldDef);
+    std::string typeUrl = upb_MessageDef_FullName(msgDef);
+    if (PBOption::GetSendableFlag(typeUrl)) {
+        return true;
+    }
+    return false;
+}
+
 using FieldToJsHandler = std::function<napi_value(napi_env env, const upb_Message* msg,
     const upb_MiniTableField* field)>;
 
@@ -706,16 +718,25 @@ static napi_value HandleRepeatedFieldElement(napi_env env, const upb_MiniTableFi
  */
 static napi_value UpbRepeatedFieldToJSArray(napi_env env, const FieldContext& context)
 {
+    bool isSendableFlag = IsSendableObject(context);
     const upb_Array* arr = upb_Message_GetArray(context.msg, context.field);
     if (!arr) {
         napi_value empty;
-        napi_create_array(env, &empty);
+        if (isSendableFlag) {
+            napi_create_sendable_array(env, &empty);
+        } else {
+            napi_create_array(env, &empty);
+        }
         return empty;
     }
 
     size_t len = upb_Array_Size(arr);
     napi_value jsArray;
-    napi_create_array_with_length(env, len, &jsArray);
+    if (isSendableFlag) {
+        napi_create_sendable_array_with_length(env, len, &jsArray);
+    } else {
+        napi_create_array_with_length(env, len, &jsArray);
+    }
 
     for (size_t i = 0; i < len; ++i) {
         upb_MessageValue val = upb_Array_Get(arr, i);
@@ -741,6 +762,25 @@ static napi_value UpbMapFieldToJSMap(napi_env env, const FieldContext& context)
     // TODO map 类型
 }
 
+static napi_value HandleSendableBytesFieldToJs(napi_env env, const upb_Message* msg, const upb_MiniTableField* field)
+{
+    const upb_StringView val = upb_Message_GetString(msg, field, {nullptr, 0});    
+    napi_value arrayBuffer = nullptr;
+    void* data = nullptr;
+    napi_status status = napi_create_sendable_arraybuffer(env, val.size, &data, &arrayBuffer); // data: no free
+    if ((status != napi_ok) || (data == nullptr)) {
+        return nullptr;
+    }
+    if (memcpy_s(data, val.size, val.data, val.size) != EOK) {
+        return nullptr;
+    }
+    napi_value jsVal = nullptr;
+    status = napi_create_sendable_typedarray(env, napi_uint8_array, val.size, arrayBuffer, 0, &jsVal);
+    if (status != napi_ok) {
+        return nullptr;
+    }
+    return jsVal;
+}
 
 static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context)
 {
@@ -760,7 +800,11 @@ static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context)
     }
     
     if (handlerMap.find(fieldType) != handlerMap.end()) {
-        return handlerMap[fieldType](env, context.msg, context.field);
+        if ((fieldType == kUpb_FieldType_Bytes) && IsSendableObject(context)) {
+            return HandleSendableBytesFieldToJs(env, context.msg, context.field);
+        } else {
+            return handlerMap[fieldType](env, context.msg, context.field);
+        }
     }
     
     napi_value undefined;
@@ -779,8 +823,12 @@ static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context)
 napi_value protobuf_upb_convert::UpbMessageToJSObject(napi_env env, const upb_Message* msg,
                                                       const upb_MessageDef* msgDef, upb_Arena* arena)
 {
-    napi_value result;
-    napi_create_object(env, &result);
+    std::string typeUrl = upb_MessageDef_FullName(msgDef);
+    napi_value result = PBOption::CreateObject(env, typeUrl);
+    if (result == nullptr) {
+        LOGE("Message to js, create object failed, typeUrl:%{public}s", typeUrl.c_str());
+        return nullptr;
+    }
 
     const upb_MiniTable* miniTable = upb_MessageDef_MiniTable(msgDef);
     size_t field_count = upb_MiniTable_FieldCount(miniTable);
@@ -790,10 +838,16 @@ napi_value protobuf_upb_convert::UpbMessageToJSObject(napi_env env, const upb_Me
         uint32_t field_number = upb_MiniTableField_Number(field);
         const upb_FieldDef* fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, field_number);
         std::string field_name = upb_FieldDef_Name(fieldDef);
+
+        std::string alias = "";
+        if (!PBOption::GetAliasByName(typeUrl, std::string(field_name), alias)) {
+            continue;
+        }
+
         napi_value jsKey;
         napi_create_string_utf8(env, field_name.c_str(), NAPI_AUTO_LENGTH, &jsKey);
 
-        napi_value jsVal = UpbFieldToJSObject(env, {const_cast<upb_Message*>(msg), field, fieldDef, arena});
+        napi_value jsVal = UpbFieldToJSObject(env, {const_cast<upb_Message*>(msg), field, fieldDef, arena, result, alias});
         napi_set_property(env, result, jsKey, jsVal);
     }
 

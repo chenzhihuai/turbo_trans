@@ -47,6 +47,32 @@ std::string PBMessageOption::GetAliasByName(std::string name)
     return "";
 }
 
+bool PBMessageOption::SetFunRef(napi_env env, napi_value createInstanceFun)
+{
+    napi_ref createInstanceFunRef = nullptr;
+    napi_status status = napi_create_reference(env, createInstanceFun, 1, &createInstanceFunRef);
+    if (status != napi_ok) {
+        return false;
+    }
+    this->createInstanceFunRef_ = createInstanceFunRef;
+    return true;
+}
+
+napi_value PBMessageOption::CreateObject(napi_env env)
+{
+    napi_value instanceFun = nullptr;
+    napi_status status = napi_get_reference_value(env, this->createInstanceFunRef_, &instanceFun);
+    if (status != napi_ok) {
+        return nullptr;
+    }
+    napi_value obj = nullptr;
+    status = napi_call_function(env, nullptr, instanceFun, 0, nullptr, &obj);
+    if (status != napi_ok) {
+        return nullptr;
+    }
+    return obj;
+}
+
 bool PBMessageOption::FieldInfoHandle(napi_env env, napi_value napiNameArr, napi_value napiAliasArr)
 {
     uint32_t nameCount = 0;
@@ -135,6 +161,13 @@ bool PBOption::MessageOptionHandle(napi_env env, napi_value msgOption)
         OH_LOG_WARN(LOG_APP, "Message option info handle, get typeUrl property failed.");
         return false;
     }
+    
+    napi_value createInstanceFunc = nullptr;
+    status = napi_get_named_property(env, msgOption, "createInstanceFunc", &createInstanceFunc);
+    if (status != napi_ok) {
+        OH_LOG_WARN(LOG_APP, "Message option info handle, get createFun property failed.");
+        return false;
+    }
 
     char buf[MAX_FILED_URL_STR_LEN] = { 0 };
     size_t len = 0;
@@ -149,6 +182,7 @@ bool PBOption::MessageOptionHandle(napi_env env, napi_value msgOption)
         pb_error::PBErrorHandle(env, pb_error::OUT_OF_MEMORY, "");
         return false;
     }
+    msgOptionObj->SetFunRef(env, createInstanceFunc);
 
     napi_value napiGeneratorOption = nullptr;
     status = napi_get_named_property(env, msgOption, "option", &napiGeneratorOption);
@@ -256,6 +290,22 @@ bool PBOption::GetSendableFlag(std::string typeUrl)
     }
 
     return msgOption->GetSendableFlag();
+}
+
+napi_value PBOption::CreateObject(napi_env env, std::string typeUrl)
+{
+    auto it = fileOptionMap_.find(typeUrl);
+    if (it == fileOptionMap_.end()) {
+        OH_LOG_INFO(LOG_APP, "Create Object failed, type url:%{public}s.", typeUrl.c_str());
+        return nullptr;
+    }
+
+    PBMessageOption *msgOption = it->second;
+    if (msgOption == nullptr) {
+        OH_LOG_INFO(LOG_APP, "Create Object failed(msgOption == nullptr), type url:%{public}s.", typeUrl.c_str());
+        return nullptr;
+    }
+    return msgOption->CreateObject(env);
 }
 
 napi_value PBOption::AddFileOption(napi_env env, napi_callback_info info)

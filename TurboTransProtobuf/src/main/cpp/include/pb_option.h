@@ -28,10 +28,13 @@ public:
     std::string GetNameByAlias(std::string alias);
     std::string GetAliasByName(std::string name);
     bool GetSendableFlag();
+    bool SetFunRef(napi_env env, napi_value callBack);
+    napi_value CreateObject(napi_env env);
 private:
     bool FieldInfoHandle(napi_env env, napi_value naipNameArr, napi_value napiAliasArr);
 private:
     bool sendableFlag_ = true;
+    napi_ref createInstanceFunRef_ = nullptr;
     map<string, string> fieldInfoMap_; // { name, alias }
 };
 
@@ -41,6 +44,7 @@ public:
     static bool GetNameByAlias(std::string typeUrl, std::string alias, std::string &name);
     static bool GetAliasByName(std::string typeUrl, std::string name, std::string &alias);
     static bool GetSendableFlag(std::string typeUrl);
+    static napi_value CreateObject(napi_env env, std::string typeUrl);
 private:
     static bool FileOptionHandle(napi_env env, napi_value fileOption);
     static bool MessageOptionHandle(napi_env env, napi_value msgOption);

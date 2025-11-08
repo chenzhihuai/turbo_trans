@@ -16,6 +16,7 @@
 #ifndef TURBO_TRANS_PROTOBUF_UPB_CONVERT_H
 #define TURBO_TRANS_PROTOBUF_UPB_CONVERT_H
 
+#include <string>
 #include "napi/native_api.h"
 #include "upb/base/status.h"
 #include "upb/reflection/def_pool.h"
@@ -36,6 +37,8 @@ struct FieldContext {
     const upb_MiniTableField* field;
     const upb_FieldDef* fieldDef;
     upb_Arena* arena;
+    napi_value obj;
+    std::string filedAlias;
 };
 
 /**
