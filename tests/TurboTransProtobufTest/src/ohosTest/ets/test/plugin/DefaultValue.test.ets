@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { DefaultValuesExample, IDefaultValuesExample } from '../../../../generated/ets/model/default_test_pb2';
+import { DefaultValuesExample, IDefaultValuesExample } from '../../../../generated/ArkTS/default_test_pb2';
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function DefaultValueTest() {

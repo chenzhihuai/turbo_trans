@@ -25,16 +25,20 @@ namespace pb_error {
 #define PB_SPRINTF_S_ERROR_STR_SEPARATOR "7099"
 
 typedef enum PBErrorCode {
-    NAPI_PARAM_NUMBER_ERROR = 25,           // 7025
-    NAPI_PARAM_TYPE_ERROR = 26,             // 7026
-    NAPI_INVALID_RAW_STR = 27,              // 7027
-    MEMCPY_S_ERROR = 28,                    // 7028
-    SPRINTF_S_ERROR = 29,                   // 7029
-    OUT_OF_MEMORY = 30,                     // 7030
-    INVALID_NAMESPACE = 31,                 // 7031
-    MESSAGE_CREATION_FAILED = 32,           // 7032
-    REQUIRED_FIELD_MISSING = 33,            // 7033
-    BIGINT_OUT_OF_RANGE = 34,               // 7034
+    NAPI_PARAM_NUMBER_ERROR = 25,    // 7025
+    NAPI_PARAM_TYPE_ERROR = 26,      // 7026
+    NAPI_INVALID_RAW_STR = 27,       // 7027
+    MEMCPY_S_ERROR = 28,             // 7028
+    SPRINTF_S_ERROR = 29,            // 7029
+    OUT_OF_MEMORY = 30,              // 7030
+    INVALID_NAMESPACE = 31,          // 7031
+    MESSAGE_CREATION_FAILED = 32,    // 7032
+    REQUIRED_FIELD_MISSING = 33,     // 7033
+    BIGINT_OUT_OF_RANGE = 34,        // 7034
+    DECODE_CREATE_OBJECT_ERROR = 35, // 7035
+    ENCODE_ERROR = 100,              // 7100
+    DECODE_ERROR = 101,              // 7101
+    UPB_MESSAGE_NEW_ERROR = 102,     // 7102
 } PBErrorCode;
 
 #define PB_ERROR_INFORMATION \
@@ -68,12 +72,17 @@ typedef enum PBErrorCode {
     { MEMCPY_S_ERROR, "Call memcpy_s failed." },\
     { SPRINTF_S_ERROR, "Call sprintf_s failed." },\
     { OUT_OF_MEMORY, "Out of memory." },\
-    { INVALID_NAMESPACE, "Invalid namespace provided for message descriptor." },\
+    { INVALID_NAMESPACE, "Invalid namespace provided for message descriptor. %{public}s" },\
     { MESSAGE_CREATION_FAILED, "Failed to create message from MiniTable." },\
-    { REQUIRED_FIELD_MISSING, "Required field is missing, missing field: " },\
-    { BIGINT_OUT_OF_RANGE, "BigInt value out of int64/uint64 range." },\
+    { REQUIRED_FIELD_MISSING, "Required field is missing, missing field: %{public}s" },\
+    { BIGINT_OUT_OF_RANGE, "BigInt value out of int64/uint64 range. field: %{public}s" },\
+    { DECODE_CREATE_OBJECT_ERROR, "Create Object failed,error is %{public}s, type url is %{public}s." },\
+    { ENCODE_ERROR, "upb encode error ,error code is %{public}d,error message is %{public}s, type url is %{public}s" },\
+    { DECODE_ERROR, "upb decode error ,error code is %{public}d,error message is %{public}s, type url is %{public}s" },\
+    { UPB_MESSAGE_NEW_ERROR, "upb new message error , type url is %{public}s" },\
 
 void PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg = "An unknown error occurred");
+const char* GetErrorMsg(size_t errorCode);
 
 void UpbFieldErrorHandle(napi_env env, size_t errorCode, std::string fieldName,
                          const char *errorMsg = "An unknown error occurred");

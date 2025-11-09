@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { string } from 'turbotransprotobuftest/ets/model/keywords_test_pb3';
+import { string } from '../../../../generated/ArkTS/keywords_test_pb3';
 
 export default function KeyWordsTest() {
   describe('KeyWordsTest', () => {

@@ -64,6 +64,7 @@ static napi_status GetNapiInt64Value(napi_env env, napi_value fieldVal, const up
         status = napi_get_value_bigint_int64(env, fieldVal, outValue, &lossless);
         if (!lossless) {
             pb_error::UpbFieldErrorHandle(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+            LOG_E(pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
             return napi_number_expected;
         }
         return status;
@@ -85,6 +86,7 @@ static napi_status GetNapiUInt64Value(napi_env env, napi_value fieldVal, const u
         status = napi_get_value_bigint_uint64(env, fieldVal, outValue, &lossless);
         if (!lossless) {
             pb_error::UpbFieldErrorHandle(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+            LOG_E(pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
             return napi_number_expected;
         }
         return status;
@@ -460,6 +462,7 @@ static bool JSObjectToUpbFieldByLabel(napi_env env, napi_value fieldVal, const F
             return true;
         }
         pb_error::UpbFieldErrorHandle(env, pb_error::REQUIRED_FIELD_MISSING, upb_FieldDef_Name(context.fieldDef));
+        LOG_E(pb_error::REQUIRED_FIELD_MISSING, upb_FieldDef_Name(context.fieldDef));
         return false;
     }
     
@@ -707,7 +710,7 @@ static napi_value HandleRepeatedFieldElement(napi_env env, const upb_MiniTableFi
         const upb_MessageDef* subDef = upb_FieldDef_MessageSubDef(fieldDef);
         return protobuf_upb_convert::UpbMessageToJSObject(env, val.msg_val, subDef, arena);
     }
-    return HandleFieldToJs(env, val, elemType);  // 调用通用函数进行转换
+    return HandleFieldToJs(env, val, elemType);  
 }
 
 /**
@@ -760,6 +763,7 @@ static napi_value UpbRepeatedFieldToJSArray(napi_env env, const FieldContext& co
 static napi_value UpbMapFieldToJSMap(napi_env env, const FieldContext& context)
 {
     // TODO map 类型
+    return nullptr;
 }
 
 static napi_value HandleSendableBytesFieldToJs(napi_env env, const upb_Message* msg, const upb_MiniTableField* field)
@@ -821,34 +825,34 @@ static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context)
  * @return
  */
 napi_value protobuf_upb_convert::UpbMessageToJSObject(napi_env env, const upb_Message* msg,
-                                                      const upb_MessageDef* msgDef, upb_Arena* arena)
+                                                      const upb_MessageDef* msg_def, upb_Arena* arena)
 {
-    std::string typeUrl = upb_MessageDef_FullName(msgDef);
-    napi_value result = PBOption::CreateObject(env, typeUrl);
+    std::string type_url = upb_MessageDef_FullName(msg_def);
+    napi_value result = PBOption::CreateObject(env, type_url);
     if (result == nullptr) {
-        LOGE("Message to js, create object failed, typeUrl:%{public}s", typeUrl.c_str());
         return nullptr;
     }
 
-    const upb_MiniTable* miniTable = upb_MessageDef_MiniTable(msgDef);
+    const upb_MiniTable* miniTable = upb_MessageDef_MiniTable(msg_def);
     size_t field_count = upb_MiniTable_FieldCount(miniTable);
 
     for (size_t i = 0; i < field_count; ++i) {
         const upb_MiniTableField* field = upb_MiniTable_GetFieldByIndex(miniTable, i);
         uint32_t field_number = upb_MiniTableField_Number(field);
-        const upb_FieldDef* fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, field_number);
-        std::string field_name = upb_FieldDef_Name(fieldDef);
+        const upb_FieldDef* field_def = upb_MessageDef_FindFieldByNumber(msg_def, field_number);
+        std::string field_name = upb_FieldDef_Name(field_def);
 
         std::string alias = "";
-        if (!PBOption::GetAliasByName(typeUrl, std::string(field_name), alias)) {
+        if (!PBOption::GetAliasByName(type_url, field_name, alias)) {
+            LOGD("can not find %{public}s ,skip",field_name.c_str());
             continue;
         }
 
-        napi_value jsKey;
-        napi_create_string_utf8(env, field_name.c_str(), NAPI_AUTO_LENGTH, &jsKey);
+        napi_value js_key;
+        napi_create_string_utf8(env, field_name.c_str(), NAPI_AUTO_LENGTH, &js_key);
 
-        napi_value jsVal = UpbFieldToJSObject(env, {const_cast<upb_Message*>(msg), field, fieldDef, arena, result, alias});
-        napi_set_property(env, result, jsKey, jsVal);
+        napi_value js_val = UpbFieldToJSObject(env, {const_cast<upb_Message*>(msg), field, field_def, arena, result, alias});
+        napi_set_property(env, result, js_key, js_val);
     }
 
     return result;

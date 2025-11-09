@@ -14,7 +14,7 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
-import { decode, encode } from '@hadss/turbo-trans-protobuf';
+import { decode, decodeByUpb, encode, encodeByUpb } from '@hadss/turbo-trans-protobuf';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { Isingular_test_pb3, singular_test_pb3, singular_test_pb3_message } from '../../../proto/singular_test_pb3';
 
@@ -34,9 +34,11 @@ export default struct ProtobufEncode {
         singular_message: new singular_test_pb3_message({ content: "345" })
       });
     console.log("begin encode native");
-    let res = encode(message, "singular_test_pb3");
-    let decodeRes = decode(res, 'singular_test_pb3');
-    this.logString = JSON.stringify(decodeRes);
+    // let res = encode(message, "singular_test_pb3");
+    // let decodeRes = decode(res, 'singular_test_pb3');
+    let res = encodeByUpb(message, "singular_test_pb3");
+    let decodeRes = decodeByUpb(res, 'singular_test_pb3');
+    this.logString = "upb ==> " + JSON.stringify(decodeRes);
   }
 
   build() {

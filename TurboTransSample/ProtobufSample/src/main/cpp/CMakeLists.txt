@@ -19,6 +19,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(protobuf_BUILD_TESTS OFF)
 set(protobuf_WITH_ZLIB OFF)
+set(ABSL_PROPAGATE_CXX_STD ON)
 
 set(PROTOBUF_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../third_party/protobuf")
 add_definitions("-DLOG_TAG=\"testTag\"")

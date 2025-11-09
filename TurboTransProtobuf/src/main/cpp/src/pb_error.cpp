@@ -41,6 +41,16 @@ void pb_error::PBErrorHandle(napi_env env, size_t errorCode, const char *errorMs
     }
 }
 
+const char* pb_error::GetErrorMsg(size_t errorCode)
+{
+    auto messageIter = g_pbErrorMessages.find(errorCode);
+    if (messageIter != g_pbErrorMessages.end()) {
+        return messageIter->second;
+    } else {
+        return "";
+    }
+}
+
 void pb_error::UpbFieldErrorHandle(napi_env env, size_t errorCode, std::string fieldName, const char *errorMsg)
 {
     char errorCodeStr[PB_ERROR_CODE_STR_LEN] = {'\0'};

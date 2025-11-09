@@ -44,7 +44,7 @@ public:
     static bool GetNameByAlias(std::string typeUrl, std::string alias, std::string &name);
     static bool GetAliasByName(std::string typeUrl, std::string name, std::string &alias);
     static bool GetSendableFlag(std::string typeUrl);
-    static napi_value CreateObject(napi_env env, std::string typeUrl);
+    static napi_value CreateObject(napi_env env, const std::string&);
 private:
     static bool FileOptionHandle(napi_env env, napi_value fileOption);
     static bool MessageOptionHandle(napi_env env, napi_value msgOption);

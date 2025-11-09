@@ -43,7 +43,6 @@ include_directories(
     ${BOUNDSCHECK_SRC_DIR}/include
     # --- UPB include paths ---
     ${PROTOBUF_SRC_DIR}
-    ${PROTOBUF_SRC_DIR}/upb
     ${PROTOBUF_SRC_DIR}/upb/base
     ${PROTOBUF_SRC_DIR}/upb/hash
     ${PROTOBUF_SRC_DIR}/upb/mem

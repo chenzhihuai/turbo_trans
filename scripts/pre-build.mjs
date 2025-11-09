@@ -228,7 +228,7 @@ function main() {
   const projectDir = resolve();
   console.log('项目目录:', projectDir);
 
-//   turboTransProtobufBuild()
+  turboTransProtobufBuild()
   const hash = getConfigHash();
   if (checkLock(hash)) {
     return; // 跳过构建

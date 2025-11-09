@@ -34,7 +34,8 @@ export default struct ProtobufEncode {
       repeated_bytes: [new Uint8Array([12, 3, 5, 2]), new Uint8Array([4, 2, 4, 2, 3, 4])],
       repeated_enum: [2, 1, 1, 0],
       repeated_message: [new repeated_test_pb3_message({ content: "test" }),
-        new repeated_test_pb3_message({ content: "demo" })]
+        new repeated_test_pb3_message({ content: "demo" })],
+      repeated_int64: [10]
     }
     await import("../../../proto/repeated_test_pb3");
     console.log("begin encode native");

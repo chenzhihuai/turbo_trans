@@ -14,6 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
+import { getRepeatedTestPb3EncodeRes } from 'libturbotransprotobuftest.so';
 import { singular_test_pb3, singular_test_pb3_message } from '../../../../generated/ArkTS/singular_test_pb3';
 import { Uint8ArrayToString } from '../../utils/convert';
 
@@ -58,7 +59,7 @@ export default function SingularTest() {
     })
 
     it('EncodeAndDecodeTest', 0, () => {
-      // TODO 编码和解码
+      let res = getRepeatedTestPb3EncodeRes()
     })
 
     it('toObjectTest', 0, () => {

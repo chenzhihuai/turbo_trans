@@ -14,6 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
+import { getRepeatedTestPb3EncodeRes } from 'libturbotransprotobuftest.so';
 import { repeated_test_pb3, repeated_test_pb3_message } from '../../../../generated/ArkTS/repeated_test_pb3';
 import { Uint8ArrayToString } from '../../utils/convert';
 
@@ -23,21 +24,21 @@ export default function RepeatedTest() {
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
       // This API supports only one parameter: preset action function.
-    })
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
       // The number of execution times is the same as the number of test cases defined by **it**.
       // This API supports only one parameter: preset action function.
-    })
+    });
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
       // The number of execution times is the same as the number of test cases defined by **it**.
       // This API supports only one parameter: clear action function.
-    })
+    });
     afterAll(() => {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
-    })
+    });
 
     it('ConstructorAndCreateTest', 0, () => {
       let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
@@ -55,11 +56,11 @@ export default function RepeatedTest() {
       expect(repeatedObject1.repeated_int64.length).assertEqual(0);
 
       // TODO create 带参数
-    })
+    });
 
     it('EncodeAndDecodeTest', 0, () => {
       // TODO 编码和解码
-    })
+    });
 
     it('toObjectTest', 0, () => {
       let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
@@ -115,7 +116,7 @@ export default function RepeatedTest() {
       for (let i = 0; i < len; i++) {
         expect(object['repeated_int64'][i]).assertEqual(int64Array[i]);
       }
-    })
+    });
 
     it('toJSONTest', 0, () => {
       let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
@@ -170,7 +171,7 @@ export default function RepeatedTest() {
       for (let i = 0; i < len; i++) {
         expect(object['repeated_int64'][i]).assertEqual(int64Array[i]);
       }
-    })
+    });
 
     it('fromObjectTest', 0, () => {
       let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
@@ -324,7 +325,7 @@ export default function RepeatedTest() {
       let nestedObjectFieldName: string = '';
 
       nestedObject = {};
-      nestedObjectFieldName = 'content'
+      nestedObjectFieldName = 'content';
       nestedObject[nestedObjectFieldName] = 123;
 
       let nestedMessageArray: Array<ESObject> = [];
@@ -361,7 +362,7 @@ export default function RepeatedTest() {
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': array element number or bigint expected');
       }
-    })
+    });
 
     it('verifyTest', 0, () => {
       let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
@@ -434,7 +435,7 @@ export default function RepeatedTest() {
       let nestedObjectFieldName: string = '';
 
       nestedObject = {};
-      nestedObjectFieldName = 'content'
+      nestedObjectFieldName = 'content';
       nestedObject[nestedObjectFieldName] = 123;
 
       let nestedMessageArray: Array<ESObject> = [];
@@ -460,6 +461,12 @@ export default function RepeatedTest() {
       plainObject[fieldName] = errorInt64Array;
       res = repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': array element number or bigint expected');
-    })
-  })
+    });
+
+    it('cppEcodeTest', 0, () => {
+      const encodeRes = getRepeatedTestPb3EncodeRes();
+      const turboTransDecodeRes = repeated_test_pb3.decode(encodeRes);
+      console.log(JSON.stringify(turboTransDecodeRes))
+    });
+  });
 }

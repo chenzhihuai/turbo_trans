@@ -1,5 +1,6 @@
 # Minimum version
 cmake_minimum_required(VERSION 3.5)
+project(protoc-gen-ArkTSPlugin)
 
 set(PLUGIN_NAME "protoc-gen-ArkTSPlugin")
 

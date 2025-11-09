@@ -69,8 +69,8 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_cal
   turbo_trans::napi_util::GetArrayBuffer(env, args[0], &data_ptr, &data_length);
   std::string namespace_str;
   turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
-    turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
-    tracer.Start("turbo_trans_protobuf_decode",namespace_str.c_str());
+  turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+  tracer.Start("turbo_trans_protobuf_decode", namespace_str.c_str());
   google::protobuf::DescriptorPool &desc_pool = protobuf_util::getGlobalDescPool();
   const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespace_str);
   if (!msg_desc) {
@@ -85,7 +85,7 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Decode(napi_env env, napi_cal
     if (!error.empty()) {
       LOGE("can not parse from array , name is %{public}s", error.c_str());
     } else {
-      LOGE("can not parse from array , name is %{public}s", "反序列化失败：数据格式错误或不匹配");
+      LOGE("can not parse from array , name is %{public}s", namespace_str.c_str());
     }
     LOGE("can not parse from array , name is %{public}s", namespace_str.c_str());
     return nullptr;
@@ -108,9 +108,9 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Encode(napi_env env, napi_cal
 
   std::string namespace_str;
   turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
-    
+
   turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
-  tracer.Start("turbo_trans_protobuf_encode",namespace_str.c_str());
+  tracer.Start("turbo_trans_protobuf_encode", namespace_str.c_str());
 
   google::protobuf::DescriptorPool &desc_pool = protobuf_util::getGlobalDescPool();
   const google::protobuf::Descriptor *msg_desc = desc_pool.FindMessageTypeByName(namespace_str);
@@ -127,12 +127,12 @@ napi_value turbo_trans::turbo_trans_protobuf_util::Encode(napi_env env, napi_cal
   instance.JsToMessage(env, args[0], msg.get());
   LOGD("msg is %{public}s", msg->DebugString().c_str());
 
-size_t serialized_size = msg->ByteSizeLong();
+  size_t serialized_size = msg->ByteSizeLong();
   void *arr_buf_ptr = nullptr;
   napi_value arraybuffer = nullptr;
   napi_create_arraybuffer(env, serialized_size, &arr_buf_ptr, &arraybuffer);
- 
-  bool serialize_status = msg->SerializeToArray(static_cast<char*>(arr_buf_ptr),serialized_size);
+
+  bool serialize_status = msg->SerializeToArray(static_cast<char *>(arr_buf_ptr), serialized_size);
   if (!serialize_status) {
     return nullptr;
   }

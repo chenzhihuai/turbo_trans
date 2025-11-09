@@ -32,11 +32,13 @@ export default struct ProtobufEncode {
     let message: Irequired_test_pb2 = {
       required_string_no_default: '123',
       required_string_has_default: '456',
-      required_bytes_no_default: new Uint8Array([12,45,67]),
-      required_bytes_has_default: new Uint8Array([12,45,67,89]),
+      required_bytes_no_default: new Uint8Array([12, 45, 67]),
+      required_bytes_has_default: new Uint8Array([12, 45, 67, 89]),
       required_enum_no_default: 0,
       required_enum_has_default: 0,
-      required_message: new required_test_pb2_message()
+      required_message: new required_test_pb2_message(),
+      required_int64_no_default: 0,
+      required_int64_has_default: 0
     };
     console.log("begin encode native");
     hiTraceMeter.startTrace("encode-native", 1);

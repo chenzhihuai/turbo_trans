@@ -15,6 +15,7 @@
 
 #include <string>
 #include "napi_util.h"
+#include "protobuf_trace.h"
 #include "protobuf_util.h"
 #include "protobuf_upb_convert.h"
 #include "pb_error.h"
@@ -117,11 +118,14 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
     napi_value args[PARAMETER_TWO] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
-    std::string namespaceStr;
-    turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespaceStr);
-    const upb_MessageDef* msgDef = GetMessageDescriptor(namespaceStr);
+    std::string namespace_str;
+    turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
+
+    turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+    tracer.Start("turbo_trans_protobuf_encode", namespace_str.c_str());
+    const upb_MessageDef *msgDef = GetMessageDescriptor(namespace_str);
     if (!msgDef) {
-        LOGE("can not get desc , name is %{public}s", namespaceStr.c_str());
+        LOG_E(pb_error::INVALID_NAMESPACE, namespace_str.c_str());
         pb_error::PBErrorHandle(env, pb_error::INVALID_NAMESPACE);
         return undefined;
     }
@@ -131,6 +135,7 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
     upb_Message* msg = upb_Message_New(miniTable, arena);
     if (!msg) {
         upb_Arena_Free(arena);
+        LOG_E(pb_error::MESSAGE_CREATION_FAILED);
         pb_error::PBErrorHandle(env, pb_error::MESSAGE_CREATION_FAILED);
         return undefined;
     }
@@ -176,20 +181,20 @@ napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     napi_value binVal = args[0];
-    napi_value nsVal = args[1];
 
-    std::string namespaceStr;
-    size_t ns_len;
-    if (napi_get_value_string_utf8(env, nsVal, nullptr, 0, &ns_len) != napi_ok) {
+    std::string namespace_str;
+    napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
+    if(status != napi_ok){
+        pb_error::PBErrorHandle(env, status,"can not get namespace");
         return res;
     }
-    namespaceStr.resize(ns_len);
-    if (napi_get_value_string_utf8(env, nsVal, &namespaceStr[0], ns_len + 1, &ns_len) != napi_ok) {
-        return res;
-    }
+    
+    turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+    tracer.Start("turbo_trans_protobuf_decode", namespace_str.c_str());
 
-    const upb_MessageDef* msgDef = GetMessageDescriptor(namespaceStr);
+    const upb_MessageDef *msgDef = GetMessageDescriptor(namespace_str);
     if (!msgDef) {
+        LOG_E(pb_error::INVALID_NAMESPACE, namespace_str.c_str());
         return res;
     }
     
@@ -197,10 +202,18 @@ napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
     size_t buffer_size = 0;
     napi_get_arraybuffer_info(env, binVal, &buffer, &buffer_size);
 
+    status = turbo_trans::napi_util::GetArrayBuffer(env, binVal, &buffer, &buffer_size);
+    if (status != napi_ok) {
+        pb_error::PBErrorHandle(env, status, "can not get array into");
+        LOG_E(status,"can not get array into");
+        return res;
+    }
+
     upb_Arena* arena = upb_Arena_New();
     const upb_MiniTable* miniTable = upb_MessageDef_MiniTable(msgDef);
-    upb_Message* msg = upb_Message_New(miniTable, arena);
+    upb_Message *msg = upb_Message_New(miniTable, arena);
     if (!msg) {
+        LOG_E(pb_error::DECODE_ERROR, namespace_str.c_str());
         upb_Arena_Free(arena);
         return res;
     }
@@ -208,6 +221,8 @@ napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
     upb_ExtensionRegistry* ext_reg = nullptr;
     upb_DecodeStatus decode_status = upb_Decode((const char*)buffer, buffer_size, msg, miniTable, ext_reg, 0, arena);
     if (decode_status != kUpb_DecodeStatus_Ok) {
+        LOG_E(pb_error::DECODE_ERROR, decode_status, std::move(upb_DecodeStatus_String(decode_status)),
+              namespace_str.c_str());
         upb_Arena_Free(arena);
         return res;
     }
