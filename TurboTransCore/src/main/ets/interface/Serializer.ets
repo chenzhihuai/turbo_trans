@@ -36,10 +36,19 @@ export abstract class Serializer<T> implements SerializeStrategy<T>, Deserialize
   /**
    * The metadata descriptor that defines the structure of the type handled by this serializer.
    *
+   * Note: This property is typically built by calling the `buildClassSerialDescriptor` method in most cases.
+   * We also provide built-in implementations like `PrimitiveSerialDescriptor` and `ArraySerialDescriptor`,
+   * though they are seldom used.
+   *
    * Important note: When constructing a serial descriptor, if an element's name is a non-negative integer string,
    * the `ClassElement.elementDecodingName` property must be explicitly specified. This property should use the
    * `fixNonNegativeIntegerElementName` method provided by this abstract class to fix the key.
    *
+   * @see { buildClassSerialDescriptor } - Method used to build serial descriptors for classes.
+   * @see { PrimitiveSerialDescriptor } - Built-in serial descriptor implementation for primitives.
+   * @see { ArraySerialDescriptor } - Built-in serial descriptor implementation for arrays.
+   * @see { SetSerialDescriptor } - Built-in serial descriptor implementation for sets.
+   * @see { MapSerialDescriptor } - Built-in serial descriptor implementation for maps.
    * @see { fixNonNegativeIntegerElementName } - Method used to fix non-negative integer element names.
    */
   abstract readonly serialDescriptor: SerialDescriptor;
