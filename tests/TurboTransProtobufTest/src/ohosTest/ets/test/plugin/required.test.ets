@@ -64,8 +64,60 @@ export default function RequiredTest() {
       // TODO create 带参数
     })
 
-    it('EncodeAndDecodeTest', 0, () => {
-      // TODO 编码和解码
+    it('EncodeAndDecodeDefaultValueTest', 0, () => {
+      let requiredObject: required_test_pb2 = new required_test_pb2();
+      let buffer: ArrayBuffer;
+      let res: required_test_pb2;
+
+      buffer = required_test_pb2.encode(requiredObject)!;
+      res = required_test_pb2.decode(buffer)!;
+
+      expect(res.required_string_no_default).assertEqual(requiredObject.required_string_no_default);
+      expect(res.required_string_has_default).assertEqual(requiredObject.required_string_has_default)
+      expect(Uint8ArrayToString(res.required_bytes_no_default))
+        .assertEqual(Uint8ArrayToString(requiredObject.required_bytes_no_default));
+      expect(Uint8ArrayToString(res.required_bytes_has_default))
+        .assertEqual(Uint8ArrayToString(requiredObject.required_bytes_has_default));
+      expect(res.required_enum_no_default).assertEqual(requiredObject.required_enum_no_default);
+      expect(res.required_enum_has_default).assertEqual(requiredObject.required_enum_has_default);
+      expect(res.required_message.content).assertEqual(requiredObject.required_message.content);
+      expect(res.required_int64_no_default).assertEqual(requiredObject.required_int64_no_default);
+      expect(res.required_int64_has_default).assertEqual(requiredObject.required_int64_has_default);
+    })
+
+    it('EncodeAndDecodeChangeValueTest', 0, () => {
+      let requiredObject: required_test_pb2 = new required_test_pb2();
+      let buffer: ArrayBuffer;
+      let res: required_test_pb2;
+
+      requiredObject.required_string_no_default = '111';
+      requiredObject.required_string_has_default = '222';
+      let uint8Array1 = new Uint8Array([123, 201]);
+      requiredObject.required_bytes_no_default = uint8Array1;
+      let uint8Array2 = new Uint8Array([125, 204]);
+      requiredObject.required_bytes_has_default = uint8Array2;
+      requiredObject.required_enum_no_default = 1;
+      requiredObject.required_enum_has_default = 0;
+      let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
+      requiredNestedObject.content = 'str';
+      requiredObject.required_message = requiredNestedObject;
+      requiredObject.required_int64_no_default = 123;
+      requiredObject.required_int64_has_default = 123;
+
+      buffer = required_test_pb2.encode(requiredObject)!;
+      res = required_test_pb2.decode(buffer)!;
+
+      expect(res.required_string_no_default).assertEqual(requiredObject.required_string_no_default);
+      expect(res.required_string_has_default).assertEqual(requiredObject.required_string_has_default)
+      expect(Uint8ArrayToString(res.required_bytes_no_default))
+        .assertEqual(Uint8ArrayToString(requiredObject.required_bytes_no_default));
+      expect(Uint8ArrayToString(res.required_bytes_has_default))
+        .assertEqual(Uint8ArrayToString(requiredObject.required_bytes_has_default));
+      expect(res.required_enum_no_default).assertEqual(requiredObject.required_enum_no_default);
+      expect(res.required_enum_has_default).assertEqual(requiredObject.required_enum_has_default);
+      expect(res.required_message.content).assertEqual(requiredObject.required_message.content);
+      expect(res.required_int64_no_default).assertEqual(requiredObject.required_int64_no_default);
+      expect(res.required_int64_has_default).assertEqual(requiredObject.required_int64_has_default);
     })
 
     it('toObjectTest', 0, () => {
@@ -96,45 +148,6 @@ export default function RequiredTest() {
       requiredObject.required_int64_has_default = 123;
 
       object = required_test_pb2.toObject(requiredObject);
-      expect(object['required_string_no_default']).assertEqual('111');
-      expect(object['required_string_has_default']).assertEqual('222')
-      expect(Uint8ArrayToString(object['required_bytes_no_default'])).assertEqual(Uint8ArrayToString(uint8Array1));
-      expect(Uint8ArrayToString(object['required_bytes_has_default'])).assertEqual(Uint8ArrayToString(uint8Array2));
-      expect(object['required_enum_no_default']).assertEqual(1);
-      expect(object['required_enum_has_default']).assertEqual(0);
-      expect(object['required_message']['content']).assertEqual('str');
-      expect(object['required_int64_no_default']).assertEqual(123n);
-      expect(object['required_int64_has_default']).assertEqual(123);
-    })
-
-    it('toJSONTest', 0, () => {
-      let requiredObject: required_test_pb2 = new required_test_pb2();
-      let object: Record<string, ESObject> = requiredObject.toJSON();
-      expect(requiredObject.required_string_no_default).assertEqual('');
-      expect(requiredObject.required_string_has_default).assertEqual('default_string')
-      expect(requiredObject.required_bytes_no_default.length).assertEqual(0);
-      expect(Uint8ArrayToString(requiredObject.required_bytes_has_default)).assertEqual('default_string');
-      expect(requiredObject.required_enum_no_default).assertEqual(0);
-      expect(requiredObject.required_enum_has_default).assertEqual(1);
-      expect(requiredObject.required_message !== undefined).assertEqual(true);
-      expect(requiredObject.required_int64_no_default).assertEqual(0);
-      expect(requiredObject.required_int64_has_default).assertEqual(9223372036854775807n);
-
-      requiredObject.required_string_no_default = '111';
-      requiredObject.required_string_has_default = '222';
-      let uint8Array1 = new Uint8Array([123, 201]);
-      requiredObject.required_bytes_no_default = uint8Array1;
-      let uint8Array2 = new Uint8Array([125, 204]);
-      requiredObject.required_bytes_has_default = uint8Array2;
-      requiredObject.required_enum_no_default = 1;
-      requiredObject.required_enum_has_default = 0;
-      let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
-      requiredNestedObject.content = 'str';
-      requiredObject.required_message = requiredNestedObject;
-      requiredObject.required_int64_no_default = 123n;
-      requiredObject.required_int64_has_default = 123;
-
-      object = requiredObject.toJSON();
       expect(object['required_string_no_default']).assertEqual('111');
       expect(object['required_string_has_default']).assertEqual('222')
       expect(Uint8ArrayToString(object['required_bytes_no_default'])).assertEqual(Uint8ArrayToString(uint8Array1));

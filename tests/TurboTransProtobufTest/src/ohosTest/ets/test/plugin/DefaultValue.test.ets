@@ -14,11 +14,12 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { DefaultValuesExample, IDefaultValuesExample } from '../../../../generated/ArkTS/default_test_pb2';
+import { DefaultValuesExample } from '../../../../generated/ArkTS/default_test_pb2';
+import { IsDoubleEqual, IsFloatEqual } from '../../utils/Compare';
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function DefaultValueTest() {
-  let object: IDefaultValuesExample = new DefaultValuesExample();
+  let object: DefaultValuesExample = new DefaultValuesExample();
   describe('DefaultValueTest', () => {
     // Defines a test suite. Two parameters are supported: test suite name and test suite function.
     beforeAll(() => {
@@ -95,6 +96,221 @@ export default function DefaultValueTest() {
     it('NestedDefaultValueTest', 0, () => {
       expect(object.default_message?.note).assertEqual('inner default text');
       expect(object.default_message?.value).assertEqual(42);
+    })
+
+    it('EncodeAndDecodeDefaultValueTest', 0, () => {
+      let defaultObject: DefaultValuesExample = new DefaultValuesExample();
+      let buffer: ArrayBuffer;
+      let res: DefaultValuesExample;
+
+      buffer = DefaultValuesExample.encode(defaultObject)!;
+      res = DefaultValuesExample.decode(buffer)!;
+
+      expect(res.default_int32).assertEqual(defaultObject.default_int32);
+      expect(res.default_sint32).assertEqual(defaultObject.default_sint32);
+      expect(res.default_sfixed32).assertEqual(defaultObject.default_sfixed32);
+      expect(res.default_uint32).assertEqual(defaultObject.default_uint32);
+      expect(res.default_fixed32).assertEqual(defaultObject.default_fixed32);
+      expect(res.default_int64).assertEqual(defaultObject.default_int64);
+      expect(res.default_sint64).assertEqual(defaultObject.default_sint64);
+      expect(res.default_sfixed64).assertEqual(defaultObject.default_sfixed64);
+      expect(res.default_uint64).assertEqual(defaultObject.default_uint64);
+      expect(res.default_fixed64).assertEqual(defaultObject.default_fixed64);
+
+      expect(res.default_float).assertEqual(defaultObject.default_float);
+      expect(res.default_float_inf).assertEqual(defaultObject.default_float_inf);
+      expect(res.default_float_neg_inf).assertEqual(defaultObject.default_float_neg_inf);
+      expect(String(res.default_float_nan)).assertEqual(String(defaultObject.default_float_nan));
+      expect(res.default_double).assertEqual(defaultObject.default_double);
+      expect(res.default_double_inf).assertEqual(defaultObject.default_double_inf);
+      expect(res.default_double_neg_inf).assertEqual(defaultObject.default_double_neg_inf);
+      expect(String(res.default_double_nan)).assertEqual(String(defaultObject.default_double_nan));
+
+      expect(res.default_bool_true).assertEqual(defaultObject.default_bool_true);
+      expect(res.default_bool_false).assertEqual(defaultObject.default_bool_false);
+
+      expect(res.default_string_empty).assertEqual(defaultObject.default_string_empty);
+      expect(res.default_string_text).assertEqual(defaultObject.default_string_text);
+      expect(res.default_string_escape).assertEqual(defaultObject.default_string_escape);
+      expect(Uint8ArrayToString(res.default_bytes_empty!))
+        .assertEqual(Uint8ArrayToString(defaultObject.default_bytes_empty!));
+      expect(Uint8ArrayToString(res.default_bytes_ascii!))
+        .assertEqual(Uint8ArrayToString(defaultObject.default_bytes_ascii!));
+      expect(res.default_bytes_hex!.length).assertEqual(defaultObject.default_bytes_hex!.length);
+      for (let i = 0; i < res.default_bytes_hex!.length; i++) {
+        expect(res.default_bytes_hex![i]).assertEqual(defaultObject.default_bytes_hex![i]);
+      }
+
+      expect(res.default_enum_explicit).assertEqual(defaultObject.default_enum_explicit);
+      expect(res.default_enum_implicit).assertEqual(defaultObject.default_enum_implicit);
+
+      expect(res.default_message!.note).assertEqual(defaultObject.default_message!.note);
+      expect(res.default_message!.value).assertEqual(defaultObject.default_message!.value);
+    })
+
+    it('EncodeAndDecodeChangeValueTest', 0, () => {
+      let defaultObject: DefaultValuesExample = new DefaultValuesExample();
+      let buffer: ArrayBuffer;
+      let res: DefaultValuesExample;
+
+      defaultObject.default_int32 = -2147483648;
+      defaultObject.default_sint32 = -2147483648;
+      defaultObject.default_sfixed32 = 2147483647;
+      defaultObject.default_uint32 = 0;
+      defaultObject.default_fixed32 = 4294967295;
+      defaultObject.default_int64 = -9223372036854775808n;
+      defaultObject.default_sint64 = -9223372036854775808n;
+      defaultObject.default_sfixed64 = 9223372036854775807n;
+      defaultObject.default_uint64 = 0;
+      defaultObject.default_fixed64 = 18446744073709551615n;
+
+      defaultObject.default_float = 3.14;
+      defaultObject.default_float_inf = 3.14;
+      defaultObject.default_float_neg_inf = -3.14;
+      defaultObject.default_float_nan = 3.14;
+      defaultObject.default_double = 3.1415926;
+      defaultObject.default_double_inf = 3.1415926;
+      defaultObject.default_double_neg_inf = -3.1415926;
+      defaultObject.default_double_nan = 3.1415926;
+
+      defaultObject.default_bool_true = false;
+      defaultObject.default_bool_false = true;
+
+      defaultObject.default_string_empty = 'abc';
+      defaultObject.default_string_text = 'abc';
+      defaultObject.default_string_escape = 'abc';
+      defaultObject.default_bytes_empty = new Uint8Array([123, 201]);
+      defaultObject.default_bytes_ascii = new Uint8Array([123, 201]);
+      defaultObject.default_bytes_hex = new Uint8Array([123, 201]);
+
+      defaultObject.default_enum_explicit = 2;
+      defaultObject.default_enum_implicit = 3;
+
+      let inner = new DefaultValuesExample.Inner();
+      inner.note = 'note';
+      inner.value = 123;
+      defaultObject.default_message = inner;
+
+      buffer = DefaultValuesExample.encode(defaultObject)!;
+      res = DefaultValuesExample.decode(buffer)!;
+
+      expect(res.default_int32).assertEqual(defaultObject.default_int32);
+      expect(res.default_sint32).assertEqual(defaultObject.default_sint32);
+      expect(res.default_sfixed32).assertEqual(defaultObject.default_sfixed32);
+      expect(res.default_uint32).assertEqual(defaultObject.default_uint32);
+      expect(res.default_fixed32).assertEqual(defaultObject.default_fixed32);
+      expect(res.default_int64).assertEqual(defaultObject.default_int64);
+      expect(res.default_sint64).assertEqual(defaultObject.default_sint64);
+      expect(res.default_sfixed64).assertEqual(defaultObject.default_sfixed64);
+      expect(res.default_uint64).assertEqual(defaultObject.default_uint64);
+      expect(res.default_fixed64).assertEqual(defaultObject.default_fixed64);
+
+      expect(IsFloatEqual(res.default_float!, defaultObject.default_float)).assertEqual(true);
+      expect(IsFloatEqual(res.default_float_inf!, defaultObject.default_float_inf)).assertEqual(true);
+      expect(IsFloatEqual(res.default_float_neg_inf!, defaultObject.default_float_neg_inf)).assertEqual(true);
+      expect(IsFloatEqual(res.default_float_nan!, defaultObject.default_float_nan)).assertEqual(true);
+      expect(IsDoubleEqual(res.default_double!, defaultObject.default_double)).assertEqual(true);
+      expect(IsDoubleEqual(res.default_double_inf!, defaultObject.default_double_inf)).assertEqual(true);
+      expect(IsDoubleEqual(res.default_double_neg_inf!, defaultObject.default_double_neg_inf)).assertEqual(true);
+      expect(IsDoubleEqual(res.default_double_nan!, defaultObject.default_double_nan)).assertEqual(true);
+
+      expect(res.default_bool_true).assertEqual(defaultObject.default_bool_true);
+      expect(res.default_bool_false).assertEqual(defaultObject.default_bool_false);
+
+      expect(res.default_string_empty).assertEqual(defaultObject.default_string_empty);
+      expect(res.default_string_text).assertEqual(defaultObject.default_string_text);
+      expect(res.default_string_escape).assertEqual(defaultObject.default_string_escape);
+      expect(Uint8ArrayToString(res.default_bytes_empty!))
+        .assertEqual(Uint8ArrayToString(defaultObject.default_bytes_empty!));
+      expect(Uint8ArrayToString(res.default_bytes_ascii!))
+        .assertEqual(Uint8ArrayToString(defaultObject.default_bytes_ascii!));
+      expect(res.default_bytes_hex!.length).assertEqual(defaultObject.default_bytes_hex!.length);
+      for (let i = 0; i < res.default_bytes_hex!.length; i++) {
+        expect(res.default_bytes_hex![i]).assertEqual(defaultObject.default_bytes_hex![i]);
+      }
+
+      expect(res.default_enum_explicit).assertEqual(defaultObject.default_enum_explicit);
+      expect(res.default_enum_implicit).assertEqual(defaultObject.default_enum_implicit);
+
+      expect(res.default_message!.note).assertEqual(defaultObject.default_message.note);
+      expect(res.default_message!.value).assertEqual(defaultObject.default_message.value);
+    })
+
+    it('NumberOrBigintOutOfRangeTest', 0, () => {
+      let defaultObject: DefaultValuesExample = new DefaultValuesExample();
+      let buffer: ArrayBuffer;
+      let res: DefaultValuesExample;
+
+      defaultObject.default_int32 = 2147483647 + 1;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
+
+      defaultObject = new DefaultValuesExample();
+      defaultObject.default_uint32 = -2147483648 - 1;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
+
+      defaultObject = new DefaultValuesExample();
+      defaultObject.default_uint32 = 4294967295 + 1;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
+
+      defaultObject = new DefaultValuesExample();
+      defaultObject.default_uint32 = 0 - 1;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
+
+      defaultObject = new DefaultValuesExample();
+      defaultObject.default_int64 = 9223372036854775807n + 1n;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
+
+      defaultObject = new DefaultValuesExample();
+      defaultObject.default_int64 = -9223372036854775808n - 1n;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
+
+      defaultObject = new DefaultValuesExample();
+      defaultObject.default_uint64 = 18446744073709551615n + 1n;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
+
+      defaultObject = new DefaultValuesExample();
+      defaultObject.default_uint64 = 0n - 1n;
+      try {
+        buffer = DefaultValuesExample.encode(defaultObject)!;
+        expect(1).assertEqual(0);
+      } catch (e) {
+        // TODO：补充真正的错误码
+      }
     })
   })
 }

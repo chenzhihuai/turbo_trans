@@ -245,9 +245,10 @@ static bool NeedsCollections(const FileDescriptor* file)
  * 生成包含包名和嵌套层级的完整消息的类名称或接口名称，例如：package.subpackage.Message.SubMessage
  * @param desc
  * @param isInterface 是否返回接口名称
+ * @param isAlias 是否使用别名
  * @return
  */
-static std::string GetMsgFullNameWithNs(const Descriptor* desc, bool isInterface = true)
+static std::string GetMsgFullNameWithNs(const Descriptor* desc, bool isInterface = true, bool isAlias = true)
 {
     if (!desc) {
         return "";
@@ -257,7 +258,8 @@ static std::string GetMsgFullNameWithNs(const Descriptor* desc, bool isInterface
     std::vector<std::string> parts;
     const Descriptor* cur = desc;
     while (cur) {
-        parts.push_back(GetArkTSSafeIdentifier(cur->name()));  // 拼接当前消息类型的名称
+        std::string name = isAlias ? GetArkTSSafeIdentifier(cur->name()) : StringViewToString(cur->name());
+        parts.push_back(name);  // 拼接当前消息类型的名称
         cur = cur->containing_type();  // 递归获取嵌套类型
     }
     std::reverse(parts.begin(), parts.end());  // 反转消息类型名称顺序
@@ -317,7 +319,7 @@ static std::string MapProtoScalarTypeToArkTS(const FieldDescriptor* field)
         case FieldDescriptor::TYPE_ENUM:
             return StringViewToString(ARKTS_TYPE_NUMBER);
         case FieldDescriptor::TYPE_MESSAGE:
-            return GetMsgFullNameWithNs(field->message_type());
+            return GetMsgFullNameWithNs(field->message_type(), false);
         default:
             return StringViewToString(ARKTS_TYPE_ESOBJECT);
     }
@@ -607,7 +609,7 @@ static std::string GetMsgLocalTypeUrl(const Descriptor* msg)
     // 检查是否为嵌套消息
     if (msg->containing_type() != nullptr) {
         // 如果是嵌套消息，则递归获取父消息的类型 URL
-        std::string parentTypeUrl = GetMsgFullNameWithNs(msg->containing_type(), false);
+        std::string parentTypeUrl = GetMsgFullNameWithNs(msg->containing_type(), false, false);
         return parentTypeUrl + "." + messageName;
     } else {
         // 如果是顶层消息
@@ -992,7 +994,7 @@ static void GenerateEncodeComment(PbFunNode* encodeFunc, std::string msgName)
     encodeFunc->AddComment("/**");
     encodeFunc->AddComment(" * Encodes the specified " + msgName + " message.");
     encodeFunc->AddComment(" * @param message " + msgName + " message or plain object to encode");
-    encodeFunc->AddComment(" * @returns ArrayBuffer");
+    encodeFunc->AddComment(" * @returns ArrayBuffer or undefined if encoding fails.");
     encodeFunc->AddComment(" */");
 }
 
@@ -1006,7 +1008,7 @@ static void GenerateDecodeComment(PbFunNode* decodeFunc, std::string msgName)
     decodeFunc->AddComment("/**");
     decodeFunc->AddComment(" * Decodes a " + msgName + " message from the buffer.");
     decodeFunc->AddComment(" * @param buffer buffer to decode from");
-    decodeFunc->AddComment(" * @returns " + std::string(INTERFACE_PREFIX) + msgName);
+    decodeFunc->AddComment(" * @returns " + msgName + " or undefined if decoding fails.");
     decodeFunc->AddComment(" */");
 }
 
@@ -1050,7 +1052,6 @@ static void GenerateToObjectComment(PbFunNode* toObjectFunc, std::string msgName
     toObjectFunc->AddComment(" * Creates a plain object from a " + msgName + " message. "
                                                            "Also converts values to other types if specified.");
     toObjectFunc->AddComment(" * @param message " + msgName);
-    toObjectFunc->AddComment(" * @param [options] Conversion options");
     toObjectFunc->AddComment(" * @returns Plain object");
     toObjectFunc->AddComment(" */");
 }
@@ -1295,12 +1296,15 @@ static void DealWithOptionalEnumField(PbClassNode* classNode, const FieldDescrip
 {
     std::string name = GetConvertName(StringViewToString(field->name()));
     std::string prefixedName = StringViewToString(FIELD_PREFIX) + name;
-
-    PbPropertyNode* propertyNode = classNode->AddProperty(prefixedName, StringViewToString(ENUM_TYPE), "private",
-                                                          true, "");
+    PbPropertyNode* propertyNode;
+    if (field->has_presence()) {
+        propertyNode = classNode->AddProperty(prefixedName, StringViewToString(ENUM_TYPE), "private", true, "");
+    } else {
+        propertyNode = classNode->AddProperty(prefixedName, StringViewToString(ENUM_TYPE), "private", true, defaultNum);
+    }
     GeneratePropertyComment(propertyNode, field);
 
-    PbFunNode* getFunc = classNode->AddMethod(name, StringViewToString(ENUM_TYPE) + " | undefined", "get");
+    PbFunNode* getFunc = classNode->AddMethod(name, StringViewToString(ENUM_TYPE), "get");
     GenerateGetterComment(getFunc, StringViewToString(field->name()));
     std::ostringstream getBody;
     getBody << "return this." << prefixedName << " === undefined ? " + defaultNum + " : this." << prefixedName << ";";
@@ -1468,7 +1472,7 @@ void Generator::GenerateOptionalField(PbClassNode* classNode, const FieldDescrip
         
         propertyNode = classNode->AddProperty(_name, type, "private", true, "");
         
-        PbFunNode* getFunc = classNode->AddMethod(name, type + " | undefined", "get");
+        PbFunNode* getFunc = classNode->AddMethod(name, type, "get");
         GenerateGetterComment(getFunc, StringViewToString(field->name()));
         std::ostringstream getBody;
         getBody << "return this." << _name << " === undefined ? " << DefaultValue(field) << " : this." <<
@@ -1549,9 +1553,7 @@ void Generator::GenerateCheckRequiredFields(PbClassNode* classNode, const Descri
     std::ostringstream checkRequiredFieldsBody;
     for (const auto* field : requiredFields) {
         std::string name = GetConvertName(StringViewToString(field->name()));
-        std::string accessName = GetFieldAccessName(field);
-        
-        checkRequiredFieldsBody << "if (" + param + "['" + accessName + "'] === undefined) {\n"
+        checkRequiredFieldsBody << "if (" + param + "['" + name + "'] === undefined) {\n"
                                 << "  throw new Error(\"Required field '" + name + "' is missing\");\n"
                                 << "}\n";
     }
@@ -1570,7 +1572,7 @@ void Generator::GenerateEncodeMethod(PbClassNode* classNode, const Descriptor* m
     std::string ifaceTypeName = GetInterfaceName(msg->name());
     std::string param = "message";
     
-    PbFunNode* encodeFunc = classNode->AddMethod("encode", StringViewToString(ARKTS_TYPE_ARRAYBUFFER),
+    PbFunNode* encodeFunc = classNode->AddMethod("encode", StringViewToString(ARKTS_TYPE_ARRAYBUFFER) + " | undefined",
                                                  "public static");
     GenerateEncodeComment(encodeFunc, StringViewToString(msg->name()));
     encodeFunc->AddParam(param, ifaceTypeName, false);
@@ -1916,31 +1918,14 @@ void Generator::GenerateDecodeMethod(PbClassNode* classNode, const Descriptor* m
                                      const std::vector<const FieldDescriptor*>& requiredFields) const
 {
     const std::string typeName = GetArkTSSafeIdentifier(msg->name());
-    const std::string interfaceType = GetInterfaceName(msg->name());
     std::string param = "buffer";
     
-    PbFunNode* decodeFunc = classNode->AddMethod("decode", interfaceType, "public static");
+    PbFunNode* decodeFunc = classNode->AddMethod("decode", typeName + " | undefined", "public static");
     GenerateDecodeComment(decodeFunc, StringViewToString(msg->name()));
     decodeFunc->AddParam(param, StringViewToString(ARKTS_TYPE_ARRAYBUFFER), false);
     
     std::ostringstream decodeBody;
-    decodeBody << "const plainObject: " + StringViewToString(ARKTS_TYPE_ESOBJECT) + " = decode(" + param + ", \"" +
-        GetMsgLocalTypeUrl(msg) + "\");\n";
-
-    // optional default value patch
-    for (int i = 0; i < msg->field_count(); ++i) {
-        const FieldDescriptor* field = msg->field(i);
-        if (field->is_optional() && field->has_default_value()) {
-            decodeBody << "if (plainObject['" + StringViewToString(field->name()) + "'] === undefined) {\n"
-                << "  plainObject['" + StringViewToString(field->name()) + "'] = " + DefaultValue(field) + ";\n"
-                << "}\n";
-        }
-    }
-
-    if (!requiredFields.empty()) {
-        decodeBody << "" + GetArkTSSafeIdentifier(msg->name()) + ".checkRequiredFields(plainObject);\n";
-    }
-    decodeBody << "return plainObject as " + interfaceType + ";\n";
+    decodeBody << "return decode(" + param + ", \"" + GetMsgLocalTypeUrl(msg) + "\") as " + typeName + ";\n";
     
     decodeFunc->SetBody(decodeBody.str());
 }
@@ -2199,12 +2184,10 @@ void Generator::GenerateToObjectMethod(PbClassNode* classNode, const Descriptor*
     const std::string messageType = GetArkTSSafeIdentifier(msg->name());
     std::string returnType = StringViewToString(ARKTS_TYPE_RECORD) + "<" + StringViewToString(ARKTS_TYPE_STRING) +
         ", " + StringViewToString(ARKTS_TYPE_ESOBJECT) + ">";
-    std::string inputParam1 = "message";
-    std::string inputParam2 = "options";
+    std::string inputParam = "message";
     PbFunNode* toObjectFunc = classNode->AddMethod("toObject", returnType, "public static");
     GenerateToObjectComment(toObjectFunc, StringViewToString(msg->name()));
-    toObjectFunc->AddParam(inputParam1, messageType, false);
-    toObjectFunc->AddParam(inputParam2, StringViewToString(ARKTS_TYPE_ESOBJECT), true);
+    toObjectFunc->AddParam(inputParam, messageType, false);
     
     std::ostringstream toObjectBody;
     std::string param = "res";
@@ -2213,34 +2196,16 @@ void Generator::GenerateToObjectMethod(PbClassNode* classNode, const Descriptor*
         const FieldDescriptor* field = msg->field(i);
         std::string fieldName = GetConvertName(StringViewToString(field->name()));
         if (field->is_optional() && field->has_presence()) {
-            toObjectBody << "if (" + inputParam1 + "." + ToCamelCase("has_" + fieldName) + "() === true) {\n";
-            toObjectBody << "  " + param + "['" + fieldName + "'] = " + inputParam1 + "." + fieldName + ";\n";
+            toObjectBody << "if (" + inputParam + "." + ToCamelCase("has_" + fieldName) + "() === true) {\n";
+            toObjectBody << "  " + param + "['" + fieldName + "'] = " + inputParam + "." + fieldName + ";\n";
             toObjectBody << "}\n";
         } else {
-            toObjectBody << (param + "['" + fieldName + "'] = " + inputParam1 + "." + fieldName + ";\n");
+            toObjectBody << (param + "['" + fieldName + "'] = " + inputParam + "." + fieldName + ";\n");
         }
     }
     toObjectBody << "return " + param + ";\n";
     
     toObjectFunc->SetBody(toObjectBody.str());
-}
-
-/**
- * 将当前消息对象转换为 Record<string, ESObject> 类型，可带选项
- * @param classNode
- * @param msg
- */
-void Generator::GenerateToJSONMethod(PbClassNode* classNode, const Descriptor* msg) const
-{
-    const std::string messageType = GetArkTSSafeIdentifier(msg->name());
-    std::string returnType = StringViewToString(ARKTS_TYPE_RECORD) + "<" + StringViewToString(ARKTS_TYPE_STRING) +
-        ", " + StringViewToString(ARKTS_TYPE_ESOBJECT) + ">";
-    PbFunNode* toJSONFunc = classNode->AddMethod("toJSON", returnType, "public");
-    
-    std::ostringstream toJSONBody;
-    toJSONBody << "return " + messageType + ".toObject(this, undefined);\n";
-    
-    toJSONFunc->SetBody(toJSONBody.str());
 }
 
 /**
@@ -2323,7 +2288,8 @@ static void GenerateOneOfGetAndSetAndHasMethod(PbClassNode* classNode, const One
         // 设置当前成员和 result
         if (field->enum_type()) {
             std::string enumValuesCondition = GetEnumValuesCondition(field, "value");
-            setBody << "if (" << enumValuesCondition << ") {\n" << "  throw new Error('invalid enum code');\n" << "}\n";
+            setBody << "if (value != undefined && " << enumValuesCondition << ") {\n" <<
+                "  throw new Error('invalid enum code');\n" << "}\n";
         }
         // 设置当前字段与 result 字段
         setBody << "this._" << name << " = " << param << ";\n";
@@ -2565,17 +2531,14 @@ void Generator::GenerateMessage(PbBaseNodeTree* parent, const Descriptor* msg) c
     
     DebugLog("-> [Message Generator] Phase 2-11: Generate toObject method");
     GenerateToObjectMethod(classNode, msg);
-    
-    DebugLog("-> [Message Generator] Phase 2-12: Generate toJSON method");
-    GenerateToJSONMethod(classNode, msg);
 
-    DebugLog("-> [Message Generator] Phase 2-13: Generate verify method");
+    DebugLog("-> [Message Generator] Phase 2-12: Generate verify method");
     GenerateVerifyMethod(classNode, msg);
 
-    DebugLog("-> [Message Generator] Phase 2-14: Generate getTypeUrl method");
+    DebugLog("-> [Message Generator] Phase 2-13: Generate getTypeUrl method");
     GenerateGetTypeUrlMethod(classNode, msg);
 
-    DebugLog("-> [Message Generator] Phase 2-15: Generate nested type");
+    DebugLog("-> [Message Generator] Phase 2-14: Generate nested type");
     GenerateNestedTypes(parent, msg);
 }
 
@@ -2674,10 +2637,12 @@ void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescripto
         root->AddText("  }\n");
         root->AddText("  class MessageOption {");
         root->AddText("    typeUrl: string;");
-        root->AddText("    clazz: ESObject;");
+        root->AddText("    createInstanceFunc: () => ESObject;");
         root->AddText("    option: GeneratorOption;\n");
-        root->AddText("    constructor(typeUrl: string, option: GeneratorOption) {");
-        root->AddText("      this.typeUrl = typeUrl;\n      this.option = option;");
+        root->AddText("    constructor(typeUrl: string, createInstanceFunc: () => ESObject, "
+                      "option: GeneratorOption) {");
+        root->AddText("      this.typeUrl = typeUrl;\n      this.createInstanceFunc = createInstanceFunc;\n      "
+                      "this.option = option;");
         root->AddText("    }");
         root->AddText("  }\n");
         root->AddText("  const options = [");
@@ -2685,11 +2650,18 @@ void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescripto
         std::string sendable = g_options.sendable ? "true" : "false";
         std::string namePattern = std::to_string(GeneratorOptions::DefaultPattern);
         for (const Descriptor* msg : allMessages) {
+            if (msg->options().map_entry()) {
+                continue; // 跳过 map_entry
+            }
             std::string typeUrl = GetMsgLocalTypeUrl(msg);
             std::vector<std::string> nameArray;
             std::vector<std::string> aliasArray;
             GenerateMsgFieldNameAndAliasArray(msg, nameArray, aliasArray);
-            root->AddText("    new MessageOption(\n      '" + typeUrl + "',\n      new GeneratorOption(\n        " +
+            root->AddText("    new MessageOption(\n      '" + typeUrl + "',\n"
+                          "      () => {\n"
+                          "        return new " + GetMsgFullNameWithNs(msg, false) + "();\n"
+                          "      },\n"
+                          "      new GeneratorOption(\n        " +
                           sendable + ",\n        " +
                           ConvertStringArrayToString(nameArray) + ",\n        " +
                           ConvertStringArrayToString(aliasArray) + "\n      )\n    ),");

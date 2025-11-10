@@ -20,16 +20,10 @@
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
     napi_property_descriptor desc[] = {
-        {"addFileDescriptor", nullptr, turbo_trans::turbo_trans_protobuf_util::AddFileDescriptor, nullptr, nullptr,
-         nullptr, napi_default, nullptr},
-        {"encode", nullptr, turbo_trans::turbo_trans_protobuf_util::Encode, nullptr, nullptr, nullptr, napi_default,
+        {"addFileDescriptor", nullptr, protobuf_upb::AddFileDescriptor, nullptr, nullptr, nullptr, napi_default,
          nullptr},
-        {"decode", nullptr, turbo_trans::turbo_trans_protobuf_util::Decode, nullptr, nullptr, nullptr, napi_default,
-         nullptr},
-        {"addFileDescriptorByUpb", nullptr, protobuf_upb::AddFileDescriptor, nullptr, nullptr, nullptr, napi_default,
-         nullptr},
-        {"encodeByUpb", nullptr, protobuf_upb::Encode, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"decodeByUpb", nullptr, protobuf_upb::Decode, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"encode", nullptr, protobuf_upb::Encode, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"decode", nullptr, protobuf_upb::Decode, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"addFileOption", nullptr, PBOption::AddFileOption, nullptr, nullptr, nullptr, napi_default, nullptr}};
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;

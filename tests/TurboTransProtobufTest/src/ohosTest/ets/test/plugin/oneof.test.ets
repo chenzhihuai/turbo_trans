@@ -79,8 +79,53 @@ export default function OneOfTest() {
       // TODO create 带参数
     })
 
-    it('EncodeAndDecodeTest', 0, () => {
-      // TODO 编码和解码
+    it('EncodeAndDecodeDefaultValueTest', 0, () => {
+      let oneofObject: oneof_test_pb3 = new oneof_test_pb3();
+      let buffer: ArrayBuffer;
+      let res: oneof_test_pb3;
+
+      buffer = oneof_test_pb3.encode(oneofObject)!;
+      res = oneof_test_pb3.decode(buffer)!;
+
+      expect(res.string_int32_0).assertEqual(oneofObject.string_int32_0);
+      expect(res.string_int32_1).assertEqual(oneofObject.string_int32_1);
+      expect(res.string_enum_0).assertEqual(oneofObject.string_enum_0);
+      expect(res.string_enum_1).assertEqual(oneofObject.string_enum_1);
+      expect(res.string_message_0).assertEqual(oneofObject.string_message_0);
+      expect(res.string_message_1).assertEqual(oneofObject.string_message_1);
+      expect(res.onlyone_0).assertEqual(oneofObject.onlyone_0);
+
+      expect(res.hasStringInt32_0()).assertEqual(false);
+      expect(res.hasStringInt32_1()).assertEqual(false);
+      expect(res.hasStringEnum_0()).assertEqual(false);
+      expect(res.hasStringEnum_1()).assertEqual(false);
+      expect(res.hasStringMessage_0()).assertEqual(false);
+      expect(res.hasStringMessage_1()).assertEqual(false);
+      expect(res.hasOnlyone_0()).assertEqual(false);
+    })
+
+    it('EncodeAndDecodeChangeValueTest', 0, () => {
+      let oneofObject: oneof_test_pb3 = new oneof_test_pb3();
+      let buffer: ArrayBuffer;
+      let res: oneof_test_pb3;
+
+      oneofObject.string_int32_1 = 123;
+      oneofObject.string_enum_1 = 2;
+      let string_message_1 = new oneof_test_pb3_message();
+      string_message_1.content = 'content';
+      oneofObject.string_message_1 = string_message_1;
+      oneofObject.onlyone_0 = 'abc';
+
+      buffer = oneof_test_pb3.encode(oneofObject)!;
+      res = oneof_test_pb3.decode(buffer)!;
+
+      expect(res.string_int32_0).assertEqual(oneofObject.string_int32_0);
+      expect(res.string_int32_1).assertEqual(oneofObject.string_int32_1);
+      expect(res.string_enum_0).assertEqual(oneofObject.string_enum_0);
+      expect(res.string_enum_1).assertEqual(oneofObject.string_enum_1);
+      expect(res.string_message_0).assertEqual(oneofObject.string_message_0);
+      expect(res.string_message_1?.content).assertEqual(oneofObject.string_message_1.content);
+      expect(res.onlyone_0).assertEqual(oneofObject.onlyone_0);
     })
 
     it('GetterAndSetterTest', 0, () => {
@@ -121,7 +166,7 @@ export default function OneOfTest() {
       expect(oneofObject.string_message).assertEqual(str);
       expect(oneofObject.hasStringMessage_0()).assertEqual(true);
       expect(oneofObject.hasStringMessage_1()).assertEqual(false);
-      let message: Ioneof_test_pb3_message = new oneof_test_pb3_message();
+      let message: oneof_test_pb3_message = new oneof_test_pb3_message();
       oneofObject.string_message_1 = message;
       expect(oneofObject.string_message_0).assertEqual(undefined);
       expect(oneofObject.string_message_1).assertEqual(message);
@@ -147,46 +192,12 @@ export default function OneOfTest() {
       oneofObject.string_int32_0 = str;
       let enumValue = 1;
       oneofObject.string_enum_1 = enumValue;
-      let message: Ioneof_test_pb3_message = new oneof_test_pb3_message();
+      let message: oneof_test_pb3_message = new oneof_test_pb3_message();
       let messageContent = 'key';
       message.content = messageContent;
       oneofObject.string_message_1 = message;
 
       object = oneof_test_pb3.toObject(oneofObject);
-      expect(object['string_int32_0']).assertEqual(str);
-      expect(object['string_int32_1']).assertEqual(undefined);
-      expect(object['string_int32']).assertEqual(undefined);
-      expect(object['string_enum_0']).assertEqual(undefined);
-      expect(object['string_enum_1']).assertEqual(enumValue);
-      expect(object['string_enum']).assertEqual(undefined);
-      expect(object['string_message_0']).assertEqual(undefined);
-      expect(object['string_message_1']['content']).assertEqual(messageContent);
-      expect(object['string_message']).assertEqual(undefined);
-    })
-
-    it('toJSONTest', 0, () => {
-      let oneofObject: oneof_test_pb3 = new oneof_test_pb3();
-      let object: Record<string, ESObject> = oneofObject.toJSON();
-      expect(object['string_int32']).assertEqual(undefined);
-      expect(object['string_int32_0']).assertEqual(undefined);
-      expect(object['string_int32_1']).assertEqual(undefined);
-      expect(object['string_enum']).assertEqual(undefined);
-      expect(object['string_enum_0']).assertEqual(undefined);
-      expect(object['string_enum_1']).assertEqual(undefined);
-      expect(object['string_message']).assertEqual(undefined);
-      expect(object['string_message_0']).assertEqual(undefined);
-      expect(object['string_message_1']).assertEqual(undefined);
-
-      let str = 'abc';
-      oneofObject.string_int32_0 = str;
-      let enumValue = 1;
-      oneofObject.string_enum_1 = enumValue;
-      let message: Ioneof_test_pb3_message = new oneof_test_pb3_message();
-      let messageContent = 'key';
-      message.content = messageContent;
-      oneofObject.string_message_1 = message;
-
-      object = oneofObject.toJSON();
       expect(object['string_int32_0']).assertEqual(str);
       expect(object['string_int32_1']).assertEqual(undefined);
       expect(object['string_int32']).assertEqual(undefined);

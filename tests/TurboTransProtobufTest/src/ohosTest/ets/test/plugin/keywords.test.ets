@@ -52,5 +52,39 @@ export default function KeyWordsTest() {
       let classObject1: string.PB_PB_string = new string.PB_PB_string();
       expect(classObject1.string).assertEqual('');
     })
+
+    it('EncodeAndDecodeDefaultValueTest', 0, () => {
+      let classObject: string.PB_string = new string.PB_string();
+      let buffer: ArrayBuffer;
+      let res: string.PB_string;
+
+      buffer = string.PB_string.encode(classObject)!;
+      res = string.PB_string.decode(buffer)!;
+
+      expect(res.string).assertEqual(classObject.string);
+      expect(res.outer_message?.content).assertEqual(classObject.outer_message.content);
+      expect(res.inner_message?.content).assertEqual(classObject.inner_message.content);
+    })
+
+    it('EncodeAndDecodeChangeValueTest', 0, () => {
+      let classObject: string.PB_string = new string.PB_string();
+      let buffer: ArrayBuffer;
+      let res: string.PB_string;
+
+      classObject.string = 'abc';
+      let outer_message = classObject.outer_message;
+      outer_message.content = 'outer';
+      classObject.outer_message = outer_message;
+      let inner_message = classObject.inner_message;
+      inner_message.content = 'inner';
+      classObject.inner_message = inner_message;
+
+      buffer = string.PB_string.encode(classObject)!;
+      res = string.PB_string.decode(buffer)!;
+
+      expect(res.string).assertEqual(classObject.string);
+      expect(res.outer_message?.content).assertEqual(classObject.outer_message.content);
+      expect(res.inner_message?.content).assertEqual(classObject.inner_message.content);
+    })
   })
 }

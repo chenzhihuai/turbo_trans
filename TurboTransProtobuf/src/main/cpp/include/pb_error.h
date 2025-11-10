@@ -35,7 +35,8 @@ typedef enum PBErrorCode {
     MESSAGE_CREATION_FAILED = 32,    // 7032
     REQUIRED_FIELD_MISSING = 33,     // 7033
     BIGINT_OUT_OF_RANGE = 34,        // 7034
-    DECODE_CREATE_OBJECT_ERROR = 35, // 7035
+    NUMBER_OUT_OF_RANGE = 35,        // 7035
+    DECODE_CREATE_OBJECT_ERROR = 36, // 7036
     ENCODE_ERROR = 100,              // 7100
     DECODE_ERROR = 101,              // 7101
     UPB_MESSAGE_NEW_ERROR = 102,     // 7102
@@ -76,6 +77,7 @@ typedef enum PBErrorCode {
     { MESSAGE_CREATION_FAILED, "Failed to create message from MiniTable." },\
     { REQUIRED_FIELD_MISSING, "Required field is missing, missing field: %{public}s" },\
     { BIGINT_OUT_OF_RANGE, "BigInt value out of int64/uint64 range. field: %{public}s" },\
+    { NUMBER_OUT_OF_RANGE, "Number value out of int32/uint32 range. field: %{public}s" },\
     { DECODE_CREATE_OBJECT_ERROR, "Create Object failed,error is %{public}s, type url is %{public}s." },\
     { ENCODE_ERROR, "upb encode error ,error code is %{public}d,error message is %{public}s, type url is %{public}s" },\
     { DECODE_ERROR, "upb decode error ,error code is %{public}d,error message is %{public}s, type url is %{public}s" },\

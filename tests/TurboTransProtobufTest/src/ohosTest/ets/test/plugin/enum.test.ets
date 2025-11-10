@@ -65,8 +65,37 @@ export default function EnumTest() {
       // TODO create 带参数
     })
 
-    it('EncodeAndDecodeTest', 0, () => {
-      // TODO 编码和解码
+    it('EncodeAndDecodeDefaultValueTest', 0, () => {
+      let enumObject: enum_test_pb3 = new enum_test_pb3();
+      let buffer: ArrayBuffer;
+      let res: enum_test_pb3;
+
+      buffer = enum_test_pb3.encode(enumObject)!;
+      res = enum_test_pb3.decode(buffer)!;
+
+      expect(res.singular_integer_enum).assertEqual(enumObject.singular_integer_enum);
+      expect(res.optional_integer_enum).assertEqual(enumObject.optional_integer_enum);
+      expect(res.repeated_integer_enum.length).assertEqual(enumObject.repeated_integer_enum.length);
+      expect(res.inner_enum_).assertEqual(enumObject.inner_enum_);
+    })
+
+    it('EncodeAndDecodeChangeValueTest', 0, () => {
+      let enumObject: enum_test_pb3 = new enum_test_pb3();
+      let buffer: ArrayBuffer;
+      let res: enum_test_pb3;
+
+      enumObject.singular_integer_enum = 2;
+      enumObject.optional_integer_enum = 1;
+      enumObject.repeated_integer_enum = [1, 2, 0];
+      enumObject.inner_enum_ = 0;
+
+      buffer = enum_test_pb3.encode(enumObject)!;
+      res = enum_test_pb3.decode(buffer)!;
+
+      expect(res.singular_integer_enum).assertEqual(enumObject.singular_integer_enum);
+      expect(res.optional_integer_enum).assertEqual(enumObject.optional_integer_enum);
+      expect(res.repeated_integer_enum.length).assertEqual(enumObject.repeated_integer_enum.length);
+      expect(res.inner_enum_).assertEqual(enumObject.inner_enum_);
     })
 
     it('GetterAndSetterTest', 0, () => {
@@ -154,39 +183,6 @@ export default function EnumTest() {
       enumObject1.required_integer_enum = 2;
 
       object1 = enum_test_pb2.toObject(enumObject1);
-      expect(object1['required_integer_enum']).assertEqual(2);
-    })
-
-    it('toJSONTest', 0, () => {
-      let enumObject: enum_test_pb3 = new enum_test_pb3();
-      let object: Record<string, ESObject> = enumObject.toJSON();
-      expect(object['singular_integer_enum']).assertEqual(0);
-      expect(object['optional_integer_enum']).assertEqual(undefined);
-      expect(object['repeated_integer_enum'].length).assertEqual(0);
-      expect(object['inner_enum_']).assertEqual(0);
-
-      enumObject.singular_integer_enum = 2;
-      enumObject.optional_integer_enum = 1;
-      let enumArray = [1, 2];
-      enumObject.repeated_integer_enum = enumArray;
-      enumObject.inner_enum_ = 3;
-
-      object = enumObject.toJSON();
-      expect(object['singular_integer_enum']).assertEqual(2);
-      expect(object['optional_integer_enum']).assertEqual(1);
-      expect(object['repeated_integer_enum'].length).assertEqual(enumArray.length);
-      for (let i = 0; i < object['repeated_integer_enum'].length; i++) {
-        expect(object['repeated_integer_enum'][i]).assertEqual(enumArray[i]);
-      }
-      expect(object['inner_enum_']).assertEqual(3);
-
-      let enumObject1: enum_test_pb2 = new enum_test_pb2();
-      let object1: Record<string, ESObject> = enumObject1.toJSON();
-      expect(object1['required_integer_enum']).assertEqual(0);
-
-      enumObject1.required_integer_enum = 2;
-
-      object1 = enumObject1.toJSON();
       expect(object1['required_integer_enum']).assertEqual(2);
     })
 

@@ -151,18 +151,21 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
         return undefined;
     }
     
-    napi_value result;
+    napi_value result = nullptr;
     void *buffer;
     napi_create_arraybuffer(env, encodedSize, &buffer, &result);
-    upb_Arena_Free(arena);
+    if (result == undefined) {
+        upb_Arena_Free(arena);
+        return undefined;
+    }
     if (buffer != nullptr) {
         if (memcpy_s(buffer, encodedSize, encodedData, encodedSize) != EOK) {
             free(buffer);
             return undefined;
         }
-        return result;
     }
-    return undefined;
+    upb_Arena_Free(arena);
+    return result;
 }
 
 /**

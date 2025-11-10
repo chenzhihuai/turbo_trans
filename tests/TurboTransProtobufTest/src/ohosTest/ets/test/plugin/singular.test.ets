@@ -58,6 +58,46 @@ export default function SingularTest() {
       // TODO create 带参数
     })
 
+    it('EncodeAndDecodeDefaultValueTest', 0, () => {
+      let singularObject: singular_test_pb3 = new singular_test_pb3();
+      let buffer: ArrayBuffer;
+      let res: singular_test_pb3;
+
+      buffer = singular_test_pb3.encode(singularObject)!;
+      res = singular_test_pb3.decode(buffer)!;
+
+      expect(res.singular_string_no_default).assertEqual(singularObject.singular_string_no_default);
+      expect(Uint8ArrayToString(res.singular_bytes_no_default!))
+        .assertEqual(Uint8ArrayToString(singularObject.singular_bytes_no_default!));
+      expect(res.singular_enum_no_default).assertEqual(singularObject.singular_enum_no_default);
+      expect(res.singular_message!.content).assertEqual(singularObject.singular_message.content);
+      expect(res.singular_int64_no_default).assertEqual(singularObject.singular_int64_no_default);
+    })
+
+    it('EncodeAndDecodeChangeValueTest', 0, () => {
+      let singularObject: singular_test_pb3 = new singular_test_pb3();
+      let buffer: ArrayBuffer;
+      let res: singular_test_pb3;
+
+      singularObject.singular_string_no_default = '111';
+      singularObject.singular_bytes_no_default = new Uint8Array([123, 201]);
+      singularObject.singular_enum_no_default = 1;
+      let singularNestedObject: singular_test_pb3_message = new singular_test_pb3_message();
+      singularNestedObject.content = 'str';
+      singularObject.singular_message = singularNestedObject;
+      singularObject.singular_int64_no_default = 123;
+
+      buffer = singular_test_pb3.encode(singularObject)!;
+      res = singular_test_pb3.decode(buffer)!;
+
+      expect(res.singular_string_no_default).assertEqual(singularObject.singular_string_no_default);
+      expect(Uint8ArrayToString(res.singular_bytes_no_default!))
+        .assertEqual(Uint8ArrayToString(singularObject.singular_bytes_no_default));
+      expect(res.singular_enum_no_default).assertEqual(singularObject.singular_enum_no_default);
+      expect(res.singular_message!.content).assertEqual(singularObject.singular_message.content);
+      expect(res.singular_int64_no_default).assertEqual(singularObject.singular_int64_no_default);
+    })
+
     it('EncodeAndDecodeTest', 0, () => {
       let res = getRepeatedTestPb3EncodeRes()
     })
@@ -83,32 +123,6 @@ export default function SingularTest() {
       expect(object['singular_string_no_default']).assertEqual('111');
       expect(Uint8ArrayToString(object['singular_bytes_no_default']))
         .assertEqual(Uint8ArrayToString(new Uint8Array([123, 201])));
-      expect(object['singular_enum_no_default']).assertEqual(1);
-      expect(object['singular_message']['content']).assertEqual('str');
-      expect(object['singular_int64_no_default']).assertEqual(123n);
-    })
-
-    it('toJSONTest', 0, () => {
-      let singularObject: singular_test_pb3 = new singular_test_pb3();
-      let object: Record<string, ESObject> = singularObject.toJSON();
-      expect(object['singular_string_no_default']).assertEqual('');
-      expect(object['singular_bytes_no_default'].length).assertEqual(0);
-      expect(object['singular_enum_no_default']).assertEqual(0);
-      expect(object['singular_message']).assertEqual(undefined);
-      expect(object['singular_int64_no_default']).assertEqual(0);
-
-      let uint8Array = new Uint8Array([123, 201]);
-      singularObject.singular_string_no_default = '111';
-      singularObject.singular_bytes_no_default = uint8Array;
-      singularObject.singular_enum_no_default = 1;
-      let singularNestedObject: singular_test_pb3_message = new singular_test_pb3_message();
-      singularNestedObject.content = 'str';
-      singularObject.singular_message = singularNestedObject;
-      singularObject.singular_int64_no_default = 123n;
-
-      object = singularObject.toJSON();
-      expect(object['singular_string_no_default']).assertEqual('111');
-      expect(Uint8ArrayToString(object['singular_bytes_no_default'])).assertEqual(Uint8ArrayToString(uint8Array));
       expect(object['singular_enum_no_default']).assertEqual(1);
       expect(object['singular_message']['content']).assertEqual('str');
       expect(object['singular_int64_no_default']).assertEqual(123n);
