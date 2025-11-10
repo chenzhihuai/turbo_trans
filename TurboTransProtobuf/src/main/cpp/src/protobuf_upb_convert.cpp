@@ -22,9 +22,27 @@
 #include "securec.h"
 #include "protobuf_upb_convert.h"
 
+#define MAP_KEY_VALUE_PARA_LEN 2
+
 using namespace protobuf_upb_convert;
 
 static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context);
+static bool JSObjectToUpbScalarField(napi_env env, napi_value fieldVal, const FieldContext& context);
+
+typedef struct MapFieldDefContext {
+    upb_FieldType fieldType;
+    upb_CType cType;
+    const upb_FieldDef* fieldDef;
+    const upb_MiniTable* miniTable;
+    const upb_MiniTableField* miniTableField;
+} MapFieldDefContext;
+
+typedef struct MapIteratorInfo {
+    napi_value iterator;
+    napi_value getFun;
+    napi_value nextFun;
+    napi_value nextResult;
+} MapIteratorInfo;
 
 // -----------------------------------------------------------------------------------------------------------------
 // js -> upb
@@ -404,6 +422,78 @@ static bool JSArrayToUpbRepeatedField(napi_env env, napi_value fieldVal, const F
     return true;
 }
 
+bool GetFieldDefInfoByMsgDef(const upb_MessageDef* msgDef, const size_t index, MapFieldDefContext& fieldInfo)
+{
+    fieldInfo.miniTable = upb_MessageDef_MiniTable(msgDef);
+    if (fieldInfo.miniTable == nullptr) {
+        return false;
+    }
+    size_t field_count = upb_MiniTable_FieldCount(fieldInfo.miniTable);
+    if (index >= field_count) {
+        return false;
+    }
+    fieldInfo.miniTableField = upb_MiniTable_GetFieldByIndex(fieldInfo.miniTable, index);
+    if (fieldInfo.miniTableField == nullptr) {
+        return false;
+    }
+    uint32_t field_number = upb_MiniTableField_Number(fieldInfo.miniTableField);
+    fieldInfo.fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, field_number);
+    if (fieldInfo.fieldDef == nullptr) {
+        return false;
+    }
+    fieldInfo.fieldType = upb_MiniTableField_Type(fieldInfo.miniTableField);
+    fieldInfo.cType= GetUpbCTypeFromUpbFieldType(fieldInfo.fieldType);
+    
+    return true;
+}
+
+static bool NextDone(napi_env env, napi_value nextResult)
+{
+    napi_value done = nullptr;
+    napi_get_named_property(env, nextResult, "done", &done);
+    bool isDone = false;
+    napi_get_value_bool(env, done, &isDone);
+    return isDone;
+}
+
+static bool GetMapIteratorInfo(napi_env env, napi_value fieldVal, MapIteratorInfo& itInfo)
+{
+    napi_value keyFun = nullptr;
+    napi_value iterableIterator = nullptr;
+    napi_status status = napi_get_named_property(env, fieldVal, "keys", &keyFun);
+    if (status != napi_ok) {
+        return false;
+    }
+    status = napi_call_function(env, fieldVal, keyFun, 0, nullptr, &iterableIterator);
+    if (status != napi_ok) {
+        return false;
+    }
+
+    napi_value getFun = nullptr;
+    status = napi_get_named_property(env, fieldVal, "get", &getFun);
+    if (status != napi_ok) {
+        return false;
+    }
+
+    napi_value nextFun = nullptr;
+    napi_value nextResult = nullptr;
+    status = napi_get_named_property(env, iterableIterator, "next", &nextFun);
+    if (status != napi_ok) {
+        return false;
+    }
+    status = napi_call_function(env, iterableIterator, nextFun, 0, nullptr, &nextResult);
+    if (status != napi_ok) {
+        return false;
+    }
+
+    itInfo.iterator = iterableIterator;
+    itInfo.getFun = getFun;
+    itInfo.nextFun = nextFun;
+    itInfo.nextResult = nextResult;
+
+    return true;
+}
+
 /**
  * js map -> upb map
  * @param env
@@ -413,10 +503,52 @@ static bool JSArrayToUpbRepeatedField(napi_env env, napi_value fieldVal, const F
  */
 static bool JSMapToUpbMapField(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
-    // TODO map 类型处理
+    const upb_MessageDef* msgDef = upb_FieldDef_MessageSubDef(context.fieldDef);
+    if (msgDef == nullptr) {
+        return false;
+    }
+    MapFieldDefContext keyFieldInfo;
+    MapFieldDefContext vluFieldInfo;
+    if (!GetFieldDefInfoByMsgDef(msgDef, 0, keyFieldInfo) ||
+        !GetFieldDefInfoByMsgDef(msgDef, 1, vluFieldInfo)) {
+        return false;
+    }
+    MapIteratorInfo itInfo;
+    memset_s(&itInfo, sizeof(MapIteratorInfo), 0, sizeof(MapIteratorInfo));
+    if (!GetMapIteratorInfo(env, fieldVal, itInfo)) {
+        return false;
+    }
+    upb_Map* mapData = upb_Map_New(context.arena, keyFieldInfo.cType, vluFieldInfo.cType);
+    if (mapData == nullptr) {
+        LOGE("Map js to message, create upb map failed.");
+        return false;
+    }
+    while (!NextDone(env, itInfo.nextResult)) {
+        napi_value napiKey = nullptr;
+        if (napi_get_named_property(env, itInfo.nextResult, "value", &napiKey) != napi_ok) {
+            return false;
+        }
+        napi_value napiValue = nullptr;
+        if (napi_call_function(env, fieldVal, itInfo.getFun, 1, &napiKey, &napiValue) != napi_ok) {
+            return false;
+        }
+        upb_MessageValue keyMsgValue, vluMsgValue;
+        bool keyStatus = JSArrayToUpbRepeatedFieldElement(env, napiKey, keyFieldInfo.fieldType, keyMsgValue,
+                                                          {nullptr, nullptr, keyFieldInfo.fieldDef, context.arena, nullptr, ""});
+        bool vluStatus = JSArrayToUpbRepeatedFieldElement(env, napiValue, vluFieldInfo.fieldType, vluMsgValue,
+                                                          {nullptr, nullptr, vluFieldInfo.fieldDef, context.arena, nullptr, ""});
+        if (keyStatus && vluStatus) {
+            upb_Map_Set(mapData, keyMsgValue, vluMsgValue, context.arena);
+        }
+        if (napi_call_function(env, itInfo.iterator, itInfo.nextFun, 0, nullptr, &itInfo.nextResult) != napi_ok) {
+            return false;
+        }
+    }
+    upb_MessageValue new_value = {.map_val = mapData};
+    upb_Message_SetBaseField(context.msg, context.field, &new_value);
+
     return true;
 }
-
 
 /**
  * js basic field -> upb basic field
@@ -762,8 +894,46 @@ static napi_value UpbRepeatedFieldToJSArray(napi_env env, const FieldContext& co
  */
 static napi_value UpbMapFieldToJSMap(napi_env env, const FieldContext& context)
 {
-    // TODO map 类型
-    return nullptr;
+    napi_value napiMapInfo = nullptr;
+    if (napi_get_named_property(env, context.obj, context.filedAlias.c_str(), &napiMapInfo) != napi_ok) {
+        return nullptr;
+    }
+    napi_value napiSetFun = nullptr;
+    if (napi_get_named_property(env, napiMapInfo, "set", &napiSetFun) != napi_ok) {
+        return nullptr;
+    }    
+    const upb_MessageDef* msgDef = upb_FieldDef_MessageSubDef(context.fieldDef);
+    if (msgDef == nullptr) {
+        return nullptr;
+    }
+    MapFieldDefContext keyFieldInfo;
+    MapFieldDefContext vluFieldInfo; 
+    if (!GetFieldDefInfoByMsgDef(msgDef, 0, keyFieldInfo) ||
+        !GetFieldDefInfoByMsgDef(msgDef, 1, vluFieldInfo)) {
+        return nullptr;
+    }    
+    const upb_Map* mapData = upb_Message_GetMap(context.msg, context.field);
+    if (mapData == nullptr) {
+        LOGE("Map message to js, get upb map failed.");
+        return nullptr;
+    }
+    size_t iter = kUpb_Map_Begin;
+    while (upb_MapIterator_Next(mapData, &iter)) {
+        upb_MessageValue key = upb_MapIterator_Key(mapData, iter);
+        upb_MessageValue val = upb_MapIterator_Value(mapData, iter);
+        napi_value napiKey = HandleRepeatedFieldElement(env, keyFieldInfo.miniTableField,
+                                                        keyFieldInfo.fieldDef, key, context.arena);
+        if (napiKey == nullptr) { // no permit
+            return nullptr;
+        }
+        napi_value napiValue = HandleRepeatedFieldElement(env, vluFieldInfo.miniTableField,
+                                                          vluFieldInfo.fieldDef, val, context.arena);
+        napi_value argv[MAP_KEY_VALUE_PARA_LEN] = {napiKey, napiValue};
+        if (napi_call_function(env, napiMapInfo, napiSetFun, MAP_KEY_VALUE_PARA_LEN, argv, nullptr) != napi_ok) {
+            return nullptr;
+        }
+    }
+    return napiMapInfo;
 }
 
 static napi_value HandleSendableBytesFieldToJs(napi_env env, const upb_Message* msg, const upb_MiniTableField* field)
