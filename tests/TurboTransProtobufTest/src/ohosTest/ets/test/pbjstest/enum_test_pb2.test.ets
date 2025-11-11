@@ -1,4 +1,4 @@
-import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, unexpect } from '@ohos/hypium';
+import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { Ienum_test_pb2, enum_test_pb2 as arkts_enum_test_pb2, enum_test_pb2_enum as arkts_enum_test_pb2_enum } from './protofile/ArkTS/enum_test_pb2';
 import { enum_test_pb2 as pbjs_enum_test_pb2, enum_test_pb2_enum as pbjs_enum_test_pb2_enum } from './protofile/pbjs/pbjs';
 import { loadDataToArrayBuffer } from './utils/DataLoaderUtil';
@@ -57,10 +57,15 @@ export default function EnumTestPb2ProtobufTest() {
       let fileData: Uint8Array = pbjs_enum_test_pb2.encode(expectedEnum).finish();
 
       // 步骤2：反序列化
-      let deserializedIenum: Ienum_test_pb2;
+      let deserializedEnum: arkts_enum_test_pb2 = new arkts_enum_test_pb2();
 
       try {
-        deserializedIenum = arkts_enum_test_pb2.decode(fileData.buffer as ArrayBuffer);
+        const object = arkts_enum_test_pb2.decode(fileData.buffer as ArrayBuffer);
+        if(object !== undefined){
+          deserializedEnum = object;
+        } else {
+          throw Error("Error: enum decode return undefined");
+        }
         console.log('Protobuf 反序列化成功');
       } catch (error) {
         console.error('Protobuf 反序列化失败:', error);
@@ -72,7 +77,7 @@ export default function EnumTestPb2ProtobufTest() {
       // 步骤4：比较反序列化结果与预期值
       console.log('=== 开始数据比较 ===');
 
-      expect(deserializedEnum.requiredIntegerEnum).assertEqual(expectedEnum.requiredIntegerEnum);
+      expect(deserializedEnum.required_integer_enum).assertEqual(expectedEnum.requiredIntegerEnum);
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
     })
@@ -86,9 +91,9 @@ export default function EnumTestPb2ProtobufTest() {
 
       console.log('测试数据创建完成');
 
-      let pbjsSerializedData: ArrayBuffer;
+      let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_enum_test_pb2.encode(pbjsEnum);
+        pbjsSerializedData = pbjs_enum_test_pb2.encode(pbjsEnum).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);
@@ -97,13 +102,18 @@ export default function EnumTestPb2ProtobufTest() {
 
       // arkts序列化
       let arktsEnum: arkts_enum_test_pb2 = new arkts_enum_test_pb2();
-      arktsEnum.requiredIntegerEnum = arkts_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+      arktsEnum.required_integer_enum = arkts_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 
       console.log('测试数据创建完成');
 
-      let arktsSerializedData: ArrayBuffer;
+      let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        arktsSerializedData = arkts_enum_test_pb2.encode(arktsEnum);
+        const data = arkts_enum_test_pb2.encode(arktsEnum);
+        if(data !== undefined){
+          arktsSerializedData = data;
+        } else {
+          throw Error("Error: enum encode return undefined");
+        }
         console.log(`序列化成功，数据长度: ${arktsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);

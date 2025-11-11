@@ -1,4 +1,4 @@
-import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, unexpect } from '@ohos/hypium';
+import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { Ienum_test_pb3, enum_test_pb3 as arkts_enum_test_pb3, enum_test_pb3_enum as arkts_enum_test_pb3_enum } from './protofile/ArkTS/enum_test_pb3';
 import { enum_test_pb3 as pbjs_enum_test_pb3, enum_test_pb3_enum as pbjs_enum_test_pb3_enum } from './protofile/pbjs/pbjs';
 import { loadDataToArrayBuffer } from './utils/DataLoaderUtil';
@@ -52,18 +52,17 @@ export default function EnumTestPb3ProtobufTest() {
       let expectedEnum: pbjs_enum_test_pb3 = new pbjs_enum_test_pb3();
       expectedEnum.singularIntegerEnum = pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
       expectedEnum.optionalIntegerEnum = pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
-      let enumArray = new Number([
+      expectedEnum.repeatedIntegerEnum = [
         pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_UNKNOWN,
         pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE,
         pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE
-      ]);
-      expectedEnum.repeatedIntegerEnum = enumArray;
+      ];
       expectedEnum.innerEnum_ = pbjs_enum_test_pb3.inner_enum.inner_enum_ACTIVE;
 
       let fileData: Uint8Array = pbjs_enum_test_pb3.encode(expectedEnum).finish();
 
       // 步骤2：反序列化
-      let deserializedIenum: Ienum_test_pb3;
+      let deserializedIenum: Ienum_test_pb3 = new arkts_enum_test_pb3();
 
       try {
         deserializedIenum = arkts_enum_test_pb3.decode(fileData.buffer as ArrayBuffer);
@@ -78,13 +77,13 @@ export default function EnumTestPb3ProtobufTest() {
       console.log('=== 开始数据比较 ===');
 
       // singularIntegerEnum
-      expect(deserializedEnum.singularIntegerEnum).assertEqual(expectedEnum.singularIntegerEnum);
+      expect(deserializedEnum.singular_integer_enum).assertEqual(expectedEnum.singularIntegerEnum);
 
       // optionalIntegerEnum
-      expect(deserializedEnum.optionalIntegerEnum).assertEqual(expectedEnum.optionalIntegerEnum);
+      expect(deserializedEnum.optional_integer_enum).assertEqual(expectedEnum.optionalIntegerEnum);
 
       // repeatedIntegerEnum
-      const deserializedRepeatedEnum = deserializedEnum.repeatedIntegerEnum as number[];
+      const deserializedRepeatedEnum = deserializedEnum.repeated_integer_enum as number[];
       const expectedRepeatedEnum = expectedEnum.repeatedIntegerEnum as number[];
       expect(deserializedRepeatedEnum.length).assertEqual(expectedRepeatedEnum.length);
       for (let i = 0; i < deserializedRepeatedEnum.length; i++) {
@@ -92,7 +91,7 @@ export default function EnumTestPb3ProtobufTest() {
       }
 
       // innerEnum_
-      expect(deserializedEnum.innerEnum_).assertEqual(expectedEnum.innerEnum_);
+      expect(deserializedEnum.inner_enum_).assertEqual(expectedEnum.innerEnum_);
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
     })
@@ -113,9 +112,9 @@ export default function EnumTestPb3ProtobufTest() {
 
       console.log('测试数据创建完成');
 
-      let pbjsSerializedData: ArrayBuffer;
+      let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_enum_test_pb3.encode(pbjsEnum);
+        pbjsSerializedData = pbjs_enum_test_pb3.encode(pbjsEnum).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);
@@ -124,20 +123,25 @@ export default function EnumTestPb3ProtobufTest() {
 
       // arkts序列化
       let arktsEnum: arkts_enum_test_pb3 = new arkts_enum_test_pb3();
-      arktsEnum.singularIntegerEnum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
-      arktsEnum.optionalIntegerEnum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
-      arktsEnum.repeatedIntegerEnum = [
+      arktsEnum.singular_integer_enum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
+      arktsEnum.optional_integer_enum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
+      arktsEnum.repeated_integer_enum = [
         arkts_enum_test_pb3_enum.ENUM_TEST_PB3_UNKNOWN,
         arkts_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE,
         arkts_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE
       ];
-      arktsEnum.innerEnum_ = arkts_enum_test_pb3.inner_enum.inner_enum_ACTIVE;
+      arktsEnum.inner_enum_ = arkts_enum_test_pb3.inner_enum.inner_enum_ACTIVE;
 
       console.log('测试数据创建完成');
 
-      let arktsSerializedData: ArrayBuffer;
+      let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        arktsSerializedData = arkts_enum_test_pb2.encode(arktsEnum);
+        const data = arkts_enum_test_pb3.encode(arktsEnum);
+        if(data !== undefined){
+          arktsSerializedData = data;
+        } else {
+          throw Error("Error: enum encode return undefined");
+        }
         console.log(`序列化成功，数据长度: ${arktsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);
@@ -145,13 +149,13 @@ export default function EnumTestPb3ProtobufTest() {
       }
 
       // 比较16进制
-      expect(getHexString(new Uint8Array(serializedData))).assertEqual(getHexString(new Uint8Array(fileData)));
+      expect(getHexString(new Uint8Array(pbjsSerializedData))).assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
 
       // 比较10进制
-      expect(getDecimalString(new Uint8Array(serializedData))).assertEqual(getDecimalString(new Uint8Array(fileData)));
+      expect(getDecimalString(new Uint8Array(pbjsSerializedData))).assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
 
       // 比较校验和
-      expect(validateUint8Array(new Uint8Array(serializedData))).assertEqual(validateUint8Array(new Uint8Array(fileData)));
+      expect(validateUint8Array(new Uint8Array(pbjsSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
 
     })
   })
