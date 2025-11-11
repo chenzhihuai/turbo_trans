@@ -50,11 +50,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -62,6 +63,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'required_test_pb2_message',
+      () => {
+        return new required_test_pb2_message();
+      },
       new GeneratorOption(
         true,
         ['content'],
@@ -70,6 +74,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'required_test_pb2',
+      () => {
+        return new required_test_pb2();
+      },
       new GeneratorOption(
         true,
         ['required_string_no_default', 'required_string_has_default', 'required_bytes_no_default', 'required_bytes_has_default', 'required_enum_no_default', 'required_enum_has_default', 'required_message', 'required_int64_no_default', 'required_int64_has_default'],
@@ -135,21 +142,19 @@ export class required_test_pb2_message implements Irequired_test_pb2_message {
   /**
    * Encodes the specified required_test_pb2_message message.
    * @param message required_test_pb2_message message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Irequired_test_pb2_message): ArrayBuffer {
+  public static encode(message: Irequired_test_pb2_message): ArrayBuffer | undefined {
     return encode(message, "required_test_pb2_message");
   }
 
   /**
    * Decodes a required_test_pb2_message message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Irequired_test_pb2_message
+   * @returns required_test_pb2_message or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Irequired_test_pb2_message {
-    const plainObject: ESObject = decode(buffer, "required_test_pb2_message");
-    required_test_pb2_message.checkRequiredFields(plainObject);
-    return plainObject as Irequired_test_pb2_message;
+  public static decode(buffer: ArrayBuffer): required_test_pb2_message | undefined {
+    return decode(buffer, "required_test_pb2_message") as required_test_pb2_message;
   }
 
   /**
@@ -169,17 +174,12 @@ export class required_test_pb2_message implements Irequired_test_pb2_message {
   /**
    * Creates a plain object from a required_test_pb2_message message. Also converts values to other types if specified.
    * @param message required_test_pb2_message
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: required_test_pb2_message, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: required_test_pb2_message): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['content'] = message.content;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return required_test_pb2_message.toObject(this, undefined);
   }
 
   /**
@@ -226,7 +226,7 @@ export interface Irequired_test_pb2 extends ISendable {
   /** required_test_pb2 required_enum_has_default. */
   required_enum_has_default: number;
   /** required_test_pb2 required_message. */
-  required_message: Irequired_test_pb2_message;
+  required_message: required_test_pb2_message;
   /** required_test_pb2 required_int64_no_default. */
   required_int64_no_default: number | bigint;
   /** required_test_pb2 required_int64_has_default. */
@@ -249,7 +249,7 @@ export class required_test_pb2 implements Irequired_test_pb2 {
   /** required_test_pb2 required_enum_has_default. */
   private _required_enum_has_default: number = 1;
   /** required_test_pb2 required_message. */
-  required_message: Irequired_test_pb2_message = new required_test_pb2_message();
+  required_message: required_test_pb2_message = new required_test_pb2_message();
   /** required_test_pb2 required_int64_no_default. */
   required_int64_no_default: number | bigint = 0;
   /** required_test_pb2 required_int64_has_default. */
@@ -331,10 +331,10 @@ export class required_test_pb2 implements Irequired_test_pb2 {
     if (obj['required_bytes_has_default'] === undefined) {
       throw new Error("Required field 'required_bytes_has_default' is missing");
     }
-    if (obj['_required_enum_no_default'] === undefined) {
+    if (obj['required_enum_no_default'] === undefined) {
       throw new Error("Required field 'required_enum_no_default' is missing");
     }
-    if (obj['_required_enum_has_default'] === undefined) {
+    if (obj['required_enum_has_default'] === undefined) {
       throw new Error("Required field 'required_enum_has_default' is missing");
     }
     if (obj['required_message'] === undefined) {
@@ -360,21 +360,19 @@ export class required_test_pb2 implements Irequired_test_pb2 {
   /**
    * Encodes the specified required_test_pb2 message.
    * @param message required_test_pb2 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Irequired_test_pb2): ArrayBuffer {
+  public static encode(message: Irequired_test_pb2): ArrayBuffer | undefined {
     return encode(message, "required_test_pb2");
   }
 
   /**
    * Decodes a required_test_pb2 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Irequired_test_pb2
+   * @returns required_test_pb2 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Irequired_test_pb2 {
-    const plainObject: ESObject = decode(buffer, "required_test_pb2");
-    required_test_pb2.checkRequiredFields(plainObject);
-    return plainObject as Irequired_test_pb2;
+  public static decode(buffer: ArrayBuffer): required_test_pb2 | undefined {
+    return decode(buffer, "required_test_pb2") as required_test_pb2;
   }
 
   /**
@@ -425,10 +423,9 @@ export class required_test_pb2 implements Irequired_test_pb2 {
   /**
    * Creates a plain object from a required_test_pb2 message. Also converts values to other types if specified.
    * @param message required_test_pb2
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: required_test_pb2, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: required_test_pb2): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['required_string_no_default'] = message.required_string_no_default;
     res['required_string_has_default'] = message.required_string_has_default;
@@ -440,10 +437,6 @@ export class required_test_pb2 implements Irequired_test_pb2 {
     res['required_int64_no_default'] = message.required_int64_no_default;
     res['required_int64_has_default'] = message.required_int64_has_default;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return required_test_pb2.toObject(this, undefined);
   }
 
   /**

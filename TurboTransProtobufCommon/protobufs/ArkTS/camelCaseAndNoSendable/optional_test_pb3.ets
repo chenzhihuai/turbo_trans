@@ -43,11 +43,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -55,6 +56,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'optional_test_pb3_message',
+      () => {
+        return new optional_test_pb3_message();
+      },
       new GeneratorOption(
         false,
         ['content'],
@@ -63,6 +67,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'optional_test_pb3',
+      () => {
+        return new optional_test_pb3();
+      },
       new GeneratorOption(
         false,
         ['optional_string', 'optional_enum', 'optional_message'],
@@ -113,20 +120,19 @@ export class optional_test_pb3_message implements Ioptional_test_pb3_message {
   /**
    * Encodes the specified optional_test_pb3_message message.
    * @param message optional_test_pb3_message message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ioptional_test_pb3_message): ArrayBuffer {
+  public static encode(message: Ioptional_test_pb3_message): ArrayBuffer | undefined {
     return encode(message, "optional_test_pb3_message");
   }
 
   /**
    * Decodes a optional_test_pb3_message message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ioptional_test_pb3_message
+   * @returns optional_test_pb3_message or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ioptional_test_pb3_message {
-    const plainObject: ESObject = decode(buffer, "optional_test_pb3_message");
-    return plainObject as Ioptional_test_pb3_message;
+  public static decode(buffer: ArrayBuffer): optional_test_pb3_message | undefined {
+    return decode(buffer, "optional_test_pb3_message") as optional_test_pb3_message;
   }
 
   /**
@@ -146,17 +152,12 @@ export class optional_test_pb3_message implements Ioptional_test_pb3_message {
   /**
    * Creates a plain object from a optional_test_pb3_message message. Also converts values to other types if specified.
    * @param message optional_test_pb3_message
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: optional_test_pb3_message, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: optional_test_pb3_message): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['content'] = message.content;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return optional_test_pb3_message.toObject(this, undefined);
   }
 
   /**
@@ -191,7 +192,7 @@ export interface Ioptional_test_pb3 {
   /** optional_test_pb3 optional_enum. */
   optionalEnum?: number | undefined;
   /** optional_test_pb3 optional_message. */
-  optionalMessage?: Ioptional_test_pb3_message | undefined;
+  optionalMessage?: optional_test_pb3_message | undefined;
 }
 
 /** Represents a optional_test_pb3. */
@@ -201,13 +202,13 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
   /** optional_test_pb3 optional_enum. */
   private _optionalEnum?: number;
   /** optional_test_pb3 optional_message. */
-  private _optionalMessage?: Ioptional_test_pb3_message;
+  private _optionalMessage?: optional_test_pb3_message;
 
   /**
    * Gets the value of `optional_string`.
    * @returns The current value, or a default value if `optional_string` is undefined.
    */
-  get optionalString(): string | undefined {
+  get optionalString(): string {
     return this._optionalString === undefined ? '' : this._optionalString;
   }
 
@@ -231,7 +232,7 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
    * Gets the value of `optional_enum`.
    * @returns The current value, or a default value if `optional_enum` is undefined.
    */
-  get optionalEnum(): number | undefined {
+  get optionalEnum(): number {
     return this._optionalEnum === undefined ? 0 : this._optionalEnum;
   }
 
@@ -258,7 +259,7 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
    * Gets the value of `optional_message`.
    * @returns The current value, or a default value if `optional_message` is undefined.
    */
-  get optionalMessage(): Ioptional_test_pb3_message | undefined {
+  get optionalMessage(): optional_test_pb3_message {
     return this._optionalMessage === undefined ? new optional_test_pb3_message() : this._optionalMessage;
   }
 
@@ -266,7 +267,7 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
    * Sets the value of `optional_message`.
    * @param value The value to assign to `optional_message`.
    */
-  set optionalMessage(value: Ioptional_test_pb3_message | undefined) {
+  set optionalMessage(value: optional_test_pb3_message | undefined) {
     this._optionalMessage = value;
   }
 
@@ -302,20 +303,19 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
   /**
    * Encodes the specified optional_test_pb3 message.
    * @param message optional_test_pb3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ioptional_test_pb3): ArrayBuffer {
+  public static encode(message: Ioptional_test_pb3): ArrayBuffer | undefined {
     return encode(message, "optional_test_pb3");
   }
 
   /**
    * Decodes a optional_test_pb3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ioptional_test_pb3
+   * @returns optional_test_pb3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ioptional_test_pb3 {
-    const plainObject: ESObject = decode(buffer, "optional_test_pb3");
-    return plainObject as Ioptional_test_pb3;
+  public static decode(buffer: ArrayBuffer): optional_test_pb3 | undefined {
+    return decode(buffer, "optional_test_pb3") as optional_test_pb3;
   }
 
   /**
@@ -342,10 +342,9 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
   /**
    * Creates a plain object from a optional_test_pb3 message. Also converts values to other types if specified.
    * @param message optional_test_pb3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: optional_test_pb3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: optional_test_pb3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasOptionalString() === true) {
       res['optionalString'] = message.optionalString;
@@ -357,10 +356,6 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
       res['optionalMessage'] = message.optionalMessage;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return optional_test_pb3.toObject(this, undefined);
   }
 
   /**

@@ -44,11 +44,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -56,6 +57,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'pkg1.pkg2.user',
+      () => {
+        return new pkg1.pkg2.user();
+      },
       new GeneratorOption(
         true,
         ['optional_string_no_default', 'optional_string_default', 'required_string_no_default', 'required_string_default', 'repeated_string_no_default'],
@@ -110,7 +114,7 @@ export namespace pkg1 {
        * Gets the value of `optional_string_no_default`.
        * @returns The current value, or a default value if `optional_string_no_default` is undefined.
        */
-      get optionalStringNoDefault(): string | undefined {
+      get optionalStringNoDefault(): string {
         return this._optionalStringNoDefault === undefined ? '' : this._optionalStringNoDefault;
       }
 
@@ -134,7 +138,7 @@ export namespace pkg1 {
        * Gets the value of `optional_string_default`.
        * @returns The current value, or a default value if `optional_string_default` is undefined.
        */
-      get optionalStringDefault(): string | undefined {
+      get optionalStringDefault(): string {
         return this._optionalStringDefault === undefined ? 'default_string' : this._optionalStringDefault;
       }
 
@@ -196,24 +200,19 @@ export namespace pkg1 {
       /**
        * Encodes the specified user message.
        * @param message user message or plain object to encode
-       * @returns ArrayBuffer
+       * @returns ArrayBuffer or undefined if encoding fails.
        */
-      public static encode(message: Iuser): ArrayBuffer {
+      public static encode(message: Iuser): ArrayBuffer | undefined {
         return encode(message, "pkg1.pkg2.user");
       }
 
       /**
        * Decodes a user message from the buffer.
        * @param buffer buffer to decode from
-       * @returns Iuser
+       * @returns user or undefined if decoding fails.
        */
-      public static decode(buffer: ArrayBuffer): Iuser {
-        const plainObject: ESObject = decode(buffer, "pkg1.pkg2.user");
-        if (plainObject['optional_string_default'] === undefined) {
-          plainObject['optional_string_default'] = 'default_string';
-        }
-        user.checkRequiredFields(plainObject);
-        return plainObject as Iuser;
+      public static decode(buffer: ArrayBuffer): user | undefined {
+        return decode(buffer, "pkg1.pkg2.user") as user;
       }
 
       /**
@@ -252,10 +251,9 @@ export namespace pkg1 {
       /**
        * Creates a plain object from a user message. Also converts values to other types if specified.
        * @param message user
-       * @param [options] Conversion options
        * @returns Plain object
        */
-      public static toObject(message: user, options?: ESObject): Record<string, ESObject> {
+      public static toObject(message: user): Record<string, ESObject> {
         let res: Record<string, ESObject> = {};
         if (message.hasOptionalStringNoDefault() === true) {
           res['optionalStringNoDefault'] = message.optionalStringNoDefault;
@@ -267,10 +265,6 @@ export namespace pkg1 {
         res['requiredStringDefault'] = message.requiredStringDefault;
         res['repeatedStringNoDefault'] = message.repeatedStringNoDefault;
         return res;
-      }
-
-      public toJSON(): Record<string, ESObject> {
-        return user.toObject(this, undefined);
       }
 
       /**

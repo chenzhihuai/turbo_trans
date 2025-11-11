@@ -42,11 +42,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -54,6 +55,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'string.keywords_test_pb3_outer_message',
+      () => {
+        return new string.keywords_test_pb3_outer_message();
+      },
       new GeneratorOption(
         false,
         ['content'],
@@ -62,6 +66,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'string.keywords_test_pb3',
+      () => {
+        return new string.keywords_test_pb3();
+      },
       new GeneratorOption(
         false,
         ['string'],
@@ -70,6 +77,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'string.string',
+      () => {
+        return new string.PB_string();
+      },
       new GeneratorOption(
         false,
         ['string', 'outer_message', 'inner_message'],
@@ -77,7 +87,10 @@ if (!addFileOptionSuccess) {
       )
     ),
     new MessageOption(
-      'string.PB_string.keywords_test_pb3_inner_message',
+      'string.string.keywords_test_pb3_inner_message',
+      () => {
+        return new string.PB_string.keywords_test_pb3_inner_message();
+      },
       new GeneratorOption(
         false,
         ['content'],
@@ -86,6 +99,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'string.PB_string',
+      () => {
+        return new string.PB_PB_string();
+      },
       new GeneratorOption(
         false,
         ['string'],
@@ -131,20 +147,19 @@ export namespace string {
     /**
      * Encodes the specified keywords_test_pb3_outer_message message.
      * @param message keywords_test_pb3_outer_message message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: Ikeywords_test_pb3_outer_message): ArrayBuffer {
+    public static encode(message: Ikeywords_test_pb3_outer_message): ArrayBuffer | undefined {
       return encode(message, "string.keywords_test_pb3_outer_message");
     }
 
     /**
      * Decodes a keywords_test_pb3_outer_message message from the buffer.
      * @param buffer buffer to decode from
-     * @returns Ikeywords_test_pb3_outer_message
+     * @returns keywords_test_pb3_outer_message or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): Ikeywords_test_pb3_outer_message {
-      const plainObject: ESObject = decode(buffer, "string.keywords_test_pb3_outer_message");
-      return plainObject as Ikeywords_test_pb3_outer_message;
+    public static decode(buffer: ArrayBuffer): keywords_test_pb3_outer_message | undefined {
+      return decode(buffer, "string.keywords_test_pb3_outer_message") as keywords_test_pb3_outer_message;
     }
 
     /**
@@ -164,17 +179,12 @@ export namespace string {
     /**
      * Creates a plain object from a keywords_test_pb3_outer_message message. Also converts values to other types if specified.
      * @param message keywords_test_pb3_outer_message
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: keywords_test_pb3_outer_message, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: keywords_test_pb3_outer_message): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['content'] = message.content;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return keywords_test_pb3_outer_message.toObject(this, undefined);
     }
 
     /**
@@ -235,20 +245,19 @@ export namespace string {
     /**
      * Encodes the specified keywords_test_pb3 message.
      * @param message keywords_test_pb3 message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: Ikeywords_test_pb3): ArrayBuffer {
+    public static encode(message: Ikeywords_test_pb3): ArrayBuffer | undefined {
       return encode(message, "string.keywords_test_pb3");
     }
 
     /**
      * Decodes a keywords_test_pb3 message from the buffer.
      * @param buffer buffer to decode from
-     * @returns Ikeywords_test_pb3
+     * @returns keywords_test_pb3 or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): Ikeywords_test_pb3 {
-      const plainObject: ESObject = decode(buffer, "string.keywords_test_pb3");
-      return plainObject as Ikeywords_test_pb3;
+    public static decode(buffer: ArrayBuffer): keywords_test_pb3 | undefined {
+      return decode(buffer, "string.keywords_test_pb3") as keywords_test_pb3;
     }
 
     /**
@@ -268,17 +277,12 @@ export namespace string {
     /**
      * Creates a plain object from a keywords_test_pb3 message. Also converts values to other types if specified.
      * @param message keywords_test_pb3
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: keywords_test_pb3, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: keywords_test_pb3): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['string'] = message.string;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return keywords_test_pb3.toObject(this, undefined);
     }
 
     /**
@@ -311,9 +315,9 @@ export namespace string {
     /** string string. */
     string?: string | undefined;
     /** string outer_message. */
-    outer_message?: string.Ikeywords_test_pb3_outer_message | undefined;
+    outer_message?: string.keywords_test_pb3_outer_message | undefined;
     /** string inner_message. */
-    inner_message?: string.PB_string.Ikeywords_test_pb3_inner_message | undefined;
+    inner_message?: string.PB_string.keywords_test_pb3_inner_message | undefined;
   }
 
   /** Represents a string. */
@@ -321,15 +325,15 @@ export namespace string {
     /** string string. */
     string?: string = '';
     /** string outer_message. */
-    private _outer_message?: string.Ikeywords_test_pb3_outer_message;
+    private _outer_message?: string.keywords_test_pb3_outer_message;
     /** string inner_message. */
-    private _inner_message?: string.PB_string.Ikeywords_test_pb3_inner_message;
+    private _inner_message?: string.PB_string.keywords_test_pb3_inner_message;
 
     /**
      * Gets the value of `outer_message`.
      * @returns The current value, or a default value if `outer_message` is undefined.
      */
-    get outer_message(): string.Ikeywords_test_pb3_outer_message | undefined {
+    get outer_message(): string.keywords_test_pb3_outer_message {
       return this._outer_message === undefined ? new string.keywords_test_pb3_outer_message() : this._outer_message;
     }
 
@@ -337,7 +341,7 @@ export namespace string {
      * Sets the value of `outer_message`.
      * @param value The value to assign to `outer_message`.
      */
-    set outer_message(value: string.Ikeywords_test_pb3_outer_message | undefined) {
+    set outer_message(value: string.keywords_test_pb3_outer_message | undefined) {
       this._outer_message = value;
     }
 
@@ -353,7 +357,7 @@ export namespace string {
      * Gets the value of `inner_message`.
      * @returns The current value, or a default value if `inner_message` is undefined.
      */
-    get inner_message(): string.PB_string.Ikeywords_test_pb3_inner_message | undefined {
+    get inner_message(): string.PB_string.keywords_test_pb3_inner_message {
       return this._inner_message === undefined ? new string.PB_string.keywords_test_pb3_inner_message() : this._inner_message;
     }
 
@@ -361,7 +365,7 @@ export namespace string {
      * Sets the value of `inner_message`.
      * @param value The value to assign to `inner_message`.
      */
-    set inner_message(value: string.PB_string.Ikeywords_test_pb3_inner_message | undefined) {
+    set inner_message(value: string.PB_string.keywords_test_pb3_inner_message | undefined) {
       this._inner_message = value;
     }
 
@@ -397,20 +401,19 @@ export namespace string {
     /**
      * Encodes the specified string message.
      * @param message string message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: IPB_string): ArrayBuffer {
+    public static encode(message: IPB_string): ArrayBuffer | undefined {
       return encode(message, "string.string");
     }
 
     /**
      * Decodes a string message from the buffer.
      * @param buffer buffer to decode from
-     * @returns Istring
+     * @returns string or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): IPB_string {
-      const plainObject: ESObject = decode(buffer, "string.string");
-      return plainObject as IPB_string;
+    public static decode(buffer: ArrayBuffer): PB_string | undefined {
+      return decode(buffer, "string.string") as PB_string;
     }
 
     /**
@@ -436,10 +439,9 @@ export namespace string {
     /**
      * Creates a plain object from a string message. Also converts values to other types if specified.
      * @param message string
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: PB_string, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: PB_string): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['string'] = message.string;
       if (message.hasOuterMessage() === true) {
@@ -449,10 +451,6 @@ export namespace string {
         res['inner_message'] = message.inner_message;
       }
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return PB_string.toObject(this, undefined);
     }
 
     /**
@@ -524,20 +522,19 @@ export namespace string {
       /**
        * Encodes the specified keywords_test_pb3_inner_message message.
        * @param message keywords_test_pb3_inner_message message or plain object to encode
-       * @returns ArrayBuffer
+       * @returns ArrayBuffer or undefined if encoding fails.
        */
-      public static encode(message: Ikeywords_test_pb3_inner_message): ArrayBuffer {
-        return encode(message, "string.PB_string.keywords_test_pb3_inner_message");
+      public static encode(message: Ikeywords_test_pb3_inner_message): ArrayBuffer | undefined {
+        return encode(message, "string.string.keywords_test_pb3_inner_message");
       }
 
       /**
        * Decodes a keywords_test_pb3_inner_message message from the buffer.
        * @param buffer buffer to decode from
-       * @returns Ikeywords_test_pb3_inner_message
+       * @returns keywords_test_pb3_inner_message or undefined if decoding fails.
        */
-      public static decode(buffer: ArrayBuffer): Ikeywords_test_pb3_inner_message {
-        const plainObject: ESObject = decode(buffer, "string.PB_string.keywords_test_pb3_inner_message");
-        return plainObject as Ikeywords_test_pb3_inner_message;
+      public static decode(buffer: ArrayBuffer): keywords_test_pb3_inner_message | undefined {
+        return decode(buffer, "string.string.keywords_test_pb3_inner_message") as keywords_test_pb3_inner_message;
       }
 
       /**
@@ -557,17 +554,12 @@ export namespace string {
       /**
        * Creates a plain object from a keywords_test_pb3_inner_message message. Also converts values to other types if specified.
        * @param message keywords_test_pb3_inner_message
-       * @param [options] Conversion options
        * @returns Plain object
        */
-      public static toObject(message: keywords_test_pb3_inner_message, options?: ESObject): Record<string, ESObject> {
+      public static toObject(message: keywords_test_pb3_inner_message): Record<string, ESObject> {
         let res: Record<string, ESObject> = {};
         res['content'] = message.content;
         return res;
-      }
-
-      public toJSON(): Record<string, ESObject> {
-        return keywords_test_pb3_inner_message.toObject(this, undefined);
       }
 
       /**
@@ -591,7 +583,7 @@ export namespace string {
         if (typeUrlPrefix === undefined) {
           typeUrlPrefix = "type.googleapis.com";
         }
-        return typeUrlPrefix + "/string.PB_string.keywords_test_pb3_inner_message";
+        return typeUrlPrefix + "/string.string.keywords_test_pb3_inner_message";
       }
 
     }
@@ -629,20 +621,19 @@ export namespace string {
     /**
      * Encodes the specified PB_string message.
      * @param message PB_string message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: IPB_PB_string): ArrayBuffer {
+    public static encode(message: IPB_PB_string): ArrayBuffer | undefined {
       return encode(message, "string.PB_string");
     }
 
     /**
      * Decodes a PB_string message from the buffer.
      * @param buffer buffer to decode from
-     * @returns IPB_string
+     * @returns PB_string or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): IPB_PB_string {
-      const plainObject: ESObject = decode(buffer, "string.PB_string");
-      return plainObject as IPB_PB_string;
+    public static decode(buffer: ArrayBuffer): PB_PB_string | undefined {
+      return decode(buffer, "string.PB_string") as PB_PB_string;
     }
 
     /**
@@ -662,17 +653,12 @@ export namespace string {
     /**
      * Creates a plain object from a PB_string message. Also converts values to other types if specified.
      * @param message PB_string
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: PB_PB_string, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: PB_PB_string): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['string'] = message.string;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return PB_PB_string.toObject(this, undefined);
     }
 
     /**

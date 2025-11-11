@@ -40,11 +40,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -52,6 +53,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'user2',
+      () => {
+        return new user2();
+      },
       new GeneratorOption(
         true,
         ['optional_string_no_default'],
@@ -60,6 +64,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'user3',
+      () => {
+        return new user3();
+      },
       new GeneratorOption(
         true,
         ['optional_string_no_default'],
@@ -87,7 +94,7 @@ export class user2 implements Iuser2 {
    * Gets the value of `optional_string_no_default`.
    * @returns The current value, or a default value if `optional_string_no_default` is undefined.
    */
-  get optionalStringNoDefault(): string | undefined {
+  get optionalStringNoDefault(): string {
     return this._optionalStringNoDefault === undefined ? '' : this._optionalStringNoDefault;
   }
 
@@ -129,20 +136,19 @@ export class user2 implements Iuser2 {
   /**
    * Encodes the specified user2 message.
    * @param message user2 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Iuser2): ArrayBuffer {
+  public static encode(message: Iuser2): ArrayBuffer | undefined {
     return encode(message, "user2");
   }
 
   /**
    * Decodes a user2 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Iuser2
+   * @returns user2 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Iuser2 {
-    const plainObject: ESObject = decode(buffer, "user2");
-    return plainObject as Iuser2;
+  public static decode(buffer: ArrayBuffer): user2 | undefined {
+    return decode(buffer, "user2") as user2;
   }
 
   /**
@@ -162,19 +168,14 @@ export class user2 implements Iuser2 {
   /**
    * Creates a plain object from a user2 message. Also converts values to other types if specified.
    * @param message user2
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: user2, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: user2): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasOptionalStringNoDefault() === true) {
       res['optionalStringNoDefault'] = message.optionalStringNoDefault;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return user2.toObject(this, undefined);
   }
 
   /**
@@ -219,7 +220,7 @@ export class user3 implements Iuser3 {
    * Gets the value of `optional_string_no_default`.
    * @returns The current value, or a default value if `optional_string_no_default` is undefined.
    */
-  get optionalStringNoDefault(): string | undefined {
+  get optionalStringNoDefault(): string {
     return this._optionalStringNoDefault === undefined ? '' : this._optionalStringNoDefault;
   }
 
@@ -261,20 +262,19 @@ export class user3 implements Iuser3 {
   /**
    * Encodes the specified user3 message.
    * @param message user3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Iuser3): ArrayBuffer {
+  public static encode(message: Iuser3): ArrayBuffer | undefined {
     return encode(message, "user3");
   }
 
   /**
    * Decodes a user3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Iuser3
+   * @returns user3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Iuser3 {
-    const plainObject: ESObject = decode(buffer, "user3");
-    return plainObject as Iuser3;
+  public static decode(buffer: ArrayBuffer): user3 | undefined {
+    return decode(buffer, "user3") as user3;
   }
 
   /**
@@ -294,19 +294,14 @@ export class user3 implements Iuser3 {
   /**
    * Creates a plain object from a user3 message. Also converts values to other types if specified.
    * @param message user3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: user3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: user3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasOptionalStringNoDefault() === true) {
       res['optionalStringNoDefault'] = message.optionalStringNoDefault;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return user3.toObject(this, undefined);
   }
 
   /**

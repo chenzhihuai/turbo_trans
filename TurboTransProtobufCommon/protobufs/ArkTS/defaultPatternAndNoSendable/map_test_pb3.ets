@@ -73,11 +73,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -85,6 +86,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'map_test_pb3_inner',
+      () => {
+        return new map_test_pb3_inner();
+      },
       new GeneratorOption(
         false,
         ['content'],
@@ -93,146 +97,13 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'map_test_pb3',
+      () => {
+        return new map_test_pb3();
+      },
       new GeneratorOption(
         false,
         ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', 'map_string_enum', 'map_string_message'],
         ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', '_map_string_enum', 'map_string_message']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapInt32Int32Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapInt64Int64Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapUint32Uint32Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapUint64Uint64Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapSint32Sint32Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapSint64Sint64Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapFixed32Fixed32Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapFixed64Fixed64Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapSfixed32Sfixed32Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapSfixed64Sfixed64Entry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapBoolBoolEntry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapStringStringEntry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapStringFloatEntry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapStringDoubleEntry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapStringBytesEntry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapStringEnumEntry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', '_value']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3.MapStringMessageEntry',
-      new GeneratorOption(
-        false,
-        ['key', 'value'],
-        ['key', '_value']
       )
     ),
   ];
@@ -279,20 +150,19 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
   /**
    * Encodes the specified map_test_pb3_inner message.
    * @param message map_test_pb3_inner message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Imap_test_pb3_inner): ArrayBuffer {
+  public static encode(message: Imap_test_pb3_inner): ArrayBuffer | undefined {
     return encode(message, "map_test_pb3_inner");
   }
 
   /**
    * Decodes a map_test_pb3_inner message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Imap_test_pb3_inner
+   * @returns map_test_pb3_inner or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Imap_test_pb3_inner {
-    const plainObject: ESObject = decode(buffer, "map_test_pb3_inner");
-    return plainObject as Imap_test_pb3_inner;
+  public static decode(buffer: ArrayBuffer): map_test_pb3_inner | undefined {
+    return decode(buffer, "map_test_pb3_inner") as map_test_pb3_inner;
   }
 
   /**
@@ -312,17 +182,12 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
   /**
    * Creates a plain object from a map_test_pb3_inner message. Also converts values to other types if specified.
    * @param message map_test_pb3_inner
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: map_test_pb3_inner, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: map_test_pb3_inner): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['content'] = message.content;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return map_test_pb3_inner.toObject(this, undefined);
   }
 
   /**
@@ -385,7 +250,7 @@ export interface Imap_test_pb3 {
   /** map_test_pb3 map_string_enum. */
   map_string_enum: Map<string, number>;
   /** map_test_pb3 map_string_message. */
-  map_string_message: Map<string, Imap_test_pb3_inner>;
+  map_string_message: Map<string, map_test_pb3_inner>;
 }
 
 /** Represents a map_test_pb3. */
@@ -423,7 +288,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
   /** map_test_pb3 map_string_enum. */
   private _map_string_enum: Map<string, number> = new Map();
   /** map_test_pb3 map_string_message. */
-  map_string_message: Map<string, Imap_test_pb3_inner> = new Map();
+  map_string_message: Map<string, map_test_pb3_inner> = new Map();
 
   /**
    * Gets the value of `map_string_enum`.
@@ -486,20 +351,19 @@ export class map_test_pb3 implements Imap_test_pb3 {
   /**
    * Encodes the specified map_test_pb3 message.
    * @param message map_test_pb3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Imap_test_pb3): ArrayBuffer {
+  public static encode(message: Imap_test_pb3): ArrayBuffer | undefined {
     return encode(message, "map_test_pb3");
   }
 
   /**
    * Decodes a map_test_pb3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Imap_test_pb3
+   * @returns map_test_pb3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Imap_test_pb3 {
-    const plainObject: ESObject = decode(buffer, "map_test_pb3");
-    return plainObject as Imap_test_pb3;
+  public static decode(buffer: ArrayBuffer): map_test_pb3 | undefined {
+    return decode(buffer, "map_test_pb3") as map_test_pb3;
   }
 
   /**
@@ -651,10 +515,9 @@ export class map_test_pb3 implements Imap_test_pb3 {
   /**
    * Creates a plain object from a map_test_pb3 message. Also converts values to other types if specified.
    * @param message map_test_pb3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: map_test_pb3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: map_test_pb3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['map_int32_int32'] = message.map_int32_int32;
     res['map_int64_int64'] = message.map_int64_int64;
@@ -674,10 +537,6 @@ export class map_test_pb3 implements Imap_test_pb3 {
     res['map_string_enum'] = message.map_string_enum;
     res['map_string_message'] = message.map_string_message;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return map_test_pb3.toObject(this, undefined);
   }
 
   /**

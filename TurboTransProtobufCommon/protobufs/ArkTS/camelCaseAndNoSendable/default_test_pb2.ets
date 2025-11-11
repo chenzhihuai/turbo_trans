@@ -61,11 +61,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -73,6 +74,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'DefaultValuesExample',
+      () => {
+        return new DefaultValuesExample();
+      },
       new GeneratorOption(
         false,
         ['default_int32', 'default_sint32', 'default_sfixed32', 'default_uint32', 'default_fixed32', 'default_int64', 'default_sint64', 'default_sfixed64', 'default_uint64', 'default_fixed64', 'default_float', 'default_float_inf', 'default_float_neg_inf', 'default_float_nan', 'default_double', 'default_double_inf', 'default_double_neg_inf', 'default_double_nan', 'default_bool_true', 'default_bool_false', 'default_string_empty', 'default_string_text', 'default_string_escape', 'default_bytes_empty', 'default_bytes_ascii', 'default_bytes_hex', 'default_enum_explicit', 'default_enum_implicit', 'default_message'],
@@ -81,6 +85,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'DefaultValuesExample.Inner',
+      () => {
+        return new DefaultValuesExample.Inner();
+      },
       new GeneratorOption(
         false,
         ['note', 'value'],
@@ -150,7 +157,7 @@ export interface IDefaultValuesExample {
   /** DefaultValuesExample default_enum_implicit. */
   defaultEnumImplicit?: number | undefined;
   /** DefaultValuesExample default_message. */
-  defaultMessage?: DefaultValuesExample.IInner | undefined;
+  defaultMessage?: DefaultValuesExample.Inner | undefined;
 }
 
 /** Represents a DefaultValuesExample. */
@@ -212,13 +219,13 @@ export class DefaultValuesExample implements IDefaultValuesExample {
   /** DefaultValuesExample default_enum_implicit. */
   private _defaultEnumImplicit?: number;
   /** DefaultValuesExample default_message. */
-  private _defaultMessage?: DefaultValuesExample.IInner;
+  private _defaultMessage?: DefaultValuesExample.Inner;
 
   /**
    * Gets the value of `default_int32`.
    * @returns The current value, or a default value if `default_int32` is undefined.
    */
-  get defaultInt32(): number | undefined {
+  get defaultInt32(): number {
     return this._defaultInt32 === undefined ? -2147483648 : this._defaultInt32;
   }
 
@@ -242,7 +249,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_sint32`.
    * @returns The current value, or a default value if `default_sint32` is undefined.
    */
-  get defaultSint32(): number | undefined {
+  get defaultSint32(): number {
     return this._defaultSint32 === undefined ? 2147483647 : this._defaultSint32;
   }
 
@@ -266,7 +273,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_sfixed32`.
    * @returns The current value, or a default value if `default_sfixed32` is undefined.
    */
-  get defaultSfixed32(): number | undefined {
+  get defaultSfixed32(): number {
     return this._defaultSfixed32 === undefined ? 0 : this._defaultSfixed32;
   }
 
@@ -290,7 +297,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_uint32`.
    * @returns The current value, or a default value if `default_uint32` is undefined.
    */
-  get defaultUint32(): number | undefined {
+  get defaultUint32(): number {
     return this._defaultUint32 === undefined ? 4294967295 : this._defaultUint32;
   }
 
@@ -314,7 +321,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_fixed32`.
    * @returns The current value, or a default value if `default_fixed32` is undefined.
    */
-  get defaultFixed32(): number | undefined {
+  get defaultFixed32(): number {
     return this._defaultFixed32 === undefined ? 123456789 : this._defaultFixed32;
   }
 
@@ -338,7 +345,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_int64`.
    * @returns The current value, or a default value if `default_int64` is undefined.
    */
-  get defaultInt64(): number | bigint | undefined {
+  get defaultInt64(): number | bigint {
     return this._defaultInt64 === undefined ? -9223372036854775808n : this._defaultInt64;
   }
 
@@ -362,7 +369,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_sint64`.
    * @returns The current value, or a default value if `default_sint64` is undefined.
    */
-  get defaultSint64(): number | bigint | undefined {
+  get defaultSint64(): number | bigint {
     return this._defaultSint64 === undefined ? 9223372036854775807n : this._defaultSint64;
   }
 
@@ -386,7 +393,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_sfixed64`.
    * @returns The current value, or a default value if `default_sfixed64` is undefined.
    */
-  get defaultSfixed64(): number | bigint | undefined {
+  get defaultSfixed64(): number | bigint {
     return this._defaultSfixed64 === undefined ? -1 : this._defaultSfixed64;
   }
 
@@ -410,7 +417,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_uint64`.
    * @returns The current value, or a default value if `default_uint64` is undefined.
    */
-  get defaultUint64(): number | bigint | undefined {
+  get defaultUint64(): number | bigint {
     return this._defaultUint64 === undefined ? 18446744073709551615n : this._defaultUint64;
   }
 
@@ -434,7 +441,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_fixed64`.
    * @returns The current value, or a default value if `default_fixed64` is undefined.
    */
-  get defaultFixed64(): number | bigint | undefined {
+  get defaultFixed64(): number | bigint {
     return this._defaultFixed64 === undefined ? 42 : this._defaultFixed64;
   }
 
@@ -458,7 +465,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_float`.
    * @returns The current value, or a default value if `default_float` is undefined.
    */
-  get defaultFloat(): number | undefined {
+  get defaultFloat(): number {
     return this._defaultFloat === undefined ? 3.142558 : this._defaultFloat;
   }
 
@@ -482,7 +489,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_float_inf`.
    * @returns The current value, or a default value if `default_float_inf` is undefined.
    */
-  get defaultFloatInf(): number | undefined {
+  get defaultFloatInf(): number {
     return this._defaultFloatInf === undefined ? Infinity : this._defaultFloatInf;
   }
 
@@ -506,7 +513,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_float_neg_inf`.
    * @returns The current value, or a default value if `default_float_neg_inf` is undefined.
    */
-  get defaultFloatNegInf(): number | undefined {
+  get defaultFloatNegInf(): number {
     return this._defaultFloatNegInf === undefined ? -Infinity : this._defaultFloatNegInf;
   }
 
@@ -530,7 +537,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_float_nan`.
    * @returns The current value, or a default value if `default_float_nan` is undefined.
    */
-  get defaultFloatNan(): number | undefined {
+  get defaultFloatNan(): number {
     return this._defaultFloatNan === undefined ? NaN : this._defaultFloatNan;
   }
 
@@ -554,7 +561,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_double`.
    * @returns The current value, or a default value if `default_double` is undefined.
    */
-  get defaultDouble(): number | undefined {
+  get defaultDouble(): number {
     return this._defaultDouble === undefined ? -2.718281828459 : this._defaultDouble;
   }
 
@@ -578,7 +585,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_double_inf`.
    * @returns The current value, or a default value if `default_double_inf` is undefined.
    */
-  get defaultDoubleInf(): number | undefined {
+  get defaultDoubleInf(): number {
     return this._defaultDoubleInf === undefined ? Infinity : this._defaultDoubleInf;
   }
 
@@ -602,7 +609,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_double_neg_inf`.
    * @returns The current value, or a default value if `default_double_neg_inf` is undefined.
    */
-  get defaultDoubleNegInf(): number | undefined {
+  get defaultDoubleNegInf(): number {
     return this._defaultDoubleNegInf === undefined ? -Infinity : this._defaultDoubleNegInf;
   }
 
@@ -626,7 +633,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_double_nan`.
    * @returns The current value, or a default value if `default_double_nan` is undefined.
    */
-  get defaultDoubleNan(): number | undefined {
+  get defaultDoubleNan(): number {
     return this._defaultDoubleNan === undefined ? NaN : this._defaultDoubleNan;
   }
 
@@ -650,7 +657,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_bool_true`.
    * @returns The current value, or a default value if `default_bool_true` is undefined.
    */
-  get defaultBoolTrue(): boolean | undefined {
+  get defaultBoolTrue(): boolean {
     return this._defaultBoolTrue === undefined ? true : this._defaultBoolTrue;
   }
 
@@ -674,7 +681,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_bool_false`.
    * @returns The current value, or a default value if `default_bool_false` is undefined.
    */
-  get defaultBoolFalse(): boolean | undefined {
+  get defaultBoolFalse(): boolean {
     return this._defaultBoolFalse === undefined ? false : this._defaultBoolFalse;
   }
 
@@ -698,7 +705,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_string_empty`.
    * @returns The current value, or a default value if `default_string_empty` is undefined.
    */
-  get defaultStringEmpty(): string | undefined {
+  get defaultStringEmpty(): string {
     return this._defaultStringEmpty === undefined ? '' : this._defaultStringEmpty;
   }
 
@@ -722,7 +729,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_string_text`.
    * @returns The current value, or a default value if `default_string_text` is undefined.
    */
-  get defaultStringText(): string | undefined {
+  get defaultStringText(): string {
     return this._defaultStringText === undefined ? 'Hello, 世界 🌍' : this._defaultStringText;
   }
 
@@ -746,7 +753,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_string_escape`.
    * @returns The current value, or a default value if `default_string_escape` is undefined.
    */
-  get defaultStringEscape(): string | undefined {
+  get defaultStringEscape(): string {
     return this._defaultStringEscape === undefined ? 'Line1\nLine2\tTabbed01A\nB中' : this._defaultStringEscape;
   }
 
@@ -770,7 +777,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_bytes_empty`.
    * @returns The current value, or a default value if `default_bytes_empty` is undefined.
    */
-  get defaultBytesEmpty(): Uint8Array | undefined {
+  get defaultBytesEmpty(): Uint8Array {
     return this._defaultBytesEmpty === undefined ? new Uint8Array([]) : this._defaultBytesEmpty;
   }
 
@@ -794,7 +801,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_bytes_ascii`.
    * @returns The current value, or a default value if `default_bytes_ascii` is undefined.
    */
-  get defaultBytesAscii(): Uint8Array | undefined {
+  get defaultBytesAscii(): Uint8Array {
     return this._defaultBytesAscii === undefined ? new Uint8Array([97, 98, 99]) : this._defaultBytesAscii;
   }
 
@@ -818,7 +825,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_bytes_hex`.
    * @returns The current value, or a default value if `default_bytes_hex` is undefined.
    */
-  get defaultBytesHex(): Uint8Array | undefined {
+  get defaultBytesHex(): Uint8Array {
     return this._defaultBytesHex === undefined ? new Uint8Array([222, 173, 190, 239]) : this._defaultBytesHex;
   }
 
@@ -842,7 +849,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_enum_explicit`.
    * @returns The current value, or a default value if `default_enum_explicit` is undefined.
    */
-  get defaultEnumExplicit(): number | undefined {
+  get defaultEnumExplicit(): number {
     return this._defaultEnumExplicit === undefined ? 1 : this._defaultEnumExplicit;
   }
 
@@ -869,7 +876,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_enum_implicit`.
    * @returns The current value, or a default value if `default_enum_implicit` is undefined.
    */
-  get defaultEnumImplicit(): number | undefined {
+  get defaultEnumImplicit(): number {
     return this._defaultEnumImplicit === undefined ? 0 : this._defaultEnumImplicit;
   }
 
@@ -896,7 +903,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Gets the value of `default_message`.
    * @returns The current value, or a default value if `default_message` is undefined.
    */
-  get defaultMessage(): DefaultValuesExample.IInner | undefined {
+  get defaultMessage(): DefaultValuesExample.Inner {
     return this._defaultMessage === undefined ? new DefaultValuesExample.Inner() : this._defaultMessage;
   }
 
@@ -904,7 +911,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * Sets the value of `default_message`.
    * @param value The value to assign to `default_message`.
    */
-  set defaultMessage(value: DefaultValuesExample.IInner | undefined) {
+  set defaultMessage(value: DefaultValuesExample.Inner | undefined) {
     this._defaultMessage = value;
   }
 
@@ -966,101 +973,19 @@ export class DefaultValuesExample implements IDefaultValuesExample {
   /**
    * Encodes the specified DefaultValuesExample message.
    * @param message DefaultValuesExample message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: IDefaultValuesExample): ArrayBuffer {
+  public static encode(message: IDefaultValuesExample): ArrayBuffer | undefined {
     return encode(message, "DefaultValuesExample");
   }
 
   /**
    * Decodes a DefaultValuesExample message from the buffer.
    * @param buffer buffer to decode from
-   * @returns IDefaultValuesExample
+   * @returns DefaultValuesExample or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): IDefaultValuesExample {
-    const plainObject: ESObject = decode(buffer, "DefaultValuesExample");
-    if (plainObject['default_int32'] === undefined) {
-      plainObject['default_int32'] = -2147483648;
-    }
-    if (plainObject['default_sint32'] === undefined) {
-      plainObject['default_sint32'] = 2147483647;
-    }
-    if (plainObject['default_sfixed32'] === undefined) {
-      plainObject['default_sfixed32'] = 0;
-    }
-    if (plainObject['default_uint32'] === undefined) {
-      plainObject['default_uint32'] = 4294967295;
-    }
-    if (plainObject['default_fixed32'] === undefined) {
-      plainObject['default_fixed32'] = 123456789;
-    }
-    if (plainObject['default_int64'] === undefined) {
-      plainObject['default_int64'] = -9223372036854775808n;
-    }
-    if (plainObject['default_sint64'] === undefined) {
-      plainObject['default_sint64'] = 9223372036854775807n;
-    }
-    if (plainObject['default_sfixed64'] === undefined) {
-      plainObject['default_sfixed64'] = -1;
-    }
-    if (plainObject['default_uint64'] === undefined) {
-      plainObject['default_uint64'] = 18446744073709551615n;
-    }
-    if (plainObject['default_fixed64'] === undefined) {
-      plainObject['default_fixed64'] = 42;
-    }
-    if (plainObject['default_float'] === undefined) {
-      plainObject['default_float'] = 3.142558;
-    }
-    if (plainObject['default_float_inf'] === undefined) {
-      plainObject['default_float_inf'] = Infinity;
-    }
-    if (plainObject['default_float_neg_inf'] === undefined) {
-      plainObject['default_float_neg_inf'] = -Infinity;
-    }
-    if (plainObject['default_float_nan'] === undefined) {
-      plainObject['default_float_nan'] = NaN;
-    }
-    if (plainObject['default_double'] === undefined) {
-      plainObject['default_double'] = -2.718281828459;
-    }
-    if (plainObject['default_double_inf'] === undefined) {
-      plainObject['default_double_inf'] = Infinity;
-    }
-    if (plainObject['default_double_neg_inf'] === undefined) {
-      plainObject['default_double_neg_inf'] = -Infinity;
-    }
-    if (plainObject['default_double_nan'] === undefined) {
-      plainObject['default_double_nan'] = NaN;
-    }
-    if (plainObject['default_bool_true'] === undefined) {
-      plainObject['default_bool_true'] = true;
-    }
-    if (plainObject['default_bool_false'] === undefined) {
-      plainObject['default_bool_false'] = false;
-    }
-    if (plainObject['default_string_empty'] === undefined) {
-      plainObject['default_string_empty'] = '';
-    }
-    if (plainObject['default_string_text'] === undefined) {
-      plainObject['default_string_text'] = 'Hello, 世界 🌍';
-    }
-    if (plainObject['default_string_escape'] === undefined) {
-      plainObject['default_string_escape'] = 'Line1\nLine2\tTabbed01A\nB中';
-    }
-    if (plainObject['default_bytes_empty'] === undefined) {
-      plainObject['default_bytes_empty'] = new Uint8Array([]);
-    }
-    if (plainObject['default_bytes_ascii'] === undefined) {
-      plainObject['default_bytes_ascii'] = new Uint8Array([97, 98, 99]);
-    }
-    if (plainObject['default_bytes_hex'] === undefined) {
-      plainObject['default_bytes_hex'] = new Uint8Array([222, 173, 190, 239]);
-    }
-    if (plainObject['default_enum_explicit'] === undefined) {
-      plainObject['default_enum_explicit'] = 1;
-    }
-    return plainObject as IDefaultValuesExample;
+  public static decode(buffer: ArrayBuffer): DefaultValuesExample | undefined {
+    return decode(buffer, "DefaultValuesExample") as DefaultValuesExample;
   }
 
   /**
@@ -1191,10 +1116,9 @@ export class DefaultValuesExample implements IDefaultValuesExample {
   /**
    * Creates a plain object from a DefaultValuesExample message. Also converts values to other types if specified.
    * @param message DefaultValuesExample
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: DefaultValuesExample, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: DefaultValuesExample): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasDefaultInt32() === true) {
       res['defaultInt32'] = message.defaultInt32;
@@ -1284,10 +1208,6 @@ export class DefaultValuesExample implements IDefaultValuesExample {
       res['defaultMessage'] = message.defaultMessage;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return DefaultValuesExample.toObject(this, undefined);
   }
 
   /**
@@ -1428,7 +1348,7 @@ export namespace DefaultValuesExample {
      * Gets the value of `note`.
      * @returns The current value, or a default value if `note` is undefined.
      */
-    get note(): string | undefined {
+    get note(): string {
       return this._note === undefined ? 'inner default text' : this._note;
     }
 
@@ -1452,7 +1372,7 @@ export namespace DefaultValuesExample {
      * Gets the value of `value`.
      * @returns The current value, or a default value if `value` is undefined.
      */
-    get value(): number | undefined {
+    get value(): number {
       return this._value === undefined ? 42 : this._value;
     }
 
@@ -1495,26 +1415,19 @@ export namespace DefaultValuesExample {
     /**
      * Encodes the specified Inner message.
      * @param message Inner message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: IInner): ArrayBuffer {
+    public static encode(message: IInner): ArrayBuffer | undefined {
       return encode(message, "DefaultValuesExample.Inner");
     }
 
     /**
      * Decodes a Inner message from the buffer.
      * @param buffer buffer to decode from
-     * @returns IInner
+     * @returns Inner or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): IInner {
-      const plainObject: ESObject = decode(buffer, "DefaultValuesExample.Inner");
-      if (plainObject['note'] === undefined) {
-        plainObject['note'] = 'inner default text';
-      }
-      if (plainObject['value'] === undefined) {
-        plainObject['value'] = 42;
-      }
-      return plainObject as IInner;
+    public static decode(buffer: ArrayBuffer): Inner | undefined {
+      return decode(buffer, "DefaultValuesExample.Inner") as Inner;
     }
 
     /**
@@ -1538,10 +1451,9 @@ export namespace DefaultValuesExample {
     /**
      * Creates a plain object from a Inner message. Also converts values to other types if specified.
      * @param message Inner
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: Inner, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: Inner): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       if (message.hasNote() === true) {
         res['note'] = message.note;
@@ -1550,10 +1462,6 @@ export namespace DefaultValuesExample {
         res['value'] = message.value;
       }
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return Inner.toObject(this, undefined);
     }
 
     /**

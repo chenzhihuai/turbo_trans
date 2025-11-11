@@ -14,9 +14,8 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
-import { decode, encode } from '@hadss/turbo-trans-protobuf';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { Isingular_test_pb3, singular_test_pb3, singular_test_pb3_message } from '../../../proto/singular_test_pb3';
+import { defaultPatternAndNoSendable_singular_test_pb3 } from '@hadss/turbotransprotobufcommon';
 
 @HMRouter({ pageUrl: PageRouteConstants.BASIC_PROTOBUF_DECODE })
 @Component
@@ -26,16 +25,22 @@ export default struct ProtobufEncode {
   @State logString: string = '';
 
   aboutToAppear(): void {
-    let message: Isingular_test_pb3 =
-      new singular_test_pb3({
+    let message: defaultPatternAndNoSendable_singular_test_pb3.Isingular_test_pb3 =
+      new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3({
         singular_string_no_default: "123",
         singular_bytes_no_default: new Uint8Array([12, 34, 5]),
         singular_enum_no_default: 1,
-        singular_message: new singular_test_pb3_message({ content: "345" })
+        singular_message: new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message({
+          content: "345"
+        })
       });
     console.log("begin encode native");
-    let res = encode(message, "singular_test_pb3");
-    let decodeRes = decode(res, 'singular_test_pb3');
+    let res = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.encode(message);
+    if (!res) {
+      console.error("encode res is undefined");
+      return;
+    }
+    let decodeRes = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.decode(res);
     this.logString = "upb ==> " + JSON.stringify(decodeRes);
   }
 

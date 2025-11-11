@@ -1,9 +1,0 @@
-syntax = "proto2";
-
-message user2 {
-  optional string optional_string_no_default = 1;
-}
-
-message user3 {
-  optional string optional_string_no_default = 1;
-}

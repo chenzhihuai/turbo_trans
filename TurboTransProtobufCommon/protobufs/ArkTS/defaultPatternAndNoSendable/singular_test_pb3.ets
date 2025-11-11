@@ -44,11 +44,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -56,6 +57,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'singular_test_pb3_message',
+      () => {
+        return new singular_test_pb3_message();
+      },
       new GeneratorOption(
         false,
         ['content'],
@@ -64,6 +68,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'singular_test_pb3',
+      () => {
+        return new singular_test_pb3();
+      },
       new GeneratorOption(
         false,
         ['singular_string_no_default', 'singular_bytes_no_default', 'singular_enum_no_default', 'singular_message', 'singular_int64_no_default'],
@@ -114,20 +121,19 @@ export class singular_test_pb3_message implements Isingular_test_pb3_message {
   /**
    * Encodes the specified singular_test_pb3_message message.
    * @param message singular_test_pb3_message message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Isingular_test_pb3_message): ArrayBuffer {
+  public static encode(message: Isingular_test_pb3_message): ArrayBuffer | undefined {
     return encode(message, "singular_test_pb3_message");
   }
 
   /**
    * Decodes a singular_test_pb3_message message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Isingular_test_pb3_message
+   * @returns singular_test_pb3_message or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Isingular_test_pb3_message {
-    const plainObject: ESObject = decode(buffer, "singular_test_pb3_message");
-    return plainObject as Isingular_test_pb3_message;
+  public static decode(buffer: ArrayBuffer): singular_test_pb3_message | undefined {
+    return decode(buffer, "singular_test_pb3_message") as singular_test_pb3_message;
   }
 
   /**
@@ -147,17 +153,12 @@ export class singular_test_pb3_message implements Isingular_test_pb3_message {
   /**
    * Creates a plain object from a singular_test_pb3_message message. Also converts values to other types if specified.
    * @param message singular_test_pb3_message
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: singular_test_pb3_message, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: singular_test_pb3_message): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['content'] = message.content;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return singular_test_pb3_message.toObject(this, undefined);
   }
 
   /**
@@ -194,7 +195,7 @@ export interface Isingular_test_pb3 {
   /** singular_test_pb3 singular_enum_no_default. */
   singular_enum_no_default?: number | undefined;
   /** singular_test_pb3 singular_message. */
-  singular_message?: Isingular_test_pb3_message | undefined;
+  singular_message?: singular_test_pb3_message | undefined;
   /** singular_test_pb3 singular_int64_no_default. */
   singular_int64_no_default?: number | bigint | undefined;
 }
@@ -206,9 +207,9 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
   /** singular_test_pb3 singular_bytes_no_default. */
   singular_bytes_no_default?: Uint8Array = new Uint8Array();
   /** singular_test_pb3 singular_enum_no_default. */
-  private _singular_enum_no_default?: number;
+  private _singular_enum_no_default?: number = 0;
   /** singular_test_pb3 singular_message. */
-  private _singular_message?: Isingular_test_pb3_message;
+  private _singular_message?: singular_test_pb3_message;
   /** singular_test_pb3 singular_int64_no_default. */
   singular_int64_no_default?: number | bigint = 0;
 
@@ -216,7 +217,7 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
    * Gets the value of `singular_enum_no_default`.
    * @returns The current value, or a default value if `singular_enum_no_default` is undefined.
    */
-  get singular_enum_no_default(): number | undefined {
+  get singular_enum_no_default(): number {
     return this._singular_enum_no_default === undefined ? 0 : this._singular_enum_no_default;
   }
 
@@ -235,7 +236,7 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
    * Gets the value of `singular_message`.
    * @returns The current value, or a default value if `singular_message` is undefined.
    */
-  get singular_message(): Isingular_test_pb3_message | undefined {
+  get singular_message(): singular_test_pb3_message {
     return this._singular_message === undefined ? new singular_test_pb3_message() : this._singular_message;
   }
 
@@ -243,7 +244,7 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
    * Sets the value of `singular_message`.
    * @param value The value to assign to `singular_message`.
    */
-  set singular_message(value: Isingular_test_pb3_message | undefined) {
+  set singular_message(value: singular_test_pb3_message | undefined) {
     this._singular_message = value;
   }
 
@@ -281,20 +282,19 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
   /**
    * Encodes the specified singular_test_pb3 message.
    * @param message singular_test_pb3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Isingular_test_pb3): ArrayBuffer {
+  public static encode(message: Isingular_test_pb3): ArrayBuffer | undefined {
     return encode(message, "singular_test_pb3");
   }
 
   /**
    * Decodes a singular_test_pb3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Isingular_test_pb3
+   * @returns singular_test_pb3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Isingular_test_pb3 {
-    const plainObject: ESObject = decode(buffer, "singular_test_pb3");
-    return plainObject as Isingular_test_pb3;
+  public static decode(buffer: ArrayBuffer): singular_test_pb3 | undefined {
+    return decode(buffer, "singular_test_pb3") as singular_test_pb3;
   }
 
   /**
@@ -329,10 +329,9 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
   /**
    * Creates a plain object from a singular_test_pb3 message. Also converts values to other types if specified.
    * @param message singular_test_pb3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: singular_test_pb3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: singular_test_pb3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['singular_string_no_default'] = message.singular_string_no_default;
     res['singular_bytes_no_default'] = message.singular_bytes_no_default;
@@ -342,10 +341,6 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
     }
     res['singular_int64_no_default'] = message.singular_int64_no_default;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return singular_test_pb3.toObject(this, undefined);
   }
 
   /**

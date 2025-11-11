@@ -40,11 +40,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -52,6 +53,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'google.protobuf.Any',
+      () => {
+        return new google.protobuf.Any();
+      },
       new GeneratorOption(
         true,
         ['type_url', 'value'],
@@ -106,20 +110,19 @@ export namespace google {
       /**
        * Encodes the specified Any message.
        * @param message Any message or plain object to encode
-       * @returns ArrayBuffer
+       * @returns ArrayBuffer or undefined if encoding fails.
        */
-      public static encode(message: IAny): ArrayBuffer {
+      public static encode(message: IAny): ArrayBuffer | undefined {
         return encode(message, "google.protobuf.Any");
       }
 
       /**
        * Decodes a Any message from the buffer.
        * @param buffer buffer to decode from
-       * @returns IAny
+       * @returns Any or undefined if decoding fails.
        */
-      public static decode(buffer: ArrayBuffer): IAny {
-        const plainObject: ESObject = decode(buffer, "google.protobuf.Any");
-        return plainObject as IAny;
+      public static decode(buffer: ArrayBuffer): Any | undefined {
+        return decode(buffer, "google.protobuf.Any") as Any;
       }
 
       /**
@@ -143,18 +146,13 @@ export namespace google {
       /**
        * Creates a plain object from a Any message. Also converts values to other types if specified.
        * @param message Any
-       * @param [options] Conversion options
        * @returns Plain object
        */
-      public static toObject(message: Any, options?: ESObject): Record<string, ESObject> {
+      public static toObject(message: Any): Record<string, ESObject> {
         let res: Record<string, ESObject> = {};
         res['typeUrl'] = message.typeUrl;
         res['value'] = message.value;
         return res;
-      }
-
-      public toJSON(): Record<string, ESObject> {
-        return Any.toObject(this, undefined);
       }
 
       /**

@@ -16,8 +16,8 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { getAllTypesBySize } from 'libprotobufsample.so';
-import { proto_perf_test } from '../../../generated/ArkTS/all_types';
-import { proto_perf_test as proto_perf_test_pbjs } from '../../../generated/pbjs/pbjs';
+import { camelCaseAndNoSendable_all_types } from '@hadss/turbotransprotobufcommon';
+import { pbjs } from '@hadss/turbotransprotobufcommon';
 import { compareUint8Array } from '../utils/util';
 
 @HMRouter({ pageUrl: PageRouteConstants.PERFORMANCE })
@@ -52,20 +52,29 @@ export default struct Performance {
           return;
         }
 
-        const turboTransProtobufDecodeRes = proto_perf_test.DataSet.decode(this.data);
+        const turboTransProtobufDecodeRes = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(this.data);
 
+        if (!turboTransProtobufDecodeRes) {
+          return;
+        }
 
         let uint8array = new Uint8Array(this.data);
-        const tprotobufJsProtobufDecodeRes = proto_perf_test_pbjs.DataSet.decode(uint8array);
+        const tprotobufJsProtobufDecodeRes = pbjs.proto_perf_test.DataSet.decode(uint8array);
 
         const turboTransEncodeBeginTime = Date.now();
-        const turboTransProtobufEncodeRes: ArrayBuffer = proto_perf_test.DataSet.encode(turboTransProtobufDecodeRes);
+        const turboTransProtobufEncodeRes: ArrayBuffer | undefined =
+          camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(turboTransProtobufDecodeRes);
         const turboTransEncodeEndTime = Date.now();
 
+
         const protobufjsDecodeBeginTime = Date.now();
-        const protobufJsProtobufEncodeRes = proto_perf_test_pbjs.DataSet.encode(tprotobufJsProtobufDecodeRes).finish();
+        const protobufJsProtobufEncodeRes: Uint8Array =
+          pbjs.proto_perf_test.DataSet.encode(tprotobufJsProtobufDecodeRes).finish();
         const protobufjsEncodeEndTime = Date.now();
 
+        if (!turboTransProtobufEncodeRes) {
+          return;
+        }
         const turboTransProtobufEncodeResCompare =
           compareUint8Array(new Uint8Array(this.data), new Uint8Array(turboTransProtobufEncodeRes));
         const tprotobufJsProtobufEncodeResCompare =
@@ -85,12 +94,12 @@ export default struct Performance {
           return;
         }
         const turboTransDecodeBeginTime = Date.now();
-        const turboTransProtobufDecodeRes = proto_perf_test.DataSet.decode(this.data);
+        const turboTransProtobufDecodeRes = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(this.data);
         const turboTransDecodeEndTime = Date.now();
 
         let uint8array = new Uint8Array(this.data);
         const protobufjsDecodeBeginTime = Date.now();
-        const protobufJsProtobufDecodeRes = proto_perf_test_pbjs.DataSet.decode(uint8array);
+        const protobufJsProtobufDecodeRes = pbjs.proto_perf_test.DataSet.decode(uint8array);
         const protobufjsDecodeEndTime = Date.now();
         this.logString =
           "数据长度:" + this.data.byteLength + "\n" + "turbo trans 反序列化耗时: " + (turboTransDecodeEndTime -

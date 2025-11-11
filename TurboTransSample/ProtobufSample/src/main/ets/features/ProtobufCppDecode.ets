@@ -17,8 +17,8 @@ import { HMRouter } from '@hadss/hmrouter';
 import { encode } from '@hadss/turbo-trans-protobuf';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { getRepeatedTestPb3DecodeRes } from 'libprotobufsample.so';
-import { Irepeated_test_pb3, repeated_test_pb3_message } from '../../../proto/repeated_test_pb3';
 import { util } from '@kit.ArkTS';
+import { defaultPatternAndNoSendable_repeated_test_pb3 } from '@hadss/turbotransprotobufcommon';
 
 @HMRouter({ pageUrl: PageRouteConstants.BASIC_PROTOBUF_CPP_DECODE })
 @Component
@@ -29,17 +29,15 @@ export default struct ProtobufEncode {
   encodeRes: ArrayBuffer | undefined = undefined;
 
   async aboutToAppear(): Promise<void> {
-    let message: Irepeated_test_pb3 = {
+    let message: defaultPatternAndNoSendable_repeated_test_pb3.Irepeated_test_pb3 = {
       repeated_string: ["abc", "def"],
       repeated_bytes: [new Uint8Array([12, 3, 5, 2]), new Uint8Array([4, 2, 4, 2, 3, 4])],
       repeated_enum: [2, 1, 1, 0],
-      repeated_message: [new repeated_test_pb3_message({ content: "test" }),
-        new repeated_test_pb3_message({ content: "demo" })],
+      repeated_message: [new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message({ content: "test" }),
+        new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message({ content: "demo" })],
       repeated_int64: [10]
     }
-    await import("../../../proto/repeated_test_pb3");
-    console.log("begin encode native");
-    let res = encode(message, "repeated_test_pb3");
+    let res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.encode(message);
     this.encodeRes = res;
     let decoder = util.TextDecoder.create("utf-8");
     let decodeStr = decoder.decodeToString(new Uint8Array(res));

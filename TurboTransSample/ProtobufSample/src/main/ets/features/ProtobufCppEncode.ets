@@ -14,10 +14,10 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
-import { decode } from '@hadss/turbo-trans-protobuf';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { util } from '@kit.ArkTS';
 import { getRepeatedTestPb3EncodeRes } from 'libprotobufsample.so';
+import { defaultPatternAndNoSendable_repeated_test_pb3 } from '@hadss/turbotransprotobufcommon';
 
 @HMRouter({ pageUrl: PageRouteConstants.BASIC_PROTOBUF_CPP_ENCODE })
 @Component
@@ -33,7 +33,6 @@ export default struct ProtobufEncode {
     let decoder = util.TextDecoder.create("utf-8");
     let decodeStr = decoder.decodeToString(new Uint8Array(encodeRes));
     this.logString = decodeStr;
-    import("../../../proto/repeated_test_pb3");
   }
 
   build() {
@@ -44,7 +43,10 @@ export default struct ProtobufEncode {
     }) {
       NavBar({ title: this.title });
       Button("反序列化").onClick(() => {
-        let res = decode(this.encodeRes, "repeated_test_pb3");
+        if (!this.encodeRes) {
+          return;
+        }
+        let res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.decode(this.encodeRes);
         this.logString = JSON.stringify(res);
       });
       CaseDescriptor({

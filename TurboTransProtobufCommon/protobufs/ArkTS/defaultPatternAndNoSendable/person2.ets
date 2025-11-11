@@ -49,11 +49,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -61,6 +62,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'person2',
+      () => {
+        return new person2();
+      },
       new GeneratorOption(
         false,
         ['user_', 'user2_', 'user3_'],
@@ -74,27 +78,27 @@ if (!addFileOptionSuccess) {
 /** Properties of a person2. */
 export interface Iperson2 {
   /** person2 user_. */
-  user_?: pkg1.pkg2.Iuser | undefined;
+  user_?: pkg1.pkg2.user | undefined;
   /** person2 user2_. */
-  user2_?: Iuser2 | undefined;
+  user2_?: user2 | undefined;
   /** person2 user3_. */
-  user3_?: Iuser3 | undefined;
+  user3_?: user3 | undefined;
 }
 
 /** Represents a person2. */
 export class person2 implements Iperson2 {
   /** person2 user_. */
-  private _user_?: pkg1.pkg2.Iuser;
+  private _user_?: pkg1.pkg2.user;
   /** person2 user2_. */
-  private _user2_?: Iuser2;
+  private _user2_?: user2;
   /** person2 user3_. */
-  private _user3_?: Iuser3;
+  private _user3_?: user3;
 
   /**
    * Gets the value of `user_`.
    * @returns The current value, or a default value if `user_` is undefined.
    */
-  get user_(): pkg1.pkg2.Iuser | undefined {
+  get user_(): pkg1.pkg2.user {
     return this._user_ === undefined ? new pkg1.pkg2.user() : this._user_;
   }
 
@@ -102,7 +106,7 @@ export class person2 implements Iperson2 {
    * Sets the value of `user_`.
    * @param value The value to assign to `user_`.
    */
-  set user_(value: pkg1.pkg2.Iuser | undefined) {
+  set user_(value: pkg1.pkg2.user | undefined) {
     this._user_ = value;
   }
 
@@ -118,7 +122,7 @@ export class person2 implements Iperson2 {
    * Gets the value of `user2_`.
    * @returns The current value, or a default value if `user2_` is undefined.
    */
-  get user2_(): Iuser2 | undefined {
+  get user2_(): user2 {
     return this._user2_ === undefined ? new user2() : this._user2_;
   }
 
@@ -126,7 +130,7 @@ export class person2 implements Iperson2 {
    * Sets the value of `user2_`.
    * @param value The value to assign to `user2_`.
    */
-  set user2_(value: Iuser2 | undefined) {
+  set user2_(value: user2 | undefined) {
     this._user2_ = value;
   }
 
@@ -142,7 +146,7 @@ export class person2 implements Iperson2 {
    * Gets the value of `user3_`.
    * @returns The current value, or a default value if `user3_` is undefined.
    */
-  get user3_(): Iuser3 | undefined {
+  get user3_(): user3 {
     return this._user3_ === undefined ? new user3() : this._user3_;
   }
 
@@ -150,7 +154,7 @@ export class person2 implements Iperson2 {
    * Sets the value of `user3_`.
    * @param value The value to assign to `user3_`.
    */
-  set user3_(value: Iuser3 | undefined) {
+  set user3_(value: user3 | undefined) {
     this._user3_ = value;
   }
 
@@ -186,20 +190,19 @@ export class person2 implements Iperson2 {
   /**
    * Encodes the specified person2 message.
    * @param message person2 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Iperson2): ArrayBuffer {
+  public static encode(message: Iperson2): ArrayBuffer | undefined {
     return encode(message, "person2");
   }
 
   /**
    * Decodes a person2 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Iperson2
+   * @returns person2 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Iperson2 {
-    const plainObject: ESObject = decode(buffer, "person2");
-    return plainObject as Iperson2;
+  public static decode(buffer: ArrayBuffer): person2 | undefined {
+    return decode(buffer, "person2") as person2;
   }
 
   /**
@@ -224,10 +227,9 @@ export class person2 implements Iperson2 {
   /**
    * Creates a plain object from a person2 message. Also converts values to other types if specified.
    * @param message person2
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: person2, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: person2): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasUser_() === true) {
       res['user_'] = message.user_;
@@ -239,10 +241,6 @@ export class person2 implements Iperson2 {
       res['user3_'] = message.user3_;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return person2.toObject(this, undefined);
   }
 
   /**

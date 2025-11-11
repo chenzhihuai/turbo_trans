@@ -48,11 +48,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -60,6 +61,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'optional_test_pb2_message',
+      () => {
+        return new optional_test_pb2_message();
+      },
       new GeneratorOption(
         true,
         ['content'],
@@ -68,6 +72,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'optional_test_pb2',
+      () => {
+        return new optional_test_pb2();
+      },
       new GeneratorOption(
         true,
         ['optional_string_no_default', 'optional_string_has_default', 'optional_enum_no_default', 'optional_enum_has_default', 'optional_message', 'optional_int64_no_default', 'optional_int64_has_default'],
@@ -102,7 +109,7 @@ export class optional_test_pb2_message implements Ioptional_test_pb2_message {
    * Gets the value of `content`.
    * @returns The current value, or a default value if `content` is undefined.
    */
-  get content(): string | undefined {
+  get content(): string {
     return this._content === undefined ? '' : this._content;
   }
 
@@ -144,20 +151,19 @@ export class optional_test_pb2_message implements Ioptional_test_pb2_message {
   /**
    * Encodes the specified optional_test_pb2_message message.
    * @param message optional_test_pb2_message message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ioptional_test_pb2_message): ArrayBuffer {
+  public static encode(message: Ioptional_test_pb2_message): ArrayBuffer | undefined {
     return encode(message, "optional_test_pb2_message");
   }
 
   /**
    * Decodes a optional_test_pb2_message message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ioptional_test_pb2_message
+   * @returns optional_test_pb2_message or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ioptional_test_pb2_message {
-    const plainObject: ESObject = decode(buffer, "optional_test_pb2_message");
-    return plainObject as Ioptional_test_pb2_message;
+  public static decode(buffer: ArrayBuffer): optional_test_pb2_message | undefined {
+    return decode(buffer, "optional_test_pb2_message") as optional_test_pb2_message;
   }
 
   /**
@@ -177,19 +183,14 @@ export class optional_test_pb2_message implements Ioptional_test_pb2_message {
   /**
    * Creates a plain object from a optional_test_pb2_message message. Also converts values to other types if specified.
    * @param message optional_test_pb2_message
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: optional_test_pb2_message, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: optional_test_pb2_message): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasContent() === true) {
       res['content'] = message.content;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return optional_test_pb2_message.toObject(this, undefined);
   }
 
   /**
@@ -229,7 +230,7 @@ export interface Ioptional_test_pb2 extends ISendable {
   /** optional_test_pb2 optional_enum_has_default. */
   optionalEnumHasDefault?: number | undefined;
   /** optional_test_pb2 optional_message. */
-  optionalMessage?: Ioptional_test_pb2_message | undefined;
+  optionalMessage?: optional_test_pb2_message | undefined;
   /** optional_test_pb2 optional_int64_no_default. */
   optionalInt64NoDefault?: number | bigint | undefined;
   /** optional_test_pb2 optional_int64_has_default. */
@@ -248,7 +249,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
   /** optional_test_pb2 optional_enum_has_default. */
   private _optionalEnumHasDefault?: number;
   /** optional_test_pb2 optional_message. */
-  private _optionalMessage?: Ioptional_test_pb2_message;
+  private _optionalMessage?: optional_test_pb2_message;
   /** optional_test_pb2 optional_int64_no_default. */
   private _optionalInt64NoDefault?: number | bigint;
   /** optional_test_pb2 optional_int64_has_default. */
@@ -258,7 +259,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Gets the value of `optional_string_no_default`.
    * @returns The current value, or a default value if `optional_string_no_default` is undefined.
    */
-  get optionalStringNoDefault(): string | undefined {
+  get optionalStringNoDefault(): string {
     return this._optionalStringNoDefault === undefined ? '' : this._optionalStringNoDefault;
   }
 
@@ -282,7 +283,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Gets the value of `optional_string_has_default`.
    * @returns The current value, or a default value if `optional_string_has_default` is undefined.
    */
-  get optionalStringHasDefault(): string | undefined {
+  get optionalStringHasDefault(): string {
     return this._optionalStringHasDefault === undefined ? 'default_string' : this._optionalStringHasDefault;
   }
 
@@ -306,7 +307,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Gets the value of `optional_enum_no_default`.
    * @returns The current value, or a default value if `optional_enum_no_default` is undefined.
    */
-  get optionalEnumNoDefault(): number | undefined {
+  get optionalEnumNoDefault(): number {
     return this._optionalEnumNoDefault === undefined ? 0 : this._optionalEnumNoDefault;
   }
 
@@ -333,7 +334,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Gets the value of `optional_enum_has_default`.
    * @returns The current value, or a default value if `optional_enum_has_default` is undefined.
    */
-  get optionalEnumHasDefault(): number | undefined {
+  get optionalEnumHasDefault(): number {
     return this._optionalEnumHasDefault === undefined ? 1 : this._optionalEnumHasDefault;
   }
 
@@ -360,7 +361,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Gets the value of `optional_message`.
    * @returns The current value, or a default value if `optional_message` is undefined.
    */
-  get optionalMessage(): Ioptional_test_pb2_message | undefined {
+  get optionalMessage(): optional_test_pb2_message {
     return this._optionalMessage === undefined ? new optional_test_pb2_message() : this._optionalMessage;
   }
 
@@ -368,7 +369,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Sets the value of `optional_message`.
    * @param value The value to assign to `optional_message`.
    */
-  set optionalMessage(value: Ioptional_test_pb2_message | undefined) {
+  set optionalMessage(value: optional_test_pb2_message | undefined) {
     this._optionalMessage = value;
   }
 
@@ -384,7 +385,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Gets the value of `optional_int64_no_default`.
    * @returns The current value, or a default value if `optional_int64_no_default` is undefined.
    */
-  get optionalInt64NoDefault(): number | bigint | undefined {
+  get optionalInt64NoDefault(): number | bigint {
     return this._optionalInt64NoDefault === undefined ? 0 : this._optionalInt64NoDefault;
   }
 
@@ -408,7 +409,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * Gets the value of `optional_int64_has_default`.
    * @returns The current value, or a default value if `optional_int64_has_default` is undefined.
    */
-  get optionalInt64HasDefault(): number | bigint | undefined {
+  get optionalInt64HasDefault(): number | bigint {
     return this._optionalInt64HasDefault === undefined ? 9223372036854775807n : this._optionalInt64HasDefault;
   }
 
@@ -456,29 +457,19 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
   /**
    * Encodes the specified optional_test_pb2 message.
    * @param message optional_test_pb2 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ioptional_test_pb2): ArrayBuffer {
+  public static encode(message: Ioptional_test_pb2): ArrayBuffer | undefined {
     return encode(message, "optional_test_pb2");
   }
 
   /**
    * Decodes a optional_test_pb2 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ioptional_test_pb2
+   * @returns optional_test_pb2 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ioptional_test_pb2 {
-    const plainObject: ESObject = decode(buffer, "optional_test_pb2");
-    if (plainObject['optional_string_has_default'] === undefined) {
-      plainObject['optional_string_has_default'] = 'default_string';
-    }
-    if (plainObject['optional_enum_has_default'] === undefined) {
-      plainObject['optional_enum_has_default'] = 1;
-    }
-    if (plainObject['optional_int64_has_default'] === undefined) {
-      plainObject['optional_int64_has_default'] = 9223372036854775807n;
-    }
-    return plainObject as Ioptional_test_pb2;
+  public static decode(buffer: ArrayBuffer): optional_test_pb2 | undefined {
+    return decode(buffer, "optional_test_pb2") as optional_test_pb2;
   }
 
   /**
@@ -521,10 +512,9 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
   /**
    * Creates a plain object from a optional_test_pb2 message. Also converts values to other types if specified.
    * @param message optional_test_pb2
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: optional_test_pb2, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: optional_test_pb2): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasOptionalStringNoDefault() === true) {
       res['optionalStringNoDefault'] = message.optionalStringNoDefault;
@@ -548,10 +538,6 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
       res['optionalInt64HasDefault'] = message.optionalInt64HasDefault;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return optional_test_pb2.toObject(this, undefined);
   }
 
   /**

@@ -41,13 +41,13 @@ ninja
 # --ArkTSPlugin_out指定输出路径
 # --ArkTSPlugin_opt=指定输出参数
 #生成代码defaultPatternAndNoSendable
-./bin/protoc.exe -I ../../protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../protobufs/ArkTS/defaultPatternAndNoSendable --ArkTSPlugin_opt=namePattern=DefaultPattern,sendable=false ../../protobufs/protofile/*.proto
+./bin/protoc.exe -I ../../TurboTransProtobufCommon/protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../TurboTransProtobufCommon/protobufs/ArkTS/defaultPatternAndNoSendable --ArkTSPlugin_opt=namePattern=DefaultPattern,sendable=false ../../TurboTransProtobufCommon/protobufs/protofile/*.proto
 #生成代码defaultPatternAndSendable,注意不支持嵌套message，需要去掉对应嵌套message的proto文件
-./bin/protoc.exe -I ../../protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../protobufs/ArkTS/defaultPatternAndSendable --ArkTSPlugin_opt=namePattern=DefaultPattern,sendable=true ../../protobufs/protofile/*.proto
+./bin/protoc.exe -I ../../TurboTransProtobufCommon/protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../TurboTransProtobufCommon/protobufs/ArkTS/defaultPatternAndSendable --ArkTSPlugin_opt=namePattern=DefaultPattern,sendable=true ../../TurboTransProtobufCommon/protobufs/protofile/*.proto
 #生成代码camelCaseAndNoSendable,注意不支持嵌套message，需要去掉对应嵌套message的proto文件
-./bin/protoc.exe -I ../../protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../protobufs/ArkTS/camelCaseAndSendable --ArkTSPlugin_opt=namePattern=CamelCase,sendable=true ../../protobufs/protofile/*.proto
+./bin/protoc.exe -I ../../TurboTransProtobufCommon/protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../TurboTransProtobufCommon/protobufs/ArkTS/camelCaseAndSendable --ArkTSPlugin_opt=namePattern=CamelCase,sendable=true ../../TurboTransProtobufCommon/protobufs/protofile/*.proto
 #生成代码camelCaseAndSendable
-./bin/protoc.exe -I ../../protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../protobufs/ArkTS/camelCaseAndNoSendable --ArkTSPlugin_opt=namePattern=CamelCase,sendable=false ../../protobufs/protofile/*.proto
+./bin/protoc.exe -I ../../TurboTransProtobufCommon/protobufs/protofile --plugin protoc-gen-ArkTSPlugin=./bin/protoc-gen-ArkTSPlugin.exe  --ArkTSPlugin_out ../../TurboTransProtobufCommon/protobufs/ArkTS/camelCaseAndNoSendable --ArkTSPlugin_opt=namePattern=CamelCase,sendable=false ../../TurboTransProtobufCommon/protobufs/protofile/*.proto
 ```
 
 # C++代码生成

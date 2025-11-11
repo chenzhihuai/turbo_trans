@@ -62,11 +62,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -74,6 +75,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'simple_test_pb2',
+      () => {
+        return new simple_test_pb2();
+      },
       new GeneratorOption(
         false,
         ['singular_int32', 'optional_int32', 'repeated_int32', 'singular_int64', 'optional_int64', 'repeated_int64', 'singular_uint32', 'optional_uint32', 'repeated_uint32', 'singular_uint64', 'optional_uint64', 'repeated_uint64', 'singular_sint32', 'optional_sint32', 'repeated_sint32', 'singular_sint64', 'optional_sint64', 'repeated_sint64', 'singular_fixed32', 'optional_fixed32', 'repeated_fixed32', 'singular_fixed64', 'optional_fixed64', 'repeated_fixed64', 'singular_sfixed32', 'optional_sfixed32', 'repeated_sfixed32', 'singular_sfixed64', 'optional_sfixed64', 'repeated_sfixed64', 'singular_float', 'optional_float', 'repeated_float', 'singular_double', 'optional_double', 'repeated_double', 'singular_bool', 'optional_bool', 'repeated_bool', 'singular_string', 'optional_string', 'repeated_string', 'singular_bytes', 'optional_bytes', 'repeated_bytes'],
@@ -275,7 +279,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_int32`.
    * @returns The current value, or a default value if `optional_int32` is undefined.
    */
-  get optionalInt32(): number | undefined {
+  get optionalInt32(): number {
     return this._optionalInt32 === undefined ? 0 : this._optionalInt32;
   }
 
@@ -299,7 +303,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_int64`.
    * @returns The current value, or a default value if `optional_int64` is undefined.
    */
-  get optionalInt64(): number | bigint | undefined {
+  get optionalInt64(): number | bigint {
     return this._optionalInt64 === undefined ? 0 : this._optionalInt64;
   }
 
@@ -323,7 +327,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_uint32`.
    * @returns The current value, or a default value if `optional_uint32` is undefined.
    */
-  get optionalUint32(): number | undefined {
+  get optionalUint32(): number {
     return this._optionalUint32 === undefined ? 0 : this._optionalUint32;
   }
 
@@ -347,7 +351,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_uint64`.
    * @returns The current value, or a default value if `optional_uint64` is undefined.
    */
-  get optionalUint64(): number | bigint | undefined {
+  get optionalUint64(): number | bigint {
     return this._optionalUint64 === undefined ? 0 : this._optionalUint64;
   }
 
@@ -371,7 +375,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_sint32`.
    * @returns The current value, or a default value if `optional_sint32` is undefined.
    */
-  get optionalSint32(): number | undefined {
+  get optionalSint32(): number {
     return this._optionalSint32 === undefined ? 0 : this._optionalSint32;
   }
 
@@ -395,7 +399,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_sint64`.
    * @returns The current value, or a default value if `optional_sint64` is undefined.
    */
-  get optionalSint64(): number | bigint | undefined {
+  get optionalSint64(): number | bigint {
     return this._optionalSint64 === undefined ? 0 : this._optionalSint64;
   }
 
@@ -419,7 +423,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_fixed32`.
    * @returns The current value, or a default value if `optional_fixed32` is undefined.
    */
-  get optionalFixed32(): number | undefined {
+  get optionalFixed32(): number {
     return this._optionalFixed32 === undefined ? 0 : this._optionalFixed32;
   }
 
@@ -443,7 +447,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_fixed64`.
    * @returns The current value, or a default value if `optional_fixed64` is undefined.
    */
-  get optionalFixed64(): number | bigint | undefined {
+  get optionalFixed64(): number | bigint {
     return this._optionalFixed64 === undefined ? 0 : this._optionalFixed64;
   }
 
@@ -467,7 +471,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_sfixed32`.
    * @returns The current value, or a default value if `optional_sfixed32` is undefined.
    */
-  get optionalSfixed32(): number | undefined {
+  get optionalSfixed32(): number {
     return this._optionalSfixed32 === undefined ? 0 : this._optionalSfixed32;
   }
 
@@ -491,7 +495,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_sfixed64`.
    * @returns The current value, or a default value if `optional_sfixed64` is undefined.
    */
-  get optionalSfixed64(): number | bigint | undefined {
+  get optionalSfixed64(): number | bigint {
     return this._optionalSfixed64 === undefined ? 0 : this._optionalSfixed64;
   }
 
@@ -515,7 +519,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_float`.
    * @returns The current value, or a default value if `optional_float` is undefined.
    */
-  get optionalFloat(): number | undefined {
+  get optionalFloat(): number {
     return this._optionalFloat === undefined ? 0 : this._optionalFloat;
   }
 
@@ -539,7 +543,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_double`.
    * @returns The current value, or a default value if `optional_double` is undefined.
    */
-  get optionalDouble(): number | undefined {
+  get optionalDouble(): number {
     return this._optionalDouble === undefined ? 0 : this._optionalDouble;
   }
 
@@ -563,7 +567,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_bool`.
    * @returns The current value, or a default value if `optional_bool` is undefined.
    */
-  get optionalBool(): boolean | undefined {
+  get optionalBool(): boolean {
     return this._optionalBool === undefined ? false : this._optionalBool;
   }
 
@@ -587,7 +591,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_string`.
    * @returns The current value, or a default value if `optional_string` is undefined.
    */
-  get optionalString(): string | undefined {
+  get optionalString(): string {
     return this._optionalString === undefined ? '' : this._optionalString;
   }
 
@@ -611,7 +615,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * Gets the value of `optional_bytes`.
    * @returns The current value, or a default value if `optional_bytes` is undefined.
    */
-  get optionalBytes(): Uint8Array | undefined {
+  get optionalBytes(): Uint8Array {
     return this._optionalBytes === undefined ? new Uint8Array() : this._optionalBytes;
   }
 
@@ -752,21 +756,19 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
   /**
    * Encodes the specified simple_test_pb2 message.
    * @param message simple_test_pb2 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Isimple_test_pb2): ArrayBuffer {
+  public static encode(message: Isimple_test_pb2): ArrayBuffer | undefined {
     return encode(message, "simple_test_pb2");
   }
 
   /**
    * Decodes a simple_test_pb2 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Isimple_test_pb2
+   * @returns simple_test_pb2 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Isimple_test_pb2 {
-    const plainObject: ESObject = decode(buffer, "simple_test_pb2");
-    simple_test_pb2.checkRequiredFields(plainObject);
-    return plainObject as Isimple_test_pb2;
+  public static decode(buffer: ArrayBuffer): simple_test_pb2 | undefined {
+    return decode(buffer, "simple_test_pb2") as simple_test_pb2;
   }
 
   /**
@@ -1007,10 +1009,9 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
   /**
    * Creates a plain object from a simple_test_pb2 message. Also converts values to other types if specified.
    * @param message simple_test_pb2
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: simple_test_pb2, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: simple_test_pb2): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['singularInt32'] = message.singularInt32;
     if (message.hasOptionalInt32() === true) {
@@ -1088,10 +1089,6 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
     }
     res['repeatedBytes'] = message.repeatedBytes;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return simple_test_pb2.toObject(this, undefined);
   }
 
   /**

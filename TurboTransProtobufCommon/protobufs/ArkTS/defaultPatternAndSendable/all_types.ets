@@ -64,11 +64,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -76,6 +77,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'proto_perf_test.NestedInfo',
+      () => {
+        return new proto_perf_test.NestedInfo();
+      },
       new GeneratorOption(
         true,
         ['nested_int32', 'nested_int64', 'nested_uint32', 'nested_uint64', 'nested_sint32', 'nested_sint64', 'nested_fixed32', 'nested_fixed64', 'nested_sfixed32', 'nested_sfixed64', 'nested_float', 'nested_double', 'nested_bool', 'nested_string', 'nested_bytes', 'nested_enum', 'nested_repeated_int32'],
@@ -84,6 +88,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'proto_perf_test.TopLevelMessage',
+      () => {
+        return new proto_perf_test.TopLevelMessage();
+      },
       new GeneratorOption(
         true,
         ['int32_val', 'int64_val', 'uint32_val', 'uint64_val', 'sint32_val', 'sint64_val', 'fixed32_val', 'fixed64_val', 'sfixed32_val', 'sfixed64_val', 'float_val', 'double_val', 'bool_val', 'string_val', 'bytes_val', 'enum_val', 'nested_info', 'repeated_string', 'repeated_double', 'repeated_nested', 'map_int_str', 'map_str_nested'],
@@ -91,23 +98,10 @@ if (!addFileOptionSuccess) {
       )
     ),
     new MessageOption(
-      'proto_perf_test.TopLevelMessage.MapIntStrEntry',
-      new GeneratorOption(
-        true,
-        ['key', 'value'],
-        ['key', 'value']
-      )
-    ),
-    new MessageOption(
-      'proto_perf_test.TopLevelMessage.MapStrNestedEntry',
-      new GeneratorOption(
-        true,
-        ['key', 'value'],
-        ['key', '_value']
-      )
-    ),
-    new MessageOption(
       'proto_perf_test.DataSet',
+      () => {
+        return new proto_perf_test.DataSet();
+      },
       new GeneratorOption(
         true,
         ['items'],
@@ -201,7 +195,7 @@ export namespace proto_perf_test {
     /** NestedInfo nested_bytes. */
     nested_bytes?: collections.Uint8Array = new collections.Uint8Array();
     /** NestedInfo nested_enum. */
-    private _nested_enum?: number;
+    private _nested_enum?: number = 0;
     /** NestedInfo nested_repeated_int32. */
     nested_repeated_int32: collections.Array<number> = new collections.Array();
 
@@ -209,7 +203,7 @@ export namespace proto_perf_test {
      * Gets the value of `nested_enum`.
      * @returns The current value, or a default value if `nested_enum` is undefined.
      */
-    get nested_enum(): number | undefined {
+    get nested_enum(): number {
       return this._nested_enum === undefined ? 0 : this._nested_enum;
     }
 
@@ -262,20 +256,19 @@ export namespace proto_perf_test {
     /**
      * Encodes the specified NestedInfo message.
      * @param message NestedInfo message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: INestedInfo): ArrayBuffer {
+    public static encode(message: INestedInfo): ArrayBuffer | undefined {
       return encode(message, "proto_perf_test.NestedInfo");
     }
 
     /**
      * Decodes a NestedInfo message from the buffer.
      * @param buffer buffer to decode from
-     * @returns INestedInfo
+     * @returns NestedInfo or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): INestedInfo {
-      const plainObject: ESObject = decode(buffer, "proto_perf_test.NestedInfo");
-      return plainObject as INestedInfo;
+    public static decode(buffer: ArrayBuffer): NestedInfo | undefined {
+      return decode(buffer, "proto_perf_test.NestedInfo") as NestedInfo;
     }
 
     /**
@@ -362,10 +355,9 @@ export namespace proto_perf_test {
     /**
      * Creates a plain object from a NestedInfo message. Also converts values to other types if specified.
      * @param message NestedInfo
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: NestedInfo, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: NestedInfo): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['nested_int32'] = message.nested_int32;
       res['nested_int64'] = message.nested_int64;
@@ -385,10 +377,6 @@ export namespace proto_perf_test {
       res['nested_enum'] = message.nested_enum;
       res['nested_repeated_int32'] = message.nested_repeated_int32;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return NestedInfo.toObject(this, undefined);
     }
 
     /**
@@ -503,17 +491,17 @@ export namespace proto_perf_test {
     /** TopLevelMessage enum_val. */
     enum_val?: number | undefined;
     /** TopLevelMessage nested_info. */
-    nested_info?: proto_perf_test.INestedInfo | undefined;
+    nested_info?: proto_perf_test.NestedInfo | undefined;
     /** TopLevelMessage repeated_string. */
     repeated_string: collections.Array<string>;
     /** TopLevelMessage repeated_double. */
     repeated_double: collections.Array<number>;
     /** TopLevelMessage repeated_nested. */
-    repeated_nested: collections.Array<proto_perf_test.INestedInfo>;
+    repeated_nested: collections.Array<proto_perf_test.NestedInfo>;
     /** TopLevelMessage map_int_str. */
     map_int_str: collections.Map<number, string>;
     /** TopLevelMessage map_str_nested. */
-    map_str_nested: collections.Map<string, proto_perf_test.INestedInfo>;
+    map_str_nested: collections.Map<string, proto_perf_test.NestedInfo>;
   }
 
   /** Represents a TopLevelMessage. */
@@ -550,25 +538,25 @@ export namespace proto_perf_test {
     /** TopLevelMessage bytes_val. */
     bytes_val?: collections.Uint8Array = new collections.Uint8Array();
     /** TopLevelMessage enum_val. */
-    private _enum_val?: number;
+    private _enum_val?: number = 0;
     /** TopLevelMessage nested_info. */
-    private _nested_info?: proto_perf_test.INestedInfo;
+    private _nested_info?: proto_perf_test.NestedInfo;
     /** TopLevelMessage repeated_string. */
     repeated_string: collections.Array<string> = new collections.Array();
     /** TopLevelMessage repeated_double. */
     repeated_double: collections.Array<number> = new collections.Array();
     /** TopLevelMessage repeated_nested. */
-    repeated_nested: collections.Array<proto_perf_test.INestedInfo> = new collections.Array();
+    repeated_nested: collections.Array<proto_perf_test.NestedInfo> = new collections.Array();
     /** TopLevelMessage map_int_str. */
     map_int_str: collections.Map<number, string> = new collections.Map();
     /** TopLevelMessage map_str_nested. */
-    map_str_nested: collections.Map<string, proto_perf_test.INestedInfo> = new collections.Map();
+    map_str_nested: collections.Map<string, proto_perf_test.NestedInfo> = new collections.Map();
 
     /**
      * Gets the value of `enum_val`.
      * @returns The current value, or a default value if `enum_val` is undefined.
      */
-    get enum_val(): number | undefined {
+    get enum_val(): number {
       return this._enum_val === undefined ? 0 : this._enum_val;
     }
 
@@ -587,7 +575,7 @@ export namespace proto_perf_test {
      * Gets the value of `nested_info`.
      * @returns The current value, or a default value if `nested_info` is undefined.
      */
-    get nested_info(): proto_perf_test.INestedInfo | undefined {
+    get nested_info(): proto_perf_test.NestedInfo {
       return this._nested_info === undefined ? new proto_perf_test.NestedInfo() : this._nested_info;
     }
 
@@ -595,7 +583,7 @@ export namespace proto_perf_test {
      * Sets the value of `nested_info`.
      * @param value The value to assign to `nested_info`.
      */
-    set nested_info(value: proto_perf_test.INestedInfo | undefined) {
+    set nested_info(value: proto_perf_test.NestedInfo | undefined) {
       this._nested_info = value;
     }
 
@@ -650,20 +638,19 @@ export namespace proto_perf_test {
     /**
      * Encodes the specified TopLevelMessage message.
      * @param message TopLevelMessage message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: ITopLevelMessage): ArrayBuffer {
+    public static encode(message: ITopLevelMessage): ArrayBuffer | undefined {
       return encode(message, "proto_perf_test.TopLevelMessage");
     }
 
     /**
      * Decodes a TopLevelMessage message from the buffer.
      * @param buffer buffer to decode from
-     * @returns ITopLevelMessage
+     * @returns TopLevelMessage or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): ITopLevelMessage {
-      const plainObject: ESObject = decode(buffer, "proto_perf_test.TopLevelMessage");
-      return plainObject as ITopLevelMessage;
+    public static decode(buffer: ArrayBuffer): TopLevelMessage | undefined {
+      return decode(buffer, "proto_perf_test.TopLevelMessage") as TopLevelMessage;
     }
 
     /**
@@ -783,10 +770,9 @@ export namespace proto_perf_test {
     /**
      * Creates a plain object from a TopLevelMessage message. Also converts values to other types if specified.
      * @param message TopLevelMessage
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: TopLevelMessage, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: TopLevelMessage): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['int32_val'] = message.int32_val;
       res['int64_val'] = message.int64_val;
@@ -813,10 +799,6 @@ export namespace proto_perf_test {
       res['map_int_str'] = message.map_int_str;
       res['map_str_nested'] = message.map_str_nested;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return TopLevelMessage.toObject(this, undefined);
     }
 
     /**
@@ -938,14 +920,14 @@ export namespace proto_perf_test {
   type ISendable = lang.ISendable;
   export interface IDataSet extends ISendable {
     /** DataSet items. */
-    items: collections.Array<proto_perf_test.ITopLevelMessage>;
+    items: collections.Array<proto_perf_test.TopLevelMessage>;
   }
 
   /** Represents a DataSet. */
   @Sendable
   export class DataSet implements IDataSet {
     /** DataSet items. */
-    items: collections.Array<proto_perf_test.ITopLevelMessage> = new collections.Array();
+    items: collections.Array<proto_perf_test.TopLevelMessage> = new collections.Array();
 
     /**
      * Constructs a new DataSet.
@@ -969,20 +951,19 @@ export namespace proto_perf_test {
     /**
      * Encodes the specified DataSet message.
      * @param message DataSet message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: IDataSet): ArrayBuffer {
+    public static encode(message: IDataSet): ArrayBuffer | undefined {
       return encode(message, "proto_perf_test.DataSet");
     }
 
     /**
      * Decodes a DataSet message from the buffer.
      * @param buffer buffer to decode from
-     * @returns IDataSet
+     * @returns DataSet or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): IDataSet {
-      const plainObject: ESObject = decode(buffer, "proto_perf_test.DataSet");
-      return plainObject as IDataSet;
+    public static decode(buffer: ArrayBuffer): DataSet | undefined {
+      return decode(buffer, "proto_perf_test.DataSet") as DataSet;
     }
 
     /**
@@ -1005,17 +986,12 @@ export namespace proto_perf_test {
     /**
      * Creates a plain object from a DataSet message. Also converts values to other types if specified.
      * @param message DataSet
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: DataSet, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: DataSet): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['items'] = message.items;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return DataSet.toObject(this, undefined);
     }
 
     /**

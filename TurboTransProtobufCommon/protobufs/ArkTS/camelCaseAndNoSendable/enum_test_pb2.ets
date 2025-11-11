@@ -39,11 +39,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -51,6 +52,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'enum_test_pb2',
+      () => {
+        return new enum_test_pb2();
+      },
       new GeneratorOption(
         false,
         ['required_integer_enum'],
@@ -116,7 +120,7 @@ export class enum_test_pb2 implements Ienum_test_pb2 {
    * @internal This method is intended for internal use only.
    */
   private static checkRequiredFields(obj: ESObject) {
-    if (obj['_requiredIntegerEnum'] === undefined) {
+    if (obj['requiredIntegerEnum'] === undefined) {
       throw new Error("Required field 'requiredIntegerEnum' is missing");
     }
   }
@@ -133,21 +137,19 @@ export class enum_test_pb2 implements Ienum_test_pb2 {
   /**
    * Encodes the specified enum_test_pb2 message.
    * @param message enum_test_pb2 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ienum_test_pb2): ArrayBuffer {
+  public static encode(message: Ienum_test_pb2): ArrayBuffer | undefined {
     return encode(message, "enum_test_pb2");
   }
 
   /**
    * Decodes a enum_test_pb2 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ienum_test_pb2
+   * @returns enum_test_pb2 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ienum_test_pb2 {
-    const plainObject: ESObject = decode(buffer, "enum_test_pb2");
-    enum_test_pb2.checkRequiredFields(plainObject);
-    return plainObject as Ienum_test_pb2;
+  public static decode(buffer: ArrayBuffer): enum_test_pb2 | undefined {
+    return decode(buffer, "enum_test_pb2") as enum_test_pb2;
   }
 
   /**
@@ -167,17 +169,12 @@ export class enum_test_pb2 implements Ienum_test_pb2 {
   /**
    * Creates a plain object from a enum_test_pb2 message. Also converts values to other types if specified.
    * @param message enum_test_pb2
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: enum_test_pb2, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: enum_test_pb2): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['requiredIntegerEnum'] = message.requiredIntegerEnum;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return enum_test_pb2.toObject(this, undefined);
   }
 
   /**

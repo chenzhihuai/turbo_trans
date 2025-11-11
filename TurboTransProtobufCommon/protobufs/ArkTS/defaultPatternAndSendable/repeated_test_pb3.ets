@@ -44,11 +44,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -56,6 +57,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'repeated_test_pb3_message',
+      () => {
+        return new repeated_test_pb3_message();
+      },
       new GeneratorOption(
         true,
         ['content'],
@@ -64,6 +68,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'repeated_test_pb3',
+      () => {
+        return new repeated_test_pb3();
+      },
       new GeneratorOption(
         true,
         ['repeated_string', 'repeated_bytes', 'repeated_enum', 'repeated_message', 'repeated_int64'],
@@ -116,20 +123,19 @@ export class repeated_test_pb3_message implements Irepeated_test_pb3_message {
   /**
    * Encodes the specified repeated_test_pb3_message message.
    * @param message repeated_test_pb3_message message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Irepeated_test_pb3_message): ArrayBuffer {
+  public static encode(message: Irepeated_test_pb3_message): ArrayBuffer | undefined {
     return encode(message, "repeated_test_pb3_message");
   }
 
   /**
    * Decodes a repeated_test_pb3_message message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Irepeated_test_pb3_message
+   * @returns repeated_test_pb3_message or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Irepeated_test_pb3_message {
-    const plainObject: ESObject = decode(buffer, "repeated_test_pb3_message");
-    return plainObject as Irepeated_test_pb3_message;
+  public static decode(buffer: ArrayBuffer): repeated_test_pb3_message | undefined {
+    return decode(buffer, "repeated_test_pb3_message") as repeated_test_pb3_message;
   }
 
   /**
@@ -149,17 +155,12 @@ export class repeated_test_pb3_message implements Irepeated_test_pb3_message {
   /**
    * Creates a plain object from a repeated_test_pb3_message message. Also converts values to other types if specified.
    * @param message repeated_test_pb3_message
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: repeated_test_pb3_message, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: repeated_test_pb3_message): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['content'] = message.content;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return repeated_test_pb3_message.toObject(this, undefined);
   }
 
   /**
@@ -197,7 +198,7 @@ export interface Irepeated_test_pb3 extends ISendable {
   /** repeated_test_pb3 repeated_enum. */
   repeated_enum: collections.Array<number>;
   /** repeated_test_pb3 repeated_message. */
-  repeated_message: collections.Array<Irepeated_test_pb3_message>;
+  repeated_message: collections.Array<repeated_test_pb3_message>;
   /** repeated_test_pb3 repeated_int64. */
   repeated_int64: collections.Array<number | bigint>;
 }
@@ -212,7 +213,7 @@ export class repeated_test_pb3 implements Irepeated_test_pb3 {
   /** repeated_test_pb3 repeated_enum. */
   private _repeated_enum: collections.Array<number> = new collections.Array();
   /** repeated_test_pb3 repeated_message. */
-  repeated_message: collections.Array<Irepeated_test_pb3_message> = new collections.Array();
+  repeated_message: collections.Array<repeated_test_pb3_message> = new collections.Array();
   /** repeated_test_pb3 repeated_int64. */
   repeated_int64: collections.Array<number | bigint> = new collections.Array();
 
@@ -265,20 +266,19 @@ export class repeated_test_pb3 implements Irepeated_test_pb3 {
   /**
    * Encodes the specified repeated_test_pb3 message.
    * @param message repeated_test_pb3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Irepeated_test_pb3): ArrayBuffer {
+  public static encode(message: Irepeated_test_pb3): ArrayBuffer | undefined {
     return encode(message, "repeated_test_pb3");
   }
 
   /**
    * Decodes a repeated_test_pb3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Irepeated_test_pb3
+   * @returns repeated_test_pb3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Irepeated_test_pb3 {
-    const plainObject: ESObject = decode(buffer, "repeated_test_pb3");
-    return plainObject as Irepeated_test_pb3;
+  public static decode(buffer: ArrayBuffer): repeated_test_pb3 | undefined {
+    return decode(buffer, "repeated_test_pb3") as repeated_test_pb3;
   }
 
   /**
@@ -329,10 +329,9 @@ export class repeated_test_pb3 implements Irepeated_test_pb3 {
   /**
    * Creates a plain object from a repeated_test_pb3 message. Also converts values to other types if specified.
    * @param message repeated_test_pb3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: repeated_test_pb3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: repeated_test_pb3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['repeated_string'] = message.repeated_string;
     res['repeated_bytes'] = message.repeated_bytes;
@@ -340,10 +339,6 @@ export class repeated_test_pb3 implements Irepeated_test_pb3 {
     res['repeated_message'] = message.repeated_message;
     res['repeated_int64'] = message.repeated_int64;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return repeated_test_pb3.toObject(this, undefined);
   }
 
   /**

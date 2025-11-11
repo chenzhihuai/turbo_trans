@@ -139,41 +139,6 @@ async function copyFolderRecursive(source, target) {
   }
   }
 
-async function turboTransProtobufBuild(){
-    const projectDir = resolve();
-    const pluginPBDir = resolve(projectDir, 'TurboTransProtobufPlugin');
-    const pluginPBPluginDir = resolve(pluginPBDir, 'PBPlugin');
-    const pluginBuild = resolve(pluginPBDir, 'build');
-    const pluginGenerated = resolve(pluginPBDir, 'generated');
-    const ArkTSOutDir = resolve(pluginPBDir, 'generated','ArkTS');
-    const CppSOutDir = resolve(pluginPBDir, 'generated','cpp');
-    const PbJSOutDir = resolve(pluginPBDir, 'generated','pbjs');
-    ensureDir(pluginBuild);
-    ensureDir(ArkTSOutDir);
-    ensureDir(CppSOutDir);
-    ensureDir(PbJSOutDir);
-    console.log(`开始构建turbo trans protobuf`);
-    execCommand(`cmake -G "Ninja" .. && ninja`, pluginBuild);
-    execCommand(`"./build/bin/protoc" -I=protofile --plugin="protoc-gen-ArkTSPlugin=./build/bin/protoc-gen-ArkTSPlugin.exe" --ArkTSPlugin_out=./generated/ArkTS --ArkTSPlugin_opt="namePattern=DefaultPattern,sendable=false" "protofile/*.proto"`, pluginPBDir);
-    //生成CPP
-    execCommand(`"./build/bin/protoc" -I=protofile  --cpp_out="./generated/cpp" "protofile/*.proto"`, pluginPBDir);
-    //生成pbjs
-    execCommand(`npm install --save-dev protobufjs-cli`, pluginPBPluginDir);
-    execCommand(`node "./PBPlugin/node_modules/protobufjs-cli/bin/pbjs" -t static-module -w es6 -o "./generated/pbjs/pbjs.js" "protofile/*.proto"`, pluginPBDir);
-    execCommand(`node "./PBPlugin/node_modules/protobufjs-cli/bin/pbts" "./generated/pbjs/pbjs.js" -o "./generated/pbjs/pbjs.d.ts"`, pluginPBDir);
-     //替换pbjs中import的部分
-     const targetJSReg = /^\s*import \* as \$protobuf from ["']protobufjs\/minimal["'];\s*/m;
-     const newJSImportContent = `import $protobuf from "@ohos/protobufjs";\nimport Long from 'long';\n$protobuf.util.Long=Long\n$protobuf.configure()\n`;
-     await replaceImportStatement(resolve(PbJSOutDir,'pbjs.js'),targetJSReg,newJSImportContent);
-     const targetTSReg = /^\s*import \* as \$protobuf from ["']protobufjs["'];\s*/m;
-     const newTsImportContent = `import \$protobuf from "@ohos/protobufjs";\n`;
-     await replaceImportStatement(resolve(PbJSOutDir,'pbjs.d.ts'),targetTSReg,newTsImportContent);
-     const protobufSampleGeneratedDir = resolve(projectDir, 'TurboTransSample','ProtobufSample','src','generated');
-     const turboTransProtobufTestGeneratedDir = resolve(projectDir, 'tests','TurboTransProtobufTest','src','generated');
-     //move to test and sample
-     copyFolderRecursive(pluginGenerated,protobufSampleGeneratedDir);
-     copyFolderRecursive(pluginGenerated,turboTransProtobufTestGeneratedDir);
-}
 
 function moveArtifact(pluginDir) {
   console.log(`移动构建产物: ${pluginDir}`);
@@ -228,7 +193,6 @@ function main() {
   const projectDir = resolve();
   console.log('项目目录:', projectDir);
 
-//   turboTransProtobufBuild();
   const hash = getConfigHash();
   if (checkLock(hash)) {
     return; // 跳过构建

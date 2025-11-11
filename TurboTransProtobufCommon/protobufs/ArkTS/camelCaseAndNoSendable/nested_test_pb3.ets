@@ -41,11 +41,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -53,6 +54,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'nested_test_pb3',
+      () => {
+        return new nested_test_pb3();
+      },
       new GeneratorOption(
         false,
         ['nested_message', 'nested_enum'],
@@ -61,6 +65,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'nested_test_pb3.nested_test_pb3_message',
+      () => {
+        return new nested_test_pb3.nested_test_pb3_message();
+      },
       new GeneratorOption(
         false,
         ['content'],
@@ -74,7 +81,7 @@ if (!addFileOptionSuccess) {
 /** Properties of a nested_test_pb3. */
 export interface Inested_test_pb3 {
   /** nested_test_pb3 nested_message. */
-  nestedMessage?: nested_test_pb3.Inested_test_pb3_message | undefined;
+  nestedMessage?: nested_test_pb3.nested_test_pb3_message | undefined;
   /** nested_test_pb3 nested_enum. */
   nestedEnum?: number | undefined;
 }
@@ -82,15 +89,15 @@ export interface Inested_test_pb3 {
 /** Represents a nested_test_pb3. */
 export class nested_test_pb3 implements Inested_test_pb3 {
   /** nested_test_pb3 nested_message. */
-  private _nestedMessage?: nested_test_pb3.Inested_test_pb3_message;
+  private _nestedMessage?: nested_test_pb3.nested_test_pb3_message;
   /** nested_test_pb3 nested_enum. */
-  private _nestedEnum?: number;
+  private _nestedEnum?: number = 0;
 
   /**
    * Gets the value of `nested_message`.
    * @returns The current value, or a default value if `nested_message` is undefined.
    */
-  get nestedMessage(): nested_test_pb3.Inested_test_pb3_message | undefined {
+  get nestedMessage(): nested_test_pb3.nested_test_pb3_message {
     return this._nestedMessage === undefined ? new nested_test_pb3.nested_test_pb3_message() : this._nestedMessage;
   }
 
@@ -98,7 +105,7 @@ export class nested_test_pb3 implements Inested_test_pb3 {
    * Sets the value of `nested_message`.
    * @param value The value to assign to `nested_message`.
    */
-  set nestedMessage(value: nested_test_pb3.Inested_test_pb3_message | undefined) {
+  set nestedMessage(value: nested_test_pb3.nested_test_pb3_message | undefined) {
     this._nestedMessage = value;
   }
 
@@ -114,7 +121,7 @@ export class nested_test_pb3 implements Inested_test_pb3 {
    * Gets the value of `nested_enum`.
    * @returns The current value, or a default value if `nested_enum` is undefined.
    */
-  get nestedEnum(): number | undefined {
+  get nestedEnum(): number {
     return this._nestedEnum === undefined ? 0 : this._nestedEnum;
   }
 
@@ -152,20 +159,19 @@ export class nested_test_pb3 implements Inested_test_pb3 {
   /**
    * Encodes the specified nested_test_pb3 message.
    * @param message nested_test_pb3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Inested_test_pb3): ArrayBuffer {
+  public static encode(message: Inested_test_pb3): ArrayBuffer | undefined {
     return encode(message, "nested_test_pb3");
   }
 
   /**
    * Decodes a nested_test_pb3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Inested_test_pb3
+   * @returns nested_test_pb3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Inested_test_pb3 {
-    const plainObject: ESObject = decode(buffer, "nested_test_pb3");
-    return plainObject as Inested_test_pb3;
+  public static decode(buffer: ArrayBuffer): nested_test_pb3 | undefined {
+    return decode(buffer, "nested_test_pb3") as nested_test_pb3;
   }
 
   /**
@@ -188,20 +194,15 @@ export class nested_test_pb3 implements Inested_test_pb3 {
   /**
    * Creates a plain object from a nested_test_pb3 message. Also converts values to other types if specified.
    * @param message nested_test_pb3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: nested_test_pb3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: nested_test_pb3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasNestedMessage() === true) {
       res['nestedMessage'] = message.nestedMessage;
     }
     res['nestedEnum'] = message.nestedEnum;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return nested_test_pb3.toObject(this, undefined);
   }
 
   /**
@@ -274,20 +275,19 @@ export namespace nested_test_pb3 {
     /**
      * Encodes the specified nested_test_pb3_message message.
      * @param message nested_test_pb3_message message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: Inested_test_pb3_message): ArrayBuffer {
+    public static encode(message: Inested_test_pb3_message): ArrayBuffer | undefined {
       return encode(message, "nested_test_pb3.nested_test_pb3_message");
     }
 
     /**
      * Decodes a nested_test_pb3_message message from the buffer.
      * @param buffer buffer to decode from
-     * @returns Inested_test_pb3_message
+     * @returns nested_test_pb3_message or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): Inested_test_pb3_message {
-      const plainObject: ESObject = decode(buffer, "nested_test_pb3.nested_test_pb3_message");
-      return plainObject as Inested_test_pb3_message;
+    public static decode(buffer: ArrayBuffer): nested_test_pb3_message | undefined {
+      return decode(buffer, "nested_test_pb3.nested_test_pb3_message") as nested_test_pb3_message;
     }
 
     /**
@@ -307,17 +307,12 @@ export namespace nested_test_pb3 {
     /**
      * Creates a plain object from a nested_test_pb3_message message. Also converts values to other types if specified.
      * @param message nested_test_pb3_message
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: nested_test_pb3_message, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: nested_test_pb3_message): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['content'] = message.content;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return nested_test_pb3_message.toObject(this, undefined);
     }
 
     /**

@@ -78,11 +78,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -90,6 +91,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'hmprotobuf.other_person',
+      () => {
+        return new hmprotobuf.other_person();
+      },
       new GeneratorOption(
         true,
         ['content'],
@@ -98,18 +102,13 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'hmprotobuf.person',
+      () => {
+        return new hmprotobuf.person();
+      },
       new GeneratorOption(
         true,
         ['singular_int32_no_default', 'singular_int64_no_default', 'singular_sint32_no_default', 'singular_sint64_no_default', 'singular_uint32_no_default', 'singular_uint64_no_default', 'singular_fixed32_no_default', 'singular_fixed64_no_default', 'singular_sfixed32_no_default', 'singular_sfixed64_no_default', 'singular_float_no_default', 'singular_double_no_default', 'singular_bool_no_default', 'singular_string_no_default', 'singular_bytes_no_default', 'singular_enum', 'singular_message', 'singular_map_no_default', 'singular_any', 'singular_oneof0_1', 'singular_oneof0_2', 'singular_oneof1_1', 'singular_oneof1_2', 'singular_oneof1_3', 'other_person_', 'optional_string_no_default', 'optional_enum', 'optional_message', 'repeated_string_no_default', 'repeated_enum', 'repeated_message'],
         ['singular_int32_no_default', 'singular_int64_no_default', 'singular_sint32_no_default', 'singular_sint64_no_default', 'singular_uint32_no_default', 'singular_uint64_no_default', 'singular_fixed32_no_default', 'singular_fixed64_no_default', 'singular_sfixed32_no_default', 'singular_sfixed64_no_default', 'singular_float_no_default', 'singular_double_no_default', 'singular_bool_no_default', 'singular_string_no_default', 'singular_bytes_no_default', '_singular_enum', '_singular_message', 'singular_map_no_default', '_singular_any', '_singular_oneof0_1', '_singular_oneof0_2', '_singular_oneof1_1', '_singular_oneof1_2', '_singular_oneof1_3', '_other_person_', '_optional_string_no_default', '_optional_enum', '_optional_message', 'repeated_string_no_default', '_repeated_enum', 'repeated_message']
-      )
-    ),
-    new MessageOption(
-      'hmprotobuf.person.SingularMapNoDefaultEntry',
-      new GeneratorOption(
-        true,
-        ['key', 'value'],
-        ['key', 'value']
       )
     ),
   ];
@@ -160,20 +159,19 @@ export namespace hmprotobuf {
     /**
      * Encodes the specified other_person message.
      * @param message other_person message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: Iother_person): ArrayBuffer {
+    public static encode(message: Iother_person): ArrayBuffer | undefined {
       return encode(message, "hmprotobuf.other_person");
     }
 
     /**
      * Decodes a other_person message from the buffer.
      * @param buffer buffer to decode from
-     * @returns Iother_person
+     * @returns other_person or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): Iother_person {
-      const plainObject: ESObject = decode(buffer, "hmprotobuf.other_person");
-      return plainObject as Iother_person;
+    public static decode(buffer: ArrayBuffer): other_person | undefined {
+      return decode(buffer, "hmprotobuf.other_person") as other_person;
     }
 
     /**
@@ -193,17 +191,12 @@ export namespace hmprotobuf {
     /**
      * Creates a plain object from a other_person message. Also converts values to other types if specified.
      * @param message other_person
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: other_person, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: other_person): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['content'] = message.content;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return other_person.toObject(this, undefined);
     }
 
     /**
@@ -267,11 +260,11 @@ export namespace hmprotobuf {
     /** person singular_enum. */
     singular_enum?: number | undefined;
     /** person singular_message. */
-    singular_message?: pkg1.pkg2.Iuser | undefined;
+    singular_message?: pkg1.pkg2.user | undefined;
     /** person singular_map_no_default. */
     singular_map_no_default: collections.Map<string, number>;
     /** person singular_any. */
-    singular_any?: google.protobuf.IAny | undefined;
+    singular_any?: google.protobuf.Any | undefined;
     /** person singular_oneof0_1. */
     singular_oneof0_1?: string | undefined;
     /** person singular_oneof0_2. */
@@ -283,19 +276,19 @@ export namespace hmprotobuf {
     /** person singular_oneof1_3. */
     singular_oneof1_3?: number | undefined;
     /** person other_person_. */
-    other_person_?: hmprotobuf.Iother_person | undefined;
+    other_person_?: hmprotobuf.other_person | undefined;
     /** person optional_string_no_default. */
     optional_string_no_default?: string | undefined;
     /** person optional_enum. */
     optional_enum?: number | undefined;
     /** person optional_message. */
-    optional_message?: pkg1.pkg2.Iuser | undefined;
+    optional_message?: pkg1.pkg2.user | undefined;
     /** person repeated_string_no_default. */
     repeated_string_no_default: collections.Array<string>;
     /** person repeated_enum. */
     repeated_enum: collections.Array<number>;
     /** person repeated_message. */
-    repeated_message: collections.Array<pkg1.pkg2.Iuser>;
+    repeated_message: collections.Array<pkg1.pkg2.user>;
   }
 
   /** Represents a person. */
@@ -332,13 +325,13 @@ export namespace hmprotobuf {
     /** person singular_bytes_no_default. */
     singular_bytes_no_default?: collections.Uint8Array = new collections.Uint8Array();
     /** person singular_enum. */
-    private _singular_enum?: number;
+    private _singular_enum?: number = 0;
     /** person singular_message. */
-    private _singular_message?: pkg1.pkg2.Iuser;
+    private _singular_message?: pkg1.pkg2.user;
     /** person singular_map_no_default. */
     singular_map_no_default: collections.Map<string, number> = new collections.Map();
     /** person singular_any. */
-    private _singular_any?: google.protobuf.IAny;
+    private _singular_any?: google.protobuf.Any;
     private _result: string | number | undefined;
     private _singular_oneof0_1?: string;
     private _singular_oneof0_2?: number;
@@ -347,25 +340,25 @@ export namespace hmprotobuf {
     private _singular_oneof1_2?: number;
     private _singular_oneof1_3?: number;
     /** person other_person_. */
-    private _other_person_?: hmprotobuf.Iother_person;
+    private _other_person_?: hmprotobuf.other_person;
     /** person optional_string_no_default. */
     private _optional_string_no_default?: string;
     /** person optional_enum. */
     private _optional_enum?: number;
     /** person optional_message. */
-    private _optional_message?: pkg1.pkg2.Iuser;
+    private _optional_message?: pkg1.pkg2.user;
     /** person repeated_string_no_default. */
     repeated_string_no_default: collections.Array<string> = new collections.Array();
     /** person repeated_enum. */
     private _repeated_enum: collections.Array<number> = new collections.Array();
     /** person repeated_message. */
-    repeated_message: collections.Array<pkg1.pkg2.Iuser> = new collections.Array();
+    repeated_message: collections.Array<pkg1.pkg2.user> = new collections.Array();
 
     /**
      * Gets the value of `singular_enum`.
      * @returns The current value, or a default value if `singular_enum` is undefined.
      */
-    get singular_enum(): number | undefined {
+    get singular_enum(): number {
       return this._singular_enum === undefined ? 0 : this._singular_enum;
     }
 
@@ -384,7 +377,7 @@ export namespace hmprotobuf {
      * Gets the value of `singular_message`.
      * @returns The current value, or a default value if `singular_message` is undefined.
      */
-    get singular_message(): pkg1.pkg2.Iuser | undefined {
+    get singular_message(): pkg1.pkg2.user {
       return this._singular_message === undefined ? new pkg1.pkg2.user() : this._singular_message;
     }
 
@@ -392,7 +385,7 @@ export namespace hmprotobuf {
      * Sets the value of `singular_message`.
      * @param value The value to assign to `singular_message`.
      */
-    set singular_message(value: pkg1.pkg2.Iuser | undefined) {
+    set singular_message(value: pkg1.pkg2.user | undefined) {
       this._singular_message = value;
     }
 
@@ -408,7 +401,7 @@ export namespace hmprotobuf {
      * Gets the value of `singular_any`.
      * @returns The current value, or a default value if `singular_any` is undefined.
      */
-    get singular_any(): google.protobuf.IAny | undefined {
+    get singular_any(): google.protobuf.Any {
       return this._singular_any === undefined ? new google.protobuf.Any() : this._singular_any;
     }
 
@@ -416,7 +409,7 @@ export namespace hmprotobuf {
      * Sets the value of `singular_any`.
      * @param value The value to assign to `singular_any`.
      */
-    set singular_any(value: google.protobuf.IAny | undefined) {
+    set singular_any(value: google.protobuf.Any | undefined) {
       this._singular_any = value;
     }
 
@@ -581,7 +574,7 @@ export namespace hmprotobuf {
      * Gets the value of `other_person_`.
      * @returns The current value, or a default value if `other_person_` is undefined.
      */
-    get other_person_(): hmprotobuf.Iother_person | undefined {
+    get other_person_(): hmprotobuf.other_person {
       return this._other_person_ === undefined ? new hmprotobuf.other_person() : this._other_person_;
     }
 
@@ -589,7 +582,7 @@ export namespace hmprotobuf {
      * Sets the value of `other_person_`.
      * @param value The value to assign to `other_person_`.
      */
-    set other_person_(value: hmprotobuf.Iother_person | undefined) {
+    set other_person_(value: hmprotobuf.other_person | undefined) {
       this._other_person_ = value;
     }
 
@@ -605,7 +598,7 @@ export namespace hmprotobuf {
      * Gets the value of `optional_string_no_default`.
      * @returns The current value, or a default value if `optional_string_no_default` is undefined.
      */
-    get optional_string_no_default(): string | undefined {
+    get optional_string_no_default(): string {
       return this._optional_string_no_default === undefined ? '' : this._optional_string_no_default;
     }
 
@@ -629,7 +622,7 @@ export namespace hmprotobuf {
      * Gets the value of `optional_enum`.
      * @returns The current value, or a default value if `optional_enum` is undefined.
      */
-    get optional_enum(): number | undefined {
+    get optional_enum(): number {
       return this._optional_enum === undefined ? 0 : this._optional_enum;
     }
 
@@ -656,7 +649,7 @@ export namespace hmprotobuf {
      * Gets the value of `optional_message`.
      * @returns The current value, or a default value if `optional_message` is undefined.
      */
-    get optional_message(): pkg1.pkg2.Iuser | undefined {
+    get optional_message(): pkg1.pkg2.user {
       return this._optional_message === undefined ? new pkg1.pkg2.user() : this._optional_message;
     }
 
@@ -664,7 +657,7 @@ export namespace hmprotobuf {
      * Sets the value of `optional_message`.
      * @param value The value to assign to `optional_message`.
      */
-    set optional_message(value: pkg1.pkg2.Iuser | undefined) {
+    set optional_message(value: pkg1.pkg2.user | undefined) {
       this._optional_message = value;
     }
 
@@ -751,20 +744,19 @@ export namespace hmprotobuf {
     /**
      * Encodes the specified person message.
      * @param message person message or plain object to encode
-     * @returns ArrayBuffer
+     * @returns ArrayBuffer or undefined if encoding fails.
      */
-    public static encode(message: Iperson): ArrayBuffer {
+    public static encode(message: Iperson): ArrayBuffer | undefined {
       return encode(message, "hmprotobuf.person");
     }
 
     /**
      * Decodes a person message from the buffer.
      * @param buffer buffer to decode from
-     * @returns Iperson
+     * @returns person or undefined if decoding fails.
      */
-    public static decode(buffer: ArrayBuffer): Iperson {
-      const plainObject: ESObject = decode(buffer, "hmprotobuf.person");
-      return plainObject as Iperson;
+    public static decode(buffer: ArrayBuffer): person | undefined {
+      return decode(buffer, "hmprotobuf.person") as person;
     }
 
     /**
@@ -913,10 +905,9 @@ export namespace hmprotobuf {
     /**
      * Creates a plain object from a person message. Also converts values to other types if specified.
      * @param message person
-     * @param [options] Conversion options
      * @returns Plain object
      */
-    public static toObject(message: person, options?: ESObject): Record<string, ESObject> {
+    public static toObject(message: person): Record<string, ESObject> {
       let res: Record<string, ESObject> = {};
       res['singular_int32_no_default'] = message.singular_int32_no_default;
       res['singular_int64_no_default'] = message.singular_int64_no_default;
@@ -972,10 +963,6 @@ export namespace hmprotobuf {
       res['repeated_enum'] = message.repeated_enum;
       res['repeated_message'] = message.repeated_message;
       return res;
-    }
-
-    public toJSON(): Record<string, ESObject> {
-      return person.toObject(this, undefined);
     }
 
     /**

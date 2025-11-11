@@ -45,11 +45,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -57,6 +58,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'oneof_test_pb3_message',
+      () => {
+        return new oneof_test_pb3_message();
+      },
       new GeneratorOption(
         true,
         ['content'],
@@ -65,6 +69,9 @@ if (!addFileOptionSuccess) {
     ),
     new MessageOption(
       'oneof_test_pb3',
+      () => {
+        return new oneof_test_pb3();
+      },
       new GeneratorOption(
         true,
         ['string_int32_0', 'string_int32_1', 'string_enum_0', 'string_enum_1', 'string_message_0', 'string_message_1', 'onlyone_0'],
@@ -117,20 +124,19 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
   /**
    * Encodes the specified oneof_test_pb3_message message.
    * @param message oneof_test_pb3_message message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ioneof_test_pb3_message): ArrayBuffer {
+  public static encode(message: Ioneof_test_pb3_message): ArrayBuffer | undefined {
     return encode(message, "oneof_test_pb3_message");
   }
 
   /**
    * Decodes a oneof_test_pb3_message message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ioneof_test_pb3_message
+   * @returns oneof_test_pb3_message or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ioneof_test_pb3_message {
-    const plainObject: ESObject = decode(buffer, "oneof_test_pb3_message");
-    return plainObject as Ioneof_test_pb3_message;
+  public static decode(buffer: ArrayBuffer): oneof_test_pb3_message | undefined {
+    return decode(buffer, "oneof_test_pb3_message") as oneof_test_pb3_message;
   }
 
   /**
@@ -150,17 +156,12 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
   /**
    * Creates a plain object from a oneof_test_pb3_message message. Also converts values to other types if specified.
    * @param message oneof_test_pb3_message
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: oneof_test_pb3_message, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: oneof_test_pb3_message): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['content'] = message.content;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return oneof_test_pb3_message.toObject(this, undefined);
   }
 
   /**
@@ -202,7 +203,7 @@ export interface Ioneof_test_pb3 extends ISendable {
   /** oneof_test_pb3 string_message_0. */
   string_message_0?: string | undefined;
   /** oneof_test_pb3 string_message_1. */
-  string_message_1?: Ioneof_test_pb3_message | undefined;
+  string_message_1?: oneof_test_pb3_message | undefined;
   /** oneof_test_pb3 onlyone_0. */
   onlyone_0?: string | undefined;
 }
@@ -216,9 +217,9 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   private _string_enum: string | number | undefined;
   private _string_enum_0?: string;
   private _string_enum_1?: number;
-  private _string_message: string | Ioneof_test_pb3_message | undefined;
+  private _string_message: string | oneof_test_pb3_message | undefined;
   private _string_message_0?: string;
-  private _string_message_1?: Ioneof_test_pb3_message;
+  private _string_message_1?: oneof_test_pb3_message;
   /** oneof_test_pb3 onlyone_0. */
   private _onlyone_0?: string;
 
@@ -314,7 +315,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    */
   set string_enum_1(value: number | undefined) {
     this._string_enum_0 = undefined;
-    if (value !== 0 && value !== 1 && value !== 2) {
+    if (value != undefined && value !== 0 && value !== 1 && value !== 2) {
       throw new Error('invalid enum code');
     }
     this._string_enum_1 = value;
@@ -375,7 +376,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * Sets the value of `string_message_1`.
    * @param value The value to assign to `string_message_1`.
    */
-  set string_message_1(value: Ioneof_test_pb3_message | undefined) {
+  set string_message_1(value: oneof_test_pb3_message | undefined) {
     this._string_message_0 = undefined;
     this._string_message_1 = value;
     this._string_message = value;
@@ -385,7 +386,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * Gets the value of `string_message_1`.
    * @returns The current value, or a default value if `string_message_1` is undefined.
    */
-  get string_message_1(): Ioneof_test_pb3_message | undefined {
+  get string_message_1(): oneof_test_pb3_message | undefined {
     return this._string_message_1;
   }
 
@@ -401,7 +402,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * Gets the value of `string_message`.
    * @returns The current value, or a default value if `string_message` is undefined.
    */
-  get string_message(): string | Ioneof_test_pb3_message | undefined {
+  get string_message(): string | oneof_test_pb3_message | undefined {
     return this._string_message;
   }
 
@@ -409,7 +410,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * Gets the value of `onlyone_0`.
    * @returns The current value, or a default value if `onlyone_0` is undefined.
    */
-  get onlyone_0(): string | undefined {
+  get onlyone_0(): string {
     return this._onlyone_0 === undefined ? '' : this._onlyone_0;
   }
 
@@ -457,20 +458,19 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   /**
    * Encodes the specified oneof_test_pb3 message.
    * @param message oneof_test_pb3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ioneof_test_pb3): ArrayBuffer {
+  public static encode(message: Ioneof_test_pb3): ArrayBuffer | undefined {
     return encode(message, "oneof_test_pb3");
   }
 
   /**
    * Decodes a oneof_test_pb3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ioneof_test_pb3
+   * @returns oneof_test_pb3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ioneof_test_pb3 {
-    const plainObject: ESObject = decode(buffer, "oneof_test_pb3");
-    return plainObject as Ioneof_test_pb3;
+  public static decode(buffer: ArrayBuffer): oneof_test_pb3 | undefined {
+    return decode(buffer, "oneof_test_pb3") as oneof_test_pb3;
   }
 
   /**
@@ -513,10 +513,9 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   /**
    * Creates a plain object from a oneof_test_pb3 message. Also converts values to other types if specified.
    * @param message oneof_test_pb3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: oneof_test_pb3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: oneof_test_pb3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     if (message.hasStringInt32_0() === true) {
       res['string_int32_0'] = message.string_int32_0;
@@ -540,10 +539,6 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
       res['onlyone_0'] = message.onlyone_0;
     }
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return oneof_test_pb3.toObject(this, undefined);
   }
 
   /**

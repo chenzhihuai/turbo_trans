@@ -73,6 +73,10 @@
     {
       "name": "ProtobufSample",
       "srcPath": "./TurboTransSample/ProtobufSample"
+    },
+    {
+      "name": "TurboTransProtobufCommon",
+      "srcPath": "./TurboTransProtobufCommon",
     }
   ]
 }

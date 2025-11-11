@@ -44,11 +44,12 @@ if (!addFileOptionSuccess) {
 
   class MessageOption {
     typeUrl: string;
-    clazz: ESObject;
+    createInstanceFunc: () => ESObject;
     option: GeneratorOption;
 
-    constructor(typeUrl: string, option: GeneratorOption) {
+    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
       this.typeUrl = typeUrl;
+      this.createInstanceFunc = createInstanceFunc;
       this.option = option;
     }
   }
@@ -56,6 +57,9 @@ if (!addFileOptionSuccess) {
   const options = [
     new MessageOption(
       'enum_test_pb3',
+      () => {
+        return new enum_test_pb3();
+      },
       new GeneratorOption(
         false,
         ['singular_integer_enum', 'optional_integer_enum', 'repeated_integer_enum', 'inner_enum_'],
@@ -88,19 +92,19 @@ export interface Ienum_test_pb3 {
 /** Represents a enum_test_pb3. */
 export class enum_test_pb3 implements Ienum_test_pb3 {
   /** enum_test_pb3 singular_integer_enum. */
-  private _singularIntegerEnum?: number;
+  private _singularIntegerEnum?: number = 0;
   /** enum_test_pb3 optional_integer_enum. */
   private _optionalIntegerEnum?: number;
   /** enum_test_pb3 repeated_integer_enum. */
   private _repeatedIntegerEnum: Array<number> = new Array();
   /** enum_test_pb3 inner_enum_. */
-  private _innerEnum_?: number;
+  private _innerEnum_?: number = 0;
 
   /**
    * Gets the value of `singular_integer_enum`.
    * @returns The current value, or a default value if `singular_integer_enum` is undefined.
    */
-  get singularIntegerEnum(): number | undefined {
+  get singularIntegerEnum(): number {
     return this._singularIntegerEnum === undefined ? 0 : this._singularIntegerEnum;
   }
 
@@ -119,7 +123,7 @@ export class enum_test_pb3 implements Ienum_test_pb3 {
    * Gets the value of `optional_integer_enum`.
    * @returns The current value, or a default value if `optional_integer_enum` is undefined.
    */
-  get optionalIntegerEnum(): number | undefined {
+  get optionalIntegerEnum(): number {
     return this._optionalIntegerEnum === undefined ? 0 : this._optionalIntegerEnum;
   }
 
@@ -169,7 +173,7 @@ export class enum_test_pb3 implements Ienum_test_pb3 {
    * Gets the value of `inner_enum_`.
    * @returns The current value, or a default value if `inner_enum_` is undefined.
    */
-  get innerEnum_(): number | undefined {
+  get innerEnum_(): number {
     return this._innerEnum_ === undefined ? 0 : this._innerEnum_;
   }
 
@@ -209,20 +213,19 @@ export class enum_test_pb3 implements Ienum_test_pb3 {
   /**
    * Encodes the specified enum_test_pb3 message.
    * @param message enum_test_pb3 message or plain object to encode
-   * @returns ArrayBuffer
+   * @returns ArrayBuffer or undefined if encoding fails.
    */
-  public static encode(message: Ienum_test_pb3): ArrayBuffer {
+  public static encode(message: Ienum_test_pb3): ArrayBuffer | undefined {
     return encode(message, "enum_test_pb3");
   }
 
   /**
    * Decodes a enum_test_pb3 message from the buffer.
    * @param buffer buffer to decode from
-   * @returns Ienum_test_pb3
+   * @returns enum_test_pb3 or undefined if decoding fails.
    */
-  public static decode(buffer: ArrayBuffer): Ienum_test_pb3 {
-    const plainObject: ESObject = decode(buffer, "enum_test_pb3");
-    return plainObject as Ienum_test_pb3;
+  public static decode(buffer: ArrayBuffer): enum_test_pb3 | undefined {
+    return decode(buffer, "enum_test_pb3") as enum_test_pb3;
   }
 
   /**
@@ -257,10 +260,9 @@ export class enum_test_pb3 implements Ienum_test_pb3 {
   /**
    * Creates a plain object from a enum_test_pb3 message. Also converts values to other types if specified.
    * @param message enum_test_pb3
-   * @param [options] Conversion options
    * @returns Plain object
    */
-  public static toObject(message: enum_test_pb3, options?: ESObject): Record<string, ESObject> {
+  public static toObject(message: enum_test_pb3): Record<string, ESObject> {
     let res: Record<string, ESObject> = {};
     res['singularIntegerEnum'] = message.singularIntegerEnum;
     if (message.hasOptionalIntegerEnum() === true) {
@@ -269,10 +271,6 @@ export class enum_test_pb3 implements Ienum_test_pb3 {
     res['repeatedIntegerEnum'] = message.repeatedIntegerEnum;
     res['innerEnum_'] = message.innerEnum_;
     return res;
-  }
-
-  public toJSON(): Record<string, ESObject> {
-    return enum_test_pb3.toObject(this, undefined);
   }
 
   /**
