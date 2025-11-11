@@ -692,7 +692,6 @@ static void CreateUint8ArrayFromBytes(napi_env env, upb_StringView val, napi_val
     void* data = nullptr;
     napi_create_arraybuffer(env, val.size, &data, &arrayBuffer);
     if (memcpy_s(data, val.size, val.data, val.size) != EOK) {
-        free(data);
         return ;
     }
     napi_create_typedarray(env, napi_uint8_array, val.size, arrayBuffer, 0, jsVal);
@@ -709,6 +708,8 @@ static napi_value HandleFieldToJs(napi_env env, upb_MessageValue val, upb_FieldT
 {
     napi_value jsVal = nullptr;
     switch (type) {
+        case kUpb_FieldType_SFixed32:
+        case kUpb_FieldType_SInt32:
         case kUpb_FieldType_Int32:
             napi_create_int32(env, val.int32_val, &jsVal);
             break;
@@ -721,6 +722,8 @@ static napi_value HandleFieldToJs(napi_env env, upb_MessageValue val, upb_FieldT
         case kUpb_FieldType_Bool:
             napi_get_boolean(env, val.bool_val, &jsVal);
             break;
+        case kUpb_FieldType_SFixed64:
+        case kUpb_FieldType_SInt64:
         case kUpb_FieldType_Int64:
             if (val.int64_val >= numberMinValue && val.int64_val <= numberMaxValue) {
                 napi_create_int64(env, val.int64_val, &jsVal);
@@ -728,9 +731,11 @@ static napi_value HandleFieldToJs(napi_env env, upb_MessageValue val, upb_FieldT
                 napi_create_bigint_int64(env, val.int64_val, &jsVal);
             }
             break;
+        case kUpb_FieldType_Fixed32:
         case kUpb_FieldType_UInt32:
             napi_create_uint32(env, val.uint32_val, &jsVal);
             break;
+        case kUpb_FieldType_Fixed64:
         case kUpb_FieldType_UInt64:
             if (val.uint64_val <= protobuf_upb_convert::numberMaxValue) {
                 napi_create_int64(env, static_cast<int64_t>(val.uint64_val), &jsVal);
