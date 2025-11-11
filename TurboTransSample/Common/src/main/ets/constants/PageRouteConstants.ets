@@ -39,4 +39,5 @@ export class PageRouteConstants {
   static readonly BASIC_PROTOBUF_CPP_DECODE: string = 'protobufCppDecode';
   static readonly BASIC_PROTOBUF_JS_ENCODE: string = 'protobufJsEncode';
   static readonly BASIC_PROTOBUF_JS_DECODE: string = 'protobufJsDecode';
+  static readonly PERFORMANCE: string = 'protobufPerformance';
 }

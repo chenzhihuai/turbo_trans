@@ -121,7 +121,7 @@ export class TabsMenuConstants {
       pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_DECODE }
     }
   ];
-  // ========== protobuf其他语言交互 ==========
+  // ========== protobuf高级用法 ==========
   static PROTOBUF_THIRD_USE: MainPageListItem[] = [
     {
       title: $r('app.string.protobuf_cpp_encode'),
@@ -137,6 +137,10 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.protobuf_js_decode'),
       pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_JS_DECODE }
+    },
+    {
+      title: $r('app.string.protobuf_performance'),
+      pathInfo: { pageUrl: PageRouteConstants.PERFORMANCE }
     }
   ];
 }

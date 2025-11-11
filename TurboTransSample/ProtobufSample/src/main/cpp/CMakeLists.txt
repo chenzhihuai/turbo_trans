@@ -27,11 +27,16 @@ add_subdirectory(${PROTOBUF_SRC_DIR} ${CMAKE_BINARY_DIR}/protobuf)
 
 include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include
-                    ${PROTOBUF_SRC_DIR}/src/include)
+                    ${PROTOBUF_SRC_DIR}/src/include
+                    "${NATIVERENDER_ROOT_PATH}/../../generated/cpp")
 
-add_library(protobufsample SHARED napi_init.cpp include/protobuf_cpp.h src/protobuf_cpp.cpp protobuf/repeated_test_pb3.pb.cc protobuf/repeated_test_pb3.pb.h)
+file(GLOB_RECURSE SOURCE_FILES
+    "${NATIVERENDER_ROOT_PATH}/napi_init.cpp"
+    "${NATIVERENDER_ROOT_PATH}/src/*.cpp"
+    "${NATIVERENDER_ROOT_PATH}/../../generated/cpp/*.cc"
+)
+add_library(protobufsample SHARED ${SOURCE_FILES})
 target_link_libraries(protobufsample PRIVATE
                       protobuf::libprotobuf)
 target_link_libraries(protobufsample PUBLIC libace_napi.z.so libhilog_ndk.z.so libhitrace_ndk.z.so)
-#target_include_directories(protobufsample PRIVATE ${GENERATED_DIR})
 

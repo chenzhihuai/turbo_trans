@@ -163,7 +163,7 @@ async function turboTransProtobufBuild(){
     execCommand(`node "./PBPlugin/node_modules/protobufjs-cli/bin/pbts" "./generated/pbjs/pbjs.js" -o "./generated/pbjs/pbjs.d.ts"`, pluginPBDir);
      //替换pbjs中import的部分
      const targetJSReg = /^\s*import \* as \$protobuf from ["']protobufjs\/minimal["'];\s*/m;
-     const newJSImportContent = `import { index } from "@ohos/protobufjs";\nconst $protobuf = index\nimport Long from 'long';\n$protobuf.util.Long=Long\n$protobuf.configure()\n`;
+     const newJSImportContent = `import $protobuf from "@ohos/protobufjs";\nimport Long from 'long';\n$protobuf.util.Long=Long\n$protobuf.configure()\n`;
      await replaceImportStatement(resolve(PbJSOutDir,'pbjs.js'),targetJSReg,newJSImportContent);
      const targetTSReg = /^\s*import \* as \$protobuf from ["']protobufjs["'];\s*/m;
      const newTsImportContent = `import \$protobuf from "@ohos/protobufjs";\n`;
@@ -228,7 +228,7 @@ function main() {
   const projectDir = resolve();
   console.log('项目目录:', projectDir);
 
-  turboTransProtobufBuild()
+//   turboTransProtobufBuild();
   const hash = getConfigHash();
   if (checkLock(hash)) {
     return; // 跳过构建

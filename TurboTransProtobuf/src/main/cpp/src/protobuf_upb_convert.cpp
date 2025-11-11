@@ -100,7 +100,7 @@ static napi_status GetNapiInt64Value(napi_env env, napi_value fieldVal, const up
         if (!lossless) {
             pb_error::UpbFieldErrorHandle(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
             LOG_E(pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
-            return napi_number_expected;
+            return napi_bigint_expected;
         }
         return status;
     }

@@ -167,6 +167,10 @@
     {
       "name": "protobuf_js_decode",
       "value": "protobuf js解码"
+    },
+    {
+      "name": "protobuf_performance",
+      "value": "protobuf 性能对比"
     }
   ]
 }

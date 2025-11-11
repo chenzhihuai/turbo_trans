@@ -12,7 +12,7 @@
  *  @internal
  */
 
-import { addFileDescriptor, addFileOption, encode, decode, addFileDescriptorByUpb } from '@hadss/turbo-trans-protobuf';
+import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
@@ -26,7 +26,6 @@ let DESC_BASE64: string =
         "HgoaU0lOR1VMQVJfVEVTVF9QQjNfSU5BQ1RJVkUQAmIGcHJvdG8z";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
-  addFileDescriptorSuccess = addFileDescriptorByUpb(DESC_BASE64);
 }
 
 let addFileOptionSuccess: boolean = false;
