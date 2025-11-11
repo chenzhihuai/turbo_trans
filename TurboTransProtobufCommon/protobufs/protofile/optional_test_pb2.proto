@@ -1,0 +1,21 @@
+syntax = "proto2";
+
+enum optional_test_pb2_enum {
+  OPTIONAL_TEST_PB2_UNKNOWN = 0;
+  OPTIONAL_TEST_PB2_ACTIVE = 1;
+  OPTIONAL_TEST_PB2_INACTIVE = 2;
+}
+
+message optional_test_pb2_message {
+    optional string content = 1;
+}
+
+message optional_test_pb2 {
+  optional string optional_string_no_default = 1;
+  optional string optional_string_has_default = 2 [default = "default_string"];
+  optional optional_test_pb2_enum optional_enum_no_default = 3;
+  optional optional_test_pb2_enum optional_enum_has_default = 4 [default = OPTIONAL_TEST_PB2_ACTIVE];
+  optional optional_test_pb2_message optional_message = 5;
+  optional int64 optional_int64_no_default = 6;
+  optional int64 optional_int64_has_default = 7 [default = 9223372036854775807];
+}

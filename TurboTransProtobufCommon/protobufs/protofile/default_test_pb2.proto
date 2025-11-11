@@ -1,0 +1,80 @@
+syntax = "proto2";
+
+// 全类型默认值演示
+message DefaultValuesExample {
+  // ------------------------------
+  // 整数类型（signed / unsigned）
+  // ------------------------------
+
+  // 32-bit signed
+  optional int32 default_int32 = 1 [default = -2147483648];    // INT32_MIN
+  optional sint32 default_sint32 = 2 [default = 2147483647];   // INT32_MAX
+  optional sfixed32 default_sfixed32 = 3 [default = 0];
+
+  // 32-bit unsigned
+  optional uint32 default_uint32 = 4 [default = 4294967295];   // UINT32_MAX
+  optional fixed32 default_fixed32 = 5 [default = 123456789];
+
+  // 64-bit signed
+  optional int64 default_int64 = 6 [default = -9223372036854775808]; // INT64_MIN
+  optional sint64 default_sint64 = 7 [default = 9223372036854775807]; // INT64_MAX
+  optional sfixed64 default_sfixed64 = 8 [default = -1];
+
+  // 64-bit unsigned
+  optional uint64 default_uint64 = 9 [default = 18446744073709551615]; // UINT64_MAX
+  optional fixed64 default_fixed64 = 10 [default = 42];
+
+  // ------------------------------
+  // 浮点类型（含特殊值）
+  // ------------------------------
+
+  optional float default_float = 11 [default = 3.142558];
+  optional float default_float_inf = 12 [default = inf];             // 正无穷
+  optional float default_float_neg_inf = 13 [default = -inf];        // 负无穷
+  optional float default_float_nan = 14 [default = nan];             // NaN
+
+  optional double default_double = 15 [default = -2.718281828459];
+  optional double default_double_inf = 16 [default = inf];
+  optional double default_double_neg_inf = 17 [default = -inf];
+  optional double default_double_nan = 18 [default = nan];
+
+  // ------------------------------
+  // 布尔类型
+  // ------------------------------
+  optional bool default_bool_true = 19 [default = true];
+  optional bool default_bool_false = 20 [default = false];
+
+  // ------------------------------
+  // 字符串 & bytes 类型
+  // ------------------------------
+  optional string default_string_empty = 21 [default = ""];
+  optional string default_string_text = 22 [default = "Hello, 世界 🌍"];
+  optional string default_string_escape = 23 [default = "Line1\nLine2\tTabbed\x01A\nB中"];
+
+  optional bytes default_bytes_empty = 24 [default = ""];
+  optional bytes default_bytes_ascii = 25 [default = "abc"];
+  optional bytes default_bytes_hex = 26 [default = "\xDE\xAD\xBE\xEF"];
+
+  // ------------------------------
+  // 枚举类型
+  // ------------------------------
+  enum Color {
+    RED = 0;
+    GREEN = 1;
+    BLUE = 2;
+    MAGENTA = 3;
+  }
+
+  optional Color default_enum_explicit = 27 [default = GREEN];
+  optional Color default_enum_implicit = 28;
+
+  // ------------------------------
+  // 嵌套 message 类型
+  // ------------------------------
+  message Inner {
+    optional string note = 1 [default = "inner default text"];
+    optional int32 value = 2 [default = 42];
+  }
+
+  optional Inner default_message = 29;
+}
