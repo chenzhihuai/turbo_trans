@@ -17,8 +17,6 @@ import { ITaskContext, ImportRewriteOptions, Logger } from '../..';
 import { GeneratedFileInfo, ImportRewriteService as IImportRewriteService } from '../types/ImportRewriteTypes';
 import { ImportTransformServiceImpl } from './ImportTransformService';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
-import { BuildProfileUpdaterImpl } from './BuildProfileUpdater';
-import { ITargetContext } from '../../../json-plugin/interfaces/ITargetContext';
 
 /**
  * 导入重写主服务实现

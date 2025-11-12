@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { PropertyKind } from '../Types';
-
 /**
  * 字符串常量统一管理
  * 避免硬编码字符串散布在代码中

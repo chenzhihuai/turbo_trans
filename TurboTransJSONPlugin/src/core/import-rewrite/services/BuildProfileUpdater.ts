@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ITaskContext, Logger } from '../..';
+import { Logger } from '../..';
 import { ITargetContext } from '../../../json-plugin/interfaces/ITargetContext';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 

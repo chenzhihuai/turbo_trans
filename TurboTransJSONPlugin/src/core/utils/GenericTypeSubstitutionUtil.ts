@@ -17,6 +17,7 @@ import { TypeNode } from 'ts-morph';
 import { PropertyAnalysis, TypeStructure, PropertyKind, TypeDependency } from '..';
 import { TypeHandlerRegistry } from '../handlers';
 import { DeepCopyUtil } from './DeepCopyUtil';
+import { Logger } from '../logger/Logger';
 
 export class GenericTypeSubstitutionUtil {
   /**
@@ -30,7 +31,9 @@ export class GenericTypeSubstitutionUtil {
 
     const length = Math.min(parentGenericParams.length, childTypeArguments.length);
 
+    Logger.debug(`[GenericMapping] Building mapping with ${length} parameters`);
     for (let i = 0; i < length; i++) {
+      Logger.debug(`[GenericMapping] ${parentGenericParams[i]} -> ${childTypeArguments[i].getText()}`);
       mapping.set(parentGenericParams[i], childTypeArguments[i]);
     }
 
@@ -71,12 +74,20 @@ export class GenericTypeSubstitutionUtil {
     if (typeStructure.kind === PropertyKind.GENERIC) {
       // 对于泛型类型，sourceText 就是泛型参数名（如 "T", "U", "TData"）
       const genericTypeName = typeStructure.sourceText;
+      Logger.debug(`[GenericSubstitution] Processing generic type: ${genericTypeName}`);
+      Logger.debug(`[GenericSubstitution] Available mappings: ${Array.from(mapping.keys()).join(', ')}`);
+      Logger.debug(`[GenericSubstitution] Current class generic params: ${currentClassGenericParams.join(', ')}`);
+
       if (mapping.has(genericTypeName)) {
         const substitutedTypeNode = mapping.get(genericTypeName)!;
+        Logger.debug(`[GenericSubstitution] Found mapping for ${genericTypeName} -> ${substitutedTypeNode.getText()}`);
 
-        return this.constructTypeStructureFromTypeName(substitutedTypeNode, currentClassGenericParams);
+        const result = this.constructTypeStructureFromTypeName(substitutedTypeNode, currentClassGenericParams);
+        Logger.debug(`[GenericSubstitution] Result kind: ${result.kind}, sourceText: ${result.sourceText}`);
+        return result;
       }
       // 如果没有找到对应的映射，保持原样
+      Logger.warn(`[GenericSubstitution] No mapping found for generic type: ${genericTypeName}, keeping as-is`);
       return typeStructure;
     }
 

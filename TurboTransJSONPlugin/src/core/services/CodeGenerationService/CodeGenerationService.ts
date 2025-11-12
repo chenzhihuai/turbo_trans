@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-import { IndentationText, Project, QuoteKind } from 'ts-morph';
 import { OriginalClassGenerator } from './generators/OriginalClassGenerator';
 import { SendableClassGenerator } from './generators/SendableClassGenerator';
 import { SerializerGenerator } from './generators/SerializerGenerator';
@@ -69,7 +68,7 @@ export class CodeGenerationService {
     }
 
     // 生成原始类结构
-    this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results, context);
+    this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results);
 
     for (const content of serializableGeneratorContext) {
       this.serializerGenerator.generateRegistration(outputSourceFile, content);

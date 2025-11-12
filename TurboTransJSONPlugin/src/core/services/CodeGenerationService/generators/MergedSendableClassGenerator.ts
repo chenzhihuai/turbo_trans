@@ -89,22 +89,6 @@ export class MergedSendableClassGenerator {
     classDecl.addImplements(['ITSerializable', 'lang.ISendable']);
   }
 
-  private generateGetTypeMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {
-    // 检查是否已存在该方法
-    if (classDecl.getMethod('getType')) {
-      Logger.warn(`类 ${classAnalysis.className} 已存在getType方法，跳过生成`);
-      return;
-    }
-
-    const methodBody = `return ${classAnalysis.className};`;
-
-    classDecl.addMethod({
-      name: 'getType',
-      returnType: 'Function',
-      statements: [methodBody]
-    });
-  }
-
   /**
    * 生成toSendable方法
    * 对于合并版Sendable类，直接返回自身（因为类本身已经是Sendable）
@@ -161,19 +145,6 @@ export class MergedSendableClassGenerator {
     }
 
     const methodBody = 'return TJSON.toString(this, typeKey)';
-
-    // 获取类的泛型参数
-    const genericParameters = classAnalysis.generics.parameters;
-
-    // 构建完整的类型名（包含泛型参数）
-    let fullTypeName: string;
-    if (genericParameters.length > 0) {
-      // 对于泛型类：ClassName<T, U>
-      fullTypeName = `${classDecl.getNameOrThrow()}<${genericParameters.join(', ')}>`;
-    } else {
-      // 对于非泛型类：ClassName
-      fullTypeName = classDecl.getNameOrThrow();
-    }
 
     classDecl.addMethod({
       name: 'toJson',
