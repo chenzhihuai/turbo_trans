@@ -146,11 +146,11 @@
     },
     {
       "name": "protobuf_encode",
-      "value": "protobuf编码"
+      "value": "protobuf基本数据类型"
     },
     {
       "name": "protobuf_decode",
-      "value": "protobuf解码"
+      "value": "protobuf复杂数据类型"
     },
     {
       "name": "protobuf_cpp_encode",

@@ -32,8 +32,8 @@ export class PageRouteConstants {
   static readonly BIG_JSONFILE_DECODE_PAGE: string = 'bigJsonFileDecodePage';
   static readonly LAZY_LOAD_JSONNODE_PAGE: string = 'lazyLoadJsonnodePage';
   // ========== Protobuf基本类型路由 ==========
-  static readonly BASIC_PROTOBUF_ENCODE: string = 'protobufEncode';
-  static readonly BASIC_PROTOBUF_DECODE: string = 'protobufDecode';
+  static readonly PROTOBUF_BASIC_TYPE: string = 'protobufBasicType';
+  static readonly PROTOBUF_COMPLEX_TYPE: string = 'protobufComplexType';
   // ========== Protobuf高阶用法路由 ==========
   static readonly BASIC_PROTOBUF_CPP_ENCODE: string = 'protobufCppEncode';
   static readonly BASIC_PROTOBUF_CPP_DECODE: string = 'protobufCppDecode';

@@ -5,7 +5,7 @@ export const PathConstants: Config ={
   pluginPath: 'TurboTransProtobufPlugin/bin/protoc-gen-ArkTSPlugin.exe',
   saveDir: 'src/generated/ArkTS',
   optInfo: {
-    namePattern: 'CamelCase',
+    namePattern: 'DefaultPattern',
     sendable: true,
     debug: false
   },

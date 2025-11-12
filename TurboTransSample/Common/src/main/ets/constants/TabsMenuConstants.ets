@@ -114,11 +114,11 @@ export class TabsMenuConstants {
   static PROTOBUF_BASE_USE: MainPageListItem[] = [
     {
       title: $r('app.string.protobuf_encode'),
-      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_ENCODE }
+      pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_BASIC_TYPE }
     },
     {
       title: $r('app.string.protobuf_decode'),
-      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_DECODE }
+      pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_COMPLEX_TYPE }
     }
   ];
   // ========== protobuf高级用法 ==========

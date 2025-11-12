@@ -1,5 +1,5 @@
 {
-  "name": "@hadss/turbo-trans-pb-plugin",
+  "name": "@hadss/turbo-trans-protobuf-plugin",
   "version": "1.0.0",
   "description": "TurboTrans Compiler pb Plugin",
   "main": "dist/index.js",

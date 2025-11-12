@@ -1,4 +1,4 @@
-import { hvigor } from '@ohos/hvigor';
+import { hvigor, HvigorNode } from '@ohos/hvigor';
 import path from 'path';
 import fs from 'fs';
 import { PathConstants } from '../constants/PathConstants';
@@ -9,7 +9,6 @@ export class PBConfig {
   pluginPath: string;
   scanDir: Array<string>;
   saveDir: string;
-  ignoreModuleNames: Array<string>;
   optInfo: OptInfo;
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, any> = {};
@@ -21,7 +20,6 @@ export class PBConfig {
   constructor() {
     this.exePath = PathConstants.exePath;
     this.scanDir = PathConstants.scanDir;
-    this.ignoreModuleNames = PathConstants.ignoreModuleNames;
     this.saveDir = PathConstants.saveDir;
     this.optInfo = PathConstants.optInfo;
     this.pluginPath = PathConstants.pluginPath;
@@ -40,33 +38,27 @@ export class PBConfig {
       } else if (key == "pluginPath") {
         this.pluginPath = value;
       } else if (key == "ignoreModuleNames") {
-        this.ignoreModuleNames = value;
-      } else {
+      }
+        else {
         this.otheMap.set(key, value);
       }
     });
   }
 
-  public getExeParaStr(): Array<string> {
+  public getExeParaStr(subNode: HvigorNode): string {
     if (this.exePath == "") {
       this.exePath = this.getDefaultExePath();
     }
-    let strList: Array<string> = [];
-    hvigor.getRootNode().subNodes(subNode => {
       const subNodeName = subNode.getNodeName();
-      if (this.ignoreModuleNames.includes(subNodeName)) {
-        return;
-      }
       let str: string = '\"' + this.exePath + '\"';
-
-      const scanPath = this.getScanPath(subNodeName);
+      const subNodePath = subNode.getNodePath()
+      const scanPath = this.getScanPath(subNodePath);
       if (scanPath === '') {
-        console.log(`${subNodeName}模块扫描路径,proto文件为空`);
-        return; // 立即返回，跳过当前子节点
+        return ''; // 立即返回
       }
 
       str += this.getPluginPath();
-      str += this.getSavePath(subNodeName);
+      str += this.getSavePath(subNodePath);
       str += this.getOptInfo();
       str += scanPath;
 
@@ -76,9 +68,7 @@ export class PBConfig {
           str += "=" + value;
         }
       });
-      strList.push(str);
-    });
-    return strList;
+    return str;
   }
 
   private getDefaultExePath(): string {
@@ -93,11 +83,10 @@ export class PBConfig {
     return pluginPathStr += this.pluginPath;
   }
 
-  private getSavePath(subNodeName: string): string {
+  private getSavePath(subNodePath: string): string {
     let savePathStr = " --ArkTSPlugin_out=";
-    const saveDir = path.join(subNodeName, this.saveDir);
+    const saveDir = path.join(subNodePath, this.saveDir);
     return savePathStr += saveDir;
-
   }
 
   private _scanDirectory(currentPath: string, rootPath: string): string[] {
@@ -121,20 +110,20 @@ export class PBConfig {
     return protoFiles;
   }
 
-  private getScanPath(subNodeName: string): string{
+  private getScanPath(subNodePath: string): string{
     let scanPathStr = " -I=";
     const protoFiles: string[] = [];
-    const rootNode = hvigor.getRootNode();
-    const moduleFile = rootNode.nodeDir;
+    const rootNodePath = hvigor.getRootNode().getNodePath();
+    const currentPath = path.relative(rootNodePath, subNodePath);
     // 遍历 scanDir 中的每个子目录
     for (const dir of this.scanDir) {
-      const fullPath = path.join(subNodeName, dir);
+      const fullPath = path.join(currentPath, dir);
       // 检查目录是否存在
       if (!fs.existsSync(fullPath)) {
         continue;
       }
       // 递归扫描目录
-      const scanResults = this._scanDirectory(fullPath, moduleFile.getPath());
+      const scanResults = this._scanDirectory(fullPath,rootNodePath);
       if (scanResults.length !== 0) {
         scanPathStr += fullPath+' ';
       }
@@ -145,7 +134,7 @@ export class PBConfig {
       return '';
     } else {
       try {
-        const saveDir = path.join(moduleFile.getPath(), subNodeName, this.saveDir);
+        const saveDir = path.join(subNodePath, this.saveDir);
         if (!fs.existsSync(saveDir)) {
           fs.mkdirSync(saveDir, { recursive: true });
           console.log(`目录创建成功: ${saveDir}`);
@@ -154,7 +143,6 @@ export class PBConfig {
         console.error(`目录创建失败: ${error}`);
       }
     }
-    console.log(`${subNodeName}模块，共找到 ${protoFiles.length}个proto文件：`);
     // 用空格拼接所有文件的路径
     return scanPathStr += protoFiles.join(' ');
   }
