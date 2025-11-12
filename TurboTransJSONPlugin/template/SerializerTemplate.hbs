@@ -11,11 +11,6 @@ const {{class.className}}_SERIAL_NAME = '{{serialNameConstant}}';
 export class {{class.className}}Serializer<{{genericParametersString class.generics.parameters}}> extends Serializer<{{class.className}}<{{genericParametersString class.generics.parameters}}>> {
   readonly serialName: string = {{class.className}}_SERIAL_NAME;
 
-  {{! 泛型参数序列化器属性声明 }}
-  {{#each class.generics.parameters}}
-  private readonly {{toLowerCase this}}Serializer: Serializer<{{this}}>;
-  {{/each}}
-
   {{! 属性序列化器声明 }}
   {{#each properties}}
     {{#unless (eqPrimitiveType analysis.type.kind)}}
@@ -31,11 +26,6 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
     {{/each}}
   ) {
     super();
-    {{! 存储泛型参数序列化器 }}
-    {{#each class.generics.parameters}}
-    this.{{toLowerCase this}}Serializer = {{toLowerCase this}}Serializer;
-    {{/each}}
-
     {{! 初始化属性序列化器 }}
     {{#each properties}}
       {{#unless (eqPrimitiveType analysis.type.kind)}}
@@ -132,14 +122,28 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
   }
 
   private innerSerialize(encoder: Encoder, value: {{#if class.generics.isGeneric}}{{class.className}}<{{genericParametersString class.generics.parameters}}>{{else}}{{class.className}}{{/if}}): ESObject {
-    return {{class.className}}.serializeInternal{{#if class.generics.isGeneric}}<{{genericParametersString class.generics.parameters}}>{{/if}}(
-      encoder,
-      this.serialDescriptor,
-      value{{#if class.generics.isGeneric}}{{#each class.generics.parameters}},
-      this.{{toLowerCase this}}Serializer{{/each}}{{/if}}
-    );
+    const keys = this.serialDescriptor.elementNames;
+    const result = encoder.newObject();
+    {{#each properties}}
+    {{! 根据类型选择编码方法 }}
+      {{#if (eq analysis.visibility "private")}}
+        {{#if (and (eqPrimitiveType analysis.type.kind) (not (hasDecoratorWith analysis.decorators)))}}
+          encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], ObjectUtils.getProp(value, '{{analysis.name}}'));
+        {{else}}
+          encoder.encodeSerializableElement(result, keys[{{@index}}], this.{{analysis.name}}Serializer, ObjectUtils.getProp(value, '{{analysis.name}}'));
+        {{/if}}
+      {{else}}
+        {{#if (and (eqPrimitiveType analysis.type.kind) (not (hasDecoratorWith analysis.decorators)))}}
+          encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], value.{{analysis.name}});
+        {{else}}
+          encoder.encodeSerializableElement(result, keys[{{@index}}], this.{{analysis.name}}Serializer, value.{{analysis.name}});
+        {{/if}}
+      {{/if}}
+    {{/each}}
+
+    return result;
   }
-  
+
   {{! 动态包含反序列化模板 - 使用从上下文传递的deserializeTemplate参数 }}
   {{> (lookup . "deserializeTemplate")}}
 }

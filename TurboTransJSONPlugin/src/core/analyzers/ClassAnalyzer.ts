@@ -81,12 +81,6 @@ export class ClassAnalyzer {
     // 属性分类
     const propertyClassification = this.classifyProperties(ownProperties, inheritance, generics.parameters);
 
-    // 可见性分组
-    const privateProperties = propertyClassification.properties.filter(
-      p => p.visibility === PropertyVisibility.PRIVATE);
-    const publicProperties = propertyClassification.properties.filter(
-      p => p.visibility !== PropertyVisibility.PUBLIC);
-
     return {
       className,
       sourceFilePath,
@@ -98,8 +92,6 @@ export class ClassAnalyzer {
       inheritedProperties: propertyClassification.inheritedProperties,
       overriddenProperties: propertyClassification.overriddenProperties,
       properties: propertyClassification.properties,
-      privateProperties,
-      publicProperties,
       constructorParams
     };
   }
@@ -439,22 +431,14 @@ export class ClassAnalyzer {
   ): PropertyAnalysis[] {
     const allProperties: PropertyAnalysis[] = [];
 
-    Logger.debug(`[CollectAncestors] Processing class: ${classAnalysis.className}`);
-    Logger.debug(`[CollectAncestors] Child generic arguments: ${childGenericArguments.map(a => a.getText()).join(', ')}`);
-    Logger.debug(`[CollectAncestors] Current class generic params: ${currentClassGenericParams.join(', ')}`);
-
     // 1. 构建泛型替换映射
     const parentGenericParams = classAnalysis.generics.parameters || [];
-    Logger.debug(`[CollectAncestors] Parent generic params: ${parentGenericParams.join(', ')}`);
     const genericMapping = GenericTypeSubstitutionUtil.buildGenericMapping(parentGenericParams, childGenericArguments);
 
     // 2. 对父类自有属性进行泛型替换
-    const substitutedProperties = classAnalysis.ownProperties.map((property) => {
-      Logger.debug(`[CollectAncestors] Substituting property: ${property.name}, type: ${property.type.sourceText}, kind: ${property.type.kind}`);
-      const result = GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping, currentClassGenericParams);
-      Logger.debug(`[CollectAncestors] After substitution: ${result.name}, type: ${result.type.sourceText}, kind: ${result.type.kind}`);
-      return result;
-    });
+    const substitutedProperties = classAnalysis.ownProperties.map((property) =>
+      GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping, currentClassGenericParams)
+    );
 
     allProperties.push(...substitutedProperties);
 
@@ -462,7 +446,6 @@ export class ClassAnalyzer {
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
       // 关键修复: 需要解析父类的泛型参数，将其中的泛型引用替换为当前映射的具体类型
       const parentGenericTypeArgs = classAnalysis.inheritance.genericTypeArguments || [];
-      Logger.debug(`[CollectAncestors] Parent's raw generic args: ${parentGenericTypeArgs.map(a => a.getText()).join(', ')}`);
 
       // 对父类的泛型参数进行替换，解决泛型参数引用问题
       // 例如: CrudRepository<T> extends Repository<T, number>
@@ -476,9 +459,7 @@ export class ClassAnalyzer {
 
         // 如果是泛型引用,进行替换
         if (typeStructure.kind === PropertyKind.GENERIC && genericMapping.has(typeStructure.sourceText)) {
-          const resolvedTypeNode = genericMapping.get(typeStructure.sourceText)!;
-          Logger.debug(`[CollectAncestors] Resolving parent's generic arg ${typeStructure.sourceText} -> ${resolvedTypeNode.getText()}`);
-          return resolvedTypeNode;
+          return genericMapping.get(typeStructure.sourceText)!;
         }
 
         // 否则保持原样
