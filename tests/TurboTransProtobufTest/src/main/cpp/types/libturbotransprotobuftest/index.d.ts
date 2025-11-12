@@ -29,6 +29,7 @@ export const GetEnumTestPb3EncodeRes: () => ArrayBuffer;
 export const GetEnumTestPb2EncodeRes: () => ArrayBuffer;
 
 export const GetSimpleTestPb3EncodeRes: () => ArrayBuffer;
+
 /**
  • 通过C++反序列化
 
@@ -46,3 +47,9 @@ export const GetEnumTestPb3DecodeRes: (a: ArrayBuffer) => string;
 export const GetSimpleTestPb3DecodeRes: (a: ArrayBuffer) => string;
 
 export const GetEnumTestPb2DecodeRes: (a: ArrayBuffer) => string;
+
+/**
+ * a:随机生成条数
+ * b:种子，种子一致，随机生成的数据一致
+ */
+export const getAllTypesBySize: (a: number, b: number) => ArrayBuffer | undefined;

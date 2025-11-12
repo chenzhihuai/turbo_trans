@@ -14,7 +14,8 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { required_test_pb2, required_test_pb2_message } from '../../../../generated/ArkTS/required_test_pb2';
+import { defaultPatternAndNoSendable_required_test_pb2 } from '@hadss/turbotransprotobufcommon';
+
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function RequiredTest() {
@@ -40,7 +41,7 @@ export default function RequiredTest() {
     })
 
     it('ConstructorAndCreateTest', 0, () => {
-      let requiredObject: required_test_pb2 = new required_test_pb2();
+      let requiredObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2();
       expect(requiredObject.required_string_no_default).assertEqual('');
       expect(requiredObject.required_string_has_default).assertEqual('default_string')
       expect(requiredObject.required_bytes_no_default.length).assertEqual(0);
@@ -51,7 +52,7 @@ export default function RequiredTest() {
       expect(requiredObject.required_int64_no_default).assertEqual(0);
       expect(requiredObject.required_int64_has_default).assertEqual(9223372036854775807n);
 
-      let requiredObject1: required_test_pb2 = required_test_pb2.create();
+      let requiredObject1: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.create();
       expect(requiredObject1.required_string_has_default).assertEqual('default_string')
       expect(requiredObject1.required_bytes_no_default.length).assertEqual(0);
       expect(Uint8ArrayToString(requiredObject1.required_bytes_has_default)).assertEqual('default_string');
@@ -65,12 +66,12 @@ export default function RequiredTest() {
     })
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
-      let requiredObject: required_test_pb2 = new required_test_pb2();
+      let requiredObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2();
       let buffer: ArrayBuffer;
-      let res: required_test_pb2;
+      let res: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2;
 
-      buffer = required_test_pb2.encode(requiredObject)!;
-      res = required_test_pb2.decode(buffer)!;
+      buffer = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.encode(requiredObject)!;
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.decode(buffer)!;
 
       expect(res.required_string_no_default).assertEqual(requiredObject.required_string_no_default);
       expect(res.required_string_has_default).assertEqual(requiredObject.required_string_has_default)
@@ -86,9 +87,9 @@ export default function RequiredTest() {
     })
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
-      let requiredObject: required_test_pb2 = new required_test_pb2();
+      let requiredObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2();
       let buffer: ArrayBuffer;
-      let res: required_test_pb2;
+      let res: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2;
 
       requiredObject.required_string_no_default = '111';
       requiredObject.required_string_has_default = '222';
@@ -98,14 +99,14 @@ export default function RequiredTest() {
       requiredObject.required_bytes_has_default = uint8Array2;
       requiredObject.required_enum_no_default = 1;
       requiredObject.required_enum_has_default = 0;
-      let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
+      let requiredNestedObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message();
       requiredNestedObject.content = 'str';
       requiredObject.required_message = requiredNestedObject;
       requiredObject.required_int64_no_default = 123;
       requiredObject.required_int64_has_default = 123;
 
-      buffer = required_test_pb2.encode(requiredObject)!;
-      res = required_test_pb2.decode(buffer)!;
+      buffer = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.encode(requiredObject)!;
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.decode(buffer)!;
 
       expect(res.required_string_no_default).assertEqual(requiredObject.required_string_no_default);
       expect(res.required_string_has_default).assertEqual(requiredObject.required_string_has_default)
@@ -121,8 +122,8 @@ export default function RequiredTest() {
     })
 
     it('toObjectTest', 0, () => {
-      let requiredObject: required_test_pb2 = new required_test_pb2();
-      let object: Record<string, ESObject> = required_test_pb2.toObject(requiredObject);
+      let requiredObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2();
+      let object: Record<string, ESObject> = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.toObject(requiredObject);
       expect(requiredObject.required_string_no_default).assertEqual('');
       expect(requiredObject.required_string_has_default).assertEqual('default_string')
       expect(requiredObject.required_bytes_no_default.length).assertEqual(0);
@@ -141,13 +142,13 @@ export default function RequiredTest() {
       requiredObject.required_bytes_has_default = uint8Array2;
       requiredObject.required_enum_no_default = 1;
       requiredObject.required_enum_has_default = 0;
-      let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
+      let requiredNestedObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message();
       requiredNestedObject.content = 'str';
       requiredObject.required_message = requiredNestedObject;
       requiredObject.required_int64_no_default = 123n;
       requiredObject.required_int64_has_default = 123;
 
-      object = required_test_pb2.toObject(requiredObject);
+      object = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.toObject(requiredObject);
       expect(object['required_string_no_default']).assertEqual('111');
       expect(object['required_string_has_default']).assertEqual('222')
       expect(Uint8ArrayToString(object['required_bytes_no_default'])).assertEqual(Uint8ArrayToString(uint8Array1));
@@ -160,10 +161,10 @@ export default function RequiredTest() {
     })
 
     it('fromObjectTest', 0, () => {
-      let requiredObject: required_test_pb2 = new required_test_pb2();
-      let object: Record<string, ESObject> = required_test_pb2.toObject(requiredObject);
+      let requiredObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2();
+      let object: Record<string, ESObject> = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.toObject(requiredObject);
 
-      let requiredObject1: required_test_pb2 = required_test_pb2.fromObject(object);
+      let requiredObject1: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(object);
       expect(requiredObject1.required_string_no_default).assertEqual('');
       expect(requiredObject1.required_string_has_default).assertEqual('default_string')
       expect(requiredObject1.required_bytes_no_default!.length).assertEqual(0);
@@ -182,13 +183,13 @@ export default function RequiredTest() {
       object['required_bytes_has_default'] = uint8Array2;
       object['required_enum_no_default'] = 1;
       object['required_enum_has_default'] = 0;
-      let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
+      let requiredNestedObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message();
       requiredNestedObject.content = 'str';
       object['required_message'] = requiredNestedObject;
       object['required_int64_no_default'] = 123n;
       object['required_int64_has_default'] = 123;
 
-      requiredObject1 = required_test_pb2.fromObject(object);
+      requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(object);
       expect(requiredObject1.required_string_no_default).assertEqual('111');
       expect(requiredObject1.required_string_has_default).assertEqual('222')
       expect(Uint8ArrayToString(requiredObject1.required_bytes_no_default)).assertEqual(Uint8ArrayToString(uint8Array1));
@@ -206,7 +207,7 @@ export default function RequiredTest() {
       fieldName = 'required_string_no_default';
       errObject[fieldName] = 123;
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': string expected');
@@ -216,7 +217,7 @@ export default function RequiredTest() {
       fieldName = 'required_string_has_default';
       errObject[fieldName] = 123;
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': string expected');
@@ -226,7 +227,7 @@ export default function RequiredTest() {
       fieldName = 'required_bytes_no_default';
       errObject[fieldName] = 123;
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': Uint8Array expected');
@@ -236,7 +237,7 @@ export default function RequiredTest() {
       fieldName = 'required_bytes_has_default';
       errObject[fieldName] = 123;
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': Uint8Array expected');
@@ -246,7 +247,7 @@ export default function RequiredTest() {
       fieldName = 'required_enum_no_default';
       errObject[fieldName] = '123';
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': valid enum code expected');
@@ -256,7 +257,7 @@ export default function RequiredTest() {
       fieldName = 'required_enum_has_default';
       errObject[fieldName] = '123';
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': valid enum code expected');
@@ -266,7 +267,7 @@ export default function RequiredTest() {
       fieldName = 'required_message';
       errObject[fieldName] = 123;
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': object expected');
@@ -282,7 +283,7 @@ export default function RequiredTest() {
       fieldName = 'required_message';
       errObject[fieldName] = nestedObject;
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2_message.' + nestedObjectFieldName + ': string expected');
@@ -292,7 +293,7 @@ export default function RequiredTest() {
       fieldName = 'required_int64_no_default';
       errObject[fieldName] = '123';
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': number or bigint expected');
@@ -302,7 +303,7 @@ export default function RequiredTest() {
       fieldName = 'required_int64_has_default';
       errObject[fieldName] = '123';
       try {
-        requiredObject1 = required_test_pb2.fromObject(errObject);
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': number or bigint expected');
@@ -310,12 +311,12 @@ export default function RequiredTest() {
     })
 
     it('verifyTest', 0, () => {
-      let requiredObject: required_test_pb2 = new required_test_pb2();
-      let res = required_test_pb2.verify(requiredObject);
+      let requiredObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2 = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2();
+      let res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(requiredObject);
       expect(res).assertEqual(null);
 
-      let plainObject = required_test_pb2.toObject(requiredObject);
-      res = required_test_pb2.verify(plainObject);
+      let plainObject = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.toObject(requiredObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual(null);
 
       let fieldName: string = '';
@@ -324,38 +325,38 @@ export default function RequiredTest() {
 
       let uint8Array1 = new Uint8Array([123, 201]);
       let uint8Array2 = new Uint8Array([125, 204]);
-      let requiredNestedObject: required_test_pb2_message = new required_test_pb2_message();
+      let requiredNestedObject: defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message = new defaultPatternAndNoSendable_required_test_pb2.required_test_pb2_message();
       requiredNestedObject.content = 'str';
 
       plainObject = {};
       fieldName = 'required_string_no_default';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       plainObject = {};
       fieldName = 'required_string_no_default';
       plainObject[fieldName] = 111;
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': string expected');
 
       plainObject = {};
       plainObject['required_string_no_default'] = '111';
       fieldName = 'required_string_has_default';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       plainObject = {};
       plainObject['required_string_no_default'] = '111';
       fieldName = 'required_string_has_default';
       plainObject[fieldName] = 111;
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': string expected');
 
       plainObject = {};
       plainObject['required_string_no_default'] = '111';
       plainObject['required_string_has_default'] = '222';
       fieldName = 'required_bytes_no_default';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       plainObject = {};
@@ -363,7 +364,7 @@ export default function RequiredTest() {
       plainObject['required_string_has_default'] = '222';
       fieldName = 'required_bytes_no_default';
       plainObject[fieldName] = 111;
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': Uint8Array expected');
 
       plainObject = {};
@@ -371,7 +372,7 @@ export default function RequiredTest() {
       plainObject['required_string_has_default'] = '222';
       plainObject['required_bytes_no_default'] = uint8Array1;
       fieldName = 'required_bytes_has_default';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       plainObject = {};
@@ -380,7 +381,7 @@ export default function RequiredTest() {
       plainObject['required_bytes_no_default'] = uint8Array1;
       fieldName = 'required_bytes_has_default';
       plainObject[fieldName] = 111;
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': Uint8Array expected');
 
       plainObject = {};
@@ -389,7 +390,7 @@ export default function RequiredTest() {
       plainObject['required_bytes_no_default'] = uint8Array1;
       plainObject['required_bytes_has_default'] = uint8Array2;
       fieldName = 'required_enum_no_default';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       plainObject = {};
@@ -399,7 +400,7 @@ export default function RequiredTest() {
       plainObject['required_bytes_has_default'] = uint8Array2;
       fieldName = 'required_enum_no_default';
       plainObject[fieldName] = '111';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': valid enum code expected');
 
       plainObject = {};
@@ -409,7 +410,7 @@ export default function RequiredTest() {
       plainObject['required_bytes_has_default'] = uint8Array2;
       plainObject['required_enum_no_default'] = 1;
       fieldName = 'required_enum_has_default';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       plainObject = {};
@@ -420,7 +421,7 @@ export default function RequiredTest() {
       plainObject['required_enum_no_default'] = 1;
       fieldName = 'required_enum_has_default';
       plainObject[fieldName] = '111';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': valid enum code expected');
 
       plainObject = {};
@@ -431,7 +432,7 @@ export default function RequiredTest() {
       plainObject['required_enum_no_default'] = 1;
       plainObject['required_enum_has_default'] = 0;
       fieldName = 'required_message';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       plainObject = {};
@@ -443,7 +444,7 @@ export default function RequiredTest() {
       plainObject['required_enum_has_default'] = 0;
       fieldName = 'required_message';
       plainObject[fieldName] = 1111;
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': object expected');
 
       nestedObject = {};
@@ -458,7 +459,7 @@ export default function RequiredTest() {
       plainObject['required_enum_has_default'] = 0;
       fieldName = 'required_message';
       plainObject[fieldName] = nestedObject;
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res)
         .assertEqual('required_test_pb2.required_test_pb2_message.' + nestedObjectFieldName + ': string expected');
 
@@ -474,7 +475,7 @@ export default function RequiredTest() {
       plainObject['required_enum_has_default'] = 0;
       plainObject['required_message'] = nestedObject;
       fieldName = 'required_int64_no_default';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
 
       nestedObject = {};
@@ -490,7 +491,7 @@ export default function RequiredTest() {
       plainObject['required_message'] = nestedObject;
       fieldName = 'required_int64_no_default';
       plainObject[fieldName] = '123';
-      res = required_test_pb2.verify(plainObject);
+      res = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.verify(plainObject);
       expect(res).assertEqual('required_test_pb2.' + fieldName + ': number or bigint expected');
     })
   })

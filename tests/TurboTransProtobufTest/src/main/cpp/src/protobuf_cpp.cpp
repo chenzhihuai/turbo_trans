@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #include "protobuf_cpp.h"
+#include "google/protobuf/util/json_util.h"
 #include "napi/native_api.h"
 #include "repeated_test_pb3.pb.h"
 
@@ -56,8 +57,17 @@ napi_value turbo_trans::protobuf_cpp::DecodeUtil(napi_env env, napi_callback_inf
       return res;
     }
   }
-  napi_create_string_utf8(env, original->DebugString().c_str(), NAPI_AUTO_LENGTH, &res);
-  return res;
+    google::protobuf::util::JsonPrintOptions options;
+    options.add_whitespace = true;
+    options.preserve_proto_field_names = true;
+    options.always_print_enums_as_ints = true;
+
+    std::string json_str;
+    google::protobuf::util::MessageToJsonString(*original, &json_str, options);
+
+
+    napi_create_string_utf8(env, json_str.c_str(), NAPI_AUTO_LENGTH, &res);
+    return res;
 }
 napi_value turbo_trans::protobuf_cpp::GetRepeatedTestPb3EncodeRes(napi_env env, napi_callback_info info) {
   repeated_test_pb3 original;

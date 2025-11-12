@@ -13,20 +13,39 @@
  * limitations under the License.
  */
 
-import EnumTestPb2ProtobufTest from './pbjstest/enum_test_pb2.test';
 import MapTestPb3ProtobufTest from './pbjstest/map_test_pb3.test';
+import DefaultValueTest from './plugin/DefaultValue.test';
+import EnumTest from './plugin/enum.test';
+import KeyWordsTest from './plugin/keywords.test';
+import MapTest from './plugin/map.test';
+import OneOfTest from './plugin/oneof.test';
+import OptionalTest from './plugin/optional.test';
+import RepeatedTest from './plugin/repeated.test';
+import RequiredTest from './plugin/required.test';
+import SingularTest from './plugin/singular.test';
+import EnumTestPb2ProtobufTest from './pbjstest/enum_test_pb2.test';
 import SimpleTestPb2ProtobufTest from './pbjstest/simple_test_pb2.test';
 import EnumTestPb3ProtobufTest from './pbjstest/enum_test_pb3.test';
 import OneofTestPb3ProtobufTest from './pbjstest/oneof_test_pb3.test';
 import SimpleTestPb3ProtobufTest from './pbjstest/simple_test_pb3.test';
-import MapEncodeTestPb3ProtobufTest from './pbjstest/mapEncode_test_pb3.test';
+import AllTypesPerformanceTest from './performance/AllTypes.test';
 
 export default function testsuite() {
+  OptionalTest();
+  SingularTest();
+  RepeatedTest();
+  RequiredTest();
+  EnumTest();
+  MapTest();
+  OneOfTest();
+  KeyWordsTest();
+  DefaultValueTest();
+  MapTestPb3ProtobufTest();
   EnumTestPb2ProtobufTest();
   MapTestPb3ProtobufTest();
   SimpleTestPb2ProtobufTest();
   EnumTestPb3ProtobufTest();
   OneofTestPb3ProtobufTest();
   SimpleTestPb3ProtobufTest();
-  MapEncodeTestPb3ProtobufTest();
+  AllTypesPerformanceTest();
 }

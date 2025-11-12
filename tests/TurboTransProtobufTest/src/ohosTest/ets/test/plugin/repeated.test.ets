@@ -15,7 +15,7 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { getRepeatedTestPb3EncodeRes } from 'libturbotransprotobuftest.so';
-import { repeated_test_pb3, repeated_test_pb3_message } from '../../../../generated/ArkTS/repeated_test_pb3';
+import { defaultPatternAndNoSendable_repeated_test_pb3 } from '@hadss/turbotransprotobufcommon';
 import { Uint8ArrayToString } from '../../utils/convert';
 
 export default function RepeatedTest() {
@@ -41,14 +41,16 @@ export default function RepeatedTest() {
     });
 
     it('ConstructorAndCreateTest', 0, () => {
-      let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
+      let repeatedObject: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3();
       expect(repeatedObject.repeated_string.length).assertEqual(0);
       expect(repeatedObject.repeated_bytes.length).assertEqual(0);
       expect(repeatedObject.repeated_enum.length).assertEqual(0);
       expect(repeatedObject.repeated_message.length).assertEqual(0);
       expect(repeatedObject.repeated_int64.length).assertEqual(0);
 
-      let repeatedObject1: repeated_test_pb3 = repeated_test_pb3.create();
+      let repeatedObject1: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.create();
       expect(repeatedObject1.repeated_string.length).assertEqual(0);
       expect(repeatedObject1.repeated_bytes.length).assertEqual(0);
       expect(repeatedObject1.repeated_enum.length).assertEqual(0);
@@ -60,21 +62,22 @@ export default function RepeatedTest() {
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
       // TODO 默认值encode、decode测试
-    })
+    });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
-      let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
+      let repeatedObject: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3();
       let buffer: ArrayBuffer;
-      let res: repeated_test_pb3;
+      let res: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3;
 
       let stringArray = ['a', 'b', 'c'];
       let uint8Array1 = new Uint8Array([123, 201]);
       let uint8Array2 = new Uint8Array([124, 202]);
       let bytesArray = new Array(uint8Array1, uint8Array2);
       let enumArray = [1, 0, 1];
-      let message1 = new repeated_test_pb3_message();
+      let message1 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message1.content = 'str1';
-      let message2 = new repeated_test_pb3_message();
+      let message2 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message2.content = 'str2';
       let messageArray = new Array(message1, message2);
       let int64Array = [123, 456];
@@ -85,8 +88,8 @@ export default function RepeatedTest() {
       repeatedObject.repeated_message = messageArray;
       repeatedObject.repeated_int64 = int64Array;
 
-      buffer = repeated_test_pb3.encode(repeatedObject)!;
-      res = repeated_test_pb3.decode(buffer)!;
+      buffer = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.encode(repeatedObject)!;
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.decode(buffer)!;
 
       let len: number = 0;
       len = res.repeated_string.length;
@@ -95,7 +98,7 @@ export default function RepeatedTest() {
         expect(res.repeated_string[i]).assertEqual(repeatedObject.repeated_string[i]);
       }
       len = res.repeated_bytes.length;
-      expect(len).assertEqual( repeatedObject.repeated_bytes.length);
+      expect(len).assertEqual(repeatedObject.repeated_bytes.length);
       for (let i = 0; i < len; i++) {
         expect(Uint8ArrayToString(res.repeated_bytes[i]))
           .assertEqual(Uint8ArrayToString(repeatedObject.repeated_bytes[i]));
@@ -118,8 +121,10 @@ export default function RepeatedTest() {
     });
 
     it('toObjectTest', 0, () => {
-      let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
-      let object: Record<string, ESObject> = repeated_test_pb3.toObject(repeatedObject);
+      let repeatedObject: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3();
+      let object: Record<string, ESObject> =
+        defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.toObject(repeatedObject);
       expect(object['repeated_string'].length).assertEqual(0);
       expect(object['repeated_bytes'].length).assertEqual(0);
       expect(object['repeated_enum'].length).assertEqual(0);
@@ -131,9 +136,9 @@ export default function RepeatedTest() {
       let uint8Array2 = new Uint8Array([124, 202]);
       let bytesArray = new Array(uint8Array1, uint8Array2);
       let enumArray = [1, 0, 1];
-      let message1 = new repeated_test_pb3_message();
+      let message1 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message1.content = 'str1';
-      let message2 = new repeated_test_pb3_message();
+      let message2 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message2.content = 'str2';
       let messageArray = new Array(message1, message2);
       let int64Array = [123, 456n];
@@ -145,7 +150,7 @@ export default function RepeatedTest() {
       repeatedObject.repeated_int64 = int64Array;
 
       let len: number = 0;
-      object = repeated_test_pb3.toObject(repeatedObject);
+      object = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.toObject(repeatedObject);
       len = object['repeated_string'].length;
       expect(len).assertEqual(stringArray.length);
       for (let i = 0; i < len; i++) {
@@ -174,10 +179,13 @@ export default function RepeatedTest() {
     });
 
     it('fromObjectTest', 0, () => {
-      let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
-      let object: Record<string, ESObject> = repeated_test_pb3.toObject(repeatedObject);
+      let repeatedObject: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3();
+      let object: Record<string, ESObject> =
+        defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.toObject(repeatedObject);
 
-      let repeatedObject1: repeated_test_pb3 = repeated_test_pb3.fromObject(object);
+      let repeatedObject1: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(object);
       expect(repeatedObject1.repeated_string.length).assertEqual(0);
       expect(repeatedObject1.repeated_bytes.length).assertEqual(0);
       expect(repeatedObject1.repeated_enum.length).assertEqual(0);
@@ -189,9 +197,9 @@ export default function RepeatedTest() {
       let uint8Array2 = new Uint8Array([124, 202]);
       let bytesArray = new Array(uint8Array1, uint8Array2);
       let enumArray = [1, 0, 1];
-      let message1 = new repeated_test_pb3_message();
+      let message1 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message1.content = 'str1';
-      let message2 = new repeated_test_pb3_message();
+      let message2 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message2.content = 'str2';
       let messageArray = new Array(message1, message2);
       let int64Array = [123, 456n];
@@ -202,7 +210,7 @@ export default function RepeatedTest() {
       object['repeated_message'] = messageArray;
       object['repeated_int64'] = int64Array;
 
-      repeatedObject1 = repeated_test_pb3.fromObject(object);
+      repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(object);
       let len: number = 0;
       len = repeatedObject1.repeated_string.length;
       expect(len).assertEqual(stringArray.length);
@@ -237,7 +245,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_string';
       errObject[fieldName] = 123;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
@@ -249,7 +257,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_string';
       errObject[fieldName] = errorStringArray;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': array element string expected');
@@ -259,7 +267,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_bytes';
       errObject[fieldName] = 123;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
@@ -271,7 +279,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_bytes';
       errObject[fieldName] = errorBytesArray;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': array element Uint8Array expected');
@@ -281,7 +289,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_enum';
       errObject[fieldName] = '123';
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
@@ -293,7 +301,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_enum';
       errObject[fieldName] = errorEnumArray;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': array element valid enum code expected');
@@ -303,7 +311,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_message';
       errObject[fieldName] = 123;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
@@ -315,7 +323,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_message';
       errObject[fieldName] = errorMessageArray;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': array element object expected');
@@ -335,7 +343,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_message';
       errObject[fieldName] = nestedMessageArray;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3_message.' + nestedObjectFieldName + ': string expected');
@@ -345,7 +353,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_int64';
       errObject[fieldName] = '123';
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
@@ -357,7 +365,7 @@ export default function RepeatedTest() {
       fieldName = 'repeated_int64';
       errObject[fieldName] = errorInt64Array;
       try {
-        repeatedObject1 = repeated_test_pb3.fromObject(errObject);
+        repeatedObject1 = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('repeated_test_pb3.' + fieldName + ': array element number or bigint expected');
@@ -365,12 +373,13 @@ export default function RepeatedTest() {
     });
 
     it('verifyTest', 0, () => {
-      let repeatedObject: repeated_test_pb3 = new repeated_test_pb3();
-      let res = repeated_test_pb3.verify(repeatedObject);
+      let repeatedObject: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3();
+      let res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(repeatedObject);
       expect(res).assertEqual(null);
 
-      let plainObject = repeated_test_pb3.toObject(repeatedObject);
-      res = repeated_test_pb3.verify(plainObject);
+      let plainObject = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.toObject(repeatedObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual(null);
 
       let fieldName: string = '';
@@ -378,7 +387,7 @@ export default function RepeatedTest() {
       plainObject = {};
       fieldName = 'repeated_string';
       plainObject[fieldName] = 111;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
 
       let errorStringArray: Array<ESObject> = [];
@@ -386,13 +395,13 @@ export default function RepeatedTest() {
       plainObject = {};
       fieldName = 'repeated_string';
       plainObject[fieldName] = errorStringArray;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': array element string expected');
 
       plainObject = {};
       fieldName = 'repeated_bytes';
       plainObject[fieldName] = 111;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
 
       let errorBytesArray: Array<ESObject> = [];
@@ -400,13 +409,13 @@ export default function RepeatedTest() {
       plainObject = {};
       fieldName = 'repeated_bytes';
       plainObject[fieldName] = errorBytesArray;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': array element Uint8Array expected');
 
       plainObject = {};
       fieldName = 'repeated_enum';
       plainObject[fieldName] = '111';
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
 
       let errorEnumArray: Array<ESObject> = [];
@@ -414,13 +423,13 @@ export default function RepeatedTest() {
       plainObject = {};
       fieldName = 'repeated_enum';
       plainObject[fieldName] = errorEnumArray;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': array element valid enum code expected');
 
       plainObject = {};
       fieldName = 'repeated_message';
       plainObject[fieldName] = 1111;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
 
       let errorMessageArray: Array<ESObject> = [];
@@ -428,7 +437,7 @@ export default function RepeatedTest() {
       plainObject = {};
       fieldName = 'repeated_message';
       plainObject[fieldName] = errorMessageArray;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': array element object expected');
 
       let nestedObject: Record<string, ESObject> = {};
@@ -444,14 +453,14 @@ export default function RepeatedTest() {
       plainObject = {};
       fieldName = 'repeated_message';
       plainObject[fieldName] = nestedMessageArray;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res)
         .assertEqual('repeated_test_pb3.repeated_test_pb3_message.' + nestedObjectFieldName + ': string expected');
 
       plainObject = {};
       fieldName = 'repeated_int64';
       plainObject[fieldName] = '111';
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': Array expected');
 
       let errorInt64Array: Array<ESObject> = [];
@@ -459,14 +468,14 @@ export default function RepeatedTest() {
       plainObject = {};
       fieldName = 'repeated_int64';
       plainObject[fieldName] = errorInt64Array;
-      res = repeated_test_pb3.verify(plainObject);
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': array element number or bigint expected');
     });
 
     it('cppEcodeTest', 0, () => {
       const encodeRes = getRepeatedTestPb3EncodeRes();
-      const turboTransDecodeRes = repeated_test_pb3.decode(encodeRes);
-      console.log(JSON.stringify(turboTransDecodeRes))
+      const turboTransDecodeRes = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.decode(encodeRes);
+      console.log(JSON.stringify(turboTransDecodeRes));
     });
   });
 }

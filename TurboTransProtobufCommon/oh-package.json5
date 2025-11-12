@@ -6,6 +6,8 @@
   "author": "",
   "license": "Apache-2.0",
   "dependencies": {
-    "@hadss/turbo-trans-protobuf": "file:../TurboTransProtobuf"
+    "@hadss/turbo-trans-protobuf": "file:../TurboTransProtobuf",
+    "long": "^5.2.1",
+    "@ohos/protobufjs": "^3.0.0"
   }
 }

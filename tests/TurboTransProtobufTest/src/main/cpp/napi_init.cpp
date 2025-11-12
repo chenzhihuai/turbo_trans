@@ -47,6 +47,8 @@ static napi_value Init(napi_env env, napi_value exports) {
          nullptr, nullptr, napi_default, nullptr},
         {"GetSimpleTestPb3DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb3DecodeRes, nullptr,
          nullptr, nullptr, napi_default, nullptr},
+        {"getAllTypesBySize", nullptr, turbo_trans::protobuf_cpp::GetAllTypesBySize, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
   };
   napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
   return exports;

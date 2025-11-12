@@ -1141,7 +1141,7 @@ napi_value protobuf_upb_convert::UpbMessageToJSObject(napi_env env, const upb_Me
 
         std::string alias = "";
         if (!PBOption::GetAliasByName(type_url, field_name, alias)) {
-            LOGD("can not find %{public}s ,skip",field_name.c_str());
+            LOGI("can not find %{public}s ,skip",field_name.c_str());
             continue;
         }
 

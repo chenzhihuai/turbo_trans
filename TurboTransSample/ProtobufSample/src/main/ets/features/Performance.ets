@@ -72,6 +72,23 @@ export default struct Performance {
           pbjs.proto_perf_test.DataSet.encode(tprotobufJsProtobufDecodeRes).finish();
         const protobufjsEncodeEndTime = Date.now();
 
+        let res1 = pbjs.proto_perf_test.DataSet.decode(protobufJsProtobufEncodeRes);
+        let res2 =
+          camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(protobufJsProtobufEncodeRes.buffer as ArrayBuffer);
+        console.log("pbjs是否相等:", JSON.stringify(res1) === JSON.stringify(tprotobufJsProtobufDecodeRes));
+        console.log("turbotrans是否相等:", JSON.stringify(res2, (key, value: ESObject): ESObject => {
+          if (typeof value === 'bigint') {
+            return value.toString();
+          }
+          return value;
+        }) === JSON.stringify(turboTransProtobufDecodeRes, (key, value: ESObject): ESObject => {
+          if (typeof value === 'bigint') {
+            return value.toString();
+          }
+          return value;
+        }));
+
+
         if (!turboTransProtobufEncodeRes) {
           return;
         }
@@ -110,4 +127,13 @@ export default struct Performance {
 
     }.attributeModifier(this.baseContainerStyles);
   }
+}
+
+function stringify(obj: ESObject) {
+  return JSON.stringify(obj, (key, value: ESObject): ESObject => {
+    if (typeof value === 'bigint') {
+      return value.toString();
+    }
+    return value;
+  });
 }

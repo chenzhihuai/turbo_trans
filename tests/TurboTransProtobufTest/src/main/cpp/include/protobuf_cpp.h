@@ -19,6 +19,7 @@
 #include "napi/native_api.h"
 namespace turbo_trans {
 namespace protobuf_cpp {
+const uint64_t FIXED_SEED = 42;
 
 napi_value EncodeUtil(napi_env env, google::protobuf::Message *original);
 
@@ -38,6 +39,7 @@ napi_value GetOneofTestPb3EncodeRes(napi_env env, napi_callback_info info);
 napi_value GetOneofTestPb3DecodeRes(napi_env env, napi_callback_info info);
 napi_value GetSimpleTestPb2DecodeRes(napi_env env, napi_callback_info info);
 napi_value GetSimpleTestPb2EncodeRes(napi_env env, napi_callback_info info);
+napi_value GetAllTypesBySize(napi_env env, napi_callback_info info);
 
 } // namespace protobuf_cpp
 
