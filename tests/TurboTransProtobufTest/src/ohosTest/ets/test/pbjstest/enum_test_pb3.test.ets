@@ -17,9 +17,9 @@ import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from
 import { defaultPatternAndNoSendable_enum_test_pb3 } from '@hadss/turbotransprotobufcommon';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 
-const arkts_enum_test_pb3 = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3;
+type arkts_enum_test_pb3 = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3;
 const arkts_enum_test_pb3_enum = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum;
-const pbjs_enum_test_pb3 = pbjs.enum_test_pb3;
+type pbjs_enum_test_pb3 = pbjs.enum_test_pb3;
 const pbjs_enum_test_pb3_enum = pbjs.enum_test_pb3_enum;
 
 function getHexString(data: Uint8Array): string {
@@ -51,12 +51,12 @@ export default function EnumTestPb3ProtobufTest() {
     })
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
     })
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
     })
     afterAll(() => {
@@ -67,7 +67,7 @@ export default function EnumTestPb3ProtobufTest() {
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('EnumPb3ReadBinaryAndDeserializeTest', 0, () => {
       // 步骤1：pbjs序列化二进制
-      let expectedEnum = new pbjs_enum_test_pb3();
+      let expectedEnum: pbjs_enum_test_pb3 = new pbjs.enum_test_pb3();
       expectedEnum.singularIntegerEnum = pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
       expectedEnum.optionalIntegerEnum = pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
       expectedEnum.repeatedIntegerEnum = [
@@ -75,15 +75,15 @@ export default function EnumTestPb3ProtobufTest() {
         pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE,
         pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE
       ];
-      expectedEnum.innerEnum_ = pbjs_enum_test_pb3.inner_enum.inner_enum_ACTIVE;
+      expectedEnum.innerEnum_ = pbjs.enum_test_pb3.inner_enum.inner_enum_ACTIVE;
 
-      let fileData: Uint8Array = pbjs_enum_test_pb3.encode(expectedEnum).finish();
+      let fileData: Uint8Array = pbjs.enum_test_pb3.encode(expectedEnum).finish();
 
       // 步骤2：反序列化
-      let deserializedEnum = new arkts_enum_test_pb3();
+      let deserializedEnum: arkts_enum_test_pb3 = new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
 
       try {
-        const object = arkts_enum_test_pb3.decode(fileData.buffer as ArrayBuffer);
+        const object = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.decode(fileData.buffer as ArrayBuffer);
         if(object !== undefined){
           deserializedEnum = object;
         } else {
@@ -121,7 +121,7 @@ export default function EnumTestPb3ProtobufTest() {
     it('EnumPb3SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsEnum = new pbjs_enum_test_pb3();
+      let pbjsEnum: pbjs_enum_test_pb3 = new pbjs.enum_test_pb3();
       pbjsEnum.singularIntegerEnum = pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
       pbjsEnum.optionalIntegerEnum = pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
       pbjsEnum.repeatedIntegerEnum = [
@@ -129,13 +129,13 @@ export default function EnumTestPb3ProtobufTest() {
         pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE,
         pbjs_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE
       ];
-      pbjsEnum.innerEnum_ = pbjs_enum_test_pb3.inner_enum.inner_enum_ACTIVE;
+      pbjsEnum.innerEnum_ = pbjs.enum_test_pb3.inner_enum.inner_enum_ACTIVE;
 
       console.log('测试数据创建完成');
 
       let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_enum_test_pb3.encode(pbjsEnum).finish();
+        pbjsSerializedData = pbjs.enum_test_pb3.encode(pbjsEnum).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);
@@ -143,7 +143,7 @@ export default function EnumTestPb3ProtobufTest() {
       }
 
       // arkts序列化
-      let arktsEnum = new arkts_enum_test_pb3();
+      let arktsEnum = new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
       arktsEnum.singular_integer_enum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
       arktsEnum.optional_integer_enum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
       arktsEnum.repeated_integer_enum = [
@@ -151,13 +151,13 @@ export default function EnumTestPb3ProtobufTest() {
         arkts_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE,
         arkts_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE
       ];
-      arktsEnum.inner_enum_ = arkts_enum_test_pb3.inner_enum.inner_enum_ACTIVE;
+      arktsEnum.inner_enum_ = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.inner_enum.inner_enum_ACTIVE;
 
       console.log('测试数据创建完成');
 
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        const data = arkts_enum_test_pb3.encode(arktsEnum);
+        const data = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.encode(arktsEnum);
         if(data !== undefined){
           arktsSerializedData = data;
         } else {

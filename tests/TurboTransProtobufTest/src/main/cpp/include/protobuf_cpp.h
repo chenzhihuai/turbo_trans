@@ -26,6 +26,18 @@ napi_value DecodeUtil(napi_env env, napi_callback_info info, google::protobuf::M
 
 napi_value GetRepeatedTestPb3EncodeRes(napi_env env, napi_callback_info info);
 napi_value GetRepeatedTestPb3DecodeRes(napi_env env, napi_callback_info info);
+napi_value GetSimpleTestPb3EncodeRes(napi_env env, napi_callback_info info);
+napi_value GetSimpleTestPb3DecodeRes(napi_env env, napi_callback_info info);
+napi_value GetEnumTestPb2EncodeRes(napi_env env, napi_callback_info info);
+napi_value GetEnumTestPb2DecodeRes(napi_env env, napi_callback_info info);
+napi_value GetEnumTestPb3DecodeRes(napi_env env, napi_callback_info info);
+napi_value GetEnumTestPb3EncodeRes(napi_env env, napi_callback_info info);
+napi_value GetMapTestPb3DecodeRes(napi_env env, napi_callback_info info);
+napi_value GetMapTestPb3EncodeRes(napi_env env, napi_callback_info info);
+napi_value GetOneofTestPb3EncodeRes(napi_env env, napi_callback_info info);
+napi_value GetOneofTestPb3DecodeRes(napi_env env, napi_callback_info info);
+napi_value GetSimpleTestPb2DecodeRes(napi_env env, napi_callback_info info);
+napi_value GetSimpleTestPb2EncodeRes(napi_env env, napi_callback_info info);
 
 } // namespace protobuf_cpp
 

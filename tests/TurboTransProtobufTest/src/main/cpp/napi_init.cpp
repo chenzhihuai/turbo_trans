@@ -19,10 +19,34 @@
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
   napi_property_descriptor desc[] = {
-      {"getRepeatedTestPb3EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetRepeatedTestPb3EncodeRes, nullptr, nullptr,
-       nullptr, napi_default, nullptr},
-      {"getRepeatedTestPb3DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetRepeatedTestPb3DecodeRes, nullptr, nullptr,
-       nullptr, napi_default, nullptr},
+      {"getRepeatedTestPb3EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetRepeatedTestPb3EncodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"getRepeatedTestPb3DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetRepeatedTestPb3DecodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetSimpleTestPb2EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb2EncodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetSimpleTestPb2DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb2DecodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetOneofTestPb3EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetOneofTestPb3EncodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetOneofTestPb3DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetOneofTestPb3DecodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetMapTestPb3EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetMapTestPb3EncodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetMapTestPb3DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetMapTestPb3DecodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetEnumTestPb3EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetEnumTestPb3EncodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetEnumTestPb3DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetEnumTestPb3DecodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetEnumTestPb2EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetEnumTestPb2EncodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetEnumTestPb2DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetEnumTestPb2DecodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetSimpleTestPb3EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb3EncodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
+        {"GetSimpleTestPb3DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb3DecodeRes, nullptr,
+         nullptr, nullptr, napi_default, nullptr},
   };
   napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
   return exports;

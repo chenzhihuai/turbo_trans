@@ -53,12 +53,12 @@ export default function MapTestPb3ProtobufTest() {
     })
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
     })
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
     })
     afterAll(() => {
@@ -96,7 +96,7 @@ export default function MapTestPb3ProtobufTest() {
 
       try {
         const object = arkts_map_test_pb3.decode(fileData.buffer as ArrayBuffer);
-        if(object !== undefined){
+        if (object !== undefined) {
           deserializedMap = object;
         } else {
           throw Error("Error: map decode return undefined");
@@ -121,7 +121,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapInt32Int32Keys.length; ++i) {
         expect(deserializedMapInt32Int32Keys[i]).assertEqual(expectedMapInt32Int32Keys[i]);
-        expect(deserializedMapInt32Int32[deserializedMapInt32Int32Keys[i]]).assertEqual(expectedMapInt32Int32[expectedMapInt32Int32Keys[i]]);
+        expect(deserializedMapInt32Int32[deserializedMapInt32Int32Keys[i]])
+          .assertEqual(expectedMapInt32Int32[expectedMapInt32Int32Keys[i]]);
       }
 
       // 2. 比较 mapInt64Int64
@@ -135,7 +136,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapInt64Int64Keys.length; ++i) {
         expect(deserializedMapInt64Int64Keys[i]).assertEqual(expectedMapInt64Int64Keys[i]);
-        expect(deserializedMapInt64Int64[deserializedMapInt64Int64Keys[i]]).assertEqual(BigInt(expectedMapInt64Int64[expectedMapInt64Int64Keys[i]]));
+        expect(deserializedMapInt64Int64[deserializedMapInt64Int64Keys[i]])
+          .assertEqual(BigInt(expectedMapInt64Int64[expectedMapInt64Int64Keys[i]]));
       }
 
       // 3. 比较 mapUint32Uint32
@@ -149,7 +151,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapUint32Uint32Keys.length; ++i) {
         expect(deserializedMapUint32Uint32Keys[i]).assertEqual(expectedMapUint32Uint32Keys[i]);
-        expect(deserializedMapUint32Uint32[deserializedMapUint32Uint32Keys[i]]).assertEqual(expectedMapUint32Uint32[expectedMapUint32Uint32Keys[i]]);
+        expect(deserializedMapUint32Uint32[deserializedMapUint32Uint32Keys[i]])
+          .assertEqual(expectedMapUint32Uint32[expectedMapUint32Uint32Keys[i]]);
       }
 
       // 4. 比较 mapUint64Uint64
@@ -163,7 +166,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapUint64Uint64Keys.length; ++i) {
         expect(deserializedMapUint64Uint64Keys[i]).assertEqual(expectedMapUint64Uint64Keys[i]);
-        expect(deserializedMapUint64Uint64[deserializedMapUint64Uint64Keys[i]]).assertEqual(BigInt(expectedMapUint64Uint64[expectedMapUint64Uint64Keys[i]]));
+        expect(deserializedMapUint64Uint64[deserializedMapUint64Uint64Keys[i]])
+          .assertEqual(BigInt(expectedMapUint64Uint64[expectedMapUint64Uint64Keys[i]]));
       }
 
       // 5. 比较 mapSint32Sint32
@@ -177,7 +181,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapSint32Sint32Keys.length; ++i) {
         expect(deserializedMapSint32Sint32Keys[i]).assertEqual(expectedMapSint32Sint32Keys[i]);
-        expect(deserializedMapSint32Sint32[deserializedMapSint32Sint32Keys[i]]).assertEqual(expectedMapSint32Sint32[expectedMapSint32Sint32Keys[i]]);
+        expect(deserializedMapSint32Sint32[deserializedMapSint32Sint32Keys[i]])
+          .assertEqual(expectedMapSint32Sint32[expectedMapSint32Sint32Keys[i]]);
       }
 
       // 6. 比较 mapSint64Sint64
@@ -191,7 +196,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapSint64Sint64Keys.length; ++i) {
         expect(deserializedMapSint64Sint64Keys[i]).assertEqual(expectedMapSint64Sint64Keys[i]);
-        expect(deserializedMapSint64Sint64[deserializedMapSint64Sint64Keys[i]]).assertEqual(BigInt(expectedMapSint64Sint64[expectedMapSint64Sint64Keys[i]]));
+        expect(deserializedMapSint64Sint64[deserializedMapSint64Sint64Keys[i]])
+          .assertEqual(BigInt(expectedMapSint64Sint64[expectedMapSint64Sint64Keys[i]]));
       }
 
       // 7. 比较 mapFixed32Fixed32
@@ -205,7 +211,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapFixed32Fixed32Keys.length; ++i) {
         expect(deserializedMapFixed32Fixed32Keys[i]).assertEqual(expectedMapFixed32Fixed32Keys[i]);
-        expect(deserializedMapFixed32Fixed32[deserializedMapFixed32Fixed32Keys[i]]).assertEqual(expectedMapFixed32Fixed32[expectedMapFixed32Fixed32Keys[i]]);
+        expect(deserializedMapFixed32Fixed32[deserializedMapFixed32Fixed32Keys[i]])
+          .assertEqual(expectedMapFixed32Fixed32[expectedMapFixed32Fixed32Keys[i]]);
       }
 
       // 8. 比较 mapFixed64Fixed64
@@ -219,7 +226,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapFixed64Fixed64Keys.length; ++i) {
         expect(deserializedMapFixed64Fixed64Keys[i]).assertEqual(expectedMapFixed64Fixed64Keys[i]);
-        expect(deserializedMapFixed64Fixed64[deserializedMapFixed64Fixed64Keys[i]]).assertEqual(BigInt(expectedMapFixed64Fixed64[expectedMapFixed64Fixed64Keys[i]]));
+        expect(deserializedMapFixed64Fixed64[deserializedMapFixed64Fixed64Keys[i]])
+          .assertEqual(BigInt(expectedMapFixed64Fixed64[expectedMapFixed64Fixed64Keys[i]]));
       }
 
       // 9. 比较 mapSfixed32Sfixed32
@@ -233,7 +241,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapSfixed32Sfixed32Keys.length; ++i) {
         expect(deserializedMapSfixed32Sfixed32Keys[i]).assertEqual(expectedMapSfixed32Sfixed32Keys[i]);
-        expect(deserializedMapSfixed32Sfixed32[deserializedMapSfixed32Sfixed32Keys[i]]).assertEqual(expectedMapSfixed32Sfixed32[expectedMapSfixed32Sfixed32Keys[i]]);
+        expect(deserializedMapSfixed32Sfixed32[deserializedMapSfixed32Sfixed32Keys[i]])
+          .assertEqual(expectedMapSfixed32Sfixed32[expectedMapSfixed32Sfixed32Keys[i]]);
       }
 
       // 10. 比较 mapSfixed64Sfixed64
@@ -247,7 +256,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapSfixed64Sfixed64Keys.length; ++i) {
         expect(deserializedMapSfixed64Sfixed64Keys[i]).assertEqual(expectedMapSfixed64Sfixed64Keys[i]);
-        expect(deserializedMapSfixed64Sfixed64[deserializedMapSfixed64Sfixed64Keys[i]]).assertEqual(BigInt(expectedMapSfixed64Sfixed64[expectedMapSfixed64Sfixed64Keys[i]]));
+        expect(deserializedMapSfixed64Sfixed64[deserializedMapSfixed64Sfixed64Keys[i]])
+          .assertEqual(BigInt(expectedMapSfixed64Sfixed64[expectedMapSfixed64Sfixed64Keys[i]]));
       }
 
       // 11. 比较 mapBoolBool
@@ -261,7 +271,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapBoolBoolKeys.length; ++i) {
         expect(deserializedMapBoolBoolKeys[i]).assertEqual(expectedMapBoolBoolKeys[i]);
-        expect(deserializedMapBoolBool[deserializedMapBoolBoolKeys[i]]).assertEqual(expectedMapBoolBool[expectedMapBoolBoolKeys[i]]);
+        expect(deserializedMapBoolBool[deserializedMapBoolBoolKeys[i]])
+          .assertEqual(expectedMapBoolBool[expectedMapBoolBoolKeys[i]]);
       }
 
       // 12. 比较 mapStringString
@@ -275,7 +286,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapStringStringKeys.length; ++i) {
         expect(deserializedMapStringStringKeys[i]).assertEqual(expectedMapStringStringKeys[i]);
-        expect(deserializedMapStringString[deserializedMapStringStringKeys[i]]).assertEqual(expectedMapStringString[expectedMapStringStringKeys[i]]);
+        expect(deserializedMapStringString[deserializedMapStringStringKeys[i]])
+          .assertEqual(expectedMapStringString[expectedMapStringStringKeys[i]]);
       }
 
       // 13. 比较 mapStringFloat
@@ -289,7 +301,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapStringFloatKeys.length; ++i) {
         expect(deserializedMapStringFloatKeys[i]).assertEqual(expectedMapStringFloatKeys[i]);
-        expect(deserializedMapStringFloat[deserializedMapStringFloatKeys[i]]).assertEqual(expectedMapStringFloat[expectedMapStringFloatKeys[i]]);
+        expect(deserializedMapStringFloat[deserializedMapStringFloatKeys[i]])
+          .assertEqual(expectedMapStringFloat[expectedMapStringFloatKeys[i]]);
       }
 
       // 14. 比较 mapStringDouble
@@ -303,7 +316,8 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapStringDoubleKeys.length; ++i) {
         expect(deserializedMapStringDoubleKeys[i]).assertEqual(expectedMapStringDoubleKeys[i]);
-        expect(deserializedMapStringDouble[deserializedMapStringDoubleKeys[i]]).assertEqual(expectedMapStringDouble[expectedMapStringDoubleKeys[i]]);
+        expect(deserializedMapStringDouble[deserializedMapStringDoubleKeys[i]])
+          .assertEqual(expectedMapStringDouble[expectedMapStringDoubleKeys[i]]);
       }
 
       // 15. 比较 mapStringBytes
@@ -327,8 +341,9 @@ export default function MapTestPb3ProtobufTest() {
 
       // 16. 比较 mapStringEnum
       console.log('比较 mapStringEnum...');
-      const deserializedMapStringEnum = deserializedMap.map_string_enum as Map<string, arkts_map_test_pb3_enum>;
-      const expectedMapStringEnum = expectedMap.mapStringEnum as Record<string, pbjs_map_test_pb3_enum>;
+      const deserializedMapStringEnum =
+        deserializedMap.map_string_enum as Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum>;
+      const expectedMapStringEnum = expectedMap.mapStringEnum as Record<string, pbjs.map_test_pb3_enum>;
       const deserializedMapStringEnumKeys = Object.keys(deserializedMapStringEnum);
       const expectedMapStringEnumKeys = Object.keys(expectedMapStringEnum);
 
@@ -336,13 +351,15 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapStringEnumKeys.length; ++i) {
         expect(deserializedMapStringEnumKeys[i]).assertEqual(expectedMapStringEnumKeys[i]);
-        expect(deserializedMapStringEnum[deserializedMapStringEnumKeys[i]]).assertEqual(expectedMapStringEnum[expectedMapStringEnumKeys[i]]);
+        expect(deserializedMapStringEnum[deserializedMapStringEnumKeys[i]])
+          .assertEqual(expectedMapStringEnum[expectedMapStringEnumKeys[i]]);
       }
 
       // 17. 比较 mapStringMessage
       console.log('比较 mapStringMessage...');
-      const deserializedMapStringMessage = deserializedMap.map_string_message as Map<string, arkts_map_test_pb3_inner>;
-      const expectedMapStringMessage = expectedMap.mapStringMessage as Record<string, pbjs_map_test_pb3_inner>;
+      const deserializedMapStringMessage =
+        deserializedMap.map_string_message as Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner>;
+      const expectedMapStringMessage = expectedMap.mapStringMessage as Record<string, pbjs.map_test_pb3_inner>;
       const deserializedMapStringMessageKeys = Object.keys(deserializedMapStringMessage);
       const expectedMapStringMessageKeys = Object.keys(expectedMapStringMessage);
 
@@ -350,8 +367,9 @@ export default function MapTestPb3ProtobufTest() {
 
       for (let i = 0; i < deserializedMapStringMessageKeys.length; ++i) {
         expect(deserializedMapStringMessageKeys[i]).assertEqual(expectedMapStringMessageKeys[i]);
-        const deserializedMessage: arkts_map_test_pb3_inner = deserializedMapStringMessage[deserializedMapStringMessageKeys[i]];
-        const expectedMessage: pbjs_map_test_pb3_inner = expectedMapStringMessage[expectedMapStringMessageKeys[i]];
+        const deserializedMessage: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner =
+          deserializedMapStringMessage[deserializedMapStringMessageKeys[i]];
+        const expectedMessage: pbjs.map_test_pb3_inner = expectedMapStringMessage[expectedMapStringMessageKeys[i]];
         expect(deserializedMessage.content).assertEqual(expectedMessage.content);
       }
 
@@ -417,7 +435,7 @@ export default function MapTestPb3ProtobufTest() {
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
         const data = arkts_map_test_pb3.encode(arktsMap);
-        if(data !== undefined){
+        if (data !== undefined) {
           arktsSerializedData = data;
         } else {
           throw Error("Error: map encode return undefined");
@@ -429,13 +447,16 @@ export default function MapTestPb3ProtobufTest() {
       }
 
       // 比较16进制
-      expect(getHexString(new Uint8Array(pbjsSerializedData))).assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
+      expect(getHexString(new Uint8Array(pbjsSerializedData)))
+        .assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
 
       // 比较10进制
-      expect(getDecimalString(new Uint8Array(pbjsSerializedData))).assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
+      expect(getDecimalString(new Uint8Array(pbjsSerializedData)))
+        .assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
 
       // 比较校验和
-      expect(validateUint8Array(new Uint8Array(pbjsSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
+      expect(validateUint8Array(new Uint8Array(pbjsSerializedData)))
+        .assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
 
     })
   })

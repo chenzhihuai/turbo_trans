@@ -14,8 +14,8 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_enum_test_pb2 } from '@ohos/turbotransprotobufcommon';
-import { pbjs } from '@ohos/turbotransprotobufcommon';
+import { defaultPatternAndNoSendable_enum_test_pb2 } from '@hadss/turbotransprotobufcommon';
+import { pbjs } from '@hadss/turbotransprotobufcommon';
 
 const arkts_enum_test_pb2 = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2;
 const arkts_enum_test_pb2_enum = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum;
@@ -52,12 +52,12 @@ export default function EnumTestPb2ProtobufTest() {
     })
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
     })
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
     })
     afterAll(() => {
@@ -75,7 +75,7 @@ export default function EnumTestPb2ProtobufTest() {
       let fileData: Uint8Array = pbjs_enum_test_pb2.encode(expectedEnum).finish();
 
       // 步骤2：反序列化
-      let deserializedEnum: arkts_enum_test_pb2 = new arkts_enum_test_pb2();
+      let deserializedEnum = new arkts_enum_test_pb2();
 
       try {
         const object = arkts_enum_test_pb2.decode(fileData.buffer as ArrayBuffer);

@@ -13,10 +13,36 @@
  * limitations under the License.
  */
 /**
- * 通过C++序列化的结果
+ • 通过C++序列化的结果
+
  */
 export const getRepeatedTestPb3EncodeRes: () => ArrayBuffer;
+
+export const GetSimpleTestPb2EncodeRes: () => ArrayBuffer;
+
+export const GetOneofTestPb3EncodeRes: () => ArrayBuffer;
+
+export const GetMapTestPb3EncodeRes: () => ArrayBuffer;
+
+export const GetEnumTestPb3EncodeRes: () => ArrayBuffer;
+
+export const GetEnumTestPb2EncodeRes: () => ArrayBuffer;
+
+export const GetSimpleTestPb3EncodeRes: () => ArrayBuffer;
 /**
- * 通过C++反序列化
+ • 通过C++反序列化
+
  */
 export const getRepeatedTestPb3DecodeRes: (a: ArrayBuffer) => string;
+
+export const GetSimpleTestPb2DecodeRes: (a: ArrayBuffer) => string;
+
+export const GetOneofTestPb3DecodeRes: (a: ArrayBuffer) => string;
+
+export const GetMapTestPb3DecodeRes: (a: ArrayBuffer) => string;
+
+export const GetEnumTestPb3DecodeRes: (a: ArrayBuffer) => string;
+
+export const GetSimpleTestPb3DecodeRes: (a: ArrayBuffer) => string;
+
+export const GetEnumTestPb2DecodeRes: (a: ArrayBuffer) => string;

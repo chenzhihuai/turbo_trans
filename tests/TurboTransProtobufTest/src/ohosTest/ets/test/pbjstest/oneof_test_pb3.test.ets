@@ -53,12 +53,12 @@ export default function BinaryFileProtobufTest() {
     })
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
     })
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
-      // The number of execution times is the same as the number of test cases defined by **it**.
+      // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
     })
     afterAll(() => {
@@ -73,7 +73,7 @@ export default function BinaryFileProtobufTest() {
       let expectedOneof = new pbjs_oneof_test_pb3();
       expectedOneof.stringInt32_0 = "test string";
       expectedOneof.stringEnum_1 = pbjs_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
-      let message: pbjs_oneof_test_pb3_message = new pbjs_oneof_test_pb3_message();
+      let message = new pbjs_oneof_test_pb3_message();
       message.content = "message content";
       expectedOneof.stringMessage_1 = message;
       expectedOneof.onlyone_0 = "only one field";
@@ -99,12 +99,21 @@ export default function BinaryFileProtobufTest() {
       // 步骤3：比较反序列化结果与预期值
       console.log('=== 开始数据比较 ===');
 
+      if(!deserializedOneof.string_int32_0){
+        expect(true).assertEqual(false);
+      }
       expect(deserializedOneof.string_int32_0).assertEqual(expectedOneof.stringInt32_0);
-
+      if(!deserializedOneof.string_enum_1){
+        expect(true).assertEqual(false);
+      }
       expect(deserializedOneof.string_enum_1).assertEqual(expectedOneof.stringEnum_1);
-
+      if(!deserializedOneof.string_message_1){
+        expect(true).assertEqual(false);
+      }
       expect(deserializedOneof.string_message_1?.content).assertEqual(expectedOneof.stringMessage_1.content);
-
+      if(!deserializedOneof.onlyone_0){
+        expect(true).assertEqual(false);
+      }
       expect(deserializedOneof.onlyone_0).assertEqual(expectedOneof.onlyone_0);
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
