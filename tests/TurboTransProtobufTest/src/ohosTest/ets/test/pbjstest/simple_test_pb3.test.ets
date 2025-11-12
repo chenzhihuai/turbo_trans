@@ -1,8 +1,24 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { Isimple_test_pb3, simple_test_pb3 as arkts_simple_test_pb3 } from './protofile/ArkTS/simple_test_pb3';
-import { simple_test_pb3 as pbjs_simple_test_pb3 } from './protofile/pbjs/pbjs';
-import { loadDataToArrayBuffer } from './utils/DataLoaderUtil';
-import { Uint8ArrayToString } from '../../utils/convert';
+import { defaultPatternAndNoSendable_simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { pbjs } from '@hadss/turbotransprotobufcommon';
+
+const arkts_simple_test_pb3 = defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3;
+const pbjs_simple_test_pb3 = pbjs.simple_test_pb3;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -50,7 +66,7 @@ export default function BinaryFileProtobufTest() {
     it('SimplePb3ReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedSimple: pbjs_simple_test_pb3 = new pbjs_simple_test_pb3();
+      let expectedSimple = new pbjs_simple_test_pb3();
       expectedSimple.singularInt32 = 1;
       expectedSimple.optionalInt32 = 2;
       expectedSimple.repeatedInt32 = [3, 2147483647];
@@ -117,17 +133,20 @@ export default function BinaryFileProtobufTest() {
       let fileData: Uint8Array = pbjs_simple_test_pb3.encode(expectedSimple).finish();
 
       // 步骤2：反序列化
-      let deserializedIsimple: Isimple_test_pb3 = new arkts_simple_test_pb3();
+      let deserializedSimple = new arkts_simple_test_pb2();
 
       try {
-        deserializedIsimple = arkts_simple_test_pb3.decode(fileData.buffer as ArrayBuffer);
+        const object = arkts_simple_test_pb3.decode(fileData.buffer as ArrayBuffer);
+        if(object !== undefined){
+          deserializedSimple = object;
+        } else {
+          throw Error("Error: simple decode return undefined");
+        }
         console.log('Protobuf 反序列化成功');
       } catch (error) {
         console.error('Protobuf 反序列化失败:', error);
         expect(true).assertEqual(false);
       }
-
-      const deserializedSimple: arkts_simple_test_pb3 = new arkts_simple_test_pb3(deserializedIsimple);
 
       // 步骤4：比较反序列化结果与预期值
       console.log('=== 开始数据比较 ===');
@@ -333,7 +352,7 @@ export default function BinaryFileProtobufTest() {
     it('SimplePb3SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsSimple: pbjs_simple_test_pb3 = new pbjs_simple_test_pb3();
+      let pbjsSimple = new pbjs_simple_test_pb3();
       pbjsSimple.singularInt32 = 1;
       pbjsSimple.optionalInt32 = 2;
       pbjsSimple.repeatedInt32 = [3, 2147483647];
@@ -409,7 +428,7 @@ export default function BinaryFileProtobufTest() {
       }
 
       // arkts序列化
-      let arktsSimple: arkts_simple_test_pb3 = new arkts_simple_test_pb3();
+      let arktsSimple = new arkts_simple_test_pb3();
       arktsSimple.singular_int32 = 1;
       arktsSimple.optional_int32 = 2;
       arktsSimple.repeated_int32 = [3, 2147483647];

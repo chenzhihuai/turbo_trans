@@ -1,8 +1,28 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { Ioneof_test_pb3, oneof_test_pb3 as arkts_oneof_test_pb3, oneof_test_pb3_message as arkts_oneof_test_pb3_message, oneof_test_pb3_enum as arkts_oneof_test_pb3_enum } from './protofile/ArkTS/oneof_test_pb3';
-import { oneof_test_pb3 as pbjs_oneof_test_pb3, oneof_test_pb3_message as pbjs_oneof_test_pb3_message, oneof_test_pb3_enum as pbjs_oneof_test_pb3_enum } from './protofile/pbjs/pbjs';
-import { loadDataToArrayBuffer } from './utils/DataLoaderUtil';
-import { Uint8ArrayToString } from '../../utils/convert';
+import { defaultPatternAndNoSendable_oneof_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { pbjs } from '@hadss/turbotransprotobufcommon';
+
+const arkts_oneof_test_pb3 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3;
+const arkts_oneof_test_pb3_message = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message;
+const arkts_oneof_test_pb3_enum = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_enum;
+const pbjs_oneof_test_pb3 = pbjs.oneof_test_pb3;
+const pbjs_oneof_test_pb3_message = pbjs.oneof_test_pb3_message;
+const pbjs_oneof_test_pb3_enum = pbjs.oneof_test_pb3_enum;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -50,7 +70,7 @@ export default function BinaryFileProtobufTest() {
     it('OneofPb3ReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedOneof: pbjs_oneof_test_pb3 = new pbjs_oneof_test_pb3();
+      let expectedOneof = new pbjs_oneof_test_pb3();
       expectedOneof.stringInt32_0 = "test string";
       expectedOneof.stringEnum_1 = pbjs_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
       let message: pbjs_oneof_test_pb3_message = new pbjs_oneof_test_pb3_message();
@@ -61,10 +81,15 @@ export default function BinaryFileProtobufTest() {
       let fileData: Uint8Array = pbjs_oneof_test_pb3.encode(expectedOneof).finish();
 
       // 步骤2：反序列化
-      let deserializedOneof: Ioneof_test_pb3 = new arkts_oneof_test_pb3();
+      let deserializedOneof = new arkts_oneof_test_pb3();
 
       try {
-        deserializedOneof = arkts_oneof_test_pb3.decode(fileData.buffer as ArrayBuffer);
+        const object = arkts_oneof_test_pb3.decode(fileData.buffer as ArrayBuffer);
+        if(object !== undefined){
+          deserializedOneof = object;
+        } else {
+          throw Error("Error: oneof decode return undefined");
+        }
         console.log('Protobuf 反序列化成功');
       } catch (error) {
         console.error('Protobuf 反序列化失败:', error);
@@ -89,10 +114,10 @@ export default function BinaryFileProtobufTest() {
     it('OneofPb3SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsOneof: pbjs_oneof_test_pb3 = new pbjs_oneof_test_pb3();
+      let pbjsOneof = new pbjs_oneof_test_pb3();
       pbjsOneof.stringInt32_0 = "test string";
       pbjsOneof.stringEnum_1 = pbjs_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
-      let pbjsMessage: pbjs_oneof_test_pb3_message = new pbjs_oneof_test_pb3_message();
+      let pbjsMessage = new pbjs_oneof_test_pb3_message();
       pbjsMessage.content = "message content";
       pbjsOneof.stringMessage_1 = pbjsMessage;
       pbjsOneof.onlyone_0 = "only one field";
@@ -109,10 +134,10 @@ export default function BinaryFileProtobufTest() {
       }
 
       // arkts序列化
-      let arktsOneof: arkts_oneof_test_pb3 = new arkts_oneof_test_pb3();
+      let arktsOneof = new arkts_oneof_test_pb3();
       arktsOneof.string_int32_0 = "test string";
       arktsOneof.string_enum_1 = arkts_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
-      let message: arkts_oneof_test_pb3_message = new arkts_oneof_test_pb3_message();
+      let message = new arkts_oneof_test_pb3_message();
       message.content = "message content";
       arktsOneof.string_message_1 = message;
       arktsOneof.onlyone_0 = "only one field";

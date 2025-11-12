@@ -1,8 +1,28 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { Imap_test_pb3, map_test_pb3 as arkts_map_test_pb3, map_test_pb3_inner as arkts_map_test_pb3_inner, map_test_pb3_enum as arkts_map_test_pb3_enum } from './protofile/ArkTS/map_test_pb3';
-import { map_test_pb3 as pbjs_map_test_pb3, map_test_pb3_enum as pbjs_map_test_pb3_enum, map_test_pb3_inner as pbjs_map_test_pb3_inner } from './protofile/pbjs/pbjs';
-import { loadDataToArrayBuffer } from './utils/DataLoaderUtil';
-import { Uint8ArrayToString } from '../../utils/convert';
+import { defaultPatternAndNoSendable_map_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { pbjs } from '@hadss/turbotransprotobufcommon';
+
+const arkts_map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
+const arkts_map_test_pb3_inner = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner;
+const arkts_map_test_pb3_enum = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum;
+const pbjs_map_test_pb3 = pbjs.map_test_pb3;
+const pbjs_map_test_pb3_inner = pbjs.map_test_pb3_inner;
+const pbjs_map_test_pb3_enum = pbjs.map_test_pb3_enum;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -50,7 +70,7 @@ export default function MapTestPb3ProtobufTest() {
     it('MapPb3ReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedMap: pbjs_map_test_pb3 = new pbjs_map_test_pb3();
+      let expectedMap = new pbjs_map_test_pb3();
       expectedMap.mapInt32Int32['1'] = 100;
       expectedMap.mapInt64Int64['2'] = 200;
       expectedMap.mapUint32Uint32['3'] = 300;
@@ -72,17 +92,20 @@ export default function MapTestPb3ProtobufTest() {
       let fileData: Uint8Array = pbjs_map_test_pb3.encode(expectedMap).finish();
 
       // 步骤2：反序列化
-      let deserializedImap: Imap_test_pb3 = new arkts_map_test_pb3();
+      let deserializedMap = new arkts_map_test_pb3();
 
       try {
-        deserializedImap = arkts_map_test_pb3.decode(fileData.buffer as ArrayBuffer);
+        const object = arkts_map_test_pb3.decode(fileData.buffer as ArrayBuffer);
+        if(object !== undefined){
+          deserializedMap = object;
+        } else {
+          throw Error("Error: map decode return undefined");
+        }
         console.log('Protobuf 反序列化成功');
       } catch (error) {
         console.error('Protobuf 反序列化失败:', error);
         expect(true).assertEqual(false);
       }
-
-      const deserializedMap = new arkts_map_test_pb3(deserializedImap);
 
       // 步骤3：比较反序列化结果与预期值
       console.log('=== 开始数据比较 ===');
@@ -339,7 +362,7 @@ export default function MapTestPb3ProtobufTest() {
     it('MapPb3SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsMap: pbjs_map_test_pb3 = new pbjs_map_test_pb3();
+      let pbjsMap = new pbjs_map_test_pb3();
       pbjsMap.mapInt32Int32['1'] = 100;
       pbjsMap.mapInt64Int64['2'] = 200;
       pbjsMap.mapUint32Uint32['3'] = 300;
@@ -370,7 +393,7 @@ export default function MapTestPb3ProtobufTest() {
       }
 
       // arkts序列化
-      let arktsMap: arkts_map_test_pb3 = new arkts_map_test_pb3();
+      let arktsMap = new arkts_map_test_pb3();
       arktsMap.map_int32_int32[1] = 100;
       arktsMap.map_int64_int64[2] = 200;
       arktsMap.map_uint32_uint32[3] = 300;

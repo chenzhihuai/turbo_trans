@@ -1,8 +1,26 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { Ienum_test_pb2, enum_test_pb2 as arkts_enum_test_pb2, enum_test_pb2_enum as arkts_enum_test_pb2_enum } from './protofile/ArkTS/enum_test_pb2';
-import { enum_test_pb2 as pbjs_enum_test_pb2, enum_test_pb2_enum as pbjs_enum_test_pb2_enum } from './protofile/pbjs/pbjs';
-import { loadDataToArrayBuffer } from './utils/DataLoaderUtil';
-import { Uint8ArrayToString } from '../../utils/convert';
+import { defaultPatternAndNoSendable_enum_test_pb2 } from '@ohos/turbotransprotobufcommon';
+import { pbjs } from '@ohos/turbotransprotobufcommon';
+
+const arkts_enum_test_pb2 = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2;
+const arkts_enum_test_pb2_enum = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum;
+const pbjs_enum_test_pb2 = pbjs.enum_test_pb2;
+const pbjs_enum_test_pb2_enum = pbjs.enum_test_pb2_enum;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -51,7 +69,7 @@ export default function EnumTestPb2ProtobufTest() {
     it('EnumPb2ReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedEnum: pbjs_enum_test_pb2 = new pbjs_enum_test_pb2();
+      let expectedEnum = new pbjs_enum_test_pb2();
       expectedEnum.requiredIntegerEnum = pbjs_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 
       let fileData: Uint8Array = pbjs_enum_test_pb2.encode(expectedEnum).finish();
@@ -72,8 +90,6 @@ export default function EnumTestPb2ProtobufTest() {
         expect(true).assertEqual(false);
       }
 
-      const deserializedEnum: arkts_enum_test_pb2 = new arkts_enum_test_pb2(deserializedIenum);
-
       // 步骤4：比较反序列化结果与预期值
       console.log('=== 开始数据比较 ===');
 
@@ -86,7 +102,7 @@ export default function EnumTestPb2ProtobufTest() {
     it('EnumPb2SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsEnum: pbjs_enum_test_pb2 = new pbjs_enum_test_pb2();
+      let pbjsEnum = new pbjs_enum_test_pb2();
       pbjsEnum.requiredIntegerEnum = pbjs_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 
       console.log('测试数据创建完成');
@@ -101,7 +117,7 @@ export default function EnumTestPb2ProtobufTest() {
       }
 
       // arkts序列化
-      let arktsEnum: arkts_enum_test_pb2 = new arkts_enum_test_pb2();
+      let arktsEnum = new arkts_enum_test_pb2();
       arktsEnum.required_integer_enum = arkts_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 
       console.log('测试数据创建完成');
