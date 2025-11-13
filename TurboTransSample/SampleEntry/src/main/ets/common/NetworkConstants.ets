@@ -9,13 +9,13 @@ export class SocketInfo {
   public remoteInfo: socket.SocketRemoteInfo = {} as socket.SocketRemoteInfo;
 }
 
-export class tcpServerClass {
-  private static instance: tcpServerClass = new tcpServerClass();
+export class TcpServerClass {
+  private static instance: TcpServerClass = new TcpServerClass();
   // 创建一个TCPSocketServer连接，返回一个TCPSocketServer对象。
   public tcpServer: socket.TCPSocketServer = socket.constructTCPSocketServerInstance();
 
-  public static getInstance(): tcpServerClass {
-    return tcpServerClass.instance;
+  public static getInstance(): TcpServerClass {
+    return TcpServerClass.instance;
   }
 
   public createListen() {
@@ -23,7 +23,7 @@ export class tcpServerClass {
     let ipAddress: socket.NetAddress = {} as socket.NetAddress;
     ipAddress.address = '127.0.0.1';
     ipAddress.port = 8080;
-    tcpServerClass.getInstance()
+    TcpServerClass.getInstance()
       .tcpServer
       .listen(ipAddress)
       .then(() => {
@@ -36,7 +36,7 @@ export class tcpServerClass {
 
   public createConnect(serializableObj: lang.ISendable) {
     // 订阅TCPSocketServer的connect事件，客户端与服务端建立连接后，返回一个TCPSocketConnection对象，用于与客户端通信。
-    tcpServerClass.getInstance()
+    TcpServerClass.getInstance()
       .tcpServer.on('connect', (client: socket.TCPSocketConnection) => {
       // client即为建立连接后获取到的连接对象，可以通过该对象订阅TCPSocketConnection相关的事件。
       client.on('close', () => {
@@ -86,7 +86,7 @@ export class tcpServerClass {
 export function buildHttpResponse(serializableObj: lang.ISendable): string {
   // 序列化
   let serializableTest: SerializableTestClass = TJSON.toOrigin<SerializableTestClass>(serializableObj);
-  const body = TJSON.encodeToString(serializableTest, SerializableTestClass);
+  const body = TJSON.toString(serializableTest, SerializableTestClass);
   return [
     'HTTP/1.1 200 OK',
     'Content-Type: text/html; charset=utf-8',

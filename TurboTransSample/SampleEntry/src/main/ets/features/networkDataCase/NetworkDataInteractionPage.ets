@@ -17,7 +17,7 @@ import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { LengthMetrics } from '@kit.ArkUI';
-import { startRequest, tcpServerClass } from '../../common/NetworkConstants';
+import { startRequest, TcpServerClass } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @HMRouter({ pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE })
@@ -30,11 +30,11 @@ export default struct NetworkDataInteractionPage {
   aboutToAppear(): void {
     const serializableObj: SerializableTestClass =
       new SerializableTestClass('manger', 18, 'woman', [4, 5, 6]);
-    tcpServerClass.getInstance().createConnect(serializableObj.convertToSendable());
+    TcpServerClass.getInstance().createConnect(serializableObj.toSendable());
   }
 
   aboutToDisappear(): void {
-    tcpServerClass.getInstance().tcpServer.off('connect');
+    TcpServerClass.getInstance().tcpServer.off('connect');
   }
 
   build() {
@@ -57,7 +57,7 @@ export default struct NetworkDataInteractionPage {
       }) {
         Button('请求服务端数据').onClick(async () => {
           const data = await startRequest('http://127.0.0.1:8080');
-          const dataArr = TJSON.decodeFromString<SerializableTestClass>(data, SerializableTestClass);
+          const dataArr = TJSON.fromString<SerializableTestClass>(data, SerializableTestClass);
           this.logString = `tcpServer响应体：${data}\n 反序列化: \n${dataArr.name}`;
         }).height($r('app.float.vp_40'));
       }.width('100%')

@@ -18,7 +18,7 @@ import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { LengthMetrics } from '@kit.ArkUI';
 import { taskpool } from '@kit.ArkTS';
-import { startRequest, tcpServerClass } from '../../common/NetworkConstants';
+import { startRequest, TcpServerClass } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @Concurrent
@@ -40,11 +40,11 @@ export default struct ComprehensiveUsePage {
   aboutToAppear(): void {
     let serializableTestObjNew: SerializableTestClass =
       new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
-    tcpServerClass.getInstance().createConnect(serializableTestObjNew.convertToSendable());
+    TcpServerClass.getInstance().createConnect(serializableTestObjNew.toSendable());
   }
 
   aboutToDisappear(): void {
-    tcpServerClass.getInstance().tcpServer.off('connect');
+    TcpServerClass.getInstance().tcpServer.off('connect');
   }
 
   build() {
@@ -135,7 +135,7 @@ export default struct ComprehensiveUsePage {
           this.requestTask.onReceiveData((dataArr: string) => {
             console.log('tcpServer--2', dataArr);
             this.logString = `请求服务端数据：${dataArr}`;
-            this.serializableTestObj = TJSON.decodeFromString<SerializableTestClass>(dataArr, SerializableTestClass);
+            this.serializableTestObj = TJSON.fromString<SerializableTestClass>(dataArr, SerializableTestClass);
           });
         }).height($r('app.float.vp_40'));
       }.width('100%')
