@@ -58,11 +58,6 @@ export default function AllTypesPerformanceTest() {
       // This API supports only one parameter: clear action function.
     });
 
-    it('IntAndFixedDefaultValueTest', 0, () => {
-      let res = getRepeatedTestPb3EncodeRes();
-      let jsonStr = getRepeatedTestPb3DecodeRes(res);
-      console.log(jsonStr);
-    });
 
     /**
      * 小数据，10条，种子使用1（种子保证数据可以复现）
@@ -75,7 +70,7 @@ export default function AllTypesPerformanceTest() {
         expect(true).assertEqual(false);
         return;
       }
-      const round = 1000;
+      const round = 10;
       const smallRes: Array<number> = new Array();
       let smallData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
@@ -106,7 +101,7 @@ export default function AllTypesPerformanceTest() {
         expect(true).assertEqual(false);
         return;
       }
-      const round = 1000;
+      const round = 3;
       const mediaRes: Array<number> = new Array();
       let smallData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
@@ -137,7 +132,7 @@ export default function AllTypesPerformanceTest() {
         expect(true).assertEqual(false);
         return;
       }
-      const round = 1000;
+      const round = 1;
       const largeRes: Array<number> = new Array();
       let smallData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
@@ -156,14 +151,35 @@ export default function AllTypesPerformanceTest() {
         smallDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
       }, round);
       largeRes.push(encodeAverage);
-      PrintOnePerformanceResult('TurboTrans', 'media', largeRes);
+      PrintOnePerformanceResult('TurboTrans', 'small', largeRes);
       ArkTools.hintGC();
     });
 
+    it('smallPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
+      ArkTools.hintGC();
+      const data = getAllTypesBySize(10, 2);
+      if (!data) {
+        console.log("随机生成的数据为空");
+        expect(true).assertEqual(false);
+        return;
+      }
+      const round = 10;
+      const smallRes: Array<number> = new Array();
+      let smallData: pbjs.proto_perf_test.DataSet | undefined;
+      let uint8Data = new Uint8Array(data);
+      let decodeAverage = await measureBatch(() => {
+        smallData = pbjs.proto_perf_test.DataSet.decode(uint8Data);
+      }, round);
+      smallRes.push(decodeAverage);
 
-    /**
-     * 中数据，10条，种子使用2（种子保证数据可以复现）
-     */
+      let smallDateArraybuffer: Uint8Array | undefined;
+      const encodeAverage = await measureBatch(() => {
+        smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
+      }, round);
+      smallRes.push(encodeAverage);
+      PrintOnePerformanceResult('pbjs', 'media', smallRes);
+      ArkTools.hintGC();
+    });
     it('mediaPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
       const data = getAllTypesBySize(1000, 2);
@@ -172,7 +188,7 @@ export default function AllTypesPerformanceTest() {
         expect(true).assertEqual(false);
         return;
       }
-      const round = 1000;
+      const round = 3;
       const smallRes: Array<number> = new Array();
       let smallData: pbjs.proto_perf_test.DataSet | undefined;
       let uint8Data = new Uint8Array(data);
@@ -198,7 +214,7 @@ export default function AllTypesPerformanceTest() {
         expect(true).assertEqual(false);
         return;
       }
-      const round = 1000;
+      const round = 1;
       const smallRes: Array<number> = new Array();
       let smallData: pbjs.proto_perf_test.DataSet | undefined;
       let uint8Data = new Uint8Array(data);

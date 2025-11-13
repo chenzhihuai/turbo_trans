@@ -250,55 +250,56 @@ static const ::_pb::Message* PROTOBUF_NONNULL const file_default_instances[] = {
 };
 const char descriptor_table_protodef_person_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\014person.proto\022\nhmprotobuf\032\nuser.proto\032\t"
-    "any.proto\"\037\n\014other_person\022\017\n\007content\030\001 \001"
-    "(\t\"\325\n\n\006person\022!\n\031singular_int32_no_defau"
-    "lt\030\001 \001(\005\022!\n\031singular_int64_no_default\030\002 "
-    "\001(\003\022\"\n\032singular_sint32_no_default\030\003 \001(\021\022"
-    "\"\n\032singular_sint64_no_default\030\004 \001(\022\022\"\n\032s"
-    "ingular_uint32_no_default\030\005 \001(\r\022\"\n\032singu"
-    "lar_uint64_no_default\030\006 \001(\004\022#\n\033singular_"
-    "fixed32_no_default\030\007 \001(\007\022#\n\033singular_fix"
-    "ed64_no_default\030\010 \001(\006\022$\n\034singular_sfixed"
-    "32_no_default\030\t \001(\017\022$\n\034singular_sfixed64"
-    "_no_default\030\n \001(\020\022!\n\031singular_float_no_d"
-    "efault\030\013 \001(\002\022\"\n\032singular_double_no_defau"
-    "lt\030\014 \001(\001\022 \n\030singular_bool_no_default\030\r \001"
-    "(\010\022\"\n\032singular_string_no_default\030\016 \001(\t\022!"
-    "\n\031singular_bytes_no_default\030\017 \001(\014\022)\n\rsin"
-    "gular_enum\030\020 \001(\0162\022.hmprotobuf.Status\022)\n\020"
-    "singular_message\030\021 \001(\0132\017.pkg1.pkg2.user\022"
-    "M\n\027singular_map_no_default\030\022 \003(\0132,.hmpro"
-    "tobuf.person.SingularMapNoDefaultEntry\022*"
-    "\n\014singular_any\030\023 \001(\0132\024.google.protobuf.A"
-    "ny\022\033\n\021singular_oneof0_1\030\024 \001(\tH\000\022\033\n\021singu"
-    "lar_oneof0_2\030\025 \001(\005H\000\022\033\n\021singular_oneof1_"
-    "1\030\026 \001(\005H\001\022\033\n\021singular_oneof1_2\030\027 \001(\005H\001\022\033"
-    "\n\021singular_oneof1_3\030\030 \001(\005H\001\022/\n\rother_per"
-    "son_\030\032 \001(\0132\030.hmprotobuf.other_person\022\'\n\032"
-    "optional_string_no_default\030\033 \001(\tH\002\210\001\001\022.\n"
-    "\roptional_enum\030\034 \001(\0162\022.hmprotobuf.Status"
-    "H\003\210\001\001\022.\n\020optional_message\030\035 \001(\0132\017.pkg1.p"
-    "kg2.userH\004\210\001\001\022\"\n\032repeated_string_no_defa"
-    "ult\030\036 \003(\t\022)\n\rrepeated_enum\030\037 \003(\0162\022.hmpro"
-    "tobuf.Status\022)\n\020repeated_message\030  \003(\0132\017"
-    ".pkg1.pkg2.user\032;\n\031SingularMapNoDefaultE"
-    "ntry\022\013\n\003key\030\001 \001(\t\022\r\n\005value\030\002 \001(\005:\0028\001B\010\n\006"
-    "resultB\014\n\npaginationB\035\n\033_optional_string"
-    "_no_defaultB\020\n\016_optional_enumB\023\n\021_option"
-    "al_message*/\n\006Status\022\013\n\007UNKNOWN\020\000\022\n\n\006ACT"
-    "IVE\020\001\022\014\n\010INACTIVE\020\002b\006proto3"
+    "\n\014person.proto\022\nhmprotobuf\032\nuser.proto\032\031"
+    "google/protobuf/any.proto\"\037\n\014other_perso"
+    "n\022\017\n\007content\030\001 \001(\t\"\325\n\n\006person\022!\n\031singula"
+    "r_int32_no_default\030\001 \001(\005\022!\n\031singular_int"
+    "64_no_default\030\002 \001(\003\022\"\n\032singular_sint32_n"
+    "o_default\030\003 \001(\021\022\"\n\032singular_sint64_no_de"
+    "fault\030\004 \001(\022\022\"\n\032singular_uint32_no_defaul"
+    "t\030\005 \001(\r\022\"\n\032singular_uint64_no_default\030\006 "
+    "\001(\004\022#\n\033singular_fixed32_no_default\030\007 \001(\007"
+    "\022#\n\033singular_fixed64_no_default\030\010 \001(\006\022$\n"
+    "\034singular_sfixed32_no_default\030\t \001(\017\022$\n\034s"
+    "ingular_sfixed64_no_default\030\n \001(\020\022!\n\031sin"
+    "gular_float_no_default\030\013 \001(\002\022\"\n\032singular"
+    "_double_no_default\030\014 \001(\001\022 \n\030singular_boo"
+    "l_no_default\030\r \001(\010\022\"\n\032singular_string_no"
+    "_default\030\016 \001(\t\022!\n\031singular_bytes_no_defa"
+    "ult\030\017 \001(\014\022)\n\rsingular_enum\030\020 \001(\0162\022.hmpro"
+    "tobuf.Status\022)\n\020singular_message\030\021 \001(\0132\017"
+    ".pkg1.pkg2.user\022M\n\027singular_map_no_defau"
+    "lt\030\022 \003(\0132,.hmprotobuf.person.SingularMap"
+    "NoDefaultEntry\022*\n\014singular_any\030\023 \001(\0132\024.g"
+    "oogle.protobuf.Any\022\033\n\021singular_oneof0_1\030"
+    "\024 \001(\tH\000\022\033\n\021singular_oneof0_2\030\025 \001(\005H\000\022\033\n\021"
+    "singular_oneof1_1\030\026 \001(\005H\001\022\033\n\021singular_on"
+    "eof1_2\030\027 \001(\005H\001\022\033\n\021singular_oneof1_3\030\030 \001("
+    "\005H\001\022/\n\rother_person_\030\032 \001(\0132\030.hmprotobuf."
+    "other_person\022\'\n\032optional_string_no_defau"
+    "lt\030\033 \001(\tH\002\210\001\001\022.\n\roptional_enum\030\034 \001(\0162\022.h"
+    "mprotobuf.StatusH\003\210\001\001\022.\n\020optional_messag"
+    "e\030\035 \001(\0132\017.pkg1.pkg2.userH\004\210\001\001\022\"\n\032repeate"
+    "d_string_no_default\030\036 \003(\t\022)\n\rrepeated_en"
+    "um\030\037 \003(\0162\022.hmprotobuf.Status\022)\n\020repeated"
+    "_message\030  \003(\0132\017.pkg1.pkg2.user\032;\n\031Singu"
+    "larMapNoDefaultEntry\022\013\n\003key\030\001 \001(\t\022\r\n\005val"
+    "ue\030\002 \001(\005:\0028\001B\010\n\006resultB\014\n\npaginationB\035\n\033"
+    "_optional_string_no_defaultB\020\n\016_optional"
+    "_enumB\023\n\021_optional_message*/\n\006Status\022\013\n\007"
+    "UNKNOWN\020\000\022\n\n\006ACTIVE\020\001\022\014\n\010INACTIVE\020\002b\006pro"
+    "to3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_person_2eproto_deps[2] = {
-        &::descriptor_table_any_2eproto,
+        &::descriptor_table_google_2fprotobuf_2fany_2eproto,
         &::descriptor_table_user_2eproto,
 };
 static ::absl::once_flag descriptor_table_person_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_person_2eproto = {
     false,
     false,
-    1507,
+    1523,
     descriptor_table_protodef_person_2eproto,
     "person.proto",
     &descriptor_table_person_2eproto_once,

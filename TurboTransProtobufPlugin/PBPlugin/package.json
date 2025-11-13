@@ -6,7 +6,12 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "build:cmake": "cd .. && mkdirp build && cd build && cmake -G \"Ninja\" .. && ninja",
+    "build:copy_windows": "mkdirp ../bin23 && cpy ../build/bin/protoc.exe ./bin && cpy ../build/bin/protoc-gen-ArkTSPlugin.exe ./bin",
+    "build:copy_mac": "mkdirp bin && cpy ../build/bin/protoc ./bin && cpy ../build/bin/protoc-gen-ArkTSPlugin ./bin",
+    "build:build_protoc_windows": "npm run build:cmake && npm run build:copy_windows",
+    "build:build_protoc_mac": "npm run build:cmake && npm run build:copy_mac"
   },
   "author": "DTSE",
   "license": "Apache-2.0",
@@ -17,6 +22,8 @@
   "devDependencies": {
     "@ohos/hvigor": "^5.0.0",
     "@ohos/hvigor-ohos-plugin": "^5.0.0",
+    "cpy-cli": "^6.0.0",
+    "mkdirp": "^3.0.1",
     "protobufjs-cli": "^1.1.3",
     "typescript": "^5.9.2"
   }
