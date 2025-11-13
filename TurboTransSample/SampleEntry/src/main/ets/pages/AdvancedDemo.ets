@@ -16,10 +16,15 @@
 import { HMRouterMgr } from '@hadss/hmrouter';
 import { Cell, CellGroup, MainPageListItem } from 'common';
 import { TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstants';
+import { tcpServerClass } from '../common/NetworkConstants';
 
 @Component
 export default struct AdvancedDemo {
   private highLevelUsePageList: MainPageListItem[] = TabsMenuConstants.HIGH_LEVEL_USE_PAGE_LIST;
+
+  aboutToAppear(): void {
+    tcpServerClass.getInstance().createListen()
+  }
 
   build() {
     Column() {

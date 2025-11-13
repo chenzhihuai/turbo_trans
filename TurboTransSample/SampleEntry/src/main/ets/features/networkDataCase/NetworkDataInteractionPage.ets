@@ -16,9 +16,8 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { socket } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { createConnect, startRequest } from '../../common/NetworkConstants';
+import { startRequest, tcpServerClass } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @HMRouter({ pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE })
@@ -27,11 +26,15 @@ export default struct NetworkDataInteractionPage {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '网络数据交互场景';
   @State logString: string = '';
-  // 创建一个TCPSocketServer连接，返回一个TCPSocketServer对象。
-  tcpServer: socket.TCPSocketServer = socket.constructTCPSocketServerInstance();
+
+  aboutToAppear(): void {
+    const serializableObj: SerializableTestClass =
+      new SerializableTestClass('manger', 18, 'woman', [4, 5, 6]);
+    tcpServerClass.getInstance().createConnect(serializableObj.convertToSendable());
+  }
 
   aboutToDisappear(): void {
-    this.tcpServer.off('connect');
+    tcpServerClass.getInstance().tcpServer.off('connect');
   }
 
   build() {
@@ -52,18 +55,6 @@ export default struct NetworkDataInteractionPage {
         alignItems: ItemAlign.Stretch,
         space: { main: LengthMetrics.vp(8) }
       }) {
-        // 删除本地存储的状态数据
-        Button('创建服务端连接').onClick(() => {
-          const serializableObj: SerializableTestClass =
-            new SerializableTestClass('manger', 18, 'woman', [4, 5, 6]);
-          createConnect(this.tcpServer, 8080, serializableObj.convertToSendable());
-          this.getUIContext().getPromptAction().showToast({
-            message: '创建服务端连接成功',
-            duration: 1000
-          });
-        }).height($r('app.float.vp_40'));
-
-        //从本地存储反序列化并恢复状态
         Button('请求服务端数据').onClick(async () => {
           const data = await startRequest('http://127.0.0.1:8080');
           const dataArr = TJSON.decodeFromString<SerializableTestClass>(data, SerializableTestClass);

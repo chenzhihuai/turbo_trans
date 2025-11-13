@@ -16,22 +16,14 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { socket } from '@kit.NetworkKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { lang, taskpool } from '@kit.ArkTS';
-import { createConnect, startRequest } from '../../common/NetworkConstants';
+import { taskpool } from '@kit.ArkTS';
+import { startRequest, tcpServerClass } from '../../common/NetworkConstants';
 import { SerializableTestClass } from 'sampleentry/ets/model/sendableCase/SerializableTestClass';
 
 @Concurrent
-function createConnectTaskFunc(serializableTestObjNew: lang.ISendable) {
-  let tcpServer: socket.TCPSocketServer = socket.constructTCPSocketServerInstance();
-  createConnect(tcpServer, 8081, serializableTestObjNew);
-  taskpool.Task.sendData('success');
-}
-
-@Concurrent
 async function requestTaskFunc() {
-  const data = await startRequest('http://127.0.0.1:8081');
+  const data = await startRequest('http://127.0.0.1:8080');
   taskpool.Task.sendData(data);
 }
 
@@ -43,11 +35,17 @@ export default struct ComprehensiveUsePage {
   @Local logString: string = '';
   @Local serializableTestObj: SerializableTestClass =
     new SerializableTestClass('manger', 18, 'woman', [4, 5, 6]);
-  private serializableTestObjNew: SerializableTestClass =
-    new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
-  private createConnectTask: taskpool.Task =
-    new taskpool.Task(createConnectTaskFunc, this.serializableTestObjNew.convertToSendable());
   private requestTask: taskpool.Task = new taskpool.Task(requestTaskFunc);
+
+  aboutToAppear(): void {
+    let serializableTestObjNew: SerializableTestClass =
+      new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
+    tcpServerClass.getInstance().createConnect(serializableTestObjNew.convertToSendable());
+  }
+
+  aboutToDisappear(): void {
+    tcpServerClass.getInstance().tcpServer.off('connect');
+  }
 
   build() {
     Flex({
@@ -132,17 +130,6 @@ export default struct ComprehensiveUsePage {
         alignItems: ItemAlign.Stretch,
         space: { main: LengthMetrics.vp(8) }
       }) {
-        Button('创建服务端连接').onClick(() => {
-          this.getUIContext().getPromptAction().showToast({
-            message: '创建服务端连接成功',
-            duration: 1000
-          });
-          taskpool.execute(this.createConnectTask);
-          this.createConnectTask.onReceiveData((data: string) => {
-            console.log('tcpServer--1', data);
-          });
-        }).height($r('app.float.vp_40'));
-
         Button('请求服务端数据').onClick(() => {
           taskpool.execute(this.requestTask);
           this.requestTask.onReceiveData((dataArr: string) => {
