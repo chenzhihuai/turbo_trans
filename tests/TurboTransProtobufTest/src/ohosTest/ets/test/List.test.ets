@@ -14,6 +14,7 @@
  */
 
 import MapTestPb3ProtobufTest from './pbjstest/map_test_pb3.test';
+import MapEncodeTestPb3ProtobufTest from './pbjstest/mapEncode_test_pb3.test';
 import DefaultValueTest from './plugin/DefaultValue.test';
 import EnumTest from './plugin/enum.test';
 import KeyWordsTest from './plugin/keywords.test';
@@ -30,6 +31,12 @@ import OneofTestPb3ProtobufTest from './pbjstest/oneof_test_pb3.test';
 import SimpleTestPb3ProtobufTest from './pbjstest/simple_test_pb3.test';
 import AllTypesPerformanceTest from './performance/AllTypes.test';
 
+import CppEnumTestPb2ProtobufTest from './C++test/enum_test_pb2.test';
+import CppSimpleTestPb2ProtobufTest from './C++test/simple_test_pb2.test';
+import CppEnumTestPb3ProtobufTest from './C++test/enum_test_pb3.test';
+import CppOneofTestPb3ProtobufTest from './C++test/oneof_test_pb3.test';
+import CppSimpleTestPb3ProtobufTest from './C++test/simple_test_pb3.test';
+
 export default function testsuite() {
   OptionalTest();
   SingularTest();
@@ -42,10 +49,15 @@ export default function testsuite() {
   DefaultValueTest();
   MapTestPb3ProtobufTest();
   EnumTestPb2ProtobufTest();
-  MapTestPb3ProtobufTest();
+  MapEncodeTestPb3ProtobufTest();
   SimpleTestPb2ProtobufTest();
   EnumTestPb3ProtobufTest();
   OneofTestPb3ProtobufTest();
   SimpleTestPb3ProtobufTest();
   AllTypesPerformanceTest();
+  CppEnumTestPb2ProtobufTest();
+  CppSimpleTestPb2ProtobufTest();
+  CppEnumTestPb3ProtobufTest();
+  CppOneofTestPb3ProtobufTest();
+  CppSimpleTestPb3ProtobufTest();
 }
