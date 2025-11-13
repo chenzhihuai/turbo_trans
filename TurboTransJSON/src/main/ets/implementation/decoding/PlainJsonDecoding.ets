@@ -160,7 +160,13 @@ export class PlainJsonDecoder implements Decoder {
 
   decodeString(plain: ESObject): string {
     if (this.json.options.verifyDecodingType) {
-      verifySingleType(plain, 'string', 'string');
+      verifyMultiType(plain, this.numberOrBigintOrStringType, 'string');
+      if (typeof plain === 'number') {
+        return String(plain);
+      }
+      if (typeof plain === 'bigint') {
+        return String(plain);
+      }
     }
     return plain;
   }
@@ -383,6 +389,10 @@ export class PlainJsonDecoder implements Decoder {
     const index = descriptor.elementDecodingNames.indexOf(key);
     if (index === -1) {
       if (this.json.options.ignoreUnknownKeys) {
+        return DecodedElementIndex.IGNORED_NAME;
+      }
+      if (key === InternalConstants.DEFAULT_POLYMORPHIC_TYPE_MARK_KEY ||
+        key === InternalConstants.DEFAULT_UNION_TYPE_MARK_KEY) {
         return DecodedElementIndex.IGNORED_NAME;
       }
       return DecodedElementIndex.UNKNOWN_NAME;

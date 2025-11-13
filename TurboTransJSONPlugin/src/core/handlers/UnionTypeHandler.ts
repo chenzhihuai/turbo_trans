@@ -42,25 +42,43 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
     const unionType = typeNode as UnionTypeNode;
     const memberTypes = unionType.getTypeNodes();
 
+    // 辅助函数：检查是否为 null 类型节点
+    const isNullType = (t: TypeNode): boolean => {
+      return t.getKind() === SyntaxKind.LiteralType && t.getText() === 'null';
+    };
+
+    // 辅助函数：检查是否为 undefined 类型节点
+    const isUndefinedType = (t: TypeNode): boolean => {
+      return t.getKind() === SyntaxKind.UndefinedKeyword;
+    };
+
     // 根据supportedPattern匹配不同的联合类型模式
     switch (this.supportedPattern) {
       case 'optional':
-        // T | undefined （必须是2个成员，其中一个是undefined）
-        return memberTypes.length === 2 &&
-          memberTypes.some(t => t.getKind() === SyntaxKind.UndefinedKeyword);
+        // T | undefined （必须是2个成员，其中一个是undefined，另一个不是null）
+        if (memberTypes.length !== 2) {
+          return false;
+        }
+        const hasUndefined = memberTypes.some(isUndefinedType);
+        const hasNull = memberTypes.some(isNullType);
+        // 确保有undefined，但另一个成员不是null
+        return hasUndefined && !hasNull;
 
       case 'nullable':
-        // T | null （必须是2个成员，其中一个是null）
-        return memberTypes.length === 2 &&
-          memberTypes.some(t =>
-            t.getKind() === SyntaxKind.LiteralType && t.getText() === 'null'
-          );
+        // T | null （必须是2个成员，其中一个是null，另一个不是undefined）
+        if (memberTypes.length !== 2) {
+          return false;
+        }
+        const hasNullable = memberTypes.some(isNullType);
+        const hasUndefinedNullable = memberTypes.some(isUndefinedType);
+        // 确保有null，但另一个成员不是undefined
+        return hasNullable && !hasUndefinedNullable;
+
       case 'optionalNullable':
-        // T | null | undefined （必须是3个成员，其中一个是null或者undefined）
+        // T | null | undefined （必须是3个成员，包含null和undefined，还有一个其他类型）
         return memberTypes.length === 3 &&
-          memberTypes.some(t =>
-            t.getKind() === SyntaxKind.LiteralType && t.getText() === 'null'
-          ) && memberTypes.some(t => t.getKind() === SyntaxKind.UndefinedKeyword);
+          memberTypes.some(isNullType) &&
+          memberTypes.some(isUndefinedType);
 
       case 'union':
         // 普通联合类型（其他所有联合类型）
@@ -358,13 +376,19 @@ class UnionHandler extends UnionTypeHandler {
 
 /**
  * 工厂函数：创建所有联合类型Handler
- * @returns 3个联合类型Handler实例
+ * @returns 4个联合类型Handler实例
  *
  * 优先级顺序（从高到低）：
- * 1. OptionalHandler (95) - T | undefined
- * 2. NullableHandler (95) - T | null
- * 3. OptionalNullableHandler (95) - T | null | undefined
- * 4. UnionHandler (85) - T | U | V (fallback)
+ * 1. OptionalHandler (95) - T | undefined (T不为null)
+ * 2. NullableHandler (95) - T | null (T不为undefined)
+ * 3. OptionalNullableHandler (95) - T | null | undefined (T为其他类型)
+ * 4. UnionHandler (85) - 其他所有联合类型 (包括 null | undefined)
+ *
+ * 特殊情况说明：
+ * - `null | undefined` 会被 UnionHandler 处理，生成 UnionTypeSerializer<null | undefined>
+ * - `T | undefined` (T非null) 会被 OptionalHandler 处理，生成 OptionalSerializer<T>
+ * - `T | null` (T非undefined) 会被 NullableHandler 处理，生成 NullableSerializer<T>
+ * - `T | null | undefined` 会被 OptionalNullableHandler 处理，生成 OptionalNullableSerializer<T>
  */
 export function createUnionTypeHandlers(): ITypeHandler[] {
   return [

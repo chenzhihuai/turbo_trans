@@ -14,9 +14,9 @@
  */
 
 export class TaskConstants {
-  static readonly GENERATE_TASK = 'generateSerialization';
-  static readonly CLEAN_TASK = 'cleanSerialization';
-  static readonly WATCH_TASK = 'watchSerialization';
+  static readonly SYNC_TASK = 'jsonSync';
+  static readonly CLEAN_TASK = 'jsonClean';
+  static readonly WATCH_TASK = 'jsonWatch';
   static readonly CODE_PROCESSING_TASK = 'SerializationTask';
   static readonly PRE_BUILD_TASK = 'PreBuild';
 }

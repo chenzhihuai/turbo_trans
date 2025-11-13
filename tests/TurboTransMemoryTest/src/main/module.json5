@@ -1,0 +1,26 @@
+{
+  "module": {
+    "name": "TurboTransMemoryTest",
+    "type": "feature",
+    "description": "$string:module_desc",
+    "mainElement": "TurboTransMemoryTestAbility",
+    "deviceTypes": [
+      "default"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "TurboTransMemoryTestAbility",
+        "srcEntry": "./ets/turbotransmemorytestability/TurboTransMemoryTestAbility.ets",
+        "description": "$string:TurboTransMemoryTestAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:TurboTransMemoryTestAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true
+      }
+    ]
+  }
+}

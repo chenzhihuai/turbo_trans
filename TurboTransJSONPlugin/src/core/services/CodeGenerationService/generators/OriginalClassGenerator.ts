@@ -166,8 +166,8 @@ export class OriginalClassGenerator {
 
   private generateConvertToSendableMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     // 检查是否已存在该方法
-    if (classDecl.getMethod('convertToSendable')) {
-      Logger.warn(`类 ${result.className} 已存在convertToSendable方法，跳过生成`);
+    if (classDecl.getMethod('toSendable')) {
+      Logger.warn(`类 ${result.className} 已存在toSendable方法，跳过生成`);
       return;
     }
 
@@ -176,7 +176,7 @@ export class OriginalClassGenerator {
     if (!isSendable) {
       // 如果不需要生成Sendable类，返回undefined
       classDecl.addMethod({
-        name: 'convertToSendable',
+        name: 'toSendable',
         returnType: 'undefined',
         statements: ['return undefined']
       });
@@ -190,7 +190,7 @@ export class OriginalClassGenerator {
     // 生成方法体
     const methodBody = this.generateConvertToSendableMethodBody(result, returnType);
     classDecl.addMethod({
-      name: 'convertToSendable',
+      name: 'toSendable',
       returnType: returnType,
       statements: [methodBody]
     });
@@ -203,7 +203,7 @@ export class OriginalClassGenerator {
       return;
     }
 
-    const methodBody = 'return TJSON.encodeToString(this, typeKey)';
+    const methodBody = 'return TJSON.toString(this, typeKey)';
 
     // 获取类的泛型参数
     const genericParameters = result.generics.parameters;
@@ -236,7 +236,7 @@ export class OriginalClassGenerator {
     this.importManager.registerCoreImports(['TypeKey', 'Serializable']);
   }
 
-  // ============= convertToSendable方法生成 =============
+  // ============= toSendable方法生成 =============
 
   private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
     const constructorProps: PropertyAnalysis[] = [];

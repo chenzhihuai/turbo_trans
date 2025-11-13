@@ -23,7 +23,7 @@ export default function DisableSourceReuseTest() {
     const source = new SimulateObservedV2SourceReusableModel(true, 33.3, 'My Name', 888n);
 
     it('encodeSource_enableSourceReuse_willGetUnexpectedResult', 0, () => {
-      const encoded = enableSourceReuseJson.encodeToString(source, SourceReusableModel);
+      const encoded = enableSourceReuseJson.toString(source, SourceReusableModel);
       expect(encoded).not().assertContain('"gender":');
       expect(encoded).not().assertContain('"age":');
       expect(encoded).not().assertContain('"name":');
@@ -35,7 +35,7 @@ export default function DisableSourceReuseTest() {
     });
 
     it('encodeSource_disableSourceReuse_willGetCorrectResult', 0, () => {
-      const encoded = disableSourceReuseJson.encodeToString(source, SourceReusableModel);
+      const encoded = disableSourceReuseJson.toString(source, SourceReusableModel);
       expect(encoded).assertContain('"gender":true');
       expect(encoded).assertContain('"age":33.3');
       expect(encoded).assertContain('"name":"My Name"');

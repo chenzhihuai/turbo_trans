@@ -16,6 +16,9 @@
 import { ITask, Logger, ImportRewriteServiceImpl, ConfigManager, CodeGenerationEngine } from '../../core';
 import { BuildProfileUpdaterImpl } from '../../core/import-rewrite/services/BuildProfileUpdater';
 import { ITargetContext } from '../interfaces/ITargetContext';
+import {logger} from 'handlebars';
+import {TaskConstants} from '../constants/TaskConstants';
+import SerializationPathUtil from '../../core/utils/SerializationPathUtil';
 
 export abstract class BaseTask implements ITask {
   abstract readonly taskName: string;
@@ -47,6 +50,13 @@ export abstract class BaseTask implements ITask {
     const totalSkipped = processingResult.skippedFiles.length;
 
     Logger.info(`${taskName} completed: generate ${totalGenerated} files and skip ${totalSkipped} files`);
+
+    if (totalGenerated > 0 && taskName === TaskConstants.SYNC_TASK) {
+      const config = context.context.buildProfileOpt;
+      const buildProfilePath = SerializationPathUtil.join(context.getModulePath(), 'build-profile.json5');
+
+      SerializationPathUtil.writeFileSync(buildProfilePath, JSON.stringify(config, null, 2));
+    }
 
     this.executeImportRewrite(context, taskName);
     return processingResult;

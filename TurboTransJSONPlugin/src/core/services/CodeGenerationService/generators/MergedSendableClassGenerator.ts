@@ -106,29 +106,29 @@ export class MergedSendableClassGenerator {
   }
 
   /**
-   * 生成convertToSendable方法
+   * 生成toSendable方法
    * 对于合并版Sendable类，直接返回自身（因为类本身已经是Sendable）
    */
   private generateConvertToSendableMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {
     // 检查是否已存在该方法
-    if (classDecl.getMethod('convertToSendable')) {
-      Logger.warn(`类 ${classAnalysis.className} 已存在convertToSendable方法，跳过生成`);
+    if (classDecl.getMethod('toSendable')) {
+      Logger.warn(`类 ${classAnalysis.className} 已存在toSendable方法，跳过生成`);
       return;
     }
 
-    // 合并版Sendable类的convertToSendable方法返回自身
+    // 合并版Sendable类的toSendable方法返回自身
     let returnType = classAnalysis.className;
     if (classAnalysis.generics.parameters.length > 0) {
       returnType += `<${classAnalysis.generics.parameters.join(', ')}>`;
     }
 
     classDecl.addMethod({
-      name: 'convertToSendable',
+      name: 'toSendable',
       returnType: returnType,
       statements: ['return this;'] // 直接返回自身
     });
 
-    Logger.debug(`为合并版Sendable类 ${classAnalysis.className} 生成convertToSendable方法（返回自身）`);
+    Logger.debug(`为合并版Sendable类 ${classAnalysis.className} 生成toSendable方法（返回自身）`);
   }
 
   private generateToOriginMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {
@@ -138,7 +138,7 @@ export class MergedSendableClassGenerator {
       return;
     }
 
-    // 合并版Sendable类的convertToSendable方法返回自身
+    // 合并版Sendable类的toSendable方法返回自身
     let returnType = classAnalysis.className;
     if (classAnalysis.generics.parameters.length > 0) {
       returnType += `<${classAnalysis.generics.parameters.join(', ')}>`;
@@ -160,7 +160,7 @@ export class MergedSendableClassGenerator {
       return;
     }
 
-    const methodBody = 'return TJSON.encodeToString(this, typeKey)';
+    const methodBody = 'return TJSON.toString(this, typeKey)';
 
     // 获取类的泛型参数
     const genericParameters = classAnalysis.generics.parameters;

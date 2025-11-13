@@ -91,7 +91,7 @@ export interface ITypeHandler {
 
   /**
    * 生成属性转换代码
-   * 用于生成convertToSendable/toOrigin方法中的属性转换逻辑
+   * 用于生成toSendable/toOrigin方法中的属性转换逻辑
    *
    * @param structure 类型结构
    * @param sourceValue 源值表达式（如"this.name"）
@@ -125,7 +125,7 @@ export interface TypeContext {
  * 转换方向枚举
  */
 export enum ConversionDirection {
-  /** 普通类型 -> Sendable类型 (convertToSendable) */
+  /** 普通类型 -> Sendable类型 (toSendable) */
   TO_SENDABLE = 'TO_SENDABLE',
 
   /** Sendable类型 -> 普通类型 (toOrigin) */

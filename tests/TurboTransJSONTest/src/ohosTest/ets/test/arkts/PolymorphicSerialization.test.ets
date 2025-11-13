@@ -50,24 +50,24 @@ export default function PolymorphicSerializationTest() {
     const personJson = '{"gender":true,"age":22,"name":"My Name","money":1000000}';
 
     it('codecRoot_viaRoot', 0, () => {
-      const encoded = tjson.encodeToString<Root>(root, Root);
+      const encoded = tjson.toString<Root>(root, Root);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Root.ets/Root.class"');
 
-      const decoded = tjson.decodeFromString<Root>(encoded, Root);
+      const decoded = tjson.fromString<Root>(encoded, Root);
       expect(decoded.constructor === Root).assertEqual(true);
       expect(decoded.rootProperty).assertEqual(true);
     });
 
     it('codecChild_viaRoot', 0, () => {
-      const encoded = tjson.encodeToString<Root>(child, Root);
+      const encoded = tjson.toString<Root>(child, Root);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"childProperty":40');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Child.ets/Child.class"');
 
-      const decoded = tjson.decodeFromString<Root>(encoded, Root);
+      const decoded = tjson.fromString<Root>(encoded, Root);
       expect(decoded.constructor === Child).assertEqual(true);
       const c = decoded as Child;
       expect(c.rootProperty).assertEqual(true);
@@ -76,7 +76,7 @@ export default function PolymorphicSerializationTest() {
 
     it('codecChildWithAdditionalGenericParameter_viaRoot_throwTypeInfoIncompleteError', 0, () => {
       try {
-        const encoded = tjson.encodeToString<Root>(childWithAdditionalGenericParameter, Root);
+        const encoded = tjson.toString<Root>(childWithAdditionalGenericParameter, Root);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -86,14 +86,14 @@ export default function PolymorphicSerializationTest() {
     });
 
     it('codecGrandchild_viaRoot', 0, () => {
-      const encoded = tjson.encodeToString<Root>(grandchild, Root);
+      const encoded = tjson.toString<Root>(grandchild, Root);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"childProperty":20');
       expect(encoded).assertContain('"grandchildProperty":"Wow!"');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Grandchild.ets/Grandchild.class"');
 
-      const decoded = tjson.decodeFromString<Root>(encoded, Root);
+      const decoded = tjson.fromString<Root>(encoded, Root);
       expect(decoded.constructor === Grandchild).assertEqual(true);
       const g = decoded as Grandchild;
       expect(g.rootProperty).assertEqual(true);
@@ -102,14 +102,14 @@ export default function PolymorphicSerializationTest() {
     });
 
     it('codecGrandchildThatRemovedGenericParameter_viaRoot', 0, () => {
-      const encoded = tjson.encodeToString<Root>(grandchildThatRemoveGenericParameter, Root);
+      const encoded = tjson.toString<Root>(grandchildThatRemoveGenericParameter, Root);
       expect(encoded).assertContain('"rootProperty":false');
       expect(encoded).assertContain(`"childWithAdditionalGenericParameterProperty":${personJson}`);
       expect(encoded).assertContain('"grandChildThatRemovedGenericParameterProperty":3000000');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/GrandchildThatRemovedGenericParameter.ets/GrandchildThatRemovedGenericParameter.class"');
 
-      const decoded = tjson.decodeFromString<Root>(encoded, Root);
+      const decoded = tjson.fromString<Root>(encoded, Root);
       expect(decoded.constructor === GrandchildThatRemovedGenericParameter).assertEqual(true);
       const g = decoded as GrandchildThatRemovedGenericParameter;
       expect(g.rootProperty).assertEqual(false);
@@ -121,14 +121,14 @@ export default function PolymorphicSerializationTest() {
     });
 
     it('codecGrandchild_viaChild', 0, () => {
-      const encoded = tjson.encodeToString<Child>(grandchild, Child);
+      const encoded = tjson.toString<Child>(grandchild, Child);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"childProperty":20');
       expect(encoded).assertContain('"grandchildProperty":"Wow!"');
       expect(encoded)
         .assertContain('"polymorphic_type":"turbotransjsontest/ets/model/polymorphic/Grandchild.ets/Grandchild.class"');
 
-      const decoded = tjson.decodeFromString<Child>(encoded, Child);
+      const decoded = tjson.fromString<Child>(encoded, Child);
       expect(decoded.constructor === Grandchild).assertEqual(true);
       const g = decoded as Grandchild;
       expect(g.rootProperty).assertEqual(true);
@@ -137,13 +137,13 @@ export default function PolymorphicSerializationTest() {
     });
 
     it('codecGrandchild_viaGrandchild', 0, () => {
-      const encoded = tjson.encodeToString<Grandchild>(grandchild, Grandchild);
+      const encoded = tjson.toString<Grandchild>(grandchild, Grandchild);
       expect(encoded).assertContain('"rootProperty":true');
       expect(encoded).assertContain('"childProperty":20');
       expect(encoded).assertContain('"grandchildProperty":"Wow!"');
       expect(encoded).not().assertContain('"polymorphic_type":');
 
-      const decoded = tjson.decodeFromString<Grandchild>(encoded, Grandchild);
+      const decoded = tjson.fromString<Grandchild>(encoded, Grandchild);
       expect(decoded.constructor === Grandchild).assertEqual(true);
       expect(decoded.rootProperty).assertEqual(true);
       expect(decoded.childProperty).assertEqual(20);
@@ -152,7 +152,7 @@ export default function PolymorphicSerializationTest() {
 
     it('decodeRoot_viaRootButMissingTypeMark_throwTypeMarkMissingError', 0, () => {
       try {
-        const decoded = tjson.decodeFromString<Root>('{"rootProperty":true}', Root);
+        const decoded = tjson.fromString<Root>('{"rootProperty":true}', Root);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -163,7 +163,7 @@ export default function PolymorphicSerializationTest() {
     it('decodeRoot_viaRootButHasInvalidTypeMark_throwInvalidTypeMarkError', 0, () => {
       try {
         const decoded =
-          tjson.decodeFromString<Root>('{"polymorphic_type":"invalid type mark","rootProperty":true}', Root);
+          tjson.fromString<Root>('{"polymorphic_type":"invalid type mark","rootProperty":true}', Root);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);

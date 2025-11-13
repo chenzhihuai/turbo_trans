@@ -1,0 +1,40 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "TurboTrans memory test"
+    },
+    {
+      "name": "TurboTransMemoryTestAbility_desc",
+      "value": "TurboTrans memory test"
+    },
+    {
+      "name": "TurboTransMemoryTestAbility_label",
+      "value": "TurboTrans memory test"
+    },
+    {
+      "name": "data_set",
+      "value": "数据集"
+    },
+    {
+      "name": "serialization_tool",
+      "value": "序列化工具"
+    },
+    {
+      "name": "prepare_for_serialization",
+      "value": "准备序列化"
+    },
+    {
+      "name": "serialize",
+      "value": "序列化"
+    },
+    {
+      "name": "deserialize",
+      "value": "反序列化"
+    },
+    {
+      "name": "test_case_is_not_prepared_for_serialization",
+      "value": "用例尚未准备序列化"
+    }
+  ]
+}

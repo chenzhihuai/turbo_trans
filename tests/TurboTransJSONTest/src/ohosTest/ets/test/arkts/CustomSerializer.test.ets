@@ -42,7 +42,7 @@ export default function CustomSerializerTest() {
 
     it('trans_withClassSerializer', 0, () => {
       const origin = new CustomClassSerializerDemoModel('My Name', 715, true);
-      const encoded = tjson.encodeToString<CustomClassSerializerDemoModel>(
+      const encoded = tjson.toString<CustomClassSerializerDemoModel>(
         origin, CustomClassSerializerDemoModel);
       expect(encoded).not().assertContain('"name":');
       expect(encoded).not().assertContain('"age":');
@@ -51,7 +51,7 @@ export default function CustomSerializerTest() {
       expect(encoded).assertContain('"reserved2":715');
       expect(encoded).assertContain('"reserved3":true');
 
-      const decoded = tjson.decodeFromString<CustomClassSerializerDemoModel>(
+      const decoded = tjson.fromString<CustomClassSerializerDemoModel>(
         encoded, CustomClassSerializerDemoModel);
       expect(decoded.name).assertEqual('My Name');
       expect(decoded.age).assertEqual(715);
@@ -63,12 +63,12 @@ export default function CustomSerializerTest() {
         'Hello World',
         new CoerceInputValuesStrictModel(18)
       );
-      const encoded = tjson.encodeToString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesStrictModel>>(
+      const encoded = tjson.toString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesStrictModel>>(
         origin, { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CoerceInputValuesStrictModel] });
       expect(encoded).assertContain('"1st":"Hello World"');
       expect(encoded).assertContain('"2":{"name":"default value","age":18,"habit":"HAVE_FUN","cool":true}');
 
-      const decoded = tjson.decodeFromString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesStrictModel>>(
+      const decoded = tjson.fromString<CustomClassSerializerFactoryDemoModel<CoerceInputValuesStrictModel>>(
         encoded, { classKey: CustomClassSerializerFactoryDemoModel, genericTypes: [CoerceInputValuesStrictModel] });
       expect(decoded.concreteTypeProperty).assertEqual('Hello World');
       expect(decoded.genericTypeProperty.name).assertEqual('default value');
@@ -80,14 +80,14 @@ export default function CustomSerializerTest() {
     it('trans_withPropertySerializer', 0, () => {
       const source = new CustomPropertySerializerDemoModel(
         'My Name', 715, true, new Person(false, 613, 'His Name', 5_000_000n));
-      const encoded = tjson.encodeToString<CustomPropertySerializerDemoModel>(
+      const encoded = tjson.toString<CustomPropertySerializerDemoModel>(
         source, CustomPropertySerializerDemoModel);
       expect(encoded).assertContain('"name":"My Name"');
       expect(encoded).assertContain('"age":715');
       expect(encoded).assertContain('"gender":true');
       expect(encoded).assertContain('"mate":"false_613_His Name_5000000"');
 
-      const decoded = tjson.decodeFromString<CustomPropertySerializerDemoModel>(
+      const decoded = tjson.fromString<CustomPropertySerializerDemoModel>(
         encoded, CustomPropertySerializerDemoModel);
       expect(decoded.name).assertEqual('My Name');
       expect(decoded.age).assertEqual(715);
@@ -107,14 +107,14 @@ export default function CustomSerializerTest() {
         new GenericParameterHolder<Trophy>(new Trophy('Trophy name')),
         new GenericParameterHolder<Place>(new Place('City name')),
       );
-      const encoded = tjson.encodeToString<CustomPropertySerializerFactoryDemoModel<Place>>(
+      const encoded = tjson.toString<CustomPropertySerializerFactoryDemoModel<Place>>(
         source, { classKey: CustomPropertySerializerFactoryDemoModel, genericTypes: [Place] });
       expect(encoded)
         .assertContain('"myTrophy":{"content":"turbotransjsontest/ets/model/Trophy.ets/Trophy.class","prop":{"name":"Trophy name"}}');
       expect(encoded)
         .assertContain('"myAttachment":{"content":"turbotransjsontest/ets/model/Place.ets/Place.class","prop":{"country":"中国","province":"","city":"City name"}}');
 
-      const decoded = tjson.decodeFromString<CustomPropertySerializerFactoryDemoModel<Place>>(
+      const decoded = tjson.fromString<CustomPropertySerializerFactoryDemoModel<Place>>(
         encoded, { classKey: CustomPropertySerializerFactoryDemoModel, genericTypes: [Place] });
       expect(decoded.myTrophy.prop.name).assertEqual('Trophy name');
       expect(decoded.myAttachment.prop.country).assertEqual('中国');

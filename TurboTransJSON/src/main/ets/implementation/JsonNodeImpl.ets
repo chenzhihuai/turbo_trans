@@ -303,7 +303,7 @@ export class JsonNodeImpl implements JsonNode {
     }
   }
 
-  toJSON(): string {
+  toString(): string {
     this.init();
     if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const str = this.rawValue.toString();
@@ -348,9 +348,7 @@ export class JsonNodeImpl implements JsonNode {
     if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       return this.rawValue.toESObject();
     } else {
-      TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
-      throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
-        `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
+      return this.rawValue;
     }
   }
 
@@ -363,11 +361,13 @@ export class JsonNodeImpl implements JsonNode {
       if (this.rawJsonNodeType === undefined) {
         this.changeRawValue();
       }
-      return this.rawValue.toESObject();
+      if (typeof this.rawValue === 'object' && this.rawValue !== null) {
+        return this.rawValue.toESObject();
+      } else {
+        return this.rawValue;
+      }
     } else {
-      TurboTransLogger.error(TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, this.getJsonNodeTypeStringValue());
-      throw new SerializationError(SerializationErrorCodes.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE,
-        `Method cannot be used because of an invalid JsonNode type: ${this.getJsonNodeTypeStringValue()}.`);
+      return this.rawValue;
     }
   }
 }

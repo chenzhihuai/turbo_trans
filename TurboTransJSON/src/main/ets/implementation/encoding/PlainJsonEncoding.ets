@@ -209,7 +209,8 @@ export class PlainJsonEncoder implements Encoder {
   }
 
   allowSourceReuse(): boolean {
-    return !this.json.options.disableObjectReuse;
+    // Note: When `verifyEncodingType` is enabled, object reuse is not allowed; otherwise, this option will not work.
+    return !this.json.options.disableObjectReuse && !this.json.options.verifyEncodingType;
   }
 
   newObject(): object {

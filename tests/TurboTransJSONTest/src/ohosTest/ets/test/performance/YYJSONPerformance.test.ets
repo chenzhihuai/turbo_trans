@@ -15,9 +15,10 @@
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
 import { parse, stringify } from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
-import { loadDataToString } from '../../utils/DataLoaderUtil';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
+import { loadSharedRawFileToString } from 'performancetestsharedstuff';
+import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 /**
  * 手动触发GC
@@ -83,7 +84,7 @@ export default function YYJSONPerformanceTest() {
       let smallRes: Array<Number> = new Array();
       yyjsonPerformanceRes.set('small', new Array<number>(2));
 
-      data = loadDataToString(filename);
+      data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
       }, SmallRound);
@@ -117,7 +118,7 @@ export default function YYJSONPerformanceTest() {
       yyjsonPerformanceRes.set('medium', new Array<number>(2));
       let mediumRes: Array<Number> = new Array();
 
-      data = loadDataToString(filename);
+      data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
       }, MediumRound);
@@ -152,7 +153,7 @@ export default function YYJSONPerformanceTest() {
       yyjsonPerformanceRes.set('large', new Array<number>(2));
       let largeRes: Array<Number> = new Array();
 
-      data = loadDataToString(filename);
+      data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
       }, LargeRound);
@@ -187,7 +188,7 @@ export default function YYJSONPerformanceTest() {
       yyjsonPerformanceRes.set('huge', new Array<number>(2));
       let hugeRes: Array<Number> = new Array();
 
-      data = loadDataToString(filename);
+      data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
       }, HugeRound);
@@ -222,7 +223,7 @@ export default function YYJSONPerformanceTest() {
       yyjsonPerformanceRes.set('china', new Array<number>(2));
       let chinaRes: Array<Number> = new Array();
 
-      data = loadDataToString(filename);
+      data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
       }, ChinaRound);
@@ -259,7 +260,7 @@ export default function YYJSONPerformanceTest() {
       yyjsonPerformanceRes.set('russia', new Array<number>(2));
       let russiaRes: Array<Number> = new Array();
 
-      data = loadDataToString(filename);
+      data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
       }, RussiaRound);

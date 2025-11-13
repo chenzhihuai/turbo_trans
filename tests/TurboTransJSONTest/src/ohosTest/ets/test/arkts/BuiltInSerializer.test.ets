@@ -40,10 +40,10 @@ export default function BuiltInSerializerTest() {
         const arrayTypeKey: TypeKey = { classKey: 'Array', genericTypes: [testCase.elementTypeKey] };
         const expectedDecoded: Array<ESObject> = testCase.decoded;
 
-        const encoded = TJSON.encodeToString<Array<ESObject>>(toEncodeArray, arrayTypeKey);
+        const encoded = TJSON.toString<Array<ESObject>>(toEncodeArray, arrayTypeKey);
         expect(encoded).assertEqual(testCase.encoded);
 
-        const decoded: Array<ESObject> = TJSON.decodeFromString<Array<ESObject>>(encoded, arrayTypeKey);
+        const decoded: Array<ESObject> = TJSON.fromString<Array<ESObject>>(encoded, arrayTypeKey);
         expect(decoded).assertDeepEquals(expectedDecoded);
       });
     });
@@ -55,10 +55,10 @@ export default function BuiltInSerializerTest() {
       const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number', 'boolean'] }; // 3 element serializers.
 
-      const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
+      const encoded = TJSON.toString<MyTupleType>(tuple, typeKey);
       expect(encoded).assertEqual('["My Name",40,true]');
 
-      const decoded = TJSON.decodeFromString<MyTupleType>(encoded, typeKey);
+      const decoded = TJSON.fromString<MyTupleType>(encoded, typeKey);
       expect(decoded.length).assertEqual(3);
       expect(decoded[0]).assertEqual('My Name');
       expect(decoded[1]).assertEqual(40);
@@ -71,10 +71,10 @@ export default function BuiltInSerializerTest() {
       const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'number', 'boolean', 'bigint'] }; // 4 element serializers.
 
-      const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
+      const encoded = TJSON.toString<MyTupleType>(tuple, typeKey);
       expect(encoded).assertEqual('["My Name",40,true]');
 
-      const decoded = TJSON.decodeFromString<MyTupleType>(encoded, typeKey);
+      const decoded = TJSON.fromString<MyTupleType>(encoded, typeKey);
       expect(decoded.length).assertEqual(3);
       expect(decoded[0]).assertEqual('My Name');
       expect(decoded[1]).assertEqual(40);
@@ -88,7 +88,7 @@ export default function BuiltInSerializerTest() {
         { classKey: 'Tuple', genericTypes: ['string', 'number'] }; // 2 element serializers.
 
       try {
-        const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
+        const encoded = TJSON.toString<MyTupleType>(tuple, typeKey);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -99,7 +99,7 @@ export default function BuiltInSerializerTest() {
       }
 
       try {
-        const decoded = TJSON.decodeFromString<MyTupleType>('["My Name",40,true]', typeKey);
+        const decoded = TJSON.fromString<MyTupleType>('["My Name",40,true]', typeKey);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
@@ -118,7 +118,7 @@ export default function BuiltInSerializerTest() {
       const typeKey: TypeKey =
         { classKey: 'Tuple', genericTypes: ['string', 'string', 'boolean', 'bigint'] };
 
-      const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
+      const encoded = TJSON.toString<MyTupleType>(tuple, typeKey);
       // This might be tricky, although the [1] element serializer is not correct,
       // but there is NO type verify during serialization, so it finally serializes the [1] element successfully.
       expect(encoded).assertEqual('["My Name",40,true]');
@@ -131,16 +131,16 @@ export default function BuiltInSerializerTest() {
       // 4 element serializers, but only the first 3 element serializers are used,
       // and the [1] element serializer is not correct.
       const typeKey: TypeKey =
-        { classKey: 'Tuple', genericTypes: ['string', 'string', 'boolean', 'bigint'] };
+        { classKey: 'Tuple', genericTypes: ['string', 'number', 'string', 'bigint'] };
 
       try {
-        const decoded = hmjson.decodeFromString<MyTupleType>('["My Name",40,true]', typeKey);
+        const decoded = hmjson.fromString<MyTupleType>('["My Name",40,true]', typeKey);
         expect().assertFail();
       } catch (e) {
         expect(e instanceof SerializationError).assertEqual(true);
         expect(e.code).assertEqual(SerializationErrorCodes.DECODE_TYPE_MISMATCH);
         expect(e.message).assertContain('Expect `string`');
-        expect(e.message).assertContain('but got `number` instead');
+        expect(e.message).assertContain('but got `boolean` instead');
       }
     });
 
@@ -149,10 +149,10 @@ export default function BuiltInSerializerTest() {
       const tuple: MyTupleType = []; // 0 elements.
       const typeKey: TypeKey = 'Tuple';
 
-      const encoded = TJSON.encodeToString<MyTupleType>(tuple, typeKey);
+      const encoded = TJSON.toString<MyTupleType>(tuple, typeKey);
       expect(encoded).assertEqual('[]');
 
-      const decoded = TJSON.decodeFromString<MyTupleType>(encoded, typeKey);
+      const decoded = TJSON.fromString<MyTupleType>(encoded, typeKey);
       expect(decoded.length).assertEqual(0);
     });
 
@@ -167,12 +167,12 @@ export default function BuiltInSerializerTest() {
         });
         const setTypeKey: TypeKey = { classKey: 'Set', genericTypes: [testCase.elementTypeKey] };
 
-        const encoded = TJSON.encodeToString<Set<ESObject>>(toEncodeSet, setTypeKey);
+        const encoded = TJSON.toString<Set<ESObject>>(toEncodeSet, setTypeKey);
         testCase.encodedOccurrences.forEach(occurrence => {
           expect((encoded.match(occurrence.keyword) || []).length).assertEqual(occurrence.times);
         });
 
-        const decoded: Set<ESObject> = TJSON.decodeFromString<Set<ESObject>>(encoded, setTypeKey);
+        const decoded: Set<ESObject> = TJSON.fromString<Set<ESObject>>(encoded, setTypeKey);
         expect(decoded.size).assertDeepEquals(testCase.decodedElementsCount);
       });
     });
@@ -181,10 +181,10 @@ export default function BuiltInSerializerTest() {
     it('transMap_withUndefinedKey', 0, () => {
       const map = new Map<undefined, string>();
       map.set(undefined, 'value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
       expect(encoded).assertEqual('{"undefined":"value"}');
 
-      const decoded = TJSON.decodeFromString<Map<undefined, string>>(
+      const decoded = TJSON.fromString<Map<undefined, string>>(
         encoded, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
       expect(decoded.get(undefined)).assertEqual('value');
     });
@@ -192,7 +192,7 @@ export default function BuiltInSerializerTest() {
     it('decodeMap_withInvalidUndefinedKey', 0, () => {
       const encoded1 = '{undefined:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<Map<undefined, string>>(
+        const decoded1 = TJSON.fromString<Map<undefined, string>>(
           encoded1, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -203,7 +203,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"null":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<Map<undefined, string>>(
+        const decoded2 = TJSON.fromString<Map<undefined, string>>(
           encoded2, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -215,7 +215,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<Map<undefined, string>>(
+        const decoded3 = TJSON.fromString<Map<undefined, string>>(
           encoded3, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -230,10 +230,10 @@ export default function BuiltInSerializerTest() {
       const map = new Map<UndefinedKindModel, string>();
       map.set(new UndefinedKindModel('k0'), 'v0');
       map.set(new UndefinedKindModel('k1'), 'v1');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: [UndefinedKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: [UndefinedKindModel, 'string'] });
       expect(encoded).assertEqual('{"undefined":"v1"}');
 
-      const decoded = TJSON.decodeFromString<Map<UndefinedKindModel, string>>(
+      const decoded = TJSON.fromString<Map<UndefinedKindModel, string>>(
         encoded, { classKey: 'Map', genericTypes: [UndefinedKindModel, 'string'] });
       expect(decoded.size).assertEqual(1);
       const entry: [UndefinedKindModel, string] = decoded.entries().next().value;
@@ -244,10 +244,10 @@ export default function BuiltInSerializerTest() {
     it('transMap_withNullKey', 0, () => {
       const map = new Map<null, string>();
       map.set(null, 'value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: ['null', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: ['null', 'string'] });
       expect(encoded).assertEqual('{"null":"value"}');
 
-      const decoded = TJSON.decodeFromString<Map<null, string>>(
+      const decoded = TJSON.fromString<Map<null, string>>(
         encoded, { classKey: 'Map', genericTypes: ['null', 'string'] });
       expect(decoded.get(null)).assertEqual('value');
     });
@@ -255,7 +255,7 @@ export default function BuiltInSerializerTest() {
     it('decodeMap_withInvalidNullKey', 0, () => {
       const encoded1 = '{null:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<Map<null, string>>(
+        const decoded1 = TJSON.fromString<Map<null, string>>(
           encoded1, { classKey: 'Map', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -266,7 +266,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"undefined":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<Map<null, string>>(
+        const decoded2 = TJSON.fromString<Map<null, string>>(
           encoded2, { classKey: 'Map', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -278,7 +278,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<Map<null, string>>(
+        const decoded3 = TJSON.fromString<Map<null, string>>(
           encoded3, { classKey: 'Map', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -293,10 +293,10 @@ export default function BuiltInSerializerTest() {
       const map = new Map<NullKindModel, string>();
       map.set(new NullKindModel('k0'), 'v0');
       map.set(new NullKindModel('k1'), 'v1');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: [NullKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: [NullKindModel, 'string'] });
       expect(encoded).assertEqual('{"null":"v1"}');
 
-      const decoded = TJSON.decodeFromString<Map<NullKindModel, string>>(
+      const decoded = TJSON.fromString<Map<NullKindModel, string>>(
         encoded, { classKey: 'Map', genericTypes: [NullKindModel, 'string'] });
       expect(decoded.size).assertEqual(1);
       const entry1: [NullKindModel, string] = decoded.entries().next().value;
@@ -308,10 +308,10 @@ export default function BuiltInSerializerTest() {
       const map = new Map<boolean, string>();
       map.set(true, 'true_value');
       map.set(false, 'false_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
       expect(encoded).assertEqual('{"true":"true_value","false":"false_value"}');
 
-      const decoded = TJSON.decodeFromString<Map<boolean, string>>(
+      const decoded = TJSON.fromString<Map<boolean, string>>(
         encoded, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
       expect(decoded.get(true)).assertEqual('true_value');
       expect(decoded.get(false)).assertEqual('false_value');
@@ -320,7 +320,7 @@ export default function BuiltInSerializerTest() {
     it('decodeMap_withInvalidBooleanKey', 0, () => {
       const encoded1 = '{true:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<Map<boolean, string>>(
+        const decoded1 = TJSON.fromString<Map<boolean, string>>(
           encoded1, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -331,7 +331,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"TRUE":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<Map<boolean, string>>(
+        const decoded2 = TJSON.fromString<Map<boolean, string>>(
           encoded2, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -343,7 +343,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<Map<boolean, string>>(
+        const decoded3 = TJSON.fromString<Map<boolean, string>>(
           encoded3, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -360,13 +360,13 @@ export default function BuiltInSerializerTest() {
       map.set(new BooleanKindModel(false), 'v1');
       map.set(new BooleanKindModel(true), 'v2');
       map.set(new BooleanKindModel(false), 'v3');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: [BooleanKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: [BooleanKindModel, 'string'] });
       expect(encoded).not().assertContain('"true":"v0"');
       expect(encoded).not().assertContain('"true":"v1"');
       expect(encoded).assertContain('"true":"v2"');
       expect(encoded).assertContain('"false":"v3"');
 
-      const decoded = TJSON.decodeFromString<Map<BooleanKindModel, string>>(
+      const decoded = TJSON.fromString<Map<BooleanKindModel, string>>(
         encoded, { classKey: 'Map', genericTypes: [BooleanKindModel, 'string'] });
       expect(decoded.size).assertEqual(2);
       decoded.forEach((value, key) => {
@@ -387,7 +387,7 @@ export default function BuiltInSerializerTest() {
       map.set(1, '1_value');
       map.set(1.0, '1.0_value');
       map.set(2, '2_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: ['number', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: ['number', 'string'] });
       expect(encoded).assertContain('"-1":"-1.0_value"');
       expect(encoded).not().assertContain('"-1.0"');
       expect(encoded).not().assertContain('"-0"');
@@ -396,7 +396,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).not().assertContain('"1.0"');
       expect(encoded).assertContain('"2":"2_value"');
 
-      const decoded = TJSON.decodeFromString<Map<number, string>>(
+      const decoded = TJSON.fromString<Map<number, string>>(
         encoded, { classKey: 'Map', genericTypes: ['number', 'string'] });
       expect(decoded.get(-1)).assertEqual('-1.0_value');
       expect(decoded.get(-1.0)).assertEqual('-1.0_value');
@@ -411,7 +411,7 @@ export default function BuiltInSerializerTest() {
     it('decodeMap_withInvalidNumberKey', 0, () => {
       const encoded1 = '{123.0:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<Map<number, string>>(
+        const decoded1 = TJSON.fromString<Map<number, string>>(
           encoded1, { classKey: 'Map', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -422,7 +422,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"NaN":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<Map<number, string>>(
+        const decoded2 = TJSON.fromString<Map<number, string>>(
           encoded2, { classKey: 'Map', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -434,7 +434,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<Map<number, string>>(
+        const decoded3 = TJSON.fromString<Map<number, string>>(
           encoded3, { classKey: 'Map', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -454,7 +454,7 @@ export default function BuiltInSerializerTest() {
       map.set(new NumberKindModel(1.0), 'v1.0');
       map.set(new NumberKindModel(2), 'v2');
       map.set(new NumberKindModel(2.0), 'v2.0');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: [NumberKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: [NumberKindModel, 'string'] });
       expect(encoded).assertContain('"0":"-v0.0"');
       expect(encoded).not().assertContain('"0.0":');
       expect(encoded).not().assertContain('"-0.0":');
@@ -463,7 +463,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"2":"v2.0"');
       expect(encoded).not().assertContain('"2.0":');
 
-      const decoded = TJSON.decodeFromString<Map<NumberKindModel, string>>(
+      const decoded = TJSON.fromString<Map<NumberKindModel, string>>(
         encoded, { classKey: 'Map', genericTypes: [NumberKindModel, 'string'] });
       expect(decoded.size).assertEqual(3);
       decoded.forEach((value, key) => {
@@ -492,7 +492,7 @@ export default function BuiltInSerializerTest() {
       map.set('1', 'value1');
       map.set('2', 'value2');
       map.set('3', 'value3');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: ['string', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: ['string', 'string'] });
       expect(encoded).assertContain('"key1":"value1"');
       expect(encoded).assertContain('"key2":"value2"');
       expect(encoded).assertContain('"key3":"value3"');
@@ -501,7 +501,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"3":"value3"');
 
       const decoded =
-        TJSON.decodeFromString<Map<string, string>>(encoded, { classKey: 'Map', genericTypes: ['string', 'string'] });
+        TJSON.fromString<Map<string, string>>(encoded, { classKey: 'Map', genericTypes: ['string', 'string'] });
       expect(decoded.get('key1')).assertEqual('value1');
       expect(decoded.get('key2')).assertEqual('value2');
       expect(decoded.get('key3')).assertEqual('value3');
@@ -513,7 +513,7 @@ export default function BuiltInSerializerTest() {
     it('decodeMap_withInvalidStringKey', 0, () => {
       const encoded1 = '{abc:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<Map<string, string>>(
+        const decoded1 = TJSON.fromString<Map<string, string>>(
           encoded1, { classKey: 'Map', genericTypes: ['string', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -529,12 +529,12 @@ export default function BuiltInSerializerTest() {
       map.set(new StringKindModel('bad'), 'v_bad');
       map.set(new StringKindModel('god'), 'v_god');
       map.set(new StringKindModel('good'), 'v_good_2');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: [StringKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: [StringKindModel, 'string'] });
       expect(encoded).assertContain('"good":"v_good_2"');
       expect(encoded).assertContain('"bad":"v_bad"');
       expect(encoded).assertContain('"god":"v_god"');
 
-      const decoded = TJSON.decodeFromString<Map<StringKindModel, string>>(
+      const decoded = TJSON.fromString<Map<StringKindModel, string>>(
         encoded, { classKey: 'Map', genericTypes: [StringKindModel, 'string'] });
       expect(decoded.size).assertEqual(3);
       decoded.forEach((value, key) => {
@@ -562,14 +562,14 @@ export default function BuiltInSerializerTest() {
       map.set(0n, '0n_value');
       map.set(1n, '1n_value');
       map.set(2n, '2n_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: ['bigint', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: ['bigint', 'string'] });
       expect(encoded).assertContain('"-1":"-1n_value"');
       expect(encoded).not().assertContain('"-0"');
       expect(encoded).assertContain('"0":"0n_value"');
       expect(encoded).assertContain('"1":"1n_value"');
       expect(encoded).assertContain('"2":"2n_value"');
 
-      const decoded = TJSON.decodeFromString<Map<bigint, string>>(
+      const decoded = TJSON.fromString<Map<bigint, string>>(
         encoded, { classKey: 'Map', genericTypes: ['bigint', 'string'] });
       expect(decoded.get(-1n)).assertEqual('-1n_value');
       expect(decoded.get(-0n)).assertEqual('0n_value');
@@ -581,7 +581,7 @@ export default function BuiltInSerializerTest() {
     it('decodeMap_withInvalidBigintKey', 0, () => {
       const encoded1 = '{123:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<Map<bigint, string>>(
+        const decoded1 = TJSON.fromString<Map<bigint, string>>(
           encoded1, { classKey: 'Map', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -592,7 +592,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"123n":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<Map<bigint, string>>(
+        const decoded2 = TJSON.fromString<Map<bigint, string>>(
           encoded2, { classKey: 'Map', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -604,7 +604,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<Map<bigint, string>>(
+        const decoded3 = TJSON.fromString<Map<bigint, string>>(
           encoded3, { classKey: 'Map', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -621,12 +621,12 @@ export default function BuiltInSerializerTest() {
       map.set(new BigintKindModel(12n), 'v12');
       map.set(new BigintKindModel(123n), 'v123');
       map.set(new BigintKindModel(1n), 'v1_2');
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: [BigintKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: [BigintKindModel, 'string'] });
       expect(encoded).assertContain('"1":"v1_2"');
       expect(encoded).assertContain('"12":"v12"');
       expect(encoded).assertContain('"123":"v123"');
 
-      const decoded = TJSON.decodeFromString<Map<BigintKindModel, string>>(
+      const decoded = TJSON.fromString<Map<BigintKindModel, string>>(
         encoded, { classKey: 'Map', genericTypes: [BigintKindModel, 'string'] });
       expect(decoded.size).assertEqual(3);
       decoded.forEach((value, key) => {
@@ -653,13 +653,13 @@ export default function BuiltInSerializerTest() {
       map.set('1', new Trophy('Trophy1'));
       map.set('2', new Trophy('Trophy2'));
       map.set('3', new Trophy('Trophy3'));
-      const encoded = TJSON.encodeToString(map, { classKey: 'Map', genericTypes: ['string', Trophy] });
+      const encoded = TJSON.toString(map, { classKey: 'Map', genericTypes: ['string', Trophy] });
       expect(encoded).assertContain('"0":{"name":"Trophy0"}');
       expect(encoded).assertContain('"1":{"name":"Trophy1"}');
       expect(encoded).assertContain('"2":{"name":"Trophy2"}');
       expect(encoded).assertContain('"3":{"name":"Trophy3"}');
 
-      const decoded = TJSON.decodeFromString<Map<string, Trophy>>(
+      const decoded = TJSON.fromString<Map<string, Trophy>>(
         encoded, { classKey: 'Map', genericTypes: ['string', Trophy] });
       expect(decoded.get('0')?.name).assertEqual('Trophy0');
       expect(decoded.get('1')?.name).assertEqual('Trophy1');
@@ -676,13 +676,13 @@ export default function BuiltInSerializerTest() {
         2: 'value2',
         3: 'value3'
       };
-      const encoded = TJSON.encodeToString(r, { classKey: 'Record', genericTypes: ['number', 'string'] });
+      const encoded = TJSON.toString(r, { classKey: 'Record', genericTypes: ['number', 'string'] });
       expect(encoded).assertContain('"0":"value0"');
       expect(encoded).assertContain('"1":"value1"');
       expect(encoded).assertContain('"2":"value2"');
       expect(encoded).assertContain('"3":"value3"');
 
-      const decoded = TJSON.decodeFromString<Record<number, string>>(
+      const decoded = TJSON.fromString<Record<number, string>>(
         encoded, { classKey: 'Record', genericTypes: ['number', 'string'] });
       expect(decoded[0]).assertEqual('value0');
       expect(decoded[1]).assertEqual('value1');
@@ -697,13 +697,13 @@ export default function BuiltInSerializerTest() {
         '2': 'value2',
         '3': 'value3'
       };
-      const encoded = TJSON.encodeToString(r, { classKey: 'Record', genericTypes: ['string', 'string'] });
+      const encoded = TJSON.toString(r, { classKey: 'Record', genericTypes: ['string', 'string'] });
       expect(encoded).assertContain('"0":"value0"');
       expect(encoded).assertContain('"1":"value1"');
       expect(encoded).assertContain('"2":"value2"');
       expect(encoded).assertContain('"3":"value3"');
 
-      const decoded = TJSON.decodeFromString<Record<string, string>>(
+      const decoded = TJSON.fromString<Record<string, string>>(
         encoded, { classKey: 'Record', genericTypes: ['string', 'string'] });
       expect(decoded[0]).assertEqual('value0');
       expect(decoded[1]).assertEqual('value1');
@@ -719,7 +719,7 @@ export default function BuiltInSerializerTest() {
         2: 'value2',
         '3': 'value3'
       };
-      const encoded = TJSON.encodeToString(r, {
+      const encoded = TJSON.toString(r, {
         classKey: 'Record',
         genericTypes: [['number', 'string'], 'string']
       });
@@ -728,7 +728,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"2":"value2"');
       expect(encoded).assertContain('"3":"value3"');
 
-      const decoded = TJSON.decodeFromString<Record<number | string, string>>(encoded, {
+      const decoded = TJSON.fromString<Record<number | string, string>>(encoded, {
         classKey: 'Record',
         genericTypes: [['number', 'string'], 'string']
       });
@@ -745,7 +745,7 @@ export default function BuiltInSerializerTest() {
     it('decodeRecord_withInvalidNumberOrStringKey', 0, () => {
       const encoded1 = '{0:"value1","0":"value2"}';
       try {
-        const decoded1 = TJSON.decodeFromString<Record<number | string, string>>(encoded1, {
+        const decoded1 = TJSON.fromString<Record<number | string, string>>(encoded1, {
           classKey: 'Record',
           genericTypes: [['number', 'string'], 'string']
         });
@@ -758,7 +758,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"0":"value1","0":"value2"}';
       try {
-        const decoded2 = TJSON.decodeFromString<Record<number | string, string>>(encoded2, {
+        const decoded2 = TJSON.fromString<Record<number | string, string>>(encoded2, {
           classKey: 'Record',
           genericTypes: [['number', 'string'], 'string']
         });
@@ -776,13 +776,13 @@ export default function BuiltInSerializerTest() {
         '2': new Trophy('Trophy2'),
         '3': new Trophy('Trophy3')
       };
-      const encoded = TJSON.encodeToString(r, { classKey: 'Record', genericTypes: ['string', Trophy] });
+      const encoded = TJSON.toString(r, { classKey: 'Record', genericTypes: ['string', Trophy] });
       expect(encoded).assertContain('"0":{"name":"Trophy0"}');
       expect(encoded).assertContain('"1":{"name":"Trophy1"}');
       expect(encoded).assertContain('"2":{"name":"Trophy2"}');
       expect(encoded).assertContain('"3":{"name":"Trophy3"}');
 
-      const decoded = TJSON.decodeFromString<Record<string, Trophy>>(
+      const decoded = TJSON.fromString<Record<string, Trophy>>(
         encoded, { classKey: 'Record', genericTypes: ['string', Trophy] });
       expect(decoded[0].name).assertEqual('Trophy0');
       expect(decoded[1].name).assertEqual('Trophy1');
@@ -807,11 +807,11 @@ export default function BuiltInSerializerTest() {
           });
 
           const encoded =
-            TJSON.encodeToString<collections.Array<lang.ISendable>>(toEncodeCollectionsArray, collectionsArrayTypeKey);
+            TJSON.toString<collections.Array<lang.ISendable>>(toEncodeCollectionsArray, collectionsArrayTypeKey);
           expect(encoded).assertEqual(testCase.encoded);
 
           const decoded: collections.Array<lang.ISendable> =
-            TJSON.decodeFromString<collections.Array<lang.ISendable>>(encoded, collectionsArrayTypeKey);
+            TJSON.fromString<collections.Array<lang.ISendable>>(encoded, collectionsArrayTypeKey);
           expect(decoded).assertDeepEquals(expectedDecoded);
         } catch (e) {
           expect(e.message).assertEqual('Parameter error.Only accept sendable value.');
@@ -832,13 +832,13 @@ export default function BuiltInSerializerTest() {
             { classKey: 'collections.Set', genericTypes: [testCase.elementTypeKey] };
 
           const encoded =
-            TJSON.encodeToString<collections.Set<lang.ISendable>>(toEncodeCollectionsSet, collectionsSetTypeKey);
+            TJSON.toString<collections.Set<lang.ISendable>>(toEncodeCollectionsSet, collectionsSetTypeKey);
           testCase.encodedOccurrences.forEach(occurrence => {
             expect((encoded.match(occurrence.keyword) || []).length).assertEqual(occurrence.times);
           });
 
           const decoded: collections.Set<lang.ISendable> =
-            TJSON.decodeFromString<collections.Set<lang.ISendable>>(encoded, collectionsSetTypeKey);
+            TJSON.fromString<collections.Set<lang.ISendable>>(encoded, collectionsSetTypeKey);
           expect(decoded.size).assertDeepEquals(testCase.decodedElementsCount);
         } catch (e) {
           expect(e.message).assertEqual('Parameter error. Only accept sendable value.');
@@ -850,11 +850,11 @@ export default function BuiltInSerializerTest() {
     it('transCollectionsMap_withUndefinedKey', 0, () => {
       const map = new collections.Map<undefined, string>();
       map.set(undefined, 'value');
-      const encoded = TJSON.encodeToString<collections.Map<undefined, string>>(
+      const encoded = TJSON.toString<collections.Map<undefined, string>>(
         map, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
       expect(encoded).assertContain('"undefined":"value"');
 
-      const decoded = TJSON.decodeFromString<collections.Map<undefined, string>>(
+      const decoded = TJSON.fromString<collections.Map<undefined, string>>(
         '{"undefined":"value"}', { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
       expect(decoded.get(undefined)).assertEqual('value');
     });
@@ -862,7 +862,7 @@ export default function BuiltInSerializerTest() {
     it('decodeCollectionsMap_withInvalidUndefinedKey', 0, () => {
       const encoded1 = '{undefined:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<collections.Map<undefined, string>>(
+        const decoded1 = TJSON.fromString<collections.Map<undefined, string>>(
           encoded1, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -873,7 +873,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"null":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<collections.Map<undefined, string>>(
+        const decoded2 = TJSON.fromString<collections.Map<undefined, string>>(
           encoded2, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -885,7 +885,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<collections.Map<undefined, string>>(
+        const decoded3 = TJSON.fromString<collections.Map<undefined, string>>(
           encoded3, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -904,10 +904,10 @@ export default function BuiltInSerializerTest() {
     it('transCollectionsMap_withNullKey', 0, () => {
       const map = new collections.Map<null, string>();
       map.set(null, 'value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
       expect(encoded).assertEqual('{"null":"value"}');
 
-      const decoded = TJSON.decodeFromString<collections.Map<null, string>>(
+      const decoded = TJSON.fromString<collections.Map<null, string>>(
         encoded, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
       expect(decoded.get(null)).assertEqual('value');
     });
@@ -915,7 +915,7 @@ export default function BuiltInSerializerTest() {
     it('decodeCollectionsMap_withInvalidNullKey', 0, () => {
       const encoded1 = '{null:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<collections.Map<null, string>>(
+        const decoded1 = TJSON.fromString<collections.Map<null, string>>(
           encoded1, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -926,7 +926,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"undefined":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<collections.Map<null, string>>(
+        const decoded2 = TJSON.fromString<collections.Map<null, string>>(
           encoded2, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -938,7 +938,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<collections.Map<null, string>>(
+        const decoded3 = TJSON.fromString<collections.Map<null, string>>(
           encoded3, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -953,11 +953,11 @@ export default function BuiltInSerializerTest() {
       const map = new collections.Map<boolean, string>();
       map.set(true, 'true_value');
       map.set(false, 'false_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
       expect(encoded).assertContain('"true":"true_value"');
       expect(encoded).assertContain('"false":"false_value"');
 
-      const decoded = TJSON.decodeFromString<collections.Map<boolean, string>>(
+      const decoded = TJSON.fromString<collections.Map<boolean, string>>(
         encoded, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
       expect(decoded.get(true)).assertEqual('true_value');
       expect(decoded.get(false)).assertEqual('false_value');
@@ -966,7 +966,7 @@ export default function BuiltInSerializerTest() {
     it('decodeCollectionsMap_withInvalidBooleanKey', 0, () => {
       const encoded1 = '{true:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<collections.Map<boolean, string>>(
+        const decoded1 = TJSON.fromString<collections.Map<boolean, string>>(
           encoded1, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -977,7 +977,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"TRUE":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<collections.Map<boolean, string>>(
+        const decoded2 = TJSON.fromString<collections.Map<boolean, string>>(
           encoded2, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -989,7 +989,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<collections.Map<boolean, string>>(
+        const decoded3 = TJSON.fromString<collections.Map<boolean, string>>(
           encoded3, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1009,7 +1009,7 @@ export default function BuiltInSerializerTest() {
       map.set(1, '1_value');
       map.set(1.0, '1.0_value');
       map.set(2, '2_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
       expect(encoded).not().assertContain('"-1.0"');
       // 检查"-1"键只出现一次
       expect((encoded.match(/"-1":/g) || []).length).assertEqual(1);
@@ -1027,7 +1027,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded.includes('"1":"1_value"') || encoded.includes('"1":"1.0_value"')).assertEqual(true);
       expect(encoded).assertContain('"2":"2_value"');
 
-      const decoded = TJSON.decodeFromString<collections.Map<number, string>>(
+      const decoded = TJSON.fromString<collections.Map<number, string>>(
         encoded, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
       expect(decoded.get(-1) === '-1_value' || decoded.get(-1) === '-1.0_value').assertEqual(true);
       expect(decoded.get(-1.0) === '-1_value' || decoded.get(-1.0) === '-1.0_value').assertEqual(true);
@@ -1042,7 +1042,7 @@ export default function BuiltInSerializerTest() {
     it('decodeCollectionsMap_withInvalidNumberKey', 0, () => {
       const encoded1 = '{123.0:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<collections.Map<number, string>>(
+        const decoded1 = TJSON.fromString<collections.Map<number, string>>(
           encoded1, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1053,7 +1053,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"NaN":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<collections.Map<number, string>>(
+        const decoded2 = TJSON.fromString<collections.Map<number, string>>(
           encoded2, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1065,7 +1065,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<collections.Map<number, string>>(
+        const decoded3 = TJSON.fromString<collections.Map<number, string>>(
           encoded3, { classKey: 'collections.Map', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1084,7 +1084,7 @@ export default function BuiltInSerializerTest() {
       map.set('1', 'value1');
       map.set('2', 'value2');
       map.set('3', 'value3');
-      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
       expect(encoded).assertContain('"key1":"value1"');
       expect(encoded).assertContain('"key2":"value2"');
       expect(encoded).assertContain('"key3":"value3"');
@@ -1092,7 +1092,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"2":"value2"');
       expect(encoded).assertContain('"3":"value3"');
 
-      const decoded = TJSON.decodeFromString<collections.Map<string, string>>(encoded,
+      const decoded = TJSON.fromString<collections.Map<string, string>>(encoded,
         { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
       expect(decoded.get('key1')).assertEqual('value1');
       expect(decoded.get('key2')).assertEqual('value2');
@@ -1105,7 +1105,7 @@ export default function BuiltInSerializerTest() {
     it('decodeCollectionsMap_withInvalidStringKey', 0, () => {
       const encoded1 = '{abc:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<collections.Map<string, string>>(
+        const decoded1 = TJSON.fromString<collections.Map<string, string>>(
           encoded1, { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1122,7 +1122,7 @@ export default function BuiltInSerializerTest() {
       map.set(0n, '0n_value');
       map.set(1n, '1n_value');
       map.set(2n, '2n_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
       expect(encoded).assertContain('"-1":"-1n_value"');
       expect(encoded).not().assertContain('"-0"');
       // 检查"0"键只出现一次
@@ -1132,7 +1132,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"1":"1n_value"');
       expect(encoded).assertContain('"2":"2n_value"');
 
-      const decoded = TJSON.decodeFromString<collections.Map<bigint, string>>(
+      const decoded = TJSON.fromString<collections.Map<bigint, string>>(
         encoded, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
       expect(decoded.get(-1n)).assertEqual('-1n_value');
       expect(decoded.get(-0n) === '-0n_value' || decoded.get(-0n) === '0n_value').assertEqual(true);
@@ -1144,7 +1144,7 @@ export default function BuiltInSerializerTest() {
     it('decodeCollectionsMap_withInvalidBigintKey', 0, () => {
       const encoded1 = '{123:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<collections.Map<bigint, string>>(
+        const decoded1 = TJSON.fromString<collections.Map<bigint, string>>(
           encoded1, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1155,7 +1155,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"123n":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<collections.Map<bigint, string>>(
+        const decoded2 = TJSON.fromString<collections.Map<bigint, string>>(
           encoded2, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1167,7 +1167,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<collections.Map<bigint, string>>(
+        const decoded3 = TJSON.fromString<collections.Map<bigint, string>>(
           encoded3, { classKey: 'collections.Map', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1185,13 +1185,13 @@ export default function BuiltInSerializerTest() {
       model.prop.set('1', new SendableModel(undefined, null, true, 666, 'good1', 888n, new collections.Array()));
       model.prop.set('2', new SendableModel(undefined, null, true, 666, 'good2', 888n, new collections.Array()));
       model.prop.set('3', new SendableModel(undefined, null, true, 666, 'good3', 888n, new collections.Array()));
-      const encoded = verifyDecodingTypeTJson.encodeToString(model, HasCollectionsMapPropertyModel);
+      const encoded = verifyDecodingTypeTJson.toString(model, HasCollectionsMapPropertyModel);
       expect(encoded).assertContain('"0":{"p1":null,"p2":true,"p3":666,"p4":"good0","p5":888,"p6":[]}');
       expect(encoded).assertContain('"1":{"p1":null,"p2":true,"p3":666,"p4":"good1","p5":888,"p6":[]}');
       expect(encoded).assertContain('"2":{"p1":null,"p2":true,"p3":666,"p4":"good2","p5":888,"p6":[]}');
       expect(encoded).assertContain('"3":{"p1":null,"p2":true,"p3":666,"p4":"good3","p5":888,"p6":[]}');
 
-      const decoded = verifyDecodingTypeTJson.decodeFromString<HasCollectionsMapPropertyModel>(
+      const decoded = verifyDecodingTypeTJson.fromString<HasCollectionsMapPropertyModel>(
         encoded, HasCollectionsMapPropertyModel);
       expect(decoded.prop.get('0')?.p4).assertEqual('good0');
       expect(decoded.prop.get('1')?.p4).assertEqual('good1');
@@ -1201,198 +1201,198 @@ export default function BuiltInSerializerTest() {
 
     // -------------------------------- Decimal --------------------------------
     it('encodeFiniteNumberDecimal_viaDecimal_returnFiniteNumberString', 0, () => {
-      const encoded1 = TJSON.encodeToString<Decimal>(new Decimal(-666), 'Decimal');
+      const encoded1 = TJSON.toString<Decimal>(new Decimal(-666), 'Decimal');
       expect(encoded1).assertEqual('-666');
 
-      const encoded2 = TJSON.encodeToString<Decimal>(new Decimal(-666.0), 'Decimal');
+      const encoded2 = TJSON.toString<Decimal>(new Decimal(-666.0), 'Decimal');
       expect(encoded2).assertEqual('-666');
 
-      const encoded3 = TJSON.encodeToString<Decimal>(new Decimal(-666.6), 'Decimal');
+      const encoded3 = TJSON.toString<Decimal>(new Decimal(-666.6), 'Decimal');
       expect(encoded3).assertEqual('-666.6');
 
       // Note that -0666.6 is not a legal number.
 
-      const encoded100 = TJSON.encodeToString<Decimal>(new Decimal(-0), 'Decimal');
+      const encoded100 = TJSON.toString<Decimal>(new Decimal(-0), 'Decimal');
       expect(encoded100).assertEqual('0');
 
-      const encoded101 = TJSON.encodeToString<Decimal>(new Decimal(-0.0), 'Decimal');
+      const encoded101 = TJSON.toString<Decimal>(new Decimal(-0.0), 'Decimal');
       expect(encoded101).assertEqual('0');
 
-      const encoded102 = TJSON.encodeToString<Decimal>(new Decimal(0), 'Decimal');
+      const encoded102 = TJSON.toString<Decimal>(new Decimal(0), 'Decimal');
       expect(encoded102).assertEqual('0');
 
-      const encoded103 = TJSON.encodeToString<Decimal>(new Decimal(0.0), 'Decimal');
+      const encoded103 = TJSON.toString<Decimal>(new Decimal(0.0), 'Decimal');
       expect(encoded103).assertEqual('0');
 
-      const encoded104 = TJSON.encodeToString<Decimal>(new Decimal(+0), 'Decimal');
+      const encoded104 = TJSON.toString<Decimal>(new Decimal(+0), 'Decimal');
       expect(encoded104).assertEqual('0');
 
-      const encoded105 = TJSON.encodeToString<Decimal>(new Decimal(+0.0), 'Decimal');
+      const encoded105 = TJSON.toString<Decimal>(new Decimal(+0.0), 'Decimal');
       expect(encoded105).assertEqual('0');
 
-      const encoded200 = TJSON.encodeToString<Decimal>(new Decimal(666), 'Decimal');
+      const encoded200 = TJSON.toString<Decimal>(new Decimal(666), 'Decimal');
       expect(encoded200).assertEqual('666');
 
-      const encoded201 = TJSON.encodeToString<Decimal>(new Decimal(666.0), 'Decimal');
+      const encoded201 = TJSON.toString<Decimal>(new Decimal(666.0), 'Decimal');
       expect(encoded201).assertEqual('666');
 
-      const encoded202 = TJSON.encodeToString<Decimal>(new Decimal(666.6), 'Decimal');
+      const encoded202 = TJSON.toString<Decimal>(new Decimal(666.6), 'Decimal');
       expect(encoded202).assertEqual('666.6');
 
-      const encoded203 = TJSON.encodeToString<Decimal>(new Decimal(+666), 'Decimal');
+      const encoded203 = TJSON.toString<Decimal>(new Decimal(+666), 'Decimal');
       expect(encoded203).assertEqual('666');
 
-      const encoded204 = TJSON.encodeToString<Decimal>(new Decimal(+666.0), 'Decimal');
+      const encoded204 = TJSON.toString<Decimal>(new Decimal(+666.0), 'Decimal');
       expect(encoded204).assertEqual('666');
 
-      const encoded205 = TJSON.encodeToString<Decimal>(new Decimal(+666.6), 'Decimal');
+      const encoded205 = TJSON.toString<Decimal>(new Decimal(+666.6), 'Decimal');
       expect(encoded205).assertEqual('666.6');
 
       // Note that +0666.6 is not a legal number.
     });
 
     it('decodeFiniteNumberString_viaDecimal_returnFiniteNumberDecimalOrThrowError', 0, () => {
-      const decoded1 = TJSON.decodeFromString<Decimal>('-666', 'Decimal');
+      const decoded1 = TJSON.fromString<Decimal>('-666', 'Decimal');
       expect(decoded1.toNumber()).assertEqual(-666);
 
-      const decoded2 = TJSON.decodeFromString<Decimal>('-666.0', 'Decimal');
+      const decoded2 = TJSON.fromString<Decimal>('-666.0', 'Decimal');
       expect(decoded2.toNumber()).assertEqual(-666);
 
-      const decoded3 = TJSON.decodeFromString<Decimal>('-666.6', 'Decimal');
+      const decoded3 = TJSON.fromString<Decimal>('-666.6', 'Decimal');
       expect(decoded3.toNumber()).assertEqual(-666.6);
 
       try {
-        const decoded4 = TJSON.decodeFromString<Decimal>('-0666.6', 'Decimal');
+        const decoded4 = TJSON.fromString<Decimal>('-0666.6', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded100 = TJSON.decodeFromString<Decimal>('-0', 'Decimal');
+      const decoded100 = TJSON.fromString<Decimal>('-0', 'Decimal');
       expect(decoded100.toNumber()).assertEqual(0);
 
-      const decoded101 = TJSON.decodeFromString<Decimal>('-0.0', 'Decimal');
+      const decoded101 = TJSON.fromString<Decimal>('-0.0', 'Decimal');
       expect(decoded101.toNumber()).assertEqual(0);
 
-      const decoded102 = TJSON.decodeFromString<Decimal>('0', 'Decimal');
+      const decoded102 = TJSON.fromString<Decimal>('0', 'Decimal');
       expect(decoded102.toNumber()).assertEqual(0);
 
-      const decoded103 = TJSON.decodeFromString<Decimal>('0.0', 'Decimal');
+      const decoded103 = TJSON.fromString<Decimal>('0.0', 'Decimal');
       expect(decoded103.toNumber()).assertEqual(0);
 
       try {
-        const decoded104 = TJSON.decodeFromString<Decimal>('+0', 'Decimal');
+        const decoded104 = TJSON.fromString<Decimal>('+0', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded105 = TJSON.decodeFromString<Decimal>('+0.0', 'Decimal');
+        const decoded105 = TJSON.fromString<Decimal>('+0.0', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded200 = TJSON.decodeFromString<Decimal>('666', 'Decimal');
+      const decoded200 = TJSON.fromString<Decimal>('666', 'Decimal');
       expect(decoded200.toNumber()).assertEqual(666);
 
-      const decoded201 = TJSON.decodeFromString<Decimal>('666.0', 'Decimal');
+      const decoded201 = TJSON.fromString<Decimal>('666.0', 'Decimal');
       expect(decoded201.toNumber()).assertEqual(666);
 
-      const decoded202 = TJSON.decodeFromString<Decimal>('666.6', 'Decimal');
+      const decoded202 = TJSON.fromString<Decimal>('666.6', 'Decimal');
       expect(decoded202.toNumber()).assertEqual(666.6);
 
       try {
-        const decoded203 = TJSON.decodeFromString<Decimal>('+666', 'Decimal');
+        const decoded203 = TJSON.fromString<Decimal>('+666', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded204 = TJSON.decodeFromString<Decimal>('+666.0', 'Decimal');
+        const decoded204 = TJSON.fromString<Decimal>('+666.0', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded205 = TJSON.decodeFromString<Decimal>('+666.6', 'Decimal');
+        const decoded205 = TJSON.fromString<Decimal>('+666.6', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded206 = TJSON.decodeFromString<Decimal>('0666.6', 'Decimal');
+        const decoded206 = TJSON.fromString<Decimal>('0666.6', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded207 = TJSON.decodeFromString<Decimal>('+0666.6', 'Decimal');
+        const decoded207 = TJSON.fromString<Decimal>('+0666.6', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded300 = TJSON.decodeFromString<Decimal>('-1e6', 'Decimal');
+      const decoded300 = TJSON.fromString<Decimal>('-1e6', 'Decimal');
       expect(decoded300.toNumber()).assertEqual(-1_000_000);
 
-      const decoded301 = TJSON.decodeFromString<Decimal>('-1.101e6', 'Decimal');
+      const decoded301 = TJSON.fromString<Decimal>('-1.101e6', 'Decimal');
       expect(decoded301.toNumber()).assertEqual(-1_101_000);
 
-      const decoded302 = TJSON.decodeFromString<Decimal>('-1.101e-2', 'Decimal');
+      const decoded302 = TJSON.fromString<Decimal>('-1.101e-2', 'Decimal');
       expect(decoded302.toNumber()).assertClose(-0.0101, 0.1);
 
       try {
-        const decoded303 = TJSON.decodeFromString<Decimal>('-01.101e-2', 'Decimal');
+        const decoded303 = TJSON.fromString<Decimal>('-01.101e-2', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded304 = TJSON.decodeFromString<Decimal>('1e6', 'Decimal');
+      const decoded304 = TJSON.fromString<Decimal>('1e6', 'Decimal');
       expect(decoded304.toNumber()).assertEqual(1_000_000);
 
-      const decoded305 = TJSON.decodeFromString<Decimal>('1.101e6', 'Decimal');
+      const decoded305 = TJSON.fromString<Decimal>('1.101e6', 'Decimal');
       expect(decoded305.toNumber()).assertEqual(1_101_000);
 
-      const decoded306 = TJSON.decodeFromString<Decimal>('1.101e-2', 'Decimal');
+      const decoded306 = TJSON.fromString<Decimal>('1.101e-2', 'Decimal');
       expect(decoded306.toNumber()).assertClose(0.0101, 0.1);
 
       try {
-        const decoded307 = TJSON.decodeFromString<Decimal>('01.101e-2', 'Decimal');
+        const decoded307 = TJSON.fromString<Decimal>('01.101e-2', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded308 = TJSON.decodeFromString<Decimal>('+1e6', 'Decimal');
+        const decoded308 = TJSON.fromString<Decimal>('+1e6', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded309 = TJSON.decodeFromString<Decimal>('+1.101e6', 'Decimal');
+        const decoded309 = TJSON.fromString<Decimal>('+1.101e6', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded310 = TJSON.decodeFromString<Decimal>('+1.101e-2', 'Decimal');
+        const decoded310 = TJSON.fromString<Decimal>('+1.101e-2', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded311 = TJSON.decodeFromString<Decimal>('+01.101e-2', 'Decimal');
+        const decoded311 = TJSON.fromString<Decimal>('+01.101e-2', 'Decimal');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
@@ -1400,221 +1400,221 @@ export default function BuiltInSerializerTest() {
     });
 
     it('encodeNonFiniteNumberDecimal_viaDecimal_returnNonFiniteNumberString', 0, () => {
-      const encoded1 = TJSON.encodeToString<Decimal>(new Decimal(Number.NEGATIVE_INFINITY), 'Decimal');
+      const encoded1 = TJSON.toString<Decimal>(new Decimal(Number.NEGATIVE_INFINITY), 'Decimal');
       expect(encoded1).assertEqual('-Infinity');
 
-      const encoded2 = TJSON.encodeToString<Decimal>(new Decimal(Number.POSITIVE_INFINITY), 'Decimal');
+      const encoded2 = TJSON.toString<Decimal>(new Decimal(Number.POSITIVE_INFINITY), 'Decimal');
       expect(encoded2).assertEqual('Infinity');
 
-      const encoded3 = TJSON.encodeToString<Decimal>(new Decimal(Number.NaN), 'Decimal');
+      const encoded3 = TJSON.toString<Decimal>(new Decimal(Number.NaN), 'Decimal');
       expect(encoded3).assertEqual('NaN');
     });
 
     it('decodeNonFiniteNumberString_viaDecimal_returnNonFiniteNumberDecimal', 0, () => {
-      const decoded1 = TJSON.decodeFromString<Decimal>('-Infinity', 'Decimal');
+      const decoded1 = TJSON.fromString<Decimal>('-Infinity', 'Decimal');
       expect(decoded1.toNumber()).assertEqual(Number.NEGATIVE_INFINITY);
 
-      const decoded2 = TJSON.decodeFromString<Decimal>('Infinity', 'Decimal');
+      const decoded2 = TJSON.fromString<Decimal>('Infinity', 'Decimal');
       expect(decoded2.toNumber()).assertEqual(Number.POSITIVE_INFINITY);
 
-      const decoded3 = TJSON.decodeFromString<Decimal>('NaN', 'Decimal');
+      const decoded3 = TJSON.fromString<Decimal>('NaN', 'Decimal');
       expect(decoded3.toNumber()).assertNaN();
     });
 
     // -------------------------------- Date --------------------------------
     it('encodeFiniteNumberDate_viaDate_returnFiniteIntegerString', 0, () => {
-      const encoded1 = TJSON.encodeToString<Date>(new Date(-666), 'Date');
+      const encoded1 = TJSON.toString<Date>(new Date(-666), 'Date');
       expect(encoded1).assertEqual('-666');
 
-      const encoded2 = TJSON.encodeToString<Date>(new Date(-666.0), 'Date');
+      const encoded2 = TJSON.toString<Date>(new Date(-666.0), 'Date');
       expect(encoded2).assertEqual('-666');
 
-      const encoded3 = TJSON.encodeToString<Date>(new Date(-666.6), 'Date');
+      const encoded3 = TJSON.toString<Date>(new Date(-666.6), 'Date');
       expect(encoded3).assertEqual('-666');
 
       // Note that -0666.6 is not a legal number.
 
-      const encoded100 = TJSON.encodeToString<Date>(new Date(-0), 'Date');
+      const encoded100 = TJSON.toString<Date>(new Date(-0), 'Date');
       expect(encoded100).assertEqual('0');
 
-      const encoded101 = TJSON.encodeToString<Date>(new Date(-0.0), 'Date');
+      const encoded101 = TJSON.toString<Date>(new Date(-0.0), 'Date');
       expect(encoded101).assertEqual('0');
 
-      const encoded102 = TJSON.encodeToString<Date>(new Date(0), 'Date');
+      const encoded102 = TJSON.toString<Date>(new Date(0), 'Date');
       expect(encoded102).assertEqual('0');
 
-      const encoded103 = TJSON.encodeToString<Date>(new Date(0.0), 'Date');
+      const encoded103 = TJSON.toString<Date>(new Date(0.0), 'Date');
       expect(encoded103).assertEqual('0');
 
-      const encoded104 = TJSON.encodeToString<Date>(new Date(+0), 'Date');
+      const encoded104 = TJSON.toString<Date>(new Date(+0), 'Date');
       expect(encoded104).assertEqual('0');
 
-      const encoded105 = TJSON.encodeToString<Date>(new Date(+0.0), 'Date');
+      const encoded105 = TJSON.toString<Date>(new Date(+0.0), 'Date');
       expect(encoded105).assertEqual('0');
 
-      const encoded200 = TJSON.encodeToString<Date>(new Date(666), 'Date');
+      const encoded200 = TJSON.toString<Date>(new Date(666), 'Date');
       expect(encoded200).assertEqual('666');
 
-      const encoded201 = TJSON.encodeToString<Date>(new Date(666.0), 'Date');
+      const encoded201 = TJSON.toString<Date>(new Date(666.0), 'Date');
       expect(encoded201).assertEqual('666');
 
-      const encoded202 = TJSON.encodeToString<Date>(new Date(666.6), 'Date');
+      const encoded202 = TJSON.toString<Date>(new Date(666.6), 'Date');
       expect(encoded202).assertEqual('666');
 
-      const encoded203 = TJSON.encodeToString<Date>(new Date(+666), 'Date');
+      const encoded203 = TJSON.toString<Date>(new Date(+666), 'Date');
       expect(encoded203).assertEqual('666');
 
-      const encoded204 = TJSON.encodeToString<Date>(new Date(+666.0), 'Date');
+      const encoded204 = TJSON.toString<Date>(new Date(+666.0), 'Date');
       expect(encoded204).assertEqual('666');
 
-      const encoded205 = TJSON.encodeToString<Date>(new Date(+666.6), 'Date');
+      const encoded205 = TJSON.toString<Date>(new Date(+666.6), 'Date');
       expect(encoded205).assertEqual('666');
 
       // Note that +0666.6 is not a legal number.
     });
 
     it('decodeFiniteNumberString_viaDate_returnFiniteIntegerDateOrThrowError', 0, () => {
-      const decoded1 = TJSON.decodeFromString<Date>('-666', 'Date');
+      const decoded1 = TJSON.fromString<Date>('-666', 'Date');
       expect(decoded1.getTime()).assertEqual(-666);
 
-      const decoded2 = TJSON.decodeFromString<Date>('-666.0', 'Date');
+      const decoded2 = TJSON.fromString<Date>('-666.0', 'Date');
       expect(decoded2.getTime()).assertEqual(-666);
 
-      const decoded3 = TJSON.decodeFromString<Date>('-666.6', 'Date');
+      const decoded3 = TJSON.fromString<Date>('-666.6', 'Date');
       expect(decoded3.getTime()).assertEqual(-666);
 
       try {
-        const decoded4 = TJSON.decodeFromString<Date>('-0666.6', 'Date');
+        const decoded4 = TJSON.fromString<Date>('-0666.6', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded100 = TJSON.decodeFromString<Date>('-0', 'Date');
+      const decoded100 = TJSON.fromString<Date>('-0', 'Date');
       expect(decoded100.getTime()).assertEqual(0);
 
-      const decoded101 = TJSON.decodeFromString<Date>('-0.0', 'Date');
+      const decoded101 = TJSON.fromString<Date>('-0.0', 'Date');
       expect(decoded101.getTime()).assertEqual(0);
 
-      const decoded102 = TJSON.decodeFromString<Date>('0', 'Date');
+      const decoded102 = TJSON.fromString<Date>('0', 'Date');
       expect(decoded102.getTime()).assertEqual(0);
 
-      const decoded103 = TJSON.decodeFromString<Date>('0.0', 'Date');
+      const decoded103 = TJSON.fromString<Date>('0.0', 'Date');
       expect(decoded103.getTime()).assertEqual(0);
 
       try {
-        const decoded104 = TJSON.decodeFromString<Date>('+0', 'Date');
+        const decoded104 = TJSON.fromString<Date>('+0', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded105 = TJSON.decodeFromString<Date>('+0.0', 'Date');
+        const decoded105 = TJSON.fromString<Date>('+0.0', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded200 = TJSON.decodeFromString<Date>('666', 'Date');
+      const decoded200 = TJSON.fromString<Date>('666', 'Date');
       expect(decoded200.getTime()).assertEqual(666);
 
-      const decoded201 = TJSON.decodeFromString<Date>('666.0', 'Date');
+      const decoded201 = TJSON.fromString<Date>('666.0', 'Date');
       expect(decoded201.getTime()).assertEqual(666);
 
-      const decoded202 = TJSON.decodeFromString<Date>('666.6', 'Date');
+      const decoded202 = TJSON.fromString<Date>('666.6', 'Date');
       expect(decoded202.getTime()).assertEqual(666);
 
       try {
-        const decoded203 = TJSON.decodeFromString<Date>('+666', 'Date');
+        const decoded203 = TJSON.fromString<Date>('+666', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded204 = TJSON.decodeFromString<Date>('+666.0', 'Date');
+        const decoded204 = TJSON.fromString<Date>('+666.0', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded205 = TJSON.decodeFromString<Date>('+666.6', 'Date');
+        const decoded205 = TJSON.fromString<Date>('+666.6', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded206 = TJSON.decodeFromString<Date>('0666.6', 'Date');
+        const decoded206 = TJSON.fromString<Date>('0666.6', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded207 = TJSON.decodeFromString<Date>('+0666.6', 'Date');
+        const decoded207 = TJSON.fromString<Date>('+0666.6', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
-      const decoded300 = TJSON.decodeFromString<Date>('-1e6', 'Date');
+      const decoded300 = TJSON.fromString<Date>('-1e6', 'Date');
       expect(decoded300.getTime()).assertEqual(-1_000_000);
 
-      const decoded301 = TJSON.decodeFromString<Date>('-1.101e6', 'Date');
+      const decoded301 = TJSON.fromString<Date>('-1.101e6', 'Date');
       expect(decoded301.getTime()).assertEqual(-1_101_000);
 
-      const decoded302 = TJSON.decodeFromString<Date>('-1.101e-2', 'Date');
+      const decoded302 = TJSON.fromString<Date>('-1.101e-2', 'Date');
       expect(decoded302.getTime()).assertEqual(0);
 
       try {
-        const decoded303 = TJSON.decodeFromString<Date>('-01.101e-2', 'Date');
+        const decoded303 = TJSON.fromString<Date>('-01.101e-2', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      const decoded304 = TJSON.decodeFromString<Date>('1e6', 'Date');
+      const decoded304 = TJSON.fromString<Date>('1e6', 'Date');
       expect(decoded304.getTime()).assertEqual(1_000_000);
 
-      const decoded305 = TJSON.decodeFromString<Date>('1.101e6', 'Date');
+      const decoded305 = TJSON.fromString<Date>('1.101e6', 'Date');
       expect(decoded305.getTime()).assertEqual(1_101_000);
 
-      const decoded306 = TJSON.decodeFromString<Date>('1.101e-2', 'Date');
+      const decoded306 = TJSON.fromString<Date>('1.101e-2', 'Date');
       expect(decoded306.getTime()).assertEqual(0);
 
       try {
-        const decoded307 = TJSON.decodeFromString<Date>('01.101e-2', 'Date');
+        const decoded307 = TJSON.fromString<Date>('01.101e-2', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       try {
-        const decoded308 = TJSON.decodeFromString<Date>('+1e6', 'Date');
+        const decoded308 = TJSON.fromString<Date>('+1e6', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded309 = TJSON.decodeFromString<Date>('+1.101e6', 'Date');
+        const decoded309 = TJSON.fromString<Date>('+1.101e6', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded310 = TJSON.decodeFromString<Date>('+1.101e-2', 'Date');
+        const decoded310 = TJSON.fromString<Date>('+1.101e-2', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
       }
 
       try {
-        const decoded311 = TJSON.decodeFromString<Date>('+01.101e-2', 'Date');
+        const decoded311 = TJSON.fromString<Date>('+01.101e-2', 'Date');
         expect().assertFail();
       } catch (e) {
         expect(e.message).assertContain('no digit after sign');
@@ -1622,24 +1622,24 @@ export default function BuiltInSerializerTest() {
     });
 
     it('encodeNonFiniteNumberDate_viaDate_returnNaNString', 0, () => {
-      const encoded1 = TJSON.encodeToString<Date>(new Date(Number.NEGATIVE_INFINITY), 'Date');
+      const encoded1 = TJSON.toString<Date>(new Date(Number.NEGATIVE_INFINITY), 'Date');
       expect(encoded1).assertEqual('NaN');
 
-      const encoded2 = TJSON.encodeToString<Date>(new Date(Number.POSITIVE_INFINITY), 'Date');
+      const encoded2 = TJSON.toString<Date>(new Date(Number.POSITIVE_INFINITY), 'Date');
       expect(encoded2).assertEqual('NaN');
 
-      const encoded3 = TJSON.encodeToString<Date>(new Date(Number.NaN), 'Date');
+      const encoded3 = TJSON.toString<Date>(new Date(Number.NaN), 'Date');
       expect(encoded3).assertEqual('NaN');
     });
 
     it('decodeNonFiniteNumberString_viaDate_returnNaNDate', 0, () => {
-      const decoded1 = TJSON.decodeFromString<Date>('-Infinity', 'Date');
+      const decoded1 = TJSON.fromString<Date>('-Infinity', 'Date');
       expect(decoded1.getTime()).assertNaN();
 
-      const decoded2 = TJSON.decodeFromString<Date>('Infinity', 'Date');
+      const decoded2 = TJSON.fromString<Date>('Infinity', 'Date');
       expect(decoded2.getTime()).assertNaN();
 
-      const decoded3 = TJSON.decodeFromString<Date>('NaN', 'Date');
+      const decoded3 = TJSON.fromString<Date>('NaN', 'Date');
       expect(decoded3.getTime()).assertNaN();
     });
 
@@ -1658,10 +1658,10 @@ export default function BuiltInSerializerTest() {
           expectedDecoded.add(element);
         });
 
-        const encoded = TJSON.encodeToString<ArrayList<ESObject>>(toEncodeArrayList, arrayListTypeKey);
+        const encoded = TJSON.toString<ArrayList<ESObject>>(toEncodeArrayList, arrayListTypeKey);
         expect(encoded).assertEqual(testCase.encoded);
 
-        const decoded: ArrayList<ESObject> = TJSON.decodeFromString<ArrayList<ESObject>>(encoded, arrayListTypeKey);
+        const decoded: ArrayList<ESObject> = TJSON.fromString<ArrayList<ESObject>>(encoded, arrayListTypeKey);
         expect(decoded).assertDeepEquals(expectedDecoded);
       });
     });
@@ -1677,7 +1677,7 @@ export default function BuiltInSerializerTest() {
       }
 
       try {
-        const decoded = TJSON.decodeFromString<HashMap<undefined, string>>(
+        const decoded = TJSON.fromString<HashMap<undefined, string>>(
           '{"undefined":"value"}', { classKey: 'HashMap', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1688,7 +1688,7 @@ export default function BuiltInSerializerTest() {
     it('decodeHashMap_withInvalidUndefinedKey', 0, () => {
       const encoded1 = '{undefined:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<HashMap<undefined, string>>(
+        const decoded1 = TJSON.fromString<HashMap<undefined, string>>(
           encoded1, { classKey: 'HashMap', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1699,7 +1699,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"null":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<HashMap<undefined, string>>(
+        const decoded2 = TJSON.fromString<HashMap<undefined, string>>(
           encoded2, { classKey: 'HashMap', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1711,7 +1711,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<HashMap<undefined, string>>(
+        const decoded3 = TJSON.fromString<HashMap<undefined, string>>(
           encoded3, { classKey: 'HashMap', genericTypes: ['undefined', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1726,13 +1726,13 @@ export default function BuiltInSerializerTest() {
       const map = new HashMap<UndefinedKindModel, string>();
       map.set(new UndefinedKindModel('k0'), 'v0');
       map.set(new UndefinedKindModel('k1'), 'v1');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: [UndefinedKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: [UndefinedKindModel, 'string'] });
       // 检查"undefined"键只出现一次
       expect((encoded.match(/"undefined":/g) || []).length).assertEqual(1);
       // 检查包含"undefined":"v0"或者"undefined":"v1"中的一个
       expect(encoded.includes('"undefined":"v0"') || encoded.includes('"undefined":"v1"')).assertEqual(true);
 
-      const decoded = TJSON.decodeFromString<HashMap<UndefinedKindModel, string>>(
+      const decoded = TJSON.fromString<HashMap<UndefinedKindModel, string>>(
         encoded, { classKey: 'HashMap', genericTypes: [UndefinedKindModel, 'string'] });
       expect(decoded.length).assertEqual(1);
       const entry: [UndefinedKindModel, string] = decoded.entries().next().value;
@@ -1743,10 +1743,10 @@ export default function BuiltInSerializerTest() {
     it('transHashMap_withNullKey', 0, () => {
       const map = new HashMap<null, string>();
       map.set(null, 'value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
       expect(encoded).assertEqual('{"null":"value"}');
 
-      const decoded = TJSON.decodeFromString<HashMap<null, string>>(
+      const decoded = TJSON.fromString<HashMap<null, string>>(
         encoded, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
       expect(decoded.get(null)).assertEqual('value');
     });
@@ -1754,7 +1754,7 @@ export default function BuiltInSerializerTest() {
     it('decodeHashMap_withInvalidNullKey', 0, () => {
       const encoded1 = '{null:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<HashMap<null, string>>(
+        const decoded1 = TJSON.fromString<HashMap<null, string>>(
           encoded1, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1765,7 +1765,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"undefined":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<HashMap<null, string>>(
+        const decoded2 = TJSON.fromString<HashMap<null, string>>(
           encoded2, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1777,7 +1777,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<HashMap<null, string>>(
+        const decoded3 = TJSON.fromString<HashMap<null, string>>(
           encoded3, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1792,13 +1792,13 @@ export default function BuiltInSerializerTest() {
       const map = new HashMap<NullKindModel, string>();
       map.set(new NullKindModel('k0'), 'v0');
       map.set(new NullKindModel('k1'), 'v1');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: [NullKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: [NullKindModel, 'string'] });
       // 检查"null"键只出现一次
       expect((encoded.match(/"null":/g) || []).length).assertEqual(1);
       // 检查包含"null":"v0"或者"null":"v1"中的一个
       expect(encoded.includes('"null":"v0"') || encoded.includes('"null":"v1"')).assertEqual(true);
 
-      const decoded = TJSON.decodeFromString<HashMap<NullKindModel, string>>(
+      const decoded = TJSON.fromString<HashMap<NullKindModel, string>>(
         encoded, { classKey: 'HashMap', genericTypes: [NullKindModel, 'string'] });
       expect(decoded.length).assertEqual(1);
       const entry1: [NullKindModel, string] = decoded.entries().next().value;
@@ -1810,11 +1810,11 @@ export default function BuiltInSerializerTest() {
       const map = new HashMap<boolean, string>();
       map.set(true, 'true_value');
       map.set(false, 'false_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
       expect(encoded).assertContain('"true":"true_value"');
       expect(encoded).assertContain('"false":"false_value"');
 
-      const decoded = TJSON.decodeFromString<HashMap<boolean, string>>(
+      const decoded = TJSON.fromString<HashMap<boolean, string>>(
         encoded, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
       expect(decoded.get(true)).assertEqual('true_value');
       expect(decoded.get(false)).assertEqual('false_value');
@@ -1823,7 +1823,7 @@ export default function BuiltInSerializerTest() {
     it('decodeHashMap_withInvalidBooleanKey', 0, () => {
       const encoded1 = '{true:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<HashMap<boolean, string>>(
+        const decoded1 = TJSON.fromString<HashMap<boolean, string>>(
           encoded1, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1834,7 +1834,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"TRUE":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<HashMap<boolean, string>>(
+        const decoded2 = TJSON.fromString<HashMap<boolean, string>>(
           encoded2, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1846,7 +1846,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<HashMap<boolean, string>>(
+        const decoded3 = TJSON.fromString<HashMap<boolean, string>>(
           encoded3, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1863,7 +1863,7 @@ export default function BuiltInSerializerTest() {
       map.set(new BooleanKindModel(false), 'v1');
       map.set(new BooleanKindModel(true), 'v2');
       map.set(new BooleanKindModel(false), 'v3');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: [BooleanKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: [BooleanKindModel, 'string'] });
       // 检查"true"键只出现一次
       expect((encoded.match(/"true":/g) || []).length).assertEqual(1);
       // 检查包含"true":"v0"或者"true":"v2"中的一个
@@ -1873,7 +1873,7 @@ export default function BuiltInSerializerTest() {
       // 检查包含"false":"v1"或者"false":"v3"中的一个
       expect(encoded.includes('"false":"v1"') || encoded.includes('"false":"v3"')).assertEqual(true);
 
-      const decoded = TJSON.decodeFromString<HashMap<BooleanKindModel, string>>(
+      const decoded = TJSON.fromString<HashMap<BooleanKindModel, string>>(
         encoded, { classKey: 'HashMap', genericTypes: [BooleanKindModel, 'string'] });
       expect(decoded.length).assertEqual(2);
       decoded.forEach((value, key) => {
@@ -1894,7 +1894,7 @@ export default function BuiltInSerializerTest() {
       map.set(1, '1_value');
       map.set(1.0, '1.0_value');
       map.set(2, '2_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: ['number', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: ['number', 'string'] });
       expect(encoded).not().assertContain('"-1.0"');
       // 检查"-1"键只出现一次
       expect((encoded.match(/"-1":/g) || []).length).assertEqual(1);
@@ -1912,7 +1912,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded.includes('"1":"1_value"') || encoded.includes('"1":"1.0_value"')).assertEqual(true);
       expect(encoded).assertContain('"2":"2_value"');
 
-      const decoded = TJSON.decodeFromString<HashMap<number, string>>(
+      const decoded = TJSON.fromString<HashMap<number, string>>(
         encoded, { classKey: 'HashMap', genericTypes: ['number', 'string'] });
       expect(decoded.get(-1) === '-1_value' || decoded.get(-1) === '-1.0_value').assertEqual(true);
       expect(decoded.get(-1.0) === '-1_value' || decoded.get(-1.0) === '-1.0_value').assertEqual(true);
@@ -1927,7 +1927,7 @@ export default function BuiltInSerializerTest() {
     it('decodeHashMap_withInvalidNumberKey', 0, () => {
       const encoded1 = '{123.0:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<HashMap<number, string>>(
+        const decoded1 = TJSON.fromString<HashMap<number, string>>(
           encoded1, { classKey: 'HashMap', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1938,7 +1938,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"NaN":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<HashMap<number, string>>(
+        const decoded2 = TJSON.fromString<HashMap<number, string>>(
           encoded2, { classKey: 'HashMap', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1950,7 +1950,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<HashMap<number, string>>(
+        const decoded3 = TJSON.fromString<HashMap<number, string>>(
           encoded3, { classKey: 'HashMap', genericTypes: ['number', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -1970,7 +1970,7 @@ export default function BuiltInSerializerTest() {
       map.set(new NumberKindModel(1.0), 'v1.0');
       map.set(new NumberKindModel(2), 'v2');
       map.set(new NumberKindModel(2.0), 'v2.0');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: [NumberKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: [NumberKindModel, 'string'] });
       expect(encoded).not().assertContain('"0.0":');
       expect(encoded).not().assertContain('"-0.0":');
       // 检查"0"键只出现一次
@@ -1989,7 +1989,7 @@ export default function BuiltInSerializerTest() {
       // 检查包含"2":"v2"或者"2":"v2.0"中的一个
       expect(encoded.includes('"2":"v2"') || encoded.includes('"2":"v2.0"')).assertEqual(true);
 
-      const decoded = TJSON.decodeFromString<HashMap<NumberKindModel, string>>(
+      const decoded = TJSON.fromString<HashMap<NumberKindModel, string>>(
         encoded, { classKey: 'HashMap', genericTypes: [NumberKindModel, 'string'] });
       expect(decoded.length).assertEqual(3);
       decoded.forEach((value, key) => {
@@ -2018,7 +2018,7 @@ export default function BuiltInSerializerTest() {
       map.set('1', 'value1');
       map.set('2', 'value2');
       map.set('3', 'value3');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: ['string', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: ['string', 'string'] });
       expect(encoded).assertContain('"key1":"value1"');
       expect(encoded).assertContain('"key2":"value2"');
       expect(encoded).assertContain('"key3":"value3"');
@@ -2026,7 +2026,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"2":"value2"');
       expect(encoded).assertContain('"3":"value3"');
 
-      const decoded = TJSON.decodeFromString<HashMap<string, string>>(encoded,
+      const decoded = TJSON.fromString<HashMap<string, string>>(encoded,
         { classKey: 'HashMap', genericTypes: ['string', 'string'] });
       expect(decoded.get('key1')).assertEqual('value1');
       expect(decoded.get('key2')).assertEqual('value2');
@@ -2039,7 +2039,7 @@ export default function BuiltInSerializerTest() {
     it('decodeHashMap_withInvalidStringKey', 0, () => {
       const encoded1 = '{abc:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<HashMap<string, string>>(
+        const decoded1 = TJSON.fromString<HashMap<string, string>>(
           encoded1, { classKey: 'HashMap', genericTypes: ['string', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -2055,7 +2055,7 @@ export default function BuiltInSerializerTest() {
       map.set(new StringKindModel('bad'), 'v_bad');
       map.set(new StringKindModel('god'), 'v_god');
       map.set(new StringKindModel('good'), 'v_good_2');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: [StringKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: [StringKindModel, 'string'] });
       // 检查"good"键只出现一次
       expect((encoded.match(/"good":/g) || []).length).assertEqual(1);
       // 检查包含"good":"v_good"或者"good":"v_good_2"中的一个
@@ -2063,7 +2063,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"bad":"v_bad"');
       expect(encoded).assertContain('"god":"v_god"');
 
-      const decoded = TJSON.decodeFromString<HashMap<StringKindModel, string>>(
+      const decoded = TJSON.fromString<HashMap<StringKindModel, string>>(
         encoded, { classKey: 'HashMap', genericTypes: [StringKindModel, 'string'] });
       expect(decoded.length).assertEqual(3);
       decoded.forEach((value, key) => {
@@ -2091,7 +2091,7 @@ export default function BuiltInSerializerTest() {
       map.set(0n, '0n_value');
       map.set(1n, '1n_value');
       map.set(2n, '2n_value');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: ['bigint', 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: ['bigint', 'string'] });
       expect(encoded).assertContain('"-1":"-1n_value"');
       expect(encoded).not().assertContain('"-0"');
       // 检查"0"键只出现一次
@@ -2101,7 +2101,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"1":"1n_value"');
       expect(encoded).assertContain('"2":"2n_value"');
 
-      const decoded = TJSON.decodeFromString<HashMap<bigint, string>>(
+      const decoded = TJSON.fromString<HashMap<bigint, string>>(
         encoded, { classKey: 'HashMap', genericTypes: ['bigint', 'string'] });
       expect(decoded.get(-1n)).assertEqual('-1n_value');
       expect(decoded.get(-0n) === '-0n_value' || decoded.get(-0n) === '0n_value').assertEqual(true);
@@ -2113,7 +2113,7 @@ export default function BuiltInSerializerTest() {
     it('decodeHashMap_withInvalidBigintKey', 0, () => {
       const encoded1 = '{123:"value"}';
       try {
-        const decoded1 = TJSON.decodeFromString<HashMap<bigint, string>>(
+        const decoded1 = TJSON.fromString<HashMap<bigint, string>>(
           encoded1, { classKey: 'HashMap', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -2124,7 +2124,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded2 = '{"123n":"value"}';
       try {
-        const decoded2 = TJSON.decodeFromString<HashMap<bigint, string>>(
+        const decoded2 = TJSON.fromString<HashMap<bigint, string>>(
           encoded2, { classKey: 'HashMap', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -2136,7 +2136,7 @@ export default function BuiltInSerializerTest() {
 
       const encoded3 = '{"abc":"value"}';
       try {
-        const decoded3 = TJSON.decodeFromString<HashMap<bigint, string>>(
+        const decoded3 = TJSON.fromString<HashMap<bigint, string>>(
           encoded3, { classKey: 'HashMap', genericTypes: ['bigint', 'string'] });
         expect().assertFail();
       } catch (e) {
@@ -2153,7 +2153,7 @@ export default function BuiltInSerializerTest() {
       map.set(new BigintKindModel(12n), 'v12');
       map.set(new BigintKindModel(123n), 'v123');
       map.set(new BigintKindModel(1n), 'v1_2');
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: [BigintKindModel, 'string'] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: [BigintKindModel, 'string'] });
       // 检查"1"键只出现一次
       expect((encoded.match(/"1":/g) || []).length).assertEqual(1);
       // 检查包含"1":"v1"或者"1":"v1_2"中的一个
@@ -2161,7 +2161,7 @@ export default function BuiltInSerializerTest() {
       expect(encoded).assertContain('"12":"v12"');
       expect(encoded).assertContain('"123":"v123"');
 
-      const decoded = TJSON.decodeFromString<HashMap<BigintKindModel, string>>(
+      const decoded = TJSON.fromString<HashMap<BigintKindModel, string>>(
         encoded, { classKey: 'HashMap', genericTypes: [BigintKindModel, 'string'] });
       expect(decoded.length).assertEqual(3);
       decoded.forEach((value, key) => {
@@ -2188,13 +2188,13 @@ export default function BuiltInSerializerTest() {
       map.set('1', new Trophy('Trophy1'));
       map.set('2', new Trophy('Trophy2'));
       map.set('3', new Trophy('Trophy3'));
-      const encoded = TJSON.encodeToString(map, { classKey: 'HashMap', genericTypes: ['string', Trophy] });
+      const encoded = TJSON.toString(map, { classKey: 'HashMap', genericTypes: ['string', Trophy] });
       expect(encoded).assertContain('"0":{"name":"Trophy0"}');
       expect(encoded).assertContain('"1":{"name":"Trophy1"}');
       expect(encoded).assertContain('"2":{"name":"Trophy2"}');
       expect(encoded).assertContain('"3":{"name":"Trophy3"}');
 
-      const decoded = TJSON.decodeFromString<HashMap<string, Trophy>>(
+      const decoded = TJSON.fromString<HashMap<string, Trophy>>(
         encoded, { classKey: 'HashMap', genericTypes: ['string', Trophy] });
       expect(decoded.get('0')?.name).assertEqual('Trophy0');
       expect(decoded.get('1')?.name).assertEqual('Trophy1');
@@ -2212,12 +2212,12 @@ export default function BuiltInSerializerTest() {
         });
         const hashSetTypeKey: TypeKey = { classKey: 'HashSet', genericTypes: [testCase.elementTypeKey] };
 
-        const encoded = TJSON.encodeToString<HashSet<ESObject>>(toEncodeHashSet, hashSetTypeKey);
+        const encoded = TJSON.toString<HashSet<ESObject>>(toEncodeHashSet, hashSetTypeKey);
         testCase.encodedOccurrences.forEach(occurrence => {
           expect((encoded.match(occurrence.keyword) || []).length).assertEqual(occurrence.times);
         });
 
-        const decoded: HashSet<ESObject> = TJSON.decodeFromString<HashSet<ESObject>>(encoded, hashSetTypeKey);
+        const decoded: HashSet<ESObject> = TJSON.fromString<HashSet<ESObject>>(encoded, hashSetTypeKey);
         expect(decoded.length).assertDeepEquals(testCase.decodedElementsCount);
       });
     });
@@ -2236,10 +2236,10 @@ export default function BuiltInSerializerTest() {
           expectedDecoded.add(element);
         });
 
-        const encoded = TJSON.encodeToString<List<ESObject>>(toEncodeList, listTypeKey);
+        const encoded = TJSON.toString<List<ESObject>>(toEncodeList, listTypeKey);
         expect(encoded).assertEqual(testCase.encoded);
 
-        const decoded: List<ESObject> = TJSON.decodeFromString<List<ESObject>>(encoded, listTypeKey);
+        const decoded: List<ESObject> = TJSON.fromString<List<ESObject>>(encoded, listTypeKey);
         expect(decoded).assertDeepEquals(expectedDecoded);
       });
     });

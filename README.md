@@ -1,18 +1,18 @@
-# TurboTrans
+# TurboTransJSON
 
-TurboTrans 作为高性能序列化解决方案，为开发者提供了功能完备、性能高效的序列化框架。
+TurboTransJSON 作为高性能 JSON 序列化解决方案，为开发者提供了功能完备、性能高效的序列化框架。
 
 ## 特性
 
 - 支持简单类型序列化
 - 支持数组、Map、Set序列化
 - 支持嵌套类型、泛型、多态、联合类型
-- 注解参数支持覆盖类和属性名称、强制默认属性、忽略某个属性
-- 支持sendable
+- 支持通过装饰器覆盖类和属性名称、将某个属性设为必须验证、忽略某个属性
+- 支持Sendable
 - 支持状态变量V2
 - 支持自定义序列化器
-- 支持流式数据解析
-- 支持JSONNode懒加载
+- 支持大文件解析
+- 支持JsonNode懒加载
 
 ## 依赖系统版本
 
@@ -68,11 +68,23 @@ export default {
 }
 ```
 
+#### 同步模块配置
+
+配置插件后，建议执行同步任务以确保模块配置正确：
+
+```shell
+hvigorw jsonSync
+```
+
+该命令会扫描项目中使用 `@Serializable` 注解的模块，自动配置 `build-profile.json5` 文件并生成序列化器代码。
+
 ### 3. 标记序列化类
 
 为需要序列化的类添加 `@Serializable` 装饰器：
 
 ```extendtypescript
+import { Serializable } from '@hadss/turbo-trans-core';
+
 @Serializable()
 export class Person {
   public gender: boolean;
@@ -89,15 +101,15 @@ export class Person {
 
 ### 4. 使用TJSON进行序列化操作
 
-框架提供TJSON静态类实现序列化功能：
+框架提供TJSON默认实例实现序列化功能：
 
 ```extendtypescript
 import { TJSON } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  encodeToString(): string {
+  toString(): string {
     const person = new Person(true, 28, 'Member 1');
-    const personStr = TJSON.encodeToString(person, Person);
+    const personStr = TJSON.toString(person, Person);
     return personStr;
   }
 }
@@ -109,10 +121,10 @@ class UserSerialization {
 import { ITJSON, json } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  encodeToString(): string {
+  toString(): string {
     const person = new Person(true, 28, 'Member 1');
-    const TJSON: ITJSON = json();
-    const personStr = TJSON.encodeToString(person, Person);
+    const myJSON: ITJSON = json();
+    const personStr = myJSON.toString(person, Person);
     return personStr;
   }
 }
@@ -120,15 +132,15 @@ class UserSerialization {
 
 ### 5. 使用TJSON进行反序列化操作
 
-框架提供TJSON静态类实现反序列化功能：
+框架提供TJSON默认实例实现反序列化功能：
 
 ```extendtypescript
 import { TJSON } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  decodeFromString(): Person {
+  fromString(): Person {
     const personStr = `{"gender":true,"age":30,"name":"jim"}`;
-    const person = TJSON.decodeFromString<Person>(personStr, Person);
+    const person = TJSON.fromString<Person>(personStr, Person);
     return person;
   }
 }
@@ -140,16 +152,16 @@ class UserSerialization {
 import { ITJSON, json } from '@hadss/turbo-trans-json';
 
 class UserSerialization {
-  decodeFromString(): Person {
+  fromString(): Person {
     const personStr = `{"gender":true,"age":30,"name":"jim"}`;
-    const TJSON: ITJSON = json();
-    const person = TJSON.decodeFromString<Person>(personStr, Person);
+    const myJSON: ITJSON = json();
+    const person = myJSON.fromString<Person>(personStr, Person);
     return person;
   }
 }
 ```
 
-### 6. 使用注解属性进行配置
+### 6. 使用装饰器进行配置
 
 #### @SerialName 自定义字段名
 
@@ -166,18 +178,18 @@ export class Person {
 }
 ```
 
-使用该注解后，序列化时，JSON字符串中'user_age'的值会转换成 person age属性的值；反序列化时，age的属性会转成JSON字符串中'user_age'属性。
+使用该装饰器后，序列化时，JSON字符串中'user_age'的值会转换成age属性的值；反序列化时，age的属性会转成JSON字符串中'user_age'属性。
 
 #### @Required 必须验证的字段
 
-使用 `@Required` 标签之后，在反序列化时会检验该属性是否存在，不存在会抛出异常：
+使用 `@Required` 装饰器之后，在反序列化时会检验该属性是否存在，不存在时会抛出异常，即使该属性存在默认值：
 
 ```typescript
 @Serializable()
 export class Person {
   public gender: boolean;
   @Required()
-  public age: number;
+  public age: number = 18;
   @Required()
   public name: string;
 }
@@ -185,7 +197,7 @@ export class Person {
 
 #### @Transient 排除字段
 
-使用 `@Transient` 标签之后，不会对该属性进行序列化：
+使用 `@Transient` 装饰器之后，不会对该属性进行序列化和反序列化，该装饰器要求对应的属性必须要有默认值：
 
 ```typescript
 @Serializable()
@@ -198,59 +210,24 @@ export class Person {
 }
 ```
 
-## 反序列化模式
-
-为解决反序列化时的性能开销，针对可序列化类在编译期提供性能模式和严格模式两种类型，该模式通过以下两种方式指定，未配置时默认采用性能模式：
-
-1. 序列化插件配置，参考[插件基础配置](docs/PluginConfig.md#41-基础配置)，通过 `deserializationMode` 参数配置
-2. 序列化注解配置，参考[序列化注解 @Serializable](docs/Reference.md#序列化注解-serializable)，通过 `deserializationMode` 参数配置
-
-序列化插件提供严格模式和性能模式两种模板，通过上述配置，影响编译期间序列化类的模版生成；间接影响JSON字符串的反序列化过程。
-
-### 严格模式
-
-在严格模式下，会严格校验JSON字符串和反序列化类的属性对应关系：
-
-- 当序列化数据中的字段在反序列化类中不存在时，反序列化过程中会抛出异常，错误信息如下：
-
-```shell
-code: 1501
-message: 'Encounter unknown property `%s` when deserialize `%s`.'
-```
-
-针对严格模式下可能出现的上述异常，通过设置初始化 `json` 对象配置 `ignoreUnkownKeys` 为 `true` 处理，参考[TJSON序列化参数配置](docs/Reference.md#tjsonoptions)
-
-- 当反序列化类定义的非空且不存在默认值的属性，在序列化数据中不存在时，反序列化过程中也会抛出异常，错误信息如下：
-
-```shell
-code: 1502
-message: 'Missing required properties `%s` when deserialize `%s`.'
-```
-
-该异常无法通过其它手段消除，建议在定义可序列化类时，根据实际数据定义属性是否可空。
-
-### 性能模式
-
-性能模式下，在反序列化过程中，不会校验序列化数据和序列化类中属性的一一对应关系，会通过遍历序列化类的属性方式，取序列化数据中对应数据，当取出数据为空时，采用类中定义的默认值。
-
 ## API参考
 
-[查看详情](docs/Reference.md)
+[查看详情](https://gitcode.com/openharmony-sig/turbo_trans/wiki/API-Reference.md)
 
 ## 插件使用说明
 
-[查看详情](docs/PluginConfig.md)
+[查看详情](TurboTransJSONPlugin/README.md)
 
 ## FAQ
 
 ## Sample参考
 
-- 开发者可以参考使用 [TurboTransSample](TurboTransSample) 的代码
+开发者可以参考使用 [TurboTransSample](https://gitcode.com/openharmony-sig/turbo_trans/tree/master/TurboTransSample) 的代码
 
 ## 贡献代码
 
-使用过程中发现任何问题都可以提 [Issue]，当然，也非常欢迎发 [PullRequest] 共建。
+使用过程中发现任何问题都可以提 [Issue](https://gitcode.com/openharmony-sig/turbo_trans/issues)，当然，也非常欢迎发 [PullRequest](https://gitcode.com/openharmony-sig/turbo_trans/pulls) 共建。
 
 ## 开源协议
 
-本项目基于 [Apache License 2.0]，请自由地享受和参与开源。
+本项目基于 [Apache License 2.0](https://gitcode.com/openharmony-sig/turbo_trans/blob/master/LICENSE)，请自由地享受和参与开源。

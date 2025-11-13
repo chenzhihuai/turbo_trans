@@ -59,7 +59,7 @@ export interface ITJSON {
    * @throws { SerializationError } 1401 - Cannot process with any member of the union type
    * during serialization or deserialization.
    */
-  encodeToString<T>(value: T, typeKey?: TypeKey): string;
+  toString<T>(value: T, typeKey?: TypeKey): string;
 
   /**
    * Serializes an object to an ArrayBuffer using the serializer associated with the specified `typeKey`.
@@ -87,7 +87,7 @@ export interface ITJSON {
    * @throws { SerializationError } 1401 - Cannot process with any member of the union type
    * during serialization or deserialization.
    */
-  encodeToBuffer<T>(value: T, typeKey?: TypeKey): ArrayBuffer;
+  toBuffer<T>(value: T, typeKey?: TypeKey): ArrayBuffer;
 
   /**
    * Deserializes an object from a JSON string using the serializer associated with the specified `typeKey`.
@@ -129,7 +129,7 @@ export interface ITJSON {
    * @throws { SerializationError } 1502 - Required property is not found in serialized data
    * during deserialization in `strict` mode.
    */
-  decodeFromString<T>(jsonString: string, typeKey: TypeKey): T;
+  fromString<T>(jsonString: string, typeKey: TypeKey): T;
 
   /**
    * Deserializes an object from a JSON ArrayBuffer using the serializer associated with the specified `typeKey`.
@@ -171,7 +171,7 @@ export interface ITJSON {
    * @throws { SerializationError } 1502 - Required property is not found in serialized data
    * during deserialization in `strict` mode.
    */
-  decodeFromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T;
+  fromBuffer<T>(buffer: ArrayBuffer, typeKey: TypeKey): T;
 
   /**
    * Deserializes an object from a JSON ArrayBuffer using the serializer associated with the specified `typeKey`.
@@ -213,7 +213,7 @@ export interface ITJSON {
    * @throws { SerializationError } 1502 - Required property is not found in serialized data
    * during deserialization in `strict` mode.
    */
-  decodeFromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T>;
+  fromBufferAsync<T>(buffer: ArrayBuffer, typeKey: TypeKey): Promise<T>;
 
   /**
    * Deserializes a JsonNode from a JSON string.
@@ -222,7 +222,7 @@ export interface ITJSON {
    * @returns { JsonNode } The deserialized JsonNode.
    * @throws { SerializationError } 1000 - Internal Error.
    */
-  decodeToJsonNodeFromString(jsonString: string): JsonNode;
+  toJsonNodeFromString(jsonString: string): JsonNode;
 
   /**
    * Deserializes a JsonNode from a JSON ArrayBuffer.
@@ -231,7 +231,7 @@ export interface ITJSON {
    * @returns { JsonNode } The deserialized JsonNode.
    * @throws { SerializationError } 1000 - Internal Error.
    */
-  decodeToJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode;
+  toJsonNodeFromBuffer(buffer: ArrayBuffer): JsonNode;
 
   /**
    * Deserializes an object from a JsonNode.
@@ -274,7 +274,7 @@ export interface ITJSON {
    * during deserialization in `strict` mode.
    * @throws { SerializationError } 1700 - Method cannot be used because of an invalid JsonNode type.
    */
-  decodeFromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T;
+  fromJsonNode<T>(jsonNode: JsonNode, typeKey: TypeKey): T;
 
   /**
    * Converts a generated sendable version class object into its original class object.

@@ -30,9 +30,9 @@ export default function ContainingSendablePropertyTest() {
       const sourceTier2 = new Tier2('Tier2'); // This is a sendable object.
       const sourceTier1 = new Tier1('Tier1', sourceTier2); // This is a sendable object.
       const source = new Tier0('Tier0', sourceTier1); // This is generate-sendable object.
-      const encoded = tjson.encodeToString(source);
+      const encoded = tjson.toString(source);
 
-      const decoded = tjson.decodeFromString<Tier0>(encoded, Tier0);
+      const decoded = tjson.fromString<Tier0>(encoded, Tier0);
       expect(decoded.name).assertEqual('Tier0');
       expect(decoded.tier1.name).assertEqual('Tier1');
       expect(decoded.tier1.tier2.name).assertEqual('Tier2');
@@ -42,10 +42,10 @@ export default function ContainingSendablePropertyTest() {
       const sourceTier2 = new Tier2('Tier2'); // This is a sendable object.
       const sourceTier1 = new Tier1('Tier1', sourceTier2); // This is a sendable object.
       const source = new WillBeSendableGenericPropertyHolder<Tier1>(sourceTier1); // This is generate-sendable object.
-      const encoded = tjson.encodeToString<WillBeSendableGenericPropertyHolder<Tier1>>(
+      const encoded = tjson.toString<WillBeSendableGenericPropertyHolder<Tier1>>(
         source, { classKey: WillBeSendableGenericPropertyHolder, genericTypes: [Tier1] });
 
-      const decoded = tjson.decodeFromString<WillBeSendableGenericPropertyHolder<Tier1>>(
+      const decoded = tjson.fromString<WillBeSendableGenericPropertyHolder<Tier1>>(
         encoded, { classKey: WillBeSendableGenericPropertyHolder, genericTypes: [Tier1] });
       expect(decoded.prop.name).assertEqual('Tier1');
       expect(decoded.prop.tier2.name).assertEqual('Tier2');

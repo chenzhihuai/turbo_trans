@@ -44,7 +44,6 @@ typedef enum JsonErrorCode {
     NO_YYJSON_ERROR_JSON_STR_INVALID = 30,  // 2030
     NO_YYJSON_ERROR_PARAM_INVALID = 31,     // 2031
     NO_YYJSON_ERROR_MEMORY_FAILED = 32,     // 2032
-    CROSS_THREAD_OBJECT_NOT_FOUND = 33,     // 2033
     //*************---no yyjson error code end---*************************//
 
     //*************---yyjson error code begin---*************************//
@@ -83,8 +82,7 @@ inline const std::unordered_map<size_t, const char*> NapiErrorMessages = {
     {napi_destroy_ark_runtime_env_not_exist, "Environment does not exist for destruction."},
     {NAPI_PARAM_NUMBER_ERROR, "Native input param number error."},
     {NAPI_PARAM_TYPE_ERROR, "Expected param type error."},
-    {NAPI_INVALID_RAW_STR, "The error occurs when parsing a raw string that represents a number."},
-    {CROSS_THREAD_OBJECT_NOT_FOUND, "Cross thread object not found in the map. The category or key may not exist."}
+    {NAPI_INVALID_RAW_STR, "The error occurs when parsing a raw string that represents a number."}
 };
 
 inline const std::unordered_map<size_t, const char*> BoundCheckErrorMessages = {

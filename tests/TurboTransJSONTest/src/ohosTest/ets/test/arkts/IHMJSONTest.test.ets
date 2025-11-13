@@ -15,8 +15,9 @@
 
 import { TJSON } from '@hadss/turbo-trans-json';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
-import { CustomGeo } from 'turbotransjsontest/ets/model/JsonFileModel/china/CustomGeo';
+import { CustomGeo, loadSharedRawFileToArrayBuffer } from 'performancetestsharedstuff';
 import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
+import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 declare class ArkTools {
   static hintGC(): void;
@@ -44,11 +45,11 @@ export default function ITJSONTest() {
       // This API supports only one parameter: clear action function.
     });
 
-    it('decodeFromBufferTest', TestType.FUNCTION, () => {
+    it('fromBufferTest', TestType.FUNCTION, () => {
       const fileName = 'china.json';
-      const buffer = loadDataToArrayBuffer(fileName);
+      const buffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, fileName);
 
-      let decoded = TJSON.decodeFromBuffer<CustomGeo>(buffer, CustomGeo);
+      let decoded = TJSON.fromBuffer<CustomGeo>(buffer, CustomGeo);
 
       const china = decoded!;
       expect(china.type).assertEqual('FeatureCollection');
@@ -71,11 +72,11 @@ export default function ITJSONTest() {
       ArkTools.hintGC();
     });
 
-    it('decodeFromBufferAsyncTest', TestType.FUNCTION, async () => {
+    it('fromBufferAsyncTest', TestType.FUNCTION, async () => {
       const fileName = 'china.json';
-      const buffer = loadDataToArrayBuffer(fileName);
+      const buffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, fileName);
 
-      let decoded = await TJSON.decodeFromBufferAsync<CustomGeo>(buffer, CustomGeo);
+      let decoded = await TJSON.fromBufferAsync<CustomGeo>(buffer, CustomGeo);
 
       const china = decoded!;
       expect(china.type).assertEqual('FeatureCollection');
@@ -98,12 +99,12 @@ export default function ITJSONTest() {
       ArkTools.hintGC();
     });
 
-    it('decodeFromJsonNodeTest', TestType.FUNCTION, () => {
+    it('fromJsonNodeTest', TestType.FUNCTION, () => {
       const fileName = 'china.json';
-      const buffer = loadDataToArrayBuffer(fileName);
+      const buffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, fileName);
 
-      let jsonNode = TJSON.decodeToJsonNodeFromBuffer(buffer);
-      let decoded = TJSON.decodeFromJsonNode<CustomGeo>(jsonNode, CustomGeo);
+      let jsonNode = TJSON.toJsonNodeFromBuffer(buffer);
+      let decoded = TJSON.fromJsonNode<CustomGeo>(jsonNode, CustomGeo);
 
       const china = decoded!;
       expect(china.type).assertEqual('FeatureCollection');

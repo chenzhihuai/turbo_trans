@@ -23,15 +23,14 @@ import {
   stringify,
   stringifyToBuffer,
   stringifyToBufferWithOptions,
-  stringifyWithOptions,
-  setCrossThreadObject,
-  getCrossThreadObject
+  stringifyWithOptions
 } from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import buffer from '@ohos.buffer';
 import util from '@ohos.util';
 import { InternalConstants } from '@hadss/turbo-trans-core';
-import { loadDataToArrayBuffer, loadDataToString } from '../../utils/DataLoaderUtil';
-import taskpool from '@ohos.taskpool';
+import { testDelegatorContext } from '../../utils/TestDelegatorContext';
+import { loadSharedRawFileToArrayBuffer, loadSharedRawFileToString } from 'performancetestsharedstuff';
+import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
 
 function loadErrorData(): ArrayBuffer {
   const buf = buffer.from('{"a":}', 'utf-8');
@@ -46,12 +45,6 @@ function convertStringToArrayBuffer(str: string): ArrayBuffer {
 function convertArrayBufferToString(buffer: ArrayBuffer): string {
   let decoder = util.TextDecoder.create('utf-8');
   return decoder.decodeToString(new Uint8Array(buffer));
-}
-
-@Concurrent
-export function testCrossThreadObject(category: string, key: string): string {
-  let crossThreadObject: ESObject = getCrossThreadObject(category, key);
-  return crossThreadObject;
 }
 
 export default function SerializationTest() {
@@ -484,7 +477,7 @@ export default function SerializationTest() {
      * 测试：parseInc
      */
     it('ParseIncTest', TestType.FUNCTION, () => {
-      let json = loadDataToArrayBuffer('small.json');
+      let json = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'small.json');
       let res: ESObject = parseInc(json);
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
@@ -512,7 +505,7 @@ export default function SerializationTest() {
      * 测试：parseIncAsync
      */
     it('parseIncAsync', TestType.FUNCTION, async () => {
-      let json = loadDataToArrayBuffer('small.json');
+      let json = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'small.json');
       let res: ESObject = await parseIncAsync(json);
       expect(res['v0000']).assertEqual("2001-07-01 01:02:03");
       expect(res['v0001']).assertEqual(420910.191);
@@ -587,7 +580,7 @@ export default function SerializationTest() {
       let buffer: ArrayBuffer;
 
       // 目标测试数据：成功
-      let json = loadDataToString('twitter.json');
+      let json = loadSharedRawFileToString(testDelegatorContext, 'twitter.json');
       let res: ESObject = parse(json);
       let str = stringify(res['statuses'][1]);
       buffer = stringifyToBuffer(res['statuses'][1]);
@@ -966,60 +959,6 @@ export default function SerializationTest() {
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('The error occurs when parsing a raw string that represents a number.');
-      }
-    });
-
-    /**
-     * test: cross thread object
-     */
-    it('CrossThreadObjectTest', TestType.FUNCTION, async () => {
-      let category = 'category1';
-      let key = 'key1';
-      let wrongCategory = 'category2';
-      let wrongKey = 'key2';
-
-      let crossThreadObject: Record<string, ESObject> = {};
-      crossThreadObject['abc'] = 'cross thread object';
-
-      setCrossThreadObject(category, key, crossThreadObject);
-
-      let res: ESObject;
-      // single thread
-      res = getCrossThreadObject(category, key);
-      expect(res['abc']).assertEqual('cross thread object');
-
-      try {
-        res = getCrossThreadObject(category, wrongKey);
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('Cross thread object not found in the map. The category or key may not exist.');
-      }
-
-      try {
-        res = getCrossThreadObject(wrongCategory, key);
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('Cross thread object not found in the map. The category or key may not exist.');
-      }
-
-      // multi thread
-      res = await taskpool.execute(testCrossThreadObject, category, key);
-      expect(res['abc']).assertEqual('cross thread object');
-
-      try {
-        res = await taskpool.execute(testCrossThreadObject, category, wrongKey);
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message)
-          .assertEqual('Error: Cross thread object not found in the map. The category or key may not exist.');
-      }
-
-      try {
-        res = await taskpool.execute(testCrossThreadObject, wrongCategory, key);
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message)
-          .assertEqual('Error: Cross thread object not found in the map. The category or key may not exist.');
       }
     });
   });

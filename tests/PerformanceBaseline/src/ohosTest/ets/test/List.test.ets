@@ -13,10 +13,8 @@
  * limitations under the License.
  */
 
-import MemoryTest from './Memory.test';
 import PerformanceTest from './Performance.test';
 
 export default function testsuite() {
   PerformanceTest();
-  MemoryTest();
 }

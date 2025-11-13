@@ -79,7 +79,7 @@ export class ClassAnalyzer {
     const ownProperties = this.analyzeOwnProperties(classDecl, constructorParams, generics.parameters);
 
     // 属性分类
-    const propertyClassification = this.classifyProperties(ownProperties, inheritance);
+    const propertyClassification = this.classifyProperties(ownProperties, inheritance, generics.parameters);
 
     return {
       className,
@@ -119,7 +119,7 @@ export class ClassAnalyzer {
     const ownProperties = this.analyzeOwnProperties(interfaceDecl, [], generics.parameters);
 
     // 属性分类
-    const propertyClassification = this.classifyProperties(ownProperties, inheritance);
+    const propertyClassification = this.classifyProperties(ownProperties, inheritance, generics.parameters);
 
     return {
       className: interfaceName,
@@ -358,11 +358,13 @@ export class ClassAnalyzer {
    * 对属性进行分类，区分继承属性、重写属性和自有属性
    * @param ownProperties 自有属性数组
    * @param inheritance 继承信息
+   * @param currentClassGenericParams 当前类的泛型参数列表
    * @returns 分类后的属性对象
    */
   private static classifyProperties(
     ownProperties: PropertyAnalysis[],
-    inheritance: InheritanceInfo
+    inheritance: InheritanceInfo,
+    currentClassGenericParams: string[] = []
   ): {
     inheritedProperties: PropertyAnalysis[];
     overriddenProperties: PropertyAnalysis[];
@@ -380,7 +382,8 @@ export class ClassAnalyzer {
     // 递归收集所有祖先属性 - 传递泛型参数进行替换
     const allAncestorProperties = this.collectAllAncestorProperties(
       inheritance.baseClassAnalysis,
-      inheritance.genericTypeArguments || [] // 传递子类指定的泛型参数
+      inheritance.genericTypeArguments || [], // 传递子类指定的泛型参数
+      currentClassGenericParams // 传递当前类的泛型参数列表
     );
 
     // 构建自有属性名称集合，用于快速查找重写
@@ -415,11 +418,13 @@ export class ClassAnalyzer {
    * 递归收集所有祖先类的属性，并进行泛型替换
    * @param classAnalysis 类分析结果
    * @param childGenericArguments 子类泛型参数
+   * @param currentClassGenericParams 当前类的泛型参数列表
    * @returns 所有祖先属性数组
    */
   private static collectAllAncestorProperties(
     classAnalysis: ClassAnalysis | InterfaceAnalysis,
-    childGenericArguments: TypeNode[] = []
+    childGenericArguments: TypeNode[] = [],
+    currentClassGenericParams: string[] = []
   ): PropertyAnalysis[] {
     const allProperties: PropertyAnalysis[] = [];
 
@@ -429,7 +434,7 @@ export class ClassAnalyzer {
 
     // 2. 对父类自有属性进行泛型替换
     const substitutedProperties = classAnalysis.ownProperties.map((property) =>
-      GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping)
+      GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping, currentClassGenericParams)
     );
 
     allProperties.push(...substitutedProperties);
@@ -438,7 +443,8 @@ export class ClassAnalyzer {
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
       const ancestorProperties = this.collectAllAncestorProperties(
         classAnalysis.inheritance.baseClassAnalysis,
-        classAnalysis.inheritance.genericTypeArguments || [] // 传递当前层的泛型参数
+        classAnalysis.inheritance.genericTypeArguments || [], // 传递当前层的泛型参数
+        currentClassGenericParams // 保持传递当前类的泛型参数
       );
       allProperties.push(...ancestorProperties);
     }
@@ -494,13 +500,25 @@ export class ClassAnalyzer {
     type.isOptional = prop.hasQuestionToken();
 
     const constructorParam = constructorParams.find((param) => param.name === name);
+
+    // 计算构造函数参数的可选性（用于后续验证）
     const isParamOptional = constructorParam
-      ? constructorParam.isOptional || constructorParam.defaultValue !== undefined
+      ? constructorParam.isOptional ||
+        constructorParam.defaultValue !== undefined ||
+        this.hasUndefinedInUnion(constructorParam.type)
       : true;
 
-    let isMust = decorators?.isRequired || !this.isOptional(prop, defaultValue, type);
+    let isMust: boolean;
     if (constructorParam) {
-      isMust = isParamOptional ? isMust : true;
+      // 属性在构造函数参数中，以构造函数参数的必要性为准
+      // 构造函数参数可选的条件：
+      // 1. 有显式的?标记（isOptional为true）
+      // 2. 有默认值
+      // 3. 类型字符串中包含undefined作为联合类型成员
+      isMust = !isParamOptional;
+    } else {
+      // 属性不在构造函数中，判断属性本身的必要性
+      isMust = decorators?.isRequired || !this.isOptional(prop, defaultValue, type);
     }
 
     // @Transient 属性的构造函数参数验证
@@ -683,6 +701,64 @@ export class ClassAnalyzer {
     }
 
     return undefined;
+  }
+
+  /**
+   * 检查类型字符串是否包含undefined作为联合类型成员
+   * @param typeText 类型字符串
+   * @returns 是否包含undefined作为联合类型成员
+   */
+  private static hasUndefinedInUnion(typeText: string): boolean {
+    // 移除所有空白字符
+    const normalized = typeText.replace(/\s/g, '');
+
+    // 如果类型字符串本身就是undefined
+    if (normalized === 'undefined') {
+      return true;
+    }
+
+    // 分割联合类型，但要考虑泛型中的嵌套
+    const parts = this.splitUnionType(normalized);
+
+    // 检查是否有部分恰好是undefined
+    return parts.some(part => part === 'undefined');
+  }
+
+  /**
+   * 分割联合类型，考虑泛型、数组、括号等嵌套结构
+   * @param typeText 标准化后的类型字符串（无空格）
+   * @returns 联合类型的各个部分
+   */
+  private static splitUnionType(typeText: string): string[] {
+    const parts: string[] = [];
+    let current = '';
+    let depth = 0; // 跟踪<>、[]、()的嵌套深度
+
+    for (let i = 0; i < typeText.length; i++) {
+      const char = typeText[i];
+
+      if (char === '<' || char === '[' || char === '(') {
+        depth++;
+        current += char;
+      } else if (char === '>' || char === ']' || char === ')') {
+        depth--;
+        current += char;
+      } else if (char === '|' && depth === 0) {
+        // 只在顶层分割联合类型
+        if (current) {
+          parts.push(current);
+          current = '';
+        }
+      } else {
+        current += char;
+      }
+    }
+
+    if (current) {
+      parts.push(current);
+    }
+
+    return parts;
   }
 
   /**

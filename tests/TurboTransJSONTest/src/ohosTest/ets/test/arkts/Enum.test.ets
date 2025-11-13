@@ -22,15 +22,15 @@ export default function EnumTest() {
       const hmjson = TJSON;
 
       const enumOwner1 = new EnumOwner(Habit.HAVE_FUN, Sport.FOOTBALL);
-      const encoded1 = hmjson.encodeToString(enumOwner1);
+      const encoded1 = hmjson.toString(enumOwner1);
       expect(encoded1).assertEqual('{"habit":"HAVE_FUN","sport":"FOOTBALL"}');
 
       const enumOwner2 = new EnumOwner(Habit.READING, Sport.BASKETBALL);
-      const encoded2 = hmjson.encodeToString(enumOwner2);
+      const encoded2 = hmjson.toString(enumOwner2);
       expect(encoded2).assertEqual('{"habit":"READING","sport":"BASKETBALL"}');
 
       const enumOwner3 = new EnumOwner(Habit.SPORT, Sport.TENNIS);
-      const encoded3 = hmjson.encodeToString(enumOwner3);
+      const encoded3 = hmjson.toString(enumOwner3);
       expect(encoded3).assertEqual('{"habit":"SPORT","sport":"TENNIS"}');
     });
 
@@ -38,17 +38,17 @@ export default function EnumTest() {
       const hmjson = TJSON;
 
       const decoded1 = '{"habit":"HAVE_FUN","sport":"FOOTBALL"}';
-      const enumOwner1 = hmjson.decodeFromString<EnumOwner>(decoded1, EnumOwner);
+      const enumOwner1 = hmjson.fromString<EnumOwner>(decoded1, EnumOwner);
       expect(enumOwner1.habit).assertEqual(Habit.HAVE_FUN);
       expect(enumOwner1.sport).assertEqual(Sport.FOOTBALL);
 
       const decoded2 = '{"habit":"READING","sport":"BASKETBALL"}';
-      const enumOwner2 = hmjson.decodeFromString<EnumOwner>(decoded2, EnumOwner);
+      const enumOwner2 = hmjson.fromString<EnumOwner>(decoded2, EnumOwner);
       expect(enumOwner2.habit).assertEqual(Habit.READING);
       expect(enumOwner2.sport).assertEqual(Sport.BASKETBALL);
 
       const decoded3 = '{"habit":"SPORT","sport":"TENNIS"}';
-      const enumOwner3 = hmjson.decodeFromString<EnumOwner>(decoded3, EnumOwner);
+      const enumOwner3 = hmjson.fromString<EnumOwner>(decoded3, EnumOwner);
       expect(enumOwner3.habit).assertEqual(Habit.SPORT);
       expect(enumOwner3.sport).assertEqual(Sport.TENNIS);
     });

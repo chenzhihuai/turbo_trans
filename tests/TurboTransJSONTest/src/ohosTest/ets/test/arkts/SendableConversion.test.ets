@@ -36,7 +36,7 @@ export default function SendableConversionTest() {
     it('convertNonGenerateSendableSerializableClassObjectToSendable_returnUndefined', 0, () => {
       const source = new Person(false, 16, 'My Name', 5_000_000n);
       try {
-        const convertedSendable = source.convertToSendable();
+        const convertedSendable = source.toSendable();
         expect(convertedSendable).assertEqual(undefined);
       } catch (e) {
         expect().assertFail();
@@ -57,7 +57,7 @@ export default function SendableConversionTest() {
       const classSimpleName = instance.constructor.name;
       it(`convert${classSimpleName}ToAndFromSendable_notSameObject`, 0, () => {
         const origin = instance;
-        const convertedSendable = origin.convertToSendable();
+        const convertedSendable = origin.toSendable();
         expect(convertedSendable).not().assertEqual(undefined);
         expect(convertedSendable).not().assertEqual(origin);
 
@@ -74,7 +74,7 @@ export default function SendableConversionTest() {
 
     it('convertCanOptimizeToAndFromSendable_isSameObject', 0, () => {
       const origin = canOptimize;
-      const convertedSendable = origin.convertToSendable();
+      const convertedSendable = origin.toSendable();
       expect(convertedSendable).not().assertEqual(undefined);
       expect(convertedSendable).assertEqual(canOptimize);
 
@@ -89,7 +89,7 @@ export default function SendableConversionTest() {
       const originCanOptimize = canOptimize;
       const originAnotherCanOptimize = new AnotherCanOptimize(
         undefined, null, true, 666.6, 'A string', 888n, new collections.Array(), sendableModel, originCanOptimize);
-      const convertedSendableAnotherCanOptimize = originAnotherCanOptimize.convertToSendable();
+      const convertedSendableAnotherCanOptimize = originAnotherCanOptimize.toSendable();
       expect(convertedSendableAnotherCanOptimize).not().assertEqual(undefined);
       expect(convertedSendableAnotherCanOptimize).assertEqual(originAnotherCanOptimize);
       expect((convertedSendableAnotherCanOptimize as object)['p100']).assertEqual(originCanOptimize);

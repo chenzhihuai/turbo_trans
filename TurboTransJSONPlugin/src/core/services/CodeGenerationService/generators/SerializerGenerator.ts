@@ -164,6 +164,23 @@ export class SerializerGenerator {
       const source = dependency.source;
       if (source.type === 'local') {
         this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
+
+        const classDetails = dependency.details as ClassDetails;
+        const tempClassAnalysis = ClassAnalyzer.analyzeClass(classDetails.classDecl);
+
+        if (!tempClassAnalysis.decorators.serializable) {
+          TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
+        }
+
+        const serializerName = classDetails.isGeneric ? StringConstants.SERIALIZER_FACTORY :
+          StringConstants.SERIALIZER;
+
+        if (tempClassAnalysis.decorators.serializable) {
+          this.importManager.registerCustomTypeImport(
+            source.sourceFilePath!,
+            `${dependency.typeName}${serializerName}`
+          );
+        }
       }
     });
   }

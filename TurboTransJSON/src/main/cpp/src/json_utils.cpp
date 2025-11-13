@@ -24,10 +24,7 @@
 
 constexpr size_t PARAMETER_ONE = 1;
 constexpr size_t PARAMETER_TWO = 2;
-constexpr size_t PARAMETER_THREE = 3;
 constexpr size_t NO_FLAG = 0;
-
-static std::unordered_map<std::string, std::unordered_map<std::string, napi_ref>> CrossThreadObjectMap;
 
 using namespace json_error;
 using namespace yyjson_util;
@@ -234,58 +231,4 @@ napi_value json_utils::ParseIncAsyncWithOptions(napi_env env, napi_callback_info
     HANDLE_NAPI_ERROR(env, napi_get_value_uint32(env, args[1], &flag));
     
     return ParseIncAsync(env, args[0], flag);
-}
-
-std::string GetStringValueFromArgs(napi_env env, napi_value arg)
-{
-    size_t dataLen;
-    napi_get_value_string_utf8(env, arg, nullptr, 0, &dataLen);
-    std::string data(dataLen, '\0');
-    napi_get_value_string_utf8(env, arg, &data[0], dataLen + 1, &dataLen);
-    return data;
-}
-
-napi_value json_utils::SetCrossThreadObject(napi_env env, napi_callback_info info)
-{
-    size_t argc = PARAMETER_THREE;
-    napi_value args[PARAMETER_THREE];
-    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
-    if (argc < PARAMETER_THREE) {
-        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
-    }
-    napi_value undefined;
-    napi_get_undefined(env, &undefined);
-    
-    std::string category = GetStringValueFromArgs(env, args[0]);
-    std::string key = GetStringValueFromArgs(env, args[1]);
-    
-    size_t thirdParamIndex = 2;
-    napi_ref crossThreadObjectRef;
-    HANDLE_NAPI_ERROR(env, napi_create_reference(env, args[thirdParamIndex], 1, &crossThreadObjectRef));
-    CrossThreadObjectMap[category][key] = crossThreadObjectRef;
-    
-    return undefined;
-}
-
-napi_value json_utils::GetCrossThreadObject(napi_env env, napi_callback_info info)
-{
-    size_t argc = PARAMETER_TWO;
-    napi_value args[PARAMETER_TWO];
-    HANDLE_NAPI_ERROR(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
-    if (argc < PARAMETER_TWO) {
-        HANDLE_NAPI_ERROR(env, NAPI_PARAM_NUMBER_ERROR);
-    }
-    
-    std::string category = GetStringValueFromArgs(env, args[0]);
-    std::string key = GetStringValueFromArgs(env, args[1]);
-    if (CrossThreadObjectMap.find(category) != CrossThreadObjectMap.end() &&
-        CrossThreadObjectMap[category].find(key) != CrossThreadObjectMap[category].end()) {
-        napi_ref crossThreadObjectRef = CrossThreadObjectMap[category][key];
-        napi_value crossThreadObject;
-        napi_get_reference_value(env, crossThreadObjectRef, &crossThreadObject);
-        return crossThreadObject;
-    } else {
-        HANDLE_NAPI_ERROR(env, CROSS_THREAD_OBJECT_NOT_FOUND);
-    }
-    return nullptr;
 }

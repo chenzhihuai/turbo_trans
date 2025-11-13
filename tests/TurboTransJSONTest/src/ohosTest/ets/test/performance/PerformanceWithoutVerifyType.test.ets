@@ -15,14 +15,10 @@
 
 import { describe, expect, it, TestType } from '@ohos/hypium';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { loadDataToString } from '../../utils/DataLoaderUtil';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
-import { Small } from 'turbotransjsontest/ets/model/JsonFileModel/Small';
-import { MediumItem } from 'turbotransjsontest/ets/model/JsonFileModel/medium/MediumItem';
-import { LargeData } from 'turbotransjsontest/ets/model/JsonFileModel/large/LargeData';
-import { X0 } from 'turbotransjsontest/ets/model/JsonFileModel/huge/X0';
-import { CustomGeo } from 'turbotransjsontest/ets/model/JsonFileModel/china/CustomGeo';
+import { CustomGeo, LargeData, loadSharedRawFileToString, MediumItem, SmallData, X0 } from 'performancetestsharedstuff';
+import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 /**
  * 手动触发GC
@@ -54,18 +50,18 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'small.json';
       const round = 1000;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let smallRes: Array<Number> = new Array();
 
-      let decoded: Small | undefined;
+      let decoded: SmallData | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<Small>(jsonString, Small);
+        decoded = hmjson.fromString<SmallData>(jsonString, SmallData);
       }, round);
       smallRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<Small>(decoded!, Small);
+        encoded = hmjson.toString<SmallData>(decoded!, SmallData);
       }, round);
       smallRes.push(encodeAverage);
 
@@ -99,18 +95,18 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'github_events.json';
       const round = 100;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let mediumRes: Array<Number> = new Array();
 
       let decoded: MediumItem[] | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<MediumItem[]>(jsonString, { classKey: 'Array', genericTypes: [MediumItem] });
+        decoded = hmjson.fromString<MediumItem[]>(jsonString, { classKey: 'Array', genericTypes: [MediumItem] });
       }, round);
       mediumRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<MediumItem[]>(decoded!, { classKey: 'Array', genericTypes: [MediumItem] });
+        encoded = hmjson.toString<MediumItem[]>(decoded!, { classKey: 'Array', genericTypes: [MediumItem] });
       }, round);
       mediumRes.push(encodeAverage);
 
@@ -135,15 +131,15 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
       expect(payload.comment).assertUndefined();
       expect(payload.commits).assertUndefined();
       expect(payload.description).assertUndefined();
-      expect(payload.distinct_size).assertUndefined();
+      expect(payload.distinctSize).assertUndefined();
       expect(payload.forkee).assertUndefined();
       expect(payload.head).assertUndefined();
       expect(payload.issue).assertUndefined();
-      expect(payload.master_branch).assertUndefined();
+      expect(payload.masterBranch).assertUndefined();
       expect(payload.pages).assertUndefined();
-      expect(payload.push_id).assertUndefined();
+      expect(payload.pushId).assertUndefined();
       expect(payload.ref).assertUndefined();
-      expect(payload.ref_type).assertUndefined();
+      expect(payload.refType).assertUndefined();
       expect(payload.size).assertUndefined();
 
       const repo = item.repo;
@@ -160,18 +156,18 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'twitter.json';
       const round = 10;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let largeRes: Array<Number> = new Array();
 
       let decoded: LargeData | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<LargeData>(jsonString, LargeData);
+        decoded = hmjson.fromString<LargeData>(jsonString, LargeData);
       }, round);
       largeRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<LargeData>(decoded!, LargeData);
+        encoded = hmjson.toString<LargeData>(decoded!, LargeData);
       }, round);
       largeRes.push(encodeAverage);
 
@@ -277,18 +273,18 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'huge.json';
       const round = 5;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let hugeRes: Array<Number> = new Array();
 
       let decoded: X0[] | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] });
+        decoded = hmjson.fromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] });
       }, round);
       hugeRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<X0[]>(decoded!, { classKey: 'Array', genericTypes: [X0] });
+        encoded = hmjson.toString<X0[]>(decoded!, { classKey: 'Array', genericTypes: [X0] });
       }, round);
       hugeRes.push(encodeAverage);
 
@@ -306,18 +302,18 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'china.json';
       const round = 5;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let chinaRes: Array<Number> = new Array();
 
       let decoded: CustomGeo | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<CustomGeo>(jsonString, CustomGeo);
+        decoded = hmjson.fromString<CustomGeo>(jsonString, CustomGeo);
       }, round);
       chinaRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<CustomGeo>(decoded!, CustomGeo);
+        encoded = hmjson.toString<CustomGeo>(decoded!, CustomGeo);
       }, round);
       chinaRes.push(encodeAverage);
 
@@ -348,18 +344,18 @@ export default function PerformanceTestWithoutVerifyDecodingType() {
 
       const fileName = 'russia.json';
       const round = 5;
-      const jsonString = loadDataToString(fileName);
+      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let russiaRes: Array<Number> = new Array();
 
       let decoded: CustomGeo | undefined;
       const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.decodeFromString<CustomGeo>(jsonString, CustomGeo);
+        decoded = hmjson.fromString<CustomGeo>(jsonString, CustomGeo);
       }, round);
       russiaRes.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.encodeToString<CustomGeo>(decoded!, CustomGeo);
+        encoded = hmjson.toString<CustomGeo>(decoded!, CustomGeo);
       }, round);
       russiaRes.push(encodeAverage);
 

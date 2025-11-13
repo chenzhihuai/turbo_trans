@@ -54,7 +54,7 @@ export interface SerializableOptions {
    *
    * If set to `true`, a sendable version class instance can be obtained using the following method:
    * ```
-   * const sendableVersionInstance = (originInstance as ITSerializable).convertToSendable();
+   * const sendableVersionInstance = (originInstance as ITSerializable).toSendable();
    * ```
    *
    * Note: The generated sendable class will include the `@Sendable` decorator (added during generation, as it's not present in the original class)

@@ -426,11 +426,11 @@ function testSinglePropertyScaffold(
       const typeKey: ClassKey = testCase.deserializationMode === 'performance' ?
         CoerceInputValuesPerformanceModel : CoerceInputValuesStrictModel;
       if (testCase.result.type === 'success') {
-        const decoded = testCase.hmjson.decodeFromString<CoerceInputValuesBaseModel>(toDecode, typeKey);
+        const decoded = testCase.hmjson.fromString<CoerceInputValuesBaseModel>(toDecode, typeKey);
         expect((decoded as object)[testingPropertyName]).assertEqual(testCase.result.propertyValue);
       } else {
         try {
-          const decoded = testCase.hmjson.decodeFromString<CoerceInputValuesBaseModel>(toDecode, typeKey);
+          const decoded = testCase.hmjson.fromString<CoerceInputValuesBaseModel>(toDecode, typeKey);
           expect().assertFail();
         } catch (e) {
           expect(e instanceof SerializationError).assertEqual(true);

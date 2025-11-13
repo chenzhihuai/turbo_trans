@@ -103,8 +103,8 @@ export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
     if (direction === ConversionDirection.TO_SENDABLE) {
       return `((): ${structure.sourceText}${structure.isOptional ? ' | undefined' : ''} => {
                 const sendable: ESObject = ${sourceValue};
-                if (sendable.convertToSendable) {
-                  return sendable.convertToSendable();
+                if (sendable.toSendable) {
+                  return sendable.toSendable();
                 } else {
                   return ${sourceValue}${structure.isOptional ? '' : '!'};
                 }

@@ -11,6 +11,4 @@ export {
   parseIncAsyncWithOptions,
   stringifyWithOptions,
   stringifyToBufferWithOptions,
-  setCrossThreadObject,
-  getCrossThreadObject,
 } from 'libturbotransjson.so';

@@ -21,7 +21,7 @@ import { ModuleContextImpl } from './interfaces/impl/ModuleContext';
 import { IModuleContext } from './interfaces/IModuleContext';
 import { CodeProcessingTask } from './tasks/CodeProcessingTask';
 import { CleanTask } from './tasks/CleanTask';
-import { GenerateTask } from './tasks/GenerateTask';
+import { SyncTask } from './tasks/SyncTask';
 import { WatchTask } from './tasks/WatchTask';
 import SerializationPathUtil from '../core/utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../core/utils/CustomError';
@@ -68,7 +68,7 @@ export class JSONExecuteController {
   private initTasks() {
     this.tasks.add(new CodeProcessingTask());
     this.tasks.add(new CleanTask());
-    this.tasks.add(new GenerateTask());
+    this.tasks.add(new SyncTask());
     this.tasks.add(new WatchTask());
   }
 
@@ -99,7 +99,7 @@ export class JSONExecuteController {
             if (result instanceof Promise) {
               await result;
             }
-            if (task.taskName === TaskConstants.GENERATE_TASK || task.taskName === TaskConstants.CODE_PROCESSING_TASK) {
+            if (task.taskName === TaskConstants.SYNC_TASK || task.taskName === TaskConstants.CODE_PROCESSING_TASK) {
               this.taskCleanUp();
             }
             Logger.info(`${task.taskName} end`);
