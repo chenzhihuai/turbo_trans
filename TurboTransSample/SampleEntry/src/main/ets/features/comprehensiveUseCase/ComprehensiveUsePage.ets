@@ -40,7 +40,7 @@ export default struct ComprehensiveUsePage {
   aboutToAppear(): void {
     let serializableTestObjNew: SerializableTestClass =
       new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
-    tcpServerClass.getInstance().createConnect(serializableTestObjNew.convertToSendable());
+    tcpServerClass.getInstance().createConnect(serializableTestObjNew.toSendable());
   }
 
   aboutToDisappear(): void {
@@ -135,7 +135,7 @@ export default struct ComprehensiveUsePage {
           this.requestTask.onReceiveData((dataArr: string) => {
             console.log('tcpServer--2', dataArr);
             this.logString = `请求服务端数据：${dataArr}`;
-            this.serializableTestObj = TJSON.decodeFromString<SerializableTestClass>(dataArr, SerializableTestClass);
+            this.serializableTestObj = TJSON.fromString<SerializableTestClass>(dataArr, SerializableTestClass);
           });
         }).height($r('app.float.vp_40'));
       }.width('100%')
