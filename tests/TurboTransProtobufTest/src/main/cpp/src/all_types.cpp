@@ -204,8 +204,8 @@ public:
 
 
 napi_value turbo_trans::protobuf_cpp::GetAllTypesBySize(napi_env env, napi_callback_info info) {
-    size_t argc = 1;
-    napi_value args[1] = {};
+    size_t argc = 2;
+    napi_value args[2] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     napi_valuetype type;
@@ -221,7 +221,7 @@ napi_value turbo_trans::protobuf_cpp::GetAllTypesBySize(napi_env env, napi_callb
     }
 
     int32_t seed;
-    napi_status seed_status = napi_get_value_int32(env, args[0], &count);
+    napi_status seed_status = napi_get_value_int32(env, args[1], &seed);
     if (seed_status != napi_ok) {
         LOGE("can not get seed");
         return nullptr;

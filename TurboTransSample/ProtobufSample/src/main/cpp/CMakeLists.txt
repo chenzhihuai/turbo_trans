@@ -28,12 +28,12 @@ add_subdirectory(${PROTOBUF_SRC_DIR} ${CMAKE_BINARY_DIR}/protobuf)
 include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include
                     ${PROTOBUF_SRC_DIR}/src/include
-                    "${NATIVERENDER_ROOT_PATH}/../../../../../TurboTransProtobufCommon/protobufs/cpp")
+                    "${NATIVERENDER_ROOT_PATH}/../../../../../tests/TurboTransProtobufCommon/protobufs/cpp")
 
 file(GLOB_RECURSE SOURCE_FILES
     "${NATIVERENDER_ROOT_PATH}/napi_init.cpp"
     "${NATIVERENDER_ROOT_PATH}/src/*.cpp"
-    "${NATIVERENDER_ROOT_PATH}/../../../../../TurboTransProtobufCommon/protobufs/cpp/*.cc"
+    "${NATIVERENDER_ROOT_PATH}/../../../../../tests/TurboTransProtobufCommon/protobufs/cpp/*.cc"
 )
 add_library(protobufsample SHARED ${SOURCE_FILES})
 target_link_libraries(protobufsample PRIVATE

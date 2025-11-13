@@ -13,6 +13,6 @@
     "@hadss/hmrouter": "^1.2.0-beta.1",
     "@ohos/protobufjs": "^3.0.0",
     "@hadss/turbo-trans-protobuf": "file:../../TurboTransProtobuf",
-    "@hadss/turbotransprotobufcommon": "file:../../TurboTransProtobufCommon",
+    "@hadss/turbotransprotobufcommon": "file:../../tests/TurboTransProtobufCommon"
   }
 }

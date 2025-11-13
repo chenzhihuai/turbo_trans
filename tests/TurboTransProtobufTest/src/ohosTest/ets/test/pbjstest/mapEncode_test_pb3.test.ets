@@ -44,7 +44,7 @@ function validateUint8Array(data: Uint8Array): number {
   return checksum;
 }
 
-export default function MapTestPb3ProtobufTest() {
+export default function MapEncodeTestPb3ProtobufTest() {
   describe('MapEncodeTestPb3ProtobufTest', () => {
     // Defines a test suite. Two parameters are supported: test suite name and test suite function.
     beforeAll(() => {

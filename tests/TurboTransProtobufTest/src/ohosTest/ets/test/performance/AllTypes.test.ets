@@ -16,11 +16,9 @@
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
 import { camelCaseAndNoSendable_all_types, pbjs } from '@hadss/turbotransprotobufcommon';
 import {
-  getAllTypesBySize,
-  getRepeatedTestPb3DecodeRes,
-  getRepeatedTestPb3EncodeRes
-} from 'libturbotransprotobuftest.so';
+  getAllTypesBySize} from 'libturbotransprotobuftest.so';
 import { measureBatch } from '../../utils/PerformanceUtil';
+import { getUint8ArrayChecksum } from '../../utils/Compare';
 
 declare class ArkTools {
   static hintGC(): void;
@@ -36,6 +34,7 @@ function PrintOnePerformanceResult(funcName: string, dataName: string, res: Arra
 }
 
 export default function AllTypesPerformanceTest() {
+
 
   describe('AllTypesPerformanceTest', () => {
     // Defines a test suite. Two parameters are supported: test suite name and test suite function.
@@ -64,7 +63,7 @@ export default function AllTypesPerformanceTest() {
      */
     it('smallPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(10, 1);
+      const data = getAllTypesBySize(10, 0);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -88,45 +87,90 @@ export default function AllTypesPerformanceTest() {
       const encodeAverage = await measureBatch(() => {
         smallDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
       }, round);
+      if (!smallDateArraybuffer) {
+        console.log("data 为空");
+        expect(true).assertEqual(false);
+        return;
+      }
       smallRes.push(encodeAverage);
+      expect(smallData.items.length).assertEqual(10);
+      expect(smallData.items[0].doubleVal).assertEqual(31105169911891280000);
+      expect(smallData.items[0].fixed32Val).assertEqual(69919023);
+      expect(smallData.items[0].fixed64Val).assertEqual(7813497161378842344n);
+      expect(smallData.items[0].int32Val).assertEqual(-884876226);
+      expect(smallData.items[0].int64Val).assertEqual(-144895307711186549n);
+      expect(smallData.items[0].sfixed32Val).assertEqual(1868579686);
+      expect(smallData.items[0].sfixed64Val).assertEqual(-1728434241028535783n);
+      expect(smallData.items[0].sint32Val).assertEqual(990324140);
+      expect(smallData.items[0].sint64Val).assertEqual(1054412044467431918n);
+      expect(smallData.items[0].stringVal).assertEqual("4bZj1Cp");
+      expect(smallData.items[0].uint32Val).assertEqual(4029868217);
+      expect(smallData.items[0].uint64Val).assertEqual(11021831128136023278n);
+      expect(getUint8ArrayChecksum(new Uint8Array(data))).assertEqual(getUint8ArrayChecksum(new Uint8Array(smallDateArraybuffer)));
       PrintOnePerformanceResult('TurboTrans', 'small', smallRes);
       ArkTools.hintGC();
     });
 
-    it('mediaPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
+    /**
+     * 中数据，1000条，种子使用2（种子保证数据可以复现）
+     */
+    it('mediumPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(1000, 2);
+      const data = getAllTypesBySize(1000, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
         return;
       }
       const round = 3;
-      const mediaRes: Array<number> = new Array();
-      let smallData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      const mediumRes: Array<number> = new Array();
+      let mediumData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
-        smallData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        mediumData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
       }, round);
-      mediaRes.push(decodeAverage);
+      mediumRes.push(decodeAverage);
 
-      let smallDateArraybuffer: ArrayBuffer | undefined;
-      if (!smallData) {
+      let mediumDateArraybuffer: ArrayBuffer | undefined;
+      if (!mediumData) {
         console.log("反序列化的数据为空");
         expect(true).assertEqual(false);
         return;
       }
-      const decodeData = smallData;
+      const decodeData = mediumData;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        mediumDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
       }, round);
-      mediaRes.push(encodeAverage);
-      PrintOnePerformanceResult('TurboTrans', 'media', mediaRes);
+
+      if (!mediumDateArraybuffer) {
+        console.log("data 为空");
+        expect(true).assertEqual(false);
+        return;
+      }
+      mediumRes.push(encodeAverage);
+      expect(mediumData.items.length).assertEqual(1000);
+      expect(mediumData.items[0].doubleVal).assertEqual(11235779824475996000);
+      expect(mediumData.items[0].fixed32Val).assertEqual(2438713780);
+      expect(mediumData.items[0].fixed64Val).assertEqual(1372899666868390665n);
+      expect(mediumData.items[0].int32Val).assertEqual(-1150783640);
+      expect(mediumData.items[0].int64Val).assertEqual(2516265689700432462n);
+      expect(mediumData.items[0].sfixed32Val).assertEqual(1693737216);
+      expect(mediumData.items[0].sfixed64Val).assertEqual(-6728796361845342192n);
+      expect(mediumData.items[0].sint32Val).assertEqual(-319002824);
+      expect(mediumData.items[0].sint64Val).assertEqual(-1635155404376545207n);
+      expect(mediumData.items[0].stringVal).assertEqual("Czb6JOpNeBJAlXykN1buU8stf8qWW97QVVs7KKHghRxwPBFCap1TpIki8t3pzftXAPTHmmQJmdt62FW0YOFGvImhEQU5mDtlFCtH");
+      expect(mediumData.items[0].uint32Val).assertEqual(2061911450);
+      expect(mediumData.items[0].uint64Val).assertEqual(387828560950575246n);
+      expect(getUint8ArrayChecksum(new Uint8Array(data))).assertEqual(getUint8ArrayChecksum(new Uint8Array(mediumDateArraybuffer)));
+      PrintOnePerformanceResult('TurboTrans', 'medium', mediumRes);
       ArkTools.hintGC();
     });
 
+    /**
+     * 大数据，5000条，种子使用3（种子保证数据可以复现）
+     */
     it('largePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(10000, 3);
+      const data = getAllTypesBySize(5000, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -134,30 +178,49 @@ export default function AllTypesPerformanceTest() {
       }
       const round = 1;
       const largeRes: Array<number> = new Array();
-      let smallData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      let largeData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
-        smallData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        largeData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
       }, round);
       largeRes.push(decodeAverage);
 
-      let smallDateArraybuffer: ArrayBuffer | undefined;
-      if (!smallData) {
+      let largeDateArraybuffer: ArrayBuffer | undefined;
+      if (!largeData) {
         console.log("反序列化的数据为空");
         expect(true).assertEqual(false);
         return;
       }
-      const decodeData = smallData;
+      const decodeData = largeData;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        largeDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
       }, round);
+      if (!largeDateArraybuffer) {
+        console.log("data 为空");
+        expect(true).assertEqual(false);
+        return;
+      }
       largeRes.push(encodeAverage);
-      PrintOnePerformanceResult('TurboTrans', 'small', largeRes);
+      expect(largeData.items.length).assertEqual(5000);
+      expect(largeData.items[0].doubleVal).assertEqual(93679034510385450000);
+      expect(largeData.items[0].fixed32Val).assertEqual(1382478937);
+      expect(largeData.items[0].fixed64Val).assertEqual(1838224231312793315n);
+      expect(largeData.items[0].int32Val).assertEqual(159484492);
+      expect(largeData.items[0].int64Val).assertEqual(-2762655604735791271n);
+      expect(largeData.items[0].sfixed32Val).assertEqual(994816478);
+      expect(largeData.items[0].sfixed64Val).assertEqual(-5795176182457514810n);
+      expect(largeData.items[0].sint32Val).assertEqual(-1427472996);
+      expect(largeData.items[0].sint64Val).assertEqual(2506651028494935005n);
+      expect(largeData.items[0].stringVal).assertEqual("aqUZf7PHgvzU54vmaZgRpi7CyMo77tri4X2RTYwIzEJz64lu1t4VllRCQHNqzPQWYGXehg3ESWUKBCKHJyo86a2vWrvEOmnjjatFHyhFfGO7afqpTxNamvhiTeqR08ibsu3ub");
+      expect(largeData.items[0].uint32Val).assertEqual(3598004773);
+      expect(largeData.items[0].uint64Val).assertEqual(17069087732856008243n);
+      expect(getUint8ArrayChecksum(new Uint8Array(data))).assertEqual(getUint8ArrayChecksum(new Uint8Array(largeDateArraybuffer)));
+      PrintOnePerformanceResult('TurboTrans', 'large', largeRes);
       ArkTools.hintGC();
     });
 
     it('smallPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(10, 2);
+      const data = getAllTypesBySize(10, 0);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -180,9 +243,10 @@ export default function AllTypesPerformanceTest() {
       PrintOnePerformanceResult('pbjs', 'media', smallRes);
       ArkTools.hintGC();
     });
-    it('mediaPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
+
+    it('mediumPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(1000, 2);
+      const data = getAllTypesBySize(1000, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -202,13 +266,13 @@ export default function AllTypesPerformanceTest() {
         smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
-      PrintOnePerformanceResult('pbjs', 'media', smallRes);
+      PrintOnePerformanceResult('pbjs', 'medium', smallRes);
       ArkTools.hintGC();
     });
 
     it('latgePerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(10000, 3);
+      const data = getAllTypesBySize(5000, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);

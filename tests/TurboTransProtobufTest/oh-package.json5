@@ -8,6 +8,6 @@
   "dependencies": {
     "@hadss/turbo-trans-protobuf": "file:../../TurboTransProtobuf",
     "libturbotransprotobuftest.so": "file:./src/main/cpp/types/libturbotransprotobuftest",
-    "@hadss/turbotransprotobufcommon": "file:../../TurboTransProtobufCommon",
+    "@hadss/turbotransprotobufcommon": "file:../TurboTransProtobufCommon"
   }
 }

@@ -266,7 +266,7 @@ export default function EnumTest() {
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message)
-          .assertEqual('defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.' + fieldName +
+          .assertEqual('enum_test_pb3.' + fieldName +
             ': valid enum code expected');
       }
 

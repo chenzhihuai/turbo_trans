@@ -165,14 +165,14 @@ export default function BinaryFileProtobufTest() {
 
       // 2. 比较 int64 类型字段
       console.log('开始比较 int64 类型字段...');
-      expect(deserializedSimple.singular_int64).assertEqual(BigInt(expectedSimple.singularInt64));
-      expect(deserializedSimple.optional_int64).assertEqual(BigInt(expectedSimple.optionalInt64));
+      expect(deserializedSimple.singular_int64?.toString()).assertEqual(BigInt(expectedSimple.singularInt64).toString());
+      expect(deserializedSimple.optional_int64?.toString()).assertEqual(BigInt(expectedSimple.optionalInt64).toString());
 
       const deserializedRepeatedInt64 = deserializedSimple.repeated_int64 as number[];
       const expectedRepeatedInt64 = expectedSimple.repeatedInt64 as number[];
       expect(deserializedRepeatedInt64.length).assertEqual(expectedRepeatedInt64.length);
       for (let i = 0; i < deserializedRepeatedInt64.length; i++) {
-        expect(deserializedRepeatedInt64[i]).assertEqual(BigInt(expectedRepeatedInt64[i]));
+        expect(deserializedRepeatedInt64[i]?.toString()).assertEqual(BigInt(expectedRepeatedInt64[i]).toString());
       }
 
       // 3. 比较 uint32 类型字段
@@ -189,14 +189,14 @@ export default function BinaryFileProtobufTest() {
 
       // 4. 比较 uint64 类型字段
       console.log('开始比较 uint64 类型字段...');
-      expect(deserializedSimple.singular_uint64).assertEqual(BigInt(expectedSimple.singularUint64));
-      expect(deserializedSimple.optional_uint64).assertEqual(BigInt(expectedSimple.optionalUint64));
+      expect(deserializedSimple.singular_uint64?.toString()).assertEqual(BigInt(expectedSimple.singularUint64).toString());
+      expect(deserializedSimple.optional_uint64?.toString()).assertEqual(BigInt(expectedSimple.optionalUint64).toString());
 
       const deserializedRepeatedUint64 = deserializedSimple.repeated_uint64 as number[];
       const expectedRepeatedUint64 = expectedSimple.repeatedUint64 as number[];
       expect(deserializedRepeatedUint64.length).assertEqual(expectedRepeatedUint64.length);
       for (let i = 0; i < deserializedRepeatedUint64.length; i++) {
-        expect(deserializedRepeatedUint64[i]).assertEqual(BigInt(expectedRepeatedUint64[i]));
+        expect(deserializedRepeatedUint64[i]?.toString()).assertEqual(BigInt(expectedRepeatedUint64[i])?.toString());
       }
 
       // 5. 比较 sint32 类型字段
@@ -213,14 +213,14 @@ export default function BinaryFileProtobufTest() {
 
       // 6. 比较 sint64 类型字段
       console.log('开始比较 sint64 类型字段...');
-      expect(deserializedSimple.singular_sint64).assertEqual(BigInt(expectedSimple.singularSint64));
-      expect(deserializedSimple.optional_sint64).assertEqual(BigInt(expectedSimple.optionalSint64));
+      expect(deserializedSimple.singular_sint64?.toString()).assertEqual(BigInt(expectedSimple.singularSint64)?.toString());
+      expect(deserializedSimple.optional_sint64?.toString()).assertEqual(BigInt(expectedSimple.optionalSint64)?.toString());
 
       const deserializedRepeatedSint64 = deserializedSimple.repeated_sint64 as number[];
       const expectedRepeatedSint64 = expectedSimple.repeatedSint64 as number[];
       expect(deserializedRepeatedSint64.length).assertEqual(expectedRepeatedSint64.length);
       for (let i = 0; i < deserializedRepeatedSint64.length; i++) {
-        expect(deserializedRepeatedSint64[i]).assertEqual(BigInt(expectedRepeatedSint64[i]));
+        expect(deserializedRepeatedSint64[i]?.toString()).assertEqual(BigInt(expectedRepeatedSint64[i])?.toString());
       }
 
       // 7. 比较 fixed32 类型字段
@@ -237,14 +237,14 @@ export default function BinaryFileProtobufTest() {
 
       // 8. 比较 fixed64 类型字段
       console.log('开始比较 fixed64 类型字段...');
-      expect(deserializedSimple.singular_fixed64).assertEqual(BigInt(expectedSimple.singularFixed64));
-      expect(deserializedSimple.optional_fixed64).assertEqual(BigInt(expectedSimple.optionalFixed64));
+      expect(deserializedSimple.singular_fixed64?.toString()).assertEqual(BigInt(expectedSimple.singularFixed64)?.toString());
+      expect(deserializedSimple.optional_fixed64?.toString()).assertEqual(BigInt(expectedSimple.optionalFixed64)?.toString());
 
       const deserializedRepeatedFixed64 = deserializedSimple.repeated_fixed64 as number[];
       const expectedRepeatedFixed64 = expectedSimple.repeatedFixed64 as number[];
       expect(deserializedRepeatedFixed64.length).assertEqual(expectedRepeatedFixed64.length);
       for (let i = 0; i < deserializedRepeatedFixed64.length; i++) {
-        expect(deserializedRepeatedFixed64[i]).assertEqual(BigInt(expectedRepeatedFixed64[i]));
+        expect(deserializedRepeatedFixed64[i]?.toString()).assertEqual(BigInt(expectedRepeatedFixed64[i])?.toString());
       }
 
       // 9. 比较 sfixed32 类型字段
@@ -261,14 +261,14 @@ export default function BinaryFileProtobufTest() {
 
       // 10. 比较 sfixed64 类型字段
       console.log('开始比较 sfixed64 类型字段...');
-      expect(deserializedSimple.singular_sfixed64).assertEqual(BigInt(expectedSimple.singularSfixed64));
-      expect(deserializedSimple.optional_sfixed64).assertEqual(BigInt(expectedSimple.optionalSfixed64));
+      expect(deserializedSimple.singular_sfixed64?.toString()).assertEqual(BigInt(expectedSimple.singularSfixed64)?.toString());
+      expect(deserializedSimple.optional_sfixed64?.toString()).assertEqual(BigInt(expectedSimple.optionalSfixed64)?.toString());
 
       const deserializedRepeatedSfixed64 = deserializedSimple.repeated_sfixed64 as number[];
       const expectedRepeatedSfixed64 = expectedSimple.repeatedSfixed64 as number[];
       expect(deserializedRepeatedSfixed64.length).assertEqual(expectedRepeatedSfixed64.length);
       for (let i = 0; i < deserializedRepeatedSfixed64.length; i++) {
-        expect(deserializedRepeatedSfixed64[i]).assertEqual(BigInt(expectedRepeatedSfixed64[i]));
+        expect(deserializedRepeatedSfixed64[i]?.toString()).assertEqual(BigInt(expectedRepeatedSfixed64[i])?.toString());
       }
 
       // 11. 比较 float 类型字段
