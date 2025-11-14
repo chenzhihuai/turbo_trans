@@ -289,7 +289,6 @@ export default function MapTestPb3ProtobufTest() {
       }
 
       // arkts序列化
-      // let arktsMap = new arkts_map_test_pb3();
       let arktsMap = new arkts_map_test_pb3(undefined);
       arktsMap.map_int32_int32.set(1, 100);
       arktsMap.map_int64_int64.set(2, 200);
