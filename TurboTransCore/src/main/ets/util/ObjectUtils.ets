@@ -77,5 +77,16 @@ export namespace ObjectUtils {
     return target;
   }
 
+  /**
+   * Retrieves a property from an object by its key and returns it with the specified type.
+   *
+   * @param { object } obj - The object to retrieve the property from.
+   * @param { string } key - The key of the property to retrieve.
+   * @returns { T } The value of the specified property, cast to type T.
+   */
+  export function getProp<T>(obj: object, key: string): T {
+    return obj[key] as T;
+  }
+
 }
 
