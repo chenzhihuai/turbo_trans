@@ -14,7 +14,7 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
-import { TJSON } from '@hadss/turbo-trans-json';
+import { ITSerializable, TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { LengthMetrics } from '@kit.ArkUI';
 import { taskpool } from '@kit.ArkTS';
@@ -40,7 +40,7 @@ export default struct ComprehensiveUsePage {
   aboutToAppear(): void {
     let serializableTestObjNew: SerializableTestClass =
       new SerializableTestClass('John', 20, 'man', [1, 2, 3]);
-    TcpServerClass.getInstance().createConnect(serializableTestObjNew.toSendable());
+    TcpServerClass.getInstance().createConnect((serializableTestObjNew as object as ITSerializable).toSendable()!);
   }
 
   aboutToDisappear(): void {
