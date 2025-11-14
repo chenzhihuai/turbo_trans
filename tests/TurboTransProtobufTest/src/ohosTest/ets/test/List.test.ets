@@ -31,11 +31,12 @@ import OneofTestPb3ProtobufTest from './pbjstest/oneof_test_pb3.test';
 import SimpleTestPb3ProtobufTest from './pbjstest/simple_test_pb3.test';
 import AllTypesPerformanceTest from './performance/AllTypes.test';
 
-import CppEnumTestPb2ProtobufTest from './C++test/enum_test_pb2.test';
-import CppSimpleTestPb2ProtobufTest from './C++test/simple_test_pb2.test';
-import CppEnumTestPb3ProtobufTest from './C++test/enum_test_pb3.test';
-import CppOneofTestPb3ProtobufTest from './C++test/oneof_test_pb3.test';
-import CppSimpleTestPb3ProtobufTest from './C++test/simple_test_pb3.test';
+import CppMapTestPb3ProtobufTest from './cpptest/map_test_pb3.test';
+import CppEnumTestPb2ProtobufTest from './cpptest/enum_test_pb2.test';
+import CppSimpleTestPb2ProtobufTest from './cpptest/simple_test_pb2.test';
+import CppEnumTestPb3ProtobufTest from './cpptest/enum_test_pb3.test';
+import CppOneofTestPb3ProtobufTest from './cpptest/oneof_test_pb3.test';
+import CppSimpleTestPb3ProtobufTest from './cpptest/simple_test_pb3.test';
 
 export default function testsuite() {
   OptionalTest();
@@ -60,4 +61,5 @@ export default function testsuite() {
   CppEnumTestPb3ProtobufTest();
   CppOneofTestPb3ProtobufTest();
   CppSimpleTestPb3ProtobufTest();
+  CppMapTestPb3ProtobufTest();
 }

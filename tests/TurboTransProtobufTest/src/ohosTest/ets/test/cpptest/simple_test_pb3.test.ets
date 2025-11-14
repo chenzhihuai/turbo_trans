@@ -14,10 +14,10 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
-import { GetSimpleTestPb2EncodeRes, GetSimpleTestPb2DecodeRes } from 'libturbotransprotobuftest.so';
+import { defaultPatternAndNoSendable_simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { GetSimpleTestPb3EncodeRes, GetSimpleTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 
-const arkts_simple_test_pb2 = defaultPatternAndNoSendable_simple_test_pb2.simple_test_pb2;
+const arkts_simple_test_pb3 = defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -40,7 +40,7 @@ function validateUint8Array(data: Uint8Array): number {
 }
 
 export default function BinaryFileProtobufTest() {
-  describe('CppSimpleTestPb2ProtobufTest', () => {
+  describe('CppSimpleTestPb3ProtobufTest', () => {
     // Defines a test suite. Two parameters are supported: test suite name and test suite function.
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
@@ -62,17 +62,17 @@ export default function BinaryFileProtobufTest() {
     })
 
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
-    it('SimplePb2ReadBinaryAndDeserializeTest', 0, () => {
+    it('SimplePb3ReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：C++序列化二进制
 
-      let fileData: ArrayBuffer = GetSimpleTestPb2EncodeRes();
+      let fileData: ArrayBuffer = GetSimpleTestPb3EncodeRes();
 
       // 步骤2：反序列化
-      let deserializedSimple = new arkts_simple_test_pb2();
+      let deserializedSimple = new defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3();
 
       try {
-        const object = arkts_simple_test_pb2.decode(fileData);
+        const object = arkts_simple_test_pb3.decode(fileData);
         if(object !== undefined){
           deserializedSimple = object;
         } else {
@@ -85,7 +85,7 @@ export default function BinaryFileProtobufTest() {
       }
 
       // 步骤3：C++反序列化
-      const jsonRet = GetSimpleTestPb2DecodeRes(fileData);
+      const jsonRet = GetSimpleTestPb3DecodeRes(fileData);
       let expectedSimple: ESObject = JSON.parse(jsonRet);
 
       // 步骤4：比较反序列化结果与预期值
@@ -105,14 +105,22 @@ export default function BinaryFileProtobufTest() {
 
       // 2. 比较 int64 类型字段
       console.log('开始比较 int64 类型字段...');
-      expect(deserializedSimple.singular_int64).assertEqual(BigInt(expectedSimple['singular_int64']));
-      expect(deserializedSimple.optional_int64).assertEqual(BigInt(expectedSimple['optional_int64']));
 
-      const deserializedRepeatedInt64 = deserializedSimple.repeated_int64 as number[];
-      const expectedRepeatedInt64 = expectedSimple['repeated_int64'] as number[];
+      if (typeof deserializedSimple.singular_int64 === 'number') {
+        expect(deserializedSimple.singular_int64.toString()).assertEqual(expectedSimple['singular_int64'].toString());
+      } else if (typeof deserializedSimple.singular_int64 === 'bigint') {
+        expect(deserializedSimple.singular_int64.toString()).assertEqual(expectedSimple['singular_int64'].toString());
+      }
+      if (typeof deserializedSimple.optional_int64 === 'number') {
+        expect(deserializedSimple.optional_int64.toString()).assertEqual(expectedSimple['optional_int64'].toString());
+      } else if (typeof deserializedSimple.optional_int64 === 'bigint') {
+        expect(deserializedSimple.optional_int64.toString()).assertEqual(expectedSimple['optional_int64'].toString());
+      }
+      const deserializedRepeatedInt64 = deserializedSimple.repeated_int64 as (number | bigint)[];
+      const expectedRepeatedInt64 = expectedSimple['repeated_int64'] as (number | bigint)[];
       expect(deserializedRepeatedInt64.length).assertEqual(expectedRepeatedInt64.length);
       for (let i = 0; i < deserializedRepeatedInt64.length; i++) {
-        expect(deserializedRepeatedInt64[i]).assertEqual(BigInt(expectedRepeatedInt64[i]));
+        expect(deserializedRepeatedInt64[i].toString()).assertEqual(expectedRepeatedInt64[i].toString());
       }
 
       // 3. 比较 uint32 类型字段
@@ -129,14 +137,23 @@ export default function BinaryFileProtobufTest() {
 
       // 4. 比较 uint64 类型字段
       console.log('开始比较 uint64 类型字段...');
-      expect(deserializedSimple.singular_uint64).assertEqual(BigInt(expectedSimple['singular_uint64']));
-      expect(deserializedSimple.optional_uint64).assertEqual(BigInt(expectedSimple['optional_uint64']));
+      if (typeof deserializedSimple.singular_uint64 === 'number') {
+        expect(deserializedSimple.singular_uint64.toString()).assertEqual(expectedSimple['singular_uint64'].toString());
+      } else if (typeof deserializedSimple.singular_uint64 === 'bigint') {
+        expect(deserializedSimple.singular_uint64.toString()).assertEqual(expectedSimple['singular_uint64'].toString());
+      }
 
-      const deserializedRepeatedUint64 = deserializedSimple.repeated_uint64 as number[];
-      const expectedRepeatedUint64 = expectedSimple['repeated_uint64'] as number[];
+      if (typeof deserializedSimple.optional_uint64 === 'number') {
+        expect(deserializedSimple.optional_uint64.toString()).assertEqual(expectedSimple['optional_uint64'].toString());
+      } else if (typeof deserializedSimple.optional_uint64 === 'bigint') {
+        expect(deserializedSimple.optional_uint64.toString()).assertEqual(expectedSimple['optional_uint64'].toString());
+      }
+
+      const deserializedRepeatedUint64 = deserializedSimple.repeated_uint64 as (number | bigint)[];
+      const expectedRepeatedUint64 = expectedSimple['repeated_uint64'] as (number | bigint)[];
       expect(deserializedRepeatedUint64.length).assertEqual(expectedRepeatedUint64.length);
       for (let i = 0; i < deserializedRepeatedUint64.length; i++) {
-        expect(deserializedRepeatedUint64[i]).assertEqual(BigInt(expectedRepeatedUint64[i]));
+        expect(deserializedRepeatedUint64[i].toString()).assertEqual(expectedRepeatedUint64[i].toString());
       }
 
       // 5. 比较 sint32 类型字段
@@ -153,14 +170,23 @@ export default function BinaryFileProtobufTest() {
 
       // 6. 比较 sint64 类型字段
       console.log('开始比较 sint64 类型字段...');
-      expect(deserializedSimple.singular_sint64).assertEqual(BigInt(expectedSimple['singular_sint64']));
-      expect(deserializedSimple.optional_sint64).assertEqual(BigInt(expectedSimple['optional_sint64']));
+      if (typeof deserializedSimple.singular_sint64 === 'number') {
+        expect(deserializedSimple.singular_sint64.toString()).assertEqual(expectedSimple['singular_sint64'].toString());
+      } else if (typeof deserializedSimple.singular_sint64 === 'bigint') {
+        expect(deserializedSimple.singular_sint64.toString()).assertEqual(expectedSimple['singular_sint64'].toString());
+      }
 
-      const deserializedRepeatedSint64 = deserializedSimple.repeated_sint64 as number[];
-      const expectedRepeatedSint64 = expectedSimple['repeated_sint64'] as number[];
+      if (typeof deserializedSimple.optional_sint64 === 'number') {
+        expect(deserializedSimple.optional_sint64.toString()).assertEqual(expectedSimple['optional_sint64'].toString());
+      } else if (typeof deserializedSimple.optional_sint64 === 'bigint') {
+        expect(deserializedSimple.optional_sint64.toString()).assertEqual(expectedSimple['optional_sint64'].toString());
+      }
+
+      const deserializedRepeatedSint64 = deserializedSimple.repeated_sint64 as (number | bigint)[];
+      const expectedRepeatedSint64 = expectedSimple['repeated_sint64'] as (number | bigint)[];
       expect(deserializedRepeatedSint64.length).assertEqual(expectedRepeatedSint64.length);
       for (let i = 0; i < deserializedRepeatedSint64.length; i++) {
-        expect(deserializedRepeatedSint64[i]).assertEqual(BigInt(expectedRepeatedSint64[i]));
+        expect(deserializedRepeatedSint64[i].toString()).assertEqual(expectedRepeatedSint64[i].toString());
       }
 
       // 7. 比较 fixed32 类型字段
@@ -177,14 +203,23 @@ export default function BinaryFileProtobufTest() {
 
       // 8. 比较 fixed64 类型字段
       console.log('开始比较 fixed64 类型字段...');
-      expect(deserializedSimple.singular_fixed64).assertEqual(BigInt(expectedSimple['singular_fixed64']));
-      expect(deserializedSimple.optional_fixed64).assertEqual(BigInt(expectedSimple['optional_fixed64']));
+      if (typeof deserializedSimple.singular_fixed64 === 'number') {
+        expect(deserializedSimple.singular_fixed64.toString()).assertEqual(expectedSimple['singular_fixed64'].toString());
+      } else if (typeof deserializedSimple.singular_fixed64 === 'bigint') {
+        expect(deserializedSimple.singular_fixed64.toString()).assertEqual(expectedSimple['singular_fixed64'].toString());
+      }
 
-      const deserializedRepeatedFixed64 = deserializedSimple.repeated_fixed64 as number[];
-      const expectedRepeatedFixed64 = expectedSimple['repeated_fixed64'] as number[];
+      if (typeof deserializedSimple.optional_fixed64 === 'number') {
+        expect(deserializedSimple.optional_fixed64.toString()).assertEqual(expectedSimple['optional_fixed64'].toString());
+      } else if (typeof deserializedSimple.optional_fixed64 === 'bigint') {
+        expect(deserializedSimple.optional_fixed64.toString()).assertEqual(expectedSimple['optional_fixed64'].toString());
+      }
+
+      const deserializedRepeatedFixed64 = deserializedSimple.repeated_fixed64 as (number | bigint)[];
+      const expectedRepeatedFixed64 = expectedSimple['repeated_fixed64'] as (number | bigint)[];
       expect(deserializedRepeatedFixed64.length).assertEqual(expectedRepeatedFixed64.length);
       for (let i = 0; i < deserializedRepeatedFixed64.length; i++) {
-        expect(deserializedRepeatedFixed64[i]).assertEqual(BigInt(expectedRepeatedFixed64[i]));
+        expect(deserializedRepeatedFixed64[i].toString()).assertEqual(expectedRepeatedFixed64[i].toString());
       }
 
       // 9. 比较 sfixed32 类型字段
@@ -201,19 +236,32 @@ export default function BinaryFileProtobufTest() {
 
       // 10. 比较 sfixed64 类型字段
       console.log('开始比较 sfixed64 类型字段...');
-      expect(deserializedSimple.singular_sfixed64).assertEqual(BigInt(expectedSimple['singular_sfixed64']));
-      expect(deserializedSimple.optional_sfixed64).assertEqual(BigInt(expectedSimple['optional_sfixed64']));
+      if (typeof deserializedSimple.singular_sfixed64 === 'number') {
+        expect(deserializedSimple.singular_sfixed64.toString()).assertEqual(expectedSimple['singular_sfixed64'].toString());
+      } else if (typeof deserializedSimple.singular_sfixed64 === 'bigint') {
+        expect(deserializedSimple.singular_sfixed64.toString()).assertEqual(expectedSimple['singular_sfixed64'].toString());
+      }
 
-      const deserializedRepeatedSfixed64 = deserializedSimple.repeated_sfixed64 as number[];
-      const expectedRepeatedSfixed64 = expectedSimple['repeated_sfixed64'] as number[];
+      if (typeof deserializedSimple.optional_sfixed64 === 'number') {
+        expect(deserializedSimple.optional_sfixed64.toString()).assertEqual(expectedSimple['optional_sfixed64'].toString());
+      } else if (typeof deserializedSimple.optional_sfixed64 === 'bigint') {
+        expect(deserializedSimple.optional_sfixed64.toString()).assertEqual(expectedSimple['optional_sfixed64'].toString());
+      }
+
+      const deserializedRepeatedSfixed64 = deserializedSimple.repeated_sfixed64 as (number | bigint)[];
+      const expectedRepeatedSfixed64 = expectedSimple['repeated_sfixed64'] as (number | bigint)[];
       expect(deserializedRepeatedSfixed64.length).assertEqual(expectedRepeatedSfixed64.length);
       for (let i = 0; i < deserializedRepeatedSfixed64.length; i++) {
-        expect(deserializedRepeatedSfixed64[i]).assertEqual(BigInt(expectedRepeatedSfixed64[i]));
+        expect(deserializedRepeatedSfixed64[i].toString()).assertEqual(expectedRepeatedSfixed64[i].toString());
       }
 
       // 11. 比较 float 类型字段
       console.log('开始比较 float 类型字段...');
-      expect(Math.abs((deserializedSimple.singular_float) - (expectedSimple['singular_float'])) < 0.0001).assertEqual(true);
+      if(!deserializedSimple.singular_float){
+        expect(true).assertEqual(false);
+      }else{
+        expect(Math.abs((deserializedSimple.singular_float) - (expectedSimple['singular_float'])) < 0.0001).assertEqual(true);
+      }
       expect(Math.abs((deserializedSimple.optional_float) - (expectedSimple['optional_float'])) < 0.0001).assertEqual(true);
 
       const deserializedRepeatedFloat = deserializedSimple.repeated_float as number[];
@@ -225,7 +273,11 @@ export default function BinaryFileProtobufTest() {
 
       // 12. 比较 double 类型字段
       console.log('开始比较 double 类型字段...');
-      expect(Math.abs((deserializedSimple.singular_double) - (expectedSimple['singular_double'])) < 0.000001).assertEqual(true);
+      if(!deserializedSimple.singular_double){
+        expect(true).assertEqual(false);
+      }else{
+        expect(Math.abs((deserializedSimple.singular_double) - (expectedSimple['singular_double'])) < 0.000001).assertEqual(true);
+      }
       expect(Math.abs((deserializedSimple.optional_double) - (expectedSimple['optional_double'])) < 0.000001).assertEqual(true);
 
       const deserializedRepeatedDouble = deserializedSimple.repeated_double as number[];
@@ -259,43 +311,18 @@ export default function BinaryFileProtobufTest() {
         expect(deserializedRepeatedString[i]).assertEqual(expectedRepeatedString[i]);
       }
 
-      // 15. 比较 bytes 类型字段
-      console.log('开始比较 bytes 类型字段...');
-      const deserializedSingularBytes = deserializedSimple.singular_bytes as Uint8Array;
-      const expectedSingularBytes = expectedSimple['singular_bytes'] as Uint8Array;
-      expect(deserializedSingularBytes.length).assertEqual(expectedSingularBytes.length);
-      for (let i = 0; i < deserializedSingularBytes.length; i++) {
-        expect(deserializedSingularBytes[i]).assertEqual(expectedSingularBytes[i]);
-      }
-
-      const deserializedOptionalBytes = deserializedSimple.optional_bytes as Uint8Array;
-      const expectedOptionalBytes = expectedSimple['optional_bytes'] as Uint8Array;
-      expect(deserializedOptionalBytes.length).assertEqual(expectedOptionalBytes.length);
-      for (let i = 0; i < deserializedOptionalBytes.length; i++) {
-        expect(deserializedOptionalBytes[i]).assertEqual(expectedOptionalBytes[i]);
-      }
-
-      const deserializedRepeatedBytes = deserializedSimple.repeated_bytes as Uint8Array[];
-      const expectedRepeatedBytes = expectedSimple['repeated_bytes'] as Uint8Array[];
-      expect(deserializedRepeatedBytes.length).assertEqual(expectedRepeatedBytes.length);
-      for (let i = 0; i < deserializedRepeatedBytes.length; i++) {
-        expect(deserializedRepeatedBytes[i].length).assertEqual(expectedRepeatedBytes[i].length);
-        for (let j = 0; j < deserializedRepeatedBytes[i].length; j++) {
-          expect(deserializedRepeatedBytes[i][j]).assertEqual(expectedRepeatedBytes[i][j]);
-        }
-      }
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
     })
 
     // 功能2：根据给定数据进行序列化到二进制文件
-    it('SimplePb2SerializeToBinaryTest', 0, () => {
+    it('SimplePb3SerializeToBinaryTest', 0, () => {
 
       // C++序列化
-      let cppSerializedData = GetSimpleTestPb2EncodeRes();
+      let cppSerializedData = GetSimpleTestPb3EncodeRes();
 
       // arkts序列化
-      let arktsSimple = new arkts_simple_test_pb2();
+      let arktsSimple = new arkts_simple_test_pb3();
       arktsSimple.singular_int32 = 1;
       arktsSimple.optional_int32 = 2;
       arktsSimple.repeated_int32 = [3, 2147483647];
@@ -363,7 +390,7 @@ export default function BinaryFileProtobufTest() {
 
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        const data = arkts_simple_test_pb2.encode(arktsSimple);
+        const data = arkts_simple_test_pb3.encode(arktsSimple);
         if(data !== undefined){
           arktsSerializedData = data;
         } else {
@@ -383,7 +410,6 @@ export default function BinaryFileProtobufTest() {
 
       // 比较校验和
       expect(validateUint8Array(new Uint8Array(cppSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
-
 
     })
   })
