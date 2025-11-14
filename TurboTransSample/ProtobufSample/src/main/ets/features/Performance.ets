@@ -19,6 +19,8 @@ import { getAllTypesBySize } from 'libprotobufsample.so';
 import { camelCaseAndNoSendable_all_types } from '@hadss/turbotransprotobufcommon';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 import { compareUint8Array } from '../utils/util';
+import hiTraceMeter from '@ohos.hiTraceMeter';
+import { DataSizeConstants } from '../constants/Constants';
 
 @HMRouter({ pageUrl: PageRouteConstants.PERFORMANCE })
 @Component
@@ -26,6 +28,9 @@ export default struct Performance {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '性能对比';
   data: ArrayBuffer | undefined = undefined;
+  turboTransProtobufObj: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined = undefined;
+  protobufJsProtobufObj: pbjs.proto_perf_test.DataSet | undefined = undefined;
+  traceStr: string = DataSizeConstants.SMALL;
   @State logString: string = '';
 
   aboutToAppear(): void {
@@ -43,66 +48,69 @@ export default struct Performance {
       });
 
       LogContainer({ logString: this.logString });
-      Button('获取数据').onClick(() => {
-        this.data = getAllTypesBySize(1);
+      Button('加载小数据').onClick(() => {
+        this.data = getAllTypesBySize(10);
+        try {
+          this.turboTransProtobufObj = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(this.data);
+          this.protobufJsProtobufObj = pbjs.proto_perf_test.DataSet.decode(new Uint8Array(this.data));
+        } catch (error) {
+          this.logString = "decode失败";
+        }
+        this.traceStr = DataSizeConstants.SMALL;
+      });
+
+      Button('加载中数据').onClick(() => {
+        this.data = getAllTypesBySize(1000);
+        try {
+          this.turboTransProtobufObj = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(this.data);
+          this.protobufJsProtobufObj = pbjs.proto_perf_test.DataSet.decode(new Uint8Array(this.data));
+        } catch (error) {
+          this.logString = "decode失败";
+        }
+        this.traceStr = DataSizeConstants.MEDIUM;
+      });
+
+      Button('加载大数据').onClick(() => {
+        this.data = getAllTypesBySize(5000);
+        try {
+          this.turboTransProtobufObj = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(this.data);
+          this.protobufJsProtobufObj = pbjs.proto_perf_test.DataSet.decode(new Uint8Array(this.data));
+        } catch (error) {
+          this.logString = "decode失败";
+        }
+        this.traceStr = DataSizeConstants.LARGE;
       });
 
       Button('序列化').onClick(() => {
-        if (!this.data) {
+        if (!this.turboTransProtobufObj) {
+          this.logString = "turbo trans 数据为空";
           return;
         }
 
-        const turboTransProtobufDecodeRes = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(this.data);
-
-        if (!turboTransProtobufDecodeRes) {
+        if (!this.protobufJsProtobufObj) {
+          this.logString = "protobuf js 数据为空";
           return;
         }
-
-        let uint8array = new Uint8Array(this.data);
-        const tprotobufJsProtobufDecodeRes = pbjs.proto_perf_test.DataSet.decode(uint8array);
 
         const turboTransEncodeBeginTime = Date.now();
+        hiTraceMeter.startTrace(`turbo_trans_${this.traceStr}_encode`, 1);
         const turboTransProtobufEncodeRes: ArrayBuffer | undefined =
-          camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(turboTransProtobufDecodeRes);
+          camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(this.turboTransProtobufObj);
+        hiTraceMeter.finishTrace(`turbo_trans_${this.traceStr}_encode`, 1);
         const turboTransEncodeEndTime = Date.now();
 
 
         const protobufjsDecodeBeginTime = Date.now();
+        hiTraceMeter.startTrace(`pbjs_${this.traceStr}_encode`, 1);
         const protobufJsProtobufEncodeRes: Uint8Array =
-          pbjs.proto_perf_test.DataSet.encode(tprotobufJsProtobufDecodeRes).finish();
+          pbjs.proto_perf_test.DataSet.encode(this.protobufJsProtobufObj).finish();
+        hiTraceMeter.finishTrace(`pbjs_${this.traceStr}_encode`, 1);
         const protobufjsEncodeEndTime = Date.now();
 
-        let res1 = pbjs.proto_perf_test.DataSet.decode(protobufJsProtobufEncodeRes);
-        let res2 =
-          camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(protobufJsProtobufEncodeRes.buffer as ArrayBuffer);
-        console.log("pbjs是否相等:", JSON.stringify(res1) === JSON.stringify(tprotobufJsProtobufDecodeRes));
-        console.log("turbotrans是否相等:", JSON.stringify(res2, (key, value: ESObject): ESObject => {
-          if (typeof value === 'bigint') {
-            return value.toString();
-          }
-          return value;
-        }) === JSON.stringify(turboTransProtobufDecodeRes, (key, value: ESObject): ESObject => {
-          if (typeof value === 'bigint') {
-            return value.toString();
-          }
-          return value;
-        }));
-
-
-        if (!turboTransProtobufEncodeRes) {
-          return;
-        }
-        const turboTransProtobufEncodeResCompare =
-          compareUint8Array(new Uint8Array(this.data), new Uint8Array(turboTransProtobufEncodeRes));
-        const tprotobufJsProtobufEncodeResCompare =
-          compareUint8Array(new Uint8Array(this.data), protobufJsProtobufEncodeRes);
-
-
         this.logString =
-          "数据长度:" + this.data.byteLength + "\n" + "turbo trans 反序列化耗时: " + (turboTransEncodeEndTime -
-            turboTransEncodeBeginTime) + "ms\n" + "protobufjs反序列化耗时: " +
-            (protobufjsEncodeEndTime - protobufjsDecodeBeginTime) + "ms\n" + "turbo trans是否和原始数据保持一致:" +
-            turboTransProtobufEncodeResCompare;
+          "数据长度:" + this.data?.byteLength + "\n" + "turbo trans 序列化耗时: " + (turboTransEncodeEndTime -
+            turboTransEncodeBeginTime) + "ms\n" + "protobufjs序列化耗时: " +
+            (protobufjsEncodeEndTime - protobufjsDecodeBeginTime) + "ms\n";
       });
 
 
@@ -111,12 +119,16 @@ export default struct Performance {
           return;
         }
         const turboTransDecodeBeginTime = Date.now();
+        hiTraceMeter.startTrace(`turbo_trans_${this.traceStr}_decode`, 1);
         const turboTransProtobufDecodeRes = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(this.data);
+        hiTraceMeter.startTrace(`turbo_trans_${this.traceStr}_decode`, 1);
         const turboTransDecodeEndTime = Date.now();
 
         let uint8array = new Uint8Array(this.data);
         const protobufjsDecodeBeginTime = Date.now();
+        hiTraceMeter.startTrace(`pbjs_${this.traceStr}_decode`, 1);
         const protobufJsProtobufDecodeRes = pbjs.proto_perf_test.DataSet.decode(uint8array);
+        hiTraceMeter.finishTrace(`pbjs_${this.traceStr}_decode`, 1);
         const protobufjsDecodeEndTime = Date.now();
         this.logString =
           "数据长度:" + this.data.byteLength + "\n" + "turbo trans 反序列化耗时: " + (turboTransDecodeEndTime -

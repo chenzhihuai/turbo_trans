@@ -26,27 +26,41 @@ namespace protobuf {
 namespace compiler {
 namespace arkts {
 
+enum GenerateFunc {
+    CREATE,       // create
+    ENCODE,       // encode
+    DECODE,       // decode
+    FROM_OBJECT,  // fromObject
+    TO_OBJECT,    // toObject
+    VERIFY,       // verify
+    GET_TYPE_URL, // getTypeUrl
+};
+
 struct GeneratorOptions {
     // 命名模式
     enum NamingPattern {
         DefaultPattern, // 默认命名模式
         CamelCase       // 驼峰命名模式
     } namePattern;
-    
+
     // sendable 注解开关
     bool sendable;
-    
+
     // 日志级别
     enum LogPattern {
-        DefaultLog,  // 默认日志级别
-        Debug        // 调试日志级别
+        DefaultLog, // 默认日志级别
+        Debug       // 调试日志级别
     } logPattern;
+
+    std::set<GenerateFunc> generateFuncSet;
 
     // 构造函数
     GeneratorOptions()
-        : namePattern(DefaultPattern),  // 默认为默认命名模式
-          sendable(true),        // 默认开启 sendable 注解
-          logPattern(DefaultLog) // 默认日志级别为默认
+        : namePattern(NamingPattern::DefaultPattern), // 默认为默认命名模式
+          sendable(true),                             // 默认开启 sendable 注解
+          logPattern(LogPattern::DefaultLog),         // 默认日志级别为默认
+          generateFuncSet(
+              {CREATE, ENCODE, DECODE, FROM_OBJECT, TO_OBJECT, VERIFY, GET_TYPE_URL}) // 默认所有的函数都会生成
     {}
 
     /**
@@ -55,7 +69,7 @@ struct GeneratorOptions {
      * @param error
      * @return
      */
-    bool ParseFromOptions(const std::vector<std::pair<std::string, std::string> >& options, std::string* error);
+    bool ParseFromOptions(const std::vector<std::pair<std::string, std::string> > &options, std::string *error);
 };
 
 /**

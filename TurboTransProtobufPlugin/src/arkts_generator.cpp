@@ -995,6 +995,7 @@ static void GenerateEncodeComment(PbFunNode* encodeFunc, std::string msgName)
     encodeFunc->AddComment(" * Encodes the specified " + msgName + " message.");
     encodeFunc->AddComment(" * @param message " + msgName + " message or plain object to encode");
     encodeFunc->AddComment(" * @returns ArrayBuffer or undefined if encoding fails.");
+    encodeFunc->AddComment(" * @throws {Error} if encode error");
     encodeFunc->AddComment(" */");
 }
 
@@ -1009,6 +1010,7 @@ static void GenerateDecodeComment(PbFunNode* decodeFunc, std::string msgName)
     decodeFunc->AddComment(" * Decodes a " + msgName + " message from the buffer.");
     decodeFunc->AddComment(" * @param buffer buffer to decode from");
     decodeFunc->AddComment(" * @returns " + msgName + " or undefined if decoding fails.");
+    decodeFunc->AddComment(" * @throws {Error} if decode error");
     decodeFunc->AddComment(" */");
 }
 
@@ -2482,6 +2484,9 @@ void Generator::GenerateField(PbClassNode* classNode, const Descriptor* msg,
     }
 }
 
+
+using CheckFunc = std::function<void(PbClassNode*, const Descriptor*, std::vector<const FieldDescriptor*>)>;
+
 /**
  * 生成 ArkTS 中的 message 类定义。
  * @param parent
@@ -2514,29 +2519,45 @@ void Generator::GenerateMessage(PbBaseNodeTree* parent, const Descriptor* msg) c
     DebugLog("-> [Message Generator] Phase 2-5: Generate constructor method");
     GenerateConstructorForMessage(classNode, msg, requiredFields);
 
+  
     DebugLog("-> [Message Generator] Phase 2-6: Generate required field validation method");
     GenerateCheckRequiredFields(classNode, msg, requiredFields);
 
-    DebugLog("-> [Message Generator] Phase 2-7: Generate create method");
-    GenerateCreateMethod(classNode, msg);
 
-    DebugLog("-> [Message Generator] Phase 2-8: Generate encode method");
-    GenerateEncodeMethod(classNode, msg);
+    if(g_options.generateFuncSet.find(CREATE)!= g_options.generateFuncSet.end()){
+        DebugLog("-> [Message Generator] Phase 2-7: Generate create method");
+        GenerateCreateMethod(classNode, msg);
+    }
 
-    DebugLog("-> [Message Generator] Phase 2-9: Generate decode method");
-    GenerateDecodeMethod(classNode, msg, requiredFields);
+    if(g_options.generateFuncSet.find(ENCODE)!= g_options.generateFuncSet.end()){
+        DebugLog("-> [Message Generator] Phase 2-8: Generate encode method");
+        GenerateEncodeMethod(classNode, msg);
+    }
+
+    if(g_options.generateFuncSet.find(DECODE)!= g_options.generateFuncSet.end()){
+        DebugLog("-> [Message Generator] Phase 2-9: Generate decode method");
+        GenerateDecodeMethod(classNode, msg, requiredFields);
+    }
     
-    DebugLog("-> [Message Generator] Phase 2-10: Generate fromObject method");
-    GenerateFromObjectMethod(classNode, msg);
+    if(g_options.generateFuncSet.find(FROM_OBJECT)!= g_options.generateFuncSet.end()){
+        DebugLog("-> [Message Generator] Phase 2-10: Generate fromObject method");
+        GenerateFromObjectMethod(classNode, msg);
+    }
     
-    DebugLog("-> [Message Generator] Phase 2-11: Generate toObject method");
-    GenerateToObjectMethod(classNode, msg);
+    if(g_options.generateFuncSet.find(TO_OBJECT)!= g_options.generateFuncSet.end()){
+        DebugLog("-> [Message Generator] Phase 2-11: Generate toObject method");
+        GenerateToObjectMethod(classNode, msg);
+    }
 
-    DebugLog("-> [Message Generator] Phase 2-12: Generate verify method");
-    GenerateVerifyMethod(classNode, msg);
+    if(g_options.generateFuncSet.find(VERIFY)!= g_options.generateFuncSet.end()){
+        DebugLog("-> [Message Generator] Phase 2-12: Generate verify method");
+        GenerateVerifyMethod(classNode, msg);
+    }
 
-    DebugLog("-> [Message Generator] Phase 2-13: Generate getTypeUrl method");
-    GenerateGetTypeUrlMethod(classNode, msg);
+    if(g_options.generateFuncSet.find(GET_TYPE_URL)!= g_options.generateFuncSet.end()){
+        DebugLog("-> [Message Generator] Phase 2-13: Generate getTypeUrl method");
+        GenerateGetTypeUrlMethod(classNode, msg);
+    }
 
     DebugLog("-> [Message Generator] Phase 2-14: Generate nested type");
     GenerateNestedTypes(parent, msg);
