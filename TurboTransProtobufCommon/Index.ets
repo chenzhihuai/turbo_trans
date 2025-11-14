@@ -46,3 +46,6 @@ export * as pbjs from './protobufs/pbjs/pbjs';
 
 export * as defaultPatternAndNoSendable_enum_test_pb3
   from './protobufs/ArkTS/defaultPatternAndNoSendable/enum_test_pb3';
+
+export * as defaultPatternAndNoSendable_map_test_pb3
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/map_test_pb3';
