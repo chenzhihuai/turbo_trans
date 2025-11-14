@@ -239,9 +239,9 @@ export default struct protobufBasicType {
     };
     this.message_enum = {
       singular_integer_enum: 2,
-      optional_integer_enum: 3,
-      repeated_integer_enum: [1, 3, 5],
-      inner_enum_: 1
+      optional_integer_enum: 1,
+      repeated_integer_enum: [0, 1, 2],
+      inner_enum_: 3
     };
     this.logString = this.messageToString(this.message_simple, this.message_enum);
   }
@@ -263,8 +263,10 @@ export default struct protobufBasicType {
       }) {
         Button('ProtoBuf序列化').onClick(() => {
           console.log("begin encode native");
-          this.res_simple = simple.simple_test_pb2.encode(this.message_simple as simple.Isimple_test_pb2);
-          this.res_enum = enum_pb3.enum_test_pb3.encode(this.message_enum as enum_pb3.Ienum_test_pb3);
+          let simpleCls = simple.simple_test_pb2.create(this.message_simple);
+          this.res_simple = simple.simple_test_pb2.encode(simpleCls);
+          let enumCls = enum_pb3.enum_test_pb3.create(this.message_enum);
+          this.res_enum = enum_pb3.enum_test_pb3.encode(enumCls);
           console.log("end encode");
           let decoder = util.TextDecoder.create("utf-8");
           this.logString = decoder.decodeToString(new Uint8Array(this.res_simple)) +
