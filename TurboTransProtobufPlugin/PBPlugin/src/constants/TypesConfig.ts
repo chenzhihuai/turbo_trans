@@ -2,6 +2,7 @@ export interface OptInfo {
   namePattern: string;
   sendable: boolean;
   debug: boolean;
+  generateFunctions: string[];
 }
 
 export interface Config {

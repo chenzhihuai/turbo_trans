@@ -24,10 +24,10 @@ export default {
       ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline'],
       optInfo: {
         'sendable': false,
-        'debug':false
+        'debug':false,
+        'generateFunctions': [],
       },
       scanDir: ['protofile', 'src/main'],
-      generateFunctions: ['encode', 'decode'],
     }),
     appPlugin({ ignoreModuleNames: ['TurboTransCore', 'TurboTransJSON', 'PerformanceBaseline'] }),
     // 目前quick-transformer的插件和HMRouter的插件存在冲突, 暂时的处理方案是保留quick-transformer生成的代码, 并移除其插件

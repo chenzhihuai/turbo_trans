@@ -38,8 +38,7 @@ export class PBConfig {
       } else if (key == "pluginPath") {
         this.pluginPath = value;
       } else if (key == "ignoreModuleNames") {
-      }
-        else {
+      } else {
         this.otheMap.set(key, value);
       }
     });
@@ -49,25 +48,25 @@ export class PBConfig {
     if (this.exePath == "") {
       this.exePath = this.getDefaultExePath();
     }
-      const subNodeName = subNode.getNodeName();
-      let str: string = '\"' + this.exePath + '\"';
-      const subNodePath = subNode.getNodePath()
-      const scanPath = this.getScanPath(subNodePath);
-      if (scanPath === '') {
-        return ''; // 立即返回
+    const subNodeName = subNode.getNodeName();
+    let str: string = '\"' + this.exePath + '\"';
+    const subNodePath = subNode.getNodePath();
+    const scanPath = this.getScanPath(subNodePath);
+    if (scanPath === '') {
+      return ''; // 立即返回
+    }
+
+    str += this.getPluginPath();
+    str += this.getSavePath(subNodePath);
+    str += this.getOptInfo();
+    str += scanPath;
+
+    this.otheMap.forEach((value, key) => {
+      str += " " + key;
+      if ((value != null) && (value != "")) {
+        str += "=" + value;
       }
-
-      str += this.getPluginPath();
-      str += this.getSavePath(subNodePath);
-      str += this.getOptInfo();
-      str += scanPath;
-
-      this.otheMap.forEach((value, key) => {
-        str += " " + key;
-        if ((value != null) && (value != "")) {
-          str += "=" + value;
-        }
-      });
+    });
     return str;
   }
 
@@ -110,7 +109,7 @@ export class PBConfig {
     return protoFiles;
   }
 
-  private getScanPath(subNodePath: string): string{
+  private getScanPath(subNodePath: string): string {
     let scanPathStr = " -I=";
     const protoFiles: string[] = [];
     const rootNodePath = hvigor.getRootNode().getNodePath();
@@ -123,9 +122,9 @@ export class PBConfig {
         continue;
       }
       // 递归扫描目录
-      const scanResults = this._scanDirectory(fullPath,rootNodePath);
+      const scanResults = this._scanDirectory(fullPath, rootNodePath);
       if (scanResults.length !== 0) {
-        scanPathStr += fullPath+' ';
+        scanPathStr += fullPath + ' ';
       }
       protoFiles.push(...scanResults);
     }
@@ -149,12 +148,16 @@ export class PBConfig {
 
   private getOptInfo(): string {
     let optInfoStr = " --ArkTSPlugin_opt=";
-      const transformedOptInfo: Record<string, any> = {};
+    const transformedOptInfo: Record<string, any> = {};
     // 遍历原始 optInfo 对象
     Object.entries(this.optInfo).forEach(([key, val]) => {
       if (key === 'debug') {
         // 将 debug 转换为 logPattern
         transformedOptInfo['logPattern'] = val ? 'Debug' : 'DefaultLog';
+      } else if (key === 'generateFunctions') {
+        if (val.length > 0) {
+          transformedOptInfo[key] = val.join(',');
+        }
       } else {
         // 其他键值对保持不变
         transformedOptInfo[key] = val;
