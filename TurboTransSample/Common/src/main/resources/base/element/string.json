@@ -153,20 +153,16 @@
       "value": "protobuf复杂数据类型"
     },
     {
-      "name": "protobuf_cpp_encode",
-      "value": "protobuf cpp编码"
+      "name": "protobuf_cpp",
+      "value": "protobuf cpp序列化交互"
     },
     {
-      "name": "protobuf_cpp_decode",
-      "value": "protobuf cpp解码"
+      "name": "protobuf_js",
+      "value": "protobuf js序列化交互"
     },
     {
-      "name": "protobuf_js_encode",
-      "value": "protobuf js编码"
-    },
-    {
-      "name": "protobuf_js_decode",
-      "value": "protobuf js解码"
+      "name": "protobuf_java",
+      "value": "protobuf java序列化交互"
     },
     {
       "name": "protobuf_performance",

@@ -130,9 +130,9 @@ function buildProtoc(pluginDir) {
   execCommand(`${getNpm()} install --loglevel error`, pluginDir);
   const currentOS = getOS();
   if (currentOS === 'windows') {
-    execCommand(`npm run build_protoc_windows`, pluginDir);
+    execCommand(`npm run build:build_protoc_windows`, pluginDir);
   } else if (currentOS === 'macos') {
-    execCommand(`npm run build_protoc_mac`, pluginDir);
+    execCommand(`npm run build:build_protoc_mac`, pluginDir);
   } else {
     console.log(`当前是其他系统：${os.platform()}`);
   }
@@ -256,6 +256,7 @@ function main() {
     buildPlugin(pluginDir);
     moveArtifact(pluginDir);
 
+    buildProtoc(pluginPBDir)
     buildPlugin(pluginPBDir);
     moveArtifact(pluginPBDir);
 

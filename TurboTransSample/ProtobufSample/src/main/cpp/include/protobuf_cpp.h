@@ -35,6 +35,11 @@ napi_value GetRepeatedTestPb3DecodeRes(napi_env env, napi_callback_info info);
  */
 napi_value GetAllTypesBySize(napi_env env, napi_callback_info info);
 
+napi_value EncodeUtil(napi_env env, google::protobuf::Message *msg);
+
+napi_value GetSimpleTestPb2EncodeRes(napi_env env, napi_callback_info info);
+
+napi_value GetSimpleTestPb2DecodeRes(napi_env env, napi_callback_info info);
 
 napi_value MessageToJs(napi_env env, google::protobuf::Message *original);
 

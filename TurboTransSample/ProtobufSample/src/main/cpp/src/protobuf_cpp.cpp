@@ -6,7 +6,7 @@
 #include "protobuf_cpp.h"
 #include "all_types.pb.h"
 #include "logger.h"
-#include "protobuf/repeated_test_pb3.pb.h"
+#include "simple_test_pb2.pb.h"
 #include "napi/native_api.h"
 #include <random>
 #include <google/protobuf/util/json_util.h>
@@ -27,6 +27,23 @@ napi_value turbo_trans::protobuf_cpp::MessageToJs(napi_env env, google::protobuf
     } else {
         return nullptr;
     }
+}
+napi_value turbo_trans::protobuf_cpp::EncodeUtil(napi_env env, google::protobuf::Message *msg) {
+
+  size_t serialized_size = msg->ByteSizeLong();
+  void *arr_buf_ptr = nullptr;
+  napi_value arraybuffer = nullptr;
+  napi_create_arraybuffer(env, serialized_size, &arr_buf_ptr, &arraybuffer);
+
+  bool serialize_status = msg->SerializeToArray(static_cast<char *>(arr_buf_ptr), serialized_size);
+  if (!serialize_status) {
+    return nullptr;
+  }
+  if (arr_buf_ptr != nullptr) {
+    return arraybuffer;
+  } else {
+    return nullptr;
+  }
 }
 napi_value turbo_trans::protobuf_cpp::DecodeUtil(napi_env env, napi_callback_info info,
                                                  google::protobuf::Message *original) {
@@ -63,37 +80,107 @@ napi_value turbo_trans::protobuf_cpp::DecodeUtil(napi_env env, napi_callback_inf
     napi_create_string_utf8(env, json_str.c_str(), NAPI_AUTO_LENGTH, &res);
     return res;
 }
-napi_value turbo_trans::protobuf_cpp::GetRepeatedTestPb3EncodeRes(napi_env env, napi_callback_info info) {
-    repeated_test_pb3 original;
+const long long VALUE_64 = 9007199254740991;
 
-    // 添加repeated string
-    original.add_repeated_string("first string");
-    original.add_repeated_string("second string");
-    original.add_repeated_string("第三个字符串");
+napi_value turbo_trans::protobuf_cpp::GetSimpleTestPb2EncodeRes(napi_env env, napi_callback_info info) {
+  simple_test_pb2 original;
 
-    // 添加repeated bytes（二进制数据示例）
-    std::string bytes1 = "binary data 1";
-    original.add_repeated_bytes(bytes1.data(), bytes1.size());
-    std::vector<char> bytes2 = {'\x01', '\x02', '\x03', '\x04'};
-    original.add_repeated_bytes(bytes2.data(), bytes2.size());
+  // int32
+  original.set_singular_int32(1);
+  original.set_optional_int32(2);
+  original.add_repeated_int32(3);
+  original.add_repeated_int32(2147483647);
 
-    // 添加repeated enum
-    original.add_repeated_enum(REPEATED_TEST_PB3_ACTIVE);
-    original.add_repeated_enum(REPEATED_TEST_PB3_INACTIVE);
-    original.add_repeated_enum(REPEATED_TEST_PB3_UNKNOWN);
+  // int64
+  original.set_singular_int64(4);
+  original.set_optional_int64(5);
+  original.add_repeated_int64(6);
+  original.add_repeated_int64(VALUE_64);
 
-    // 添加repeated message
-    auto *msg1 = original.add_repeated_message();
-    msg1->set_content("message content 1");
-    auto *msg2 = original.add_repeated_message();
-    msg2->set_content("消息内容 2");
+  // uint32
+  original.set_singular_uint32(7);
+  original.set_optional_uint32(8);
+  original.add_repeated_uint32(9);
+  original.add_repeated_uint32(4294967295);
 
-    return turbo_trans::protobuf_cpp::MessageToJs(env, &original);
+  // uint64
+  original.set_singular_uint64(10);
+  original.set_optional_uint64(11);
+  original.add_repeated_uint64(12);
+  original.add_repeated_uint64(VALUE_64);
+
+  // sint32
+  original.set_singular_sint32(13);
+  original.set_optional_sint32(14);
+  original.add_repeated_sint32(15);
+  original.add_repeated_sint32(2147483647);
+
+  // sint64
+  original.set_singular_sint64(16);
+  original.set_optional_sint64(17);
+  original.add_repeated_sint64(18);
+  original.add_repeated_sint64(VALUE_64);
+
+  // fixed32
+  original.set_singular_fixed32(19);
+  original.set_optional_fixed32(20);
+  original.add_repeated_fixed32(21);
+  // 删除多余的重复项
+
+  // fixed64
+  original.set_singular_fixed64(22);
+  original.set_optional_fixed64(23);
+  original.add_repeated_fixed64(24);
+  // 删除多余的重复项
+
+  // sfixed32
+  original.set_singular_sfixed32(25);
+  original.set_optional_sfixed32(26);
+  original.add_repeated_sfixed32(27);
+  // 删除多余的重复项
+
+  // sfixed64
+  original.set_singular_sfixed64(28);
+  original.set_optional_sfixed64(29);
+  original.add_repeated_sfixed64(30);
+  // 删除多余的重复项
+
+  // float
+  original.set_singular_float(31);
+  original.set_optional_float(32);
+  original.add_repeated_float(33);
+  original.add_repeated_float(3.141592f);
+
+  // double
+  original.set_singular_double(34);
+  original.set_optional_double(35);
+  original.add_repeated_double(36);
+  original.add_repeated_double(2.718281);
+
+  // bool
+  original.set_singular_bool(true);
+  original.set_optional_bool(true);
+  original.add_repeated_bool(true);
+  original.add_repeated_bool(false);
+
+  // string
+  original.set_singular_string("40");
+  original.set_optional_string("41");
+  original.add_repeated_string("42");
+  original.add_repeated_string("hello");
+
+  // bytes
+  original.set_singular_bytes("43");
+  original.set_optional_bytes("44");
+  original.add_repeated_bytes("45");
+  original.add_repeated_bytes("\x65\x66\x67");
+
+  return turbo_trans::protobuf_cpp::EncodeUtil(env, &original);
 }
 
-napi_value turbo_trans::protobuf_cpp::GetRepeatedTestPb3DecodeRes(napi_env env, napi_callback_info info) {
-    repeated_test_pb3 original;
-    return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &original);
+napi_value turbo_trans::protobuf_cpp::GetSimpleTestPb2DecodeRes(napi_env env, napi_callback_info info) {
+  simple_test_pb2 original;
+  return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &original);
 }
 
 // 字符池用于生成随机字符串

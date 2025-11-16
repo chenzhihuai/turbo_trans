@@ -35,9 +35,8 @@ export class PageRouteConstants {
   static readonly PROTOBUF_BASIC_TYPE: string = 'protobufBasicType';
   static readonly PROTOBUF_COMPLEX_TYPE: string = 'protobufComplexType';
   // ========== Protobuf高阶用法路由 ==========
-  static readonly BASIC_PROTOBUF_CPP_ENCODE: string = 'protobufCppEncode';
-  static readonly BASIC_PROTOBUF_CPP_DECODE: string = 'protobufCppDecode';
-  static readonly BASIC_PROTOBUF_JS_ENCODE: string = 'protobufJsEncode';
-  static readonly BASIC_PROTOBUF_JS_DECODE: string = 'protobufJsDecode';
+  static readonly PROTOBUF_CPP: string = 'protobufCpp';
+  static readonly PROTOBUF_JS: string = 'protobufJs';
+  static readonly PROTOBUF_JAVA: string = 'protobufJava';
   static readonly PERFORMANCE: string = 'protobufPerformance';
 }

@@ -124,19 +124,16 @@ export class TabsMenuConstants {
   // ========== protobuf高级用法 ==========
   static PROTOBUF_THIRD_USE: MainPageListItem[] = [
     {
-      title: $r('app.string.protobuf_cpp_encode'),
-      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_CPP_ENCODE }
+      title: $r('app.string.protobuf_cpp'),
+      pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_CPP }
     },
     {
-      title: $r('app.string.protobuf_cpp_decode'),
-      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_CPP_DECODE }
-    }, {
-    title: $r('app.string.protobuf_js_encode'),
-    pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_JS_ENCODE }
-  },
+    title: $r('app.string.protobuf_js'),
+    pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_JS }
+    },
     {
-      title: $r('app.string.protobuf_js_decode'),
-      pathInfo: { pageUrl: PageRouteConstants.BASIC_PROTOBUF_JS_DECODE }
+      title: $r('app.string.protobuf_java'),
+      pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_JAVA }
     },
     {
       title: $r('app.string.protobuf_performance'),

@@ -3,7 +3,6 @@ import { appTasks } from '@ohos/hvigor-ohos-plugin';
 import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
 import { appPlugin } from "@hadss/hmrouter-plugin";
 import { PBPluginGenerator } from "@hadss/turbo-trans-protobuf-plugin";
-
 // import { ClassTransformerCodeGenPlugin } from 'quick-transformer-codegen-plugin';
 
 export default {
@@ -21,7 +20,6 @@ export default {
       }
     }),
     PBPluginGenerator({
-      pluginPath: 'TurboTransProtobufPlugin/bin/protoc-gen-ArkTSPlugin.exe',
       saveDir: 'src/generated/ArkTS',
       ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline'],
       optInfo: {
