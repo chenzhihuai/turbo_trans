@@ -8,6 +8,15 @@ export * as defaultPatternAndNoSendable_repeated_test_pb3
 export * as defaultPatternAndNoSendable_singular_test_pb3
   from './protobufs/ArkTS/defaultPatternAndNoSendable/singular_test_pb3';
 
+export * as defaultPatternAndNoSendable_optional_test_pb2
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/optional_test_pb2';
+
+export * as defaultPatternAndNoSendable_keywords_test_pb3
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/keywords_test_pb3';
+
+export * as defaultPatternAndNoSendable_default_test_pb2
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/default_test_pb2';
+
 export * as defaultPatternAndNoSendable_required_test_pb2
   from './protobufs/ArkTS/defaultPatternAndNoSendable/required_test_pb2';
 

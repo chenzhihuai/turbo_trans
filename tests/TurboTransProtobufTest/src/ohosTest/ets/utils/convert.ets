@@ -14,15 +14,20 @@
  */
 
 import util from '@ohos.util';
+import { common } from '@kit.AbilityKit';
 
 export function Uint8ArrayToString(uint8Array: Uint8Array): string {
   let textDecoderOptions: util.TextDecoderOptions = {
     fatal: false,
     ignoreBOM: true
-  }
+  };
   let decodeToStringOptions: util.DecodeToStringOptions = {
     stream: false
-  }
+  };
   let textDecoder = util.TextDecoder.create('utf-8', textDecoderOptions);
   return textDecoder.decodeToString(uint8Array, decodeToStringOptions);
+}
+
+export function loadData(context: common.UIAbilityContext, fileName: string): ArrayBuffer {
+  return context.resourceManager.getRawFileContentSync(fileName).buffer;
 }

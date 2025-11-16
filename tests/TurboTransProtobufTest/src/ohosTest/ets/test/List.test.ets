@@ -39,6 +39,12 @@ import CppSimpleTestPb2ProtobufTest from './cpptest/simple_test_pb2.test';
 import CppEnumTestPb3ProtobufTest from './cpptest/enum_test_pb3.test';
 import CppOneofTestPb3ProtobufTest from './cpptest/oneof_test_pb3.test';
 import CppSimpleTestPb3ProtobufTest from './cpptest/simple_test_pb3.test';
+import javaEnumTestPb2ProtobufTest from './javatest/enum_test_pb2.test';
+import javaEnumTestPb3ProtobufTest from './javatest/enum_test_pb3.test';
+import javaOneofTestPb3ProtobufTest from './javatest/oneof_test_pb3.test';
+import javaMapTestPb3ProtobufTest from './javatest/map_test_pb3.test';
+import javaSimpleTestPb2ProtobufTest from './javatest/simple_test_pb2.test';
+import javaSimpleTestPb3ProtobufTest from './javatest/simple_test_pb3.test';
 
 export default function testsuite() {
   OptionalTest();
@@ -64,4 +70,10 @@ export default function testsuite() {
   CppOneofTestPb3ProtobufTest();
   CppSimpleTestPb3ProtobufTest();
   CppMapTestPb3ProtobufTest();
+  javaEnumTestPb2ProtobufTest();
+  javaEnumTestPb3ProtobufTest();
+  javaMapTestPb3ProtobufTest();
+  javaOneofTestPb3ProtobufTest();
+  javaSimpleTestPb2ProtobufTest();
+  javaSimpleTestPb3ProtobufTest();
 }

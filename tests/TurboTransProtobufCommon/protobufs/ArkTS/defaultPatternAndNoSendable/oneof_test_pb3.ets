@@ -9,21 +9,21 @@
  *  It contains internal initialization logic used by the ArkTS runtime.
  *  Do NOT modify this part manually.
 
- *  @internal
+ * @internal
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
 
 let addFileDescriptorSuccess: boolean = false;
-let DESC_BASE64: string = 
-        "Cs4EChRvbmVvZl90ZXN0X3BiMy5wcm90byIyChZvbmVvZl90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlSB2NvbnRl" +
-        "bnQijgMKDm9uZW9mX3Rlc3RfcGIzEiYKDnN0cmluZ19pbnQzMl8wGAEgASgJSABSDHN0cmluZ0ludDMyMBImCg5zdHJpbmdfaW50" +
-        "MzJfMRgCIAEoBUgAUgxzdHJpbmdJbnQzMjESJAoNc3RyaW5nX2VudW1fMBgDIAEoCUgBUgtzdHJpbmdFbnVtMBI6Cg1zdHJpbmdf" +
-        "ZW51bV8xGAQgASgOMhQub25lb2ZfdGVzdF9wYjNfZW51bUgBUgtzdHJpbmdFbnVtMRIqChBzdHJpbmdfbWVzc2FnZV8wGAcgASgJ" +
-        "SAJSDnN0cmluZ01lc3NhZ2UwEkMKEHN0cmluZ19tZXNzYWdlXzEYCCABKAsyFy5vbmVvZl90ZXN0X3BiM19tZXNzYWdlSAJSDnN0" +
-        "cmluZ01lc3NhZ2UxEh0KCW9ubHlvbmVfMBgJIAEoCUgDUghvbmx5b25lMEIOCgxzdHJpbmdfaW50MzJCDQoLc3RyaW5nX2VudW1C" +
-        "EAoOc3RyaW5nX21lc3NhZ2VCCQoHb25seW9uZSppChNvbmVvZl90ZXN0X3BiM19lbnVtEhoKFk9ORU9GX1RFU1RfUEIzX1VOS05P" +
-        "V04QABIZChVPTkVPRl9URVNUX1BCM19BQ1RJVkUQARIbChdPTkVPRl9URVNUX1BCM19JTkFDVElWRRACYgZwcm90bzM=";
+let DESC_BASE64: string =
+  "Cs4EChRvbmVvZl90ZXN0X3BiMy5wcm90byIyChZvbmVvZl90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlSB2NvbnRl" +
+    "bnQijgMKDm9uZW9mX3Rlc3RfcGIzEiYKDnN0cmluZ19pbnQzMl8wGAEgASgJSABSDHN0cmluZ0ludDMyMBImCg5zdHJpbmdfaW50" +
+    "MzJfMRgCIAEoBUgAUgxzdHJpbmdJbnQzMjESJAoNc3RyaW5nX2VudW1fMBgDIAEoCUgBUgtzdHJpbmdFbnVtMBI6Cg1zdHJpbmdf" +
+    "ZW51bV8xGAQgASgOMhQub25lb2ZfdGVzdF9wYjNfZW51bUgBUgtzdHJpbmdFbnVtMRIqChBzdHJpbmdfbWVzc2FnZV8wGAcgASgJ" +
+    "SAJSDnN0cmluZ01lc3NhZ2UwEkMKEHN0cmluZ19tZXNzYWdlXzEYCCABKAsyFy5vbmVvZl90ZXN0X3BiM19tZXNzYWdlSAJSDnN0" +
+    "cmluZ01lc3NhZ2UxEh0KCW9ubHlvbmVfMBgJIAEoCUgDUghvbmx5b25lMEIOCgxzdHJpbmdfaW50MzJCDQoLc3RyaW5nX2VudW1C" +
+    "EAoOc3RyaW5nX21lc3NhZ2VCCQoHb25seW9uZSppChNvbmVvZl90ZXN0X3BiM19lbnVtEhoKFk9ORU9GX1RFU1RfUEIzX1VOS05P" +
+    "V04QABIZChVPTkVPRl9URVNUX1BCM19BQ1RJVkUQARIbChdPTkVPRl9URVNUX1BCM19JTkFDVElWRRACYgZwcm90bzM=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
@@ -73,8 +73,10 @@ if (!addFileOptionSuccess) {
       },
       new GeneratorOption(
         false,
-        ['string_int32_0', 'string_int32_1', 'string_enum_0', 'string_enum_1', 'string_message_0', 'string_message_1', 'onlyone_0'],
-        ['_string_int32_0', '_string_int32_1', '_string_enum_0', '_string_enum_1', '_string_message_0', '_string_message_1', '_onlyone_0']
+        ['string_int32_0', 'string_int32_1', 'string_enum_0', 'string_enum_1', 'string_message_0', 'string_message_1',
+          'onlyone_0'],
+        ['_string_int32_0', '_string_int32_1', '_string_enum_0', '_string_enum_1', '_string_message_0',
+          '_string_message_1', '_onlyone_0']
       )
     ),
   ];
@@ -146,8 +148,11 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
   public static fromObject(plainObject: Record<string, ESObject>): oneof_test_pb3_message {
     let res: oneof_test_pb3_message = new oneof_test_pb3_message();
     if (plainObject['content'] !== undefined) {
-      if (typeof plainObject['content'] !== 'string') throw new Error('oneof_test_pb3_message.content: string expected');
-        res.content = plainObject['content'];
+      if (typeof plainObject['content'] !==
+        'string') {
+        throw new Error('oneof_test_pb3_message.content: string expected');
+      }
+      res.content = plainObject['content'];
     }
     return res;
   }
@@ -170,7 +175,9 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
    */
   public static verify(plainObject: Record<string, ESObject>): string | null {
     if (plainObject['content'] !== undefined) {
-      if (typeof plainObject['content'] !== 'string') return 'oneof_test_pb3_message.content: string expected';
+      if (typeof plainObject['content'] !== 'string') {
+        return 'oneof_test_pb3_message.content: string expected';
+      }
     }
     return null;
   }
@@ -186,22 +193,28 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
     }
     return typeUrlPrefix + "/oneof_test_pb3_message";
   }
-
 }
+
 /** Properties of a oneof_test_pb3. */
 export interface Ioneof_test_pb3 {
   /** oneof_test_pb3 string_int32_0. */
   string_int32_0?: string | undefined;
+
   /** oneof_test_pb3 string_int32_1. */
   string_int32_1?: number | undefined;
+
   /** oneof_test_pb3 string_enum_0. */
   string_enum_0?: string | undefined;
+
   /** oneof_test_pb3 string_enum_1. */
   string_enum_1?: number | undefined;
+
   /** oneof_test_pb3 string_message_0. */
   string_message_0?: string | undefined;
+
   /** oneof_test_pb3 string_message_1. */
   string_message_1?: oneof_test_pb3_message | undefined;
+
   /** oneof_test_pb3 onlyone_0. */
   onlyone_0?: string | undefined;
 }
@@ -277,6 +290,12 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * @returns The current value, or a default value if `string_int32` is undefined.
    */
   get string_int32(): string | number | undefined {
+    if (this.string_int32_0) {
+      return this.string_int32_0;
+    }
+    if (this.string_int32_1) {
+      return this.string_int32_1;
+    }
     return this._string_int32;
   }
 
@@ -480,31 +499,52 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   public static fromObject(plainObject: Record<string, ESObject>): oneof_test_pb3 {
     let res: oneof_test_pb3 = new oneof_test_pb3();
     if (plainObject['string_int32_0'] !== undefined) {
-      if (typeof plainObject['string_int32_0'] !== 'string') throw new Error('oneof_test_pb3.string_int32_0: string expected');
-        res.string_int32_0 = plainObject['string_int32_0'];
+      if (typeof plainObject['string_int32_0'] !==
+        'string') {
+        throw new Error('oneof_test_pb3.string_int32_0: string expected');
+      }
+      res.string_int32_0 = plainObject['string_int32_0'];
     }
     if (plainObject['string_int32_1'] !== undefined) {
-      if (typeof plainObject['string_int32_1'] !== 'number') throw new Error('oneof_test_pb3.string_int32_1: number expected');
-        res.string_int32_1 = plainObject['string_int32_1'];
+      if (typeof plainObject['string_int32_1'] !==
+        'number') {
+        throw new Error('oneof_test_pb3.string_int32_1: number expected');
+      }
+      res.string_int32_1 = plainObject['string_int32_1'];
     }
     if (plainObject['string_enum_0'] !== undefined) {
-      if (typeof plainObject['string_enum_0'] !== 'string') throw new Error('oneof_test_pb3.string_enum_0: string expected');
-        res.string_enum_0 = plainObject['string_enum_0'];
+      if (typeof plainObject['string_enum_0'] !==
+        'string') {
+        throw new Error('oneof_test_pb3.string_enum_0: string expected');
+      }
+      res.string_enum_0 = plainObject['string_enum_0'];
     }
     if (plainObject['string_enum_1'] !== undefined) {
-      if (plainObject['string_enum_1'] !== 0 && plainObject['string_enum_1'] !== 1 && plainObject['string_enum_1'] !== 2) throw new Error('oneof_test_pb3.string_enum_1: valid enum code expected');
-        res.string_enum_1 = plainObject['string_enum_1'];
+      if (plainObject['string_enum_1'] !== 0 && plainObject['string_enum_1'] !== 1 &&
+        plainObject['string_enum_1'] !== 2) {
+        throw new Error('oneof_test_pb3.string_enum_1: valid enum code expected');
+      }
+      res.string_enum_1 = plainObject['string_enum_1'];
     }
     if (plainObject['string_message_0'] !== undefined) {
-      if (typeof plainObject['string_message_0'] !== 'string') throw new Error('oneof_test_pb3.string_message_0: string expected');
-        res.string_message_0 = plainObject['string_message_0'];
+      if (typeof plainObject['string_message_0'] !==
+        'string') {
+        throw new Error('oneof_test_pb3.string_message_0: string expected');
+      }
+      res.string_message_0 = plainObject['string_message_0'];
     }
     if (plainObject['string_message_1'] !== undefined) {
-      if (typeof plainObject['string_message_1'] !== 'object') throw new Error('oneof_test_pb3.string_message_1: object expected');
-        res.string_message_1 = oneof_test_pb3_message.fromObject(plainObject['string_message_1'])}
+      if (typeof plainObject['string_message_1'] !==
+        'object') {
+        throw new Error('oneof_test_pb3.string_message_1: object expected');
+      }
+      res.string_message_1 = oneof_test_pb3_message.fromObject(plainObject['string_message_1']);
+    }
     if (plainObject['onlyone_0'] !== undefined) {
-      if (typeof plainObject['onlyone_0'] !== 'string') throw new Error('oneof_test_pb3.onlyone_0: string expected');
-        res.onlyone_0 = plainObject['onlyone_0'];
+      if (typeof plainObject['onlyone_0'] !== 'string') {
+        throw new Error('oneof_test_pb3.onlyone_0: string expected');
+      }
+      res.onlyone_0 = plainObject['onlyone_0'];
     }
     return res;
   }
@@ -547,27 +587,46 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    */
   public static verify(plainObject: Record<string, ESObject>): string | null {
     if (plainObject['string_int32_0'] !== undefined) {
-      if (typeof plainObject['string_int32_0'] !== 'string') return 'oneof_test_pb3.string_int32_0: string expected';
+      if (typeof plainObject['string_int32_0'] !== 'string') {
+        return 'oneof_test_pb3.string_int32_0: string expected';
+      }
     }
     if (plainObject['string_int32_1'] !== undefined) {
-      if (typeof plainObject['string_int32_1'] !== 'number') return 'oneof_test_pb3.string_int32_1: number expected';
+      if (typeof plainObject['string_int32_1'] !== 'number') {
+        return 'oneof_test_pb3.string_int32_1: number expected';
+      }
     }
     if (plainObject['string_enum_0'] !== undefined) {
-      if (typeof plainObject['string_enum_0'] !== 'string') return 'oneof_test_pb3.string_enum_0: string expected';
+      if (typeof plainObject['string_enum_0'] !== 'string') {
+        return 'oneof_test_pb3.string_enum_0: string expected';
+      }
     }
     if (plainObject['string_enum_1'] !== undefined) {
-      if (plainObject['string_enum_1'] !== 0 && plainObject['string_enum_1'] !== 1 && plainObject['string_enum_1'] !== 2) return 'oneof_test_pb3.string_enum_1: valid enum code expected';
+      if (plainObject['string_enum_1'] !== 0 && plainObject['string_enum_1'] !== 1 &&
+        plainObject['string_enum_1'] !== 2) {
+        return 'oneof_test_pb3.string_enum_1: valid enum code expected';
+      }
     }
     if (plainObject['string_message_0'] !== undefined) {
-      if (typeof plainObject['string_message_0'] !== 'string') return 'oneof_test_pb3.string_message_0: string expected';
+      if (typeof plainObject['string_message_0'] !==
+        'string') {
+        return 'oneof_test_pb3.string_message_0: string expected';
+      }
     }
     if (plainObject['string_message_1'] !== undefined) {
-      if (typeof plainObject['string_message_1'] !== 'object') return 'oneof_test_pb3.string_message_1: object expected';
+      if (typeof plainObject['string_message_1'] !==
+        'object') {
+        return 'oneof_test_pb3.string_message_1: object expected';
+      }
       const err_string_message_1 = oneof_test_pb3_message.verify(plainObject['string_message_1']);
-      if (err_string_message_1) return 'oneof_test_pb3' + '.' + err_string_message_1;
+      if (err_string_message_1) {
+        return 'oneof_test_pb3' + '.' + err_string_message_1;
+      }
     }
     if (plainObject['onlyone_0'] !== undefined) {
-      if (typeof plainObject['onlyone_0'] !== 'string') return 'oneof_test_pb3.onlyone_0: string expected';
+      if (typeof plainObject['onlyone_0'] !== 'string') {
+        return 'oneof_test_pb3.onlyone_0: string expected';
+      }
     }
     return null;
   }
@@ -583,6 +642,5 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
     }
     return typeUrlPrefix + "/oneof_test_pb3";
   }
-
 }
 
