@@ -1,9 +1,20 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.hadss.util;
 
-/**
- * @Description
- * @Author zsy
- */
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -21,17 +32,14 @@ public class BinaryFileUtils {
    * @throws IOException 如果读取过程中发生I/O错误（如文件不存在、权限不足等）
    */
   public static byte[] readBinaryFile(String filePath) throws IOException {
-    // 检查文件是否存在
     if (!Files.exists(Paths.get(filePath))) {
       throw new FileNotFoundException("文件不存在: " + filePath);
     }
 
-    // 检查是否为文件（不是目录）
     if (!Files.isRegularFile(Paths.get(filePath))) {
       throw new IOException("路径指向的不是文件: " + filePath);
     }
 
-    // 使用try-with-resources自动关闭流
     try (InputStream fis = new FileInputStream(filePath);
          BufferedInputStream bis = new BufferedInputStream(fis);
          ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
@@ -57,7 +65,6 @@ public class BinaryFileUtils {
       throw new IllegalArgumentException("写入数据不能为null");
     }
 
-    // 确保父目录存在
     File file = new File(filePath);
     File parentDir = file.getParentFile();
     if (parentDir != null && !parentDir.exists()) {

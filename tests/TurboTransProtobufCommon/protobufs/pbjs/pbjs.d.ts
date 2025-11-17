@@ -525,109 +525,1131 @@ export namespace proto_perf_test {
     }
 }
 
-/** Namespace google. */
-export namespace google {
+/** Namespace com. */
+export namespace com {
 
-    /** Namespace protobuf. */
-    namespace protobuf {
+    /** Namespace example. */
+    namespace example {
 
-        /** Properties of an Any. */
-        interface IAny {
+        /** Properties of a Resp. */
+        interface IResp {
 
-            /** Any typeUrl */
-            typeUrl?: (string|null);
+            /** Resp a */
+            a?: (number|null);
 
-            /** Any value */
-            value?: (Uint8Array|null);
+            /** Resp b */
+            b?: (number|null);
+
+            /** Resp c */
+            c?: (number|Long|null);
+
+            /** Resp d */
+            d?: (com.example.IInfoList|null);
         }
 
-        /** Represents an Any. */
-        class Any implements IAny {
+        /** Represents a Resp. */
+        class Resp implements IResp {
 
             /**
-             * Constructs a new Any.
+             * Constructs a new Resp.
              * @param [properties] Properties to set
              */
-            constructor(properties?: google.protobuf.IAny);
+            constructor(properties?: com.example.IResp);
 
-            /** Any typeUrl. */
-            public typeUrl: string;
+            /** Resp a. */
+            public a: number;
 
-            /** Any value. */
-            public value: Uint8Array;
+            /** Resp b. */
+            public b: number;
+
+            /** Resp c. */
+            public c: (number|Long);
+
+            /** Resp d. */
+            public d?: (com.example.IInfoList|null);
 
             /**
-             * Creates a new Any instance using the specified properties.
+             * Creates a new Resp instance using the specified properties.
              * @param [properties] Properties to set
-             * @returns Any instance
+             * @returns Resp instance
              */
-            public static create(properties?: google.protobuf.IAny): google.protobuf.Any;
+            public static create(properties?: com.example.IResp): com.example.Resp;
 
             /**
-             * Encodes the specified Any message. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
-             * @param message Any message or plain object to encode
+             * Encodes the specified Resp message. Does not implicitly {@link com.example.Resp.verify|verify} messages.
+             * @param message Resp message or plain object to encode
              * @param [writer] Writer to encode to
              * @returns Writer
              */
-            public static encode(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
+            public static encode(message: com.example.IResp, writer?: $protobuf.Writer): $protobuf.Writer;
 
             /**
-             * Encodes the specified Any message, length delimited. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
-             * @param message Any message or plain object to encode
+             * Encodes the specified Resp message, length delimited. Does not implicitly {@link com.example.Resp.verify|verify} messages.
+             * @param message Resp message or plain object to encode
              * @param [writer] Writer to encode to
              * @returns Writer
              */
-            public static encodeDelimited(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
+            public static encodeDelimited(message: com.example.IResp, writer?: $protobuf.Writer): $protobuf.Writer;
 
             /**
-             * Decodes an Any message from the specified reader or buffer.
+             * Decodes a Resp message from the specified reader or buffer.
              * @param reader Reader or buffer to decode from
              * @param [length] Message length if known beforehand
-             * @returns Any
+             * @returns Resp
              * @throws {Error} If the payload is not a reader or valid buffer
              * @throws {$protobuf.util.ProtocolError} If required fields are missing
              */
-            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Any;
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.Resp;
 
             /**
-             * Decodes an Any message from the specified reader or buffer, length delimited.
+             * Decodes a Resp message from the specified reader or buffer, length delimited.
              * @param reader Reader or buffer to decode from
-             * @returns Any
+             * @returns Resp
              * @throws {Error} If the payload is not a reader or valid buffer
              * @throws {$protobuf.util.ProtocolError} If required fields are missing
              */
-            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Any;
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.Resp;
 
             /**
-             * Verifies an Any message.
+             * Verifies a Resp message.
              * @param message Plain object to verify
              * @returns `null` if valid, otherwise the reason why it is not
              */
             public static verify(message: { [k: string]: any }): (string|null);
 
             /**
-             * Creates an Any message from a plain object. Also converts values to their respective internal types.
+             * Creates a Resp message from a plain object. Also converts values to their respective internal types.
              * @param object Plain object
-             * @returns Any
+             * @returns Resp
              */
-            public static fromObject(object: { [k: string]: any }): google.protobuf.Any;
+            public static fromObject(object: { [k: string]: any }): com.example.Resp;
 
             /**
-             * Creates a plain object from an Any message. Also converts values to other types if specified.
-             * @param message Any
+             * Creates a plain object from a Resp message. Also converts values to other types if specified.
+             * @param message Resp
              * @param [options] Conversion options
              * @returns Plain object
              */
-            public static toObject(message: google.protobuf.Any, options?: $protobuf.IConversionOptions): { [k: string]: any };
+            public static toObject(message: com.example.Resp, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
             /**
-             * Converts this Any to JSON.
+             * Converts this Resp to JSON.
              * @returns JSON object
              */
             public toJSON(): { [k: string]: any };
 
             /**
-             * Gets the default type url for Any
+             * Gets the default type url for Resp
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of an InfoList. */
+        interface IInfoList {
+
+            /** InfoList a */
+            a?: (com.example.IInfo[]|null);
+        }
+
+        /** Represents an InfoList. */
+        class InfoList implements IInfoList {
+
+            /**
+             * Constructs a new InfoList.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.IInfoList);
+
+            /** InfoList a. */
+            public a: com.example.IInfo[];
+
+            /**
+             * Creates a new InfoList instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns InfoList instance
+             */
+            public static create(properties?: com.example.IInfoList): com.example.InfoList;
+
+            /**
+             * Encodes the specified InfoList message. Does not implicitly {@link com.example.InfoList.verify|verify} messages.
+             * @param message InfoList message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.IInfoList, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified InfoList message, length delimited. Does not implicitly {@link com.example.InfoList.verify|verify} messages.
+             * @param message InfoList message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.IInfoList, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes an InfoList message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns InfoList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.InfoList;
+
+            /**
+             * Decodes an InfoList message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns InfoList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.InfoList;
+
+            /**
+             * Verifies an InfoList message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates an InfoList message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns InfoList
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.InfoList;
+
+            /**
+             * Creates a plain object from an InfoList message. Also converts values to other types if specified.
+             * @param message InfoList
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.InfoList, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this InfoList to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for InfoList
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of an Info. */
+        interface IInfo {
+
+            /** Info a */
+            a?: (number|Long|null);
+
+            /** Info b */
+            b?: (number|Long|null);
+
+            /** Info c */
+            c?: (number|Long|null);
+
+            /** Info d */
+            d?: (number|null);
+
+            /** Info e */
+            e?: (number|null);
+
+            /** Info f */
+            f?: (number|null);
+
+            /** Info g */
+            g?: (number|Long|null);
+
+            /** Info h */
+            h?: (number|null);
+
+            /** Info i */
+            i?: (com.example.ITInfo|null);
+
+            /** Info j */
+            j?: (number|Long|null);
+
+            /** Info k */
+            k?: (com.example.ITList|null);
+
+            /** Info l */
+            l?: (number|Long|null);
+
+            /** Info m */
+            m?: (number|null);
+
+            /** Info n */
+            n?: (number|null);
+
+            /** Info o */
+            o?: (number|Long|null);
+        }
+
+        /** Represents an Info. */
+        class Info implements IInfo {
+
+            /**
+             * Constructs a new Info.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.IInfo);
+
+            /** Info a. */
+            public a: (number|Long);
+
+            /** Info b. */
+            public b: (number|Long);
+
+            /** Info c. */
+            public c: (number|Long);
+
+            /** Info d. */
+            public d: number;
+
+            /** Info e. */
+            public e: number;
+
+            /** Info f. */
+            public f: number;
+
+            /** Info g. */
+            public g: (number|Long);
+
+            /** Info h. */
+            public h: number;
+
+            /** Info i. */
+            public i?: (com.example.ITInfo|null);
+
+            /** Info j. */
+            public j: (number|Long);
+
+            /** Info k. */
+            public k?: (com.example.ITList|null);
+
+            /** Info l. */
+            public l: (number|Long);
+
+            /** Info m. */
+            public m: number;
+
+            /** Info n. */
+            public n: number;
+
+            /** Info o. */
+            public o: (number|Long);
+
+            /**
+             * Creates a new Info instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Info instance
+             */
+            public static create(properties?: com.example.IInfo): com.example.Info;
+
+            /**
+             * Encodes the specified Info message. Does not implicitly {@link com.example.Info.verify|verify} messages.
+             * @param message Info message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.IInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Info message, length delimited. Does not implicitly {@link com.example.Info.verify|verify} messages.
+             * @param message Info message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.IInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes an Info message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Info
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.Info;
+
+            /**
+             * Decodes an Info message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Info
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.Info;
+
+            /**
+             * Verifies an Info message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates an Info message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Info
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.Info;
+
+            /**
+             * Creates a plain object from an Info message. Also converts values to other types if specified.
+             * @param message Info
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.Info, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Info to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Info
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a TList. */
+        interface ITList {
+
+            /** TList items */
+            items?: (com.example.ITInfo[]|null);
+        }
+
+        /** Represents a TList. */
+        class TList implements ITList {
+
+            /**
+             * Constructs a new TList.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.ITList);
+
+            /** TList items. */
+            public items: com.example.ITInfo[];
+
+            /**
+             * Creates a new TList instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns TList instance
+             */
+            public static create(properties?: com.example.ITList): com.example.TList;
+
+            /**
+             * Encodes the specified TList message. Does not implicitly {@link com.example.TList.verify|verify} messages.
+             * @param message TList message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.ITList, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified TList message, length delimited. Does not implicitly {@link com.example.TList.verify|verify} messages.
+             * @param message TList message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.ITList, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a TList message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns TList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.TList;
+
+            /**
+             * Decodes a TList message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns TList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.TList;
+
+            /**
+             * Verifies a TList message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a TList message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns TList
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.TList;
+
+            /**
+             * Creates a plain object from a TList message. Also converts values to other types if specified.
+             * @param message TList
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.TList, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this TList to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for TList
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a TInfo. */
+        interface ITInfo {
+
+            /** TInfo a */
+            a?: (number|null);
+
+            /** TInfo b */
+            b?: (Uint8Array|null);
+
+            /** TInfo c */
+            c?: (Uint8Array|null);
+
+            /** TInfo d */
+            d?: (Uint8Array[]|null);
+
+            /** TInfo e */
+            e?: (Uint8Array|null);
+
+            /** TInfo f */
+            f?: (number|Long|null);
+
+            /** TInfo g */
+            g?: (number|null);
+
+            /** TInfo h */
+            h?: (Uint8Array|null);
+
+            /** TInfo i */
+            i?: (Uint8Array|null);
+
+            /** TInfo j */
+            j?: (com.example.ILId[]|null);
+
+            /** TInfo k */
+            k?: (number|null);
+
+            /** TInfo l */
+            l?: (boolean|null);
+
+            /** TInfo m */
+            m?: (com.example.ITStatus|null);
+
+            /** TInfo n */
+            n?: (com.example.ISInfo|null);
+
+            /** TInfo o */
+            o?: (com.example.IFSource|null);
+        }
+
+        /** Represents a TInfo. */
+        class TInfo implements ITInfo {
+
+            /**
+             * Constructs a new TInfo.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.ITInfo);
+
+            /** TInfo a. */
+            public a: number;
+
+            /** TInfo b. */
+            public b: Uint8Array;
+
+            /** TInfo c. */
+            public c: Uint8Array;
+
+            /** TInfo d. */
+            public d: Uint8Array[];
+
+            /** TInfo e. */
+            public e: Uint8Array;
+
+            /** TInfo f. */
+            public f: (number|Long);
+
+            /** TInfo g. */
+            public g: number;
+
+            /** TInfo h. */
+            public h: Uint8Array;
+
+            /** TInfo i. */
+            public i: Uint8Array;
+
+            /** TInfo j. */
+            public j: com.example.ILId[];
+
+            /** TInfo k. */
+            public k: number;
+
+            /** TInfo l. */
+            public l: boolean;
+
+            /** TInfo m. */
+            public m?: (com.example.ITStatus|null);
+
+            /** TInfo n. */
+            public n?: (com.example.ISInfo|null);
+
+            /** TInfo o. */
+            public o?: (com.example.IFSource|null);
+
+            /**
+             * Creates a new TInfo instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns TInfo instance
+             */
+            public static create(properties?: com.example.ITInfo): com.example.TInfo;
+
+            /**
+             * Encodes the specified TInfo message. Does not implicitly {@link com.example.TInfo.verify|verify} messages.
+             * @param message TInfo message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.ITInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified TInfo message, length delimited. Does not implicitly {@link com.example.TInfo.verify|verify} messages.
+             * @param message TInfo message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.ITInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a TInfo message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns TInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.TInfo;
+
+            /**
+             * Decodes a TInfo message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns TInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.TInfo;
+
+            /**
+             * Verifies a TInfo message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a TInfo message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns TInfo
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.TInfo;
+
+            /**
+             * Creates a plain object from a TInfo message. Also converts values to other types if specified.
+             * @param message TInfo
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.TInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this TInfo to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for TInfo
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a LId. */
+        interface ILId {
+
+            /** LId a */
+            a?: (number|Long|null);
+
+            /** LId b */
+            b?: (number|Long|null);
+
+            /** LId c */
+            c?: (number|Long|null);
+
+            /** LId d */
+            d?: (number|null);
+
+            /** LId e */
+            e?: (number|Long|null);
+        }
+
+        /** Represents a LId. */
+        class LId implements ILId {
+
+            /**
+             * Constructs a new LId.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.ILId);
+
+            /** LId a. */
+            public a: (number|Long);
+
+            /** LId b. */
+            public b: (number|Long);
+
+            /** LId c. */
+            public c: (number|Long);
+
+            /** LId d. */
+            public d: number;
+
+            /** LId e. */
+            public e: (number|Long);
+
+            /**
+             * Creates a new LId instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns LId instance
+             */
+            public static create(properties?: com.example.ILId): com.example.LId;
+
+            /**
+             * Encodes the specified LId message. Does not implicitly {@link com.example.LId.verify|verify} messages.
+             * @param message LId message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.ILId, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified LId message, length delimited. Does not implicitly {@link com.example.LId.verify|verify} messages.
+             * @param message LId message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.ILId, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a LId message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns LId
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.LId;
+
+            /**
+             * Decodes a LId message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns LId
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.LId;
+
+            /**
+             * Verifies a LId message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a LId message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns LId
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.LId;
+
+            /**
+             * Creates a plain object from a LId message. Also converts values to other types if specified.
+             * @param message LId
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.LId, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this LId to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for LId
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a TStatus. */
+        interface ITStatus {
+
+            /** TStatus a */
+            a?: (number|null);
+
+            /** TStatus b */
+            b?: (number|null);
+        }
+
+        /** Represents a TStatus. */
+        class TStatus implements ITStatus {
+
+            /**
+             * Constructs a new TStatus.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.ITStatus);
+
+            /** TStatus a. */
+            public a: number;
+
+            /** TStatus b. */
+            public b: number;
+
+            /**
+             * Creates a new TStatus instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns TStatus instance
+             */
+            public static create(properties?: com.example.ITStatus): com.example.TStatus;
+
+            /**
+             * Encodes the specified TStatus message. Does not implicitly {@link com.example.TStatus.verify|verify} messages.
+             * @param message TStatus message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.ITStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified TStatus message, length delimited. Does not implicitly {@link com.example.TStatus.verify|verify} messages.
+             * @param message TStatus message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.ITStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a TStatus message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns TStatus
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.TStatus;
+
+            /**
+             * Decodes a TStatus message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns TStatus
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.TStatus;
+
+            /**
+             * Verifies a TStatus message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a TStatus message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns TStatus
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.TStatus;
+
+            /**
+             * Creates a plain object from a TStatus message. Also converts values to other types if specified.
+             * @param message TStatus
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.TStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this TStatus to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for TStatus
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a SInfo. */
+        interface ISInfo {
+
+            /** SInfo a */
+            a?: (number|null);
+
+            /** SInfo b */
+            b?: (number|null);
+
+            /** SInfo c */
+            c?: (number|Long|null);
+
+            /** SInfo d */
+            d?: (string|null);
+
+            /** SInfo e */
+            e?: (number|Long|null);
+
+            /** SInfo f */
+            f?: (string|null);
+        }
+
+        /** Represents a SInfo. */
+        class SInfo implements ISInfo {
+
+            /**
+             * Constructs a new SInfo.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.ISInfo);
+
+            /** SInfo a. */
+            public a: number;
+
+            /** SInfo b. */
+            public b: number;
+
+            /** SInfo c. */
+            public c: (number|Long);
+
+            /** SInfo d. */
+            public d: string;
+
+            /** SInfo e. */
+            public e: (number|Long);
+
+            /** SInfo f. */
+            public f: string;
+
+            /**
+             * Creates a new SInfo instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns SInfo instance
+             */
+            public static create(properties?: com.example.ISInfo): com.example.SInfo;
+
+            /**
+             * Encodes the specified SInfo message. Does not implicitly {@link com.example.SInfo.verify|verify} messages.
+             * @param message SInfo message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.ISInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified SInfo message, length delimited. Does not implicitly {@link com.example.SInfo.verify|verify} messages.
+             * @param message SInfo message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.ISInfo, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a SInfo message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns SInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.SInfo;
+
+            /**
+             * Decodes a SInfo message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns SInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.SInfo;
+
+            /**
+             * Verifies a SInfo message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a SInfo message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns SInfo
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.SInfo;
+
+            /**
+             * Creates a plain object from a SInfo message. Also converts values to other types if specified.
+             * @param message SInfo
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.SInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this SInfo to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for SInfo
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a FSource. */
+        interface IFSource {
+
+            /** FSource a */
+            a?: (number|null);
+
+            /** FSource b */
+            b?: (number|Long|null);
+        }
+
+        /** Represents a FSource. */
+        class FSource implements IFSource {
+
+            /**
+             * Constructs a new FSource.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: com.example.IFSource);
+
+            /** FSource a. */
+            public a: number;
+
+            /** FSource b. */
+            public b: (number|Long);
+
+            /**
+             * Creates a new FSource instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns FSource instance
+             */
+            public static create(properties?: com.example.IFSource): com.example.FSource;
+
+            /**
+             * Encodes the specified FSource message. Does not implicitly {@link com.example.FSource.verify|verify} messages.
+             * @param message FSource message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: com.example.IFSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified FSource message, length delimited. Does not implicitly {@link com.example.FSource.verify|verify} messages.
+             * @param message FSource message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: com.example.IFSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a FSource message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns FSource
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): com.example.FSource;
+
+            /**
+             * Decodes a FSource message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns FSource
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): com.example.FSource;
+
+            /**
+             * Verifies a FSource message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a FSource message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns FSource
+             */
+            public static fromObject(object: { [k: string]: any }): com.example.FSource;
+
+            /**
+             * Creates a plain object from a FSource message. Also converts values to other types if specified.
+             * @param message FSource
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: com.example.FSource, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this FSource to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for FSource
              * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns The default type url
              */
@@ -3326,6 +4348,117 @@ export namespace pkg1 {
 
             /**
              * Gets the default type url for user
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+    }
+}
+
+/** Namespace google. */
+export namespace google {
+
+    /** Namespace protobuf. */
+    namespace protobuf {
+
+        /** Properties of an Any. */
+        interface IAny {
+
+            /** Any type_url */
+            type_url?: (string|null);
+
+            /** Any value */
+            value?: (Uint8Array|null);
+        }
+
+        /** Represents an Any. */
+        class Any implements IAny {
+
+            /**
+             * Constructs a new Any.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IAny);
+
+            /** Any type_url. */
+            public type_url: string;
+
+            /** Any value. */
+            public value: Uint8Array;
+
+            /**
+             * Creates a new Any instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Any instance
+             */
+            public static create(properties?: google.protobuf.IAny): google.protobuf.Any;
+
+            /**
+             * Encodes the specified Any message. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * @param message Any message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Any message, length delimited. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * @param message Any message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes an Any message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Any
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Any;
+
+            /**
+             * Decodes an Any message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Any
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Any;
+
+            /**
+             * Verifies an Any message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates an Any message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Any
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.Any;
+
+            /**
+             * Creates a plain object from an Any message. Also converts values to other types if specified.
+             * @param message Any
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.Any, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Any to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Any
              * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns The default type url
              */

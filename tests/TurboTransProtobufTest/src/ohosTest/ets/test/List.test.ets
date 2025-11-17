@@ -45,6 +45,7 @@ import javaOneofTestPb3ProtobufTest from './javatest/oneof_test_pb3.test';
 import javaMapTestPb3ProtobufTest from './javatest/map_test_pb3.test';
 import javaSimpleTestPb2ProtobufTest from './javatest/simple_test_pb2.test';
 import javaSimpleTestPb3ProtobufTest from './javatest/simple_test_pb3.test';
+import BigdataPerformanceTest from './performance/BigData.test';
 
 export default function testsuite() {
   OptionalTest();
@@ -64,6 +65,7 @@ export default function testsuite() {
   OneofTestPb3ProtobufTest();
   SimpleTestPb3ProtobufTest();
   AllTypesPerformanceTest();
+  BigdataPerformanceTest();
   CppEnumTestPb2ProtobufTest();
   CppSimpleTestPb2ProtobufTest();
   CppEnumTestPb3ProtobufTest();

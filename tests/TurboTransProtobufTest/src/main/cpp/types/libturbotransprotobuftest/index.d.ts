@@ -52,4 +52,9 @@ export const GetEnumTestPb2DecodeRes: (a: ArrayBuffer) => string;
  * a:随机生成条数
  * b:种子，种子一致，随机生成的数据一致
  */
-export const getAllTypesBySize: (a: number, b: number) => ArrayBuffer | undefined;
+export const getAllTypesByCount: (a: number, b: number) => ArrayBuffer | undefined;
+/**
+ * a:数据大小xxMB
+ * b:种子，种子一致，随机生成的数据一致
+ */
+export const generateAllTypesBySize: (a: number, b: number) => ArrayBuffer | undefined;

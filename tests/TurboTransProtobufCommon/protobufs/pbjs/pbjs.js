@@ -1919,43 +1919,45 @@ export const proto_perf_test = $root.proto_perf_test = (() => {
     return proto_perf_test;
 })();
 
-export const google = $root.google = (() => {
+export const com = $root.com = (() => {
 
     /**
-     * Namespace google.
-     * @exports google
+     * Namespace com.
+     * @exports com
      * @namespace
      */
-    const google = {};
+    const com = {};
 
-    google.protobuf = (function() {
+    com.example = (function() {
 
         /**
-         * Namespace protobuf.
-         * @memberof google
+         * Namespace example.
+         * @memberof com
          * @namespace
          */
-        const protobuf = {};
+        const example = {};
 
-        protobuf.Any = (function() {
+        example.Resp = (function() {
 
             /**
-             * Properties of an Any.
-             * @memberof google.protobuf
-             * @interface IAny
-             * @property {string|null} [typeUrl] Any typeUrl
-             * @property {Uint8Array|null} [value] Any value
+             * Properties of a Resp.
+             * @memberof com.example
+             * @interface IResp
+             * @property {number|null} [a] Resp a
+             * @property {number|null} [b] Resp b
+             * @property {number|Long|null} [c] Resp c
+             * @property {com.example.IInfoList|null} [d] Resp d
              */
 
             /**
-             * Constructs a new Any.
-             * @memberof google.protobuf
-             * @classdesc Represents an Any.
-             * @implements IAny
+             * Constructs a new Resp.
+             * @memberof com.example
+             * @classdesc Represents a Resp.
+             * @implements IResp
              * @constructor
-             * @param {google.protobuf.IAny=} [properties] Properties to set
+             * @param {com.example.IResp=} [properties] Properties to set
              */
-            function Any(properties) {
+            function Resp(properties) {
                 if (properties)
                     for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
                         if (properties[keys[i]] != null)
@@ -1963,91 +1965,119 @@ export const google = $root.google = (() => {
             }
 
             /**
-             * Any typeUrl.
-             * @member {string} typeUrl
-             * @memberof google.protobuf.Any
+             * Resp a.
+             * @member {number} a
+             * @memberof com.example.Resp
              * @instance
              */
-            Any.prototype.typeUrl = "";
+            Resp.prototype.a = 0;
 
             /**
-             * Any value.
-             * @member {Uint8Array} value
-             * @memberof google.protobuf.Any
+             * Resp b.
+             * @member {number} b
+             * @memberof com.example.Resp
              * @instance
              */
-            Any.prototype.value = $util.newBuffer([]);
+            Resp.prototype.b = 0;
 
             /**
-             * Creates a new Any instance using the specified properties.
+             * Resp c.
+             * @member {number|Long} c
+             * @memberof com.example.Resp
+             * @instance
+             */
+            Resp.prototype.c = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Resp d.
+             * @member {com.example.IInfoList|null|undefined} d
+             * @memberof com.example.Resp
+             * @instance
+             */
+            Resp.prototype.d = null;
+
+            /**
+             * Creates a new Resp instance using the specified properties.
              * @function create
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
-             * @param {google.protobuf.IAny=} [properties] Properties to set
-             * @returns {google.protobuf.Any} Any instance
+             * @param {com.example.IResp=} [properties] Properties to set
+             * @returns {com.example.Resp} Resp instance
              */
-            Any.create = function create(properties) {
-                return new Any(properties);
+            Resp.create = function create(properties) {
+                return new Resp(properties);
             };
 
             /**
-             * Encodes the specified Any message. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * Encodes the specified Resp message. Does not implicitly {@link com.example.Resp.verify|verify} messages.
              * @function encode
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
-             * @param {google.protobuf.IAny} message Any message or plain object to encode
+             * @param {com.example.IResp} message Resp message or plain object to encode
              * @param {$protobuf.Writer} [writer] Writer to encode to
              * @returns {$protobuf.Writer} Writer
              */
-            Any.encode = function encode(message, writer) {
+            Resp.encode = function encode(message, writer) {
                 if (!writer)
                     writer = $Writer.create();
-                if (message.typeUrl != null && Object.hasOwnProperty.call(message, "typeUrl"))
-                    writer.uint32(/* id 1, wireType 2 =*/10).string(message.typeUrl);
-                if (message.value != null && Object.hasOwnProperty.call(message, "value"))
-                    writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.value);
+                if (message.a != null && Object.hasOwnProperty.call(message, "a"))
+                    writer.uint32(/* id 1, wireType 0 =*/8).int32(message.a);
+                if (message.b != null && Object.hasOwnProperty.call(message, "b"))
+                    writer.uint32(/* id 2, wireType 0 =*/16).int32(message.b);
+                if (message.c != null && Object.hasOwnProperty.call(message, "c"))
+                    writer.uint32(/* id 3, wireType 0 =*/24).uint64(message.c);
+                if (message.d != null && Object.hasOwnProperty.call(message, "d"))
+                    $root.com.example.InfoList.encode(message.d, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
                 return writer;
             };
 
             /**
-             * Encodes the specified Any message, length delimited. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * Encodes the specified Resp message, length delimited. Does not implicitly {@link com.example.Resp.verify|verify} messages.
              * @function encodeDelimited
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
-             * @param {google.protobuf.IAny} message Any message or plain object to encode
+             * @param {com.example.IResp} message Resp message or plain object to encode
              * @param {$protobuf.Writer} [writer] Writer to encode to
              * @returns {$protobuf.Writer} Writer
              */
-            Any.encodeDelimited = function encodeDelimited(message, writer) {
+            Resp.encodeDelimited = function encodeDelimited(message, writer) {
                 return this.encode(message, writer).ldelim();
             };
 
             /**
-             * Decodes an Any message from the specified reader or buffer.
+             * Decodes a Resp message from the specified reader or buffer.
              * @function decode
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
              * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
              * @param {number} [length] Message length if known beforehand
-             * @returns {google.protobuf.Any} Any
+             * @returns {com.example.Resp} Resp
              * @throws {Error} If the payload is not a reader or valid buffer
              * @throws {$protobuf.util.ProtocolError} If required fields are missing
              */
-            Any.decode = function decode(reader, length, error) {
+            Resp.decode = function decode(reader, length, error) {
                 if (!(reader instanceof $Reader))
                     reader = $Reader.create(reader);
-                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.google.protobuf.Any();
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.Resp();
                 while (reader.pos < end) {
                     let tag = reader.uint32();
                     if (tag === error)
                         break;
                     switch (tag >>> 3) {
                     case 1: {
-                            message.typeUrl = reader.string();
+                            message.a = reader.int32();
                             break;
                         }
                     case 2: {
-                            message.value = reader.bytes();
+                            message.b = reader.int32();
+                            break;
+                        }
+                    case 3: {
+                            message.c = reader.uint64();
+                            break;
+                        }
+                    case 4: {
+                            message.d = $root.com.example.InfoList.decode(reader, reader.uint32());
                             break;
                         }
                     default:
@@ -2059,126 +2089,3059 @@ export const google = $root.google = (() => {
             };
 
             /**
-             * Decodes an Any message from the specified reader or buffer, length delimited.
+             * Decodes a Resp message from the specified reader or buffer, length delimited.
              * @function decodeDelimited
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
              * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-             * @returns {google.protobuf.Any} Any
+             * @returns {com.example.Resp} Resp
              * @throws {Error} If the payload is not a reader or valid buffer
              * @throws {$protobuf.util.ProtocolError} If required fields are missing
              */
-            Any.decodeDelimited = function decodeDelimited(reader) {
+            Resp.decodeDelimited = function decodeDelimited(reader) {
                 if (!(reader instanceof $Reader))
                     reader = new $Reader(reader);
                 return this.decode(reader, reader.uint32());
             };
 
             /**
-             * Verifies an Any message.
+             * Verifies a Resp message.
              * @function verify
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
              * @param {Object.<string,*>} message Plain object to verify
              * @returns {string|null} `null` if valid, otherwise the reason why it is not
              */
-            Any.verify = function verify(message) {
+            Resp.verify = function verify(message) {
                 if (typeof message !== "object" || message === null)
                     return "object expected";
-                if (message.typeUrl != null && message.hasOwnProperty("typeUrl"))
-                    if (!$util.isString(message.typeUrl))
-                        return "typeUrl: string expected";
-                if (message.value != null && message.hasOwnProperty("value"))
-                    if (!(message.value && typeof message.value.length === "number" || $util.isString(message.value)))
-                        return "value: buffer expected";
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (!$util.isInteger(message.a))
+                        return "a: integer expected";
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (!$util.isInteger(message.b))
+                        return "b: integer expected";
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (!$util.isInteger(message.c) && !(message.c && $util.isInteger(message.c.low) && $util.isInteger(message.c.high)))
+                        return "c: integer|Long expected";
+                if (message.d != null && message.hasOwnProperty("d")) {
+                    let error = $root.com.example.InfoList.verify(message.d);
+                    if (error)
+                        return "d." + error;
+                }
                 return null;
             };
 
             /**
-             * Creates an Any message from a plain object. Also converts values to their respective internal types.
+             * Creates a Resp message from a plain object. Also converts values to their respective internal types.
              * @function fromObject
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
              * @param {Object.<string,*>} object Plain object
-             * @returns {google.protobuf.Any} Any
+             * @returns {com.example.Resp} Resp
              */
-            Any.fromObject = function fromObject(object) {
-                if (object instanceof $root.google.protobuf.Any)
+            Resp.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.Resp)
                     return object;
-                let message = new $root.google.protobuf.Any();
-                if (object.typeUrl != null)
-                    message.typeUrl = String(object.typeUrl);
-                if (object.value != null)
-                    if (typeof object.value === "string")
-                        $util.base64.decode(object.value, message.value = $util.newBuffer($util.base64.length(object.value)), 0);
-                    else if (object.value.length >= 0)
-                        message.value = object.value;
+                let message = new $root.com.example.Resp();
+                if (object.a != null)
+                    message.a = object.a | 0;
+                if (object.b != null)
+                    message.b = object.b | 0;
+                if (object.c != null)
+                    if ($util.Long)
+                        (message.c = $util.Long.fromValue(object.c)).unsigned = true;
+                    else if (typeof object.c === "string")
+                        message.c = parseInt(object.c, 10);
+                    else if (typeof object.c === "number")
+                        message.c = object.c;
+                    else if (typeof object.c === "object")
+                        message.c = new $util.LongBits(object.c.low >>> 0, object.c.high >>> 0).toNumber(true);
+                if (object.d != null) {
+                    if (typeof object.d !== "object")
+                        throw TypeError(".com.example.Resp.d: object expected");
+                    message.d = $root.com.example.InfoList.fromObject(object.d);
+                }
                 return message;
             };
 
             /**
-             * Creates a plain object from an Any message. Also converts values to other types if specified.
+             * Creates a plain object from a Resp message. Also converts values to other types if specified.
              * @function toObject
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
-             * @param {google.protobuf.Any} message Any
+             * @param {com.example.Resp} message Resp
              * @param {$protobuf.IConversionOptions} [options] Conversion options
              * @returns {Object.<string,*>} Plain object
              */
-            Any.toObject = function toObject(message, options) {
+            Resp.toObject = function toObject(message, options) {
                 if (!options)
                     options = {};
                 let object = {};
                 if (options.defaults) {
-                    object.typeUrl = "";
-                    if (options.bytes === String)
-                        object.value = "";
-                    else {
-                        object.value = [];
-                        if (options.bytes !== Array)
-                            object.value = $util.newBuffer(object.value);
-                    }
+                    object.a = 0;
+                    object.b = 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.c = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.c = options.longs === String ? "0" : 0;
+                    object.d = null;
                 }
-                if (message.typeUrl != null && message.hasOwnProperty("typeUrl"))
-                    object.typeUrl = message.typeUrl;
-                if (message.value != null && message.hasOwnProperty("value"))
-                    object.value = options.bytes === String ? $util.base64.encode(message.value, 0, message.value.length) : options.bytes === Array ? Array.prototype.slice.call(message.value) : message.value;
+                if (message.a != null && message.hasOwnProperty("a"))
+                    object.a = message.a;
+                if (message.b != null && message.hasOwnProperty("b"))
+                    object.b = message.b;
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (typeof message.c === "number")
+                        object.c = options.longs === String ? String(message.c) : message.c;
+                    else
+                        object.c = options.longs === String ? $util.Long.prototype.toString.call(message.c) : options.longs === Number ? new $util.LongBits(message.c.low >>> 0, message.c.high >>> 0).toNumber(true) : message.c;
+                if (message.d != null && message.hasOwnProperty("d"))
+                    object.d = $root.com.example.InfoList.toObject(message.d, options);
                 return object;
             };
 
             /**
-             * Converts this Any to JSON.
+             * Converts this Resp to JSON.
              * @function toJSON
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @instance
              * @returns {Object.<string,*>} JSON object
              */
-            Any.prototype.toJSON = function toJSON() {
+            Resp.prototype.toJSON = function toJSON() {
                 return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
             };
 
             /**
-             * Gets the default type url for Any
+             * Gets the default type url for Resp
              * @function getTypeUrl
-             * @memberof google.protobuf.Any
+             * @memberof com.example.Resp
              * @static
              * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns {string} The default type url
              */
-            Any.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            Resp.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
                 if (typeUrlPrefix === undefined) {
                     typeUrlPrefix = "type.googleapis.com";
                 }
-                return typeUrlPrefix + "/google.protobuf.Any";
+                return typeUrlPrefix + "/com.example.Resp";
             };
 
-            return Any;
+            return Resp;
         })();
 
-        return protobuf;
+        example.InfoList = (function() {
+
+            /**
+             * Properties of an InfoList.
+             * @memberof com.example
+             * @interface IInfoList
+             * @property {Array.<com.example.IInfo>|null} [a] InfoList a
+             */
+
+            /**
+             * Constructs a new InfoList.
+             * @memberof com.example
+             * @classdesc Represents an InfoList.
+             * @implements IInfoList
+             * @constructor
+             * @param {com.example.IInfoList=} [properties] Properties to set
+             */
+            function InfoList(properties) {
+                this.a = [];
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * InfoList a.
+             * @member {Array.<com.example.IInfo>} a
+             * @memberof com.example.InfoList
+             * @instance
+             */
+            InfoList.prototype.a = $util.emptyArray;
+
+            /**
+             * Creates a new InfoList instance using the specified properties.
+             * @function create
+             * @memberof com.example.InfoList
+             * @static
+             * @param {com.example.IInfoList=} [properties] Properties to set
+             * @returns {com.example.InfoList} InfoList instance
+             */
+            InfoList.create = function create(properties) {
+                return new InfoList(properties);
+            };
+
+            /**
+             * Encodes the specified InfoList message. Does not implicitly {@link com.example.InfoList.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.InfoList
+             * @static
+             * @param {com.example.IInfoList} message InfoList message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            InfoList.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.a != null && message.a.length)
+                    for (let i = 0; i < message.a.length; ++i)
+                        $root.com.example.Info.encode(message.a[i], writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+                return writer;
+            };
+
+            /**
+             * Encodes the specified InfoList message, length delimited. Does not implicitly {@link com.example.InfoList.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.InfoList
+             * @static
+             * @param {com.example.IInfoList} message InfoList message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            InfoList.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes an InfoList message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.InfoList
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.InfoList} InfoList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            InfoList.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.InfoList();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            if (!(message.a && message.a.length))
+                                message.a = [];
+                            message.a.push($root.com.example.Info.decode(reader, reader.uint32()));
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes an InfoList message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.InfoList
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.InfoList} InfoList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            InfoList.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies an InfoList message.
+             * @function verify
+             * @memberof com.example.InfoList
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            InfoList.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.a != null && message.hasOwnProperty("a")) {
+                    if (!Array.isArray(message.a))
+                        return "a: array expected";
+                    for (let i = 0; i < message.a.length; ++i) {
+                        let error = $root.com.example.Info.verify(message.a[i]);
+                        if (error)
+                            return "a." + error;
+                    }
+                }
+                return null;
+            };
+
+            /**
+             * Creates an InfoList message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.InfoList
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.InfoList} InfoList
+             */
+            InfoList.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.InfoList)
+                    return object;
+                let message = new $root.com.example.InfoList();
+                if (object.a) {
+                    if (!Array.isArray(object.a))
+                        throw TypeError(".com.example.InfoList.a: array expected");
+                    message.a = [];
+                    for (let i = 0; i < object.a.length; ++i) {
+                        if (typeof object.a[i] !== "object")
+                            throw TypeError(".com.example.InfoList.a: object expected");
+                        message.a[i] = $root.com.example.Info.fromObject(object.a[i]);
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Creates a plain object from an InfoList message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.InfoList
+             * @static
+             * @param {com.example.InfoList} message InfoList
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            InfoList.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.arrays || options.defaults)
+                    object.a = [];
+                if (message.a && message.a.length) {
+                    object.a = [];
+                    for (let j = 0; j < message.a.length; ++j)
+                        object.a[j] = $root.com.example.Info.toObject(message.a[j], options);
+                }
+                return object;
+            };
+
+            /**
+             * Converts this InfoList to JSON.
+             * @function toJSON
+             * @memberof com.example.InfoList
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            InfoList.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for InfoList
+             * @function getTypeUrl
+             * @memberof com.example.InfoList
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            InfoList.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.InfoList";
+            };
+
+            return InfoList;
+        })();
+
+        example.Info = (function() {
+
+            /**
+             * Properties of an Info.
+             * @memberof com.example
+             * @interface IInfo
+             * @property {number|Long|null} [a] Info a
+             * @property {number|Long|null} [b] Info b
+             * @property {number|Long|null} [c] Info c
+             * @property {number|null} [d] Info d
+             * @property {number|null} [e] Info e
+             * @property {number|null} [f] Info f
+             * @property {number|Long|null} [g] Info g
+             * @property {number|null} [h] Info h
+             * @property {com.example.ITInfo|null} [i] Info i
+             * @property {number|Long|null} [j] Info j
+             * @property {com.example.ITList|null} [k] Info k
+             * @property {number|Long|null} [l] Info l
+             * @property {number|null} [m] Info m
+             * @property {number|null} [n] Info n
+             * @property {number|Long|null} [o] Info o
+             */
+
+            /**
+             * Constructs a new Info.
+             * @memberof com.example
+             * @classdesc Represents an Info.
+             * @implements IInfo
+             * @constructor
+             * @param {com.example.IInfo=} [properties] Properties to set
+             */
+            function Info(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * Info a.
+             * @member {number|Long} a
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.a = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Info b.
+             * @member {number|Long} b
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.b = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Info c.
+             * @member {number|Long} c
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.c = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Info d.
+             * @member {number} d
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.d = 0;
+
+            /**
+             * Info e.
+             * @member {number} e
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.e = 0;
+
+            /**
+             * Info f.
+             * @member {number} f
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.f = 0;
+
+            /**
+             * Info g.
+             * @member {number|Long} g
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.g = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Info h.
+             * @member {number} h
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.h = 0;
+
+            /**
+             * Info i.
+             * @member {com.example.ITInfo|null|undefined} i
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.i = null;
+
+            /**
+             * Info j.
+             * @member {number|Long} j
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.j = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Info k.
+             * @member {com.example.ITList|null|undefined} k
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.k = null;
+
+            /**
+             * Info l.
+             * @member {number|Long} l
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.l = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Info m.
+             * @member {number} m
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.m = 0;
+
+            /**
+             * Info n.
+             * @member {number} n
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.n = 0;
+
+            /**
+             * Info o.
+             * @member {number|Long} o
+             * @memberof com.example.Info
+             * @instance
+             */
+            Info.prototype.o = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Creates a new Info instance using the specified properties.
+             * @function create
+             * @memberof com.example.Info
+             * @static
+             * @param {com.example.IInfo=} [properties] Properties to set
+             * @returns {com.example.Info} Info instance
+             */
+            Info.create = function create(properties) {
+                return new Info(properties);
+            };
+
+            /**
+             * Encodes the specified Info message. Does not implicitly {@link com.example.Info.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.Info
+             * @static
+             * @param {com.example.IInfo} message Info message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            Info.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.a != null && Object.hasOwnProperty.call(message, "a"))
+                    writer.uint32(/* id 1, wireType 0 =*/8).uint64(message.a);
+                if (message.b != null && Object.hasOwnProperty.call(message, "b"))
+                    writer.uint32(/* id 2, wireType 0 =*/16).uint64(message.b);
+                if (message.c != null && Object.hasOwnProperty.call(message, "c"))
+                    writer.uint32(/* id 3, wireType 0 =*/24).uint64(message.c);
+                if (message.d != null && Object.hasOwnProperty.call(message, "d"))
+                    writer.uint32(/* id 4, wireType 0 =*/32).uint32(message.d);
+                if (message.e != null && Object.hasOwnProperty.call(message, "e"))
+                    writer.uint32(/* id 5, wireType 0 =*/40).uint32(message.e);
+                if (message.f != null && Object.hasOwnProperty.call(message, "f"))
+                    writer.uint32(/* id 6, wireType 0 =*/48).uint32(message.f);
+                if (message.g != null && Object.hasOwnProperty.call(message, "g"))
+                    writer.uint32(/* id 7, wireType 0 =*/56).uint64(message.g);
+                if (message.h != null && Object.hasOwnProperty.call(message, "h"))
+                    writer.uint32(/* id 8, wireType 0 =*/64).uint32(message.h);
+                if (message.i != null && Object.hasOwnProperty.call(message, "i"))
+                    $root.com.example.TInfo.encode(message.i, writer.uint32(/* id 9, wireType 2 =*/74).fork()).ldelim();
+                if (message.j != null && Object.hasOwnProperty.call(message, "j"))
+                    writer.uint32(/* id 10, wireType 0 =*/80).uint64(message.j);
+                if (message.k != null && Object.hasOwnProperty.call(message, "k"))
+                    $root.com.example.TList.encode(message.k, writer.uint32(/* id 11, wireType 2 =*/90).fork()).ldelim();
+                if (message.l != null && Object.hasOwnProperty.call(message, "l"))
+                    writer.uint32(/* id 12, wireType 0 =*/96).uint64(message.l);
+                if (message.m != null && Object.hasOwnProperty.call(message, "m"))
+                    writer.uint32(/* id 13, wireType 0 =*/104).uint32(message.m);
+                if (message.n != null && Object.hasOwnProperty.call(message, "n"))
+                    writer.uint32(/* id 14, wireType 0 =*/112).uint32(message.n);
+                if (message.o != null && Object.hasOwnProperty.call(message, "o"))
+                    writer.uint32(/* id 15, wireType 0 =*/120).uint64(message.o);
+                return writer;
+            };
+
+            /**
+             * Encodes the specified Info message, length delimited. Does not implicitly {@link com.example.Info.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.Info
+             * @static
+             * @param {com.example.IInfo} message Info message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            Info.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes an Info message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.Info
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.Info} Info
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            Info.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.Info();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.a = reader.uint64();
+                            break;
+                        }
+                    case 2: {
+                            message.b = reader.uint64();
+                            break;
+                        }
+                    case 3: {
+                            message.c = reader.uint64();
+                            break;
+                        }
+                    case 4: {
+                            message.d = reader.uint32();
+                            break;
+                        }
+                    case 5: {
+                            message.e = reader.uint32();
+                            break;
+                        }
+                    case 6: {
+                            message.f = reader.uint32();
+                            break;
+                        }
+                    case 7: {
+                            message.g = reader.uint64();
+                            break;
+                        }
+                    case 8: {
+                            message.h = reader.uint32();
+                            break;
+                        }
+                    case 9: {
+                            message.i = $root.com.example.TInfo.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 10: {
+                            message.j = reader.uint64();
+                            break;
+                        }
+                    case 11: {
+                            message.k = $root.com.example.TList.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 12: {
+                            message.l = reader.uint64();
+                            break;
+                        }
+                    case 13: {
+                            message.m = reader.uint32();
+                            break;
+                        }
+                    case 14: {
+                            message.n = reader.uint32();
+                            break;
+                        }
+                    case 15: {
+                            message.o = reader.uint64();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes an Info message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.Info
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.Info} Info
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            Info.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies an Info message.
+             * @function verify
+             * @memberof com.example.Info
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            Info.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (!$util.isInteger(message.a) && !(message.a && $util.isInteger(message.a.low) && $util.isInteger(message.a.high)))
+                        return "a: integer|Long expected";
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (!$util.isInteger(message.b) && !(message.b && $util.isInteger(message.b.low) && $util.isInteger(message.b.high)))
+                        return "b: integer|Long expected";
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (!$util.isInteger(message.c) && !(message.c && $util.isInteger(message.c.low) && $util.isInteger(message.c.high)))
+                        return "c: integer|Long expected";
+                if (message.d != null && message.hasOwnProperty("d"))
+                    if (!$util.isInteger(message.d))
+                        return "d: integer expected";
+                if (message.e != null && message.hasOwnProperty("e"))
+                    if (!$util.isInteger(message.e))
+                        return "e: integer expected";
+                if (message.f != null && message.hasOwnProperty("f"))
+                    if (!$util.isInteger(message.f))
+                        return "f: integer expected";
+                if (message.g != null && message.hasOwnProperty("g"))
+                    if (!$util.isInteger(message.g) && !(message.g && $util.isInteger(message.g.low) && $util.isInteger(message.g.high)))
+                        return "g: integer|Long expected";
+                if (message.h != null && message.hasOwnProperty("h"))
+                    if (!$util.isInteger(message.h))
+                        return "h: integer expected";
+                if (message.i != null && message.hasOwnProperty("i")) {
+                    let error = $root.com.example.TInfo.verify(message.i);
+                    if (error)
+                        return "i." + error;
+                }
+                if (message.j != null && message.hasOwnProperty("j"))
+                    if (!$util.isInteger(message.j) && !(message.j && $util.isInteger(message.j.low) && $util.isInteger(message.j.high)))
+                        return "j: integer|Long expected";
+                if (message.k != null && message.hasOwnProperty("k")) {
+                    let error = $root.com.example.TList.verify(message.k);
+                    if (error)
+                        return "k." + error;
+                }
+                if (message.l != null && message.hasOwnProperty("l"))
+                    if (!$util.isInteger(message.l) && !(message.l && $util.isInteger(message.l.low) && $util.isInteger(message.l.high)))
+                        return "l: integer|Long expected";
+                if (message.m != null && message.hasOwnProperty("m"))
+                    if (!$util.isInteger(message.m))
+                        return "m: integer expected";
+                if (message.n != null && message.hasOwnProperty("n"))
+                    if (!$util.isInteger(message.n))
+                        return "n: integer expected";
+                if (message.o != null && message.hasOwnProperty("o"))
+                    if (!$util.isInteger(message.o) && !(message.o && $util.isInteger(message.o.low) && $util.isInteger(message.o.high)))
+                        return "o: integer|Long expected";
+                return null;
+            };
+
+            /**
+             * Creates an Info message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.Info
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.Info} Info
+             */
+            Info.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.Info)
+                    return object;
+                let message = new $root.com.example.Info();
+                if (object.a != null)
+                    if ($util.Long)
+                        (message.a = $util.Long.fromValue(object.a)).unsigned = true;
+                    else if (typeof object.a === "string")
+                        message.a = parseInt(object.a, 10);
+                    else if (typeof object.a === "number")
+                        message.a = object.a;
+                    else if (typeof object.a === "object")
+                        message.a = new $util.LongBits(object.a.low >>> 0, object.a.high >>> 0).toNumber(true);
+                if (object.b != null)
+                    if ($util.Long)
+                        (message.b = $util.Long.fromValue(object.b)).unsigned = true;
+                    else if (typeof object.b === "string")
+                        message.b = parseInt(object.b, 10);
+                    else if (typeof object.b === "number")
+                        message.b = object.b;
+                    else if (typeof object.b === "object")
+                        message.b = new $util.LongBits(object.b.low >>> 0, object.b.high >>> 0).toNumber(true);
+                if (object.c != null)
+                    if ($util.Long)
+                        (message.c = $util.Long.fromValue(object.c)).unsigned = true;
+                    else if (typeof object.c === "string")
+                        message.c = parseInt(object.c, 10);
+                    else if (typeof object.c === "number")
+                        message.c = object.c;
+                    else if (typeof object.c === "object")
+                        message.c = new $util.LongBits(object.c.low >>> 0, object.c.high >>> 0).toNumber(true);
+                if (object.d != null)
+                    message.d = object.d >>> 0;
+                if (object.e != null)
+                    message.e = object.e >>> 0;
+                if (object.f != null)
+                    message.f = object.f >>> 0;
+                if (object.g != null)
+                    if ($util.Long)
+                        (message.g = $util.Long.fromValue(object.g)).unsigned = true;
+                    else if (typeof object.g === "string")
+                        message.g = parseInt(object.g, 10);
+                    else if (typeof object.g === "number")
+                        message.g = object.g;
+                    else if (typeof object.g === "object")
+                        message.g = new $util.LongBits(object.g.low >>> 0, object.g.high >>> 0).toNumber(true);
+                if (object.h != null)
+                    message.h = object.h >>> 0;
+                if (object.i != null) {
+                    if (typeof object.i !== "object")
+                        throw TypeError(".com.example.Info.i: object expected");
+                    message.i = $root.com.example.TInfo.fromObject(object.i);
+                }
+                if (object.j != null)
+                    if ($util.Long)
+                        (message.j = $util.Long.fromValue(object.j)).unsigned = true;
+                    else if (typeof object.j === "string")
+                        message.j = parseInt(object.j, 10);
+                    else if (typeof object.j === "number")
+                        message.j = object.j;
+                    else if (typeof object.j === "object")
+                        message.j = new $util.LongBits(object.j.low >>> 0, object.j.high >>> 0).toNumber(true);
+                if (object.k != null) {
+                    if (typeof object.k !== "object")
+                        throw TypeError(".com.example.Info.k: object expected");
+                    message.k = $root.com.example.TList.fromObject(object.k);
+                }
+                if (object.l != null)
+                    if ($util.Long)
+                        (message.l = $util.Long.fromValue(object.l)).unsigned = true;
+                    else if (typeof object.l === "string")
+                        message.l = parseInt(object.l, 10);
+                    else if (typeof object.l === "number")
+                        message.l = object.l;
+                    else if (typeof object.l === "object")
+                        message.l = new $util.LongBits(object.l.low >>> 0, object.l.high >>> 0).toNumber(true);
+                if (object.m != null)
+                    message.m = object.m >>> 0;
+                if (object.n != null)
+                    message.n = object.n >>> 0;
+                if (object.o != null)
+                    if ($util.Long)
+                        (message.o = $util.Long.fromValue(object.o)).unsigned = true;
+                    else if (typeof object.o === "string")
+                        message.o = parseInt(object.o, 10);
+                    else if (typeof object.o === "number")
+                        message.o = object.o;
+                    else if (typeof object.o === "object")
+                        message.o = new $util.LongBits(object.o.low >>> 0, object.o.high >>> 0).toNumber(true);
+                return message;
+            };
+
+            /**
+             * Creates a plain object from an Info message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.Info
+             * @static
+             * @param {com.example.Info} message Info
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            Info.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.defaults) {
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.a = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.a = options.longs === String ? "0" : 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.b = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.b = options.longs === String ? "0" : 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.c = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.c = options.longs === String ? "0" : 0;
+                    object.d = 0;
+                    object.e = 0;
+                    object.f = 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.g = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.g = options.longs === String ? "0" : 0;
+                    object.h = 0;
+                    object.i = null;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.j = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.j = options.longs === String ? "0" : 0;
+                    object.k = null;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.l = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.l = options.longs === String ? "0" : 0;
+                    object.m = 0;
+                    object.n = 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.o = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.o = options.longs === String ? "0" : 0;
+                }
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (typeof message.a === "number")
+                        object.a = options.longs === String ? String(message.a) : message.a;
+                    else
+                        object.a = options.longs === String ? $util.Long.prototype.toString.call(message.a) : options.longs === Number ? new $util.LongBits(message.a.low >>> 0, message.a.high >>> 0).toNumber(true) : message.a;
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (typeof message.b === "number")
+                        object.b = options.longs === String ? String(message.b) : message.b;
+                    else
+                        object.b = options.longs === String ? $util.Long.prototype.toString.call(message.b) : options.longs === Number ? new $util.LongBits(message.b.low >>> 0, message.b.high >>> 0).toNumber(true) : message.b;
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (typeof message.c === "number")
+                        object.c = options.longs === String ? String(message.c) : message.c;
+                    else
+                        object.c = options.longs === String ? $util.Long.prototype.toString.call(message.c) : options.longs === Number ? new $util.LongBits(message.c.low >>> 0, message.c.high >>> 0).toNumber(true) : message.c;
+                if (message.d != null && message.hasOwnProperty("d"))
+                    object.d = message.d;
+                if (message.e != null && message.hasOwnProperty("e"))
+                    object.e = message.e;
+                if (message.f != null && message.hasOwnProperty("f"))
+                    object.f = message.f;
+                if (message.g != null && message.hasOwnProperty("g"))
+                    if (typeof message.g === "number")
+                        object.g = options.longs === String ? String(message.g) : message.g;
+                    else
+                        object.g = options.longs === String ? $util.Long.prototype.toString.call(message.g) : options.longs === Number ? new $util.LongBits(message.g.low >>> 0, message.g.high >>> 0).toNumber(true) : message.g;
+                if (message.h != null && message.hasOwnProperty("h"))
+                    object.h = message.h;
+                if (message.i != null && message.hasOwnProperty("i"))
+                    object.i = $root.com.example.TInfo.toObject(message.i, options);
+                if (message.j != null && message.hasOwnProperty("j"))
+                    if (typeof message.j === "number")
+                        object.j = options.longs === String ? String(message.j) : message.j;
+                    else
+                        object.j = options.longs === String ? $util.Long.prototype.toString.call(message.j) : options.longs === Number ? new $util.LongBits(message.j.low >>> 0, message.j.high >>> 0).toNumber(true) : message.j;
+                if (message.k != null && message.hasOwnProperty("k"))
+                    object.k = $root.com.example.TList.toObject(message.k, options);
+                if (message.l != null && message.hasOwnProperty("l"))
+                    if (typeof message.l === "number")
+                        object.l = options.longs === String ? String(message.l) : message.l;
+                    else
+                        object.l = options.longs === String ? $util.Long.prototype.toString.call(message.l) : options.longs === Number ? new $util.LongBits(message.l.low >>> 0, message.l.high >>> 0).toNumber(true) : message.l;
+                if (message.m != null && message.hasOwnProperty("m"))
+                    object.m = message.m;
+                if (message.n != null && message.hasOwnProperty("n"))
+                    object.n = message.n;
+                if (message.o != null && message.hasOwnProperty("o"))
+                    if (typeof message.o === "number")
+                        object.o = options.longs === String ? String(message.o) : message.o;
+                    else
+                        object.o = options.longs === String ? $util.Long.prototype.toString.call(message.o) : options.longs === Number ? new $util.LongBits(message.o.low >>> 0, message.o.high >>> 0).toNumber(true) : message.o;
+                return object;
+            };
+
+            /**
+             * Converts this Info to JSON.
+             * @function toJSON
+             * @memberof com.example.Info
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            Info.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for Info
+             * @function getTypeUrl
+             * @memberof com.example.Info
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            Info.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.Info";
+            };
+
+            return Info;
+        })();
+
+        example.TList = (function() {
+
+            /**
+             * Properties of a TList.
+             * @memberof com.example
+             * @interface ITList
+             * @property {Array.<com.example.ITInfo>|null} [items] TList items
+             */
+
+            /**
+             * Constructs a new TList.
+             * @memberof com.example
+             * @classdesc Represents a TList.
+             * @implements ITList
+             * @constructor
+             * @param {com.example.ITList=} [properties] Properties to set
+             */
+            function TList(properties) {
+                this.items = [];
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * TList items.
+             * @member {Array.<com.example.ITInfo>} items
+             * @memberof com.example.TList
+             * @instance
+             */
+            TList.prototype.items = $util.emptyArray;
+
+            /**
+             * Creates a new TList instance using the specified properties.
+             * @function create
+             * @memberof com.example.TList
+             * @static
+             * @param {com.example.ITList=} [properties] Properties to set
+             * @returns {com.example.TList} TList instance
+             */
+            TList.create = function create(properties) {
+                return new TList(properties);
+            };
+
+            /**
+             * Encodes the specified TList message. Does not implicitly {@link com.example.TList.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.TList
+             * @static
+             * @param {com.example.ITList} message TList message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            TList.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.items != null && message.items.length)
+                    for (let i = 0; i < message.items.length; ++i)
+                        $root.com.example.TInfo.encode(message.items[i], writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+                return writer;
+            };
+
+            /**
+             * Encodes the specified TList message, length delimited. Does not implicitly {@link com.example.TList.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.TList
+             * @static
+             * @param {com.example.ITList} message TList message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            TList.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes a TList message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.TList
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.TList} TList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            TList.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.TList();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            if (!(message.items && message.items.length))
+                                message.items = [];
+                            message.items.push($root.com.example.TInfo.decode(reader, reader.uint32()));
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes a TList message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.TList
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.TList} TList
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            TList.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies a TList message.
+             * @function verify
+             * @memberof com.example.TList
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            TList.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.items != null && message.hasOwnProperty("items")) {
+                    if (!Array.isArray(message.items))
+                        return "items: array expected";
+                    for (let i = 0; i < message.items.length; ++i) {
+                        let error = $root.com.example.TInfo.verify(message.items[i]);
+                        if (error)
+                            return "items." + error;
+                    }
+                }
+                return null;
+            };
+
+            /**
+             * Creates a TList message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.TList
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.TList} TList
+             */
+            TList.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.TList)
+                    return object;
+                let message = new $root.com.example.TList();
+                if (object.items) {
+                    if (!Array.isArray(object.items))
+                        throw TypeError(".com.example.TList.items: array expected");
+                    message.items = [];
+                    for (let i = 0; i < object.items.length; ++i) {
+                        if (typeof object.items[i] !== "object")
+                            throw TypeError(".com.example.TList.items: object expected");
+                        message.items[i] = $root.com.example.TInfo.fromObject(object.items[i]);
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Creates a plain object from a TList message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.TList
+             * @static
+             * @param {com.example.TList} message TList
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            TList.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.arrays || options.defaults)
+                    object.items = [];
+                if (message.items && message.items.length) {
+                    object.items = [];
+                    for (let j = 0; j < message.items.length; ++j)
+                        object.items[j] = $root.com.example.TInfo.toObject(message.items[j], options);
+                }
+                return object;
+            };
+
+            /**
+             * Converts this TList to JSON.
+             * @function toJSON
+             * @memberof com.example.TList
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            TList.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for TList
+             * @function getTypeUrl
+             * @memberof com.example.TList
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            TList.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.TList";
+            };
+
+            return TList;
+        })();
+
+        example.TInfo = (function() {
+
+            /**
+             * Properties of a TInfo.
+             * @memberof com.example
+             * @interface ITInfo
+             * @property {number|null} [a] TInfo a
+             * @property {Uint8Array|null} [b] TInfo b
+             * @property {Uint8Array|null} [c] TInfo c
+             * @property {Array.<Uint8Array>|null} [d] TInfo d
+             * @property {Uint8Array|null} [e] TInfo e
+             * @property {number|Long|null} [f] TInfo f
+             * @property {number|null} [g] TInfo g
+             * @property {Uint8Array|null} [h] TInfo h
+             * @property {Uint8Array|null} [i] TInfo i
+             * @property {Array.<com.example.ILId>|null} [j] TInfo j
+             * @property {number|null} [k] TInfo k
+             * @property {boolean|null} [l] TInfo l
+             * @property {com.example.ITStatus|null} [m] TInfo m
+             * @property {com.example.ISInfo|null} [n] TInfo n
+             * @property {com.example.IFSource|null} [o] TInfo o
+             */
+
+            /**
+             * Constructs a new TInfo.
+             * @memberof com.example
+             * @classdesc Represents a TInfo.
+             * @implements ITInfo
+             * @constructor
+             * @param {com.example.ITInfo=} [properties] Properties to set
+             */
+            function TInfo(properties) {
+                this.d = [];
+                this.j = [];
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * TInfo a.
+             * @member {number} a
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.a = 0;
+
+            /**
+             * TInfo b.
+             * @member {Uint8Array} b
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.b = $util.newBuffer([]);
+
+            /**
+             * TInfo c.
+             * @member {Uint8Array} c
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.c = $util.newBuffer([]);
+
+            /**
+             * TInfo d.
+             * @member {Array.<Uint8Array>} d
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.d = $util.emptyArray;
+
+            /**
+             * TInfo e.
+             * @member {Uint8Array} e
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.e = $util.newBuffer([]);
+
+            /**
+             * TInfo f.
+             * @member {number|Long} f
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.f = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * TInfo g.
+             * @member {number} g
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.g = 0;
+
+            /**
+             * TInfo h.
+             * @member {Uint8Array} h
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.h = $util.newBuffer([]);
+
+            /**
+             * TInfo i.
+             * @member {Uint8Array} i
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.i = $util.newBuffer([]);
+
+            /**
+             * TInfo j.
+             * @member {Array.<com.example.ILId>} j
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.j = $util.emptyArray;
+
+            /**
+             * TInfo k.
+             * @member {number} k
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.k = 0;
+
+            /**
+             * TInfo l.
+             * @member {boolean} l
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.l = false;
+
+            /**
+             * TInfo m.
+             * @member {com.example.ITStatus|null|undefined} m
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.m = null;
+
+            /**
+             * TInfo n.
+             * @member {com.example.ISInfo|null|undefined} n
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.n = null;
+
+            /**
+             * TInfo o.
+             * @member {com.example.IFSource|null|undefined} o
+             * @memberof com.example.TInfo
+             * @instance
+             */
+            TInfo.prototype.o = null;
+
+            /**
+             * Creates a new TInfo instance using the specified properties.
+             * @function create
+             * @memberof com.example.TInfo
+             * @static
+             * @param {com.example.ITInfo=} [properties] Properties to set
+             * @returns {com.example.TInfo} TInfo instance
+             */
+            TInfo.create = function create(properties) {
+                return new TInfo(properties);
+            };
+
+            /**
+             * Encodes the specified TInfo message. Does not implicitly {@link com.example.TInfo.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.TInfo
+             * @static
+             * @param {com.example.ITInfo} message TInfo message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            TInfo.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.a != null && Object.hasOwnProperty.call(message, "a"))
+                    writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.a);
+                if (message.b != null && Object.hasOwnProperty.call(message, "b"))
+                    writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.b);
+                if (message.c != null && Object.hasOwnProperty.call(message, "c"))
+                    writer.uint32(/* id 3, wireType 2 =*/26).bytes(message.c);
+                if (message.d != null && message.d.length)
+                    for (let i = 0; i < message.d.length; ++i)
+                        writer.uint32(/* id 4, wireType 2 =*/34).bytes(message.d[i]);
+                if (message.e != null && Object.hasOwnProperty.call(message, "e"))
+                    writer.uint32(/* id 5, wireType 2 =*/42).bytes(message.e);
+                if (message.f != null && Object.hasOwnProperty.call(message, "f"))
+                    writer.uint32(/* id 6, wireType 0 =*/48).uint64(message.f);
+                if (message.g != null && Object.hasOwnProperty.call(message, "g"))
+                    writer.uint32(/* id 7, wireType 0 =*/56).uint32(message.g);
+                if (message.h != null && Object.hasOwnProperty.call(message, "h"))
+                    writer.uint32(/* id 8, wireType 2 =*/66).bytes(message.h);
+                if (message.i != null && Object.hasOwnProperty.call(message, "i"))
+                    writer.uint32(/* id 9, wireType 2 =*/74).bytes(message.i);
+                if (message.j != null && message.j.length)
+                    for (let i = 0; i < message.j.length; ++i)
+                        $root.com.example.LId.encode(message.j[i], writer.uint32(/* id 10, wireType 2 =*/82).fork()).ldelim();
+                if (message.k != null && Object.hasOwnProperty.call(message, "k"))
+                    writer.uint32(/* id 11, wireType 0 =*/88).uint32(message.k);
+                if (message.l != null && Object.hasOwnProperty.call(message, "l"))
+                    writer.uint32(/* id 12, wireType 0 =*/96).bool(message.l);
+                if (message.m != null && Object.hasOwnProperty.call(message, "m"))
+                    $root.com.example.TStatus.encode(message.m, writer.uint32(/* id 13, wireType 2 =*/106).fork()).ldelim();
+                if (message.n != null && Object.hasOwnProperty.call(message, "n"))
+                    $root.com.example.SInfo.encode(message.n, writer.uint32(/* id 14, wireType 2 =*/114).fork()).ldelim();
+                if (message.o != null && Object.hasOwnProperty.call(message, "o"))
+                    $root.com.example.FSource.encode(message.o, writer.uint32(/* id 15, wireType 2 =*/122).fork()).ldelim();
+                return writer;
+            };
+
+            /**
+             * Encodes the specified TInfo message, length delimited. Does not implicitly {@link com.example.TInfo.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.TInfo
+             * @static
+             * @param {com.example.ITInfo} message TInfo message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            TInfo.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes a TInfo message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.TInfo
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.TInfo} TInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            TInfo.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.TInfo();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.a = reader.uint32();
+                            break;
+                        }
+                    case 2: {
+                            message.b = reader.bytes();
+                            break;
+                        }
+                    case 3: {
+                            message.c = reader.bytes();
+                            break;
+                        }
+                    case 4: {
+                            if (!(message.d && message.d.length))
+                                message.d = [];
+                            message.d.push(reader.bytes());
+                            break;
+                        }
+                    case 5: {
+                            message.e = reader.bytes();
+                            break;
+                        }
+                    case 6: {
+                            message.f = reader.uint64();
+                            break;
+                        }
+                    case 7: {
+                            message.g = reader.uint32();
+                            break;
+                        }
+                    case 8: {
+                            message.h = reader.bytes();
+                            break;
+                        }
+                    case 9: {
+                            message.i = reader.bytes();
+                            break;
+                        }
+                    case 10: {
+                            if (!(message.j && message.j.length))
+                                message.j = [];
+                            message.j.push($root.com.example.LId.decode(reader, reader.uint32()));
+                            break;
+                        }
+                    case 11: {
+                            message.k = reader.uint32();
+                            break;
+                        }
+                    case 12: {
+                            message.l = reader.bool();
+                            break;
+                        }
+                    case 13: {
+                            message.m = $root.com.example.TStatus.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 14: {
+                            message.n = $root.com.example.SInfo.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 15: {
+                            message.o = $root.com.example.FSource.decode(reader, reader.uint32());
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes a TInfo message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.TInfo
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.TInfo} TInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            TInfo.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies a TInfo message.
+             * @function verify
+             * @memberof com.example.TInfo
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            TInfo.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (!$util.isInteger(message.a))
+                        return "a: integer expected";
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (!(message.b && typeof message.b.length === "number" || $util.isString(message.b)))
+                        return "b: buffer expected";
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (!(message.c && typeof message.c.length === "number" || $util.isString(message.c)))
+                        return "c: buffer expected";
+                if (message.d != null && message.hasOwnProperty("d")) {
+                    if (!Array.isArray(message.d))
+                        return "d: array expected";
+                    for (let i = 0; i < message.d.length; ++i)
+                        if (!(message.d[i] && typeof message.d[i].length === "number" || $util.isString(message.d[i])))
+                            return "d: buffer[] expected";
+                }
+                if (message.e != null && message.hasOwnProperty("e"))
+                    if (!(message.e && typeof message.e.length === "number" || $util.isString(message.e)))
+                        return "e: buffer expected";
+                if (message.f != null && message.hasOwnProperty("f"))
+                    if (!$util.isInteger(message.f) && !(message.f && $util.isInteger(message.f.low) && $util.isInteger(message.f.high)))
+                        return "f: integer|Long expected";
+                if (message.g != null && message.hasOwnProperty("g"))
+                    if (!$util.isInteger(message.g))
+                        return "g: integer expected";
+                if (message.h != null && message.hasOwnProperty("h"))
+                    if (!(message.h && typeof message.h.length === "number" || $util.isString(message.h)))
+                        return "h: buffer expected";
+                if (message.i != null && message.hasOwnProperty("i"))
+                    if (!(message.i && typeof message.i.length === "number" || $util.isString(message.i)))
+                        return "i: buffer expected";
+                if (message.j != null && message.hasOwnProperty("j")) {
+                    if (!Array.isArray(message.j))
+                        return "j: array expected";
+                    for (let i = 0; i < message.j.length; ++i) {
+                        let error = $root.com.example.LId.verify(message.j[i]);
+                        if (error)
+                            return "j." + error;
+                    }
+                }
+                if (message.k != null && message.hasOwnProperty("k"))
+                    if (!$util.isInteger(message.k))
+                        return "k: integer expected";
+                if (message.l != null && message.hasOwnProperty("l"))
+                    if (typeof message.l !== "boolean")
+                        return "l: boolean expected";
+                if (message.m != null && message.hasOwnProperty("m")) {
+                    let error = $root.com.example.TStatus.verify(message.m);
+                    if (error)
+                        return "m." + error;
+                }
+                if (message.n != null && message.hasOwnProperty("n")) {
+                    let error = $root.com.example.SInfo.verify(message.n);
+                    if (error)
+                        return "n." + error;
+                }
+                if (message.o != null && message.hasOwnProperty("o")) {
+                    let error = $root.com.example.FSource.verify(message.o);
+                    if (error)
+                        return "o." + error;
+                }
+                return null;
+            };
+
+            /**
+             * Creates a TInfo message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.TInfo
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.TInfo} TInfo
+             */
+            TInfo.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.TInfo)
+                    return object;
+                let message = new $root.com.example.TInfo();
+                if (object.a != null)
+                    message.a = object.a >>> 0;
+                if (object.b != null)
+                    if (typeof object.b === "string")
+                        $util.base64.decode(object.b, message.b = $util.newBuffer($util.base64.length(object.b)), 0);
+                    else if (object.b.length >= 0)
+                        message.b = object.b;
+                if (object.c != null)
+                    if (typeof object.c === "string")
+                        $util.base64.decode(object.c, message.c = $util.newBuffer($util.base64.length(object.c)), 0);
+                    else if (object.c.length >= 0)
+                        message.c = object.c;
+                if (object.d) {
+                    if (!Array.isArray(object.d))
+                        throw TypeError(".com.example.TInfo.d: array expected");
+                    message.d = [];
+                    for (let i = 0; i < object.d.length; ++i)
+                        if (typeof object.d[i] === "string")
+                            $util.base64.decode(object.d[i], message.d[i] = $util.newBuffer($util.base64.length(object.d[i])), 0);
+                        else if (object.d[i].length >= 0)
+                            message.d[i] = object.d[i];
+                }
+                if (object.e != null)
+                    if (typeof object.e === "string")
+                        $util.base64.decode(object.e, message.e = $util.newBuffer($util.base64.length(object.e)), 0);
+                    else if (object.e.length >= 0)
+                        message.e = object.e;
+                if (object.f != null)
+                    if ($util.Long)
+                        (message.f = $util.Long.fromValue(object.f)).unsigned = true;
+                    else if (typeof object.f === "string")
+                        message.f = parseInt(object.f, 10);
+                    else if (typeof object.f === "number")
+                        message.f = object.f;
+                    else if (typeof object.f === "object")
+                        message.f = new $util.LongBits(object.f.low >>> 0, object.f.high >>> 0).toNumber(true);
+                if (object.g != null)
+                    message.g = object.g >>> 0;
+                if (object.h != null)
+                    if (typeof object.h === "string")
+                        $util.base64.decode(object.h, message.h = $util.newBuffer($util.base64.length(object.h)), 0);
+                    else if (object.h.length >= 0)
+                        message.h = object.h;
+                if (object.i != null)
+                    if (typeof object.i === "string")
+                        $util.base64.decode(object.i, message.i = $util.newBuffer($util.base64.length(object.i)), 0);
+                    else if (object.i.length >= 0)
+                        message.i = object.i;
+                if (object.j) {
+                    if (!Array.isArray(object.j))
+                        throw TypeError(".com.example.TInfo.j: array expected");
+                    message.j = [];
+                    for (let i = 0; i < object.j.length; ++i) {
+                        if (typeof object.j[i] !== "object")
+                            throw TypeError(".com.example.TInfo.j: object expected");
+                        message.j[i] = $root.com.example.LId.fromObject(object.j[i]);
+                    }
+                }
+                if (object.k != null)
+                    message.k = object.k >>> 0;
+                if (object.l != null)
+                    message.l = Boolean(object.l);
+                if (object.m != null) {
+                    if (typeof object.m !== "object")
+                        throw TypeError(".com.example.TInfo.m: object expected");
+                    message.m = $root.com.example.TStatus.fromObject(object.m);
+                }
+                if (object.n != null) {
+                    if (typeof object.n !== "object")
+                        throw TypeError(".com.example.TInfo.n: object expected");
+                    message.n = $root.com.example.SInfo.fromObject(object.n);
+                }
+                if (object.o != null) {
+                    if (typeof object.o !== "object")
+                        throw TypeError(".com.example.TInfo.o: object expected");
+                    message.o = $root.com.example.FSource.fromObject(object.o);
+                }
+                return message;
+            };
+
+            /**
+             * Creates a plain object from a TInfo message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.TInfo
+             * @static
+             * @param {com.example.TInfo} message TInfo
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            TInfo.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.arrays || options.defaults) {
+                    object.d = [];
+                    object.j = [];
+                }
+                if (options.defaults) {
+                    object.a = 0;
+                    if (options.bytes === String)
+                        object.b = "";
+                    else {
+                        object.b = [];
+                        if (options.bytes !== Array)
+                            object.b = $util.newBuffer(object.b);
+                    }
+                    if (options.bytes === String)
+                        object.c = "";
+                    else {
+                        object.c = [];
+                        if (options.bytes !== Array)
+                            object.c = $util.newBuffer(object.c);
+                    }
+                    if (options.bytes === String)
+                        object.e = "";
+                    else {
+                        object.e = [];
+                        if (options.bytes !== Array)
+                            object.e = $util.newBuffer(object.e);
+                    }
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.f = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.f = options.longs === String ? "0" : 0;
+                    object.g = 0;
+                    if (options.bytes === String)
+                        object.h = "";
+                    else {
+                        object.h = [];
+                        if (options.bytes !== Array)
+                            object.h = $util.newBuffer(object.h);
+                    }
+                    if (options.bytes === String)
+                        object.i = "";
+                    else {
+                        object.i = [];
+                        if (options.bytes !== Array)
+                            object.i = $util.newBuffer(object.i);
+                    }
+                    object.k = 0;
+                    object.l = false;
+                    object.m = null;
+                    object.n = null;
+                    object.o = null;
+                }
+                if (message.a != null && message.hasOwnProperty("a"))
+                    object.a = message.a;
+                if (message.b != null && message.hasOwnProperty("b"))
+                    object.b = options.bytes === String ? $util.base64.encode(message.b, 0, message.b.length) : options.bytes === Array ? Array.prototype.slice.call(message.b) : message.b;
+                if (message.c != null && message.hasOwnProperty("c"))
+                    object.c = options.bytes === String ? $util.base64.encode(message.c, 0, message.c.length) : options.bytes === Array ? Array.prototype.slice.call(message.c) : message.c;
+                if (message.d && message.d.length) {
+                    object.d = [];
+                    for (let j = 0; j < message.d.length; ++j)
+                        object.d[j] = options.bytes === String ? $util.base64.encode(message.d[j], 0, message.d[j].length) : options.bytes === Array ? Array.prototype.slice.call(message.d[j]) : message.d[j];
+                }
+                if (message.e != null && message.hasOwnProperty("e"))
+                    object.e = options.bytes === String ? $util.base64.encode(message.e, 0, message.e.length) : options.bytes === Array ? Array.prototype.slice.call(message.e) : message.e;
+                if (message.f != null && message.hasOwnProperty("f"))
+                    if (typeof message.f === "number")
+                        object.f = options.longs === String ? String(message.f) : message.f;
+                    else
+                        object.f = options.longs === String ? $util.Long.prototype.toString.call(message.f) : options.longs === Number ? new $util.LongBits(message.f.low >>> 0, message.f.high >>> 0).toNumber(true) : message.f;
+                if (message.g != null && message.hasOwnProperty("g"))
+                    object.g = message.g;
+                if (message.h != null && message.hasOwnProperty("h"))
+                    object.h = options.bytes === String ? $util.base64.encode(message.h, 0, message.h.length) : options.bytes === Array ? Array.prototype.slice.call(message.h) : message.h;
+                if (message.i != null && message.hasOwnProperty("i"))
+                    object.i = options.bytes === String ? $util.base64.encode(message.i, 0, message.i.length) : options.bytes === Array ? Array.prototype.slice.call(message.i) : message.i;
+                if (message.j && message.j.length) {
+                    object.j = [];
+                    for (let j = 0; j < message.j.length; ++j)
+                        object.j[j] = $root.com.example.LId.toObject(message.j[j], options);
+                }
+                if (message.k != null && message.hasOwnProperty("k"))
+                    object.k = message.k;
+                if (message.l != null && message.hasOwnProperty("l"))
+                    object.l = message.l;
+                if (message.m != null && message.hasOwnProperty("m"))
+                    object.m = $root.com.example.TStatus.toObject(message.m, options);
+                if (message.n != null && message.hasOwnProperty("n"))
+                    object.n = $root.com.example.SInfo.toObject(message.n, options);
+                if (message.o != null && message.hasOwnProperty("o"))
+                    object.o = $root.com.example.FSource.toObject(message.o, options);
+                return object;
+            };
+
+            /**
+             * Converts this TInfo to JSON.
+             * @function toJSON
+             * @memberof com.example.TInfo
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            TInfo.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for TInfo
+             * @function getTypeUrl
+             * @memberof com.example.TInfo
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            TInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.TInfo";
+            };
+
+            return TInfo;
+        })();
+
+        example.LId = (function() {
+
+            /**
+             * Properties of a LId.
+             * @memberof com.example
+             * @interface ILId
+             * @property {number|Long|null} [a] LId a
+             * @property {number|Long|null} [b] LId b
+             * @property {number|Long|null} [c] LId c
+             * @property {number|null} [d] LId d
+             * @property {number|Long|null} [e] LId e
+             */
+
+            /**
+             * Constructs a new LId.
+             * @memberof com.example
+             * @classdesc Represents a LId.
+             * @implements ILId
+             * @constructor
+             * @param {com.example.ILId=} [properties] Properties to set
+             */
+            function LId(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * LId a.
+             * @member {number|Long} a
+             * @memberof com.example.LId
+             * @instance
+             */
+            LId.prototype.a = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * LId b.
+             * @member {number|Long} b
+             * @memberof com.example.LId
+             * @instance
+             */
+            LId.prototype.b = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * LId c.
+             * @member {number|Long} c
+             * @memberof com.example.LId
+             * @instance
+             */
+            LId.prototype.c = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * LId d.
+             * @member {number} d
+             * @memberof com.example.LId
+             * @instance
+             */
+            LId.prototype.d = 0;
+
+            /**
+             * LId e.
+             * @member {number|Long} e
+             * @memberof com.example.LId
+             * @instance
+             */
+            LId.prototype.e = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Creates a new LId instance using the specified properties.
+             * @function create
+             * @memberof com.example.LId
+             * @static
+             * @param {com.example.ILId=} [properties] Properties to set
+             * @returns {com.example.LId} LId instance
+             */
+            LId.create = function create(properties) {
+                return new LId(properties);
+            };
+
+            /**
+             * Encodes the specified LId message. Does not implicitly {@link com.example.LId.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.LId
+             * @static
+             * @param {com.example.ILId} message LId message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            LId.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.a != null && Object.hasOwnProperty.call(message, "a"))
+                    writer.uint32(/* id 1, wireType 0 =*/8).uint64(message.a);
+                if (message.b != null && Object.hasOwnProperty.call(message, "b"))
+                    writer.uint32(/* id 2, wireType 0 =*/16).uint64(message.b);
+                if (message.c != null && Object.hasOwnProperty.call(message, "c"))
+                    writer.uint32(/* id 3, wireType 0 =*/24).uint64(message.c);
+                if (message.d != null && Object.hasOwnProperty.call(message, "d"))
+                    writer.uint32(/* id 4, wireType 0 =*/32).uint32(message.d);
+                if (message.e != null && Object.hasOwnProperty.call(message, "e"))
+                    writer.uint32(/* id 5, wireType 0 =*/40).uint64(message.e);
+                return writer;
+            };
+
+            /**
+             * Encodes the specified LId message, length delimited. Does not implicitly {@link com.example.LId.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.LId
+             * @static
+             * @param {com.example.ILId} message LId message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            LId.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes a LId message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.LId
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.LId} LId
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            LId.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.LId();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.a = reader.uint64();
+                            break;
+                        }
+                    case 2: {
+                            message.b = reader.uint64();
+                            break;
+                        }
+                    case 3: {
+                            message.c = reader.uint64();
+                            break;
+                        }
+                    case 4: {
+                            message.d = reader.uint32();
+                            break;
+                        }
+                    case 5: {
+                            message.e = reader.uint64();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes a LId message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.LId
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.LId} LId
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            LId.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies a LId message.
+             * @function verify
+             * @memberof com.example.LId
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            LId.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (!$util.isInteger(message.a) && !(message.a && $util.isInteger(message.a.low) && $util.isInteger(message.a.high)))
+                        return "a: integer|Long expected";
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (!$util.isInteger(message.b) && !(message.b && $util.isInteger(message.b.low) && $util.isInteger(message.b.high)))
+                        return "b: integer|Long expected";
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (!$util.isInteger(message.c) && !(message.c && $util.isInteger(message.c.low) && $util.isInteger(message.c.high)))
+                        return "c: integer|Long expected";
+                if (message.d != null && message.hasOwnProperty("d"))
+                    if (!$util.isInteger(message.d))
+                        return "d: integer expected";
+                if (message.e != null && message.hasOwnProperty("e"))
+                    if (!$util.isInteger(message.e) && !(message.e && $util.isInteger(message.e.low) && $util.isInteger(message.e.high)))
+                        return "e: integer|Long expected";
+                return null;
+            };
+
+            /**
+             * Creates a LId message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.LId
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.LId} LId
+             */
+            LId.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.LId)
+                    return object;
+                let message = new $root.com.example.LId();
+                if (object.a != null)
+                    if ($util.Long)
+                        (message.a = $util.Long.fromValue(object.a)).unsigned = true;
+                    else if (typeof object.a === "string")
+                        message.a = parseInt(object.a, 10);
+                    else if (typeof object.a === "number")
+                        message.a = object.a;
+                    else if (typeof object.a === "object")
+                        message.a = new $util.LongBits(object.a.low >>> 0, object.a.high >>> 0).toNumber(true);
+                if (object.b != null)
+                    if ($util.Long)
+                        (message.b = $util.Long.fromValue(object.b)).unsigned = true;
+                    else if (typeof object.b === "string")
+                        message.b = parseInt(object.b, 10);
+                    else if (typeof object.b === "number")
+                        message.b = object.b;
+                    else if (typeof object.b === "object")
+                        message.b = new $util.LongBits(object.b.low >>> 0, object.b.high >>> 0).toNumber(true);
+                if (object.c != null)
+                    if ($util.Long)
+                        (message.c = $util.Long.fromValue(object.c)).unsigned = true;
+                    else if (typeof object.c === "string")
+                        message.c = parseInt(object.c, 10);
+                    else if (typeof object.c === "number")
+                        message.c = object.c;
+                    else if (typeof object.c === "object")
+                        message.c = new $util.LongBits(object.c.low >>> 0, object.c.high >>> 0).toNumber(true);
+                if (object.d != null)
+                    message.d = object.d >>> 0;
+                if (object.e != null)
+                    if ($util.Long)
+                        (message.e = $util.Long.fromValue(object.e)).unsigned = true;
+                    else if (typeof object.e === "string")
+                        message.e = parseInt(object.e, 10);
+                    else if (typeof object.e === "number")
+                        message.e = object.e;
+                    else if (typeof object.e === "object")
+                        message.e = new $util.LongBits(object.e.low >>> 0, object.e.high >>> 0).toNumber(true);
+                return message;
+            };
+
+            /**
+             * Creates a plain object from a LId message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.LId
+             * @static
+             * @param {com.example.LId} message LId
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            LId.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.defaults) {
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.a = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.a = options.longs === String ? "0" : 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.b = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.b = options.longs === String ? "0" : 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.c = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.c = options.longs === String ? "0" : 0;
+                    object.d = 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.e = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.e = options.longs === String ? "0" : 0;
+                }
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (typeof message.a === "number")
+                        object.a = options.longs === String ? String(message.a) : message.a;
+                    else
+                        object.a = options.longs === String ? $util.Long.prototype.toString.call(message.a) : options.longs === Number ? new $util.LongBits(message.a.low >>> 0, message.a.high >>> 0).toNumber(true) : message.a;
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (typeof message.b === "number")
+                        object.b = options.longs === String ? String(message.b) : message.b;
+                    else
+                        object.b = options.longs === String ? $util.Long.prototype.toString.call(message.b) : options.longs === Number ? new $util.LongBits(message.b.low >>> 0, message.b.high >>> 0).toNumber(true) : message.b;
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (typeof message.c === "number")
+                        object.c = options.longs === String ? String(message.c) : message.c;
+                    else
+                        object.c = options.longs === String ? $util.Long.prototype.toString.call(message.c) : options.longs === Number ? new $util.LongBits(message.c.low >>> 0, message.c.high >>> 0).toNumber(true) : message.c;
+                if (message.d != null && message.hasOwnProperty("d"))
+                    object.d = message.d;
+                if (message.e != null && message.hasOwnProperty("e"))
+                    if (typeof message.e === "number")
+                        object.e = options.longs === String ? String(message.e) : message.e;
+                    else
+                        object.e = options.longs === String ? $util.Long.prototype.toString.call(message.e) : options.longs === Number ? new $util.LongBits(message.e.low >>> 0, message.e.high >>> 0).toNumber(true) : message.e;
+                return object;
+            };
+
+            /**
+             * Converts this LId to JSON.
+             * @function toJSON
+             * @memberof com.example.LId
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            LId.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for LId
+             * @function getTypeUrl
+             * @memberof com.example.LId
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            LId.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.LId";
+            };
+
+            return LId;
+        })();
+
+        example.TStatus = (function() {
+
+            /**
+             * Properties of a TStatus.
+             * @memberof com.example
+             * @interface ITStatus
+             * @property {number|null} [a] TStatus a
+             * @property {number|null} [b] TStatus b
+             */
+
+            /**
+             * Constructs a new TStatus.
+             * @memberof com.example
+             * @classdesc Represents a TStatus.
+             * @implements ITStatus
+             * @constructor
+             * @param {com.example.ITStatus=} [properties] Properties to set
+             */
+            function TStatus(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * TStatus a.
+             * @member {number} a
+             * @memberof com.example.TStatus
+             * @instance
+             */
+            TStatus.prototype.a = 0;
+
+            /**
+             * TStatus b.
+             * @member {number} b
+             * @memberof com.example.TStatus
+             * @instance
+             */
+            TStatus.prototype.b = 0;
+
+            /**
+             * Creates a new TStatus instance using the specified properties.
+             * @function create
+             * @memberof com.example.TStatus
+             * @static
+             * @param {com.example.ITStatus=} [properties] Properties to set
+             * @returns {com.example.TStatus} TStatus instance
+             */
+            TStatus.create = function create(properties) {
+                return new TStatus(properties);
+            };
+
+            /**
+             * Encodes the specified TStatus message. Does not implicitly {@link com.example.TStatus.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.TStatus
+             * @static
+             * @param {com.example.ITStatus} message TStatus message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            TStatus.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.a != null && Object.hasOwnProperty.call(message, "a"))
+                    writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.a);
+                if (message.b != null && Object.hasOwnProperty.call(message, "b"))
+                    writer.uint32(/* id 2, wireType 0 =*/16).uint32(message.b);
+                return writer;
+            };
+
+            /**
+             * Encodes the specified TStatus message, length delimited. Does not implicitly {@link com.example.TStatus.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.TStatus
+             * @static
+             * @param {com.example.ITStatus} message TStatus message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            TStatus.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes a TStatus message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.TStatus
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.TStatus} TStatus
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            TStatus.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.TStatus();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.a = reader.uint32();
+                            break;
+                        }
+                    case 2: {
+                            message.b = reader.uint32();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes a TStatus message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.TStatus
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.TStatus} TStatus
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            TStatus.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies a TStatus message.
+             * @function verify
+             * @memberof com.example.TStatus
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            TStatus.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (!$util.isInteger(message.a))
+                        return "a: integer expected";
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (!$util.isInteger(message.b))
+                        return "b: integer expected";
+                return null;
+            };
+
+            /**
+             * Creates a TStatus message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.TStatus
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.TStatus} TStatus
+             */
+            TStatus.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.TStatus)
+                    return object;
+                let message = new $root.com.example.TStatus();
+                if (object.a != null)
+                    message.a = object.a >>> 0;
+                if (object.b != null)
+                    message.b = object.b >>> 0;
+                return message;
+            };
+
+            /**
+             * Creates a plain object from a TStatus message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.TStatus
+             * @static
+             * @param {com.example.TStatus} message TStatus
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            TStatus.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.defaults) {
+                    object.a = 0;
+                    object.b = 0;
+                }
+                if (message.a != null && message.hasOwnProperty("a"))
+                    object.a = message.a;
+                if (message.b != null && message.hasOwnProperty("b"))
+                    object.b = message.b;
+                return object;
+            };
+
+            /**
+             * Converts this TStatus to JSON.
+             * @function toJSON
+             * @memberof com.example.TStatus
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            TStatus.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for TStatus
+             * @function getTypeUrl
+             * @memberof com.example.TStatus
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            TStatus.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.TStatus";
+            };
+
+            return TStatus;
+        })();
+
+        example.SInfo = (function() {
+
+            /**
+             * Properties of a SInfo.
+             * @memberof com.example
+             * @interface ISInfo
+             * @property {number|null} [a] SInfo a
+             * @property {number|null} [b] SInfo b
+             * @property {number|Long|null} [c] SInfo c
+             * @property {string|null} [d] SInfo d
+             * @property {number|Long|null} [e] SInfo e
+             * @property {string|null} [f] SInfo f
+             */
+
+            /**
+             * Constructs a new SInfo.
+             * @memberof com.example
+             * @classdesc Represents a SInfo.
+             * @implements ISInfo
+             * @constructor
+             * @param {com.example.ISInfo=} [properties] Properties to set
+             */
+            function SInfo(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * SInfo a.
+             * @member {number} a
+             * @memberof com.example.SInfo
+             * @instance
+             */
+            SInfo.prototype.a = 0;
+
+            /**
+             * SInfo b.
+             * @member {number} b
+             * @memberof com.example.SInfo
+             * @instance
+             */
+            SInfo.prototype.b = 0;
+
+            /**
+             * SInfo c.
+             * @member {number|Long} c
+             * @memberof com.example.SInfo
+             * @instance
+             */
+            SInfo.prototype.c = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * SInfo d.
+             * @member {string} d
+             * @memberof com.example.SInfo
+             * @instance
+             */
+            SInfo.prototype.d = "";
+
+            /**
+             * SInfo e.
+             * @member {number|Long} e
+             * @memberof com.example.SInfo
+             * @instance
+             */
+            SInfo.prototype.e = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * SInfo f.
+             * @member {string} f
+             * @memberof com.example.SInfo
+             * @instance
+             */
+            SInfo.prototype.f = "";
+
+            /**
+             * Creates a new SInfo instance using the specified properties.
+             * @function create
+             * @memberof com.example.SInfo
+             * @static
+             * @param {com.example.ISInfo=} [properties] Properties to set
+             * @returns {com.example.SInfo} SInfo instance
+             */
+            SInfo.create = function create(properties) {
+                return new SInfo(properties);
+            };
+
+            /**
+             * Encodes the specified SInfo message. Does not implicitly {@link com.example.SInfo.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.SInfo
+             * @static
+             * @param {com.example.ISInfo} message SInfo message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            SInfo.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.a != null && Object.hasOwnProperty.call(message, "a"))
+                    writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.a);
+                if (message.b != null && Object.hasOwnProperty.call(message, "b"))
+                    writer.uint32(/* id 2, wireType 0 =*/16).uint32(message.b);
+                if (message.c != null && Object.hasOwnProperty.call(message, "c"))
+                    writer.uint32(/* id 3, wireType 0 =*/24).uint64(message.c);
+                if (message.d != null && Object.hasOwnProperty.call(message, "d"))
+                    writer.uint32(/* id 4, wireType 2 =*/34).string(message.d);
+                if (message.e != null && Object.hasOwnProperty.call(message, "e"))
+                    writer.uint32(/* id 5, wireType 0 =*/40).uint64(message.e);
+                if (message.f != null && Object.hasOwnProperty.call(message, "f"))
+                    writer.uint32(/* id 6, wireType 2 =*/50).string(message.f);
+                return writer;
+            };
+
+            /**
+             * Encodes the specified SInfo message, length delimited. Does not implicitly {@link com.example.SInfo.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.SInfo
+             * @static
+             * @param {com.example.ISInfo} message SInfo message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            SInfo.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes a SInfo message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.SInfo
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.SInfo} SInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            SInfo.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.SInfo();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.a = reader.uint32();
+                            break;
+                        }
+                    case 2: {
+                            message.b = reader.uint32();
+                            break;
+                        }
+                    case 3: {
+                            message.c = reader.uint64();
+                            break;
+                        }
+                    case 4: {
+                            message.d = reader.string();
+                            break;
+                        }
+                    case 5: {
+                            message.e = reader.uint64();
+                            break;
+                        }
+                    case 6: {
+                            message.f = reader.string();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes a SInfo message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.SInfo
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.SInfo} SInfo
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            SInfo.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies a SInfo message.
+             * @function verify
+             * @memberof com.example.SInfo
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            SInfo.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (!$util.isInteger(message.a))
+                        return "a: integer expected";
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (!$util.isInteger(message.b))
+                        return "b: integer expected";
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (!$util.isInteger(message.c) && !(message.c && $util.isInteger(message.c.low) && $util.isInteger(message.c.high)))
+                        return "c: integer|Long expected";
+                if (message.d != null && message.hasOwnProperty("d"))
+                    if (!$util.isString(message.d))
+                        return "d: string expected";
+                if (message.e != null && message.hasOwnProperty("e"))
+                    if (!$util.isInteger(message.e) && !(message.e && $util.isInteger(message.e.low) && $util.isInteger(message.e.high)))
+                        return "e: integer|Long expected";
+                if (message.f != null && message.hasOwnProperty("f"))
+                    if (!$util.isString(message.f))
+                        return "f: string expected";
+                return null;
+            };
+
+            /**
+             * Creates a SInfo message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.SInfo
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.SInfo} SInfo
+             */
+            SInfo.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.SInfo)
+                    return object;
+                let message = new $root.com.example.SInfo();
+                if (object.a != null)
+                    message.a = object.a >>> 0;
+                if (object.b != null)
+                    message.b = object.b >>> 0;
+                if (object.c != null)
+                    if ($util.Long)
+                        (message.c = $util.Long.fromValue(object.c)).unsigned = true;
+                    else if (typeof object.c === "string")
+                        message.c = parseInt(object.c, 10);
+                    else if (typeof object.c === "number")
+                        message.c = object.c;
+                    else if (typeof object.c === "object")
+                        message.c = new $util.LongBits(object.c.low >>> 0, object.c.high >>> 0).toNumber(true);
+                if (object.d != null)
+                    message.d = String(object.d);
+                if (object.e != null)
+                    if ($util.Long)
+                        (message.e = $util.Long.fromValue(object.e)).unsigned = true;
+                    else if (typeof object.e === "string")
+                        message.e = parseInt(object.e, 10);
+                    else if (typeof object.e === "number")
+                        message.e = object.e;
+                    else if (typeof object.e === "object")
+                        message.e = new $util.LongBits(object.e.low >>> 0, object.e.high >>> 0).toNumber(true);
+                if (object.f != null)
+                    message.f = String(object.f);
+                return message;
+            };
+
+            /**
+             * Creates a plain object from a SInfo message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.SInfo
+             * @static
+             * @param {com.example.SInfo} message SInfo
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            SInfo.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.defaults) {
+                    object.a = 0;
+                    object.b = 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.c = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.c = options.longs === String ? "0" : 0;
+                    object.d = "";
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.e = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.e = options.longs === String ? "0" : 0;
+                    object.f = "";
+                }
+                if (message.a != null && message.hasOwnProperty("a"))
+                    object.a = message.a;
+                if (message.b != null && message.hasOwnProperty("b"))
+                    object.b = message.b;
+                if (message.c != null && message.hasOwnProperty("c"))
+                    if (typeof message.c === "number")
+                        object.c = options.longs === String ? String(message.c) : message.c;
+                    else
+                        object.c = options.longs === String ? $util.Long.prototype.toString.call(message.c) : options.longs === Number ? new $util.LongBits(message.c.low >>> 0, message.c.high >>> 0).toNumber(true) : message.c;
+                if (message.d != null && message.hasOwnProperty("d"))
+                    object.d = message.d;
+                if (message.e != null && message.hasOwnProperty("e"))
+                    if (typeof message.e === "number")
+                        object.e = options.longs === String ? String(message.e) : message.e;
+                    else
+                        object.e = options.longs === String ? $util.Long.prototype.toString.call(message.e) : options.longs === Number ? new $util.LongBits(message.e.low >>> 0, message.e.high >>> 0).toNumber(true) : message.e;
+                if (message.f != null && message.hasOwnProperty("f"))
+                    object.f = message.f;
+                return object;
+            };
+
+            /**
+             * Converts this SInfo to JSON.
+             * @function toJSON
+             * @memberof com.example.SInfo
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            SInfo.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for SInfo
+             * @function getTypeUrl
+             * @memberof com.example.SInfo
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            SInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.SInfo";
+            };
+
+            return SInfo;
+        })();
+
+        example.FSource = (function() {
+
+            /**
+             * Properties of a FSource.
+             * @memberof com.example
+             * @interface IFSource
+             * @property {number|null} [a] FSource a
+             * @property {number|Long|null} [b] FSource b
+             */
+
+            /**
+             * Constructs a new FSource.
+             * @memberof com.example
+             * @classdesc Represents a FSource.
+             * @implements IFSource
+             * @constructor
+             * @param {com.example.IFSource=} [properties] Properties to set
+             */
+            function FSource(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * FSource a.
+             * @member {number} a
+             * @memberof com.example.FSource
+             * @instance
+             */
+            FSource.prototype.a = 0;
+
+            /**
+             * FSource b.
+             * @member {number|Long} b
+             * @memberof com.example.FSource
+             * @instance
+             */
+            FSource.prototype.b = $util.Long ? $util.Long.fromBits(0,0,true) : 0;
+
+            /**
+             * Creates a new FSource instance using the specified properties.
+             * @function create
+             * @memberof com.example.FSource
+             * @static
+             * @param {com.example.IFSource=} [properties] Properties to set
+             * @returns {com.example.FSource} FSource instance
+             */
+            FSource.create = function create(properties) {
+                return new FSource(properties);
+            };
+
+            /**
+             * Encodes the specified FSource message. Does not implicitly {@link com.example.FSource.verify|verify} messages.
+             * @function encode
+             * @memberof com.example.FSource
+             * @static
+             * @param {com.example.IFSource} message FSource message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            FSource.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.a != null && Object.hasOwnProperty.call(message, "a"))
+                    writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.a);
+                if (message.b != null && Object.hasOwnProperty.call(message, "b"))
+                    writer.uint32(/* id 2, wireType 0 =*/16).uint64(message.b);
+                return writer;
+            };
+
+            /**
+             * Encodes the specified FSource message, length delimited. Does not implicitly {@link com.example.FSource.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof com.example.FSource
+             * @static
+             * @param {com.example.IFSource} message FSource message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            FSource.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes a FSource message from the specified reader or buffer.
+             * @function decode
+             * @memberof com.example.FSource
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {com.example.FSource} FSource
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            FSource.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.com.example.FSource();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.a = reader.uint32();
+                            break;
+                        }
+                    case 2: {
+                            message.b = reader.uint64();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes a FSource message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof com.example.FSource
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {com.example.FSource} FSource
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            FSource.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies a FSource message.
+             * @function verify
+             * @memberof com.example.FSource
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            FSource.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.a != null && message.hasOwnProperty("a"))
+                    if (!$util.isInteger(message.a))
+                        return "a: integer expected";
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (!$util.isInteger(message.b) && !(message.b && $util.isInteger(message.b.low) && $util.isInteger(message.b.high)))
+                        return "b: integer|Long expected";
+                return null;
+            };
+
+            /**
+             * Creates a FSource message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof com.example.FSource
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {com.example.FSource} FSource
+             */
+            FSource.fromObject = function fromObject(object) {
+                if (object instanceof $root.com.example.FSource)
+                    return object;
+                let message = new $root.com.example.FSource();
+                if (object.a != null)
+                    message.a = object.a >>> 0;
+                if (object.b != null)
+                    if ($util.Long)
+                        (message.b = $util.Long.fromValue(object.b)).unsigned = true;
+                    else if (typeof object.b === "string")
+                        message.b = parseInt(object.b, 10);
+                    else if (typeof object.b === "number")
+                        message.b = object.b;
+                    else if (typeof object.b === "object")
+                        message.b = new $util.LongBits(object.b.low >>> 0, object.b.high >>> 0).toNumber(true);
+                return message;
+            };
+
+            /**
+             * Creates a plain object from a FSource message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof com.example.FSource
+             * @static
+             * @param {com.example.FSource} message FSource
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            FSource.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.defaults) {
+                    object.a = 0;
+                    if ($util.Long) {
+                        let long = new $util.Long(0, 0, true);
+                        object.b = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : long;
+                    } else
+                        object.b = options.longs === String ? "0" : 0;
+                }
+                if (message.a != null && message.hasOwnProperty("a"))
+                    object.a = message.a;
+                if (message.b != null && message.hasOwnProperty("b"))
+                    if (typeof message.b === "number")
+                        object.b = options.longs === String ? String(message.b) : message.b;
+                    else
+                        object.b = options.longs === String ? $util.Long.prototype.toString.call(message.b) : options.longs === Number ? new $util.LongBits(message.b.low >>> 0, message.b.high >>> 0).toNumber(true) : message.b;
+                return object;
+            };
+
+            /**
+             * Converts this FSource to JSON.
+             * @function toJSON
+             * @memberof com.example.FSource
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            FSource.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for FSource
+             * @function getTypeUrl
+             * @memberof com.example.FSource
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            FSource.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/com.example.FSource";
+            };
+
+            return FSource;
+        })();
+
+        return example;
     })();
 
-    return google;
+    return com;
 })();
 
 export const DefaultValuesExample = $root.DefaultValuesExample = (() => {
@@ -10957,6 +13920,268 @@ export const pkg1 = $root.pkg1 = (() => {
     })();
 
     return pkg1;
+})();
+
+export const google = $root.google = (() => {
+
+    /**
+     * Namespace google.
+     * @exports google
+     * @namespace
+     */
+    const google = {};
+
+    google.protobuf = (function() {
+
+        /**
+         * Namespace protobuf.
+         * @memberof google
+         * @namespace
+         */
+        const protobuf = {};
+
+        protobuf.Any = (function() {
+
+            /**
+             * Properties of an Any.
+             * @memberof google.protobuf
+             * @interface IAny
+             * @property {string|null} [type_url] Any type_url
+             * @property {Uint8Array|null} [value] Any value
+             */
+
+            /**
+             * Constructs a new Any.
+             * @memberof google.protobuf
+             * @classdesc Represents an Any.
+             * @implements IAny
+             * @constructor
+             * @param {google.protobuf.IAny=} [properties] Properties to set
+             */
+            function Any(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            /**
+             * Any type_url.
+             * @member {string} type_url
+             * @memberof google.protobuf.Any
+             * @instance
+             */
+            Any.prototype.type_url = "";
+
+            /**
+             * Any value.
+             * @member {Uint8Array} value
+             * @memberof google.protobuf.Any
+             * @instance
+             */
+            Any.prototype.value = $util.newBuffer([]);
+
+            /**
+             * Creates a new Any instance using the specified properties.
+             * @function create
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {google.protobuf.IAny=} [properties] Properties to set
+             * @returns {google.protobuf.Any} Any instance
+             */
+            Any.create = function create(properties) {
+                return new Any(properties);
+            };
+
+            /**
+             * Encodes the specified Any message. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * @function encode
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {google.protobuf.IAny} message Any message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            Any.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.type_url != null && Object.hasOwnProperty.call(message, "type_url"))
+                    writer.uint32(/* id 1, wireType 2 =*/10).string(message.type_url);
+                if (message.value != null && Object.hasOwnProperty.call(message, "value"))
+                    writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.value);
+                return writer;
+            };
+
+            /**
+             * Encodes the specified Any message, length delimited. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {google.protobuf.IAny} message Any message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            Any.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            /**
+             * Decodes an Any message from the specified reader or buffer.
+             * @function decode
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {google.protobuf.Any} Any
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            Any.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.google.protobuf.Any();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.type_url = reader.string();
+                            break;
+                        }
+                    case 2: {
+                            message.value = reader.bytes();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            /**
+             * Decodes an Any message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {google.protobuf.Any} Any
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            Any.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            /**
+             * Verifies an Any message.
+             * @function verify
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            Any.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (message.type_url != null && message.hasOwnProperty("type_url"))
+                    if (!$util.isString(message.type_url))
+                        return "type_url: string expected";
+                if (message.value != null && message.hasOwnProperty("value"))
+                    if (!(message.value && typeof message.value.length === "number" || $util.isString(message.value)))
+                        return "value: buffer expected";
+                return null;
+            };
+
+            /**
+             * Creates an Any message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {google.protobuf.Any} Any
+             */
+            Any.fromObject = function fromObject(object) {
+                if (object instanceof $root.google.protobuf.Any)
+                    return object;
+                let message = new $root.google.protobuf.Any();
+                if (object.type_url != null)
+                    message.type_url = String(object.type_url);
+                if (object.value != null)
+                    if (typeof object.value === "string")
+                        $util.base64.decode(object.value, message.value = $util.newBuffer($util.base64.length(object.value)), 0);
+                    else if (object.value.length >= 0)
+                        message.value = object.value;
+                return message;
+            };
+
+            /**
+             * Creates a plain object from an Any message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {google.protobuf.Any} message Any
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            Any.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (options.defaults) {
+                    object.type_url = "";
+                    if (options.bytes === String)
+                        object.value = "";
+                    else {
+                        object.value = [];
+                        if (options.bytes !== Array)
+                            object.value = $util.newBuffer(object.value);
+                    }
+                }
+                if (message.type_url != null && message.hasOwnProperty("type_url"))
+                    object.type_url = message.type_url;
+                if (message.value != null && message.hasOwnProperty("value"))
+                    object.value = options.bytes === String ? $util.base64.encode(message.value, 0, message.value.length) : options.bytes === Array ? Array.prototype.slice.call(message.value) : message.value;
+                return object;
+            };
+
+            /**
+             * Converts this Any to JSON.
+             * @function toJSON
+             * @memberof google.protobuf.Any
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            Any.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the default type url for Any
+             * @function getTypeUrl
+             * @memberof google.protobuf.Any
+             * @static
+             * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns {string} The default type url
+             */
+            Any.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/google.protobuf.Any";
+            };
+
+            return Any;
+        })();
+
+        return protobuf;
+    })();
+
+    return google;
 })();
 
 export const person2 = $root.person2 = (() => {

@@ -77,6 +77,18 @@
     {
       "name": "TurboTransProtobufCommon",
       "srcPath": "./tests/TurboTransProtobufCommon"
+    },
+    {
+      "name": "TurboTransProtobufMemoryTest",
+      "srcPath": "./tests/TurboTransProtobufMemoryTest",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
     }
   ]
 }

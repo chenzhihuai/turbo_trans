@@ -92,7 +92,6 @@ static const std::unordered_map<std::string,
              }
          }},
         {"generateFunctions", [](GeneratorOptions &opts, const std::string &value, std::string *error) -> bool {
-            google::protobuf::compiler::arkts::Log("begin name is "+value);
              auto process = [&opts, &error](const std::string &sub) -> bool { 
                  auto it = g_generate_function.find(sub); 
                  if (it != g_generate_function.end()) {
@@ -111,7 +110,6 @@ static const std::unordered_map<std::string,
              opts.generateFuncSet.clear();
              while ((comma_pos = value.find('&', pos)) != std::string::npos) {
                  std::string sub = value.substr(pos, comma_pos - pos); 
-             google::protobuf::compiler::arkts::Log("function name is "+sub);
                  bool res = process(sub);
                  if (!res) {
                      return false;
@@ -120,7 +118,6 @@ static const std::unordered_map<std::string,
              }
 
              std::string last_sub = value.substr(pos);
-        google::protobuf::compiler::arkts::Log("function name is "+last_sub);
              bool res = process(last_sub);
              if (!res) {
                  return false;

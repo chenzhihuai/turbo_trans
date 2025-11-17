@@ -16,7 +16,7 @@
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
 import { camelCaseAndNoSendable_all_types, pbjs } from '@hadss/turbotransprotobufcommon';
 import {
-  getAllTypesBySize} from 'libturbotransprotobuftest.so';
+  getAllTypesByCount} from 'libturbotransprotobuftest.so';
 import { measureBatch } from '../../utils/PerformanceUtil';
 import { getUint8ArrayChecksum } from '../../utils/Compare';
 
@@ -63,7 +63,7 @@ export default function AllTypesPerformanceTest() {
      */
     it('smallPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(10, 0);
+      const data = getAllTypesByCount(10, 0);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -116,7 +116,7 @@ export default function AllTypesPerformanceTest() {
      */
     it('mediumPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(1000, 1);
+      const data = getAllTypesByCount(1000, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -170,7 +170,7 @@ export default function AllTypesPerformanceTest() {
      */
     it('largePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(5000, 2);
+      const data = getAllTypesByCount(5000, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -220,7 +220,7 @@ export default function AllTypesPerformanceTest() {
 
     it('smallPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(10, 0);
+      const data = getAllTypesByCount(10, 0);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -246,7 +246,7 @@ export default function AllTypesPerformanceTest() {
 
     it('mediumPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(1000, 1);
+      const data = getAllTypesByCount(1000, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -272,7 +272,7 @@ export default function AllTypesPerformanceTest() {
 
     it('latgePerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesBySize(5000, 2);
+      const data = getAllTypesByCount(5000, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);

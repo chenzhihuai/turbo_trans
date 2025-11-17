@@ -16,10 +16,11 @@
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import {
   defaultPatternAndNoSendable_enum_test_pb3,
-  defaultPatternAndNoSendable_map_test_pb3 } from '@hadss/turbotransprotobufcommon';
+  defaultPatternAndNoSendable_map_test_pb3
+} from '@hadss/turbotransprotobufcommon';
 import { GetMapTestPb3EncodeRes, GetMapTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 import { loadData } from '../../utils/convert';
-import { getUint8ArrayChecksum } from '../../utils/Compare';
+import { getUint8ArrayChecksum, IsFloatEqual } from '../../utils/Compare';
 import { common } from '@kit.AbilityKit';
 
 const arkts_map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
@@ -120,8 +121,15 @@ export default function javaMapTestPb3ProtobufTest() {
       expect(deserializedMap.map_string_string.get("key2"))
         .assertEqual("value2");
 
-      expect(deserializedMap.map_string_float.get("float_key1"))
-        .assertEqual(1.1);
+      let map_string_float_value = deserializedMap.map_string_float.get("float_key1");
+      if (!map_string_float_value) {
+        console.log("can not find float_key1")
+        expect(true)
+          .assertEqual(false);
+        return;
+      }
+      expect(IsFloatEqual(map_string_float_value, 1.1))
+        .assertEqual(true);
       expect(deserializedMap.map_string_float.get("float_key2"))
         .assertEqual(2.2);
 

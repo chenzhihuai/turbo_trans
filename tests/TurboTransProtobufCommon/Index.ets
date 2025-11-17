@@ -38,6 +38,9 @@ export * as defaultPatternAndNoSendable_simple_test_pb2
 export * as defaultPatternAndNoSendable_simple_test_pb3
   from './protobufs/ArkTS/defaultPatternAndNoSendable/simple_test_pb3';
 
+export * as defaultPatternAndNoSendable_bigdata
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/bigdata';
+
 export * as pbjs from './protobufs/pbjs/pbjs';
 
 export * as camelCaseAndNoSendable_simple_test_pb2

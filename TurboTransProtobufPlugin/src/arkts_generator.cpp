@@ -2296,7 +2296,6 @@ static void GenerateOneOfGetAndSetAndHasMethod(PbClassNode* classNode, const One
         }
         // 设置当前字段与 result 字段
         setBody << "this._" << name << " = " << param << ";\n";
-        setBody << "this._" << oneOfName << " = " << param << ";\n";
         setFunc->SetBody(setBody.str());
 
         // get 方法
@@ -2350,7 +2349,14 @@ void Generator::GenerateOneOfField(PbClassNode* classNode, const Descriptor* msg
 
     PbFunNode* resultGetter = classNode->AddMethod(oneOfName, unionTypes + " | undefined", "get");
     GenerateGetterComment(resultGetter, StringViewToString(oneOf->name()));
-    resultGetter->SetBody("return this._" + oneOfName + ";");
+    std::ostringstream setBody;
+    for (int j = 0; j < oneOf->field_count(); ++j) {
+        std::string field_name = GetConvertName(StringViewToString(oneOf->field(j)->name()));
+        setBody << "if(this._" << field_name
+            << " != undefined) {\nreturn this._"<< field_name << ";\n}\n";
+    }
+    setBody << "return this._" + oneOfName + ";";
+    resultGetter->SetBody(setBody.str());
 }
 
 /**
