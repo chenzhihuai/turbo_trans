@@ -18,7 +18,7 @@ import { CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common
 import { util } from '@kit.ArkTS';
 import { LengthMetrics } from '@kit.ArkUI';
 import {
-  defaultPatternAndNoSendable_simple_test_pb2 as simple,
+  camelCaseAndNoSendable_simple_test_pb2 as simple,
   defaultPatternAndNoSendable_enum_test_pb3 as enum_pb3
 } from '@hadss/turbotransprotobufcommon';
 
@@ -38,100 +38,100 @@ export default struct protobufBasicType {
     lines.push('{');
     lines.push('=== simple_test_pb2 ===');
     // 32位有符号整数
-    lines.push(`  singular_int32: ${message.singular_int32},`);
-    lines.push(`  optional_int32: ${message.optional_int32},`);
-    lines.push(`  repeated_int32: [${message.repeated_int32?.join(', ')}],`);
+    lines.push(`  singular_int32: ${message.singularInt32},`);
+    lines.push(`  optional_int32: ${message.optionalInt32},`);
+    lines.push(`  repeated_int32: [${message.repeatedInt32?.join(', ')}],`);
     lines.push('');
 
     // 64位有符号整数
-    lines.push(`  singular_int64: ${message.singular_int64},`);
-    lines.push(`  optional_int64: ${message.optional_int64}n,`);
-    lines.push(`  repeated_int64: [${message.repeated_int64?.map(v => typeof v === 'bigint' ? `${v}n` :
+    lines.push(`  singular_int64: ${message.singularInt64},`);
+    lines.push(`  optional_int64: ${message.optionalInt64}n,`);
+    lines.push(`  repeated_int64: [${message.repeatedInt64?.map(v => typeof v === 'bigint' ? `${v}n` :
       v).join(', ')}],`);
     lines.push('');
 
     // 32位无符号整数
-    lines.push(`  singular_uint32: ${message.singular_uint32},`);
-    lines.push(`  optional_uint32: ${message.optional_uint32},`);
-    lines.push(`  repeated_uint32: [${message.repeated_uint32?.join(', ')}],`);
+    lines.push(`  singular_uint32: ${message.singularUint32},`);
+    lines.push(`  optional_uint32: ${message.optionalUint32},`);
+    lines.push(`  repeated_uint32: [${message.repeatedUint32?.join(', ')}],`);
     lines.push('');
 
     // 64位无符号整数
-    lines.push(`  singular_uint64: ${message.singular_uint64},`);
-    lines.push(`  optional_uint64: ${message.optional_uint64}n,`);
-    lines.push(`  repeated_uint64: [${message.repeated_uint64?.map(v => typeof v === 'bigint' ? `${v}n` :
+    lines.push(`  singular_uint64: ${message.singularUint64},`);
+    lines.push(`  optional_uint64: ${message.optionalUint64}n,`);
+    lines.push(`  repeated_uint64: [${message.repeatedUint64?.map(v => typeof v === 'bigint' ? `${v}n` :
       v).join(', ')}],`);
     lines.push('');
 
     // 有符号整数 (变长编码)
-    lines.push(`  singular_sint32: ${message.singular_sint32},`);
-    lines.push(`  optional_sint32: ${message.optional_sint32},`);
-    lines.push(`  repeated_sint32: [${message.repeated_sint32?.join(', ')}],`);
+    lines.push(`  singular_sint32: ${message.singularSint32},`);
+    lines.push(`  optional_sint32: ${message.optionalSint32},`);
+    lines.push(`  repeated_sint32: [${message.repeatedSint32?.join(', ')}],`);
     lines.push('');
 
     // 64位有符号整数 (变长编码)
-    lines.push(`  singular_sint64: ${message.singular_sint64},`);
-    lines.push(`  optional_sint64: ${message.optional_sint64}n,`);
-    lines.push(`  repeated_sint64: [${message.repeated_sint64?.map(v => typeof v === 'bigint' ? `${v}n` :
+    lines.push(`  singular_sint64: ${message.singularSint64},`);
+    lines.push(`  optional_sint64: ${message.optionalSint64}n,`);
+    lines.push(`  repeated_sint64: [${message.repeatedSint64?.map(v => typeof v === 'bigint' ? `${v}n` :
       v).join(', ')}],`);
     lines.push('');
 
     // 32位固定长度整数
-    lines.push(`  singular_fixed32: ${message.singular_fixed32},`);
-    lines.push(`  optional_fixed32: ${message.optional_fixed32},`);
-    lines.push(`  repeated_fixed32: [${message.repeated_fixed32?.join(', ')}],`);
+    lines.push(`  singular_fixed32: ${message.singularFixed32},`);
+    lines.push(`  optional_fixed32: ${message.optionalFixed32},`);
+    lines.push(`  repeated_fixed32: [${message.repeatedFixed32?.join(', ')}],`);
     lines.push('');
 
     // 64位固定长度整数
-    lines.push(`  singular_fixed64: ${message.singular_fixed64},`);
-    lines.push(`  optional_fixed64: ${message.optional_fixed64}n,`);
-    lines.push(`  repeated_fixed64: [${message.repeated_fixed64?.map(v => typeof v === 'bigint' ? `${v}n` :
+    lines.push(`  singular_fixed64: ${message.singularFixed64},`);
+    lines.push(`  optional_fixed64: ${message.optionalFixed64}n,`);
+    lines.push(`  repeated_fixed64: [${message.repeatedFixed64?.map(v => typeof v === 'bigint' ? `${v}n` :
       v).join(', ')}],`);
     lines.push('');
 
     // 32位有符号固定长度整数
-    lines.push(`  singular_sfixed32: ${message.singular_sfixed32},`);
-    lines.push(`  optional_sfixed32: ${message.optional_sfixed32},`);
-    lines.push(`  repeated_sfixed32: [${message.repeated_sfixed32?.join(', ')}],`);
+    lines.push(`  singular_sfixed32: ${message.singularSfixed32},`);
+    lines.push(`  optional_sfixed32: ${message.optionalSfixed32},`);
+    lines.push(`  repeated_sfixed32: [${message.repeatedSfixed32?.join(', ')}],`);
     lines.push('');
 
     // 64位有符号固定长度整数
-    lines.push(`  singular_sfixed64: ${message.singular_sfixed64},`);
-    lines.push(`  optional_sfixed64: ${message.optional_sfixed64}n,`);
-    lines.push(`  repeated_sfixed64: [${message.repeated_sfixed64?.map(v => typeof v === 'bigint' ? `${v}n` :
+    lines.push(`  singular_sfixed64: ${message.singularSfixed64},`);
+    lines.push(`  optional_sfixed64: ${message.optionalSfixed64}n,`);
+    lines.push(`  repeated_sfixed64: [${message.repeatedSfixed64?.map(v => typeof v === 'bigint' ? `${v}n` :
       v).join(', ')}],`);
     lines.push('');
 
     // 浮点数
-    lines.push(`  singular_float: ${message.singular_float},`);
-    lines.push(`  optional_float: ${message.optional_float},`);
-    lines.push(`  repeated_float: [${message.repeated_float?.join(', ')}],`);
+    lines.push(`  singular_float: ${message.singularFloat},`);
+    lines.push(`  optional_float: ${message.optionalFloat},`);
+    lines.push(`  repeated_float: [${message.repeatedFloat?.join(', ')}],`);
     lines.push('');
 
     // 双精度浮点数
-    lines.push(`  singular_double: ${message.singular_double},`);
-    lines.push(`  optional_double: ${message.optional_double},`);
-    lines.push(`  repeated_double: [${message.repeated_double?.join(', ')}],`);
+    lines.push(`  singular_double: ${message.singularDouble},`);
+    lines.push(`  optional_double: ${message.optionalDouble},`);
+    lines.push(`  repeated_double: [${message.repeatedDouble?.join(', ')}],`);
     lines.push('');
 
     // 布尔值
-    lines.push(`  singular_bool: ${message.singular_bool},`);
-    lines.push(`  optional_bool: ${message.optional_bool},`);
-    lines.push(`  repeated_bool: [${message.repeated_bool?.join(', ')}],`);
+    lines.push(`  singular_bool: ${message.singularBool},`);
+    lines.push(`  optional_bool: ${message.optionalBool},`);
+    lines.push(`  repeated_bool: [${message.repeatedBool?.join(', ')}],`);
     lines.push('');
 
     // 字符串
-    lines.push(`  singular_string: "${message.singular_string}",`);
-    lines.push(`  optional_string: "${message.optional_string}",`);
-    lines.push(`  repeated_string: [${message.repeated_string?.map(s => `"${s}"`).join(', ')}],`);
+    lines.push(`  singular_string: "${message.singularString}",`);
+    lines.push(`  optional_string: "${message.optionalString}",`);
+    lines.push(`  repeated_string: [${message.repeatedString?.map(s => `"${s}"`).join(', ')}],`);
     lines.push('');
 
     // 字节数组
-    lines.push(`  singular_bytes: new Uint8Array([${Array.from(message.singular_bytes || []).join(', ')}]),`);
-    lines.push(`  optional_bytes: new Uint8Array([${Array.from(message.optional_bytes || []).join(', ')}]),`);
+    lines.push(`  singular_bytes: new Uint8Array([${Array.from(message.singularBytes || []).join(', ')}]),`);
+    lines.push(`  optional_bytes: new Uint8Array([${Array.from(message.optionalBytes || []).join(', ')}]),`);
     lines.push(`  repeated_bytes: [`);
-    message.repeated_bytes?.forEach((bytes, index) => {
-      const comma = index < (message.repeated_bytes?.length || 0) - 1 ? ',' : '';
+    message.repeatedBytes?.forEach((bytes, index) => {
+      const comma = index < (message.repeatedBytes?.length || 0) - 1 ? ',' : '';
       lines.push(`    new Uint8Array([${Array.from(bytes).join(', ')}])${comma}`);
     });
     lines.push('  ]');
@@ -159,79 +159,79 @@ export default struct protobufBasicType {
   aboutToAppear(): void {
     this.message_simple = {
       // 32位有符号整数
-      singular_int32: 100,
-      optional_int32: 200,
-      repeated_int32: [1, 2, 3, 4, 5],
+      singularInt32: 100,
+      optionalInt32: 200,
+      repeatedInt32: [1, 2, 3, 4, 5],
 
       // 64位有符号整数 (支持 number 和 bigint)
-      singular_int64: 1000,
-      optional_int64: 2000n, // 使用 bigint
-      repeated_int64: [1000n, 2000n, 3000n],
+      singularInt64: 1000,
+      optionalInt64: 2000n, // 使用 bigint
+      repeatedInt64: [1000n, 2000n, 3000n],
 
       // 32位无符号整数
-      singular_uint32: 300,
-      optional_uint32: 400,
-      repeated_uint32: [10, 20, 30],
+      singularUint32: 300,
+      optionalUint32: 400,
+      repeatedUint32: [10, 20, 30],
 
       // 64位无符号整数 (支持 number 和 bigint)
-      singular_uint64: 5000n,
-      optional_uint64: 6000n, // 使用 bigint
-      repeated_uint64: [5000n, 6000n, 7000n],
+      singularUint64: 5000n,
+      optionalUint64: 6000n, // 使用 bigint
+      repeatedUint64: [5000n, 6000n, 7000n],
 
       // 有符号整数 (变长编码)
-      singular_sint32: -100,
-      optional_sint32: -200,
-      repeated_sint32: [-1, -2, -3],
+      singularSint32: -100,
+      optionalSint32: -200,
+      repeatedSint32: [-1, -2, -3],
 
       // 64位有符号整数 (变长编码)
-      singular_sint64: -1000n,
-      optional_sint64: -2000n,
-      repeated_sint64: [-1000n, -2000n, -3000n],
+      singularSint64: -1000n,
+      optionalSint64: -2000n,
+      repeatedSint64: [-1000n, -2000n, -3000n],
 
       // 32位固定长度整数
-      singular_fixed32: 123456,
-      optional_fixed32: 654321,
-      repeated_fixed32: [111, 222, 333],
+      singularFixed32: 123456,
+      optionalFixed32: 654321,
+      repeatedFixed32: [111, 222, 333],
 
       // 64位固定长度整数
-      singular_fixed64: 1234567890n,
-      optional_fixed64: 9876543210n,
-      repeated_fixed64: [111111n, 222222n, 333333n],
+      singularFixed64: 1234567890n,
+      optionalFixed64: 9876543210n,
+      repeatedFixed64: [111111n, 222222n, 333333n],
 
       // 32位有符号固定长度整数
-      singular_sfixed32: -123456,
-      optional_sfixed32: -654321,
-      repeated_sfixed32: [-111, -222, -333],
+      singularSfixed32: -123456,
+      optionalSfixed32: -654321,
+      repeatedSfixed32: [-111, -222, -333],
 
       // 64位有符号固定长度整数
-      singular_sfixed64: -1234567890n,
-      optional_sfixed64: -9876543210n,
-      repeated_sfixed64: [-111111n, -222222n, -333333n],
+      singularSfixed64: -1234567890n,
+      optionalSfixed64: -9876543210n,
+      repeatedSfixed64: [-111111n, -222222n, -333333n],
 
       // 浮点数
-      singular_float: 3.14,
-      optional_float: 2.718,
-      repeated_float: [1.1, 2.2, 3.3],
+      singularFloat: 3.14,
+      optionalFloat: 2.718,
+      repeatedFloat: [1.1, 2.2, 3.3],
 
       // 双精度浮点数
-      singular_double: 3.14159265359,
-      optional_double: 2.71828182846,
-      repeated_double: [1.111, 2.222, 3.333],
+      singularDouble: 3.14159265359,
+      optionalDouble: 2.71828182846,
+      repeatedDouble: [1.111, 2.222, 3.333],
 
       // 布尔值
-      singular_bool: true,
-      optional_bool: false,
-      repeated_bool: [true, false, true],
+      singularBool: true,
+      optionalBool: false,
+      repeatedBool: [true, false, true],
 
       // 字符串
-      singular_string: "Hello, World!",
-      optional_string: "Optional String",
-      repeated_string: ["apple", "banana", "cherry"],
+      singularString: "Hello, World!",
+      optionalString: "Optional String",
+      repeatedString: ["apple", "banana", "cherry"],
 
       // 字节数组
-      singular_bytes: new Uint8Array([0x48, 0x65, 0x6c, 0x6c, 0x6f]), // "Hello" in bytes
-      optional_bytes: new Uint8Array([12, 45, 67, 89, 123, 255, 0, 42]),
-      repeated_bytes: [
+      singularBytes: new Uint8Array([0x48, 0x65, 0x6c, 0x6c, 0x6f]), // "Hello" in bytes
+      optionalBytes: new Uint8Array([12, 45, 67, 89, 123, 255, 0, 42]),
+      repeatedBytes: [
         new Uint8Array([0x61, 0x62, 0x63]), // "abc"
         new Uint8Array([0x64, 0x65, 0x66]), // "def"
         new Uint8Array([0x67, 0x68, 0x69])// "ghi"
