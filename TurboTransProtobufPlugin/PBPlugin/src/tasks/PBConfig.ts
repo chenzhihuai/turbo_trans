@@ -10,6 +10,7 @@ export class PBConfig {
   scanDir: Array<string>;
   saveDir: string;
   optInfo: OptInfo;
+  srcDir: string;
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, any> = {};
 
@@ -23,20 +24,17 @@ export class PBConfig {
     this.saveDir = PathConstants.saveDir;
     this.optInfo = PathConstants.optInfo;
     this.pluginPath = PathConstants.pluginPath;
+    this.srcDir = PathConstants.srcDir
   }
 
   public parseParas() {
     Object.entries(this.paras).forEach(([key, value]) => {
-      if (key == "exePath") {
-        this.exePath = value;
-      } else if (key == "scanDir") {
+      if (key == "scanDir") {
         this.scanDir = value;
       } else if (key == "saveDir") {
         this.saveDir = value;
       } else if (key == "optInfo") {
         Object.assign(this.optInfo, value);
-      } else if (key == "pluginPath") {
-        this.pluginPath = value;
       } else if (key == "ignoreModuleNames") {
       } else {
         this.otheMap.set(key, value);
@@ -55,7 +53,7 @@ export class PBConfig {
     if (scanPath === '') {
       return ''; // 立即返回
     }
-
+    str += this.getSrcPath()
     str += this.getPluginPath();
     str += this.getSavePath(subNodePath);
     str += this.getOptInfo();
@@ -75,6 +73,11 @@ export class PBConfig {
     const moduleFile = rootNode.nodeDir;
     let exePath = path.join(moduleFile.getPath(), PathConstants.exePath);
     return exePath;
+  }
+
+  private getSrcPath(): string {
+    let pluginPathStr = " -I=";
+    return pluginPathStr += this.srcDir;
   }
 
   private getPluginPath(): string {
@@ -156,7 +159,7 @@ export class PBConfig {
         transformedOptInfo['logPattern'] = val ? 'Debug' : 'DefaultLog';
       } else if (key === 'generateFunctions') {
         if (val.length > 0) {
-          transformedOptInfo[key] = val.join(',');
+          transformedOptInfo[key] = `"${val.join('&')}"`;
         }
       } else {
         // 其他键值对保持不变

@@ -11,5 +11,6 @@ export interface Config {
   saveDir: string;
   optInfo: OptInfo;
   scanDir: string[];
+  srcDir: string;
   ignoreModuleNames: string[];
 }

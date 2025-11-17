@@ -25,7 +25,7 @@ export default {
       optInfo: {
         'sendable': false,
         'debug':false,
-        'generateFunctions': [],
+        'generateFunctions': ['encode','decode'],
       },
       scanDir: ['protofile', 'src/main'],
     }),
