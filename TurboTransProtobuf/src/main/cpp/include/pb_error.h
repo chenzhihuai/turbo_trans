@@ -73,21 +73,20 @@ typedef enum PBErrorCode {
     { MEMCPY_S_ERROR, "Call memcpy_s failed." },\
     { SPRINTF_S_ERROR, "Call sprintf_s failed." },\
     { OUT_OF_MEMORY, "Out of memory." },\
-    { INVALID_NAMESPACE, "Invalid namespace provided for message descriptor. %{public}s" },\
+    { INVALID_NAMESPACE, "Invalid namespace provided for message descriptor. %s." },\
     { MESSAGE_CREATION_FAILED, "Failed to create message from MiniTable." },\
-    { REQUIRED_FIELD_MISSING, "Required field is missing, missing field: %{public}s" },\
-    { BIGINT_OUT_OF_RANGE, "BigInt value out of int64/uint64 range. field: %{public}s" },\
-    { NUMBER_OUT_OF_RANGE, "Number value out of int32/uint32 range. field: %{public}s" },\
-    { DECODE_CREATE_OBJECT_ERROR, "Create Object failed,error is %{public}s, type url is %{public}s." },\
-    { ENCODE_ERROR, "upb encode error ,error code is %{public}d,error message is %{public}s, type url is %{public}s" },\
-    { DECODE_ERROR, "upb decode error ,error code is %{public}d,error message is %{public}s, type url is %{public}s" },\
-    { UPB_MESSAGE_NEW_ERROR, "upb new message error , type url is %{public}s" },\
+    { REQUIRED_FIELD_MISSING, "Required field is missing, missing field: %s." },\
+    { BIGINT_OUT_OF_RANGE, "BigInt value out of int64/uint64 range. field: %s." },\
+    { NUMBER_OUT_OF_RANGE, "Number value out of int32/uint32 range. field: %s." },\
+    { DECODE_CREATE_OBJECT_ERROR, "Create Object failed,error is %s, type url is %s." },\
+    { ENCODE_ERROR, "upb encode error ,error code is %d,error message is %s, type url is %s." },\
+    { DECODE_ERROR, "upb decode error ,error code is %d,error message is %s, type url is %s." },\
+    { UPB_MESSAGE_NEW_ERROR, "upb new message error , type url is %s." },\
 
 void PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg = "An unknown error occurred");
 const char* GetErrorMsg(size_t errorCode);
 
-void UpbFieldErrorHandle(napi_env env, size_t errorCode, std::string fieldName,
-                         const char *errorMsg = "An unknown error occurred");
+void PBErrorHandleByFormat(napi_env env, size_t errorCode, ...);
 } // namespace pb_error
 
 #endif // TURBO_TRANS_PROTOBUF_ERROR_H

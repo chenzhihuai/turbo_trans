@@ -69,8 +69,7 @@ static napi_status GetNapiInt32Value(napi_env env, napi_value napiValue, const u
     int64_t value = 0;
     napi_status status = napi_get_value_int64(env, napiValue, &value);
     if (value < INT_MIN || value > INT_MAX) {
-        pb_error::UpbFieldErrorHandle(env, pb_error::NUMBER_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
-        LOG_E(pb_error::NUMBER_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+        pb_error::PBErrorHandleByFormat(env, pb_error::NUMBER_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
         return napi_number_expected;
     }
     *res = static_cast<int32_t>(value);
@@ -82,8 +81,7 @@ static napi_status GetNapiUInt32Value(napi_env env, napi_value napiValue, const 
     int64_t value = 0;
     napi_status status = napi_get_value_int64(env, napiValue, &value);
     if (value < 0 || value > UINT_MAX) {
-        pb_error::UpbFieldErrorHandle(env, pb_error::NUMBER_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
-        LOG_E(pb_error::NUMBER_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+        pb_error::PBErrorHandleByFormat(env, pb_error::NUMBER_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
         return napi_number_expected;
     }
     *res = static_cast<uint32_t>(value);
@@ -103,8 +101,7 @@ static napi_status GetNapiInt64Value(napi_env env, napi_value fieldVal, const up
         bool lossless = false;
         status = napi_get_value_bigint_int64(env, fieldVal, outValue, &lossless);
         if (!lossless) {
-            pb_error::UpbFieldErrorHandle(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
-            LOG_E(pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+            pb_error::PBErrorHandleByFormat(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
             return napi_bigint_expected;
         }
         return status;
@@ -125,8 +122,7 @@ static napi_status GetNapiUInt64Value(napi_env env, napi_value fieldVal, const u
         bool lossless = false;
         status = napi_get_value_bigint_uint64(env, fieldVal, outValue, &lossless);
         if (!lossless) {
-            pb_error::UpbFieldErrorHandle(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
-            LOG_E(pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
+            pb_error::PBErrorHandleByFormat(env, pb_error::BIGINT_OUT_OF_RANGE, upb_FieldDef_Name(fieldDef));
             return napi_number_expected;
         }
         return status;
@@ -628,7 +624,7 @@ static bool JSObjectToUpbScalarField(napi_env env, napi_value fieldVal, const Fi
 
 static bool JSObjectToUpbFieldByLabel(napi_env env, napi_value fieldVal, const FieldContext& context)
 {
-    napi_valuetype valType;
+    napi_valuetype valType = napi_undefined;
     napi_typeof(env, fieldVal, &valType);
     if (valType == napi_undefined || valType == napi_null) {
         const upb_OneofDef* oneOf = upb_FieldDef_ContainingOneof(context.fieldDef);
@@ -638,8 +634,7 @@ static bool JSObjectToUpbFieldByLabel(napi_env env, napi_value fieldVal, const F
         if (upb_FieldDef_Label(context.fieldDef) != kUpb_Label_Required) {
             return true;
         }
-        pb_error::UpbFieldErrorHandle(env, pb_error::REQUIRED_FIELD_MISSING, upb_FieldDef_Name(context.fieldDef));
-        LOG_E(pb_error::REQUIRED_FIELD_MISSING, upb_FieldDef_Name(context.fieldDef));
+        pb_error::PBErrorHandleByFormat(env, pb_error::REQUIRED_FIELD_MISSING, upb_FieldDef_Name(context.fieldDef));
         return false;
     }
 

@@ -16,10 +16,10 @@
 #include "pb_error.h"
 #include <unordered_map>
 #include "securec.h"
-
 using namespace pb_error;
 
 #define PB_ERROR_CODE_STR_LEN 256
+#define PB_ERROR_STR_MAX_LEN  1024
 
 static std::unordered_map<size_t, const char*> g_pbErrorMessages = {
     PB_ERROR_INFORMATION
@@ -51,7 +51,7 @@ const char* pb_error::GetErrorMsg(size_t errorCode)
     }
 }
 
-void pb_error::UpbFieldErrorHandle(napi_env env, size_t errorCode, std::string fieldName, const char *errorMsg)
+void pb_error::PBErrorHandleByFormat(napi_env env, size_t errorCode, ...)
 {
     char errorCodeStr[PB_ERROR_CODE_STR_LEN] = {'\0'};
     if (sprintf_s(errorCodeStr, PB_ERROR_CODE_STR_LEN, "%d", errorCode + PB_NAPI_ERROR_CODE_OFFSET) == -1) {
@@ -60,10 +60,18 @@ void pb_error::UpbFieldErrorHandle(napi_env env, size_t errorCode, std::string f
     } else {
         auto messageIter = g_pbErrorMessages.find(errorCode);
         if (messageIter != g_pbErrorMessages.end()) {
-            std::string err = std::string(messageIter->second) + fieldName + ".";
-            napi_throw_error(env, errorCodeStr, err.c_str());
+            va_list args;
+            char errBuffer[PB_ERROR_STR_MAX_LEN] = {0};
+            va_start(args, messageIter->second);
+            int msg_len = vsnprintf(errBuffer, sizeof(errBuffer), messageIter->second, args);
+            va_end(args);
+            if (msg_len < 0) {
+                napi_throw_error(env, errorCodeStr, "Format string too long or format invalid.");
+            } else {
+                napi_throw_error(env, errorCodeStr, errBuffer);
+            }
         } else {
-            napi_throw_error(env, errorCodeStr, errorMsg);
+            napi_throw_error(env, errorCodeStr, "An unknown error occurred.");
         }
     }
 }
