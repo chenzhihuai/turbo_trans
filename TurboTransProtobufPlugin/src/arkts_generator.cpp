@@ -1088,8 +1088,9 @@ void Generator::GenerateImports(PbFileNode* root, const FileDescriptor* file) co
             AddDependencyImports(root, dep, imported);
         }
     }
-    
+
     root->AddImport("addFileDescriptor, addFileOption, encode, decode", "@hadss/turbo-trans-protobuf");
+    root->AddImport("GeneratorOption, MessageOption", "./OptionInfo");
     root->AddText("");
 }
 
@@ -2453,6 +2454,36 @@ void Generator::GenerateMessageInterface(PbBaseNodeTree* parent, const Descripto
  * @param msg
  * @param requiredFields
  */
+void Generator::GenerateOptionData(PbClassNode* classNode, const Descriptor* msg) const
+{
+    if (msg->options().map_entry()) {
+        return; // 跳过 map_entry
+    }
+    std::string sendable = g_options.sendable ? "true" : "false";
+    std::string typeUrl = GetMsgLocalTypeUrl(msg);
+    std::vector<std::string> nameArray;
+    std::vector<std::string> aliasArray;
+    GenerateMsgFieldNameAndAliasArray(msg, nameArray, aliasArray);
+    classNode->AddOption("static {\n"
+                       "    let option = new MessageOption(\n"
+                       "      '" + typeUrl + "',\n"
+                       "      () => {\n"
+                       "        return new " + GetMsgFullNameWithNs(msg, false) + "();\n"
+                       "      },\n"
+                       "      new GeneratorOption(\n        " +
+                       sendable + ",\n        " +
+                       ConvertStringArrayToString(nameArray) + ",\n        " +
+                       ConvertStringArrayToString(aliasArray) + "\n      )\n    );\n" +
+                       "    addFileOption([option]);\n" +
+                       "  }");
+}
+
+/**
+ * 处理 message 中的 field
+ * @param classNode
+ * @param msg
+ * @param requiredFields
+ */
 void Generator::GenerateField(PbClassNode* classNode, const Descriptor* msg,
                               std::vector<const FieldDescriptor*> &requiredFields) const
 {
@@ -2515,6 +2546,8 @@ void Generator::GenerateMessage(PbBaseNodeTree* parent, const Descriptor* msg) c
     DebugLog("-> [Message Generator] Phase 2-4: Generate field declaration");
     std::vector<const FieldDescriptor*> requiredFields;
     GenerateField(classNode, msg, requiredFields);
+    
+    GenerateOptionData(classNode, msg);
 
     DebugLog("-> [Message Generator] Phase 2-5: Generate constructor method");
     GenerateConstructorForMessage(classNode, msg, requiredFields);
@@ -2639,61 +2672,6 @@ void Generator::GenerateDescriptorRegister(PbFileNode* root, const FileDescripto
 }
 
 /**
- * 生成ArkTS代码生成选项的全局注册逻辑
- * @param root
- * @param file
- */
-void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescriptor* file) const
-{
-    if (file->message_type_count() > 0) {
-        root->AddProperty("addFileOptionSuccess", StringViewToString(ARKTS_TYPE_BOOLEAN), "let", false, "false");
-        root->AddText("if (!addFileOptionSuccess) {");
-        root->AddText("  class GeneratorOption {");
-        root->AddText("    sendable: boolean;");
-        root->AddText("    name: Array<string>;");
-        root->AddText("    alias: Array<string>;\n");
-        root->AddText("    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {");
-        root->AddText("      this.sendable = sendable;\n      this.name = name;\n      this.alias = alias;");
-        root->AddText("    }");
-        root->AddText("  }\n");
-        root->AddText("  class MessageOption {");
-        root->AddText("    typeUrl: string;");
-        root->AddText("    createInstanceFunc: () => ESObject;");
-        root->AddText("    option: GeneratorOption;\n");
-        root->AddText("    constructor(typeUrl: string, createInstanceFunc: () => ESObject, "
-                      "option: GeneratorOption) {");
-        root->AddText("      this.typeUrl = typeUrl;\n      this.createInstanceFunc = createInstanceFunc;\n      "
-                      "this.option = option;");
-        root->AddText("    }");
-        root->AddText("  }\n");
-        root->AddText("  const options = [");
-        auto allMessages = CollectAllMessages(file);
-        std::string sendable = g_options.sendable ? "true" : "false";
-        std::string namePattern = std::to_string(GeneratorOptions::DefaultPattern);
-        for (const Descriptor* msg : allMessages) {
-            if (msg->options().map_entry()) {
-                continue; // 跳过 map_entry
-            }
-            std::string typeUrl = GetMsgLocalTypeUrl(msg);
-            std::vector<std::string> nameArray;
-            std::vector<std::string> aliasArray;
-            GenerateMsgFieldNameAndAliasArray(msg, nameArray, aliasArray);
-            root->AddText("    new MessageOption(\n      '" + typeUrl + "',\n"
-                          "      () => {\n"
-                          "        return new " + GetMsgFullNameWithNs(msg, false) + "();\n"
-                          "      },\n"
-                          "      new GeneratorOption(\n        " +
-                          sendable + ",\n        " +
-                          ConvertStringArrayToString(nameArray) + ",\n        " +
-                          ConvertStringArrayToString(aliasArray) + "\n      )\n    ),");
-        }
-        root->AddText("  ];");
-        root->AddText("  addFileOptionSuccess = addFileOption(options);");
-        root->AddText("}\n");
-    }
-}
-
-/**
  * 生成单个 proto 文件的完整 ArkTS 输出内容。
  * @param root
  * @param file
@@ -2710,11 +2688,8 @@ std::string Generator::GenerateFileContent(PbFileNode* root, const FileDescripto
     DebugLog("-> [File Generator] Phase 1-2: Generate DESC global code");
     GenerateDescriptorRegister(root, file);
     
-    DebugLog("-> [File Generator] Phase 1-3: Generate FileOption global code");
-    GenerateFileOptionRegister(root, file);
-    
     // package namespaces
-    DebugLog("-> [File Generator] Phase 1-4: Generate package namespace");
+    DebugLog("-> [File Generator] Phase 1-3: Generate package namespace");
     auto namespaceList = GeneratePackageNamespace(root, file);
     PbBaseNodeTree* targetNamespaceNode = root;
     if (!namespaceList.empty()) {
@@ -2722,18 +2697,56 @@ std::string Generator::GenerateFileContent(PbFileNode* root, const FileDescripto
     }
     
     // file-level enums
-    DebugLog("-> [File Generator] Phase 1-5: Generate file-level enum definitions");
+    DebugLog("-> [File Generator] Phase 1-4: Generate file-level enum definitions");
     GenerateFileLevelEnums(targetNamespaceNode, file);
     
     // messages
-    DebugLog("-> [File Generator] Phase 1-6: Generate all message definitions");
+    DebugLog("-> [File Generator] Phase 1-5: Generate all message definitions");
     GenerateAllMessages(targetNamespaceNode, file);
     
-    DebugLog("-> [File Generator] Phase 1-7: Generate service definitions");
+    DebugLog("-> [File Generator] Phase 1-6: Generate service definitions");
     GenerateAllServices(targetNamespaceNode, file);
     
-    DebugLog("-> [File Generator] Phase 1-8: File generation completed");
+    DebugLog("-> [File Generator] Phase 1-7: File generation completed");
     return root->GetTreeNodeStr();
+}
+
+void Generator::GenerateOptionFile(GeneratorContext* context) const
+{
+    Log("Generating file: OptionInfo");  // 记录日志
+    try {
+        std::string outputFilename = GetArkTSOutputFileName("OptionInfo");
+        std::unique_ptr<google::protobuf::io::ZeroCopyOutputStream> out(context->Open(outputFilename));
+        io::Printer printer(out.get(), '$');
+
+        std::string content = 
+            "export class GeneratorOption {\n"
+            "  sendable: boolean;\n"
+            "  name: Array<string>;\n"
+            "  alias: Array<string>;\n"
+            "  constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {\n"
+            "    this.sendable = sendable;\n"
+            "    this.name = name;\n"
+            "    this.alias = alias;\n"
+            "  }\n"
+            "}\n\n"
+            "export class MessageOption {\n"
+            "  typeUrl: string;\n"
+            "  createInstanceFunc: () => ESObject;\n"
+            "  option: GeneratorOption;\n\n"
+            "  constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {\n"
+            "    this.typeUrl = typeUrl;\n"
+            "    this.createInstanceFunc = createInstanceFunc;\n"
+            "    this.option = option;\n"
+            "  }\n"
+            "}\n";
+        printer.Print(content);
+
+        DebugLog("generate option file success\n");
+    } catch (...) {
+        std::string err = "Error " + std::to_string(ERROR_UNKNOWN) + g_error_code_message.at(ERROR_UNKNOWN);
+        DebugLog("Exception caught: generate option file error.");
+    }
 }
 
 /**
@@ -2746,6 +2759,9 @@ std::string Generator::GenerateSingleFile(const FileDescriptor* file, GeneratorC
     Log("Generating file: " + StringViewToString(file->name()));  // 记录日志
     try {
         std::string outputFilename = GetArkTSOutputFileName(file->name());
+        if (outputFilename == "any.ets") {
+            outputFilename = "google/protobuf/" + outputFilename;
+        }
         std::unique_ptr<google::protobuf::io::ZeroCopyOutputStream> out(context->Open(outputFilename));
         io::Printer printer(out.get(), '$');
         
@@ -2842,6 +2858,7 @@ bool Generator::GenerateAll(const std::vector<const FileDescriptor*>& files, con
     if (!g_options.ParseFromOptions(optionPairs, error)) {
         return false;
     }
+    GenerateOptionFile(context);
     auto [filename, errMsg] = GenerateFilesInDepOrder(files, context);
     if (!errMsg.empty()) {
         if (error) {

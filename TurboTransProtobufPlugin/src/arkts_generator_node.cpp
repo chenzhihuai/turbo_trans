@@ -250,6 +250,18 @@ std::string PbImportNode::GetTreeNodeStr()
     return ss.str();
 }
 
+PbNodeType PbOptionNode::GetNodeType() const
+{
+    return PB_NODE_TYPE_STATIC_OPTION_E;
+}
+
+std::string PbOptionNode::GetTreeNodeStr()
+{
+    std::ostringstream ss;
+    ss << GetSpaceStr() << text_ << "\n";
+    return ss.str();
+}
+
 PbNodeType PbNsNode::GetNodeType() const
 {
     return PB_NODE_TYPE_NAMESPACE_E;
@@ -437,6 +449,15 @@ std::string PbClassNode::GetTreeNodeStr()
     
     ss << "\n";
     
+    // --- 输出static option ---
+    for (const auto& c : children_) {
+        if (c->GetNodeType() == PB_NODE_TYPE_STATIC_OPTION_E) {
+            ss << c->GetTreeNodeStr();
+        }
+    }
+    
+    ss << "\n";
+    
     // --- 再输出函数 ---
     for (const auto& c : children_) {
         if (c->GetNodeType() == PB_NODE_TYPE_FUN_E) {
@@ -447,8 +468,9 @@ std::string PbClassNode::GetTreeNodeStr()
 
     // --- 最后输出其他节点（文本、注释等） ---
     for (const auto& c : children_) {
-        if (c->GetNodeType() != PB_NODE_TYPE_PROPERTY_E &&
-            c->GetNodeType() != PB_NODE_TYPE_FUN_E) {
+        if ((c->GetNodeType() != PB_NODE_TYPE_PROPERTY_E) &&
+            (c->GetNodeType() != PB_NODE_TYPE_FUN_E) &&
+            (c->GetNodeType() != PB_NODE_TYPE_STATIC_OPTION_E)) {
             ss << c->GetTreeNodeStr();
             ss << "\n";
         }
@@ -487,11 +509,17 @@ PbTextNode* PbClassNode::AddText(const std::string& text)
     return AddNode<PbTextNode>(text);
 }
 
+PbOptionNode* PbClassNode::AddOption(const std::string& text)
+{
+    return AddNode<PbOptionNode>(text);
+}
+
 bool PbClassNode::AcceptsChild(PbNodeType t) const
 {
     return t == PB_NODE_TYPE_PROPERTY_E ||
             t == PB_NODE_TYPE_FUN_E ||
-            t == PB_NODE_TYPE_TEXT_E;
+            t == PB_NODE_TYPE_TEXT_E ||
+            t == PB_NODE_TYPE_STATIC_OPTION_E;
 }
 
 PbNodeType PbPropertyNode::GetNodeType() const
