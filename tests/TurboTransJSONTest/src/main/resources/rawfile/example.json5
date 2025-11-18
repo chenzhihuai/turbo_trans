@@ -1,0 +1,9 @@
+{
+  /* JSON5 example */
+  id: 123,
+  name: 'My Name',
+  color: 0x66CCFF,
+  min: .001,
+  max: +888.8,
+  data: '\xAA\x00\xFF',
+}

@@ -191,15 +191,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeMap_withInvalidUndefinedKey', 0, () => {
       const encoded1 = '{undefined:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<Map<undefined, string>>(
-          encoded1, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<Map<undefined, string>>(
+        encoded1, { classKey: 'Map', genericTypes: ['undefined', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has(undefined)).assertEqual(true);
 
       const encoded2 = '{"null":"value"}';
       try {
@@ -254,15 +250,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeMap_withInvalidNullKey', 0, () => {
       const encoded1 = '{null:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<Map<null, string>>(
-          encoded1, { classKey: 'Map', genericTypes: ['null', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<Map<null, string>>(
+        encoded1, { classKey: 'Map', genericTypes: ['null', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has(null)).assertEqual(true);
 
       const encoded2 = '{"undefined":"value"}';
       try {
@@ -319,15 +311,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeMap_withInvalidBooleanKey', 0, () => {
       const encoded1 = '{true:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<Map<boolean, string>>(
-          encoded1, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<Map<boolean, string>>(
+        encoded1, { classKey: 'Map', genericTypes: ['boolean', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has(true)).assertEqual(true);
 
       const encoded2 = '{"TRUE":"value"}';
       try {
@@ -512,15 +500,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeMap_withInvalidStringKey', 0, () => {
       const encoded1 = '{abc:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<Map<string, string>>(
-          encoded1, { classKey: 'Map', genericTypes: ['string', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<Map<string, string>>(
+        encoded1, { classKey: 'Map', genericTypes: ['string', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has('abc')).assertEqual(true);
     });
 
     it('transMap_withStringKindKey', 0, () => {
@@ -861,15 +845,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeCollectionsMap_withInvalidUndefinedKey', 0, () => {
       const encoded1 = '{undefined:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<collections.Map<undefined, string>>(
-          encoded1, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<collections.Map<undefined, string>>(
+        encoded1, { classKey: 'collections.Map', genericTypes: ['undefined', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has(undefined)).assertEqual(true);
 
       const encoded2 = '{"null":"value"}';
       try {
@@ -914,15 +894,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeCollectionsMap_withInvalidNullKey', 0, () => {
       const encoded1 = '{null:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<collections.Map<null, string>>(
-          encoded1, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<collections.Map<null, string>>(
+        encoded1, { classKey: 'collections.Map', genericTypes: ['null', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has(null)).assertEqual(true);
 
       const encoded2 = '{"undefined":"value"}';
       try {
@@ -965,15 +941,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeCollectionsMap_withInvalidBooleanKey', 0, () => {
       const encoded1 = '{true:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<collections.Map<boolean, string>>(
-          encoded1, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<collections.Map<boolean, string>>(
+        encoded1, { classKey: 'collections.Map', genericTypes: ['boolean', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has(true)).assertEqual(true);
 
       const encoded2 = '{"TRUE":"value"}';
       try {
@@ -1104,15 +1076,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeCollectionsMap_withInvalidStringKey', 0, () => {
       const encoded1 = '{abc:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<collections.Map<string, string>>(
-          encoded1, { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<collections.Map<string, string>>(
+        encoded1, { classKey: 'collections.Map', genericTypes: ['string', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_UNQUOTED_KEY is enabled by default now.
+      expect(decoded1.size).assertEqual(1);
+      expect(decoded1.has('abc')).assertEqual(true);
     });
 
     it('transCollectionsMap_withBigintKey', 0, () => {
@@ -1280,19 +1248,13 @@ export default function BuiltInSerializerTest() {
       const decoded103 = TJSON.fromString<Decimal>('0.0', 'Decimal');
       expect(decoded103.toNumber()).assertEqual(0);
 
-      try {
-        const decoded104 = TJSON.fromString<Decimal>('+0', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded104 = TJSON.fromString<Decimal>('+0', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded104.toNumber()).assertEqual(0);
 
-      try {
-        const decoded105 = TJSON.fromString<Decimal>('+0.0', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded105 = TJSON.fromString<Decimal>('+0.0', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded105.toNumber()).assertEqual(0);
 
       const decoded200 = TJSON.fromString<Decimal>('666', 'Decimal');
       expect(decoded200.toNumber()).assertEqual(666);
@@ -1303,26 +1265,17 @@ export default function BuiltInSerializerTest() {
       const decoded202 = TJSON.fromString<Decimal>('666.6', 'Decimal');
       expect(decoded202.toNumber()).assertEqual(666.6);
 
-      try {
-        const decoded203 = TJSON.fromString<Decimal>('+666', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded203 = TJSON.fromString<Decimal>('+666', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded203.toNumber()).assertEqual(666);
 
-      try {
-        const decoded204 = TJSON.fromString<Decimal>('+666.0', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded204 = TJSON.fromString<Decimal>('+666.0', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded204.toNumber()).assertEqual(666);
 
-      try {
-        const decoded205 = TJSON.fromString<Decimal>('+666.6', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded205 = TJSON.fromString<Decimal>('+666.6', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded205.toNumber()).assertEqual(666.6);
 
       try {
         const decoded206 = TJSON.fromString<Decimal>('0666.6', 'Decimal');
@@ -1335,7 +1288,9 @@ export default function BuiltInSerializerTest() {
         const decoded207 = TJSON.fromString<Decimal>('+0666.6', 'Decimal');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       const decoded300 = TJSON.fromString<Decimal>('-1e6', 'Decimal');
@@ -1370,32 +1325,25 @@ export default function BuiltInSerializerTest() {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      try {
-        const decoded308 = TJSON.fromString<Decimal>('+1e6', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded308 = TJSON.fromString<Decimal>('+1e6', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded308.toNumber()).assertEqual(1_000_000);
 
-      try {
-        const decoded309 = TJSON.fromString<Decimal>('+1.101e6', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded309 = TJSON.fromString<Decimal>('+1.101e6', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded309.toNumber()).assertEqual(1_101_000);
 
-      try {
-        const decoded310 = TJSON.fromString<Decimal>('+1.101e-2', 'Decimal');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded310 = TJSON.fromString<Decimal>('+1.101e-2', 'Decimal');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded310.toNumber()).assertEqual(0.01101);
 
       try {
         const decoded311 = TJSON.fromString<Decimal>('+01.101e-2', 'Decimal');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
     });
 
@@ -1502,19 +1450,13 @@ export default function BuiltInSerializerTest() {
       const decoded103 = TJSON.fromString<Date>('0.0', 'Date');
       expect(decoded103.getTime()).assertEqual(0);
 
-      try {
-        const decoded104 = TJSON.fromString<Date>('+0', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded104 = TJSON.fromString<Date>('+0', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded104.getTime()).assertEqual(0);
 
-      try {
-        const decoded105 = TJSON.fromString<Date>('+0.0', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded105 = TJSON.fromString<Date>('+0.0', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded105.getTime()).assertEqual(0);
 
       const decoded200 = TJSON.fromString<Date>('666', 'Date');
       expect(decoded200.getTime()).assertEqual(666);
@@ -1525,26 +1467,17 @@ export default function BuiltInSerializerTest() {
       const decoded202 = TJSON.fromString<Date>('666.6', 'Date');
       expect(decoded202.getTime()).assertEqual(666);
 
-      try {
-        const decoded203 = TJSON.fromString<Date>('+666', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded203 = TJSON.fromString<Date>('+666', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded203.getTime()).assertEqual(666);
 
-      try {
-        const decoded204 = TJSON.fromString<Date>('+666.0', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded204 = TJSON.fromString<Date>('+666.0', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded204.getTime()).assertEqual(666);
 
-      try {
-        const decoded205 = TJSON.fromString<Date>('+666.6', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded205 = TJSON.fromString<Date>('+666.6', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded205.getTime()).assertEqual(666);
 
       try {
         const decoded206 = TJSON.fromString<Date>('0666.6', 'Date');
@@ -1557,7 +1490,9 @@ export default function BuiltInSerializerTest() {
         const decoded207 = TJSON.fromString<Date>('+0666.6', 'Date');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       const decoded300 = TJSON.fromString<Date>('-1e6', 'Date');
@@ -1592,32 +1527,25 @@ export default function BuiltInSerializerTest() {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      try {
-        const decoded308 = TJSON.fromString<Date>('+1e6', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded308 = TJSON.fromString<Date>('+1e6', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded308.getTime()).assertEqual(1_000_000);
 
-      try {
-        const decoded309 = TJSON.fromString<Date>('+1.101e6', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded309 = TJSON.fromString<Date>('+1.101e6', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded309.getTime()).assertEqual(1_101_000);
 
-      try {
-        const decoded310 = TJSON.fromString<Date>('+1.101e-2', 'Date');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded310 = TJSON.fromString<Date>('+1.101e-2', 'Date');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded310.getTime()).assertEqual(0);
 
       try {
         const decoded311 = TJSON.fromString<Date>('+01.101e-2', 'Date');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
     });
 
@@ -1693,8 +1621,7 @@ export default function BuiltInSerializerTest() {
         expect().assertFail();
       } catch (e) {
         expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
+        expect(e.message).assertEqual('The type of "key" must be Key of JS. Received value is: undefined');
       }
 
       const encoded2 = '{"null":"value"}';
@@ -1753,15 +1680,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeHashMap_withInvalidNullKey', 0, () => {
       const encoded1 = '{null:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<HashMap<null, string>>(
-          encoded1, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<HashMap<null, string>>(
+        encoded1, { classKey: 'HashMap', genericTypes: ['null', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded1.length).assertEqual(1);
+      expect(decoded1.hasKey(null)).assertEqual(true);
 
       const encoded2 = '{"undefined":"value"}';
       try {
@@ -1822,15 +1745,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeHashMap_withInvalidBooleanKey', 0, () => {
       const encoded1 = '{true:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<HashMap<boolean, string>>(
-          encoded1, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<HashMap<boolean, string>>(
+        encoded1, { classKey: 'HashMap', genericTypes: ['boolean', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded1.length).assertEqual(1);
+      expect(decoded1.hasKey(true)).assertEqual(true);
 
       const encoded2 = '{"TRUE":"value"}';
       try {
@@ -2038,15 +1957,11 @@ export default function BuiltInSerializerTest() {
 
     it('decodeHashMap_withInvalidStringKey', 0, () => {
       const encoded1 = '{abc:"value"}';
-      try {
-        const decoded1 = TJSON.fromString<HashMap<string, string>>(
-          encoded1, { classKey: 'HashMap', genericTypes: ['string', 'string'] });
-        expect().assertFail();
-      } catch (e) {
-        expect(e).assertInstanceOf('Error');
-        expect(e.message).assertContain('unexpected character');
-        expect(e.message).assertContain('expected a string key');
-      }
+      const decoded1 = TJSON.fromString<HashMap<string, string>>(
+        encoded1, { classKey: 'HashMap', genericTypes: ['string', 'string'] });
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded1.length).assertEqual(1);
+      expect(decoded1.hasKey('abc')).assertEqual(true);
     });
 
     it('transHashMap_withStringKindKey', 0, () => {

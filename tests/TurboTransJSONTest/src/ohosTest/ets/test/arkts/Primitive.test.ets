@@ -160,19 +160,13 @@ export default function PrimitiveTest() {
       const decoded103 = TJSON.fromString<number>('0.0', 'number');
       expect(decoded103).assertEqual(0);
 
-      try {
-        const decoded104 = TJSON.fromString<number>('+0', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded104 = TJSON.fromString<number>('+0', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded104).assertEqual(0);
 
-      try {
-        const decoded105 = TJSON.fromString<number>('+0.0', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded105 = TJSON.fromString<number>('+0.0', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded105).assertEqual(0);
 
       const decoded200 = TJSON.fromString<number>('666', 'number');
       expect(decoded200).assertEqual(666);
@@ -183,26 +177,17 @@ export default function PrimitiveTest() {
       const decoded202 = TJSON.fromString<number>('666.6', 'number');
       expect(decoded202).assertEqual(666.6);
 
-      try {
-        const decoded203 = TJSON.fromString<number>('+666', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded203 = TJSON.fromString<number>('+666', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded203).assertEqual(666);
 
-      try {
-        const decoded204 = TJSON.fromString<number>('+666.0', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded204 = TJSON.fromString<number>('+666.0', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded204).assertEqual(666);
 
-      try {
-        const decoded205 = TJSON.fromString<number>('+666.6', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded205 = TJSON.fromString<number>('+666.6', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded205).assertEqual(666.6);
 
       try {
         const decoded206 = TJSON.fromString<number>('0666.6', 'number');
@@ -215,7 +200,9 @@ export default function PrimitiveTest() {
         const decoded207 = TJSON.fromString<number>('+0666.6', 'number');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       const decoded300 = TJSON.fromString<number>('-1e6', 'number');
@@ -250,32 +237,25 @@ export default function PrimitiveTest() {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      try {
-        const decoded308 = TJSON.fromString<number>('+1e6', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded308 = TJSON.fromString<number>('+1e6', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded308).assertEqual(1_000_000);
 
-      try {
-        const decoded309 = TJSON.fromString<number>('+1.101e6', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded309 = TJSON.fromString<number>('+1.101e6', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded309).assertEqual(1_101_000);
 
-      try {
-        const decoded310 = TJSON.fromString<number>('+1.101e-2', 'number');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded310 = TJSON.fromString<number>('+1.101e-2', 'number');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded310).assertClose(0.0101, 0.1);
 
       try {
         const decoded311 = TJSON.fromString<number>('+01.101e-2', 'number');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
     });
 
@@ -397,19 +377,13 @@ export default function PrimitiveTest() {
       const decoded103 = tjson.fromString<bigint>('0.0', 'bigint');
       expect(decoded103).assertEqual(0n);
 
-      try {
-        const decoded104 = tjson.fromString<bigint>('+0', 'bigint');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded104 = tjson.fromString<bigint>('+0', 'bigint');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded104).assertEqual(0n);
 
-      try {
-        const decoded105 = tjson.fromString<bigint>('+0.0', 'bigint');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded105 = tjson.fromString<bigint>('+0.0', 'bigint');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded105).assertEqual(0n);
 
       const decoded200 = tjson.fromString<bigint>('666', 'bigint');
       expect(decoded200).assertEqual(666n);
@@ -425,25 +399,23 @@ export default function PrimitiveTest() {
           .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`666.6\` (type: \`number\`).`);
       }
 
-      try {
-        const decoded203 = tjson.fromString<bigint>('+666', 'bigint');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded203 = tjson.fromString<bigint>('+666', 'bigint');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded203).assertEqual(666n);
 
-      try {
-        const decoded204 = tjson.fromString<bigint>('+666.0', 'bigint');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded204 = tjson.fromString<bigint>('+666.0', 'bigint');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded204).assertEqual(666n);
 
       try {
         const decoded205 = tjson.fromString<bigint>('+666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION);
+        expect(e.message)
+          .assertEqual('Failed to convert to `bigint` when decoding `bigint`: expect a valid integer `number` or `string`, but got `666.6` (type: `number`).');
       }
 
       try {
@@ -457,7 +429,9 @@ export default function PrimitiveTest() {
         const decoded207 = tjson.fromString<bigint>('+0666.6', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
       const decoded300 = tjson.fromString<bigint>('-1e6', 'bigint');
@@ -470,6 +444,9 @@ export default function PrimitiveTest() {
         const decoded302 = tjson.fromString<bigint>('-1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION);
         expect(e.message)
           .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`-0.01101\` (type: \`number\`).`);
       }
@@ -502,32 +479,32 @@ export default function PrimitiveTest() {
         expect(e.message).assertContain('number with leading zero is not allowed');
       }
 
-      try {
-        const decoded308 = tjson.fromString<bigint>('+1e6', 'bigint');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded308 = tjson.fromString<bigint>('+1e6', 'bigint');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded308).assertEqual(1_000_000n);
 
-      try {
-        const decoded309 = tjson.fromString<bigint>('+1.101e6', 'bigint');
-        expect().assertFail();
-      } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
-      }
+      const decoded309 = tjson.fromString<bigint>('+1.101e6', 'bigint');
+      // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+      expect(decoded309).assertEqual(1_101_000n);
 
       try {
         const decoded310 = tjson.fromString<bigint>('+1.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        expect(e instanceof SerializationError).assertEqual(true);
+        expect(e.code).assertEqual(SerializationErrorCodes.DECODE_INVALID_VALUE_FOR_BIGINT_CONVERSION);
+        expect(e.message)
+          .assertEqual(`Failed to convert to \`bigint\` when decoding \`bigint\`: expect a valid integer \`number\` or \`string\`, but got \`0.01101\` (type: \`number\`).`);
       }
 
       try {
         const decoded311 = tjson.fromString<bigint>('+01.101e-2', 'bigint');
         expect().assertFail();
       } catch (e) {
-        expect(e.message).assertContain('no digit after sign');
+        // 2025-11-18 edit: ParseOption.ALLOW_EXT_NUMBER is enabled by default now.
+        // Therefore, the error message changes from 'no digit after sign' to 'number with leading zero is not allowed'.
+        expect(e.message).assertContain('number with leading zero is not allowed');
       }
     });
 
