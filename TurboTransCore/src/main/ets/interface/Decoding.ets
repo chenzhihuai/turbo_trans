@@ -205,6 +205,12 @@ export interface Decoder {
    */
   decodeElementIndex(descriptor: SerialDescriptor, key: string, value: ESObject): number;
 
+  /**
+   * Returns whether the decoder's `verifyDecodingType` option is enabled.
+   * @returns { boolean } `true` if the options is enabled; `false` otherwise.
+   */
+  verifyDecodingType(): boolean;
+
 }
 
 /**
