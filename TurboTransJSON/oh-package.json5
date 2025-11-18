@@ -1,7 +1,7 @@
 {
   "name": "@hadss/turbo-trans-json",
-  "version": "1.0.0",
-  "description": "一款高性能 JSON 序列化解决方案，支持复杂类型、大文件解析、JsonNode 懒加载，帮助开发者快速实现高效的数据转换",
+  "version": "@param:version",
+  "description": "高性能JSON序列化解决方案，支持复杂类型、大文件解析、JsonNode懒加载，帮助开发者快速实现高效的数据转换",
   "main": "Index.ets",
   "author": "DTSE",
   "license": "Apache-2.0",
@@ -14,9 +14,9 @@
     "deserialization",
   ],
   "homepage": "https://gitcode.com/openharmony-sig/turbo_trans",
-  "repository": "https://gitcode.com/openharmony-sig/turbo_trans",
+  "repository": "https://gitcode.com/openharmony-sig/turbo_trans.git",
   "dependencies": {
     "libturbotransjson.so": "file:./src/main/cpp/types/libturbotransjson",
-    "@hadss/turbo-trans-core": "file:../TurboTransCore"
+    "@hadss/turbo-trans-core": "@param:version"
   }
 }
