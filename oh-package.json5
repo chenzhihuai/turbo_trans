@@ -12,6 +12,6 @@
   },
   "parameterFile": './dependencies.json5',
   "overrides": {
-    "@hadss/turbo-trans-core": "@param:dependencies.turbo-trans-core"
+    "@hadss/turbo-trans-core": "./TurboTransCore"
   }
 }
