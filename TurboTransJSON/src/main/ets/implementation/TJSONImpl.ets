@@ -65,6 +65,7 @@ export class TJSONImpl implements ITJSON {
   private readonly decoder: Decoder;
   private readonly baseStringifyOption: number;
   private readonly baseParseOption: number;
+  private readonly baseParseIncOption: number;
 
   constructor(options?: TJSONOptions) {
     this.options = {
@@ -80,7 +81,26 @@ export class TJSONImpl implements ITJSON {
     this.encoder = new PlainJsonEncoder(this);
     this.decoder = new PlainJsonDecoder(this);
     this.baseStringifyOption = 0;
-    this.baseParseOption = ParseOption.ALLOW_SINGLE_QUOTED_STR;
+    this.baseParseOption = this.createBaseParseOption();
+    this.baseParseIncOption = this.createBaseParseIncOption(this.baseParseOption);
+  }
+
+  private createBaseParseOption(): number {
+    return ParseOption.INSITU | ParseOption.ALLOW_SINGLE_QUOTED_STR | ParseOption.READ_JSON5;
+  }
+
+  /**
+   * Creates a base parse-incrementally option.
+   *
+   * The `INSITU` flag is disabled intentionally because:
+   * - It requires the ArrayBuffer to be padded with at least `YYJSON_PADDING_SIZE` bytes,
+   *   which forces the creation of a new ArrayBuffer instance and negates any potential benefits.
+   *
+   * @param { number } baseParseOption - The base parse option (may or may not contain the `INSITU` flag).
+   * @returns { number } Base parse-incrementally option.
+   */
+  private createBaseParseIncOption(baseParseOption: number): number {
+    return baseParseOption & ~ParseOption.INSITU;
   }
 
   private buildSerializersModule(): SerializersModule {
@@ -173,7 +193,7 @@ export class TJSONImpl implements ITJSON {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_BUFFER, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
-      plainJsonObject = parseIncWithOptions(buffer, this.baseParseOption);
+      plainJsonObject = parseIncWithOptions(buffer, this.baseParseIncOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {
@@ -192,7 +212,7 @@ export class TJSONImpl implements ITJSON {
     TurboTransLogger.startAsyncTraceCompat(TRACE_NAME_FROM_BUFFER_ASYNC, TRACE_TASK_ID_NAPI);
     let plainJsonObject: ESObject;
     try {
-      plainJsonObject = await parseIncAsyncWithOptions(buffer, this.baseParseOption);
+      plainJsonObject = await parseIncAsyncWithOptions(buffer, this.baseParseIncOption);
     } catch (e) {
       this.onInternalError(e);
     } finally {

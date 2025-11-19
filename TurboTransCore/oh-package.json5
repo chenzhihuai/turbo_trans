@@ -1,15 +1,19 @@
 {
   "name": "@hadss/turbo-trans-core",
-  "version": "1.0.0",
-  "description": "JSON 序列化框架核心库，提供类型感知的序列化和反序列化基础能力，支持复杂类型和自定义扩展",
+  "version": "@param:version",
+  "description": "高性能序列化框架核心库，需配合turbo-trans-json使用",
   "main": "Index.ets",
-  "author": "",
+  "author": "DTSE",
   "license": "Apache-2.0",
   "keywords": [
+    "JSON",
     "序列化",
     "反序列化",
-    "JSON",
+    "高性能",
     "serialization",
+    "deserialization",
   ],
+  "homepage": "https://gitcode.com/openharmony-sig/turbo_trans",
+  "repository": "https://gitcode.com/openharmony-sig/turbo_trans.git",
   "dependencies": {}
 }

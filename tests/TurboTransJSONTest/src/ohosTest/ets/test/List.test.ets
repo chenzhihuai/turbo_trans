@@ -46,6 +46,8 @@ import TraceTest from './logger/Trace.test';
 import DisableSourceReuseTest from './arkts/DisableSourceReuse.test';
 import ParseOptionTest from './arkts/ParseOption.test';
 import MultiThreadTest from './arkts/MultiThread.test';
+import InteractWithNonTurboTransClassModelTest from './arkts/InteractWithNonTurboTransClassModel.test';
+import ObjectReuseTest from './arkts/ObjectReuse.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -59,6 +61,7 @@ export default function testsuite() {
   GenericSerializationTest();
   PolymorphicSerializationTest();
   UnionTypeSerializationTest();
+  ObjectReuseTest();
   VerifyEncodingTypeTest();
   DisableSourceReuseTest();
   CoerceInputValuesTest();
@@ -73,6 +76,7 @@ export default function testsuite() {
   SerializationTest();
   ITJSONTest();
   JsonNodeTest();
+  InteractWithNonTurboTransClassModelTest();
   MultiThreadTest();
 
   // ---- performance ----

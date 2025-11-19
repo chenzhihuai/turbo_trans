@@ -107,4 +107,15 @@ export namespace ParseOption {
    * Allows object keys to be unquoted.
    */
   export const ALLOW_UNQUOTED_KEY = 1 << 13;
+
+  /**
+   * Allow JSON5 format, see: <a href="https://json5.org.">https://json5.org.</a>
+   *
+   * This flag supports all JSON5 features with some additional extensions:
+   * Accepts more escape sequences than JSON5 (e.g. \a, \e).
+   * Unquoted keys are and not limited to ECMAScript IdentifierName.
+   * Allow case-insensitive NaN, Inf and Infinity literals.
+   */
+  export const READ_JSON5 = ALLOW_TRAILING_COMMAS | ALLOW_COMMENTS | ALLOW_INF_AND_NAN | ALLOW_EXT_NUMBER |
+    ALLOW_EXT_ESCAPE | ALLOW_EXT_WHITESPACE | ALLOW_SINGLE_QUOTED_STR | ALLOW_UNQUOTED_KEY;
 }

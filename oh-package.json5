@@ -9,5 +9,9 @@
   },
   "hooks": {
     "postInstall": "node ./scripts/pre-build.mjs"
+  },
+  "parameterFile": './dependencies.json5',
+  "overrides": {
+    "@hadss/turbo-trans-core": "./TurboTransCore"
   }
 }

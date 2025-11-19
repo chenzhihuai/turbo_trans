@@ -89,7 +89,9 @@ export interface SerializableOptions {
    *     If the property exists in serialized data with a value of `null`, it will be deserialized to `undefined`
    *     rather than the default value.
    *
-   * @default 'performance'
+   * @default Follows the deserialization mode configured in the plugin.
+   * The mode is set via the `deserializationMode` option in the `turboTransJsonPlugin` configuration,
+   * which is located in `${project dir}/hvigorfile.ts`. If not explicitly set, the default value is 'performance'.
    */
   deserializationMode?: 'performance' | 'strict';
 }

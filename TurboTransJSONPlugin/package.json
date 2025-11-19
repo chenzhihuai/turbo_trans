@@ -1,12 +1,14 @@
 {
   "name": "@hadss/turbo-trans-json-plugin",
-  "version": "1.0.0",
+  "version": "1.0.0-rc.0",
   "description": "TurboTransJSON Compiler Plugin for automatic serialization code generation",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "package": "rm -rf ./dist && npm i && npx tsc && npm pack",
+    "release": "rm -rf ./dist && npm i && npx tsc && npm publish --access public"
   },
   "keywords": [
     "turbo-trans",
