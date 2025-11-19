@@ -445,10 +445,6 @@ export class PlainJsonDecoder implements Decoder {
   private isUndefinedOrNullKind(descriptor: SerialDescriptor): boolean {
     return descriptor.kind === PrimitiveKind.UNDEFINED || descriptor.kind === PrimitiveKind.NULL;
   }
-
-  verifyDecodingType(): boolean {
-    return this.json.options.verifyDecodingType;
-  }
 }
 
 function verifySingleType(
