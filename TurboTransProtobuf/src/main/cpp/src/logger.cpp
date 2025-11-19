@@ -17,11 +17,35 @@
 #include "hilog/log.h"
 #include <cstdarg>
 #include <string>
-// code: ,msg:
-void turbo_trans::logger::ProtobufErrorLog(LogLevel loglevel, const char *filename, const char *format, ...) {
-  va_list arg;
-  va_start(arg, format);
-  std::string full_format = "[" + std::string(filename) + ":%{public}d] code:%{public}d msg: " + format;
-  OH_LOG_VPrint(LOG_APP, loglevel, LOG_DOMAIN, PROTOBUF_TAG, full_format.c_str(), arg);
-  va_end(arg);
+
+namespace turbo_trans {
+namespace logger {
+
+/**
+ * @brief Logs a protobuf-related error message with formatted output
+ * 
+ * This function provides a centralized logging mechanism for protobuf-related
+ * errors, formatting the output with source file information and error code.
+ * The log message includes the filename, line number, error code, and the
+ * formatted error message.
+ * 
+ * @param loglevel Log level for the message (determines priority in logging)
+ * @param filename Source file name where the error occurred (usually __FILE__)
+ * @param format Format string for the error message (printf-style)
+ * @param ... Variable arguments for the format string
+ */
+void ProtobufErrorLog(LogLevel loglevel, const char *filename, const char *format, ...) {
+    va_list arg;
+    va_start(arg, format);
+    
+    // Format the log message with source file information and error code
+    std::string full_format = "[" + std::string(filename) + ":%{public}d] code:%{public}d msg: " + format;
+    
+    // Output the formatted log message using HarmonyOS logging system
+    OH_LOG_VPrint(LOG_APP, loglevel, LOG_DOMAIN, PROTOBUF_TAG, full_format.c_str(), arg);
+    
+    va_end(arg);
 }
+
+}  // namespace logger
+}  // namespace turbo_trans

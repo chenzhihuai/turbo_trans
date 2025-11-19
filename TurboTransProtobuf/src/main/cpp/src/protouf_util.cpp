@@ -13,6 +13,25 @@
  * limitations under the License.
  */
 
+/**
+ * @file protouf_util.cpp
+ * 
+ * @brief Protobuf utility implementation for JavaScript/TypeScript interop
+ * 
+ * This file provides utility functions for converting between JavaScript values
+ * and Protocol Buffer messages, enabling seamless integration between ArkTS
+ * applications and protobuf serialization.
+ * 
+ * The utility functions handle conversion of various data types including:
+ * - Basic scalar types (int32, int64, uint32, uint64, double, float, bool, string, bytes)
+ * - Enumerated types
+ * - Nested messages
+ * - Repeated fields (arrays)
+ * - Map fields
+ * 
+ * @since 1.0
+ */
+
 #include "google/protobuf/descriptor.pb.h"
 #include "google/protobuf/dynamic_message.h"
 #include "google/protobuf/generated_enum_reflection.h"
@@ -24,13 +43,17 @@
 #include "securec.h"
 
 /**
- * 解析int32，范围在ArkTS的number范围内
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript int32 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript int32 value to the corresponding field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageInt32(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -47,13 +70,18 @@ bool JsToMessageInt32(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 枚举用number表示
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript enum value to a Protobuf message field
+ * 
+ * This function converts a JavaScript number value to the corresponding enumerated field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * The function validates that the number corresponds to a valid enum value.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript number value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageEnum(const napi_env env, google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field,
                      napi_value value, bool is_repeated = false) {
@@ -71,13 +99,18 @@ bool JsToMessageEnum(const napi_env env, google::protobuf::Message *msg, const g
   return true;
 }
 /**
- * int64可能是number也可能是bigint,需要判断
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript int64 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 64-bit integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * It detects whether the value is a regular number or a BigInt and converts appropriately.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageInt64(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -95,13 +128,17 @@ bool JsToMessageInt64(const napi_env env, google::protobuf::Message *msg,
   return true;
 }
 /**
- * 解析double类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript double value to a Protobuf message field
+ * 
+ * This function converts a JavaScript double value to the corresponding field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageDouble(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -118,13 +155,18 @@ bool JsToMessageDouble(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析Float类型，使用double解析
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript float value to a Protobuf message field
+ * 
+ * This function converts a JavaScript float value to the corresponding field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * Float values are parsed as double but stored as float precision.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageFloat(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -141,13 +183,17 @@ bool JsToMessageFloat(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析UInt32类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript uint32 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 32-bit unsigned integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageUInt32(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -164,13 +210,17 @@ bool JsToMessageUInt32(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析UInt64类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript uint64 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 64-bit unsigned integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageUInt64(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -187,13 +237,18 @@ bool JsToMessageUInt64(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析SInt32类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript sint32 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 32-bit signed integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * SInt32 uses zigzag encoding for efficient storage of signed integers.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSInt32(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -210,19 +265,24 @@ bool JsToMessageSInt32(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析SInt64类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript sint64 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 64-bit signed integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * SInt64 uses zigzag encoding for efficient storage of signed integers.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSInt64(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   int64_t val;
   CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
-             "js to message error,get uint64 error");
+             "js to message error,get int64 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt64(msg, field, val);
@@ -233,13 +293,18 @@ bool JsToMessageSInt64(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析Fixed32类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript fixed32 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 32-bit fixed unsigned integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * Fixed32 uses fixed-size encoding for efficient storage and faster processing.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageFixed32(const napi_env env, google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -256,13 +321,18 @@ bool JsToMessageFixed32(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析Fixed64类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript fixed64 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 64-bit fixed unsigned integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * Fixed64 uses fixed-size encoding for efficient storage and faster processing.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageFixed64(const napi_env env, google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -279,13 +349,18 @@ bool JsToMessageFixed64(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析SFixed32类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript sfixed32 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 32-bit fixed signed integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * SFixed32 uses fixed-size encoding for efficient storage and faster processing of signed integers.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSFixed32(const napi_env env, google::protobuf::Message *msg,
                          const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -302,19 +377,24 @@ bool JsToMessageSFixed32(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析SFixed64类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript sfixed64 value to a Protobuf message field
+ * 
+ * This function converts a JavaScript value to a 64-bit fixed signed integer field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * SFixed64 uses fixed-size encoding for efficient storage and faster processing of signed integers.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSFixed64(const napi_env env, google::protobuf::Message *msg,
                          const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   int64_t val;
   CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
-             "js to message error,get uint64 error");
+             "js to message error,get int64 error");
   auto *reflection = msg->GetReflection();
   if (is_repeated) {
     reflection->AddInt64(msg, field, val);
@@ -325,13 +405,18 @@ bool JsToMessageSFixed64(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 解析bool类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript boolean value to a Protobuf message field
+ * 
+ * This function converts a JavaScript boolean value to the corresponding field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * Boolean values are stored as bool in the Protocol Buffer message.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript boolean value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageBool(const napi_env env, google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field,
                      napi_value value, bool is_repeated = false) {
@@ -355,6 +440,20 @@ bool JsToMessageBool(const napi_env env, google::protobuf::Message *msg, const g
  * @param is_repeated is_repeated
  * @return 是否成功
  */
+/**
+ * @brief Converts a JavaScript string value to a Protobuf message field
+ * 
+ * This function converts a JavaScript string value to the corresponding field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * String values are stored as std::string in the Protocol Buffer message.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
+ */
 bool JsToMessageString(const napi_env env, google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
   std::string val;
@@ -370,13 +469,19 @@ bool JsToMessageString(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 使用std::string来表示bytes,使用uint8array来存储bytes
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Converts a JavaScript Uint8Array value to a Protobuf message bytes field
+ * 
+ * This function converts a JavaScript Uint8Array value to a bytes field
+ * in a Protocol Buffer message. The function handles both singular and repeated fields.
+ * Bytes data is stored as std::string in the Protocol Buffer message.
+ * The function extracts the raw data from the Uint8Array and converts it to string format.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript Uint8Array value to convert
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -398,13 +503,18 @@ bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
 }
 
 /**
- * 不支持group
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
+ * @brief Placeholder function for converting JavaScript values to Protobuf group fields
+ * 
+ * This function currently does not support converting JavaScript values to Protobuf group fields.
+ * Groups are a deprecated feature in Protocol Buffers and are not supported in this implementation.
+ * The function logs a warning message and returns true to avoid breaking the conversion process.
+ * 
+ * @param env NAPI environment pointer
+ * @param msg The Protocol Buffer message to set the field in
+ * @param field The field descriptor for the field to set
+ * @param value The JavaScript value to convert (not used)
+ * @param is_repeated Flag indicating if the field is a repeated field
+ * @return true (always returns true, but conversion is not actually performed)
  */
 bool JsToMessageGroup(const napi_env env, google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false) {
@@ -725,7 +835,6 @@ bool MessageToJsSFixed64(const napi_env env, const google::protobuf::Message *ms
   } else {
     CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
   }
-
   return true;
 }
 
@@ -842,6 +951,19 @@ bool MessageToJsMessageMap(const napi_env env, const google::protobuf::Message *
     return true;
 }
 
+/**
+ * @brief 将Protobuf oneof消息字段转换为JavaScript值
+ * 
+ * 此函数专门处理oneof类型消息字段的转换。Oneof是一种特殊的消息类型，
+ * 在同一时间只能设置其中一个字段。
+ * 
+ * @param env NAPI环境指针
+ * @param msg 包含oneof字段的Protobuf消息指针
+ * @param field oneof字段描述符
+ * @param value 输出参数，转换后的JavaScript值
+ * @param index 字段索引，默认为0
+ * @return bool 转换成功返回true，失败返回false
+ */
 bool MessageToJsMessageOneOf(const napi_env env, const google::protobuf::Message *msg,
                        const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
     turbo_trans::protobuf_util::ConverterSingleton &instance =
@@ -852,6 +974,19 @@ bool MessageToJsMessageOneOf(const napi_env env, const google::protobuf::Message
     return true;
 }
 
+/**
+ * @brief 将Protobuf消息字段转换为JavaScript值
+ * 
+ * 此函数处理Protobuf消息类型字段的转换，支持普通消息、映射类型、oneof类型等特殊情况。
+ * 对于映射类型、google.protobuf.Any类型、oneof类型和内部人员类型会调用专门的转换函数。
+ * 
+ * @param env NAPI环境指针
+ * @param msg 包含消息字段的Protobuf消息指针
+ * @param field 消息字段描述符
+ * @param value 输出参数，转换后的JavaScript值
+ * @param index 字段索引（重复字段时使用），默认为0
+ * @return bool 转换成功返回true，失败返回false
+ */
 bool MessageToJsMessage(const napi_env env, const google::protobuf::Message *msg,
                         const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
     auto *reflection = msg->GetReflection();
@@ -879,6 +1014,19 @@ bool MessageToJsMessage(const napi_env env, const google::protobuf::Message *msg
     return true;
 }
 
+/**
+ * @brief 将Protobuf group字段转换为JavaScript值的占位函数
+ * 
+ * 此函数是Protobuf group字段转换的占位实现。Group是Protobuf中已弃用的特性，
+ * 当前版本不支持此类型的转换。函数会记录警告日志但仍然返回成功。
+ * 
+ * @param env NAPI环境指针
+ * @param msg 包含group字段的Protobuf消息指针
+ * @param field group字段描述符
+ * @param value 输出参数，转换后的JavaScript值（此函数中未使用）
+ * @param index 字段索引，默认为0
+ * @return bool 始终返回true（表示成功处理，即使不支持该类型）
+ */
 bool MessageToJsGroup(const napi_env env, const google::protobuf::Message *msg,
                       const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
 
@@ -886,6 +1034,19 @@ bool MessageToJsGroup(const napi_env env, const google::protobuf::Message *msg,
   return true;
 }
 
+/**
+ * @brief 将Protobuf枚举字段转换为JavaScript值
+ * 
+ * 此函数处理Protobuf枚举类型字段的转换，将枚举值转换为JavaScript的uint32数值。
+ * 支持重复字段和非重复字段的转换。
+ * 
+ * @param env NAPI环境指针
+ * @param msg 包含枚举字段的Protobuf消息指针
+ * @param field 枚举字段描述符
+ * @param value 输出参数，转换后的JavaScript数值
+ * @param index 字段索引（重复字段时使用），默认为0
+ * @return bool 转换成功返回true，失败返回false
+ */
 bool MessageToJsEnum(const napi_env env, const google::protobuf::Message *msg,
                      const google::protobuf::FieldDescriptor *field, napi_value *value, int32_t index = 0) {
 
@@ -902,24 +1063,45 @@ bool MessageToJsEnum(const napi_env env, const google::protobuf::Message *msg,
 }
 
 
-std::string SnakeToCamel(const std::string &snake) {
+/**
+ * @brief 将蛇形命名法字符串转换为驼峰命名法
+ * 
+ * 此函数将以下划线分隔的蛇形命名法字符串（如：user_name）转换为
+ * 驼峰命名法字符串（如：userName）。转换过程中会将下划线后的字符
+ * 转换为大写字母。
+ * 
+ * @param snake 蛇形命名法的输入字符串
+ * @return std::string 转换后的驼峰命名法字符串
+ */
+std::string snakeToCamel(const std::string &snake) {
   std::string camel;
-  bool nextUpper = false;
+  bool nextUpper = false; // 标记下一个字符是否需要大写
   for (char c : snake) {
     if (c == '_') {
-      nextUpper = true;
+      nextUpper = true; // 遇到下划线，标记下一个字符大写
     } else {
       if (nextUpper) {
-        camel += std::toupper(c);
+        camel += std::toupper(c); // 下划线后字符转为大写
         nextUpper = false;
       } else {
-        camel += c;
+        camel += c; // 其他字符直接添加
       }
     }
   }
   return camel;
 }
 
+/**
+ * @brief 根据默认字段名查找Protobuf字段描述符
+ * 
+ * 此函数在给定的Protobuf消息描述符中查找与指定属性名匹配的字段。
+ * 使用默认的字段名称查找方式（即精确匹配字段名）。
+ * 
+ * @param desc Protobuf消息描述符
+ * @param property_name 要查找的属性名
+ * @param field 输出参数，找到的字段描述符引用
+ * @return bool 找到字段返回true，未找到返回false
+ */
 bool GetDescByDefaultName(const google::protobuf::Descriptor *desc, const std::string &property_name,
                           const google::protobuf::FieldDescriptor *&field) {
   if (desc->FindFieldByName(property_name)) {
@@ -928,25 +1110,48 @@ bool GetDescByDefaultName(const google::protobuf::Descriptor *desc, const std::s
   }
   return false;
 }
-std::string CamelToSnake(const std::string &camel) {
+/**
+ * @brief 将驼峰命名法字符串转换为蛇形命名法
+ * 
+ * 此函数将驼峰命名法字符串（如：userName）转换为蛇形命名法字符串（如：user_name）。
+ * 转换过程中会将大写字母前添加下划线，并将大写字母转换为小写字母。
+ * 首字母大写时不会在前面添加下划线。
+ * 
+ * @param camel 驼峰命名法的输入字符串
+ * @return std::string 转换后的蛇形命名法字符串
+ */
+std::string camelToSnake(const std::string &camel) {
   std::string snake;
   for (size_t i = 0; i < camel.size(); ++i) {
     char c = camel[i];
     if (std::isupper(c)) {
+      // 大写字母前添加下划线（首字母大写则不添加下划线，直接转小写）
       if (i > 0) {
         snake += '_';
       }
-      snake += std::tolower(c);
+      snake += std::tolower(c); // 大写转小写
     } else {
-      snake += c;
+      snake += c; // 小写字母直接添加
     }
   }
   return snake;
 }
 
+/**
+ * @brief 根据Protobuf JavaScript名称查找字段描述符
+ * 
+ * 此函数将JavaScript驼峰命名法的属性名转换为Protobuf蛇形命名法字段名，
+ * 然后在描述符中查找匹配的字段。这是为了支持JavaScript和Protobuf之间
+ * 的命名约定差异。
+ * 
+ * @param desc Protobuf消息描述符
+ * @param property_name JavaScript驼峰命名法的属性名
+ * @param field 输出参数，找到的字段描述符引用
+ * @return bool 找到字段返回true，未找到返回false
+ */
 bool GetDescByPbJSName(const google::protobuf::Descriptor *desc, const std::string &property_name,
                        const google::protobuf::FieldDescriptor *&field) {
-  std::string str = CamelToSnake(property_name);
+  std::string str = camelToSnake(property_name);
   if (desc->FindFieldByName(str)) {
     field = desc->FindFieldByName(std::move(str));
     return true;
@@ -954,6 +1159,18 @@ bool GetDescByPbJSName(const google::protobuf::Descriptor *desc, const std::stri
   return false;
 }
 
+/**
+ * @brief 根据下划线开头的属性名查找字段描述符
+ * 
+ * 此函数处理以下划线开头的JavaScript属性名（如：_userName）的查找逻辑。
+ * 它会移除开头的下划线，然后在Protobuf描述符中查找对应的字段。
+ * 这种命名约定通常用于JavaScript中表示私有或内部字段。
+ * 
+ * @param desc Protobuf消息描述符
+ * @param property_name 以下划线开头的属性名
+ * @param field 输出参数，找到的字段描述符引用
+ * @return bool 找到字段返回true，未找到返回false
+ */
 bool GetDescByUnderscoresName(const google::protobuf::Descriptor *desc, const std::string &property_name,
                               const google::protobuf::FieldDescriptor *&field) {
   if (property_name.empty() || property_name[0] != '_') {
@@ -967,6 +1184,15 @@ bool GetDescByUnderscoresName(const google::protobuf::Descriptor *desc, const st
   return false;
 }
 
+/**
+ * @brief 获取ConverterSingleton单例实例
+ * 
+ * 此函数实现了单例模式，确保在整个应用程序中只有一个ConverterSingleton实例。
+ * 首次调用时会初始化JavaScript到Protobuf和Protobuf到JavaScript的函数映射表，
+ * 包含所有支持的Protobuf数据类型转换函数。
+ * 
+ * @return ConverterSingleton& 单例实例的引用
+ */
 turbo_trans::protobuf_util::ConverterSingleton &turbo_trans::protobuf_util::ConverterSingleton::getInstance() {
   static ConverterSingleton instance;
   static bool isInitialized = []() {
@@ -1209,44 +1435,44 @@ bool turbo_trans::protobuf_util::ConverterSingleton::JsToMessage(napi_env env, n
     return true;
 }
 
-std::string snakeToCamel(const std::string &snake) {
-  std::string camel;
-  bool nextUpper = false; // 标记下一个字符是否需要大写
-  for (char c : snake) {
-    if (c == '_') {
-      nextUpper = true; // 遇到下划线，标记下一个字符大写
-    } else {
-      if (nextUpper) {
-        camel += std::toupper(c); // 下划线后字符转为大写
-        nextUpper = false;
-      } else {
-        camel += c; // 其他字符直接添加
-      }
-    }
-  }
-  return camel;
-}
-std::string camelToSnake(const std::string &camel) {
-  std::string snake;
-  for (size_t i = 0; i < camel.size(); ++i) {
-    char c = camel[i];
-    if (std::isupper(c)) {
-      // 大写字母前添加下划线（首字母大写则不添加下划线，直接转小写）
-      if (i > 0) {
-        snake += '_';
-      }
-      snake += std::tolower(c); // 大写转小写
-    } else {
-      snake += c; // 小写字母直接添加
-    }
-  }
-  return snake;
-}
+//std::string snakeToCamel(const std::string &snake) {
+//  std::string camel;
+//  bool nextUpper = false; // 标记下一个字符是否需要大写
+//  for (char c : snake) {
+//    if (c == '_') {
+//      nextUpper = true; // 遇到下划线，标记下一个字符大写
+//    } else {
+//      if (nextUpper) {
+//        camel += std::toupper(c); // 下划线后字符转为大写
+//        nextUpper = false;
+//      } else {
+//        camel += c; // 其他字符直接添加
+//      }
+//    }
+//  }
+//  return camel;
+//}
+//std::string camelToSnake(const std::string &camel) {
+//  std::string snake;
+//  for (size_t i = 0; i < camel.size(); ++i) {
+//    char c = camel[i];
+//    if (std::isupper(c)) {
+//      // 大写字母前添加下划线（首字母大写则不添加下划线，直接转小写）
+//      if (i > 0) {
+//        snake += '_';
+//      }
+//      snake += std::tolower(c); // 大写转小写
+//    } else {
+//      snake += c; // 小写字母直接添加
+//    }
+//  }
+//  return snake;
+//}
 std::string turbo_trans::protobuf_util::ConverterSingleton::PropertyToJs(std::string propertyName) {
   return propertyName;
 }
 std::string turbo_trans::protobuf_util::ConverterSingleton::PropertyToMessage(std::string propertyName) {
-  return CamelToSnake(propertyName);
+  return camelToSnake(propertyName);
 }
 
 
@@ -1264,6 +1490,22 @@ inline bool is_base64(unsigned char c) {
 }
 
 
+/**
+ * @brief Base64编码函数
+ * 
+ * 此函数将二进制数据编码为Base64格式的字符串。Base64是一种将二进制数据
+ * 转换为可打印ASCII字符的编码方式，常用于在文本协议中传输二进制数据。
+ * 
+ * 编码过程：
+ * 1. 每3个字节（24位）分为一组
+ * 2. 将24位数据分为4个6位组
+ * 3. 每个6位组作为索引查找Base64字符表中的对应字符
+ * 4. 处理剩余字节（1-2字节）时，添加填充字符'='
+ * 
+ * @param bytes_to_encode 要编码的二进制数据指针
+ * @param in_len 输入数据的长度（字节数）
+ * @return std::string 编码后的Base64字符串
+ */
 std::string turbo_trans::protobuf_util::Base64Encode(unsigned char const* bytes_to_encode, unsigned int in_len) {
     std::string ret;
     int i = 0;
@@ -1305,6 +1547,23 @@ std::string turbo_trans::protobuf_util::Base64Encode(unsigned char const* bytes_
 }
 
 
+/**
+ * @brief Base64解码函数
+ * 
+ * 此函数将Base64编码的字符串解码为原始的二进制数据。Base64解码是编码的逆过程，
+ * 将4个字符的Base64序列转换回3个原始字节。
+ * 
+ * 解码过程：
+ * 1. 验证每个字符是否为有效的Base64字符
+ * 2. 将4个Base64字符转换回对应的6位值
+ * 3. 将4个6位值组合成3个字节
+ * 4. 处理末尾的填充字符'='（如果存在）
+ * 
+ * 注意：此函数会跳过字符串末尾的填充字符，不会处理无效字符。
+ * 
+ * @param encoded_string Base64编码的输入字符串
+ * @return std::string 解码后的原始二进制数据（以字符串形式返回）
+ */
 std::string turbo_trans::protobuf_util::Base64Decode(std::string const& encoded_string) {
     int in_len = encoded_string.size();
     int i = 0;

@@ -6,7 +6,6 @@
     "deviceTypes": [
       "default"
     ],
-    "deliveryWithInstall": true,
-    "pages": "$profile:main_pages"
+    "deliveryWithInstall": true
   }
 }

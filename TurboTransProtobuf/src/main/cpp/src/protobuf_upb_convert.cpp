@@ -16,7 +16,6 @@
 #include <string>
 #include <unordered_map>
 #include <functional>
-#include <cmath>
 #include "napi_util.h"
 #include "pb_error.h"
 #include "pb_option.h"

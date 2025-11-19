@@ -20,7 +20,7 @@ import {
 } from '@hadss/turbotransprotobufcommon';
 import { GetMapTestPb3EncodeRes, GetMapTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 import { loadData } from '../../utils/convert';
-import { getUint8ArrayChecksum, IsFloatEqual } from '../../utils/Compare';
+import { getUint8ArrayChecksum, IsDoubleEqual, IsFloatEqual } from '../../utils/Compare';
 import { common } from '@kit.AbilityKit';
 
 const arkts_map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
@@ -121,22 +121,44 @@ export default function javaMapTestPb3ProtobufTest() {
       expect(deserializedMap.map_string_string.get("key2"))
         .assertEqual("value2");
 
-      let map_string_float_value = deserializedMap.map_string_float.get("float_key1");
-      if (!map_string_float_value) {
-        console.log("can not find float_key1")
+      let map_string_float_float_key1_value = deserializedMap.map_string_float.get("float_key1");
+      if (!map_string_float_float_key1_value) {
+        console.log("can not find float_key1");
         expect(true)
           .assertEqual(false);
         return;
       }
-      expect(IsFloatEqual(map_string_float_value, 1.1))
+      expect(IsFloatEqual(map_string_float_float_key1_value, 1.1))
         .assertEqual(true);
-      expect(deserializedMap.map_string_float.get("float_key2"))
-        .assertEqual(2.2);
+      const map_string_float_value_float_key2 = deserializedMap.map_string_float.get("float_key2");
+      if (!map_string_float_value_float_key2) {
+        console.log("can not find float_key1");
+        expect(true)
+          .assertEqual(false);
+        return;
+      }
+      expect(IsFloatEqual(map_string_float_value_float_key2, 2.2))
+        .assertEqual(true);
 
-      expect(deserializedMap.map_string_double.get("double_key1"))
-        .assertEqual(11.11);
-      expect(deserializedMap.map_string_double.get("double_key2"))
-        .assertEqual(22.22);
+      const map_string_double_double_key1 = deserializedMap.map_string_double.get("double_key1");
+      if (!map_string_double_double_key1) {
+        console.log("can not find map_string_double_double_key1");
+        expect(true)
+          .assertEqual(false);
+        return;
+      }
+      expect(IsDoubleEqual(map_string_double_double_key1, 11.11))
+        .assertEqual(true);
+
+      const map_string_double_double_key2 = deserializedMap.map_string_double.get("double_key2");
+      if (!map_string_double_double_key2) {
+        console.log("can not find map_string_double_double_key2");
+        expect(true)
+          .assertEqual(false);
+        return;
+      }
+      expect(IsDoubleEqual(map_string_double_double_key2, 22.22))
+        .assertEqual(true);
       let encodeRes: ArrayBuffer | undefined;
       try {
         encodeRes = arkts_map_test_pb3.encode(deserializedMap);

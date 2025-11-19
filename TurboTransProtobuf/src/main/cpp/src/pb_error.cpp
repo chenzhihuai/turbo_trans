@@ -15,17 +15,32 @@
 
 #include "pb_error.h"
 #include <unordered_map>
+#include <cstdarg>
 #include "securec.h"
-using namespace pb_error;
 
-#define PB_ERROR_CODE_STR_LEN 256
-#define PB_ERROR_STR_MAX_LEN  1024
+namespace pb_error {
 
+// Constants for error message formatting
+constexpr size_t PB_ERROR_CODE_STR_LEN = 256;
+constexpr size_t PB_ERROR_STR_MAX_LEN = 1024;
+
+// Global map storing error code to error message mappings
 static std::unordered_map<size_t, const char*> g_pbErrorMessages = {
     PB_ERROR_INFORMATION
 };
 
-void pb_error::PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg)
+/**
+ * @brief Handles protocol buffer errors by throwing a NAPI error
+ * 
+ * This function formats the error code with the appropriate error message and throws
+ * a NAPI error to the JavaScript side. It adds the PB_NAPI_ERROR_CODE_OFFSET to the
+ * error code to distinguish it from NAPI internal errors.
+ * 
+ * @param env NAPI environment pointer
+ * @param errorCode The protocol buffer error code
+ * @param errorMsg The error message to display if no specific message is found for the error code
+ */
+void PBErrorHandle(napi_env env, size_t errorCode, const char *errorMsg)
 {
     char errorCodeStr[PB_ERROR_CODE_STR_LEN] = {'\0'};
     if (sprintf_s(errorCodeStr, PB_ERROR_CODE_STR_LEN, "%d", errorCode + PB_NAPI_ERROR_CODE_OFFSET) == -1) {
@@ -41,7 +56,16 @@ void pb_error::PBErrorHandle(napi_env env, size_t errorCode, const char *errorMs
     }
 }
 
-const char* pb_error::GetErrorMsg(size_t errorCode)
+/**
+ * @brief Retrieves the error message for a given error code
+ * 
+ * This function looks up the error message associated with the specified error code
+ * in the global error message map.
+ * 
+ * @param errorCode The protocol buffer error code
+ * @return const char* The error message, or empty string if not found
+ */
+const char* GetErrorMsg(size_t errorCode)
 {
     auto messageIter = g_pbErrorMessages.find(errorCode);
     if (messageIter != g_pbErrorMessages.end()) {
@@ -51,7 +75,18 @@ const char* pb_error::GetErrorMsg(size_t errorCode)
     }
 }
 
-void pb_error::PBErrorHandleByFormat(napi_env env, size_t errorCode, ...)
+/**
+ * @brief Handles protocol buffer errors with formatted error messages
+ * 
+ * This function handles errors by formatting a custom error message using variable arguments
+ * and then throwing a NAPI error. It adds the PB_NAPI_ERROR_CODE_OFFSET to the error code
+ * to distinguish it from NAPI internal errors.
+ * 
+ * @param env NAPI environment pointer
+ * @param errorCode The protocol buffer error code
+ * @param ... Variable arguments for error message formatting
+ */
+void PBErrorHandleByFormat(napi_env env, size_t errorCode, ...)
 {
     char errorCodeStr[PB_ERROR_CODE_STR_LEN] = {'\0'};
     if (sprintf_s(errorCodeStr, PB_ERROR_CODE_STR_LEN, "%d", errorCode + PB_NAPI_ERROR_CODE_OFFSET) == -1) {
@@ -75,3 +110,5 @@ void pb_error::PBErrorHandleByFormat(napi_env env, size_t errorCode, ...)
         }
     }
 }
+
+}  // namespace pb_error

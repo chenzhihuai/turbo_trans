@@ -12,13 +12,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "napi/native_api.h"
 #include "turbo_trans_protobuf_util.h"
 #include "protobuf_upb.h"
 #include "pb_option.h"
 
 EXTERN_C_START
-static napi_value Init(napi_env env, napi_value exports) {
+
+/**
+ * @brief Initializes the NAPI module exports
+ * 
+ * This function sets up the NAPI module by registering all the native functions
+ * that will be exposed to the JavaScript/ArkTS runtime.
+ * 
+ * @param env The NAPI environment pointer
+ * @param exports The exports object to populate with functions
+ * @return The initialized exports object
+ */
+static napi_value Init(napi_env env, napi_value exports)
+{
     napi_property_descriptor desc[] = {
         {"addFileDescriptor", nullptr, protobuf_upb::AddFileDescriptor, nullptr, nullptr, nullptr, napi_default,
          nullptr},
@@ -28,8 +41,15 @@ static napi_value Init(napi_env env, napi_value exports) {
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;
 }
+
 EXTERN_C_END
 
+/**
+ * @brief NAPI module descriptor structure
+ * 
+ * Defines the module registration information for the NAPI system,
+ * including version, registration function, and module name.
+ */
 static napi_module demoModule = {
     .nm_version = 1,
     .nm_flags = 0,
@@ -40,6 +60,13 @@ static napi_module demoModule = {
     .reserved = {0},
 };
 
-extern "C" __attribute__((constructor)) void RegisterTurboTransProtobufModule(void) {
+/**
+ * @brief Registers the TurboTransProtobuf module
+ * 
+ * This constructor function is called automatically when the shared library
+ * is loaded. It registers the module with the NAPI runtime.
+ */
+extern "C" __attribute__((constructor)) void RegisterTurboTransProtobufModule(void)
+{
     napi_module_register(&demoModule);
 }

@@ -14,6 +14,7 @@
 
 import { collections, lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+type ISendable = lang.ISendable;
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
@@ -171,7 +172,7 @@ export namespace com {
   /** Namespace example. */
   export namespace example {
     /** Properties of a Resp. */
-    type ISendable = lang.ISendable;
+    
     export interface IResp extends ISendable {
       /** Resp a. */
       a?: number | undefined;
@@ -417,7 +418,7 @@ export namespace com {
 
     }
     /** Properties of a InfoList. */
-    type ISendable = lang.ISendable;
+    
     export interface IInfoList extends ISendable {
       /** InfoList a. */
       a: collections.Array<com.example.Info>;
@@ -527,7 +528,7 @@ export namespace com {
 
     }
     /** Properties of a Info. */
-    type ISendable = lang.ISendable;
+    
     export interface IInfo extends ISendable {
       /** Info a. */
       a?: number | bigint | undefined;
@@ -1203,7 +1204,7 @@ export namespace com {
 
     }
     /** Properties of a TList. */
-    type ISendable = lang.ISendable;
+    
     export interface ITList extends ISendable {
       /** TList items. */
       items: collections.Array<com.example.TInfo>;
@@ -1313,7 +1314,7 @@ export namespace com {
 
     }
     /** Properties of a TInfo. */
-    type ISendable = lang.ISendable;
+    
     export interface ITInfo extends ISendable {
       /** TInfo a. */
       a?: number | undefined;
@@ -1952,7 +1953,7 @@ export namespace com {
 
     }
     /** Properties of a LId. */
-    type ISendable = lang.ISendable;
+    
     export interface ILId extends ISendable {
       /** LId a. */
       a?: number | bigint | undefined;
@@ -2236,7 +2237,7 @@ export namespace com {
 
     }
     /** Properties of a TStatus. */
-    type ISendable = lang.ISendable;
+    
     export interface ITStatus extends ISendable {
       /** TStatus a. */
       a?: number | undefined;
@@ -2403,7 +2404,7 @@ export namespace com {
 
     }
     /** Properties of a SInfo. */
-    type ISendable = lang.ISendable;
+    
     export interface ISInfo extends ISendable {
       /** SInfo a. */
       a?: number | undefined;
@@ -2726,7 +2727,7 @@ export namespace com {
 
     }
     /** Properties of a FSource. */
-    type ISendable = lang.ISendable;
+    
     export interface IFSource extends ISendable {
       /** FSource a. */
       a?: number | undefined;

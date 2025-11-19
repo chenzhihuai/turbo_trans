@@ -15,7 +15,7 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
 import {
-  defaultPatternAndNoSendable_bigdata,
+  defaultPatternAndSendable_bigdata,
   pbjs } from '@hadss/turbotransprotobufcommon';
 import { measureBatch } from '../../utils/PerformanceUtil';
 import { getUint8ArrayChecksum } from '../../utils/Compare';
@@ -73,9 +73,9 @@ export default function BigdataPerformanceTest() {
       }
       const round = 1;
       const smallRes: Array<number> = new Array();
-      let smallData: defaultPatternAndNoSendable_bigdata.com.example.Resp | undefined;
+      let smallData: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
       let decodeAverage = await measureBatch(() => {
-        smallData = defaultPatternAndNoSendable_bigdata.com.example.Resp.decode(data);
+        smallData = defaultPatternAndSendable_bigdata.com.example.Resp.decode(data);
       }, round);
       smallRes.push(decodeAverage);
 
@@ -87,7 +87,7 @@ export default function BigdataPerformanceTest() {
       }
       const decodeData = smallData;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = defaultPatternAndNoSendable_bigdata.com.example.Resp.encode(decodeData);
+        smallDateArraybuffer = defaultPatternAndSendable_bigdata.com.example.Resp.encode(decodeData);
       }, round);
       if (!smallDateArraybuffer) {
         console.log("data 为空");

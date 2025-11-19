@@ -22,11 +22,18 @@
 #include "securec.h"
 #include "protobuf_upb.h"
 
+namespace protobuf_upb {
+
+// Constants
 constexpr size_t PARAMETER_TWO = 2;
 
 /**
- * 获取全局唯一的 upb_DefPool 实例。用于管理所有 protobuf 类型定义.
- * @return
+ * @brief Gets the globally unique upb_DefPool instance
+ * 
+ * Creates and manages the global upb definition pool for managing all protobuf type definitions.
+ * This function ensures thread-safe lazy initialization of the global pool.
+ * 
+ * @return upb_DefPool* Pointer to the global definition pool
  */
 static upb_DefPool* GetGlobalUpbDefPool()
 {
@@ -38,9 +45,12 @@ static upb_DefPool* GetGlobalUpbDefPool()
 }
 
 /**
- * 根据全限定类型名（namespace）查找消息定义描述符。
- * @param namespaceStr
- * @return
+ * @brief Finds a message definition descriptor by fully qualified type name (namespace)
+ * 
+ * Looks up the message definition descriptor in the global upb definition pool using the provided namespace.
+ * 
+ * @param namespaceStr The fully qualified namespace string of the message type
+ * @return const upb_MessageDef* Pointer to the message definition, or nullptr if not found
  */
 static const upb_MessageDef* GetMessageDescriptor(const std::string& namespaceStr)
 {
@@ -49,12 +59,16 @@ static const upb_MessageDef* GetMessageDescriptor(const std::string& namespaceSt
 }
 
 /**
- * 将 Base64 编码的 FileDescriptorSet 注册到全局 upb 定义池中。
- * @param env
- * @param info
- * @return
+ * @brief Adds a Base64-encoded FileDescriptorSet to the global upb definition pool
+ * 
+ * Parses and registers protobuf file descriptors from a Base64-encoded FileDescriptorSet.
+ * This allows the runtime to understand and work with the message types defined in the files.
+ * 
+ * @param env NAPI environment pointer
+ * @param info NAPI callback info
+ * @return napi_value Boolean indicating success or failure
  */
-napi_value protobuf_upb::AddFileDescriptor(napi_env env, napi_callback_info info)
+napi_value AddFileDescriptor(napi_env env, napi_callback_info info)
 {
     napi_value res;
     napi_get_boolean(env, false, &res);
@@ -105,12 +119,16 @@ napi_value protobuf_upb::AddFileDescriptor(napi_env env, napi_callback_info info
 }
 
 /**
- * Encodes a object into a Protobuf message and returns the encoded data as an ArrayBuffer.
- * @param env
- * @param info
- * @return
+ * @brief Encodes a JavaScript object into a Protobuf message
+ * 
+ * Converts a JavaScript object to a Protobuf-encoded ArrayBuffer using the specified namespace.
+ * The function validates the input, creates the appropriate message structure, and encodes it.
+ * 
+ * @param env NAPI environment pointer
+ * @param info NAPI callback info containing the object to encode and the namespace
+ * @return napi_value ArrayBuffer containing the encoded Protobuf data, or undefined on failure
  */
-napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
+napi_value Encode(napi_env env, napi_callback_info info)
 {
     napi_value undefined;
     napi_get_undefined(env, &undefined);
@@ -123,6 +141,7 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
 
     turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
     tracer.Start("turbo_trans_protobuf_encode", namespace_str.c_str());
+    
     const upb_MessageDef *msgDef = GetMessageDescriptor(namespace_str);
     if (!msgDef) {
         pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, namespace_str.c_str());
@@ -137,10 +156,12 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
         pb_error::PBErrorHandle(env, pb_error::MESSAGE_CREATION_FAILED);
         return undefined;
     }
+    
     if (!protobuf_upb_convert::JSObjectToUpbMessage(env, args[0], msg, msgDef, arena)) {
         upb_Arena_Free(arena);
         return undefined;
     }
+    
     size_t encodedSize = 0;
     char* encodedData = nullptr;
     upb_EncodeStatus encode_status = upb_Encode(msg, miniTable, 0, arena, &encodedData, &encodedSize);
@@ -156,23 +177,29 @@ napi_value protobuf_upb::Encode(napi_env env, napi_callback_info info)
         upb_Arena_Free(arena);
         return undefined;
     }
+    
     if (buffer != nullptr) {
         if (memcpy_s(buffer, encodedSize, encodedData, encodedSize) != EOK) {
             upb_Arena_Free(arena);
             return undefined;
         }
     }
+    
     upb_Arena_Free(arena);
     return result;
 }
 
 /**
- * Decodes a Protobuf-encoded ArrayBuffer into a object.
- * @param env
- * @param info
- * @return
+ * @brief Decodes a Protobuf-encoded ArrayBuffer into a JavaScript object
+ * 
+ * Converts a Protobuf-encoded ArrayBuffer back to a JavaScript object using the specified namespace.
+ * The function validates the input, decodes the message structure, and converts it to JS format.
+ * 
+ * @param env NAPI environment pointer
+ * @param info NAPI callback info containing the ArrayBuffer to decode and the namespace
+ * @return napi_value JavaScript object representing the decoded Protobuf message, or undefined on failure
  */
-napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
+napi_value Decode(napi_env env, napi_callback_info info)
 {
     napi_value res;
     napi_get_undefined(env, &res);
@@ -182,11 +209,10 @@ napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     napi_value binVal = args[0];
-
     std::string namespace_str;
     napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
-    if(status != napi_ok){
-        pb_error::PBErrorHandle(env, status,"can not get namespace");
+    if (status != napi_ok) {
+        pb_error::PBErrorHandle(env, status, "cannot get namespace");
         return res;
     }
 
@@ -201,11 +227,9 @@ napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
 
     void* buffer = nullptr;
     size_t buffer_size = 0;
-    napi_get_arraybuffer_info(env, binVal, &buffer, &buffer_size);
-
     status = turbo_trans::napi_util::GetArrayBuffer(env, binVal, &buffer, &buffer_size);
     if (status != napi_ok) {
-        pb_error::PBErrorHandle(env, status, "can not get array into");
+        pb_error::PBErrorHandle(env, status, "cannot get array buffer");
         return res;
     }
 
@@ -232,3 +256,5 @@ napi_value protobuf_upb::Decode(napi_env env, napi_callback_info info)
     upb_Arena_Free(arena);
     return result;
 }
+
+} // namespace protobuf_upb
