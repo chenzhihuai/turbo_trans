@@ -418,4 +418,20 @@ export interface TJSONOptions {
    * @default An empty serializers module
    */
   serializersModule?: SerializersModule;
+
+  /**
+   * When set to `true`, a warning level log message will be logged
+   * when implicit conversion to `number` type occurs during deserialization.
+   *
+   * The warning is triggered under the following conditions:
+   * 1. The `verifyDecodingType` option is enabled.
+   * 2. A `number` type property encounters values of `bigint` or `string` type,
+   * which are implicitly converted to `number` type.
+   *
+   * Notes:
+   * - This option only affects deserialization.
+   *
+   * @default false
+   */
+  enableNumberImplicitConversionWarning?: boolean;
 }
