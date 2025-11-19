@@ -17,7 +17,9 @@ import { describe, expect, it, TestType } from '@ohos/hypium';
 import { json } from '@hadss/turbo-trans-json';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
-import { CustomGeo, LargeData, loadSharedRawFileToString, MediumItem, SmallData, X0 } from 'performancetestsharedstuff';
+import { CustomGeo, LargeData, loadSharedRawFileToString, MediumItem,
+  PerfTestRounds,
+  SmallData, X0 } from 'performancetestsharedstuff';
 import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 /**
@@ -39,9 +41,10 @@ function PrintOnePerformanceResult(funcName: string, dataName: string, res: Arra
 export default function PerformanceTestWithVerifyDecodingType() {
   describe('PerformanceTestWithVerifyDecodingType', () => {
 
-    const hmjson = json({ verifyDecodingType: true });
+    const hmjson = json({ verifyEncodingType: true, verifyDecodingType: true });
 
     it('checkVerifyDecodingType', 0, () => {
+      expect(hmjson.options.verifyEncodingType).assertEqual(true);
       expect(hmjson.options.verifyDecodingType).assertEqual(true);
     });
 
@@ -49,7 +52,7 @@ export default function PerformanceTestWithVerifyDecodingType() {
       waitForGC();
 
       const fileName = 'small.json';
-      const round = 1000;
+      const round = PerfTestRounds.SMALL;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let smallRes: Array<Number> = new Array();
 
@@ -94,7 +97,7 @@ export default function PerformanceTestWithVerifyDecodingType() {
       waitForGC();
 
       const fileName = 'github_events.json';
-      const round = 100;
+      const round = PerfTestRounds.MEDIUM;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let mediumRes: Array<Number> = new Array();
 
@@ -155,7 +158,7 @@ export default function PerformanceTestWithVerifyDecodingType() {
       waitForGC();
 
       const fileName = 'twitter.json';
-      const round = 10;
+      const round = PerfTestRounds.LARGE;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let largeRes: Array<Number> = new Array();
 
@@ -272,7 +275,7 @@ export default function PerformanceTestWithVerifyDecodingType() {
       waitForGC();
 
       const fileName = 'huge.json';
-      const round = 5;
+      const round = PerfTestRounds.HUGE;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let hugeRes: Array<Number> = new Array();
 
@@ -301,7 +304,7 @@ export default function PerformanceTestWithVerifyDecodingType() {
       waitForGC();
 
       const fileName = 'china.json';
-      const round = 5;
+      const round = PerfTestRounds.CHINA;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let chinaRes: Array<Number> = new Array();
 
@@ -343,7 +346,7 @@ export default function PerformanceTestWithVerifyDecodingType() {
       waitForGC();
 
       const fileName = 'russia.json';
-      const round = 5;
+      const round = PerfTestRounds.RUSSIA;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
       let russiaRes: Array<Number> = new Array();
 

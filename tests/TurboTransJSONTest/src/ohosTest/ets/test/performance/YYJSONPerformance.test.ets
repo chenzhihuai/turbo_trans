@@ -17,7 +17,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestT
 import { parse, stringify } from '@hadss/turbo-trans-json/src/main/ets/napi/Index';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
-import { loadSharedRawFileToString } from 'performancetestsharedstuff';
+import { loadSharedRawFileToString, PerfTestRounds } from 'performancetestsharedstuff';
 import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 /**
@@ -75,7 +75,7 @@ export default function YYJSONPerformanceTest() {
     it('SmallPerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let SmallRound = 1000;
+      let SmallRound = PerfTestRounds.SMALL;
       const filename = 'small.json';
       let data: string;
       let esObj: ESObject;
@@ -109,7 +109,7 @@ export default function YYJSONPerformanceTest() {
     it('MediumPerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let MediumRound = 100;
+      let MediumRound = PerfTestRounds.MEDIUM;
       const filename = 'github_events.json';
       let data: string;
       let esObj: ESObject;
@@ -144,7 +144,7 @@ export default function YYJSONPerformanceTest() {
     it('LargePerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let LargeRound = 10;
+      let LargeRound = PerfTestRounds.LARGE;
       const filename = 'twitter.json';
       let data: string;
       let esObj: ESObject;
@@ -179,7 +179,7 @@ export default function YYJSONPerformanceTest() {
     it('HugePerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let HugeRound = 5;
+      let HugeRound = PerfTestRounds.HUGE;
       const filename = 'huge.json';
       let data: string;
       let esObj: ESObject;
@@ -213,7 +213,7 @@ export default function YYJSONPerformanceTest() {
     it('ChinaPerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let ChinaRound = 5;
+      let ChinaRound = PerfTestRounds.CHINA;
       const filename = 'china.json';
       let data: string;
       let esObj: ESObject;
@@ -250,7 +250,7 @@ export default function YYJSONPerformanceTest() {
     it('RussiaPerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let RussiaRound = 5;
+      let RussiaRound = PerfTestRounds.RUSSIA;
       const filename = 'russia.json';
       let data: string;
       let esObj: ESObject;

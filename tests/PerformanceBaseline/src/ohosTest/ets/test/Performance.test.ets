@@ -26,6 +26,7 @@ import {
   GitHubTransformer,
   GSocProject,
   HugeTransformer,
+  PerfTestRounds,
   SmallTransformer,
   TwitterData,
   TwitterTransformer
@@ -101,7 +102,7 @@ export default function PerformanceTest() {
     it('SmallPerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let SmallRound = 1000;
+      let SmallRound = PerfTestRounds.SMALL;
       const filename = 'small.json';
       let data: string;
       let esObj: ESObject;
@@ -167,7 +168,7 @@ export default function PerformanceTest() {
     it('SmallPerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let SmallRound = 1000;
+      let SmallRound = PerfTestRounds.SMALL;
       const filename = 'small.json';
       let data: string;
       let small: ClassTransSmall;
@@ -196,7 +197,7 @@ export default function PerformanceTest() {
     it('MediumPerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let MediumRound = 100;
+      let MediumRound = PerfTestRounds.MEDIUM;
       const filename = 'github_events.json';
       let data: string;
       let esObj: ESObject;
@@ -264,7 +265,7 @@ export default function PerformanceTest() {
     it('MediumPerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let MediumRound = 100;
+      let MediumRound = PerfTestRounds.MEDIUM;
       const filename = 'github_events.json';
       let data: string;
       let gitHubEvents: GitHubEvent[];
@@ -295,7 +296,7 @@ export default function PerformanceTest() {
     it('LargePerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let LargeRound = 10;
+      let LargeRound = PerfTestRounds.LARGE;
       const filename = 'twitter.json';
       let data: string;
       let esObj: ESObject;
@@ -363,7 +364,7 @@ export default function PerformanceTest() {
     it('LargePerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let LargeRound = 10;
+      let LargeRound = PerfTestRounds.LARGE;
       const filename = 'twitter.json';
       let data: string;
       let twitterData: TwitterData;
@@ -393,7 +394,7 @@ export default function PerformanceTest() {
     it('HugePerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let HugeRound = 5;
+      let HugeRound = PerfTestRounds.HUGE;
       const filename = 'huge.json';
       let data: string;
       let esObj: ESObject;
@@ -459,7 +460,7 @@ export default function PerformanceTest() {
     it('HugePerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let HugeRound = 5;
+      let HugeRound = PerfTestRounds.HUGE;
       const filename = 'huge.json';
       let data: string;
       let gSocData: GSocProject[];
@@ -488,7 +489,7 @@ export default function PerformanceTest() {
     it('ChinaPerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let ChinaRound: number = 5;
+      let ChinaRound: number = PerfTestRounds.CHINA;
       const filename = 'china.json';
       let data: string;
       let esObj: ESObject;
@@ -560,7 +561,7 @@ export default function PerformanceTest() {
     it('ChinaPerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let ChinaRound: number = 5;
+      let ChinaRound: number = PerfTestRounds.CHINA;
       const filename = 'china.json';
       let data: string;
       let customGeo: ClassTransCustomGeo;
@@ -592,7 +593,7 @@ export default function PerformanceTest() {
     it('RussiaPerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let RussiaRound: number = 5;
+      let RussiaRound: number = PerfTestRounds.RUSSIA;
       const filename = 'russia.json';
       let data: string;
       let esObj: ESObject;
@@ -664,7 +665,7 @@ export default function PerformanceTest() {
     it('RussiaPerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let RussiaRound: number = 5;
+      let RussiaRound: number = PerfTestRounds.RUSSIA;
       const filename = 'russia.json';
       let data: string;
       let customGeo: ClassTransCustomGeo;

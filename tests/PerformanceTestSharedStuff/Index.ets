@@ -19,6 +19,8 @@ export { SerializationTool } from './src/main/ets/model/SerializationTool';
 
 export { loadSharedRawFileToString, loadSharedRawFileToArrayBuffer } from './src/main/ets/util/DataLoaderUtil';
 
+export { PerfTestRounds } from './src/main/ets/model/PerfTestRounds';
+
 /* ======== small@TurboTrans start ======== */
 
 export { SmallData } from 'performancetestsharedstuff/ets/model/turbotrans/small/SmallData';
