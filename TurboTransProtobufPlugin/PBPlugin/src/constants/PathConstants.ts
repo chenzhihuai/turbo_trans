@@ -23,7 +23,7 @@ const exeExtension = platform === 'win32' ? '.exe' : '';
 
 // 根据平台决定执行文件目录
 let exeDir = path.resolve(__dirname, '../../../bin');
-let srcDir = path.resolve(__dirname, '../../../include/google/protobuf');
+let srcDir = path.resolve(__dirname, '../../../include');
 if (platform === 'win32') {
   const targetDir = '.hvigor/cache/include';
   const protocSource = path.join(exeDir, `protoc${exeExtension}`);
@@ -32,7 +32,7 @@ if (platform === 'win32') {
   const pluginTarget = path.join(targetDir, `protoc-gen-ArkTSPlugin${exeExtension}`);
 
   const targetSrc = '.hvigor/cache/include/google/protobuf';
-  const srcSource = path.join(srcDir, 'any.proto');
+  const srcSource = path.join(srcDir, 'google/protobuf/any.proto');
   const srcTarget = path.join(targetSrc, 'any.proto');
 
   // 确保目标目录存在

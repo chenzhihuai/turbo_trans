@@ -23,6 +23,7 @@ import RepeatedTest from './plugin/repeated.test';
 import RequiredTest from './plugin/required.test';
 import SingularTest from './plugin/singular.test';
 
+// defaultPatternAndNoSendable
 import EnumTestPb2ProtobufTest from './pbjstest/enum_test_pb2.test';
 import EnumTestPb3ProtobufTest from './pbjstest/enum_test_pb3.test';
 import MapTestPb3ProtobufTest from './pbjstest/map_test_pb3.test';
@@ -30,8 +31,15 @@ import MapEncodeTestPb3ProtobufTest from './pbjstest/mapEncode_test_pb3.test';
 import OneofTestPb3ProtobufTest from './pbjstest/oneof_test_pb3.test';
 import SimpleTestPb2ProtobufTest from './pbjstest/simple_test_pb2.test';
 import SimpleTestPb3ProtobufTest from './pbjstest/simple_test_pb3.test';
+import AnyTestProtobufTest from './pbjstest/any.test';
+
+//camelCaseAndNoSendable
+import SimpleTestPb2camelCase from './pbjstest/camelCaseAndNoSendable/simple_test_pb2.test'
 
 import AllTypesPerformanceTest from './performance/AllTypes.test';
+
+//defaultPatternAndSendable
+import SimpleTestPb2Sendable from './pbjstest/defaultPatternAndSendable/simple_test_pb2.test';
 
 import CppMapTestPb3ProtobufTest from './cpptest/map_test_pb3.test';
 import CppEnumTestPb2ProtobufTest from './cpptest/enum_test_pb2.test';
@@ -39,6 +47,8 @@ import CppSimpleTestPb2ProtobufTest from './cpptest/simple_test_pb2.test';
 import CppEnumTestPb3ProtobufTest from './cpptest/enum_test_pb3.test';
 import CppOneofTestPb3ProtobufTest from './cpptest/oneof_test_pb3.test';
 import CppSimpleTestPb3ProtobufTest from './cpptest/simple_test_pb3.test';
+import CppAnyTestProtobufTest from './cpptest/any.test';
+
 import javaEnumTestPb2ProtobufTest from './javatest/enum_test_pb2.test';
 import javaEnumTestPb3ProtobufTest from './javatest/enum_test_pb3.test';
 import javaOneofTestPb3ProtobufTest from './javatest/oneof_test_pb3.test';
@@ -66,16 +76,25 @@ export default function testsuite() {
   SimpleTestPb3ProtobufTest();
   AllTypesPerformanceTest();
   BigdataPerformanceTest();
+  AnyTestProtobufTest();
+
+  SimpleTestPb2camelCase();
+
+  SimpleTestPb2Sendable();
+
   CppEnumTestPb2ProtobufTest();
   CppSimpleTestPb2ProtobufTest();
   CppEnumTestPb3ProtobufTest();
   CppOneofTestPb3ProtobufTest();
   CppSimpleTestPb3ProtobufTest();
+  CppAnyTestProtobufTest();
   CppMapTestPb3ProtobufTest();
+
   javaEnumTestPb2ProtobufTest();
   javaEnumTestPb3ProtobufTest();
   javaMapTestPb3ProtobufTest();
   javaOneofTestPb3ProtobufTest();
   javaSimpleTestPb2ProtobufTest();
   javaSimpleTestPb3ProtobufTest();
+
 }

@@ -39,7 +39,7 @@ class PBExecuteController {
           }
           try {
             await new Promise<void>((resolve, reject) => {
-              exec(cmdStr, (error, stdout, stderr) => {
+              exec(cmdStr, { encoding: 'utf8' }, (error, stdout, stderr) => {
                 if (error) {
                   if (!/Error\s*600\d/.test(stderr)) {
                     stderr = 'Error Code 6020: ' + stderr;

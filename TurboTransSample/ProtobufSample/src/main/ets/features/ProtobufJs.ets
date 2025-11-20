@@ -149,72 +149,58 @@ export default struct protobufJs {
     message.optionalInt32 = 167;
     message.repeatedInt32 = [12, 7, 29, 18, 34];
 
-    // 64位有符号整数 (支持 number 和 bigint)
     message.singularInt64 = 2847;
     message.optionalInt64 = 592390071992547;
     message.repeatedInt64 = [9007199254740991, 9007199254740992, 9007199254740993];
 
-    // 32位无符号整数
     message.singularUint32 = 445;
     message.optionalUint32 = 278;
     message.repeatedUint32 = [87, 156, 93];
 
-    // 64位无符号整数
     message.singularUint64 = 7456;
     message.optionalUint64 = 3812;
     message.repeatedUint64 = [9007199254740911, 9007199254740922, 9007199254740933];
 
-    // 有符号整数 (变长编码)
     message.singularSint32 = -156;
     message.optionalSint32 = -89;
     message.repeatedSint32 = [-43, -127, -71];
 
-    // 64位有符号整数 (变长编码)
     message.singularSint64 = -3487;
     message.optionalSint64 = -5926;
     message.repeatedSint64 = [-9007199254740941, -9007199254740942, -9007199254740943];
 
-    // 32位固定长度整数
     message.singularFixed32 = 789123;
     message.optionalFixed32 = 234567;
     message.repeatedFixed32 = [456, 789, 234];
 
-    // 64位固定长度整数
     message.singularFixed64 = 987654321;
     message.optionalFixed64 = 123456789;
     message.repeatedFixed64 = [9007199254740991, 9007199254740992, 9007199254740993];
 
-    // 32位有符号固定长度整数
     message.singularSfixed32 = -456789;
     message.optionalSfixed32 = -234567;
     message.repeatedSfixed32 = [-678, -345, -912];
 
-    // 64位有符号固定长度整数
     message.singularSfixed64 = -876543219;
     message.optionalSfixed64 = -345678912;
     message.repeatedSfixed64 = [-9007199254740991, -9007199254740992, -9007199254740993];
 
-    // 浮点数
     message.singularFloat = 2.47;
     message.optionalFloat = 6.83;
     message.repeatedFloat = [4.7, 1.9, 8.2];
 
-    // 双精度浮点数
     message.singularDouble = 2.71894583792;
     message.optionalDouble = 1.41421356237;
     message.repeatedDouble = [9.876, 5.432, 1.789];
 
-    // 布尔值
     message.singularBool = false;
     message.optionalBool = true;
     message.repeatedBool = [false, true, false];
 
-    // 字符串
     message.singularString = "Welcome to AI World!";
     message.optionalString = "Random Text Data";
     message.repeatedString = ["python", "javascript", "typescript"];
 
-    // 字节数组
     message.singularBytes = new Uint8Array([0x4A, 0x61, 0x76, 0x61, 0x53]); // "JavaS" in bytes
     message.optionalBytes = new Uint8Array([45, 123, 89, 234, 67, 178, 0, 156]);
     message.repeatedBytes = [
@@ -265,7 +251,8 @@ export default struct protobufJs {
         }).height($r('app.float.vp_40'));
         Button('ProtoBuf序列化').onClick(() => {
           console.log("begin encode native");
-          this.res_simple = simple.simple_test_pb2.encode(this.messageSimple as simple.simple_test_pb2);
+          let simpleCls = simple.simple_test_pb2.create(this.messageSimple as simple.simple_test_pb2 );
+          this.res_simple = simple.simple_test_pb2.encode(simpleCls);
           console.log("end encode");
           let decoder = util.TextDecoder.create("utf-8");
           this.logString = decoder.decodeToString(new Uint8Array(this.res_simple));

@@ -34,6 +34,7 @@ export class PageRouteConstants {
   // ========== Protobuf基本类型路由 ==========
   static readonly PROTOBUF_BASIC_TYPE: string = 'protobufBasicType';
   static readonly PROTOBUF_COMPLEX_TYPE: string = 'protobufComplexType';
+  static readonly PROTOBUF_SENDABLE: string = 'protobufSendable';
   // ========== Protobuf高阶用法路由 ==========
   static readonly PROTOBUF_CPP: string = 'protobufCpp';
   static readonly PROTOBUF_JS: string = 'protobufJs';

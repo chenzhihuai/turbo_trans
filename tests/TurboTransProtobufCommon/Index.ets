@@ -41,8 +41,33 @@ export * as defaultPatternAndNoSendable_simple_test_pb3
 export * as defaultPatternAndNoSendable_bigdata
   from './protobufs/ArkTS/defaultPatternAndNoSendable/bigdata';
 
+
 export * as pbjs from './protobufs/pbjs/pbjs';
 
+export * as camelCaseAndNoSendable_any_test
+  from './protobufs/ArkTS/camelCaseAndNoSendable/any';
+
+// sendable
+
+
+export * as defaultPatternAndSendable_simple_test_pb3
+  from './protobufs/ArkTS/defaultPatternAndSendable/simple_test_pb3';
+
+export * as defaultPatternAndSendable_oneof_test_pb3
+  from './protobufs/ArkTS/defaultPatternAndSendable/oneof_test_pb3';
+
+export * as defaultPatternAndSendable_map_test_pb3
+  from './protobufs/ArkTS/defaultPatternAndSendable/map_test_pb3';
+
+export * as defaultPatternAndSendable_enum_test_pb2
+  from './protobufs/ArkTS/defaultPatternAndSendable/enum_test_pb2';
+
+// camelCase
 export * as camelCaseAndNoSendable_simple_test_pb2
   from './protobufs/ArkTS/camelCaseAndNoSendable/simple_test_pb2';
 
+export * as camelCaseAndSendable_simple_test_pb2
+  from './protobufs/ArkTS/camelCaseAndSendable/simple_test_pb2';
+
+export * as defaultPatternAndSendable_simple_test_pb2
+  from './protobufs/ArkTS/defaultPatternAndSendable/simple_test_pb2'

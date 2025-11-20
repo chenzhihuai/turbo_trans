@@ -153,6 +153,10 @@
       "value": "protobuf复杂数据类型"
     },
     {
+      "name": "protobuf_sendable",
+      "value": "protobuf sendable基本类型"
+    },
+    {
       "name": "protobuf_cpp",
       "value": "protobuf cpp序列化交互"
     },

@@ -221,7 +221,6 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
 
 }
 /** Properties of a map_test_pb3. */
-type ISendable = lang.ISendable;
 export interface Imap_test_pb3 extends ISendable {
   /** map_test_pb3 map_int32_int32. */
   map_int32_int32: collections.Map<number, number>;

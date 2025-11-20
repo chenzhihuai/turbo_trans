@@ -49,6 +49,10 @@ static napi_value Init(napi_env env, napi_value exports) {
          nullptr, napi_default, nullptr},
         {"getAllTypesByCount", nullptr, turbo_trans::protobuf_cpp::GetAllTypesByCount, nullptr, nullptr, nullptr,
          napi_default, nullptr},
+        {"GetAnyEncodeRes", nullptr, turbo_trans::protobuf_cpp::GetAnyEncodeRes, nullptr, nullptr, nullptr,
+        napi_default, nullptr},
+        {"GetAnyDecodeRes", nullptr, turbo_trans::protobuf_cpp::GetAnyDecodeRes, nullptr, nullptr, nullptr,
+        napi_default, nullptr},
         {"generateAllTypesBySize", nullptr, turbo_trans::protobuf_cpp::GenerateAllTypesBySize, nullptr, nullptr, nullptr,
          napi_default, nullptr},
     };

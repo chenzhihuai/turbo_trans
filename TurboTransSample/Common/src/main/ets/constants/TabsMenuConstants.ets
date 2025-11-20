@@ -119,6 +119,10 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.protobuf_decode'),
       pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_COMPLEX_TYPE }
+    },
+    {
+      title: $r('app.string.protobuf_sendable'),
+      pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_SENDABLE }
     }
   ];
   // ========== protobuf高级用法 ==========

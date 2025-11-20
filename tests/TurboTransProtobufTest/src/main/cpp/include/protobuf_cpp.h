@@ -41,6 +41,9 @@ napi_value GetSimpleTestPb2DecodeRes(napi_env env, napi_callback_info info);
 napi_value GetSimpleTestPb2EncodeRes(napi_env env, napi_callback_info info);
 napi_value GetAllTypesByCount(napi_env env, napi_callback_info info);
 napi_value GenerateAllTypesBySize(napi_env env, napi_callback_info info);
+napi_value GetAnyDecodeRes(napi_env env, napi_callback_info info);
+napi_value GetAnyEncodeRes(napi_env env, napi_callback_info info);
+napi_value GetAllTypesBySize(napi_env env, napi_callback_info info);
 
 } // namespace protobuf_cpp
 

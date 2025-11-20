@@ -192,7 +192,6 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
 
 }
 /** Properties of a oneof_test_pb3. */
-type ISendable = lang.ISendable;
 export interface Ioneof_test_pb3 extends ISendable {
   /** oneof_test_pb3 string_int32_0. */
   string_int32_0?: string | undefined;
