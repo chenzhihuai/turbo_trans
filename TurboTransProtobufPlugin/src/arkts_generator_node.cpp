@@ -365,7 +365,6 @@ std::string PbInterfaceNode::GetTreeNodeStr()
         }
     }
     if (sendable_) {
-        ss << GetSpaceStr() << "type ISendable = lang.ISendable;\n";
         ss << GetSpaceStr() << "export interface " << name_ << " extends ISendable {\n";
     } else {
         ss << GetSpaceStr() << "export interface " << name_ << " {\n";

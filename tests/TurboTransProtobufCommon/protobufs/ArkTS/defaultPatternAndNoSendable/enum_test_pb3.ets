@@ -13,61 +13,40 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CrsEChNlbnVtX3Rlc3RfcGIzLnByb3RvIrQDCg1lbnVtX3Rlc3RfcGIzEkcKFXNpbmd1bGFyX2ludGVnZXJfZW51bRgBIAEoDjIT" +
+        "CtsEChNlbnVtX3Rlc3RfcGIzLnByb3RvIrQDCg1lbnVtX3Rlc3RfcGIzEkcKFXNpbmd1bGFyX2ludGVnZXJfZW51bRgBIAEoDjIT" +
         "LmVudW1fdGVzdF9wYjNfZW51bVITc2luZ3VsYXJJbnRlZ2VyRW51bRJMChVvcHRpb25hbF9pbnRlZ2VyX2VudW0YAiABKA4yEy5l" +
         "bnVtX3Rlc3RfcGIzX2VudW1IAFITb3B0aW9uYWxJbnRlZ2VyRW51bYgBARJHChVyZXBlYXRlZF9pbnRlZ2VyX2VudW0YAyADKA4y" +
         "Ey5lbnVtX3Rlc3RfcGIzX2VudW1SE3JlcGVhdGVkSW50ZWdlckVudW0SOQoLaW5uZXJfZW51bV8YBCABKA4yGS5lbnVtX3Rlc3Rf" +
         "cGIzLmlubmVyX2VudW1SCWlubmVyRW51bSJuCgppbm5lcl9lbnVtEhYKEmlubmVyX2VudW1fVU5LTk9XThAAEhUKEWlubmVyX2Vu" +
         "dW1fQUNUSVZFEAESFwoTaW5uZXJfZW51bV9JTkFDVElWRRACEhgKFGlubmVyX2VudW1fSU5BQ1RJVkUyEANCGAoWX29wdGlvbmFs" +
         "X2ludGVnZXJfZW51bSplChJlbnVtX3Rlc3RfcGIzX2VudW0SGQoVRU5VTV9URVNUX1BCM19VTktOT1dOEAASGAoURU5VTV9URVNU" +
-        "X1BCM19BQ1RJVkUQARIaChZFTlVNX1RFU1RfUEIzX0lOQUNUSVZFEAJiBnByb3RvMw==";
+        "X1BCM19BQ1RJVkUQARIaChZFTlVNX1RFU1RfUEIzX0lOQUNUSVZFEAJCHgocY29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1ZmIG" +
+        "cHJvdG8z";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bEnumTestPb3OptionFlag: boolean = false;
+export function addEnumTestPb3Option() {
+  if(bEnumTestPb3OptionFlag) {
+    return;
   }
-
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
-  }
-
-  const options = [
-    new MessageOption(
-      'enum_test_pb3',
-      () => {
-        return new enum_test_pb3();
-      },
-      new GeneratorOption(
-        false,
-        ['singular_integer_enum', 'optional_integer_enum', 'repeated_integer_enum', 'inner_enum_'],
-        ['_singular_integer_enum', '_optional_integer_enum', '_repeated_integer_enum', '_inner_enum_']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'enum_test_pb3',
+    () => {
+      return new enum_test_pb3();
+    },
+    new GeneratorOption(
+      false,
+      ['singular_integer_enum', 'optional_integer_enum', 'repeated_integer_enum', 'inner_enum_'],
+      ['_singular_integer_enum', '_optional_integer_enum', '_repeated_integer_enum', '_inner_enum_']
+    )
+  );
+  bEnumTestPb3OptionFlag = addFileOption([option]);
 }
 
 /** enum_test_pb3_enum enum. */
@@ -217,6 +196,7 @@ export class enum_test_pb3 implements Ienum_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Ienum_test_pb3): ArrayBuffer | undefined {
+    addEnumTestPb3Option();
     return encode(message, "enum_test_pb3");
   }
 
@@ -227,6 +207,7 @@ export class enum_test_pb3 implements Ienum_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): enum_test_pb3 | undefined {
+    addEnumTestPb3Option();
     return decode(buffer, "enum_test_pb3") as enum_test_pb3;
   }
 

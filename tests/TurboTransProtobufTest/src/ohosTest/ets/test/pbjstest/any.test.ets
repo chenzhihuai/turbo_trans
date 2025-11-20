@@ -64,7 +64,7 @@ export default function AnyTestProtobufTest() {
 
       // 步骤1：pbjs序列化二进制
       let expectedAny = new pbjs.google.protobuf.Any();
-      expectedAny.typeUrl = '123'
+      expectedAny.type_url = '123'
       expectedAny.value = new Uint8Array([0x34, 0x33]);
 
       let fileData: Uint8Array = pbjs.google.protobuf.Any.encode(expectedAny).finish();
@@ -89,7 +89,7 @@ export default function AnyTestProtobufTest() {
       console.log('=== 开始数据比较 ===');
 
       console.log('开始比较 string 类型字段...');
-      expect(deserializedAny.typeUrl).assertEqual(expectedAny.typeUrl);
+      expect(deserializedAny.typeUrl).assertEqual(expectedAny.type_url);
 
       console.log('开始比较 bytes 类型字段...');
       const deserializedBytes = deserializedAny.value as Uint8Array;
@@ -106,7 +106,7 @@ export default function AnyTestProtobufTest() {
     it('AnySerializeToBinaryTest', 0, () => {
 
       let expectedAny = new pbjs.google.protobuf.Any();
-      expectedAny.typeUrl = '123'
+      expectedAny.type_url = '123'
       expectedAny.value = new Uint8Array([0x34, 0x33]);
       console.log('测试数据创建完成');
 

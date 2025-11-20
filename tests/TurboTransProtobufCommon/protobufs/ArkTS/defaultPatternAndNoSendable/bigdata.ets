@@ -13,6 +13,7 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
@@ -35,134 +36,175 @@ if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bComexampleRespOptionFlag: boolean = false;
+export function addComexampleRespOption() {
+  if(bComexampleRespOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'com.example.Resp',
+    () => {
+      return new com.example.Resp();
+    },
+    new GeneratorOption(
+      false,
+      ['a', 'b', 'c', 'd'],
+      ['_a', '_b', '_c', '_d']
+    )
+  );
+  bComexampleRespOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bComexampleInfoListOptionFlag: boolean = false;
+export function addComexampleInfoListOption() {
+  if(bComexampleInfoListOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'com.example.InfoList',
+    () => {
+      return new com.example.InfoList();
+    },
+    new GeneratorOption(
+      false,
+      ['a'],
+      ['a']
+    )
+  );
+  bComexampleInfoListOptionFlag = addFileOption([option]);
+}
 
-  const options = [
-    new MessageOption(
-      'com.example.Resp',
-      () => {
-        return new com.example.Resp();
-      },
-      new GeneratorOption(
-        false,
-        ['a', 'b', 'c', 'd'],
-        ['_a', '_b', '_c', '_d']
-      )
-    ),
-    new MessageOption(
-      'com.example.InfoList',
-      () => {
-        return new com.example.InfoList();
-      },
-      new GeneratorOption(
-        false,
-        ['a'],
-        ['a']
-      )
-    ),
-    new MessageOption(
-      'com.example.Info',
-      () => {
-        return new com.example.Info();
-      },
-      new GeneratorOption(
-        false,
-        ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o'],
-        ['_a', '_b', '_c', '_d', '_e', '_f', '_g', '_h', '_i', '_j', '_k', '_l', '_m', '_n', '_o']
-      )
-    ),
-    new MessageOption(
-      'com.example.TList',
-      () => {
-        return new com.example.TList();
-      },
-      new GeneratorOption(
-        false,
-        ['items'],
-        ['items']
-      )
-    ),
-    new MessageOption(
-      'com.example.TInfo',
-      () => {
-        return new com.example.TInfo();
-      },
-      new GeneratorOption(
-        false,
-        ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o'],
-        ['_a', '_b', '_c', 'd', '_e', '_f', '_g', '_h', '_i', 'j', '_k', '_l', '_m', '_n', '_o']
-      )
-    ),
-    new MessageOption(
-      'com.example.LId',
-      () => {
-        return new com.example.LId();
-      },
-      new GeneratorOption(
-        false,
-        ['a', 'b', 'c', 'd', 'e'],
-        ['_a', '_b', '_c', '_d', '_e']
-      )
-    ),
-    new MessageOption(
-      'com.example.TStatus',
-      () => {
-        return new com.example.TStatus();
-      },
-      new GeneratorOption(
-        false,
-        ['a', 'b'],
-        ['_a', '_b']
-      )
-    ),
-    new MessageOption(
-      'com.example.SInfo',
-      () => {
-        return new com.example.SInfo();
-      },
-      new GeneratorOption(
-        false,
-        ['a', 'b', 'c', 'd', 'e', 'f'],
-        ['_a', '_b', '_c', '_d', '_e', '_f']
-      )
-    ),
-    new MessageOption(
-      'com.example.FSource',
-      () => {
-        return new com.example.FSource();
-      },
-      new GeneratorOption(
-        false,
-        ['a', 'b'],
-        ['_a', '_b']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+let bComexampleInfoOptionFlag: boolean = false;
+export function addComexampleInfoOption() {
+  if(bComexampleInfoOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'com.example.Info',
+    () => {
+      return new com.example.Info();
+    },
+    new GeneratorOption(
+      false,
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o'],
+      ['_a', '_b', '_c', '_d', '_e', '_f', '_g', '_h', '_i', '_j', '_k', '_l', '_m', '_n', '_o']
+    )
+  );
+  bComexampleInfoOptionFlag = addFileOption([option]);
+}
+
+let bComexampleTListOptionFlag: boolean = false;
+export function addComexampleTListOption() {
+  if(bComexampleTListOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'com.example.TList',
+    () => {
+      return new com.example.TList();
+    },
+    new GeneratorOption(
+      false,
+      ['items'],
+      ['items']
+    )
+  );
+  bComexampleTListOptionFlag = addFileOption([option]);
+}
+
+let bComexampleTInfoOptionFlag: boolean = false;
+export function addComexampleTInfoOption() {
+  if(bComexampleTInfoOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'com.example.TInfo',
+    () => {
+      return new com.example.TInfo();
+    },
+    new GeneratorOption(
+      false,
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o'],
+      ['_a', '_b', '_c', 'd', '_e', '_f', '_g', '_h', '_i', 'j', '_k', '_l', '_m', '_n', '_o']
+    )
+  );
+  bComexampleTInfoOptionFlag = addFileOption([option]);
+}
+
+let bComexampleLIdOptionFlag: boolean = false;
+export function addComexampleLIdOption() {
+  if(bComexampleLIdOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'com.example.LId',
+    () => {
+      return new com.example.LId();
+    },
+    new GeneratorOption(
+      false,
+      ['a', 'b', 'c', 'd', 'e'],
+      ['_a', '_b', '_c', '_d', '_e']
+    )
+  );
+  bComexampleLIdOptionFlag = addFileOption([option]);
+}
+
+let bComexampleTStatusOptionFlag: boolean = false;
+export function addComexampleTStatusOption() {
+  if(bComexampleTStatusOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'com.example.TStatus',
+    () => {
+      return new com.example.TStatus();
+    },
+    new GeneratorOption(
+      false,
+      ['a', 'b'],
+      ['_a', '_b']
+    )
+  );
+  bComexampleTStatusOptionFlag = addFileOption([option]);
+}
+
+let bComexampleSInfoOptionFlag: boolean = false;
+export function addComexampleSInfoOption() {
+  if(bComexampleSInfoOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'com.example.SInfo',
+    () => {
+      return new com.example.SInfo();
+    },
+    new GeneratorOption(
+      false,
+      ['a', 'b', 'c', 'd', 'e', 'f'],
+      ['_a', '_b', '_c', '_d', '_e', '_f']
+    )
+  );
+  bComexampleSInfoOptionFlag = addFileOption([option]);
+}
+
+let bComexampleFSourceOptionFlag: boolean = false;
+export function addComexampleFSourceOption() {
+  if(bComexampleFSourceOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'com.example.FSource',
+    () => {
+      return new com.example.FSource();
+    },
+    new GeneratorOption(
+      false,
+      ['a', 'b'],
+      ['_a', '_b']
+    )
+  );
+  bComexampleFSourceOptionFlag = addFileOption([option]);
 }
 
 /** Namespace com. */
@@ -317,6 +359,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: IResp): ArrayBuffer | undefined {
+        addComexampleRespOption();
         return encode(message, "com.example.Resp");
       }
 
@@ -327,6 +370,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): Resp | undefined {
+        addComexampleRespOption();
         return decode(buffer, "com.example.Resp") as Resp;
       }
 
@@ -450,6 +494,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: IInfoList): ArrayBuffer | undefined {
+        addComexampleInfoListOption();
         return encode(message, "com.example.InfoList");
       }
 
@@ -460,6 +505,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): InfoList | undefined {
+        addComexampleInfoListOption();
         return decode(buffer, "com.example.InfoList") as InfoList;
       }
 
@@ -988,6 +1034,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: IInfo): ArrayBuffer | undefined {
+        addComexampleInfoOption();
         return encode(message, "com.example.Info");
       }
 
@@ -998,6 +1045,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): Info | undefined {
+        addComexampleInfoOption();
         return decode(buffer, "com.example.Info") as Info;
       }
 
@@ -1232,6 +1280,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: ITList): ArrayBuffer | undefined {
+        addComexampleTListOption();
         return encode(message, "com.example.TList");
       }
 
@@ -1242,6 +1291,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): TList | undefined {
+        addComexampleTListOption();
         return decode(buffer, "com.example.TList") as TList;
       }
 
@@ -1722,6 +1772,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: ITInfo): ArrayBuffer | undefined {
+        addComexampleTInfoOption();
         return encode(message, "com.example.TInfo");
       }
 
@@ -1732,6 +1783,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): TInfo | undefined {
+        addComexampleTInfoOption();
         return decode(buffer, "com.example.TInfo") as TInfo;
       }
 
@@ -2117,6 +2169,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: ILId): ArrayBuffer | undefined {
+        addComexampleLIdOption();
         return encode(message, "com.example.LId");
       }
 
@@ -2127,6 +2180,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): LId | undefined {
+        addComexampleLIdOption();
         return decode(buffer, "com.example.LId") as LId;
       }
 
@@ -2312,6 +2366,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: ITStatus): ArrayBuffer | undefined {
+        addComexampleTStatusOption();
         return encode(message, "com.example.TStatus");
       }
 
@@ -2322,6 +2377,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): TStatus | undefined {
+        addComexampleTStatusOption();
         return decode(buffer, "com.example.TStatus") as TStatus;
       }
 
@@ -2593,6 +2649,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: ISInfo): ArrayBuffer | undefined {
+        addComexampleSInfoOption();
         return encode(message, "com.example.SInfo");
       }
 
@@ -2603,6 +2660,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): SInfo | undefined {
+        addComexampleSInfoOption();
         return decode(buffer, "com.example.SInfo") as SInfo;
       }
 
@@ -2798,6 +2856,7 @@ export namespace com {
        * @throws {Error} if encode error
        */
       public static encode(message: IFSource): ArrayBuffer | undefined {
+        addComexampleFSourceOption();
         return encode(message, "com.example.FSource");
       }
 
@@ -2808,6 +2867,7 @@ export namespace com {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): FSource | undefined {
+        addComexampleFSourceOption();
         return decode(buffer, "com.example.FSource") as FSource;
       }
 

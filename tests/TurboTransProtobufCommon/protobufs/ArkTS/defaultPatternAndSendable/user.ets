@@ -14,60 +14,39 @@
 
 import { collections, lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
+type ISendable = lang.ISendable
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "Cs8DCgp1c2VyLnByb3RvEglwa2cxLnBrZzIi1AIKBHVzZXISOwoab3B0aW9uYWxfc3RyaW5nX25vX2RlZmF1bHQYASABKAlSF29w" +
+        "Cu8DCgp1c2VyLnByb3RvEglwa2cxLnBrZzIi1AIKBHVzZXISOwoab3B0aW9uYWxfc3RyaW5nX25vX2RlZmF1bHQYASABKAlSF29w" +
         "dGlvbmFsU3RyaW5nTm9EZWZhdWx0EkYKF29wdGlvbmFsX3N0cmluZ19kZWZhdWx0GAIgASgJOg5kZWZhdWx0X3N0cmluZ1IVb3B0" +
         "aW9uYWxTdHJpbmdEZWZhdWx0EjsKGnJlcXVpcmVkX3N0cmluZ19ub19kZWZhdWx0GAMgAigJUhdyZXF1aXJlZFN0cmluZ05vRGVm" +
         "YXVsdBJGChdyZXF1aXJlZF9zdHJpbmdfZGVmYXVsdBgEIAIoCToOZGVmYXVsdF9zdHJpbmdSFXJlcXVpcmVkU3RyaW5nRGVmYXVs" +
         "dBI7ChpyZXBlYXRlZF9zdHJpbmdfbm9fZGVmYXVsdBgFIAMoCVIXcmVwZWF0ZWRTdHJpbmdOb0RlZmF1bHQqBQhkEMgBKi8KBlN0" +
         "YXR1cxILCgdVTktOT1dOEAASCgoGQUNUSVZFEAESDAoISU5BQ1RJVkUQAjouCgpleHRyYV9pbmZvEg8ucGtnMS5wa2cyLnVzZXIY" +
-        "ZSABKAlSCWV4dHJhSW5mbw==";
+        "ZSABKAlSCWV4dHJhSW5mb0IeChxjb20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVm";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bPkg1pkg2userOptionFlag: boolean = false;
+export function addPkg1pkg2userOption() {
+  if(bPkg1pkg2userOptionFlag) {
+    return;
   }
-
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
-  }
-
-  const options = [
-    new MessageOption(
-      'pkg1.pkg2.user',
-      () => {
-        return new pkg1.pkg2.user();
-      },
-      new GeneratorOption(
-        true,
-        ['optional_string_no_default', 'optional_string_default', 'required_string_no_default', 'required_string_default', 'repeated_string_no_default'],
-        ['_optional_string_no_default', '_optional_string_default', 'required_string_no_default', 'required_string_default', 'repeated_string_no_default']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'pkg1.pkg2.user',
+    () => {
+      return new pkg1.pkg2.user();
+    },
+    new GeneratorOption(
+      true,
+      ['optional_string_no_default', 'optional_string_default', 'required_string_no_default', 'required_string_default', 'repeated_string_no_default'],
+      ['_optional_string_no_default', '_optional_string_default', 'required_string_no_default', 'required_string_default', 'repeated_string_no_default']
+    )
+  );
+  bPkg1pkg2userOptionFlag = addFileOption([option]);
 }
 
 /** Namespace pkg1. */
@@ -82,7 +61,6 @@ export namespace pkg1 {
     }
 
     /** Properties of a user. */
-    type ISendable = lang.ISendable;
     export interface Iuser extends ISendable {
       /** user optional_string_no_default. */
       optional_string_no_default?: string | undefined;
@@ -204,6 +182,7 @@ export namespace pkg1 {
        * @throws {Error} if encode error
        */
       public static encode(message: Iuser): ArrayBuffer | undefined {
+        addPkg1pkg2userOption();
         return encode(message, "pkg1.pkg2.user");
       }
 
@@ -214,6 +193,7 @@ export namespace pkg1 {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): user | undefined {
+        addPkg1pkg2userOption();
         return decode(buffer, "pkg1.pkg2.user") as user;
       }
 

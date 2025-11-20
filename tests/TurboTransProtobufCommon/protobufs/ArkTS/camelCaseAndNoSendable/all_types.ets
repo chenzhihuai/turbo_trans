@@ -13,10 +13,11 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "Cp4PCg9hbGxfdHlwZXMucHJvdG8SD3Byb3RvX3BlcmZfdGVzdCKnBQoKTmVzdGVkSW5mbxIhCgxuZXN0ZWRfaW50MzIYASABKAVS" +
+        "Cr4PCg9hbGxfdHlwZXMucHJvdG8SD3Byb3RvX3BlcmZfdGVzdCKnBQoKTmVzdGVkSW5mbxIhCgxuZXN0ZWRfaW50MzIYASABKAVS" +
         "C25lc3RlZEludDMyEiEKDG5lc3RlZF9pbnQ2NBgCIAEoA1ILbmVzdGVkSW50NjQSIwoNbmVzdGVkX3VpbnQzMhgDIAEoDVIMbmVz" +
         "dGVkVWludDMyEiMKDW5lc3RlZF91aW50NjQYBCABKARSDG5lc3RlZFVpbnQ2NBIjCg1uZXN0ZWRfc2ludDMyGAUgASgRUgxuZXN0" +
         "ZWRTaW50MzISIwoNbmVzdGVkX3NpbnQ2NBgGIAEoElIMbmVzdGVkU2ludDY0EiUKDm5lc3RlZF9maXhlZDMyGAcgASgHUg1uZXN0" +
@@ -41,74 +42,67 @@ let DESC_BASE64: string =
         "SW50U3RyRW50cnkSEAoDa2V5GAEgASgFUgNrZXkSFAoFdmFsdWUYAiABKAlSBXZhbHVlOgI4ARpcChFNYXBTdHJOZXN0ZWRFbnRy" +
         "eRIQCgNrZXkYASABKAlSA2tleRIxCgV2YWx1ZRgCIAEoCzIbLnByb3RvX3BlcmZfdGVzdC5OZXN0ZWRJbmZvUgV2YWx1ZToCOAEi" +
         "QQoHRGF0YVNldBI2CgVpdGVtcxgBIAMoCzIgLnByb3RvX3BlcmZfdGVzdC5Ub3BMZXZlbE1lc3NhZ2VSBWl0ZW1zKk0KCERhdGFU" +
-        "eXBlEhAKDERBVEFfVU5LTk9XThAAEg0KCURBVEFfVVNFUhABEg4KCkRBVEFfT1JERVIQAhIQCgxEQVRBX1BST0RVQ1QQA2IGcHJv" +
-        "dG8z";
+        "eXBlEhAKDERBVEFfVU5LTk9XThAAEg0KCURBVEFfVVNFUhABEg4KCkRBVEFfT1JERVIQAhIQCgxEQVRBX1BST0RVQ1QQA0IeChxj" +
+        "b20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVmYgZwcm90bzM=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bProtoPerfTestNestedInfoOptionFlag: boolean = false;
+export function addProtoPerfTestNestedInfoOption() {
+  if(bProtoPerfTestNestedInfoOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'proto_perf_test.NestedInfo',
+    () => {
+      return new proto_perf_test.NestedInfo();
+    },
+    new GeneratorOption(
+      false,
+      ['nested_int32', 'nested_int64', 'nested_uint32', 'nested_uint64', 'nested_sint32', 'nested_sint64', 'nested_fixed32', 'nested_fixed64', 'nested_sfixed32', 'nested_sfixed64', 'nested_float', 'nested_double', 'nested_bool', 'nested_string', 'nested_bytes', 'nested_enum', 'nested_repeated_int32'],
+      ['nestedInt32', 'nestedInt64', 'nestedUint32', 'nestedUint64', 'nestedSint32', 'nestedSint64', 'nestedFixed32', 'nestedFixed64', 'nestedSfixed32', 'nestedSfixed64', 'nestedFloat', 'nestedDouble', 'nestedBool', 'nestedString', 'nestedBytes', '_nestedEnum', 'nestedRepeatedInt32']
+    )
+  );
+  bProtoPerfTestNestedInfoOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bProtoPerfTestTopLevelMessageOptionFlag: boolean = false;
+export function addProtoPerfTestTopLevelMessageOption() {
+  if(bProtoPerfTestTopLevelMessageOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'proto_perf_test.TopLevelMessage',
+    () => {
+      return new proto_perf_test.TopLevelMessage();
+    },
+    new GeneratorOption(
+      false,
+      ['int32_val', 'int64_val', 'uint32_val', 'uint64_val', 'sint32_val', 'sint64_val', 'fixed32_val', 'fixed64_val', 'sfixed32_val', 'sfixed64_val', 'float_val', 'double_val', 'bool_val', 'string_val', 'bytes_val', 'enum_val', 'nested_info', 'repeated_string', 'repeated_double', 'repeated_nested', 'map_int_str', 'map_str_nested'],
+      ['int32Val', 'int64Val', 'uint32Val', 'uint64Val', 'sint32Val', 'sint64Val', 'fixed32Val', 'fixed64Val', 'sfixed32Val', 'sfixed64Val', 'floatVal', 'doubleVal', 'boolVal', 'stringVal', 'bytesVal', '_enumVal', '_nestedInfo', 'repeatedString', 'repeatedDouble', 'repeatedNested', 'mapIntStr', 'mapStrNested']
+    )
+  );
+  bProtoPerfTestTopLevelMessageOptionFlag = addFileOption([option]);
+}
 
-  const options = [
-    new MessageOption(
-      'proto_perf_test.NestedInfo',
-      () => {
-        return new proto_perf_test.NestedInfo();
-      },
-      new GeneratorOption(
-        false,
-        ['nested_int32', 'nested_int64', 'nested_uint32', 'nested_uint64', 'nested_sint32', 'nested_sint64', 'nested_fixed32', 'nested_fixed64', 'nested_sfixed32', 'nested_sfixed64', 'nested_float', 'nested_double', 'nested_bool', 'nested_string', 'nested_bytes', 'nested_enum', 'nested_repeated_int32'],
-        ['nestedInt32', 'nestedInt64', 'nestedUint32', 'nestedUint64', 'nestedSint32', 'nestedSint64', 'nestedFixed32', 'nestedFixed64', 'nestedSfixed32', 'nestedSfixed64', 'nestedFloat', 'nestedDouble', 'nestedBool', 'nestedString', 'nestedBytes', '_nestedEnum', 'nestedRepeatedInt32']
-      )
-    ),
-    new MessageOption(
-      'proto_perf_test.TopLevelMessage',
-      () => {
-        return new proto_perf_test.TopLevelMessage();
-      },
-      new GeneratorOption(
-        false,
-        ['int32_val', 'int64_val', 'uint32_val', 'uint64_val', 'sint32_val', 'sint64_val', 'fixed32_val', 'fixed64_val', 'sfixed32_val', 'sfixed64_val', 'float_val', 'double_val', 'bool_val', 'string_val', 'bytes_val', 'enum_val', 'nested_info', 'repeated_string', 'repeated_double', 'repeated_nested', 'map_int_str', 'map_str_nested'],
-        ['int32Val', 'int64Val', 'uint32Val', 'uint64Val', 'sint32Val', 'sint64Val', 'fixed32Val', 'fixed64Val', 'sfixed32Val', 'sfixed64Val', 'floatVal', 'doubleVal', 'boolVal', 'stringVal', 'bytesVal', '_enumVal', '_nestedInfo', 'repeatedString', 'repeatedDouble', 'repeatedNested', 'mapIntStr', 'mapStrNested']
-      )
-    ),
-    new MessageOption(
-      'proto_perf_test.DataSet',
-      () => {
-        return new proto_perf_test.DataSet();
-      },
-      new GeneratorOption(
-        false,
-        ['items'],
-        ['items']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+let bProtoPerfTestDataSetOptionFlag: boolean = false;
+export function addProtoPerfTestDataSetOption() {
+  if(bProtoPerfTestDataSetOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'proto_perf_test.DataSet',
+    () => {
+      return new proto_perf_test.DataSet();
+    },
+    new GeneratorOption(
+      false,
+      ['items'],
+      ['items']
+    )
+  );
+  bProtoPerfTestDataSetOptionFlag = addFileOption([option]);
 }
 
 /** Namespace proto_perf_test. */
@@ -257,6 +251,7 @@ export namespace proto_perf_test {
      * @throws {Error} if encode error
      */
     public static encode(message: INestedInfo): ArrayBuffer | undefined {
+      addProtoPerfTestNestedInfoOption();
       return encode(message, "proto_perf_test.NestedInfo");
     }
 
@@ -267,6 +262,7 @@ export namespace proto_perf_test {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): NestedInfo | undefined {
+      addProtoPerfTestNestedInfoOption();
       return decode(buffer, "proto_perf_test.NestedInfo") as NestedInfo;
     }
 
@@ -639,6 +635,7 @@ export namespace proto_perf_test {
      * @throws {Error} if encode error
      */
     public static encode(message: ITopLevelMessage): ArrayBuffer | undefined {
+      addProtoPerfTestTopLevelMessageOption();
       return encode(message, "proto_perf_test.TopLevelMessage");
     }
 
@@ -649,6 +646,7 @@ export namespace proto_perf_test {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): TopLevelMessage | undefined {
+      addProtoPerfTestTopLevelMessageOption();
       return decode(buffer, "proto_perf_test.TopLevelMessage") as TopLevelMessage;
     }
 
@@ -952,6 +950,7 @@ export namespace proto_perf_test {
      * @throws {Error} if encode error
      */
     public static encode(message: IDataSet): ArrayBuffer | undefined {
+      addProtoPerfTestDataSetOption();
       return encode(message, "proto_perf_test.DataSet");
     }
 
@@ -962,6 +961,7 @@ export namespace proto_perf_test {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): DataSet | undefined {
+      addProtoPerfTestDataSetOption();
       return decode(buffer, "proto_perf_test.DataSet") as DataSet;
     }
 

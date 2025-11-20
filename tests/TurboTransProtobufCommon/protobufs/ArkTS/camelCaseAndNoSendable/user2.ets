@@ -13,67 +13,53 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CpkBCgt1c2VyMi5wcm90byJECgV1c2VyMhI7ChpvcHRpb25hbF9zdHJpbmdfbm9fZGVmYXVsdBgBIAEoCVIXb3B0aW9uYWxTdHJp" +
+        "CrkBCgt1c2VyMi5wcm90byJECgV1c2VyMhI7ChpvcHRpb25hbF9zdHJpbmdfbm9fZGVmYXVsdBgBIAEoCVIXb3B0aW9uYWxTdHJp" +
         "bmdOb0RlZmF1bHQiRAoFdXNlcjMSOwoab3B0aW9uYWxfc3RyaW5nX25vX2RlZmF1bHQYASABKAlSF29wdGlvbmFsU3RyaW5nTm9E" +
-        "ZWZhdWx0";
+        "ZWZhdWx0Qh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWY=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bUser2OptionFlag: boolean = false;
+export function addUser2Option() {
+  if(bUser2OptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'user2',
+    () => {
+      return new user2();
+    },
+    new GeneratorOption(
+      false,
+      ['optional_string_no_default'],
+      ['_optionalStringNoDefault']
+    )
+  );
+  bUser2OptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bUser3OptionFlag: boolean = false;
+export function addUser3Option() {
+  if(bUser3OptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'user2',
-      () => {
-        return new user2();
-      },
-      new GeneratorOption(
-        false,
-        ['optional_string_no_default'],
-        ['_optionalStringNoDefault']
-      )
-    ),
-    new MessageOption(
-      'user3',
-      () => {
-        return new user3();
-      },
-      new GeneratorOption(
-        false,
-        ['optional_string_no_default'],
-        ['_optionalStringNoDefault']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'user3',
+    () => {
+      return new user3();
+    },
+    new GeneratorOption(
+      false,
+      ['optional_string_no_default'],
+      ['_optionalStringNoDefault']
+    )
+  );
+  bUser3OptionFlag = addFileOption([option]);
 }
 
 /** Properties of a user2. */
@@ -137,6 +123,7 @@ export class user2 implements Iuser2 {
    * @throws {Error} if encode error
    */
   public static encode(message: Iuser2): ArrayBuffer | undefined {
+    addUser2Option();
     return encode(message, "user2");
   }
 
@@ -147,6 +134,7 @@ export class user2 implements Iuser2 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): user2 | undefined {
+    addUser2Option();
     return decode(buffer, "user2") as user2;
   }
 
@@ -263,6 +251,7 @@ export class user3 implements Iuser3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Iuser3): ArrayBuffer | undefined {
+    addUser3Option();
     return encode(message, "user3");
   }
 
@@ -273,6 +262,7 @@ export class user3 implements Iuser3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): user3 | undefined {
+    addUser3Option();
     return decode(buffer, "user3") as user3;
   }
 

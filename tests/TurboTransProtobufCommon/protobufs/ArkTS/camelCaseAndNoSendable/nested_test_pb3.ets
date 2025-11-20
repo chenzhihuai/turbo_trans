@@ -13,69 +13,55 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CsACChVuZXN0ZWRfdGVzdF9wYjMucHJvdG8ingIKD25lc3RlZF90ZXN0X3BiMxJPCg5uZXN0ZWRfbWVzc2FnZRgBIAEoCzIoLm5l" +
+        "CuACChVuZXN0ZWRfdGVzdF9wYjMucHJvdG8ingIKD25lc3RlZF90ZXN0X3BiMxJPCg5uZXN0ZWRfbWVzc2FnZRgBIAEoCzIoLm5l" +
         "c3RlZF90ZXN0X3BiMy5uZXN0ZWRfdGVzdF9wYjNfbWVzc2FnZVINbmVzdGVkTWVzc2FnZRJGCgtuZXN0ZWRfZW51bRgCIAEoDjIl" +
         "Lm5lc3RlZF90ZXN0X3BiMy5uZXN0ZWRfdGVzdF9wYjNfZW51bVIKbmVzdGVkRW51bRozChduZXN0ZWRfdGVzdF9wYjNfbWVzc2Fn" +
         "ZRIYCgdjb250ZW50GAEgASgJUgdjb250ZW50Ij0KFG5lc3RlZF90ZXN0X3BiM19lbnVtEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQ" +
-        "ARIMCghJTkFDVElWRRACYgZwcm90bzM=";
+        "ARIMCghJTkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bNestedTestPb3OptionFlag: boolean = false;
+export function addNestedTestPb3Option() {
+  if(bNestedTestPb3OptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'nested_test_pb3',
+    () => {
+      return new nested_test_pb3();
+    },
+    new GeneratorOption(
+      false,
+      ['nested_message', 'nested_enum'],
+      ['_nestedMessage', '_nestedEnum']
+    )
+  );
+  bNestedTestPb3OptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bNestedTestPb3nestedTestPb3MessageOptionFlag: boolean = false;
+export function addNestedTestPb3nestedTestPb3MessageOption() {
+  if(bNestedTestPb3nestedTestPb3MessageOptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'nested_test_pb3',
-      () => {
-        return new nested_test_pb3();
-      },
-      new GeneratorOption(
-        false,
-        ['nested_message', 'nested_enum'],
-        ['_nestedMessage', '_nestedEnum']
-      )
-    ),
-    new MessageOption(
-      'nested_test_pb3.nested_test_pb3_message',
-      () => {
-        return new nested_test_pb3.nested_test_pb3_message();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['content']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'nested_test_pb3.nested_test_pb3_message',
+    () => {
+      return new nested_test_pb3.nested_test_pb3_message();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['content']
+    )
+  );
+  bNestedTestPb3nestedTestPb3MessageOptionFlag = addFileOption([option]);
 }
 
 /** Properties of a nested_test_pb3. */
@@ -163,6 +149,7 @@ export class nested_test_pb3 implements Inested_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Inested_test_pb3): ArrayBuffer | undefined {
+    addNestedTestPb3Option();
     return encode(message, "nested_test_pb3");
   }
 
@@ -173,6 +160,7 @@ export class nested_test_pb3 implements Inested_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): nested_test_pb3 | undefined {
+    addNestedTestPb3Option();
     return decode(buffer, "nested_test_pb3") as nested_test_pb3;
   }
 
@@ -281,6 +269,7 @@ export namespace nested_test_pb3 {
      * @throws {Error} if encode error
      */
     public static encode(message: Inested_test_pb3_message): ArrayBuffer | undefined {
+      addNestedTestPb3nestedTestPb3MessageOption();
       return encode(message, "nested_test_pb3.nested_test_pb3_message");
     }
 
@@ -291,6 +280,7 @@ export namespace nested_test_pb3 {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): nested_test_pb3_message | undefined {
+      addNestedTestPb3nestedTestPb3MessageOption();
       return decode(buffer, "nested_test_pb3.nested_test_pb3_message") as nested_test_pb3_message;
     }
 

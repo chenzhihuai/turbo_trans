@@ -13,10 +13,11 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CpoVChJtYXBfdGVzdF9wYjMucHJvdG8iLgoSbWFwX3Rlc3RfcGIzX2lubmVyEhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQijxQK" +
+        "CroVChJtYXBfdGVzdF9wYjMucHJvdG8iLgoSbWFwX3Rlc3RfcGIzX2lubmVyEhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQijxQK" +
         "DG1hcF90ZXN0X3BiMxJICg9tYXBfaW50MzJfaW50MzIYASADKAsyIC5tYXBfdGVzdF9wYjMuTWFwSW50MzJJbnQzMkVudHJ5Ug1t" +
         "YXBJbnQzMkludDMyEkgKD21hcF9pbnQ2NF9pbnQ2NBgCIAMoCzIgLm1hcF90ZXN0X3BiMy5NYXBJbnQ2NEludDY0RW50cnlSDW1h" +
         "cEludDY0SW50NjQSTgoRbWFwX3VpbnQzMl91aW50MzIYAyADKAsyIi5tYXBfdGVzdF9wYjMuTWFwVWludDMyVWludDMyRW50cnlS" +
@@ -52,62 +53,47 @@ let DESC_BASE64: string =
         "ChJNYXBTdHJpbmdFbnVtRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSKAoFdmFsdWUYAiABKA4yEi5tYXBfdGVzdF9wYjNfZW51bVIF" +
         "dmFsdWU6AjgBGlgKFU1hcFN0cmluZ01lc3NhZ2VFbnRyeRIQCgNrZXkYASABKAlSA2tleRIpCgV2YWx1ZRgCIAEoCzITLm1hcF90" +
         "ZXN0X3BiM19pbm5lclIFdmFsdWU6AjgBKjoKEW1hcF90ZXN0X3BiM19lbnVtEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQARIMCghJ" +
-        "TkFDVElWRRACYgZwcm90bzM=";
+        "TkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bMapTestPb3InnerOptionFlag: boolean = false;
+export function addMapTestPb3InnerOption() {
+  if(bMapTestPb3InnerOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'map_test_pb3_inner',
+    () => {
+      return new map_test_pb3_inner();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['content']
+    )
+  );
+  bMapTestPb3InnerOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bMapTestPb3OptionFlag: boolean = false;
+export function addMapTestPb3Option() {
+  if(bMapTestPb3OptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'map_test_pb3_inner',
-      () => {
-        return new map_test_pb3_inner();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'map_test_pb3',
-      () => {
-        return new map_test_pb3();
-      },
-      new GeneratorOption(
-        false,
-        ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', 'map_string_enum', 'map_string_message'],
-        ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', '_map_string_enum', 'map_string_message']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'map_test_pb3',
+    () => {
+      return new map_test_pb3();
+    },
+    new GeneratorOption(
+      false,
+      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', 'map_string_enum', 'map_string_message'],
+      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', '_map_string_enum', 'map_string_message']
+    )
+  );
+  bMapTestPb3OptionFlag = addFileOption([option]);
 }
 
 /** map_test_pb3_enum enum. */
@@ -154,6 +140,7 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    * @throws {Error} if encode error
    */
   public static encode(message: Imap_test_pb3_inner): ArrayBuffer | undefined {
+    addMapTestPb3InnerOption();
     return encode(message, "map_test_pb3_inner");
   }
 
@@ -164,6 +151,7 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): map_test_pb3_inner | undefined {
+    addMapTestPb3InnerOption();
     return decode(buffer, "map_test_pb3_inner") as map_test_pb3_inner;
   }
 
@@ -357,6 +345,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Imap_test_pb3): ArrayBuffer | undefined {
+    addMapTestPb3Option();
     return encode(message, "map_test_pb3");
   }
 
@@ -367,6 +356,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): map_test_pb3 | undefined {
+    addMapTestPb3Option();
     return decode(buffer, "map_test_pb3") as map_test_pb3;
   }
 

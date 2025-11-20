@@ -13,71 +13,57 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CuEDChdyZXBlYXRlZF90ZXN0X3BiMy5wcm90byI1ChlyZXBlYXRlZF90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
+        "CoEEChdyZXBlYXRlZF90ZXN0X3BiMy5wcm90byI1ChlyZXBlYXRlZF90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
         "B2NvbnRlbnQijwIKEXJlcGVhdGVkX3Rlc3RfcGIzEicKD3JlcGVhdGVkX3N0cmluZxgBIAMoCVIOcmVwZWF0ZWRTdHJpbmcSJQoO" +
         "cmVwZWF0ZWRfYnl0ZXMYAiADKAxSDXJlcGVhdGVkQnl0ZXMSPAoNcmVwZWF0ZWRfZW51bRgDIAMoDjIXLnJlcGVhdGVkX3Rlc3Rf" +
         "cGIzX2VudW1SDHJlcGVhdGVkRW51bRJFChByZXBlYXRlZF9tZXNzYWdlGAQgAygLMhoucmVwZWF0ZWRfdGVzdF9wYjNfbWVzc2Fn" +
         "ZVIPcmVwZWF0ZWRNZXNzYWdlEiUKDnJlcGVhdGVkX2ludDY0GAUgAygDUg1yZXBlYXRlZEludDY0KnUKFnJlcGVhdGVkX3Rlc3Rf" +
         "cGIzX2VudW0SHQoZUkVQRUFURURfVEVTVF9QQjNfVU5LTk9XThAAEhwKGFJFUEVBVEVEX1RFU1RfUEIzX0FDVElWRRABEh4KGlJF" +
-        "UEVBVEVEX1RFU1RfUEIzX0lOQUNUSVZFEAJiBnByb3RvMw==";
+        "UEVBVEVEX1RFU1RfUEIzX0lOQUNUSVZFEAJCHgocY29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1ZmIGcHJvdG8z";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bRepeatedTestPb3MessageOptionFlag: boolean = false;
+export function addRepeatedTestPb3MessageOption() {
+  if(bRepeatedTestPb3MessageOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'repeated_test_pb3_message',
+    () => {
+      return new repeated_test_pb3_message();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['content']
+    )
+  );
+  bRepeatedTestPb3MessageOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bRepeatedTestPb3OptionFlag: boolean = false;
+export function addRepeatedTestPb3Option() {
+  if(bRepeatedTestPb3OptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'repeated_test_pb3_message',
-      () => {
-        return new repeated_test_pb3_message();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'repeated_test_pb3',
-      () => {
-        return new repeated_test_pb3();
-      },
-      new GeneratorOption(
-        false,
-        ['repeated_string', 'repeated_bytes', 'repeated_enum', 'repeated_message', 'repeated_int64'],
-        ['repeatedString', 'repeatedBytes', '_repeatedEnum', 'repeatedMessage', 'repeatedInt64']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'repeated_test_pb3',
+    () => {
+      return new repeated_test_pb3();
+    },
+    new GeneratorOption(
+      false,
+      ['repeated_string', 'repeated_bytes', 'repeated_enum', 'repeated_message', 'repeated_int64'],
+      ['repeatedString', 'repeatedBytes', '_repeatedEnum', 'repeatedMessage', 'repeatedInt64']
+    )
+  );
+  bRepeatedTestPb3OptionFlag = addFileOption([option]);
 }
 
 /** repeated_test_pb3_enum enum. */
@@ -124,6 +110,7 @@ export class repeated_test_pb3_message implements Irepeated_test_pb3_message {
    * @throws {Error} if encode error
    */
   public static encode(message: Irepeated_test_pb3_message): ArrayBuffer | undefined {
+    addRepeatedTestPb3MessageOption();
     return encode(message, "repeated_test_pb3_message");
   }
 
@@ -134,6 +121,7 @@ export class repeated_test_pb3_message implements Irepeated_test_pb3_message {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): repeated_test_pb3_message | undefined {
+    addRepeatedTestPb3MessageOption();
     return decode(buffer, "repeated_test_pb3_message") as repeated_test_pb3_message;
   }
 
@@ -267,6 +255,7 @@ export class repeated_test_pb3 implements Irepeated_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Irepeated_test_pb3): ArrayBuffer | undefined {
+    addRepeatedTestPb3Option();
     return encode(message, "repeated_test_pb3");
   }
 
@@ -277,6 +266,7 @@ export class repeated_test_pb3 implements Irepeated_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): repeated_test_pb3 | undefined {
+    addRepeatedTestPb3Option();
     return decode(buffer, "repeated_test_pb3") as repeated_test_pb3;
   }
 

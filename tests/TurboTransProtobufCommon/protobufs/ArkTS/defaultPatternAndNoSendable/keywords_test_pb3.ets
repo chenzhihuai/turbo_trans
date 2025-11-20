@@ -13,103 +13,114 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CrsDChdrZXl3b3Jkc190ZXN0X3BiMy5wcm90bxIGc3RyaW5nIjsKH2tleXdvcmRzX3Rlc3RfcGIzX291dGVyX21lc3NhZ2USGAoH" +
+        "CtsDChdrZXl3b3Jkc190ZXN0X3BiMy5wcm90bxIGc3RyaW5nIjsKH2tleXdvcmRzX3Rlc3RfcGIzX291dGVyX21lc3NhZ2USGAoH" +
         "Y29udGVudBgBIAEoCVIHY29udGVudCIrChFrZXl3b3Jkc190ZXN0X3BiMxIWCgZzdHJpbmcYASABKAlSBnN0cmluZyKAAgoGc3Ry" +
         "aW5nEhYKBnN0cmluZxgBIAEoCVIGc3RyaW5nEkwKDW91dGVyX21lc3NhZ2UYAiABKAsyJy5zdHJpbmcua2V5d29yZHNfdGVzdF9w" +
         "YjNfb3V0ZXJfbWVzc2FnZVIMb3V0ZXJNZXNzYWdlElMKDWlubmVyX21lc3NhZ2UYAyABKAsyLi5zdHJpbmcuc3RyaW5nLmtleXdv" +
         "cmRzX3Rlc3RfcGIzX2lubmVyX21lc3NhZ2VSDGlubmVyTWVzc2FnZRo7Ch9rZXl3b3Jkc190ZXN0X3BiM19pbm5lcl9tZXNzYWdl" +
-        "EhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQiIwoJUEJfc3RyaW5nEhYKBnN0cmluZxgBIAEoCVIGc3RyaW5nYgZwcm90bzM=";
+        "EhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQiIwoJUEJfc3RyaW5nEhYKBnN0cmluZxgBIAEoCVIGc3RyaW5nQh4KHGNvbS5oYWRz" +
+        "cy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bStringkeywordsTestPb3OuterMessageOptionFlag: boolean = false;
+export function addStringkeywordsTestPb3OuterMessageOption() {
+  if(bStringkeywordsTestPb3OuterMessageOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'string.keywords_test_pb3_outer_message',
+    () => {
+      return new string.keywords_test_pb3_outer_message();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['content']
+    )
+  );
+  bStringkeywordsTestPb3OuterMessageOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bStringkeywordsTestPb3OptionFlag: boolean = false;
+export function addStringkeywordsTestPb3Option() {
+  if(bStringkeywordsTestPb3OptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'string.keywords_test_pb3',
+    () => {
+      return new string.keywords_test_pb3();
+    },
+    new GeneratorOption(
+      false,
+      ['string'],
+      ['string']
+    )
+  );
+  bStringkeywordsTestPb3OptionFlag = addFileOption([option]);
+}
 
-  const options = [
-    new MessageOption(
-      'string.keywords_test_pb3_outer_message',
-      () => {
-        return new string.keywords_test_pb3_outer_message();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'string.keywords_test_pb3',
-      () => {
-        return new string.keywords_test_pb3();
-      },
-      new GeneratorOption(
-        false,
-        ['string'],
-        ['string']
-      )
-    ),
-    new MessageOption(
-      'string.string',
-      () => {
-        return new string.PB_string();
-      },
-      new GeneratorOption(
-        false,
-        ['string', 'outer_message', 'inner_message'],
-        ['string', '_outer_message', '_inner_message']
-      )
-    ),
-    new MessageOption(
-      'string.string.keywords_test_pb3_inner_message',
-      () => {
-        return new string.PB_string.keywords_test_pb3_inner_message();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'string.PB_string',
-      () => {
-        return new string.PB_PB_string();
-      },
-      new GeneratorOption(
-        false,
-        ['string'],
-        ['string']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+let bStringPBStringOptionFlag: boolean = false;
+export function addStringPBStringOption() {
+  if(bStringPBStringOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'string.string',
+    () => {
+      return new string.PB_string();
+    },
+    new GeneratorOption(
+      false,
+      ['string', 'outer_message', 'inner_message'],
+      ['string', '_outer_message', '_inner_message']
+    )
+  );
+  bStringPBStringOptionFlag = addFileOption([option]);
+}
+
+let bStringPBStringkeywordsTestPb3InnerMessageOptionFlag: boolean = false;
+export function addStringPBStringkeywordsTestPb3InnerMessageOption() {
+  if(bStringPBStringkeywordsTestPb3InnerMessageOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'string.string.keywords_test_pb3_inner_message',
+    () => {
+      return new string.PB_string.keywords_test_pb3_inner_message();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['content']
+    )
+  );
+  bStringPBStringkeywordsTestPb3InnerMessageOptionFlag = addFileOption([option]);
+}
+
+let bStringPBPBStringOptionFlag: boolean = false;
+export function addStringPBPBStringOption() {
+  if(bStringPBPBStringOptionFlag) {
+    return;
+  }
+  let option = new MessageOption(
+    'string.PB_string',
+    () => {
+      return new string.PB_PB_string();
+    },
+    new GeneratorOption(
+      false,
+      ['string'],
+      ['string']
+    )
+  );
+  bStringPBPBStringOptionFlag = addFileOption([option]);
 }
 
 /** Namespace string. */
@@ -151,6 +162,7 @@ export namespace string {
      * @throws {Error} if encode error
      */
     public static encode(message: Ikeywords_test_pb3_outer_message): ArrayBuffer | undefined {
+      addStringkeywordsTestPb3OuterMessageOption();
       return encode(message, "string.keywords_test_pb3_outer_message");
     }
 
@@ -161,6 +173,7 @@ export namespace string {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): keywords_test_pb3_outer_message | undefined {
+      addStringkeywordsTestPb3OuterMessageOption();
       return decode(buffer, "string.keywords_test_pb3_outer_message") as keywords_test_pb3_outer_message;
     }
 
@@ -251,6 +264,7 @@ export namespace string {
      * @throws {Error} if encode error
      */
     public static encode(message: Ikeywords_test_pb3): ArrayBuffer | undefined {
+      addStringkeywordsTestPb3Option();
       return encode(message, "string.keywords_test_pb3");
     }
 
@@ -261,6 +275,7 @@ export namespace string {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): keywords_test_pb3 | undefined {
+      addStringkeywordsTestPb3Option();
       return decode(buffer, "string.keywords_test_pb3") as keywords_test_pb3;
     }
 
@@ -409,6 +424,7 @@ export namespace string {
      * @throws {Error} if encode error
      */
     public static encode(message: IPB_string): ArrayBuffer | undefined {
+      addStringPBStringOption();
       return encode(message, "string.string");
     }
 
@@ -419,6 +435,7 @@ export namespace string {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): PB_string | undefined {
+      addStringPBStringOption();
       return decode(buffer, "string.string") as PB_string;
     }
 
@@ -532,6 +549,7 @@ export namespace string {
        * @throws {Error} if encode error
        */
       public static encode(message: Ikeywords_test_pb3_inner_message): ArrayBuffer | undefined {
+        addStringPBStringkeywordsTestPb3InnerMessageOption();
         return encode(message, "string.string.keywords_test_pb3_inner_message");
       }
 
@@ -542,6 +560,7 @@ export namespace string {
        * @throws {Error} if decode error
        */
       public static decode(buffer: ArrayBuffer): keywords_test_pb3_inner_message | undefined {
+        addStringPBStringkeywordsTestPb3InnerMessageOption();
         return decode(buffer, "string.string.keywords_test_pb3_inner_message") as keywords_test_pb3_inner_message;
       }
 
@@ -633,6 +652,7 @@ export namespace string {
      * @throws {Error} if encode error
      */
     public static encode(message: IPB_PB_string): ArrayBuffer | undefined {
+      addStringPBPBStringOption();
       return encode(message, "string.PB_string");
     }
 
@@ -643,6 +663,7 @@ export namespace string {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): PB_PB_string | undefined {
+      addStringPBPBStringOption();
       return decode(buffer, "string.PB_string") as PB_PB_string;
     }
 

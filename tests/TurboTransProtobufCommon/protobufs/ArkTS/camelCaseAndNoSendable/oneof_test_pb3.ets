@@ -13,72 +13,59 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "Cs4EChRvbmVvZl90ZXN0X3BiMy5wcm90byIyChZvbmVvZl90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlSB2NvbnRl" +
+        "Cu4EChRvbmVvZl90ZXN0X3BiMy5wcm90byIyChZvbmVvZl90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlSB2NvbnRl" +
         "bnQijgMKDm9uZW9mX3Rlc3RfcGIzEiYKDnN0cmluZ19pbnQzMl8wGAEgASgJSABSDHN0cmluZ0ludDMyMBImCg5zdHJpbmdfaW50" +
         "MzJfMRgCIAEoBUgAUgxzdHJpbmdJbnQzMjESJAoNc3RyaW5nX2VudW1fMBgDIAEoCUgBUgtzdHJpbmdFbnVtMBI6Cg1zdHJpbmdf" +
         "ZW51bV8xGAQgASgOMhQub25lb2ZfdGVzdF9wYjNfZW51bUgBUgtzdHJpbmdFbnVtMRIqChBzdHJpbmdfbWVzc2FnZV8wGAcgASgJ" +
         "SAJSDnN0cmluZ01lc3NhZ2UwEkMKEHN0cmluZ19tZXNzYWdlXzEYCCABKAsyFy5vbmVvZl90ZXN0X3BiM19tZXNzYWdlSAJSDnN0" +
         "cmluZ01lc3NhZ2UxEh0KCW9ubHlvbmVfMBgJIAEoCUgDUghvbmx5b25lMEIOCgxzdHJpbmdfaW50MzJCDQoLc3RyaW5nX2VudW1C" +
         "EAoOc3RyaW5nX21lc3NhZ2VCCQoHb25seW9uZSppChNvbmVvZl90ZXN0X3BiM19lbnVtEhoKFk9ORU9GX1RFU1RfUEIzX1VOS05P" +
-        "V04QABIZChVPTkVPRl9URVNUX1BCM19BQ1RJVkUQARIbChdPTkVPRl9URVNUX1BCM19JTkFDVElWRRACYgZwcm90bzM=";
+        "V04QABIZChVPTkVPRl9URVNUX1BCM19BQ1RJVkUQARIbChdPTkVPRl9URVNUX1BCM19JTkFDVElWRRACQh4KHGNvbS5oYWRzcy50" +
+        "dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bOneofTestPb3MessageOptionFlag: boolean = false;
+export function addOneofTestPb3MessageOption() {
+  if(bOneofTestPb3MessageOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'oneof_test_pb3_message',
+    () => {
+      return new oneof_test_pb3_message();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['content']
+    )
+  );
+  bOneofTestPb3MessageOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bOneofTestPb3OptionFlag: boolean = false;
+export function addOneofTestPb3Option() {
+  if(bOneofTestPb3OptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'oneof_test_pb3_message',
-      () => {
-        return new oneof_test_pb3_message();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'oneof_test_pb3',
-      () => {
-        return new oneof_test_pb3();
-      },
-      new GeneratorOption(
-        false,
-        ['string_int32_0', 'string_int32_1', 'string_enum_0', 'string_enum_1', 'string_message_0', 'string_message_1', 'onlyone_0'],
-        ['_stringInt32_0', '_stringInt32_1', '_stringEnum_0', '_stringEnum_1', '_stringMessage_0', '_stringMessage_1', '_onlyone_0']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'oneof_test_pb3',
+    () => {
+      return new oneof_test_pb3();
+    },
+    new GeneratorOption(
+      false,
+      ['string_int32_0', 'string_int32_1', 'string_enum_0', 'string_enum_1', 'string_message_0', 'string_message_1', 'onlyone_0'],
+      ['_stringInt32_0', '_stringInt32_1', '_stringEnum_0', '_stringEnum_1', '_stringMessage_0', '_stringMessage_1', '_onlyone_0']
+    )
+  );
+  bOneofTestPb3OptionFlag = addFileOption([option]);
 }
 
 /** oneof_test_pb3_enum enum. */
@@ -125,6 +112,7 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
    * @throws {Error} if encode error
    */
   public static encode(message: Ioneof_test_pb3_message): ArrayBuffer | undefined {
+    addOneofTestPb3MessageOption();
     return encode(message, "oneof_test_pb3_message");
   }
 
@@ -135,6 +123,7 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): oneof_test_pb3_message | undefined {
+    addOneofTestPb3MessageOption();
     return decode(buffer, "oneof_test_pb3_message") as oneof_test_pb3_message;
   }
 
@@ -227,7 +216,6 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   set stringInt32_0(value: string | undefined) {
     this._stringInt32_1 = undefined;
     this._stringInt32_0 = value;
-    this._stringInt32 = value;
   }
 
   /**
@@ -253,7 +241,6 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   set stringInt32_1(value: number | undefined) {
     this._stringInt32_0 = undefined;
     this._stringInt32_1 = value;
-    this._stringInt32 = value;
   }
 
   /**
@@ -277,6 +264,12 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * @returns The current value, or a default value if `string_int32` is undefined.
    */
   get stringInt32(): string | number | undefined {
+    if(this._stringInt32_0 != undefined) {
+    return this._stringInt32_0;
+    }
+    if(this._stringInt32_1 != undefined) {
+    return this._stringInt32_1;
+    }
     return this._stringInt32;
   }
 
@@ -287,7 +280,6 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   set stringEnum_0(value: string | undefined) {
     this._stringEnum_1 = undefined;
     this._stringEnum_0 = value;
-    this._stringEnum = value;
   }
 
   /**
@@ -316,7 +308,6 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
       throw new Error('invalid enum code');
     }
     this._stringEnum_1 = value;
-    this._stringEnum = value;
   }
 
   /**
@@ -340,6 +331,12 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * @returns The current value, or a default value if `string_enum` is undefined.
    */
   get stringEnum(): string | number | undefined {
+    if(this._stringEnum_0 != undefined) {
+    return this._stringEnum_0;
+    }
+    if(this._stringEnum_1 != undefined) {
+    return this._stringEnum_1;
+    }
     return this._stringEnum;
   }
 
@@ -350,7 +347,6 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   set stringMessage_0(value: string | undefined) {
     this._stringMessage_1 = undefined;
     this._stringMessage_0 = value;
-    this._stringMessage = value;
   }
 
   /**
@@ -376,7 +372,6 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
   set stringMessage_1(value: oneof_test_pb3_message | undefined) {
     this._stringMessage_0 = undefined;
     this._stringMessage_1 = value;
-    this._stringMessage = value;
   }
 
   /**
@@ -400,6 +395,12 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * @returns The current value, or a default value if `string_message` is undefined.
    */
   get stringMessage(): string | oneof_test_pb3_message | undefined {
+    if(this._stringMessage_0 != undefined) {
+    return this._stringMessage_0;
+    }
+    if(this._stringMessage_1 != undefined) {
+    return this._stringMessage_1;
+    }
     return this._stringMessage;
   }
 
@@ -459,6 +460,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Ioneof_test_pb3): ArrayBuffer | undefined {
+    addOneofTestPb3Option();
     return encode(message, "oneof_test_pb3");
   }
 
@@ -469,6 +471,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): oneof_test_pb3 | undefined {
+    addOneofTestPb3Option();
     return decode(buffer, "oneof_test_pb3") as oneof_test_pb3;
   }
 

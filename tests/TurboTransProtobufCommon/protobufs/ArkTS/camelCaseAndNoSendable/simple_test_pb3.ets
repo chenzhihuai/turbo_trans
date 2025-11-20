@@ -13,10 +13,11 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "Ct8RChVzaW1wbGVfdGVzdF9wYjMucHJvdG8ivREKD3NpbXBsZV90ZXN0X3BiMxIlCg5zaW5ndWxhcl9pbnQzMhgBIAEoBVINc2lu" +
+        "Cv8RChVzaW1wbGVfdGVzdF9wYjMucHJvdG8ivREKD3NpbXBsZV90ZXN0X3BiMxIlCg5zaW5ndWxhcl9pbnQzMhgBIAEoBVINc2lu" +
         "Z3VsYXJJbnQzMhIqCg5vcHRpb25hbF9pbnQzMhgCIAEoBUgAUg1vcHRpb25hbEludDMyiAEBEiUKDnJlcGVhdGVkX2ludDMyGAMg" +
         "AygFUg1yZXBlYXRlZEludDMyEiUKDnNpbmd1bGFyX2ludDY0GAQgASgDUg1zaW5ndWxhckludDY0EioKDm9wdGlvbmFsX2ludDY0" +
         "GAUgASgDSAFSDW9wdGlvbmFsSW50NjSIAQESJQoOcmVwZWF0ZWRfaW50NjQYBiADKANSDXJlcGVhdGVkSW50NjQSJwoPc2luZ3Vs" +
@@ -46,51 +47,28 @@ let DESC_BASE64: string =
         "EgoQX29wdGlvbmFsX3VpbnQ2NEISChBfb3B0aW9uYWxfc2ludDMyQhIKEF9vcHRpb25hbF9zaW50NjRCEwoRX29wdGlvbmFsX2Zp" +
         "eGVkMzJCEwoRX29wdGlvbmFsX2ZpeGVkNjRCFAoSX29wdGlvbmFsX3NmaXhlZDMyQhQKEl9vcHRpb25hbF9zZml4ZWQ2NEIRCg9f" +
         "b3B0aW9uYWxfZmxvYXRCEgoQX29wdGlvbmFsX2RvdWJsZUIQCg5fb3B0aW9uYWxfYm9vbEISChBfb3B0aW9uYWxfc3RyaW5nQhEK" +
-        "D19vcHRpb25hbF9ieXRlc2IGcHJvdG8z";
+        "D19vcHRpb25hbF9ieXRlc0IeChxjb20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVmYgZwcm90bzM=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bSimpleTestPb3OptionFlag: boolean = false;
+export function addSimpleTestPb3Option() {
+  if(bSimpleTestPb3OptionFlag) {
+    return;
   }
-
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
-  }
-
-  const options = [
-    new MessageOption(
-      'simple_test_pb3',
-      () => {
-        return new simple_test_pb3();
-      },
-      new GeneratorOption(
-        false,
-        ['singular_int32', 'optional_int32', 'repeated_int32', 'singular_int64', 'optional_int64', 'repeated_int64', 'singular_uint32', 'optional_uint32', 'repeated_uint32', 'singular_uint64', 'optional_uint64', 'repeated_uint64', 'singular_sint32', 'optional_sint32', 'repeated_sint32', 'singular_sint64', 'optional_sint64', 'repeated_sint64', 'singular_fixed32', 'optional_fixed32', 'repeated_fixed32', 'singular_fixed64', 'optional_fixed64', 'repeated_fixed64', 'singular_sfixed32', 'optional_sfixed32', 'repeated_sfixed32', 'singular_sfixed64', 'optional_sfixed64', 'repeated_sfixed64', 'singular_float', 'optional_float', 'repeated_float', 'singular_double', 'optional_double', 'repeated_double', 'singular_bool', 'optional_bool', 'repeated_bool', 'singular_string', 'optional_string', 'repeated_string', 'singular_bytes', 'optional_bytes', 'repeated_bytes'],
-        ['singularInt32', '_optionalInt32', 'repeatedInt32', 'singularInt64', '_optionalInt64', 'repeatedInt64', 'singularUint32', '_optionalUint32', 'repeatedUint32', 'singularUint64', '_optionalUint64', 'repeatedUint64', 'singularSint32', '_optionalSint32', 'repeatedSint32', 'singularSint64', '_optionalSint64', 'repeatedSint64', 'singularFixed32', '_optionalFixed32', 'repeatedFixed32', 'singularFixed64', '_optionalFixed64', 'repeatedFixed64', 'singularSfixed32', '_optionalSfixed32', 'repeatedSfixed32', 'singularSfixed64', '_optionalSfixed64', 'repeatedSfixed64', 'singularFloat', '_optionalFloat', 'repeatedFloat', 'singularDouble', '_optionalDouble', 'repeatedDouble', 'singularBool', '_optionalBool', 'repeatedBool', 'singularString', '_optionalString', 'repeatedString', 'singularBytes', '_optionalBytes', 'repeatedBytes']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'simple_test_pb3',
+    () => {
+      return new simple_test_pb3();
+    },
+    new GeneratorOption(
+      false,
+      ['singular_int32', 'optional_int32', 'repeated_int32', 'singular_int64', 'optional_int64', 'repeated_int64', 'singular_uint32', 'optional_uint32', 'repeated_uint32', 'singular_uint64', 'optional_uint64', 'repeated_uint64', 'singular_sint32', 'optional_sint32', 'repeated_sint32', 'singular_sint64', 'optional_sint64', 'repeated_sint64', 'singular_fixed32', 'optional_fixed32', 'repeated_fixed32', 'singular_fixed64', 'optional_fixed64', 'repeated_fixed64', 'singular_sfixed32', 'optional_sfixed32', 'repeated_sfixed32', 'singular_sfixed64', 'optional_sfixed64', 'repeated_sfixed64', 'singular_float', 'optional_float', 'repeated_float', 'singular_double', 'optional_double', 'repeated_double', 'singular_bool', 'optional_bool', 'repeated_bool', 'singular_string', 'optional_string', 'repeated_string', 'singular_bytes', 'optional_bytes', 'repeated_bytes'],
+      ['singularInt32', '_optionalInt32', 'repeatedInt32', 'singularInt64', '_optionalInt64', 'repeatedInt64', 'singularUint32', '_optionalUint32', 'repeatedUint32', 'singularUint64', '_optionalUint64', 'repeatedUint64', 'singularSint32', '_optionalSint32', 'repeatedSint32', 'singularSint64', '_optionalSint64', 'repeatedSint64', 'singularFixed32', '_optionalFixed32', 'repeatedFixed32', 'singularFixed64', '_optionalFixed64', 'repeatedFixed64', 'singularSfixed32', '_optionalSfixed32', 'repeatedSfixed32', 'singularSfixed64', '_optionalSfixed64', 'repeatedSfixed64', 'singularFloat', '_optionalFloat', 'repeatedFloat', 'singularDouble', '_optionalDouble', 'repeatedDouble', 'singularBool', '_optionalBool', 'repeatedBool', 'singularString', '_optionalString', 'repeatedString', 'singularBytes', '_optionalBytes', 'repeatedBytes']
+    )
+  );
+  bSimpleTestPb3OptionFlag = addFileOption([option]);
 }
 
 /** Properties of a simple_test_pb3. */
@@ -710,6 +688,7 @@ export class simple_test_pb3 implements Isimple_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Isimple_test_pb3): ArrayBuffer | undefined {
+    addSimpleTestPb3Option();
     return encode(message, "simple_test_pb3");
   }
 
@@ -720,6 +699,7 @@ export class simple_test_pb3 implements Isimple_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): simple_test_pb3 | undefined {
+    addSimpleTestPb3Option();
     return decode(buffer, "simple_test_pb3") as simple_test_pb3;
   }
 

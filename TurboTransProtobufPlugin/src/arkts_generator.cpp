@@ -1091,6 +1091,9 @@ void Generator::GenerateImports(PbFileNode* root, const FileDescriptor* file) co
 
     root->AddImport("addFileDescriptor, addFileOption, encode, decode", "@hadss/turbo-trans-protobuf");
     root->AddImport("GeneratorOption, MessageOption", "./OptionInfo");
+    if(g_options.sendable){
+        root->AddText("type ISendable = lang.ISendable");
+    }
     root->AddText("");
 }
 
@@ -1231,17 +1234,7 @@ void Generator::GenerateConstructorForMessage(PbClassNode* classNode, const Desc
     PbFunNode* constructorFunc = classNode->AddMethod("constructor", "void", "");
     GenerateConstructorComment(constructorFunc, typeName);
     constructorFunc->AddParam(param, ifaceTypeName, true);
-
-    std::string msgPartName = GetMsgFullNameWithNs(msg, false);
-    msgPartName.erase(std::remove(msgPartName.begin(), msgPartName.end(), '.'), msgPartName.end());
-    msgPartName = ToCamelCase(msgPartName);
-    msgPartName[0] = std::toupper(static_cast<unsigned char>(msgPartName[0]));
-    std::string optionFlagName = "b" + msgPartName + "OptionFlag";
-
     std::ostringstream constructorBody;
-    constructorBody << "if (!" + optionFlagName + ") {\n";
-    constructorBody << "  add" + msgPartName + "Option();\n";
-    constructorBody << "}\n";
     constructorBody << "if (" + param + " !== undefined) {\n";
     // 检查必填字段
     if (!requiredFields.empty()) {
@@ -1589,7 +1582,14 @@ void Generator::GenerateEncodeMethod(PbClassNode* classNode, const Descriptor* m
     GenerateEncodeComment(encodeFunc, StringViewToString(msg->name()));
     encodeFunc->AddParam(param, ifaceTypeName, false);
 
+    
+    std::string msgPartName = GetMsgFullNameWithNs(msg, false);
+    msgPartName.erase(std::remove(msgPartName.begin(), msgPartName.end(), '.'), msgPartName.end());
+    msgPartName = ToCamelCase(msgPartName);
+    msgPartName[0] = std::toupper(static_cast<unsigned char>(msgPartName[0]));
+    std::string optionFlagName = "b" + msgPartName + "OptionFlag";
     std::ostringstream encodeBody;
+    encodeBody << "add" + msgPartName + "Option();\n";
     encodeBody << "return encode(" + param + ", \"" + GetMsgLocalTypeUrl(msg) + "\");\n";
 
     encodeFunc->SetBody(encodeBody.str());
@@ -1936,7 +1936,13 @@ void Generator::GenerateDecodeMethod(PbClassNode* classNode, const Descriptor* m
     GenerateDecodeComment(decodeFunc, StringViewToString(msg->name()));
     decodeFunc->AddParam(param, StringViewToString(ARKTS_TYPE_ARRAYBUFFER), false);
 
+    std::string msgPartName = GetMsgFullNameWithNs(msg, false);
+    msgPartName.erase(std::remove(msgPartName.begin(), msgPartName.end(), '.'), msgPartName.end());
+    msgPartName = ToCamelCase(msgPartName);
+    msgPartName[0] = std::toupper(static_cast<unsigned char>(msgPartName[0]));
+    std::string optionFlagName = "b" + msgPartName + "OptionFlag";
     std::ostringstream decodeBody;
+    decodeBody << "add" + msgPartName + "Option();\n";
     decodeBody << "return decode(" + param + ", \"" + GetMsgLocalTypeUrl(msg) + "\") as " + typeName + ";\n";
 
     decodeFunc->SetBody(decodeBody.str());
@@ -2673,7 +2679,10 @@ void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescripto
             msgPartName[0] = std::toupper(static_cast<unsigned char>(msgPartName[0]));
             std::string optionFlagName = "b" + msgPartName + "OptionFlag";
             root->AddText("let " + optionFlagName + ": boolean = " + "false;");
-            root->AddText("function add" + msgPartName + "Option() {");
+            root->AddText("export function add" + msgPartName + "Option() {");
+            root->AddText("  if(" + optionFlagName + ") {");
+            root->AddText("    return;");
+            root->AddText("  }");
             std::string typeUrl = GetMsgLocalTypeUrl(msg);
             std::vector<std::string> nameArray;
             std::vector<std::string> aliasArray;

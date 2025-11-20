@@ -13,10 +13,11 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "Cv0FChdvcHRpb25hbF90ZXN0X3BiMi5wcm90byI1ChlvcHRpb25hbF90ZXN0X3BiMl9tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
+        "Cp0GChdvcHRpb25hbF90ZXN0X3BiMi5wcm90byI1ChlvcHRpb25hbF90ZXN0X3BiMl9tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
         "B2NvbnRlbnQiswQKEW9wdGlvbmFsX3Rlc3RfcGIyEjsKGm9wdGlvbmFsX3N0cmluZ19ub19kZWZhdWx0GAEgASgJUhdvcHRpb25h" +
         "bFN0cmluZ05vRGVmYXVsdBJNChtvcHRpb25hbF9zdHJpbmdfaGFzX2RlZmF1bHQYAiABKAk6DmRlZmF1bHRfc3RyaW5nUhhvcHRp" +
         "b25hbFN0cmluZ0hhc0RlZmF1bHQSUAoYb3B0aW9uYWxfZW51bV9ub19kZWZhdWx0GAMgASgOMhcub3B0aW9uYWxfdGVzdF9wYjJf" +
@@ -26,62 +27,47 @@ let DESC_BASE64: string =
         "NF9ub19kZWZhdWx0GAYgASgDUhZvcHRpb25hbEludDY0Tm9EZWZhdWx0ElAKGm9wdGlvbmFsX2ludDY0X2hhc19kZWZhdWx0GAcg" +
         "ASgDOhM5MjIzMzcyMDM2ODU0Nzc1ODA3UhdvcHRpb25hbEludDY0SGFzRGVmYXVsdCp1ChZvcHRpb25hbF90ZXN0X3BiMl9lbnVt" +
         "Eh0KGU9QVElPTkFMX1RFU1RfUEIyX1VOS05PV04QABIcChhPUFRJT05BTF9URVNUX1BCMl9BQ1RJVkUQARIeChpPUFRJT05BTF9U" +
-        "RVNUX1BCMl9JTkFDVElWRRAC";
+        "RVNUX1BCMl9JTkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWY=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bOptionalTestPb2MessageOptionFlag: boolean = false;
+export function addOptionalTestPb2MessageOption() {
+  if(bOptionalTestPb2MessageOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'optional_test_pb2_message',
+    () => {
+      return new optional_test_pb2_message();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['_content']
+    )
+  );
+  bOptionalTestPb2MessageOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bOptionalTestPb2OptionFlag: boolean = false;
+export function addOptionalTestPb2Option() {
+  if(bOptionalTestPb2OptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'optional_test_pb2_message',
-      () => {
-        return new optional_test_pb2_message();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['_content']
-      )
-    ),
-    new MessageOption(
-      'optional_test_pb2',
-      () => {
-        return new optional_test_pb2();
-      },
-      new GeneratorOption(
-        false,
-        ['optional_string_no_default', 'optional_string_has_default', 'optional_enum_no_default', 'optional_enum_has_default', 'optional_message', 'optional_int64_no_default', 'optional_int64_has_default'],
-        ['_optionalStringNoDefault', '_optionalStringHasDefault', '_optionalEnumNoDefault', '_optionalEnumHasDefault', '_optionalMessage', '_optionalInt64NoDefault', '_optionalInt64HasDefault']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'optional_test_pb2',
+    () => {
+      return new optional_test_pb2();
+    },
+    new GeneratorOption(
+      false,
+      ['optional_string_no_default', 'optional_string_has_default', 'optional_enum_no_default', 'optional_enum_has_default', 'optional_message', 'optional_int64_no_default', 'optional_int64_has_default'],
+      ['_optionalStringNoDefault', '_optionalStringHasDefault', '_optionalEnumNoDefault', '_optionalEnumHasDefault', '_optionalMessage', '_optionalInt64NoDefault', '_optionalInt64HasDefault']
+    )
+  );
+  bOptionalTestPb2OptionFlag = addFileOption([option]);
 }
 
 /** optional_test_pb2_enum enum. */
@@ -152,6 +138,7 @@ export class optional_test_pb2_message implements Ioptional_test_pb2_message {
    * @throws {Error} if encode error
    */
   public static encode(message: Ioptional_test_pb2_message): ArrayBuffer | undefined {
+    addOptionalTestPb2MessageOption();
     return encode(message, "optional_test_pb2_message");
   }
 
@@ -162,6 +149,7 @@ export class optional_test_pb2_message implements Ioptional_test_pb2_message {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): optional_test_pb2_message | undefined {
+    addOptionalTestPb2MessageOption();
     return decode(buffer, "optional_test_pb2_message") as optional_test_pb2_message;
   }
 
@@ -458,6 +446,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * @throws {Error} if encode error
    */
   public static encode(message: Ioptional_test_pb2): ArrayBuffer | undefined {
+    addOptionalTestPb2Option();
     return encode(message, "optional_test_pb2");
   }
 
@@ -468,6 +457,7 @@ export class optional_test_pb2 implements Ioptional_test_pb2 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): optional_test_pb2 | undefined {
+    addOptionalTestPb2Option();
     return decode(buffer, "optional_test_pb2") as optional_test_pb2;
   }
 

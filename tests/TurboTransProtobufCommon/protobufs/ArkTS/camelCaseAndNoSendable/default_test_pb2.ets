@@ -13,10 +13,11 @@
  */
 
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CqAOChZkZWZhdWx0X3Rlc3RfcGIyLnByb3RvIoUOChREZWZhdWx0VmFsdWVzRXhhbXBsZRIwCg1kZWZhdWx0X2ludDMyGAEgASgF" +
+        "CsAOChZkZWZhdWx0X3Rlc3RfcGIyLnByb3RvIoUOChREZWZhdWx0VmFsdWVzRXhhbXBsZRIwCg1kZWZhdWx0X2ludDMyGAEgASgF" +
         "OgstMjE0NzQ4MzY0OFIMZGVmYXVsdEludDMyEjEKDmRlZmF1bHRfc2ludDMyGAIgASgROgoyMTQ3NDgzNjQ3Ug1kZWZhdWx0U2lu" +
         "dDMyEiwKEGRlZmF1bHRfc2ZpeGVkMzIYAyABKA86ATBSD2RlZmF1bHRTZml4ZWQzMhIxCg5kZWZhdWx0X3VpbnQzMhgEIAEoDToK" +
         "NDI5NDk2NzI5NVINZGVmYXVsdFVpbnQzMhIyCg9kZWZhdWx0X2ZpeGVkMzIYBSABKAc6CTEyMzQ1Njc4OVIOZGVmYXVsdEZpeGVk" +
@@ -40,62 +41,47 @@ let DESC_BASE64: string =
         "HCABKA4yGy5EZWZhdWx0VmFsdWVzRXhhbXBsZS5Db2xvclITZGVmYXVsdEVudW1JbXBsaWNpdBJECg9kZWZhdWx0X21lc3NhZ2UY" +
         "HSABKAsyGy5EZWZhdWx0VmFsdWVzRXhhbXBsZS5Jbm5lclIOZGVmYXVsdE1lc3NhZ2UaSQoFSW5uZXISJgoEbm90ZRgBIAEoCToS" +
         "aW5uZXIgZGVmYXVsdCB0ZXh0UgRub3RlEhgKBXZhbHVlGAIgASgFOgI0MlIFdmFsdWUiMgoFQ29sb3ISBwoDUkVEEAASCQoFR1JF" +
-        "RU4QARIICgRCTFVFEAISCwoHTUFHRU5UQRAD";
+        "RU4QARIICgRCTFVFEAISCwoHTUFHRU5UQRADQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWY=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bDefaultValuesExampleOptionFlag: boolean = false;
+export function addDefaultValuesExampleOption() {
+  if(bDefaultValuesExampleOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'DefaultValuesExample',
+    () => {
+      return new DefaultValuesExample();
+    },
+    new GeneratorOption(
+      false,
+      ['default_int32', 'default_sint32', 'default_sfixed32', 'default_uint32', 'default_fixed32', 'default_int64', 'default_sint64', 'default_sfixed64', 'default_uint64', 'default_fixed64', 'default_float', 'default_float_inf', 'default_float_neg_inf', 'default_float_nan', 'default_double', 'default_double_inf', 'default_double_neg_inf', 'default_double_nan', 'default_bool_true', 'default_bool_false', 'default_string_empty', 'default_string_text', 'default_string_escape', 'default_bytes_empty', 'default_bytes_ascii', 'default_bytes_hex', 'default_enum_explicit', 'default_enum_implicit', 'default_message'],
+      ['_defaultInt32', '_defaultSint32', '_defaultSfixed32', '_defaultUint32', '_defaultFixed32', '_defaultInt64', '_defaultSint64', '_defaultSfixed64', '_defaultUint64', '_defaultFixed64', '_defaultFloat', '_defaultFloatInf', '_defaultFloatNegInf', '_defaultFloatNan', '_defaultDouble', '_defaultDoubleInf', '_defaultDoubleNegInf', '_defaultDoubleNan', '_defaultBoolTrue', '_defaultBoolFalse', '_defaultStringEmpty', '_defaultStringText', '_defaultStringEscape', '_defaultBytesEmpty', '_defaultBytesAscii', '_defaultBytesHex', '_defaultEnumExplicit', '_defaultEnumImplicit', '_defaultMessage']
+    )
+  );
+  bDefaultValuesExampleOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bDefaultValuesExampleInnerOptionFlag: boolean = false;
+export function addDefaultValuesExampleInnerOption() {
+  if(bDefaultValuesExampleInnerOptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'DefaultValuesExample',
-      () => {
-        return new DefaultValuesExample();
-      },
-      new GeneratorOption(
-        false,
-        ['default_int32', 'default_sint32', 'default_sfixed32', 'default_uint32', 'default_fixed32', 'default_int64', 'default_sint64', 'default_sfixed64', 'default_uint64', 'default_fixed64', 'default_float', 'default_float_inf', 'default_float_neg_inf', 'default_float_nan', 'default_double', 'default_double_inf', 'default_double_neg_inf', 'default_double_nan', 'default_bool_true', 'default_bool_false', 'default_string_empty', 'default_string_text', 'default_string_escape', 'default_bytes_empty', 'default_bytes_ascii', 'default_bytes_hex', 'default_enum_explicit', 'default_enum_implicit', 'default_message'],
-        ['_defaultInt32', '_defaultSint32', '_defaultSfixed32', '_defaultUint32', '_defaultFixed32', '_defaultInt64', '_defaultSint64', '_defaultSfixed64', '_defaultUint64', '_defaultFixed64', '_defaultFloat', '_defaultFloatInf', '_defaultFloatNegInf', '_defaultFloatNan', '_defaultDouble', '_defaultDoubleInf', '_defaultDoubleNegInf', '_defaultDoubleNan', '_defaultBoolTrue', '_defaultBoolFalse', '_defaultStringEmpty', '_defaultStringText', '_defaultStringEscape', '_defaultBytesEmpty', '_defaultBytesAscii', '_defaultBytesHex', '_defaultEnumExplicit', '_defaultEnumImplicit', '_defaultMessage']
-      )
-    ),
-    new MessageOption(
-      'DefaultValuesExample.Inner',
-      () => {
-        return new DefaultValuesExample.Inner();
-      },
-      new GeneratorOption(
-        false,
-        ['note', 'value'],
-        ['_note', '_value']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'DefaultValuesExample.Inner',
+    () => {
+      return new DefaultValuesExample.Inner();
+    },
+    new GeneratorOption(
+      false,
+      ['note', 'value'],
+      ['_note', '_value']
+    )
+  );
+  bDefaultValuesExampleInnerOptionFlag = addFileOption([option]);
 }
 
 /** Properties of a DefaultValuesExample. */
@@ -977,6 +963,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * @throws {Error} if encode error
    */
   public static encode(message: IDefaultValuesExample): ArrayBuffer | undefined {
+    addDefaultValuesExampleOption();
     return encode(message, "DefaultValuesExample");
   }
 
@@ -987,6 +974,7 @@ export class DefaultValuesExample implements IDefaultValuesExample {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): DefaultValuesExample | undefined {
+    addDefaultValuesExampleOption();
     return decode(buffer, "DefaultValuesExample") as DefaultValuesExample;
   }
 
@@ -1421,6 +1409,7 @@ export namespace DefaultValuesExample {
      * @throws {Error} if encode error
      */
     public static encode(message: IInner): ArrayBuffer | undefined {
+      addDefaultValuesExampleInnerOption();
       return encode(message, "DefaultValuesExample.Inner");
     }
 
@@ -1431,6 +1420,7 @@ export namespace DefaultValuesExample {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): Inner | undefined {
+      addDefaultValuesExampleInnerOption();
       return decode(buffer, "DefaultValuesExample.Inner") as Inner;
     }
 

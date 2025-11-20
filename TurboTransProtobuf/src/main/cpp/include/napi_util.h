@@ -16,10 +16,10 @@
 #ifndef TURBO_TRANS_NAPI_UTIL_H
 #define TURBO_TRANS_NAPI_UTIL_H
 
-#include "napi/native_api.h"
-#include "logger.h"
 #include <cstdint>
 #include <string>
+#include "napi/native_api.h"
+#include "logger.h"
 
 using namespace turbo_trans::logger;
 namespace turbo_trans {

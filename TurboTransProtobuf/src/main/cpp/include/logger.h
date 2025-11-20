@@ -27,7 +27,8 @@ namespace logger {
 
 void ProtobufErrorLog(LogLevel loglevel, const char *filename, const char *format, ...);
 template <typename... Args>
-void ProtobufLog(LogLevel loglevel, const char *filename, int32_t line, int32_t error_code, Args &&...args) {
+void ProtobufLog(LogLevel loglevel, const char *filename, int32_t line, int32_t error_code, Args &&...args) 
+{
     if (filename == nullptr) {
         filename = "<unknown>";
     }

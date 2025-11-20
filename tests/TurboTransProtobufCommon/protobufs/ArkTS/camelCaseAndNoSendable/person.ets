@@ -15,10 +15,11 @@
 import { pkg1 } from './user';
 import { google } from './google/protobuf/any';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CpMRCgxwZXJzb24ucHJvdG8SCmhtcHJvdG9idWYaCnVzZXIucHJvdG8aGWdvb2dsZS9wcm90b2J1Zi9hbnkucHJvdG8iKAoMb3Ro" +
+        "CrMRCgxwZXJzb24ucHJvdG8SCmhtcHJvdG9idWYaCnVzZXIucHJvdG8aGWdvb2dsZS9wcm90b2J1Zi9hbnkucHJvdG8iKAoMb3Ro" +
         "ZXJfcGVyc29uEhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQi7A8KBnBlcnNvbhI5ChlzaW5ndWxhcl9pbnQzMl9ub19kZWZhdWx0" +
         "GAEgASgFUhZzaW5ndWxhckludDMyTm9EZWZhdWx0EjkKGXNpbmd1bGFyX2ludDY0X25vX2RlZmF1bHQYAiABKANSFnNpbmd1bGFy" +
         "SW50NjROb0RlZmF1bHQSOwoac2luZ3VsYXJfc2ludDMyX25vX2RlZmF1bHQYAyABKBFSF3Npbmd1bGFyU2ludDMyTm9EZWZhdWx0" +
@@ -47,71 +48,57 @@ let DESC_BASE64: string =
         "ZzIudXNlclIPcmVwZWF0ZWRNZXNzYWdlGkcKGVNpbmd1bGFyTWFwTm9EZWZhdWx0RW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoF" +
         "dmFsdWUYAiABKAVSBXZhbHVlOgI4AUIICgZyZXN1bHRCDAoKcGFnaW5hdGlvbkIdChtfb3B0aW9uYWxfc3RyaW5nX25vX2RlZmF1" +
         "bHRCEAoOX29wdGlvbmFsX2VudW1CEwoRX29wdGlvbmFsX21lc3NhZ2UqLwoGU3RhdHVzEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQ" +
-        "ARIMCghJTkFDVElWRRACYgZwcm90bzMKzwMKCnVzZXIucHJvdG8SCXBrZzEucGtnMiLUAgoEdXNlchI7ChpvcHRpb25hbF9zdHJp" +
-        "bmdfbm9fZGVmYXVsdBgBIAEoCVIXb3B0aW9uYWxTdHJpbmdOb0RlZmF1bHQSRgoXb3B0aW9uYWxfc3RyaW5nX2RlZmF1bHQYAiAB" +
-        "KAk6DmRlZmF1bHRfc3RyaW5nUhVvcHRpb25hbFN0cmluZ0RlZmF1bHQSOwoacmVxdWlyZWRfc3RyaW5nX25vX2RlZmF1bHQYAyAC" +
-        "KAlSF3JlcXVpcmVkU3RyaW5nTm9EZWZhdWx0EkYKF3JlcXVpcmVkX3N0cmluZ19kZWZhdWx0GAQgAigJOg5kZWZhdWx0X3N0cmlu" +
-        "Z1IVcmVxdWlyZWRTdHJpbmdEZWZhdWx0EjsKGnJlcGVhdGVkX3N0cmluZ19ub19kZWZhdWx0GAUgAygJUhdyZXBlYXRlZFN0cmlu" +
-        "Z05vRGVmYXVsdCoFCGQQyAEqLwoGU3RhdHVzEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQARIMCghJTkFDVElWRRACOi4KCmV4dHJh" +
-        "X2luZm8SDy5wa2cxLnBrZzIudXNlchhlIAEoCVIJZXh0cmFJbmZvCuQBChlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29n" +
-        "bGUucHJvdG9idWYiNgoDQW55EhkKCHR5cGVfdXJsGAEgASgJUgd0eXBlVXJsEhQKBXZhbHVlGAIgASgMUgV2YWx1ZUJ2ChNjb20u" +
-        "Z29vZ2xlLnByb3RvYnVmQghBbnlQcm90b1ABWixnb29nbGUuZ29sYW5nLm9yZy9wcm90b2J1Zi90eXBlcy9rbm93bi9hbnlwYqIC" +
-        "A0dQQqoCHkdvb2dsZS5Qcm90b2J1Zi5XZWxsS25vd25UeXBlc2IGcHJvdG8z";
+        "ARIMCghJTkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMwrvAwoKdXNlci5wcm90bxIJcGtn" +
+        "MS5wa2cyItQCCgR1c2VyEjsKGm9wdGlvbmFsX3N0cmluZ19ub19kZWZhdWx0GAEgASgJUhdvcHRpb25hbFN0cmluZ05vRGVmYXVs" +
+        "dBJGChdvcHRpb25hbF9zdHJpbmdfZGVmYXVsdBgCIAEoCToOZGVmYXVsdF9zdHJpbmdSFW9wdGlvbmFsU3RyaW5nRGVmYXVsdBI7" +
+        "ChpyZXF1aXJlZF9zdHJpbmdfbm9fZGVmYXVsdBgDIAIoCVIXcmVxdWlyZWRTdHJpbmdOb0RlZmF1bHQSRgoXcmVxdWlyZWRfc3Ry" +
+        "aW5nX2RlZmF1bHQYBCACKAk6DmRlZmF1bHRfc3RyaW5nUhVyZXF1aXJlZFN0cmluZ0RlZmF1bHQSOwoacmVwZWF0ZWRfc3RyaW5n" +
+        "X25vX2RlZmF1bHQYBSADKAlSF3JlcGVhdGVkU3RyaW5nTm9EZWZhdWx0KgUIZBDIASovCgZTdGF0dXMSCwoHVU5LTk9XThAAEgoK" +
+        "BkFDVElWRRABEgwKCElOQUNUSVZFEAI6LgoKZXh0cmFfaW5mbxIPLnBrZzEucGtnMi51c2VyGGUgASgJUglleHRyYUluZm9CHgoc" +
+        "Y29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1ZgrkAQoZZ29vZ2xlL3Byb3RvYnVmL2FueS5wcm90bxIPZ29vZ2xlLnByb3RvYnVm" +
+        "IjYKA0FueRIZCgh0eXBlX3VybBgBIAEoCVIHdHlwZVVybBIUCgV2YWx1ZRgCIAEoDFIFdmFsdWVCdgoTY29tLmdvb2dsZS5wcm90" +
+        "b2J1ZkIIQW55UHJvdG9QAVosZ29vZ2xlLmdvbGFuZy5vcmcvcHJvdG9idWYvdHlwZXMva25vd24vYW55cGKiAgNHUEKqAh5Hb29n" +
+        "bGUuUHJvdG9idWYuV2VsbEtub3duVHlwZXNiBnByb3RvMw==";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bHmprotobufotherPersonOptionFlag: boolean = false;
+export function addHmprotobufotherPersonOption() {
+  if(bHmprotobufotherPersonOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'hmprotobuf.other_person',
+    () => {
+      return new hmprotobuf.other_person();
+    },
+    new GeneratorOption(
+      false,
+      ['content'],
+      ['content']
+    )
+  );
+  bHmprotobufotherPersonOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bHmprotobufpersonOptionFlag: boolean = false;
+export function addHmprotobufpersonOption() {
+  if(bHmprotobufpersonOptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'hmprotobuf.other_person',
-      () => {
-        return new hmprotobuf.other_person();
-      },
-      new GeneratorOption(
-        false,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'hmprotobuf.person',
-      () => {
-        return new hmprotobuf.person();
-      },
-      new GeneratorOption(
-        false,
-        ['singular_int32_no_default', 'singular_int64_no_default', 'singular_sint32_no_default', 'singular_sint64_no_default', 'singular_uint32_no_default', 'singular_uint64_no_default', 'singular_fixed32_no_default', 'singular_fixed64_no_default', 'singular_sfixed32_no_default', 'singular_sfixed64_no_default', 'singular_float_no_default', 'singular_double_no_default', 'singular_bool_no_default', 'singular_string_no_default', 'singular_bytes_no_default', 'singular_enum', 'singular_message', 'singular_map_no_default', 'singular_any', 'singular_oneof0_1', 'singular_oneof0_2', 'singular_oneof1_1', 'singular_oneof1_2', 'singular_oneof1_3', 'other_person_', 'optional_string_no_default', 'optional_enum', 'optional_message', 'repeated_string_no_default', 'repeated_enum', 'repeated_message'],
-        ['singularInt32NoDefault', 'singularInt64NoDefault', 'singularSint32NoDefault', 'singularSint64NoDefault', 'singularUint32NoDefault', 'singularUint64NoDefault', 'singularFixed32NoDefault', 'singularFixed64NoDefault', 'singularSfixed32NoDefault', 'singularSfixed64NoDefault', 'singularFloatNoDefault', 'singularDoubleNoDefault', 'singularBoolNoDefault', 'singularStringNoDefault', 'singularBytesNoDefault', '_singularEnum', '_singularMessage', 'singularMapNoDefault', '_singularAny', '_singularOneof0_1', '_singularOneof0_2', '_singularOneof1_1', '_singularOneof1_2', '_singularOneof1_3', '_otherPerson_', '_optionalStringNoDefault', '_optionalEnum', '_optionalMessage', 'repeatedStringNoDefault', '_repeatedEnum', 'repeatedMessage']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'hmprotobuf.person',
+    () => {
+      return new hmprotobuf.person();
+    },
+    new GeneratorOption(
+      false,
+      ['singular_int32_no_default', 'singular_int64_no_default', 'singular_sint32_no_default', 'singular_sint64_no_default', 'singular_uint32_no_default', 'singular_uint64_no_default', 'singular_fixed32_no_default', 'singular_fixed64_no_default', 'singular_sfixed32_no_default', 'singular_sfixed64_no_default', 'singular_float_no_default', 'singular_double_no_default', 'singular_bool_no_default', 'singular_string_no_default', 'singular_bytes_no_default', 'singular_enum', 'singular_message', 'singular_map_no_default', 'singular_any', 'singular_oneof0_1', 'singular_oneof0_2', 'singular_oneof1_1', 'singular_oneof1_2', 'singular_oneof1_3', 'other_person_', 'optional_string_no_default', 'optional_enum', 'optional_message', 'repeated_string_no_default', 'repeated_enum', 'repeated_message'],
+      ['singularInt32NoDefault', 'singularInt64NoDefault', 'singularSint32NoDefault', 'singularSint64NoDefault', 'singularUint32NoDefault', 'singularUint64NoDefault', 'singularFixed32NoDefault', 'singularFixed64NoDefault', 'singularSfixed32NoDefault', 'singularSfixed64NoDefault', 'singularFloatNoDefault', 'singularDoubleNoDefault', 'singularBoolNoDefault', 'singularStringNoDefault', 'singularBytesNoDefault', '_singularEnum', '_singularMessage', 'singularMapNoDefault', '_singularAny', '_singularOneof0_1', '_singularOneof0_2', '_singularOneof1_1', '_singularOneof1_2', '_singularOneof1_3', '_otherPerson_', '_optionalStringNoDefault', '_optionalEnum', '_optionalMessage', 'repeatedStringNoDefault', '_repeatedEnum', 'repeatedMessage']
+    )
+  );
+  bHmprotobufpersonOptionFlag = addFileOption([option]);
 }
 
 /** Namespace hmprotobuf. */
@@ -160,6 +147,7 @@ export namespace hmprotobuf {
      * @throws {Error} if encode error
      */
     public static encode(message: Iother_person): ArrayBuffer | undefined {
+      addHmprotobufotherPersonOption();
       return encode(message, "hmprotobuf.other_person");
     }
 
@@ -170,6 +158,7 @@ export namespace hmprotobuf {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): other_person | undefined {
+      addHmprotobufotherPersonOption();
       return decode(buffer, "hmprotobuf.other_person") as other_person;
     }
 
@@ -425,7 +414,6 @@ export namespace hmprotobuf {
     set singularOneof0_1(value: string | undefined) {
       this._singularOneof0_2 = undefined;
       this._singularOneof0_1 = value;
-      this._result = value;
     }
 
     /**
@@ -451,7 +439,6 @@ export namespace hmprotobuf {
     set singularOneof0_2(value: number | undefined) {
       this._singularOneof0_1 = undefined;
       this._singularOneof0_2 = value;
-      this._result = value;
     }
 
     /**
@@ -475,6 +462,12 @@ export namespace hmprotobuf {
      * @returns The current value, or a default value if `result` is undefined.
      */
     get result(): string | number | undefined {
+      if(this._singularOneof0_1 != undefined) {
+      return this._singularOneof0_1;
+      }
+      if(this._singularOneof0_2 != undefined) {
+      return this._singularOneof0_2;
+      }
       return this._result;
     }
 
@@ -486,7 +479,6 @@ export namespace hmprotobuf {
       this._singularOneof1_2 = undefined;
       this._singularOneof1_3 = undefined;
       this._singularOneof1_1 = value;
-      this._pagination = value;
     }
 
     /**
@@ -513,7 +505,6 @@ export namespace hmprotobuf {
       this._singularOneof1_1 = undefined;
       this._singularOneof1_3 = undefined;
       this._singularOneof1_2 = value;
-      this._pagination = value;
     }
 
     /**
@@ -540,7 +531,6 @@ export namespace hmprotobuf {
       this._singularOneof1_1 = undefined;
       this._singularOneof1_2 = undefined;
       this._singularOneof1_3 = value;
-      this._pagination = value;
     }
 
     /**
@@ -564,6 +554,15 @@ export namespace hmprotobuf {
      * @returns The current value, or a default value if `pagination` is undefined.
      */
     get pagination(): number | undefined {
+      if(this._singularOneof1_1 != undefined) {
+      return this._singularOneof1_1;
+      }
+      if(this._singularOneof1_2 != undefined) {
+      return this._singularOneof1_2;
+      }
+      if(this._singularOneof1_3 != undefined) {
+      return this._singularOneof1_3;
+      }
       return this._pagination;
     }
 
@@ -745,6 +744,7 @@ export namespace hmprotobuf {
      * @throws {Error} if encode error
      */
     public static encode(message: Iperson): ArrayBuffer | undefined {
+      addHmprotobufpersonOption();
       return encode(message, "hmprotobuf.person");
     }
 
@@ -755,6 +755,7 @@ export namespace hmprotobuf {
      * @throws {Error} if decode error
      */
     public static decode(buffer: ArrayBuffer): person | undefined {
+      addHmprotobufpersonOption();
       return decode(buffer, "hmprotobuf.person") as person;
     }
 

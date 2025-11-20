@@ -15,64 +15,43 @@
 import { pkg1 } from './user';
 import { user2, Iuser2, user3, Iuser3 } from './user2';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "Cp8BCg1wZXJzb24yLnByb3RvGgp1c2VyLnByb3RvGgt1c2VyMi5wcm90byJtCgdwZXJzb24yEiQKBXVzZXJfGAEgASgLMg8ucGtn" +
+        "Cr8BCg1wZXJzb24yLnByb3RvGgp1c2VyLnByb3RvGgt1c2VyMi5wcm90byJtCgdwZXJzb24yEiQKBXVzZXJfGAEgASgLMg8ucGtn" +
         "MS5wa2cyLnVzZXJSBHVzZXISHQoGdXNlcjJfGAIgASgLMgYudXNlcjJSBXVzZXIyEh0KBnVzZXIzXxgDIAEoCzIGLnVzZXIzUgV1" +
-        "c2VyM2IGcHJvdG8zCs8DCgp1c2VyLnByb3RvEglwa2cxLnBrZzIi1AIKBHVzZXISOwoab3B0aW9uYWxfc3RyaW5nX25vX2RlZmF1" +
-        "bHQYASABKAlSF29wdGlvbmFsU3RyaW5nTm9EZWZhdWx0EkYKF29wdGlvbmFsX3N0cmluZ19kZWZhdWx0GAIgASgJOg5kZWZhdWx0" +
-        "X3N0cmluZ1IVb3B0aW9uYWxTdHJpbmdEZWZhdWx0EjsKGnJlcXVpcmVkX3N0cmluZ19ub19kZWZhdWx0GAMgAigJUhdyZXF1aXJl" +
-        "ZFN0cmluZ05vRGVmYXVsdBJGChdyZXF1aXJlZF9zdHJpbmdfZGVmYXVsdBgEIAIoCToOZGVmYXVsdF9zdHJpbmdSFXJlcXVpcmVk" +
-        "U3RyaW5nRGVmYXVsdBI7ChpyZXBlYXRlZF9zdHJpbmdfbm9fZGVmYXVsdBgFIAMoCVIXcmVwZWF0ZWRTdHJpbmdOb0RlZmF1bHQq" +
-        "BQhkEMgBKi8KBlN0YXR1cxILCgdVTktOT1dOEAASCgoGQUNUSVZFEAESDAoISU5BQ1RJVkUQAjouCgpleHRyYV9pbmZvEg8ucGtn" +
-        "MS5wa2cyLnVzZXIYZSABKAlSCWV4dHJhSW5mbwqZAQoLdXNlcjIucHJvdG8iRAoFdXNlcjISOwoab3B0aW9uYWxfc3RyaW5nX25v" +
-        "X2RlZmF1bHQYASABKAlSF29wdGlvbmFsU3RyaW5nTm9EZWZhdWx0IkQKBXVzZXIzEjsKGm9wdGlvbmFsX3N0cmluZ19ub19kZWZh" +
-        "dWx0GAEgASgJUhdvcHRpb25hbFN0cmluZ05vRGVmYXVsdA==";
+        "c2VyM0IeChxjb20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVmYgZwcm90bzMK7wMKCnVzZXIucHJvdG8SCXBrZzEucGtnMiLUAgoE" +
+        "dXNlchI7ChpvcHRpb25hbF9zdHJpbmdfbm9fZGVmYXVsdBgBIAEoCVIXb3B0aW9uYWxTdHJpbmdOb0RlZmF1bHQSRgoXb3B0aW9u" +
+        "YWxfc3RyaW5nX2RlZmF1bHQYAiABKAk6DmRlZmF1bHRfc3RyaW5nUhVvcHRpb25hbFN0cmluZ0RlZmF1bHQSOwoacmVxdWlyZWRf" +
+        "c3RyaW5nX25vX2RlZmF1bHQYAyACKAlSF3JlcXVpcmVkU3RyaW5nTm9EZWZhdWx0EkYKF3JlcXVpcmVkX3N0cmluZ19kZWZhdWx0" +
+        "GAQgAigJOg5kZWZhdWx0X3N0cmluZ1IVcmVxdWlyZWRTdHJpbmdEZWZhdWx0EjsKGnJlcGVhdGVkX3N0cmluZ19ub19kZWZhdWx0" +
+        "GAUgAygJUhdyZXBlYXRlZFN0cmluZ05vRGVmYXVsdCoFCGQQyAEqLwoGU3RhdHVzEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQARIM" +
+        "CghJTkFDVElWRRACOi4KCmV4dHJhX2luZm8SDy5wa2cxLnBrZzIudXNlchhlIAEoCVIJZXh0cmFJbmZvQh4KHGNvbS5oYWRzcy50" +
+        "dXJib1RyYW5zUHJvdG9idWYKuQEKC3VzZXIyLnByb3RvIkQKBXVzZXIyEjsKGm9wdGlvbmFsX3N0cmluZ19ub19kZWZhdWx0GAEg" +
+        "ASgJUhdvcHRpb25hbFN0cmluZ05vRGVmYXVsdCJECgV1c2VyMxI7ChpvcHRpb25hbF9zdHJpbmdfbm9fZGVmYXVsdBgBIAEoCVIX" +
+        "b3B0aW9uYWxTdHJpbmdOb0RlZmF1bHRCHgocY29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1Zg==";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bPerson2OptionFlag: boolean = false;
+export function addPerson2Option() {
+  if(bPerson2OptionFlag) {
+    return;
   }
-
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
-  }
-
-  const options = [
-    new MessageOption(
-      'person2',
-      () => {
-        return new person2();
-      },
-      new GeneratorOption(
-        false,
-        ['user_', 'user2_', 'user3_'],
-        ['_user_', '_user2_', '_user3_']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'person2',
+    () => {
+      return new person2();
+    },
+    new GeneratorOption(
+      false,
+      ['user_', 'user2_', 'user3_'],
+      ['_user_', '_user2_', '_user3_']
+    )
+  );
+  bPerson2OptionFlag = addFileOption([option]);
 }
 
 /** Properties of a person2. */
@@ -194,6 +173,7 @@ export class person2 implements Iperson2 {
    * @throws {Error} if encode error
    */
   public static encode(message: Iperson2): ArrayBuffer | undefined {
+    addPerson2Option();
     return encode(message, "person2");
   }
 
@@ -204,6 +184,7 @@ export class person2 implements Iperson2 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): person2 | undefined {
+    addPerson2Option();
     return decode(buffer, "person2") as person2;
   }
 

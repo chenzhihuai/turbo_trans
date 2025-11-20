@@ -14,72 +14,59 @@
 
 import { collections, lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
+type ISendable = lang.ISendable
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CrEEChdzaW5ndWxhcl90ZXN0X3BiMy5wcm90byI1ChlzaW5ndWxhcl90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
+        "CtEEChdzaW5ndWxhcl90ZXN0X3BiMy5wcm90byI1ChlzaW5ndWxhcl90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
         "B2NvbnRlbnQi3wIKEXNpbmd1bGFyX3Rlc3RfcGIzEjsKGnNpbmd1bGFyX3N0cmluZ19ub19kZWZhdWx0GAEgASgJUhdzaW5ndWxh" +
         "clN0cmluZ05vRGVmYXVsdBI5ChlzaW5ndWxhcl9ieXRlc19ub19kZWZhdWx0GAIgASgMUhZzaW5ndWxhckJ5dGVzTm9EZWZhdWx0" +
         "ElAKGHNpbmd1bGFyX2VudW1fbm9fZGVmYXVsdBgDIAEoDjIXLnNpbmd1bGFyX3Rlc3RfcGIzX2VudW1SFXNpbmd1bGFyRW51bU5v" +
         "RGVmYXVsdBJFChBzaW5ndWxhcl9tZXNzYWdlGAQgASgLMhouc2luZ3VsYXJfdGVzdF9wYjNfbWVzc2FnZVIPc2luZ3VsYXJNZXNz" +
         "YWdlEjkKGXNpbmd1bGFyX2ludDY0X25vX2RlZmF1bHQYBSABKANSFnNpbmd1bGFySW50NjROb0RlZmF1bHQqdQoWc2luZ3VsYXJf" +
         "dGVzdF9wYjNfZW51bRIdChlTSU5HVUxBUl9URVNUX1BCM19VTktOT1dOEAASHAoYU0lOR1VMQVJfVEVTVF9QQjNfQUNUSVZFEAES" +
-        "HgoaU0lOR1VMQVJfVEVTVF9QQjNfSU5BQ1RJVkUQAmIGcHJvdG8z";
+        "HgoaU0lOR1VMQVJfVEVTVF9QQjNfSU5BQ1RJVkUQAkIeChxjb20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVmYgZwcm90bzM=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bSingularTestPb3MessageOptionFlag: boolean = false;
+export function addSingularTestPb3MessageOption() {
+  if(bSingularTestPb3MessageOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'singular_test_pb3_message',
+    () => {
+      return new singular_test_pb3_message();
+    },
+    new GeneratorOption(
+      true,
+      ['content'],
+      ['content']
+    )
+  );
+  bSingularTestPb3MessageOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bSingularTestPb3OptionFlag: boolean = false;
+export function addSingularTestPb3Option() {
+  if(bSingularTestPb3OptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'singular_test_pb3_message',
-      () => {
-        return new singular_test_pb3_message();
-      },
-      new GeneratorOption(
-        true,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'singular_test_pb3',
-      () => {
-        return new singular_test_pb3();
-      },
-      new GeneratorOption(
-        true,
-        ['singular_string_no_default', 'singular_bytes_no_default', 'singular_enum_no_default', 'singular_message', 'singular_int64_no_default'],
-        ['singularStringNoDefault', 'singularBytesNoDefault', '_singularEnumNoDefault', '_singularMessage', 'singularInt64NoDefault']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'singular_test_pb3',
+    () => {
+      return new singular_test_pb3();
+    },
+    new GeneratorOption(
+      true,
+      ['singular_string_no_default', 'singular_bytes_no_default', 'singular_enum_no_default', 'singular_message', 'singular_int64_no_default'],
+      ['singularStringNoDefault', 'singularBytesNoDefault', '_singularEnumNoDefault', '_singularMessage', 'singularInt64NoDefault']
+    )
+  );
+  bSingularTestPb3OptionFlag = addFileOption([option]);
 }
 
 /** singular_test_pb3_enum enum. */
@@ -90,7 +77,6 @@ export enum singular_test_pb3_enum {
 }
 
 /** Properties of a singular_test_pb3_message. */
-type ISendable = lang.ISendable;
 export interface Isingular_test_pb3_message extends ISendable {
   /** singular_test_pb3_message content. */
   content?: string | undefined;
@@ -128,6 +114,7 @@ export class singular_test_pb3_message implements Isingular_test_pb3_message {
    * @throws {Error} if encode error
    */
   public static encode(message: Isingular_test_pb3_message): ArrayBuffer | undefined {
+    addSingularTestPb3MessageOption();
     return encode(message, "singular_test_pb3_message");
   }
 
@@ -138,6 +125,7 @@ export class singular_test_pb3_message implements Isingular_test_pb3_message {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): singular_test_pb3_message | undefined {
+    addSingularTestPb3MessageOption();
     return decode(buffer, "singular_test_pb3_message") as singular_test_pb3_message;
   }
 
@@ -192,7 +180,6 @@ export class singular_test_pb3_message implements Isingular_test_pb3_message {
 
 }
 /** Properties of a singular_test_pb3. */
-type ISendable = lang.ISendable;
 export interface Isingular_test_pb3 extends ISendable {
   /** singular_test_pb3 singular_string_no_default. */
   singularStringNoDefault?: string | undefined;
@@ -293,6 +280,7 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Isingular_test_pb3): ArrayBuffer | undefined {
+    addSingularTestPb3Option();
     return encode(message, "singular_test_pb3");
   }
 
@@ -303,6 +291,7 @@ export class singular_test_pb3 implements Isingular_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): singular_test_pb3 | undefined {
+    addSingularTestPb3Option();
     return decode(buffer, "singular_test_pb3") as singular_test_pb3;
   }
 

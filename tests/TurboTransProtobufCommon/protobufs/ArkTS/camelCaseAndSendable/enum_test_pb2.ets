@@ -14,56 +14,36 @@
 
 import { lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
+type ISendable = lang.ISendable
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "CtYBChNlbnVtX3Rlc3RfcGIyLnByb3RvIlgKDWVudW1fdGVzdF9wYjISRwoVcmVxdWlyZWRfaW50ZWdlcl9lbnVtGAEgAigOMhMu" +
+        "CvYBChNlbnVtX3Rlc3RfcGIyLnByb3RvIlgKDWVudW1fdGVzdF9wYjISRwoVcmVxdWlyZWRfaW50ZWdlcl9lbnVtGAEgAigOMhMu" +
         "ZW51bV90ZXN0X3BiMl9lbnVtUhNyZXF1aXJlZEludGVnZXJFbnVtKmUKEmVudW1fdGVzdF9wYjJfZW51bRIZChVFTlVNX1RFU1Rf" +
-        "UEIyX1VOS05PV04QABIYChRFTlVNX1RFU1RfUEIyX0FDVElWRRABEhoKFkVOVU1fVEVTVF9QQjJfSU5BQ1RJVkUQAg==";
+        "UEIyX1VOS05PV04QABIYChRFTlVNX1RFU1RfUEIyX0FDVElWRRABEhoKFkVOVU1fVEVTVF9QQjJfSU5BQ1RJVkUQAkIeChxjb20u" +
+        "aGFkc3MudHVyYm9UcmFuc1Byb3RvYnVm";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bEnumTestPb2OptionFlag: boolean = false;
+export function addEnumTestPb2Option() {
+  if(bEnumTestPb2OptionFlag) {
+    return;
   }
-
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
-  }
-
-  const options = [
-    new MessageOption(
-      'enum_test_pb2',
-      () => {
-        return new enum_test_pb2();
-      },
-      new GeneratorOption(
-        true,
-        ['required_integer_enum'],
-        ['_requiredIntegerEnum']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'enum_test_pb2',
+    () => {
+      return new enum_test_pb2();
+    },
+    new GeneratorOption(
+      true,
+      ['required_integer_enum'],
+      ['_requiredIntegerEnum']
+    )
+  );
+  bEnumTestPb2OptionFlag = addFileOption([option]);
 }
 
 /** enum_test_pb2_enum enum. */
@@ -74,7 +54,6 @@ export enum enum_test_pb2_enum {
 }
 
 /** Properties of a enum_test_pb2. */
-type ISendable = lang.ISendable;
 export interface Ienum_test_pb2 extends ISendable {
   /** enum_test_pb2 required_integer_enum. */
   requiredIntegerEnum: number;
@@ -144,6 +123,7 @@ export class enum_test_pb2 implements Ienum_test_pb2 {
    * @throws {Error} if encode error
    */
   public static encode(message: Ienum_test_pb2): ArrayBuffer | undefined {
+    addEnumTestPb2Option();
     return encode(message, "enum_test_pb2");
   }
 
@@ -154,6 +134,7 @@ export class enum_test_pb2 implements Ienum_test_pb2 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): enum_test_pb2 | undefined {
+    addEnumTestPb2Option();
     return decode(buffer, "enum_test_pb2") as enum_test_pb2;
   }
 

@@ -14,71 +14,58 @@
 
 import { lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
+import { GeneratorOption, MessageOption } from './OptionInfo';
+type ISendable = lang.ISendable
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string = 
-        "Ct0DChdvcHRpb25hbF90ZXN0X3BiMy5wcm90byI1ChlvcHRpb25hbF90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
+        "Cv0DChdvcHRpb25hbF90ZXN0X3BiMy5wcm90byI1ChlvcHRpb25hbF90ZXN0X3BiM19tZXNzYWdlEhgKB2NvbnRlbnQYASABKAlS" +
         "B2NvbnRlbnQiiwIKEW9wdGlvbmFsX3Rlc3RfcGIzEiwKD29wdGlvbmFsX3N0cmluZxgBIAEoCUgAUg5vcHRpb25hbFN0cmluZ4gB" +
         "ARJBCg1vcHRpb25hbF9lbnVtGAIgASgOMhcub3B0aW9uYWxfdGVzdF9wYjNfZW51bUgBUgxvcHRpb25hbEVudW2IAQESSgoQb3B0" +
         "aW9uYWxfbWVzc2FnZRgDIAEoCzIaLm9wdGlvbmFsX3Rlc3RfcGIzX21lc3NhZ2VIAlIPb3B0aW9uYWxNZXNzYWdliAEBQhIKEF9v" +
         "cHRpb25hbF9zdHJpbmdCEAoOX29wdGlvbmFsX2VudW1CEwoRX29wdGlvbmFsX21lc3NhZ2UqdQoWb3B0aW9uYWxfdGVzdF9wYjNf" +
         "ZW51bRIdChlPUFRJT05BTF9URVNUX1BCM19VTktOT1dOEAASHAoYT1BUSU9OQUxfVEVTVF9QQjNfQUNUSVZFEAESHgoaT1BUSU9O" +
-        "QUxfVEVTVF9QQjNfSU5BQ1RJVkUQAmIGcHJvdG8z";
+        "QUxfVEVTVF9QQjNfSU5BQ1RJVkUQAkIeChxjb20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVmYgZwcm90bzM=";
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let addFileOptionSuccess: boolean = false;
-if (!addFileOptionSuccess) {
-  class GeneratorOption {
-    sendable: boolean;
-    name: Array<string>;
-    alias: Array<string>;
-
-    constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {
-      this.sendable = sendable;
-      this.name = name;
-      this.alias = alias;
-    }
+let bOptionalTestPb3MessageOptionFlag: boolean = false;
+export function addOptionalTestPb3MessageOption() {
+  if(bOptionalTestPb3MessageOptionFlag) {
+    return;
   }
+  let option = new MessageOption(
+    'optional_test_pb3_message',
+    () => {
+      return new optional_test_pb3_message();
+    },
+    new GeneratorOption(
+      true,
+      ['content'],
+      ['content']
+    )
+  );
+  bOptionalTestPb3MessageOptionFlag = addFileOption([option]);
+}
 
-  class MessageOption {
-    typeUrl: string;
-    createInstanceFunc: () => ESObject;
-    option: GeneratorOption;
-
-    constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {
-      this.typeUrl = typeUrl;
-      this.createInstanceFunc = createInstanceFunc;
-      this.option = option;
-    }
+let bOptionalTestPb3OptionFlag: boolean = false;
+export function addOptionalTestPb3Option() {
+  if(bOptionalTestPb3OptionFlag) {
+    return;
   }
-
-  const options = [
-    new MessageOption(
-      'optional_test_pb3_message',
-      () => {
-        return new optional_test_pb3_message();
-      },
-      new GeneratorOption(
-        true,
-        ['content'],
-        ['content']
-      )
-    ),
-    new MessageOption(
-      'optional_test_pb3',
-      () => {
-        return new optional_test_pb3();
-      },
-      new GeneratorOption(
-        true,
-        ['optional_string', 'optional_enum', 'optional_message'],
-        ['_optional_string', '_optional_enum', '_optional_message']
-      )
-    ),
-  ];
-  addFileOptionSuccess = addFileOption(options);
+  let option = new MessageOption(
+    'optional_test_pb3',
+    () => {
+      return new optional_test_pb3();
+    },
+    new GeneratorOption(
+      true,
+      ['optional_string', 'optional_enum', 'optional_message'],
+      ['_optional_string', '_optional_enum', '_optional_message']
+    )
+  );
+  bOptionalTestPb3OptionFlag = addFileOption([option]);
 }
 
 /** optional_test_pb3_enum enum. */
@@ -89,7 +76,6 @@ export enum optional_test_pb3_enum {
 }
 
 /** Properties of a optional_test_pb3_message. */
-type ISendable = lang.ISendable;
 export interface Ioptional_test_pb3_message extends ISendable {
   /** optional_test_pb3_message content. */
   content?: string | undefined;
@@ -127,6 +113,7 @@ export class optional_test_pb3_message implements Ioptional_test_pb3_message {
    * @throws {Error} if encode error
    */
   public static encode(message: Ioptional_test_pb3_message): ArrayBuffer | undefined {
+    addOptionalTestPb3MessageOption();
     return encode(message, "optional_test_pb3_message");
   }
 
@@ -137,6 +124,7 @@ export class optional_test_pb3_message implements Ioptional_test_pb3_message {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): optional_test_pb3_message | undefined {
+    addOptionalTestPb3MessageOption();
     return decode(buffer, "optional_test_pb3_message") as optional_test_pb3_message;
   }
 
@@ -191,7 +179,6 @@ export class optional_test_pb3_message implements Ioptional_test_pb3_message {
 
 }
 /** Properties of a optional_test_pb3. */
-type ISendable = lang.ISendable;
 export interface Ioptional_test_pb3 extends ISendable {
   /** optional_test_pb3 optional_string. */
   optional_string?: string | undefined;
@@ -314,6 +301,7 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
    * @throws {Error} if encode error
    */
   public static encode(message: Ioptional_test_pb3): ArrayBuffer | undefined {
+    addOptionalTestPb3Option();
     return encode(message, "optional_test_pb3");
   }
 
@@ -324,6 +312,7 @@ export class optional_test_pb3 implements Ioptional_test_pb3 {
    * @throws {Error} if decode error
    */
   public static decode(buffer: ArrayBuffer): optional_test_pb3 | undefined {
+    addOptionalTestPb3Option();
     return decode(buffer, "optional_test_pb3") as optional_test_pb3;
   }
 
