@@ -126,6 +126,13 @@ private:
     void GenerateDescriptorRegister(PbFileNode* root, const FileDescriptor* file) const;
 
     /**
+     * 生成ArkTS代码生成选项的全局注册逻辑。
+     * @param root
+     * @param file
+     */
+    void GenerateFileOptionRegister(PbFileNode* root, const FileDescriptor* file) const;
+
+    /**
      * 根据 proto 文件的 package 信息，生成对应的命名空间节点树（namespace tree）。
      * @param root
      * @param file
@@ -196,13 +203,13 @@ private:
      */
     void GenerateField(PbClassNode* classNode, const Descriptor* msg,
                               std::vector<const FieldDescriptor*> &requiredFields) const;
-    
+
     /**
-     * message‘s option
-     * @param classNode
-     * @param msg
+     * Get file head information
+     * @param
+     * @return file head information
      */
-    void GenerateOptionData(PbClassNode* classNode, const Descriptor* msg) const;
+    std::string GetFileHeadInfo() const;
 
      /**
      * option file generate

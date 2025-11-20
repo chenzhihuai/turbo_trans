@@ -63,7 +63,6 @@ enum PbNodeType {
     PB_NODE_TYPE_PROPERTY_E,
     PB_NODE_TYPE_FUN_E,
     PB_NODE_TYPE_TEXT_E,
-    PB_NODE_TYPE_STATIC_OPTION_E,
 };
 
 /* ----------------------------- 前置声明 ----------------------------- */
@@ -77,7 +76,6 @@ class PbClassNode;
 class PbPropertyNode;
 class PbFunNode;
 class PbTextNode;
-class PbOptionNode;
 
 /* ============================================================
  *                  基类：PbBaseNodeTree
@@ -331,8 +329,6 @@ public:
                          const std::string& modifier = "");
 
     PbTextNode* AddText(const std::string& text);
-    
-    PbOptionNode* AddOption(const std::string& text);
 
 protected:
     bool AcceptsChild(PbNodeType t) const override;
@@ -408,22 +404,6 @@ private:
     std::string returnType_;
     std::string modifier_;
     std::string body_;
-};
-
-/* ============================================================
- *                   class 的 static option节点：PbOptionNode
- * ============================================================
- */
-class PbOptionNode : public PbBaseNodeTree {
-public:
-    explicit PbOptionNode(std::string text) : text_(std::move(text)) {}
-
-    PbNodeType GetNodeType() const override;
-
-    std::string GetTreeNodeStr() override;
-
-private:
-    std::string text_;
 };
 
 /* ============================================================
