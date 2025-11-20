@@ -717,6 +717,17 @@ static void CreateUint8ArrayFromBytes(napi_env env, upb_StringView val, napi_val
     napi_create_typedarray(env, napi_uint8_array, val.size, arrayBuffer, 0, jsVal);
 }
 
+static void CreateSendableUint8ArrayFromBytes(napi_env env, upb_StringView val, napi_value* jsVal)
+{
+    napi_value arrayBuffer;
+    void* data = nullptr;
+    napi_create_sendable_arraybuffer(env, val.size, &data, &arrayBuffer);
+    if (memcpy_s(data, val.size, val.data, val.size) != EOK) {
+        return ;
+    }
+    napi_create_sendable_typedarray(env, napi_uint8_array, val.size, arrayBuffer, 0, jsVal);
+}
+
 /**
  * 通用的字段转换函数，将Protobuf字段值转换为JavaScript值。
  * @param env
@@ -990,7 +1001,13 @@ static napi_value UpbRepeatedFieldToJSArray(napi_env env, const FieldContext& co
 
     for (size_t i = 0; i < len; ++i) {
         upb_MessageValue val = upb_Array_Get(arr, i);
-        napi_value jsElem = HandleRepeatedFieldElement(env, val, context);
+        napi_value jsElem = nullptr;
+        upb_FieldType elemType = upb_MiniTableField_Type(context.field);
+        if ((elemType == kUpb_FieldType_Bytes) && isSendableFlag) {
+            CreateSendableUint8ArrayFromBytes(env, val.str_val, &jsElem);
+        } else {
+            jsElem = HandleRepeatedFieldElement(env, val, context);
+        }
         napi_set_element(env, jsArray, i, jsElem);
     }
 

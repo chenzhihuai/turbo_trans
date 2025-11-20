@@ -233,7 +233,8 @@ export default struct protobufSendable {
       }) {
         Button('ProtoBuf序列化').onClick(() => {
           console.log("begin encode native");
-          this.res_simple = simple.simple_test_pb2.encode(this.message_simple as simple.simple_test_pb2);
+          let simpleCls = simple.simple_test_pb2.create(this.message_simple);
+          this.res_simple = simple.simple_test_pb2.encode(simpleCls);
           console.log("end encode");
           let decoder = util.TextDecoder.create("utf-8");
           this.logString = decoder.decodeToString(new Uint8Array(this.res_simple));
