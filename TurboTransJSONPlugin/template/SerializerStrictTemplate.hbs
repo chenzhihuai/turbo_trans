@@ -27,10 +27,14 @@ deserialize(decoder: Decoder, plain: ESObject): {{class.className}}{{#if class.g
       {{#each properties}}
       case {{@index}}:
         {{analysis.name}}Seen = true;
+        {{#if analysis.decorators.isPlainValue}}
+        {{analysis.name}}Value = value;
+        {{else}}
         {{#if (and (eqPrimitiveType analysis.type.kind) (not (hasDecoratorWith analysis.decorators)))}}
         {{analysis.name}}Value = decoder.{{serializer.decodeMethod}}(value);
         {{else}}
         {{analysis.name}}Value = this.{{analysis.name}}Serializer.deserialize(decoder, value){{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}};
+        {{/if}}
         {{/if}}
         break;
       {{/each}}

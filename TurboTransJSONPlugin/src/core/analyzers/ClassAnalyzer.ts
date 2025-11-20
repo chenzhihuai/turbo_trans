@@ -808,6 +808,7 @@ export class ClassAnalyzer {
     const decorators = prop.getDecorators();
     let isRequired: boolean = false;
     let isTransient: boolean = false;
+    let isPlainValue: boolean = false;
     let serialName: string | undefined;
     let _with: string | undefined;
 
@@ -823,6 +824,9 @@ export class ClassAnalyzer {
           break;
         case DecoratorConstants.TRANSIENT:
           isTransient = true;
+          break;
+        case DecoratorConstants.PLAIN_VALUE:
+          isPlainValue = true;
           break;
         case DecoratorConstants.SERIALIZABLE:
           _with = this.parseSerializableOptions(decorator)!.with;
@@ -841,6 +845,9 @@ export class ClassAnalyzer {
       if (_with) {
         conflictingDecorators.push('@Serializable');
       }
+      if (isPlainValue) {
+        conflictingDecorators.push('@PlainValue');
+      }
 
       if (conflictingDecorators.length > 0) {
         throw new CustomError(
@@ -852,9 +859,20 @@ export class ClassAnalyzer {
       }
     }
 
+    // 注解互斥检查：@PlainValue 与自定义序列化器互斥
+    if (isPlainValue && _with) {
+      throw new CustomError(
+        `属性 '${prop.getName()}' 的注解冲突：@PlainValue 与 @Serializable(with:) 不能同时使用。\n` +
+        `@PlainValue 跳过类型转换直接使用原始值，与自定义序列化器冲突。\n` +
+        `请移除 @PlainValue 或移除自定义序列化器。`,
+        ErrorCodes.ANNOTATION_CONFLICT
+      );
+    }
+
     return {
       isRequired,
       isTransient,
+      isPlainValue,
       serialName,
       with: _with
     };

@@ -110,6 +110,14 @@ export class GenericTypeSubstitutionUtil {
       newStructure.sourceText = this.regenerateSourceText(newStructure);
     }
 
+
+
+
+
+
+
+
+
     // 重新计算依赖信息
     newStructure.dependencies = this.collectDependenciesFromChildren(newStructure);
 

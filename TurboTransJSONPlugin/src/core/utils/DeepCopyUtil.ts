@@ -38,6 +38,7 @@ export class DeepCopyUtil {
       serialName: original.serialName,
       isRequired: original.isRequired,
       isTransient: original.isTransient,
+      isPlainValue: original.isPlainValue,
       with: original.with
     };
   }

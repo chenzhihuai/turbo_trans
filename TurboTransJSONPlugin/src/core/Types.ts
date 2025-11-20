@@ -189,6 +189,7 @@ export interface PropertyDecorators {
   serialName?: string;            // @SerialName 自定义序列化名称
   isRequired: boolean;            // @Required 是否必需字段
   isTransient: boolean;           // @Transient 是否跳过序列化
+  isPlainValue: boolean;          // @PlainValue 是否使用原始值（跳过类型转换）
   with?: string;                  // @Serializable 自定义序列化器
 }
 
