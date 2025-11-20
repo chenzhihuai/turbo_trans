@@ -106,6 +106,8 @@ export class GenericTypeSubstitutionUtil {
       newStructure.args = newStructure.args.map(
         arg => this.substituteTypeStructure(arg, mapping, currentClassGenericParams)
       );
+      // 重新生成 sourceText 以反映泛型参数替换
+      newStructure.sourceText = this.regenerateSourceText(newStructure);
     }
 
     // 重新计算依赖信息
@@ -122,6 +124,35 @@ export class GenericTypeSubstitutionUtil {
       depth: 0,
       genericParams: currentClassGenericParams // ✅ 传递当前类的泛型参数上下文
     })
+  }
+
+  /**
+   * 根据替换后的 args 重新生成 sourceText
+   * 保持原始格式（数组字面量 T[] 或泛型形式 Container<T>）
+   * @param structure 类型结构
+   * @returns 重新生成的 sourceText
+   */
+  private static regenerateSourceText(structure: TypeStructure): string {
+    if (!structure.args || structure.args.length === 0) {
+      return structure.sourceText;
+    }
+
+    // 处理数组字面量形式: T[] -> NewT[]
+    if (structure.sourceText.endsWith('[]')) {
+      return `${structure.args[0].sourceText}[]`;
+    }
+
+    // 处理泛型形式: Container<T> 或 Container<K, V>
+    // 提取容器名称（在 < 之前的部分）
+    const genericStart = structure.sourceText.indexOf('<');
+    if (genericStart > 0) {
+      const containerName = structure.sourceText.substring(0, genericStart);
+      const argsText = structure.args.map(arg => arg.sourceText).join(', ');
+      return `${containerName}<${argsText}>`;
+    }
+
+    // 其他情况保持原样
+    return structure.sourceText;
   }
 
   private static collectDependenciesFromChildren(children: TypeStructure): TypeDependency[] {
