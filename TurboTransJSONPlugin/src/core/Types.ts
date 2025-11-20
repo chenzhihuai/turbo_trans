@@ -88,10 +88,6 @@ export interface ClassAnalysis {
   overriddenProperties: PropertyAnalysis[]; // 重写了父类的属性
   properties: PropertyAnalysis[];           // 所有属性的合并视图(重写后的属性会覆盖父类属性，只保留一个)
 
-  // 可见性分组（用于私有成员序列化）
-  privateProperties: PropertyAnalysis[];    // 私有属性（visibility === 'private'）
-  publicProperties: PropertyAnalysis[];     // 公共和保护属性（visibility !== 'private'）
-
   // 构造函数信息
   constructorParams: ConstructorParam[];    // 构造函数参数
 
@@ -315,7 +311,6 @@ export interface GenerationContext {
   class: ClassAnalysis | InterfaceAnalysis;           // 类分析结果
   properties: PropertyGenerationInfo[]; // 属性生成信息列表
   serialNameConstant: string;
-  hasPrivateMembers: boolean;           // 是否包含私有成员（用于静态序列化方法）
 }
 
 /**

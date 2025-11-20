@@ -3,12 +3,12 @@ import { Animal } from './Animal';
 
 @Serializable()
 export class Mammal extends Animal {
-  public warm_blooded: boolean;
-  private milk_type: string;
+  public warmBlooded: boolean;
+  private milkType: string;
 
-  constructor(name: string, dna: string, warm_blooded: boolean, milk_type: string) {
+  constructor(name: string, dna: string, warmBlooded: boolean, milkType: string) {
     super(name, dna);
-    this.warm_blooded = warm_blooded;
-    this.milk_type = milk_type;
+    this.warmBlooded = warmBlooded;
+    this.milkType = milkType;
   }
 }

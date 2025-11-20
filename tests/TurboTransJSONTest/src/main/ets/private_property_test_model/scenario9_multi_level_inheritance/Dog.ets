@@ -4,18 +4,18 @@ import { Mammal } from './Mammal';
 @Serializable()
 export class Dog extends Mammal {
   public breed: string;
-  private chip_id: string;
+  private chipId: string;
 
   constructor(
     name: string,
     dna: string,
-    warm_blooded: boolean,
-    milk_type: string,
+    warmBlooded: boolean,
+    milkType: string,
     breed: string,
-    chip_id: string
+    chipId: string
   ) {
-    super(name, dna, warm_blooded, milk_type);
+    super(name, dna, warmBlooded, milkType);
     this.breed = breed;
-    this.chip_id = chip_id;
+    this.chipId = chipId;
   }
 }
