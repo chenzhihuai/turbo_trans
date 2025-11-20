@@ -34,7 +34,7 @@ public:
         _count = 0;
     }
     
-    void Start(const std::string &label,const char* customArgs)
+    void Start(const std::string &label , const char* customArgs)
     {
         OH_HiTrace_StartTraceEx(_level, label.c_str(), customArgs);
         _count++;

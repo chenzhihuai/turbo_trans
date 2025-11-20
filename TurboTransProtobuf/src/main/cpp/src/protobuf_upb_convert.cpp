@@ -335,7 +335,7 @@ static upb_CType GetUpbCTypeFromUpbFieldType(upb_FieldType fieldType)
     }
 }
 
-static bool JSArrayToUpbRepeatedFieldElement(napi_env env, napi_value element, upb_FieldType fieldType,
+static bool SingleJsToUpbField(napi_env env, napi_value element, upb_FieldType fieldType,
                                              upb_MessageValue &val, const FieldContext& context)
 {
     switch (fieldType) {
@@ -430,7 +430,7 @@ static bool JSArrayToUpbRepeatedField(napi_env env, napi_value fieldVal, const F
         napi_value element;
         napi_get_element(env, fieldVal, i, &element);
         upb_MessageValue val{};
-        if (!JSArrayToUpbRepeatedFieldElement(env, element, fieldType, val, {nullptr, nullptr, context.fieldDef,
+        if (!SingleJsToUpbField(env, element, fieldType, val, {nullptr, nullptr, context.fieldDef,
                                               context.arena})) {
             return false;
         }
@@ -573,9 +573,9 @@ static bool JSMapToUpbMapField(napi_env env, napi_value fieldVal, const FieldCon
         upb_MessageValue vluMsgValue;
         memset_s((void *)&keyMsgValue, sizeof(upb_MessageValue), 0, sizeof(upb_MessageValue));
         memset_s((void *)&vluMsgValue, sizeof(upb_MessageValue), 0, sizeof(upb_MessageValue));
-        bool keyStatus = JSArrayToUpbRepeatedFieldElement(env, napiData.napiKey, keyFieldInfo.fieldType, keyMsgValue,
+        bool keyStatus = SingleJsToUpbField(env, napiData.napiKey, keyFieldInfo.fieldType, keyMsgValue,
                                                           {nullptr, nullptr, keyFieldInfo.fieldDef, context.arena, nullptr, ""});
-        bool vluStatus = JSArrayToUpbRepeatedFieldElement(env, napiData.napiValue, vluFieldInfo.fieldType, vluMsgValue,
+        bool vluStatus = SingleJsToUpbField(env, napiData.napiValue, vluFieldInfo.fieldType, vluMsgValue,
                                                           {nullptr, nullptr, vluFieldInfo.fieldDef, context.arena, nullptr, ""});
         if (keyStatus && vluStatus) {
             upb_Map_Set(mapData, keyMsgValue, vluMsgValue, context.arena);

@@ -16,6 +16,7 @@
 #include "pb_option.h"
 #include "logger.h"
 #include "pb_error.h"
+#include "protobuf_trace.h"
 #include <napi/native_api.h>
 
 // Constants
@@ -264,6 +265,8 @@ bool PBOption::MessageOptionHandle(napi_env env, napi_value msgOption)
         LOGW("Message option info handle, get typeUrl value failed.");
         return false;
     }
+    turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+    tracer.Start("turbo_trans_protobuf_AddOption", buf);
 
     // Create message option object
     PBMessageOption *msgOptionObj = new PBMessageOption(); // Global data, no free
@@ -470,8 +473,8 @@ napi_value PBOption::CreateObject(napi_env env, const std::string& typeUrl)
  */
 napi_value PBOption::AddFileOption(napi_env env, napi_callback_info info)
 {
-    LOGD("AddFileOption begin");
-
+    turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+    tracer.Start("turbo_trans_protobuf_AddOption", "");
     size_t argc = 1;
     napi_value args[1] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);

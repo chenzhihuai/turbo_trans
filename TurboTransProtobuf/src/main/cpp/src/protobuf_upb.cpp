@@ -45,17 +45,17 @@ static upb_DefPool* GetGlobalUpbDefPool()
 }
 
 /**
- * @brief Finds a message definition descriptor by fully qualified type name (namespace)
+ * @brief Finds a message definition descriptor by fully qualified type name (message name)
  * 
- * Looks up the message definition descriptor in the global upb definition pool using the provided namespace.
+ * Looks up the message definition descriptor in the global upb definition pool using the provided message name.
  * 
- * @param namespaceStr The fully qualified namespace string of the message type
+ * @param messageName The fully qualified message name string of the message type
  * @return const upb_MessageDef* Pointer to the message definition, or nullptr if not found
  */
-static const upb_MessageDef* GetMessageDescriptor(const std::string& namespaceStr)
+static const upb_MessageDef* GetMessageDescriptor(const std::string& messageName)
 {
     upb_DefPool* defPool = GetGlobalUpbDefPool();
-    return upb_DefPool_FindMessageByName(defPool, namespaceStr.c_str());
+    return upb_DefPool_FindMessageByName(defPool, messageName.c_str());
 }
 
 /**
@@ -70,6 +70,8 @@ static const upb_MessageDef* GetMessageDescriptor(const std::string& namespaceSt
  */
 napi_value AddFileDescriptor(napi_env env, napi_callback_info info)
 {
+    turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
+    tracer.Start("turbo_trans_protobuf_AddFileDescriptor", "");
     napi_value res;
     napi_get_boolean(env, false, &res);
 
@@ -121,11 +123,11 @@ napi_value AddFileDescriptor(napi_env env, napi_callback_info info)
 /**
  * @brief Encodes a JavaScript object into a Protobuf message
  * 
- * Converts a JavaScript object to a Protobuf-encoded ArrayBuffer using the specified namespace.
+ * Converts a JavaScript object to a Protobuf-encoded ArrayBuffer using the specified message name.
  * The function validates the input, creates the appropriate message structure, and encodes it.
  * 
  * @param env NAPI environment pointer
- * @param info NAPI callback info containing the object to encode and the namespace
+ * @param info NAPI callback info containing the object to encode and the message name
  * @return napi_value ArrayBuffer containing the encoded Protobuf data, or undefined on failure
  */
 napi_value Encode(napi_env env, napi_callback_info info)
@@ -136,15 +138,15 @@ napi_value Encode(napi_env env, napi_callback_info info)
     napi_value args[PARAMETER_TWO] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
-    std::string namespace_str;
-    turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
+    std::string message_name;
+    turbo_trans::napi_util::GetStringUtf8(env, args[1], &message_name);
 
     turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
-    tracer.Start("turbo_trans_protobuf_encode", namespace_str.c_str());
+    tracer.Start("turbo_trans_protobuf_encode", message_name.c_str());
     
-    const upb_MessageDef *msgDef = GetMessageDescriptor(namespace_str);
+    const upb_MessageDef *msgDef = GetMessageDescriptor(message_name);
     if (!msgDef) {
-        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, namespace_str.c_str());
+        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, message_name.c_str());
         return undefined;
     }
 
@@ -192,11 +194,11 @@ napi_value Encode(napi_env env, napi_callback_info info)
 /**
  * @brief Decodes a Protobuf-encoded ArrayBuffer into a JavaScript object
  * 
- * Converts a Protobuf-encoded ArrayBuffer back to a JavaScript object using the specified namespace.
+ * Converts a Protobuf-encoded ArrayBuffer back to a JavaScript object using the specified message name.
  * The function validates the input, decodes the message structure, and converts it to JS format.
  * 
  * @param env NAPI environment pointer
- * @param info NAPI callback info containing the ArrayBuffer to decode and the namespace
+ * @param info NAPI callback info containing the ArrayBuffer to decode and the message name
  * @return napi_value JavaScript object representing the decoded Protobuf message, or undefined on failure
  */
 napi_value Decode(napi_env env, napi_callback_info info)
@@ -209,19 +211,19 @@ napi_value Decode(napi_env env, napi_callback_info info)
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     napi_value binVal = args[0];
-    std::string namespace_str;
-    napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[1], &namespace_str);
+    std::string message_name_str;
+    napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[1], &message_name_str);
     if (status != napi_ok) {
-        pb_error::PBErrorHandle(env, status, "cannot get namespace");
+        pb_error::PBErrorHandle(env, status, "cannot get message name");
         return res;
     }
 
     turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
-    tracer.Start("turbo_trans_protobuf_decode", namespace_str.c_str());
+    tracer.Start("turbo_trans_protobuf_decode", message_name_str.c_str());
 
-    const upb_MessageDef *msgDef = GetMessageDescriptor(namespace_str);
+    const upb_MessageDef *msgDef = GetMessageDescriptor(message_name_str);
     if (!msgDef) {
-        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, namespace_str.c_str());
+        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, message_name_str.c_str());
         return res;
     }
 
@@ -247,7 +249,7 @@ napi_value Decode(napi_env env, napi_callback_info info)
     if (decode_status != kUpb_DecodeStatus_Ok) {
         pb_error::PBErrorHandleByFormat(env, pb_error::DECODE_ERROR, decode_status,
                                         std::move(upb_DecodeStatus_String(decode_status)),
-                                        namespace_str.c_str());
+                                        message_name_str.c_str());
         upb_Arena_Free(arena);
         return res;
     }
