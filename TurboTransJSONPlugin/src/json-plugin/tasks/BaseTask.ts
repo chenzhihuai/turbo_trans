@@ -16,7 +16,6 @@
 import { ITask, Logger, ImportRewriteServiceImpl, ConfigManager, CodeGenerationEngine } from '../../core';
 import { BuildProfileUpdaterImpl } from '../../core/import-rewrite/services/BuildProfileUpdater';
 import { ITargetContext } from '../interfaces/ITargetContext';
-import {logger} from 'handlebars';
 import {TaskConstants} from '../constants/TaskConstants';
 import SerializationPathUtil from '../../core/utils/SerializationPathUtil';
 

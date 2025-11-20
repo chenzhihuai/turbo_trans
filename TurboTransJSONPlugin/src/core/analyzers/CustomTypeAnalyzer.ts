@@ -17,7 +17,6 @@ import {
   ClassDeclaration,
   EnumDeclaration,
   InterfaceDeclaration,
-  Project,
   SourceFile,
   TypeAliasDeclaration
 } from 'ts-morph';

@@ -48,6 +48,7 @@ import ParseOptionTest from './arkts/ParseOption.test';
 import MultiThreadTest from './arkts/MultiThread.test';
 import InteractWithNonTurboTransClassModelTest from './arkts/InteractWithNonTurboTransClassModel.test';
 import ObjectReuseTest from './arkts/ObjectReuse.test';
+import PrivatePropertySerializationTest from './arkts/PrivatePropertySerialization.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -78,6 +79,7 @@ export default function testsuite() {
   JsonNodeTest();
   InteractWithNonTurboTransClassModelTest();
   MultiThreadTest();
+  PrivatePropertySerializationTest();
 
   // ---- performance ----
   YYJSONPerformanceTest();

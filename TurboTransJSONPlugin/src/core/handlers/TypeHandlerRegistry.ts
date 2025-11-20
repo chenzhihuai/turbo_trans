@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { TypeNode, SyntaxKind, InferTypeNode } from 'ts-morph';
+import { TypeNode, SyntaxKind } from 'ts-morph';
 import { ITypeHandler, TypeContext } from './ITypeHandler';
 import { PropertyKind, TypeStructure, Logger } from '..';
 import { CustomError, ErrorCodes } from '../utils/CustomError';

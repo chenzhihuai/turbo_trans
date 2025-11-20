@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { Project, ProjectOptions, TypeChecker } from 'ts-morph';
+import { IndentationText, Project, ProjectOptions, QuoteKind, TypeChecker } from 'ts-morph';
 import { Logger } from '../logger/Logger';
 
 export class TsMorphUtil {
@@ -24,6 +24,10 @@ export class TsMorphUtil {
       Logger.info('创建ts-morph项目');
       this.project = new Project(
         options || {
+          manipulationSettings: {
+            indentationText: IndentationText.TwoSpaces,
+            quoteKind: QuoteKind.Single
+          },
           compilerOptions: {
             allowNonTsExtensions: true
           }

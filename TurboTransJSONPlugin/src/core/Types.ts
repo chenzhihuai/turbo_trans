@@ -172,6 +172,13 @@ export interface PropertyAnalysis {
   decorators?: PropertyDecorators; // 装饰器信息
   isMust: boolean;                // 精确模式下反序列化时的必要性
   type: TypeStructure;       // 完整的类型分析结果（详细类型信息）
+  visibility: PropertyVisibility; // 属性可见性修饰符
+}
+
+export enum PropertyVisibility {
+  PUBLIC = 'public',
+  PRIVATE = 'private',
+  PROTECTED = 'protected',
 }
 
 /**
@@ -195,7 +202,7 @@ export interface TypeStructure {
   kind: PropertyKind;             // 类型种类（STRING, ARRAY, MAP等）
   depth: number;                  // 嵌套深度（用于复杂度控制）
   sourceText: string;             // 原始类型文本（如 "Array<Map<string, User>>"）
-  args: TypeStructure[]           // 泛型参数的类型
+  args: TypeStructure[];           // 泛型参数的类型
   // 类型依赖和特殊信息
   dependencies: TypeDependency[]; // 依赖信息列表（包含完整导入信息）
   enumDetails?: EnumDetails;      // 枚举类型详细信息（仅当kind=ENUM时）

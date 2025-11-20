@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration, ModuleKind, Project, ScriptTarget } from 'ts-morph';
+import { ClassDeclaration } from 'ts-morph';
 import { ClassAnalysis, DecoratorConstants, Logger } from '..';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
 import { TsMorphUtil } from '../utils/TsMorphUtil';

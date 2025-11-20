@@ -25,7 +25,8 @@ export class DeepCopyUtil {
       defaultValue: original.defaultValue,
       decorators: this.copyPropertyDecorators(original.decorators),
       isMust: original.isMust,
-      type: this.copyTypeStructure(original.type)
+      type: this.copyTypeStructure(original.type),
+      visibility: original.visibility
     };
   }
 

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-import { ClassDeclaration, Project, SourceFile } from 'ts-morph';
-import { ClassAnalysis, PropertyAnalysis, Logger, PropertyKind, ITaskContext } from '../../..';
+import { ClassDeclaration, SourceFile } from 'ts-morph';
+import { ClassAnalysis, PropertyAnalysis, Logger, PropertyKind } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
@@ -32,7 +32,7 @@ export class OriginalClassGenerator {
     this.mergedSendableGenerator = new MergedSendableClassGenerator();
   }
 
-  generate(outputSourceFile: SourceFile, originalSourceFile: SourceFile, results: ClassAnalysis[], context: ITaskContext): void {
+  generate(outputSourceFile: SourceFile, originalSourceFile: SourceFile, results: ClassAnalysis[]): void {
     this.registerImports();
 
     // 1. 获取原始源文件的完整内容并移除原始import语句
@@ -53,7 +53,7 @@ export class OriginalClassGenerator {
         this.mergedSendableGenerator.generate(targetClass, result);
       } else {
         this.addITSerializableInterface(targetClass);
-        this.addStaticSerialName(targetClass, result, context);
+        this.addStaticSerialName(targetClass, result);
         this.generateConvertToSendableMethod(targetClass, result);
         this.generateToJsonMethod(targetClass, result);
       }
@@ -129,14 +129,7 @@ export class OriginalClassGenerator {
     Logger.debug(`为类 ${classDecl.getName()} 添加ITSerializable接口实现`);
   }
 
-  private generateSerialNameConstant(result: ClassAnalysis, context: ITaskContext): string {
-    const relativePath = context.calculateSourceRootToModuleRoot(result.sourceFilePath);
-    const serialName = SerializationPathUtil.join(context.getPackageName(), relativePath, result.className + '.class')
-      .replaceAll(SerializationPathUtil.sep, '/');
-    return result.decorators.serialName || serialName;
-  }
-
-  private addStaticSerialName(classDecl: ClassDeclaration, result: ClassAnalysis, context: ITaskContext): void {
+  private addStaticSerialName(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     // 添加静态属性
     classDecl.addProperty({
       name: 'SERIAL_NAME',
@@ -146,22 +139,6 @@ export class OriginalClassGenerator {
       isReadonly: true,
     });
     Logger.debug(`为类 ${classDecl.getName()} 添加静态属性 serialName`);
-  }
-
-  private generateGetTypeMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
-    // 检查是否已存在该方法
-    if (classDecl.getMethod('getType')) {
-      Logger.warn(`类 ${result.className} 已存在getType方法，跳过生成`);
-      return;
-    }
-
-    const methodBody = `return ${result.className};`;
-
-    classDecl.addMethod({
-      name: 'getType',
-      returnType: 'Function',
-      statements: [methodBody]
-    });
   }
 
   private generateConvertToSendableMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
@@ -205,19 +182,6 @@ export class OriginalClassGenerator {
 
     const methodBody = 'return TJSON.toString(this, typeKey)';
 
-    // 获取类的泛型参数
-    const genericParameters = result.generics.parameters;
-
-    // 构建完整的类型名（包含泛型参数）
-    let fullTypeName: string;
-    if (genericParameters.length > 0) {
-      // 对于泛型类：ClassName<T, U>
-      fullTypeName = `${classDecl.getNameOrThrow()}<${genericParameters.join(', ')}>`;
-    } else {
-      // 对于非泛型类：ClassName
-      fullTypeName = classDecl.getNameOrThrow();
-    }
-
     classDecl.addMethod({
       name: 'toJson',
       returnType: 'string',
@@ -233,7 +197,7 @@ export class OriginalClassGenerator {
   private registerImports(): void {
     this.importManager.registerJsonImports(['ITSerializable', 'TJSON']);
 
-    this.importManager.registerCoreImports(['TypeKey', 'Serializable']);
+    this.importManager.registerCoreImports(['TypeKey', 'Serializable', 'Encoder', 'SerialDescriptor']);
   }
 
   // ============= toSendable方法生成 =============

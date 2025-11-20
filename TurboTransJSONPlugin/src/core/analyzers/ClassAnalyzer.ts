@@ -26,15 +26,16 @@ import {
 } from 'ts-morph';
 import {
   ClassAnalysis,
-  InterfaceAnalysis,
   ClassDecorators,
   ConstructorParam,
   DeserializationMode,
   GenericInfo,
   InheritanceInfo,
+  InterfaceAnalysis,
   PropertyAnalysis,
   PropertyDecorators,
   PropertyKind,
+  PropertyVisibility,
   SerializableOptions,
   TypeStructure
 } from '../Types';
@@ -45,7 +46,6 @@ import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 import { Logger } from '../logger/Logger';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
-import { logger } from 'handlebars';
 
 export class ClassAnalyzer {
   /**
@@ -97,14 +97,15 @@ export class ClassAnalyzer {
   }
 
   /**
-     * 分析接口的完整结构，包括属性、继承关系等信息
-     * @param interfaceDecl 接口声明节点
-     * @returns 接口分析结果
-     */
+   * 分析接口的完整结构，包括属性、继承关系等信息
+   * @param interfaceDecl 接口声明节点
+   * @returns 接口分析结果
+   */
   public static analyzeInterface(interfaceDecl: InterfaceDeclaration): InterfaceAnalysis {
     const interfaceName = interfaceDecl.getName();
     if (!interfaceName) {
-      throw new CustomError(`Interface name is undefined in ${interfaceDecl.getSourceFile().getFilePath()}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+      throw new CustomError(`Interface name is undefined in ${interfaceDecl.getSourceFile().getFilePath()}`,
+        ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
     }
     const sourceFilePath = interfaceDecl.getSourceFile().getFilePath();
     const generics: GenericInfo = {
@@ -141,7 +142,8 @@ export class ClassAnalyzer {
    */
   private static analyzeInheritanceInfo(cls: ClassDeclaration | InterfaceDeclaration): InheritanceInfo {
     const heritageClaus = cls.getHeritageClauses();
-    Logger.debug(`分析类的继承信息: ${cls.getName()} ${heritageClaus.length} ${heritageClaus.map(c => c.getText()).join(',')}`);
+    Logger.debug(
+      `分析类的继承信息: ${cls.getName()} ${heritageClaus.length} ${heritageClaus.map(c => c.getText()).join(',')}`);
     for (const clause of heritageClaus) {
       const token = clause.getToken();
       // 接口实现
@@ -155,7 +157,8 @@ export class ClassAnalyzer {
       Logger.debug(`继承信息: text: ${className} getTypeArguments: ${args.map(type => type.getText()).join(', ')}`);
       const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(className, cls.getSourceFile());
       if (!classDecl) {
-        throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`, ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+        throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`,
+          ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
       }
       if (classDecl instanceof InterfaceDeclaration) {
         const baseClassAnalysis = this.analyzeInterface(classDecl);
@@ -343,7 +346,7 @@ export class ClassAnalyzer {
           } else {
             // 未知类型且没有 @Transient 或自定义序列化器，抛出清晰错误
             throw new CustomError(`不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name
-              }' (接口: ${cls.getName()})`, ErrorCodes.TYPE_NOT_SUPPORT);
+            }' (接口: ${cls.getName()})`, ErrorCodes.TYPE_NOT_SUPPORT);
           }
         }
       }
@@ -441,9 +444,33 @@ export class ClassAnalyzer {
 
     // 3. 递归处理更上层祖先，传递泛型参数
     if (classAnalysis.inheritance.isInherited && classAnalysis.inheritance.baseClassAnalysis) {
+      // 关键修复: 需要解析父类的泛型参数，将其中的泛型引用替换为当前映射的具体类型
+      const parentGenericTypeArgs = classAnalysis.inheritance.genericTypeArguments || [];
+
+      // 对父类的泛型参数进行替换，解决泛型参数引用问题
+      // 例如: CrudRepository<T> extends Repository<T, number>
+      // 这里的 T 需要替换为当前映射中的 UserEntity
+      const resolvedParentGenericArgs = parentGenericTypeArgs.map(typeArg => {
+        // 解析类型参数为 TypeStructure
+        const typeStructure = TypeHandlerRegistry.getInstance().parseType(typeArg, {
+          depth: 0,
+          genericParams: parentGenericParams // 使用父类的泛型参数上下文
+        });
+
+        // 如果是泛型引用,进行替换
+        if (typeStructure.kind === PropertyKind.GENERIC && genericMapping.has(typeStructure.sourceText)) {
+          return genericMapping.get(typeStructure.sourceText)!;
+        }
+
+        // 否则保持原样
+        return typeArg;
+      });
+
+      Logger.debug(`[CollectAncestors] Resolved parent generic args: ${resolvedParentGenericArgs.map(a => a.getText()).join(', ')}`);
+
       const ancestorProperties = this.collectAllAncestorProperties(
         classAnalysis.inheritance.baseClassAnalysis,
-        classAnalysis.inheritance.genericTypeArguments || [], // 传递当前层的泛型参数
+        resolvedParentGenericArgs, // 传递解析后的泛型参数
         currentClassGenericParams // 保持传递当前类的泛型参数
       );
       allProperties.push(...ancestorProperties);
@@ -494,18 +521,25 @@ export class ClassAnalyzer {
       throw new CustomError(`无法分析属性 '${name}' 的类型。请检查属性声明。`, ErrorCodes.TYPE_NOT_SUPPORT);
     }
 
-    const defaultValue: string | undefined = prop instanceof PropertyDeclaration ? this.analyzeDefaultValue(prop, constructorParams) : undefined;
+    const defaultValue: string | undefined = prop instanceof PropertyDeclaration ?
+      this.analyzeDefaultValue(prop, constructorParams) : undefined;
     const decorators = prop instanceof PropertyDeclaration ? this.analyzePropertyDecorators(prop) : undefined;
     const type = TypeHandlerRegistry.getInstance().parseType(typeNode, { genericParams: genericParameters, depth: 0 });
     type.isOptional = prop.hasQuestionToken();
+
+    // 检测属性可见性修饰符
+    const visibility: PropertyVisibility =
+      prop.hasModifier(SyntaxKind.PrivateKeyword) ? PropertyVisibility.PRIVATE :
+        prop.hasModifier(SyntaxKind.ProtectedKeyword) ? PropertyVisibility.PROTECTED :
+          PropertyVisibility.PUBLIC;
 
     const constructorParam = constructorParams.find((param) => param.name === name);
 
     // 计算构造函数参数的可选性（用于后续验证）
     const isParamOptional = constructorParam
       ? constructorParam.isOptional ||
-        constructorParam.defaultValue !== undefined ||
-        this.hasUndefinedInUnion(constructorParam.type)
+      constructorParam.defaultValue !== undefined ||
+      this.hasUndefinedInUnion(constructorParam.type)
       : true;
 
     let isMust: boolean;
@@ -539,7 +573,8 @@ export class ClassAnalyzer {
       defaultValue,
       decorators,
       type,
-      isMust
+      isMust,
+      visibility
     };
   }
 
@@ -598,7 +633,8 @@ export class ClassAnalyzer {
     return typeText;
   }
 
-  private static getTypeFromInitializer(prop: PropertyDeclaration | PropertySignature, propName: string): TypeNode | undefined {
+  private static getTypeFromInitializer(prop: PropertyDeclaration | PropertySignature,
+    propName: string): TypeNode | undefined {
     const initializer = prop.getInitializer();
     if (!initializer) {
       return undefined;
@@ -626,7 +662,8 @@ export class ClassAnalyzer {
     }
 
     const exprText = expression.getText();
-    const supportedTypes = ['Map', 'Set', 'WeakMap', 'WeakSet', 'Array', 'Object', 'ArrayList', 'HashMap', 'HashSet', 'LinkedList', 'Decimal', 'List'];
+    const supportedTypes = ['Map', 'Set', 'WeakMap', 'WeakSet', 'Array', 'Object', 'ArrayList', 'HashMap', 'HashSet',
+      'LinkedList', 'Decimal', 'List'];
 
     if (!supportedTypes.includes(exprText)) {
       return undefined;
@@ -651,7 +688,8 @@ export class ClassAnalyzer {
    * @param type 类型结构
    * @returns 是否为可选属性
    */
-  private static isOptional(node: PropertyDeclaration | PropertySignature, defaultValue: string | undefined, type: TypeStructure): boolean {
+  private static isOptional(node: PropertyDeclaration | PropertySignature, defaultValue: string | undefined,
+    type: TypeStructure): boolean {
     // 1. 语法上带 ?（prop?: T, param?: T）
     if (node.hasQuestionToken()) {
       return true;

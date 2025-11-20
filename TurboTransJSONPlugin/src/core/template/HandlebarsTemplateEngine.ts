@@ -230,6 +230,11 @@ export class HandlebarsTemplateEngine {
     this.registerHelper('genericParametersESObjString', (parameters: string[]) => {
       return parameters.map(() => 'ESObject').join(', ');
     });
+
+    // 过滤出泛型类型的属性(用于生成静态方法的泛型序列化器参数)
+    this.registerHelper('filterGenericProperties', (properties: PropertyGenerationInfo[]) => {
+      return properties.filter(p => p.analysis.type.kind === PropertyKind.GENERIC && !p.analysis.decorators?.isTransient);
+    });
   }
 
   private registerPropertyAnalysisHelpers(): void {

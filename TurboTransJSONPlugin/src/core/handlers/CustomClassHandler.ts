@@ -240,9 +240,6 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
       throw new CustomError(`Type ${classDetails.classDecl.getName()} is not sendable.
         please add @Sendable or @Serializable({ generateSendable: true })`, ErrorCodes.NOT_SENDABLE);
     }
-
-    // 未启用generateSendable，返回原类型
-    return structure.sourceText;
   }
 
   generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string {
