@@ -17,16 +17,16 @@ import { exec } from 'child_process';
 import { HvigorNode } from '@ohos/hvigor';
 import { PBConfig } from './PBConfig';
 import { Config } from '../constants/TypesConfig';
-import { OhosHapContext, OhosPluginId, Target } from '@ohos/hvigor-ohos-plugin';
+import { Target } from '@ohos/hvigor-ohos-plugin';
 
+let totalExecutionTime: number = 0;
 class PBExecuteController {
   public execute(subnode: HvigorNode, options: Config): void {
-    // 获取hap模块上下文信息
+    // 获取上下文信息
     const hapContext = subnode.getContext(subnode.getAllPluginIds()[0]);
     hapContext?.targets((target: Target) => {
       const targetName = target.getTargetName();
       subnode.registerTask({
-        // 任务名称
         name: targetName,
         // 任务执行逻辑主体函数
         async run() {
@@ -38,6 +38,7 @@ class PBExecuteController {
             return;
           }
           try {
+            const startTime = Date.now();
             await new Promise<void>((resolve, reject) => {
               exec(cmdStr, { encoding: 'utf8' }, (error, stdout, stderr) => {
                 if (error) {
@@ -51,12 +52,15 @@ class PBExecuteController {
                 resolve();
               });
             });
+            const endTime = Date.now();
+            const executionTime = endTime - startTime;
+            totalExecutionTime += executionTime;
+            console.log(`Current subnode : ${subnode.getNodeName()}, execution Duration: ${executionTime}ms`);
+            console.log(`Total execution time: ${totalExecutionTime}ms`);
           } catch (error) {
-            // 捕获并重新抛出错误，让 hvigor 能够处理
             throw error;
           }
         },
-        // 配置前置任务依赖
         dependencies: [`${targetName}@PreBuild`],
       });
     });

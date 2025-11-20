@@ -2,7 +2,8 @@ import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
 import { serializationJsonGenerator } from "@hadss/turbo-trans-json-plugin";
 import { appPlugin } from "@hadss/hmrouter-plugin";
-import { PBPluginGenerator } from "@hadss/turbo-trans-protobuf-plugin";
+import { turboTransProtobufPlugin } from "@hadss/turbo-trans-protobuf-plugin";
+
 // import { ClassTransformerCodeGenPlugin } from 'quick-transformer-codegen-plugin';
 
 export default {
@@ -19,14 +20,11 @@ export default {
         preserveOriginalImports: false
       }
     }),
-    PBPluginGenerator({
+    turboTransProtobufPlugin({
       saveDir: 'src/generated/ArkTS',
       ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline'],
-      optInfo: {
-        'sendable': false,
-        'debug':false,
-        'generateFunctions': ['encode','decode'],
-      },
+      sendable: false,
+      debug:false,
       scanDir: ['protofile', 'src/main'],
     }),
     appPlugin({ ignoreModuleNames: ['TurboTransCore', 'TurboTransJSON', 'PerformanceBaseline'] }),

@@ -13,18 +13,14 @@
  * limitations under the License.
  */
 
-export interface OptInfo {
-  namePattern: string;
-  sendable: boolean;
-  debug: boolean;
-  generateFunctions: string[];
-}
-
 export interface Config {
   exePath: string;
   pluginPath: string;
   saveDir: string;
-  optInfo: OptInfo;
+  namePattern: string;
+  sendable: boolean;
+  debug: boolean;
+  generateFunctions: string[];
   scanDir: string[];
   srcDir: string;
   ignoreModuleNames: string[];

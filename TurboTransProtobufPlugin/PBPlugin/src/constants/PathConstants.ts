@@ -28,8 +28,8 @@ if (platform === 'win32') {
   const targetDir = '.hvigor/cache/include';
   const protocSource = path.join(exeDir, `protoc${exeExtension}`);
   const protocTarget = path.join(targetDir, `protoc${exeExtension}`);
-  const pluginSource = path.join(exeDir, `protoc-gen-ArkTSPlugin${exeExtension}`);
-  const pluginTarget = path.join(targetDir, `protoc-gen-ArkTSPlugin${exeExtension}`);
+  const pluginSource = path.join(exeDir, `protoc-gen-ArkTS${exeExtension}`);
+  const pluginTarget = path.join(targetDir, `protoc-gen-ArkTS${exeExtension}`);
 
   const targetSrc = '.hvigor/cache/include/google/protobuf';
   const srcSource = path.join(srcDir, 'google/protobuf/any.proto');
@@ -53,14 +53,12 @@ if (platform === 'win32') {
 
 export const PathConstants: Config = {
   exePath: path.join(exeDir, `/protoc${exeExtension}`),
-  pluginPath: path.join(exeDir, `/protoc-gen-ArkTSPlugin${exeExtension}`),
+  pluginPath: path.join(exeDir, `/protoc-gen-ArkTS${exeExtension}`),
   saveDir: 'src/generated/ArkTS',
-  optInfo: {
-    namePattern: 'DefaultPattern',
-    sendable: true,
-    debug: false,
-    generateFunctions:[]
-  },
+  namePattern: 'DefaultPattern',
+  sendable: false,
+  debug: false,
+  generateFunctions:[],
   scanDir: ['src/main'],
   srcDir: srcDir,
   ignoreModuleNames: [],

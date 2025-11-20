@@ -19,21 +19,21 @@ import { Config } from './src/constants/TypesConfig';
 
 const PLUGIN_ID = "PBPlugin";
 
-export function PBPluginGenerator(options: Config): HvigorPlugin {
+export function turboTransProtobufPlugin(options: Config): HvigorPlugin {
   return {
     pluginId: PLUGIN_ID,
     async apply(node: HvigorNode) {
-      node.subNodes(subNode => {
-        const subNodeName = subNode.getNodeName();
-        if (options.ignoreModuleNames.includes(subNodeName)) {
-          return;
-        }
-        hvigor.nodesEvaluated(async () => {
+      hvigor.nodesEvaluated(async () => {
+        node.subNodes(subNode => {
+          const subNodeName = subNode.getNodeName();
+          if (options.ignoreModuleNames.includes(subNodeName)) {
+            return;
+          }
           // 注册模块级任务
           PBExecuteController.execute(subNode, options);
         });
       });
-
     }
   };
+
 }

@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.5)
 project(protoc-gen-ArkTS)
 set(CMAKE_CXX_STANDARD 17)
-set(PLUGIN_NAME "protoc-gen-ArkTSPlugin")
+set(PLUGIN_NAME "protoc-gen-ArkTS")
 
 add_compile_options(-D_FORTIFY_SOURCE=2)
 set(protobuf_BUILD_SHARED_LIBS OFF)

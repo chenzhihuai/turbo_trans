@@ -17,14 +17,16 @@ import { hvigor, HvigorNode } from '@ohos/hvigor';
 import path from 'path';
 import fs from 'fs';
 import { PathConstants } from '../constants/PathConstants';
-import { OptInfo } from '../constants/TypesConfig';
 
 export class PBConfig {
   exePath: string;
   pluginPath: string;
   scanDir: Array<string>;
   saveDir: string;
-  optInfo: OptInfo;
+  namePattern: string;
+  sendable: boolean;
+  debug: boolean;
+  generateFunctions: string[];
   srcDir: string;
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, any> = {};
@@ -37,9 +39,12 @@ export class PBConfig {
     this.exePath = PathConstants.exePath;
     this.scanDir = PathConstants.scanDir;
     this.saveDir = PathConstants.saveDir;
-    this.optInfo = PathConstants.optInfo;
+    this.namePattern = PathConstants.namePattern;
+    this.sendable = PathConstants.sendable;
+    this.debug = PathConstants.debug;
+    this.generateFunctions = PathConstants.generateFunctions;
     this.pluginPath = PathConstants.pluginPath;
-    this.srcDir = PathConstants.srcDir
+    this.srcDir = PathConstants.srcDir;
   }
 
   public parseParas() {
@@ -48,8 +53,14 @@ export class PBConfig {
         this.scanDir = value;
       } else if (key == "saveDir") {
         this.saveDir = value;
-      } else if (key == "optInfo") {
-        Object.assign(this.optInfo, value);
+      } else if (key == "namePattern") {
+        this.namePattern = value;
+      } else if (key == "sendable") {
+        this.sendable = value;
+      } else if (key == "debug") {
+        this.debug = value;
+      } else if (key == "generateFunctions") {
+        this.generateFunctions = value;
       } else if (key == "ignoreModuleNames") {
       } else {
         this.otheMap.set(key, value);
@@ -68,7 +79,7 @@ export class PBConfig {
     if (scanPath === '') {
       return ''; // 立即返回
     }
-    str += this.getSrcPath()
+    str += this.getSrcPath();
     str += this.getPluginPath();
     str += this.getSavePath(subNodePath);
     str += this.getOptInfo();
@@ -167,20 +178,12 @@ export class PBConfig {
   private getOptInfo(): string {
     let optInfoStr = " --ArkTSPlugin_opt=";
     const transformedOptInfo: Record<string, any> = {};
-    // 遍历原始 optInfo 对象
-    Object.entries(this.optInfo).forEach(([key, val]) => {
-      if (key === 'debug') {
-        // 将 debug 转换为 logPattern
-        transformedOptInfo['logPattern'] = val ? 'Debug' : 'DefaultLog';
-      } else if (key === 'generateFunctions') {
-        if (val.length > 0) {
-          transformedOptInfo[key] = `"${val.join('&')}"`;
-        }
-      } else {
-        // 其他键值对保持不变
-        transformedOptInfo[key] = val;
-      }
-    });
+    transformedOptInfo['logPattern'] = this.debug ? 'Debug' : 'DefaultLog';
+    if (this.generateFunctions.length > 0) {
+      transformedOptInfo['generateFunctions'] = `"${this.generateFunctions.join('&')}"`;
+    }
+    transformedOptInfo['sendable'] = this.sendable;
+    transformedOptInfo['namePattern'] = this.namePattern;
 
     optInfoStr += Object.entries(transformedOptInfo)
       .map(([key, val]) => `${key}=${val}`)

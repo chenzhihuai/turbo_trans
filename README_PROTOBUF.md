@@ -50,18 +50,16 @@ ohpm install @hadss/turbo-trans-protobuf
 
 ```typescript
 // 工程根目录/hvigorfile.ts
-import { PBPluginGenerator } from "@hadss/turbo-trans-protobuf-plugin"
+import { turboTransProtobufPlugin } from "@hadss/turbo-trans-protobuf-plugin"
 export default {
   system: appTasks,
   plugins: [
-    PBPluginGenerator({
-      saveDir: 'generated/ArkTS', //生成文件保存位置
-      ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline'], //忽略模块
-      optInfo: {
-        'sendable': true,
-        'debug':false
-      }, //参数
-      scanDir: [ 'src/main'] //扫描路径
+    turboTransProtobufPlugin({
+      saveDir: 'src/generated/ArkTS', // 保存路径
+      ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline'], // 忽略模块
+      sendable: false,// 是否开启sendable
+      debug:false,// 是否debug模式
+      scanDir: ['protofile', 'src/main'],//
     }),
   ]
 }
