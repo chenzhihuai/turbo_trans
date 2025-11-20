@@ -39,7 +39,7 @@ ohpm install @hadss/turbo-trans-json
 {
   "modelVersion": "6.0.0",
   "dependencies": {
-    "@hadss/turbo-trans-json-plugin": "^1.0.0-rc.0"
+    "@hadss/turbo-trans-json-plugin": "^1.0.0-rc.1"
     // 使用npm仓版本号
   }
   // ...其余配置

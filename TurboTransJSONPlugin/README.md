@@ -23,7 +23,7 @@ TurboTransJSONPlugin 是一个基于 Hvigor 构建系统的编译时插件，专
 {
   "modelVersion": "6.0.0",
   "dependencies": {
-    "@hadss/turbo-trans-json-plugin": "^1.0.0",
+    "@hadss/turbo-trans-json-plugin": "^1.0.0-rc.1",
     // 使用npm仓版本号
   }
   // ...其余配置
