@@ -201,17 +201,17 @@ export class SerializerGenerator {
       }
 
       // 注册属性相关的序列化器导入
-      this.execPropertyImports(property.type.dependencies);
+      this.execPropertyImports(property.type.dependencies, !!property.decorators?.with);
     }
   }
 
-  private execPropertyImports(dependencies: TypeDependency[]): void {
+  private execPropertyImports(dependencies: TypeDependency[], hasWithParam: boolean): void {
     dependencies.forEach((dependency: TypeDependency) => {
-      this.processDependency(dependency);
+      this.processDependency(dependency, hasWithParam);
     });
   }
 
-  private processDependency(dependency: TypeDependency): void {
+  private processDependency(dependency: TypeDependency, hasWithParam: boolean): void {
     const source = dependency.source;
 
     // 提前返回，减少嵌套
@@ -226,16 +226,16 @@ export class SerializerGenerator {
     // 根据类型种类分别处理
     switch (dependency.typeKind) {
       case TypeKind.CLASS:
-        this.processClassDependency(dependency, source);
+        this.processClassDependency(dependency, source, hasWithParam);
         break;
 
       case TypeKind.INTERFACE:
-        this.processInterfaceDependency(dependency);
+        this.processInterfaceDependency(dependency, hasWithParam);
         break;
     }
   }
 
-  private processClassDependency(dependency: TypeDependency, source: DependencySource): void {
+  private processClassDependency(dependency: TypeDependency, source: DependencySource, hasWithParam: boolean): void {
     const classDetails = dependency.details as ClassDetails;
     const tempClassAnalysis = ClassAnalyzer.analyzeClass(classDetails.classDecl);
 
@@ -249,6 +249,10 @@ export class SerializerGenerator {
     if (tempClassAnalysis.decorators.serializable) {
       this.handleSerializableClass(dependency, source, serializerName);
     } else {
+      if (hasWithParam) {
+        // 有自定义序列化器，无需关注这个导入了
+        return;
+      }
       // 从 tempSerializer 目录（index.ets）导入
       this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
     }
@@ -263,7 +267,11 @@ export class SerializerGenerator {
     }
   }
 
-  private processInterfaceDependency(dependency: TypeDependency): void {
+  private processInterfaceDependency(dependency: TypeDependency, hasWithParam: boolean): void {
+    if (hasWithParam) {
+      // 有自定义序列化器，无需关注这个导入了
+      return;
+    }
     const interfaceDetails = dependency.details as InterfaceDetails;
     const tempClassAnalysis = ClassAnalyzer.analyzeInterface(interfaceDetails.interfaceDecl);
     TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis);
