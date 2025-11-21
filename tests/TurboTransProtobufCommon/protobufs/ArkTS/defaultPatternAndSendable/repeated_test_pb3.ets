@@ -66,6 +66,7 @@ export function addRepeatedTestPb3Option() {
     )
   );
   bRepeatedTestPb3OptionFlag = addFileOption([option]);
+  addRepeatedTestPb3MessageOption();
 }
 
 /** repeated_test_pb3_enum enum. */

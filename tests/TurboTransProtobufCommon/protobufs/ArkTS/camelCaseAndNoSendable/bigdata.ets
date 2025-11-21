@@ -53,6 +53,14 @@ export function addComexampleRespOption() {
     )
   );
   bComexampleRespOptionFlag = addFileOption([option]);
+  addComexampleInfoListOption();
+  addComexampleInfoOption();
+  addComexampleTInfoOption();
+  addComexampleLIdOption();
+  addComexampleTStatusOption();
+  addComexampleSInfoOption();
+  addComexampleFSourceOption();
+  addComexampleTListOption();
 }
 
 let bComexampleInfoListOptionFlag: boolean = false;
@@ -72,6 +80,13 @@ export function addComexampleInfoListOption() {
     )
   );
   bComexampleInfoListOptionFlag = addFileOption([option]);
+  addComexampleInfoOption();
+  addComexampleTInfoOption();
+  addComexampleLIdOption();
+  addComexampleTStatusOption();
+  addComexampleSInfoOption();
+  addComexampleFSourceOption();
+  addComexampleTListOption();
 }
 
 let bComexampleInfoOptionFlag: boolean = false;
@@ -91,6 +106,12 @@ export function addComexampleInfoOption() {
     )
   );
   bComexampleInfoOptionFlag = addFileOption([option]);
+  addComexampleTInfoOption();
+  addComexampleLIdOption();
+  addComexampleTStatusOption();
+  addComexampleSInfoOption();
+  addComexampleFSourceOption();
+  addComexampleTListOption();
 }
 
 let bComexampleTListOptionFlag: boolean = false;
@@ -110,6 +131,11 @@ export function addComexampleTListOption() {
     )
   );
   bComexampleTListOptionFlag = addFileOption([option]);
+  addComexampleTInfoOption();
+  addComexampleLIdOption();
+  addComexampleTStatusOption();
+  addComexampleSInfoOption();
+  addComexampleFSourceOption();
 }
 
 let bComexampleTInfoOptionFlag: boolean = false;
@@ -129,6 +155,10 @@ export function addComexampleTInfoOption() {
     )
   );
   bComexampleTInfoOptionFlag = addFileOption([option]);
+  addComexampleLIdOption();
+  addComexampleTStatusOption();
+  addComexampleSInfoOption();
+  addComexampleFSourceOption();
 }
 
 let bComexampleLIdOptionFlag: boolean = false;

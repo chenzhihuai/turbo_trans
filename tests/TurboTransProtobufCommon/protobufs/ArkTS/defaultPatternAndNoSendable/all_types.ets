@@ -84,6 +84,7 @@ export function addProtoPerfTestTopLevelMessageOption() {
     )
   );
   bProtoPerfTestTopLevelMessageOptionFlag = addFileOption([option]);
+  addProtoPerfTestNestedInfoOption();
 }
 
 let bProtoPerfTestDataSetOptionFlag: boolean = false;
@@ -103,6 +104,8 @@ export function addProtoPerfTestDataSetOption() {
     )
   );
   bProtoPerfTestDataSetOptionFlag = addFileOption([option]);
+  addProtoPerfTestTopLevelMessageOption();
+  addProtoPerfTestNestedInfoOption();
 }
 
 /** Namespace proto_perf_test. */

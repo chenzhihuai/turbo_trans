@@ -70,6 +70,7 @@ export function addOptionalTestPb2Option() {
     )
   );
   bOptionalTestPb2OptionFlag = addFileOption([option]);
+  addOptionalTestPb2MessageOption();
 }
 
 /** optional_test_pb2_enum enum. */

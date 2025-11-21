@@ -13,7 +13,7 @@
  */
 
 import { collections, lang } from '@kit.ArkTS';
-import { pkg1 } from './user';
+import { addPkg1pkg2userOption, pkg1 } from './user';
 import { google } from './google/protobuf/any';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
 import { GeneratorOption, MessageOption } from './OptionInfo';
@@ -101,6 +101,9 @@ export function addHmprotobufpersonOption() {
     )
   );
   bHmprotobufpersonOptionFlag = addFileOption([option]);
+  addPkg1pkg2userOption();
+  addGoogleprotobufAnyOption();
+  addHmprotobufotherPersonOption();
 }
 
 /** Namespace hmprotobuf. */

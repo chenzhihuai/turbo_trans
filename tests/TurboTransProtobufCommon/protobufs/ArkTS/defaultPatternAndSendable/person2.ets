@@ -13,8 +13,8 @@
  */
 
 import { lang } from '@kit.ArkTS';
-import { pkg1 } from './user';
-import { user2, Iuser2, user3, Iuser3 } from './user2';
+import { addPkg1pkg2userOption, pkg1 } from './user';
+import { user2, Iuser2, user3, Iuser3, addUser2Option, addUser3Option } from './user2';
 import { addFileDescriptor, addFileOption, encode, decode } from '@hadss/turbo-trans-protobuf';
 import { GeneratorOption, MessageOption } from './OptionInfo';
 type ISendable = lang.ISendable
@@ -54,6 +54,9 @@ export function addPerson2Option() {
     )
   );
   bPerson2OptionFlag = addFileOption([option]);
+  addPkg1pkg2userOption();
+  addUser2Option();
+  addUser3Option();
 }
 
 /** Properties of a person2. */

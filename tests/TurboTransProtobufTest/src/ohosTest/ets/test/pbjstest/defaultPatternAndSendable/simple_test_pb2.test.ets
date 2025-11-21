@@ -154,7 +154,7 @@ export default function SimpleTestPb2Sendable() {
         console.log('Protobuf 反序列化成功');
       } catch (error) {
         console.error('Protobuf 反序列化失败:', error);
-        expect(true).assertEqual(false);
+        expect(true).assertEqual(false);//
       }
 
       // 步骤4：比较反序列化结果与预期值

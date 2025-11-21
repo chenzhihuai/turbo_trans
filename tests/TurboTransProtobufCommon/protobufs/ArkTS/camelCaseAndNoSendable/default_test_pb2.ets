@@ -63,6 +63,7 @@ export function addDefaultValuesExampleOption() {
     )
   );
   bDefaultValuesExampleOptionFlag = addFileOption([option]);
+  addDefaultValuesExampleInnerOption();
 }
 
 let bDefaultValuesExampleInnerOptionFlag: boolean = false;

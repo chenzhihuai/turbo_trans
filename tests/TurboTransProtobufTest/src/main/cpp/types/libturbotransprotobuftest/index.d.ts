@@ -30,7 +30,7 @@ export const GetEnumTestPb2EncodeRes: () => ArrayBuffer;
 
 export const GetSimpleTestPb3EncodeRes: () => ArrayBuffer;
 
-export const GetAnyEncodeRes: ()=> ArrayBuffer;
+export const GetAnyEncodeRes: () => ArrayBuffer;
 
 /**
  • 通过C++反序列化
@@ -50,15 +50,22 @@ export const GetSimpleTestPb3DecodeRes: (a: ArrayBuffer) => string;
 
 export const GetEnumTestPb2DecodeRes: (a: ArrayBuffer) => string;
 
-export const GetAnyDecodeRes:(a: ArrayBuffer) => string;
+export const GetAnyDecodeRes: (a: ArrayBuffer) => string;
 
 /**
  * a:随机生成条数
  * b:种子，种子一致，随机生成的数据一致
  */
 export const getAllTypesByCount: (a: number, b: number) => ArrayBuffer | undefined;
+
 /**
  * a:数据大小xxMB
  * b:种子，种子一致，随机生成的数据一致
  */
 export const generateAllTypesBySize: (a: number, b: number) => ArrayBuffer | undefined;
+
+/**
+ * a:随机生成条数
+ * b:种子，种子一致，随机生成的数据一致
+ */
+export const GetAddressBookByCount: (a: number, b: number) => ArrayBuffer | undefined;

@@ -68,6 +68,7 @@ export function addOneofTestPb3Option() {
     )
   );
   bOneofTestPb3OptionFlag = addFileOption([option]);
+  addOneofTestPb3MessageOption();
 }
 
 /** oneof_test_pb3_enum enum. */

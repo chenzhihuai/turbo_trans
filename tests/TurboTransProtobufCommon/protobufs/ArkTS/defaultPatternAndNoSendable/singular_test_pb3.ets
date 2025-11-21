@@ -65,6 +65,7 @@ export function addSingularTestPb3Option() {
     )
   );
   bSingularTestPb3OptionFlag = addFileOption([option]);
+  addSingularTestPb3MessageOption();
 }
 
 /** singular_test_pb3_enum enum. */

@@ -94,6 +94,7 @@ export function addMapTestPb3Option() {
     )
   );
   bMapTestPb3OptionFlag = addFileOption([option]);
+  addMapTestPb3InnerOption();
 }
 
 /** map_test_pb3_enum enum. */

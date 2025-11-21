@@ -43,6 +43,7 @@ export function addNestedTestPb3Option() {
     )
   );
   bNestedTestPb3OptionFlag = addFileOption([option]);
+  addNestedTestPb3nestedTestPb3MessageOption();
 }
 
 let bNestedTestPb3nestedTestPb3MessageOptionFlag: boolean = false;

@@ -83,6 +83,8 @@ export function addStringPBStringOption() {
     )
   );
   bStringPBStringOptionFlag = addFileOption([option]);
+  addStringkeywordsTestPb3OuterMessageOption();
+  addStringPBStringkeywordsTestPb3InnerMessageOption();
 }
 
 let bStringPBStringkeywordsTestPb3InnerMessageOptionFlag: boolean = false;

@@ -72,6 +72,7 @@ export function addRequiredTestPb2Option() {
     )
   );
   bRequiredTestPb2OptionFlag = addFileOption([option]);
+  addRequiredTestPb2MessageOption();
 }
 
 /** required_test_pb2_enum enum. */

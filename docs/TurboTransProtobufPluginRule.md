@@ -21,25 +21,25 @@
 
 ### 2.1 基本类型映射
 
-| protobuf类型 | ArkTS类型 | 说明 |
-|------------|----------|------|
-| double | number | 双精度浮点数 |
-| float | number | 单精度浮点数 |
-| int32 | number | 32位整数 |
-| int64 | string | 64位整数使用字符串表示 |
-| uint32 | number | 无符号32位整数 |
-| uint64 | string | 无符号64位整数使用字符串表示 |
-| sint32 | number | 有符号32位整数，使用变长编码 |
-| sint64 | string | 有符号64位整数，使用变长编码，用字符串表示 |
-| fixed32 | number | 固定长度的32位整数 |
-| fixed64 | string | 固定长度的64位整数，用字符串表示 |
-| sfixed32 | number | 固定长度的有符号32位整数 |
-| sfixed64 | string | 固定长度的有符号64位整数，用字符串表示 |
-| bool | boolean | 布尔值 |
-| string | string | 字符串 |
-| bytes | ArrayBuffer | 二进制数据 |
-| enum | number | 枚举类型，使用数值表示 |
-| message | interface/class | 消息类型，使用接口和类表示 |
+| protobuf类型 | ArkTS类型         | 说明                         |
+|------------|-----------------|----------------------------|
+| double | number          | 双精度浮点数                     |
+| float | number          | 单精度浮点数                     |
+| int32 | number          | 32位整数                      |
+| int64 | number\|bigint  | 64位整数使用number\|bigint表示    |
+| uint32 | number          | 无符号32位整数                   |
+| uint64 | number\|bigint  | 无符号64位整数使用number\|bigint表示 |
+| sint32 | number          | 有符号32位整数，使用变长编码            |
+| sint64 | number\|bigint  | 有符号64位整数，使用变长编码，用number\|bigint表示     |
+| fixed32 | number          | 固定长度的32位整数                 |
+| fixed64 | number\|bigint  | 固定长度的64位整数，用number\|bigint表示          |
+| sfixed32 | number          | 固定长度的有符号32位整数              |
+| sfixed64 | number\|bigint  | 固定长度的有符号64位整数，用number\|bigint表示       |
+| bool | boolean         | 布尔值                        |
+| string | string          | 字符串                        |
+| bytes | Uint8array      | 二进制数据                      |
+| enum | number          | 枚举类型，使用数值表示                |
+| message | interface/class | 消息类型，使用接口和类表示              |
 
 ### 2.2 整数类型转换
 
@@ -65,15 +65,15 @@ message integer_test_pb3 {
 ```arkts
 export interface Iinteger_test_pb3 {
   int32_value?: number;
-  int64_value?: string;
+  int64_value?: number|bigint;
   uint32_value?: number;
-  uint64_value?: string;
+  uint64_value?: number|bigint;
   sint32_value?: number;
-  sint64_value?: string;
+  sint64_value?: number|bigint;
   fixed32_value?: number;
-  fixed64_value?: string;
+  fixed64_value?: number|bigint;
   sfixed32_value?: number;
-  sfixed64_value?: string;
+  sfixed64_value?: number|bigint;
 }
 ```
 
