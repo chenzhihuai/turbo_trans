@@ -15,6 +15,8 @@
 
 export { Required } from './src/main/ets/annotation/Required';
 
+export { PlainValue } from './src/main/ets/annotation/PlainValue'
+
 export { Serializable, SerializableOptions } from './src/main/ets/annotation/Serializable';
 
 export { SerialName, SerialNameOptions } from './src/main/ets/annotation/SerialName';

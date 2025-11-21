@@ -145,17 +145,29 @@ export class PlainJsonDecoder implements Decoder {
     if (this.json.options.verifyDecodingType) {
       verifyMultiType(plain, this.numberOrBigintOrStringType, 'number');
       if (typeof plain === 'bigint') {
-        TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type.' +
-          ' This conversion WILL cause precision loss.');
+        this.logImplicitConversionFromBigintToNumberWarning();
         return Number(plain);
       }
       if (typeof plain === 'string') {
-        TurboTransLogger.warn('When decoding `number` type, `string` values will be converted to `number` type.' +
-          ' This MAY result in unexpected conversion (e.g., `\'abc\'` to `NaN` or `\'\'` to `0`).');
+        this.logImplicitConversionFromStringToNumberWarning();
         return Number(plain);
       }
     }
     return plain;
+  }
+
+  private logImplicitConversionFromBigintToNumberWarning(): void {
+    if (this.json.options.enableNumberImplicitConversionWarning) {
+      TurboTransLogger.warn('When decoding `number` type, `bigint` values will be converted to `number` type.' +
+        ' This conversion WILL cause precision loss.');
+    }
+  }
+
+  private logImplicitConversionFromStringToNumberWarning(): void {
+    if (this.json.options.enableNumberImplicitConversionWarning) {
+      TurboTransLogger.warn('When decoding `number` type, `string` values will be converted to `number` type.' +
+        ' This MAY result in unexpected conversion (e.g., `\'abc\'` to `NaN` or `\'\'` to `0`).');
+    }
   }
 
   decodeString(plain: ESObject): string {

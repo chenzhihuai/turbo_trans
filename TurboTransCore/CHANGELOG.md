@@ -1,5 +1,14 @@
 # 更新记录
 
+## 1.0.0-rc.1 (2025.11.21)
+
+### Features
+
+- 支持[类中的私有成员参与序列化](https://gitcode.com/openharmony-sig/turbo_trans/wiki/User-Guide#%E7%A7%81%E6%9C%89%E5%B1%9E%E6%80%A7%E6%94%AF%E6%8C%81)
+- 支持解析JSON5格式
+- 支持[解析扩展数字](https://gitcode.com/openharmony-sig/turbo_trans/wiki/User-Guide#%E5%9F%BA%E7%A1%80%E7%B1%BB%E5%9E%8B)
+- 新增[@PlainValue装饰器](https://gitcode.com/openharmony-sig/turbo_trans/wiki/API-Reference.md#plainvalue%E8%A7%A3%E6%9E%90%E6%97%B6%E7%9C%81%E7%95%A5%E8%BD%AC%E6%8D%A2%E8%A3%85%E9%A5%B0%E5%99%A8)
+
 ## 1.0.0-rc.0 (2025.11.14)
 
 ### Initial

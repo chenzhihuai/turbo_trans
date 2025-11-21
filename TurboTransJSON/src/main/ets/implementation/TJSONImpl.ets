@@ -76,6 +76,7 @@ export class TJSONImpl implements ITJSON {
       verifyDecodingType: options?.verifyDecodingType ?? false,
       coerceInputValues: options?.coerceInputValues ?? false,
       serializersModule: options?.serializersModule ?? emptySerializersModule(),
+      enableNumberImplicitConversionWarning: options?.enableNumberImplicitConversionWarning ?? false
     };
     this.serializersModule = this.buildSerializersModule();
     this.encoder = new PlainJsonEncoder(this);

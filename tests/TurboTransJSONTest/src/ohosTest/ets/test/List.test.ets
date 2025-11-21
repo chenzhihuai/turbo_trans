@@ -21,6 +21,7 @@ import CustomSerializerTest from './arkts/CustomSerializer.test';
 import EnumTest from './arkts/Enum.test';
 import GenericSerializationTest from './arkts/GenericSerialization.test';
 import JsonNodeTest from './arkts/JsonNode.test';
+import PlainValueTest from './arkts/PlainValue.test';
 import PolymorphicSerializationTest from './arkts/PolymorphicSerialization.test';
 import PrimitiveTest from './arkts/Primitive.test';
 import RequiredDecoratorTest from './arkts/RequiredDecorator.test';
@@ -80,6 +81,7 @@ export default function testsuite() {
   InteractWithNonTurboTransClassModelTest();
   MultiThreadTest();
   PrivatePropertySerializationTest();
+  PlainValueTest();
 
   // ---- performance ----
   YYJSONPerformanceTest();
