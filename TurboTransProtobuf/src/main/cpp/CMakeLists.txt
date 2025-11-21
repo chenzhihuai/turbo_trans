@@ -82,6 +82,7 @@ target_link_libraries(turbotransprotobuf PUBLIC
     libace_napi.z.so
     libhilog_ndk.z.so
     libhitrace_ndk.z.so
+    libbundle_ndk.z.so
 )
 
 # 如果 GENERATED_DIR 已定义，添加 include

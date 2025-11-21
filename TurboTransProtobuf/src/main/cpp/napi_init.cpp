@@ -22,16 +22,17 @@ EXTERN_C_START
 
 /**
  * @brief Initializes the NAPI module exports
- * 
+ *
  * This function sets up the NAPI module by registering all the native functions
  * that will be exposed to the JavaScript/ArkTS runtime.
- * 
+ *
  * @param env The NAPI environment pointer
  * @param exports The exports object to populate with functions
  * @return The initialized exports object
  */
 static napi_value Init(napi_env env, napi_value exports)
 {
+    PBOption::SetMainThreadId(pthread_self());
     napi_property_descriptor desc[] = {
         {"addFileDescriptor", nullptr, protobuf_upb::AddFileDescriptor, nullptr, nullptr, nullptr, napi_default,
          nullptr},
@@ -46,7 +47,7 @@ EXTERN_C_END
 
 /**
  * @brief NAPI module descriptor structure
- * 
+ *
  * Defines the module registration information for the NAPI system,
  * including version, registration function, and module name.
  */
@@ -62,7 +63,7 @@ static napi_module demoModule = {
 
 /**
  * @brief Registers the TurboTransProtobuf module
- * 
+ *
  * This constructor function is called automatically when the shared library
  * is loaded. It registers the module with the NAPI runtime.
  */

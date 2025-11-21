@@ -1089,7 +1089,7 @@ void Generator::GenerateImports(PbFileNode* root, const FileDescriptor* file) co
         }
     }
 
-    root->AddImport("addFileDescriptor, addFileOption, encode, decode", "@hadss/turbo-trans-protobuf");
+    root->AddImport("addFileDescriptor, addFileOption, encode, decode, addMapData", "@hadss/turbo-trans-protobuf");
     root->AddImport("GeneratorOption, MessageOption", "./OptionInfo");
     if(g_options.sendable){
         root->AddText("type ISendable = lang.ISendable");
@@ -1582,7 +1582,7 @@ void Generator::GenerateEncodeMethod(PbClassNode* classNode, const Descriptor* m
     GenerateEncodeComment(encodeFunc, StringViewToString(msg->name()));
     encodeFunc->AddParam(param, ifaceTypeName, false);
 
-    
+
     std::string msgPartName = GetMsgFullNameWithNs(msg, false);
     msgPartName.erase(std::remove(msgPartName.begin(), msgPartName.end(), '.'), msgPartName.end());
     msgPartName = ToCamelCase(msgPartName);
@@ -2659,6 +2659,72 @@ void Generator::GenerateDescriptorRegister(PbFileNode* root, const FileDescripto
 }
 
 /**
+ * Generate Generate Function Call String
+ * @param msg
+ * @param msgVec
+ */
+std::string Generator::GenerateFunCallStr(const Descriptor* msg, std::vector<std::string> &msgVec) const
+{
+    std::string msgPartName = GetMsgFullNameWithNs(msg, false);
+    msgPartName.erase(std::remove(msgPartName.begin(), msgPartName.end(), '.'), msgPartName.end());
+    msgPartName = ToCamelCase(msgPartName);
+    msgPartName[0] = std::toupper(static_cast<unsigned char>(msgPartName[0]));
+    if (std::find(msgVec.begin(), msgVec.end(), msgPartName) != msgVec.end()) {
+        return "";
+    }
+    msgVec.push_back(msgPartName);
+    std::string funCallStr = "\n  add" + msgPartName + "Option();";
+    return funCallStr;
+}
+
+/**
+ * Generate submessage option call
+ * @param msg
+ * @param msgVec
+ */
+std::string Generator::GenerateSubMessageOptionCall(const Descriptor* msg, std::vector<std::string> &msgVec) const
+{
+    std::string subFunCallStr = "";
+    std::string subSubFunCallStr = "";
+    std::string funCallStr = "";
+
+    for (int j = 0; j < msg->field_count(); ++j) {
+        const FieldDescriptor* field = msg->field(j);
+        if (field->is_map()) {
+            const Descriptor* entry = field->message_type();
+            const FieldDescriptor* keyField = entry->map_key();
+            const FieldDescriptor* valField = entry->map_value();
+            if (keyField->type() == FieldDescriptor::TYPE_MESSAGE) {
+                funCallStr = GenerateFunCallStr(keyField->message_type(), msgVec);
+                if (funCallStr != "") {
+                    subFunCallStr += funCallStr;
+                    subSubFunCallStr = GenerateSubMessageOptionCall(keyField->message_type(), msgVec);
+                    subFunCallStr += subSubFunCallStr;
+                }
+            }
+            if (valField->type() == FieldDescriptor::TYPE_MESSAGE) {
+                funCallStr = GenerateFunCallStr(valField->message_type(), msgVec);
+                if (funCallStr != "") {
+                    subFunCallStr += funCallStr;
+                    subSubFunCallStr = GenerateSubMessageOptionCall(valField->message_type(), msgVec);
+                    subFunCallStr += subSubFunCallStr;
+                }
+            }
+        } else if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
+            funCallStr = GenerateFunCallStr(field->message_type(), msgVec);
+            if (funCallStr == "") {
+                continue;
+            }
+            subFunCallStr += funCallStr;
+            subSubFunCallStr = GenerateSubMessageOptionCall(field->message_type(), msgVec);
+            subFunCallStr += subSubFunCallStr;
+        }
+    }
+
+    return subFunCallStr;
+}
+
+/**
  * 生成ArkTS代码生成选项的全局注册逻辑
  * @param root
  * @param file
@@ -2682,11 +2748,17 @@ void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescripto
             root->AddText("export function add" + msgPartName + "Option() {");
             root->AddText("  if(" + optionFlagName + ") {");
             root->AddText("    return;");
-            root->AddText("  }");
+            root->AddText("  }\n");
             std::string typeUrl = GetMsgLocalTypeUrl(msg);
+            root->AddText("  addMapData("
+                       "'" + typeUrl+ "', () => {\n"
+                       "    return new " + GetMsgFullNameWithNs(msg, false) + "();\n"
+                       "  });\n");
             std::vector<std::string> nameArray;
             std::vector<std::string> aliasArray;
             GenerateMsgFieldNameAndAliasArray(msg, nameArray, aliasArray);
+            std::vector<std::string> msgVec;
+            msgVec.push_back(msgPartName);
             root->AddText("  let option = new MessageOption(\n"
                        "    '" + typeUrl + "',\n"
                        "    () => {\n"
@@ -2696,7 +2768,7 @@ void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescripto
                        sendable + ",\n      " +
                        ConvertStringArrayToString(nameArray) + ",\n      " +
                        ConvertStringArrayToString(aliasArray) + "\n    )\n  );\n" +
-                       "  " + optionFlagName + " = addFileOption([option]);");
+                       "  " + optionFlagName + " = addFileOption([option]);" + GenerateSubMessageOptionCall(msg, msgVec));
             root->AddText("}\n");
         }
     }
