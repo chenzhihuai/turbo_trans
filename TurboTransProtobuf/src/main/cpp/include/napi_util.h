@@ -18,33 +18,33 @@
 
 #include <cstdint>
 #include <string>
-#include "napi/native_api.h"
+
 #include "logger.h"
+#include "napi/native_api.h"
 
 using namespace turbo_trans::logger;
 namespace turbo_trans {
 namespace napi_util {
 
-#define CHECK_NAPI_STATUS(cond, message, ...)                                                                          \
-    do {                                                                                                               \
-        napi_status _status = (cond);                                                                                  \
-        if (_status != napi_ok) {                                                                                      \
-            LOG_E(_status, message, ##__VA_ARGS__);                                                                    \
-            return _status;                                                                                            \
-        }                                                                                                              \
+#define CHECK_NAPI_STATUS(cond, message, ...)       \
+    do {                                            \
+        napi_status _status = (cond);               \
+        if (_status != napi_ok) {                   \
+            LOG_E(_status, message, ##__VA_ARGS__); \
+            return _status;                         \
+        }                                           \
     } while (0)
 
-
-#define CHECK_COND(cond, res, message, ...)                                                                            \
-    do {                                                                                                               \
-        if (!(cond)) {                                                                                                 \
-            LOGE(message, ##__VA_ARGS__);                                                                              \
-            return res;                                                                                                \
-        }                                                                                                              \
+#define CHECK_COND(cond, res, message, ...) \
+    do {                                    \
+        if (!(cond)) {                      \
+            LOGE(message, ##__VA_ARGS__);   \
+            return res;                     \
+        }                                   \
     } while (0)
 
-constexpr int64_t numberMinValue = -9007199254740992LL; // -2^53
-constexpr int64_t numberMaxValue = 9007199254740992LL;  // 2^53
+constexpr int64_t numberMinValue = -9007199254740992LL;  // -2^53
+constexpr int64_t numberMaxValue = 9007199254740992LL;   // 2^53
 
 napi_status GetDouble(napi_env env, napi_value arg, double *value);
 /**
@@ -65,7 +65,7 @@ napi_status GetUint8Array(napi_env env, napi_value arg, size_t *length, void **d
                           size_t *byte_offset);
 napi_status GetArrayBuffer(napi_env env, napi_value arg, void **data, size_t *buffer_size);
 bool CheckObject(napi_env env, napi_value arg);
-} // namespace napi_util
-} // namespace turbo_trans
+}  // namespace napi_util
+}  // namespace turbo_trans
 
-#endif // TURBO_TRANS_NAPI_UTIL_H
+#endif  // TURBO_TRANS_NAPI_UTIL_H

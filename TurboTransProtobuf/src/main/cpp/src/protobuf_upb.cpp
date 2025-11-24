@@ -13,14 +13,16 @@
  * limitations under the License.
  */
 
-#include <string>
-#include "napi_util.h"
-#include "protobuf_trace.h"
-#include "protobuf_util.h"
-#include "protobuf_upb_convert.h"
-#include "pb_error.h"
-#include "securec.h"
 #include "protobuf_upb.h"
+
+#include <string>
+
+#include "napi_util.h"
+#include "pb_error.h"
+#include "protobuf_trace.h"
+#include "protobuf_upb_convert.h"
+#include "protobuf_util.h"
+#include "securec.h"
 
 namespace protobuf_upb {
 
@@ -29,10 +31,10 @@ constexpr size_t PARAMETER_TWO = 2;
 
 /**
  * @brief Gets the globally unique upb_DefPool instance
- * 
+ *
  * Creates and manages the global upb definition pool for managing all protobuf type definitions.
  * This function ensures thread-safe lazy initialization of the global pool.
- * 
+ *
  * @return upb_DefPool* Pointer to the global definition pool
  */
 static upb_DefPool* GetGlobalUpbDefPool()
@@ -46,9 +48,9 @@ static upb_DefPool* GetGlobalUpbDefPool()
 
 /**
  * @brief Finds a message definition descriptor by fully qualified type name (message name)
- * 
+ *
  * Looks up the message definition descriptor in the global upb definition pool using the provided message name.
- * 
+ *
  * @param messageName The fully qualified message name string of the message type
  * @return const upb_MessageDef* Pointer to the message definition, or nullptr if not found
  */
@@ -60,10 +62,10 @@ static const upb_MessageDef* GetMessageDescriptor(const std::string& messageName
 
 /**
  * @brief Adds a Base64-encoded FileDescriptorSet to the global upb definition pool
- * 
+ *
  * Parses and registers protobuf file descriptors from a Base64-encoded FileDescriptorSet.
  * This allows the runtime to understand and work with the message types defined in the files.
- * 
+ *
  * @param env NAPI environment pointer
  * @param info NAPI callback info
  * @return napi_value Boolean indicating success or failure
@@ -91,8 +93,8 @@ napi_value AddFileDescriptor(napi_env env, napi_callback_info info)
 
     upb_DefPool* defPool = GetGlobalUpbDefPool();
     upb_Arena* arena = upb_Arena_New();
-    const UPB_DESC(FileDescriptorSet)* fds = UPB_DESC(FileDescriptorSet_parse_ex)(fileDescriptor.data(),
-        fileDescriptor.size(), nullptr, 0, arena);
+    const UPB_DESC(FileDescriptorSet)* fds =
+        UPB_DESC(FileDescriptorSet_parse_ex)(fileDescriptor.data(), fileDescriptor.size(), nullptr, 0, arena);
     if (!fds) {
         upb_Arena_Free(arena);
         return res;
@@ -122,10 +124,10 @@ napi_value AddFileDescriptor(napi_env env, napi_callback_info info)
 
 /**
  * @brief Encodes a JavaScript object into a Protobuf message
- * 
+ *
  * Converts a JavaScript object to a Protobuf-encoded ArrayBuffer using the specified message name.
  * The function validates the input, creates the appropriate message structure, and encodes it.
- * 
+ *
  * @param env NAPI environment pointer
  * @param info NAPI callback info containing the object to encode and the message name
  * @return napi_value ArrayBuffer containing the encoded Protobuf data, or undefined on failure
@@ -143,8 +145,8 @@ napi_value Encode(napi_env env, napi_callback_info info)
 
     turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
     tracer.Start("turbo_trans_protobuf_encode", message_name.c_str());
-    
-    const upb_MessageDef *msgDef = GetMessageDescriptor(message_name);
+
+    const upb_MessageDef* msgDef = GetMessageDescriptor(message_name);
     if (!msgDef) {
         pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, message_name.c_str());
         return undefined;
@@ -158,12 +160,12 @@ napi_value Encode(napi_env env, napi_callback_info info)
         pb_error::PBErrorHandle(env, pb_error::MESSAGE_CREATION_FAILED);
         return undefined;
     }
-    
+
     if (!protobuf_upb_convert::JSObjectToUpbMessage(env, args[0], msg, msgDef, arena)) {
         upb_Arena_Free(arena);
         return undefined;
     }
-    
+
     size_t encodedSize = 0;
     char* encodedData = nullptr;
     upb_EncodeStatus encode_status = upb_Encode(msg, miniTable, 0, arena, &encodedData, &encodedSize);
@@ -173,30 +175,30 @@ napi_value Encode(napi_env env, napi_callback_info info)
     }
 
     napi_value result = nullptr;
-    void *buffer;
+    void* buffer;
     napi_create_arraybuffer(env, encodedSize, &buffer, &result);
     if (result == undefined) {
         upb_Arena_Free(arena);
         return undefined;
     }
-    
+
     if (buffer != nullptr) {
         if (memcpy_s(buffer, encodedSize, encodedData, encodedSize) != EOK) {
             upb_Arena_Free(arena);
             return undefined;
         }
     }
-    
+
     upb_Arena_Free(arena);
     return result;
 }
 
 /**
  * @brief Decodes a Protobuf-encoded ArrayBuffer into a JavaScript object
- * 
+ *
  * Converts a Protobuf-encoded ArrayBuffer back to a JavaScript object using the specified message name.
  * The function validates the input, decodes the message structure, and converts it to JS format.
- * 
+ *
  * @param env NAPI environment pointer
  * @param info NAPI callback info containing the ArrayBuffer to decode and the message name
  * @return napi_value JavaScript object representing the decoded Protobuf message, or undefined on failure
@@ -221,7 +223,7 @@ napi_value Decode(napi_env env, napi_callback_info info)
     turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
     tracer.Start("turbo_trans_protobuf_decode", message_name_str.c_str());
 
-    const upb_MessageDef *msgDef = GetMessageDescriptor(message_name_str);
+    const upb_MessageDef* msgDef = GetMessageDescriptor(message_name_str);
     if (!msgDef) {
         pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, message_name_str.c_str());
         return res;
@@ -237,7 +239,7 @@ napi_value Decode(napi_env env, napi_callback_info info)
 
     upb_Arena* arena = upb_Arena_New();
     const upb_MiniTable* miniTable = upb_MessageDef_MiniTable(msgDef);
-    upb_Message *msg = upb_Message_New(miniTable, arena);
+    upb_Message* msg = upb_Message_New(miniTable, arena);
     if (!msg) {
         pb_error::PBErrorHandle(env, pb_error::OUT_OF_MEMORY);
         upb_Arena_Free(arena);
@@ -248,8 +250,7 @@ napi_value Decode(napi_env env, napi_callback_info info)
     upb_DecodeStatus decode_status = upb_Decode((const char*)buffer, buffer_size, msg, miniTable, ext_reg, 0, arena);
     if (decode_status != kUpb_DecodeStatus_Ok) {
         pb_error::PBErrorHandleByFormat(env, pb_error::DECODE_ERROR, decode_status,
-                                        std::move(upb_DecodeStatus_String(decode_status)),
-                                        message_name_str.c_str());
+                                        std::move(upb_DecodeStatus_String(decode_status)), message_name_str.c_str());
         upb_Arena_Free(arena);
         return res;
     }
@@ -259,4 +260,4 @@ napi_value Decode(napi_env env, napi_callback_info info)
     return result;
 }
 
-} // namespace protobuf_upb
+}  // namespace protobuf_upb

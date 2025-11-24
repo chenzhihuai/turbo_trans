@@ -25,21 +25,19 @@ void ArkTSGeneratorLogger::Log(const std::string& message, const std::string& fu
     if (g_options.logPattern < logLevel) {
         return;
     }
-    
+
     // 设置固定宽度，对齐打印信息
     const int functionWidth = 20;
     const int lineWidth = 15;
-    
+
     switch (logLevel) {
         case GeneratorOptions::DefaultLog: {
             std::cerr << message << std::endl;
             break;
         }
         case GeneratorOptions::Debug: {
-            std::cerr << "[DEBUG] "
-                << std::left << std::setw(functionWidth) << function
-                << std::left << std::setw(lineWidth) << (" : Line " + std::to_string(line))
-                << message << std::endl;
+            std::cerr << "[DEBUG] " << std::left << std::setw(functionWidth) << function << std::left
+                      << std::setw(lineWidth) << (" : Line " + std::to_string(line)) << message << std::endl;
             break;
         }
         default:
@@ -57,7 +55,7 @@ void DebugLog(const std::string& message, const char* function, int line)
     ArkTSGeneratorLogger::Log(message, function, line, GeneratorOptions::Debug);
 }
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google

@@ -193,7 +193,7 @@ protobuf 的 package 语句在 ArkTS 中转换为对应的 namespace。
 
 ### 5.1 基础方法定义
 
-#### constructor
+#### constructor(默认生成)
 
 **定义：**
 
@@ -226,7 +226,7 @@ const message = new className({
 });
 ```
 
-#### create
+#### create(默认不生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -259,7 +259,7 @@ const message = className.create({
 });
 ```
 
-#### encode
+#### encode(默认生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -289,7 +289,7 @@ public static encode(message:  IclassName): ArrayBuffer | undefined;
 const binary = className.encode(message);
 ```
 
-#### decode
+#### decode(默认生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -319,7 +319,7 @@ public static decode(buffer: ArrayBuffer): className | undefined;
 const message = className.decode(arrayBuffer);
 ```
 
-#### fromObject
+#### fromObject(默认不生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -352,7 +352,7 @@ const message = className.fromObject({
 });
 ```
 
-#### toObject
+#### toObject(默认不生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -382,7 +382,7 @@ public static toObject(message: className): Record<string, ESObject>;
 const object = className.toObject(message);
 ```
 
-#### verify
+#### verify(默认不生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -415,7 +415,7 @@ if (error) {
 }
 ```
 
-#### getTypeUrl
+#### getTypeUrl(默认生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 

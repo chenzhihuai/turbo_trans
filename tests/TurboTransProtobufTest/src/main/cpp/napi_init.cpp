@@ -54,6 +54,10 @@ static napi_value Init(napi_env env, napi_value exports) {
         {"GetAnyDecodeRes", nullptr, turbo_trans::protobuf_cpp::GetAnyDecodeRes, nullptr, nullptr, nullptr,
         napi_default, nullptr},
         {"generateAllTypesBySize", nullptr, turbo_trans::protobuf_cpp::GenerateAllTypesBySize, nullptr, nullptr, nullptr,
+         napi_default, nullptr}, 
+        {"getAddressBookByCount", nullptr, turbo_trans::protobuf_cpp::GetAddressBookByCount, nullptr, nullptr, nullptr,
+         napi_default, nullptr},
+        {"getAddressBookDecodeStr", nullptr, turbo_trans::protobuf_cpp::GetAddressBookDecodeStr, nullptr, nullptr, nullptr,
          napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);

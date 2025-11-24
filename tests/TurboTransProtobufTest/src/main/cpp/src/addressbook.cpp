@@ -191,3 +191,8 @@ napi_value turbo_trans::protobuf_cpp::GetAddressBookByCount(napi_env env, napi_c
     tutorial::AddressBook address_book = generate_random_address_book(seed, count, count, count);
     return turbo_trans::protobuf_cpp::EncodeUtil(env, &address_book);
 }
+
+napi_value turbo_trans::protobuf_cpp::GetAddressBookDecodeStr(napi_env env, napi_callback_info info) {
+    tutorial::AddressBook address_book;
+    return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &address_book);
+}

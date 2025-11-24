@@ -15,10 +15,12 @@
 
 #ifndef TURBO_TRANS_LOGGER_H
 #define TURBO_TRANS_LOGGER_H
+#include <cstdint>
 #include <string>
+
 #include "hilog/log.h"
 #include "pb_error.h"
-#include <cstdint>
+
 namespace turbo_trans {
 namespace logger {
 
@@ -27,7 +29,7 @@ namespace logger {
 
 void ProtobufErrorLog(LogLevel loglevel, const char *filename, const char *format, ...);
 template <typename... Args>
-void ProtobufLog(LogLevel loglevel, const char *filename, int32_t line, int32_t error_code, Args &&...args) 
+void ProtobufLog(LogLevel loglevel, const char *filename, int32_t line, int32_t error_code, Args &&...args)
 {
     if (filename == nullptr) {
         filename = "<unknown>";
@@ -36,15 +38,14 @@ void ProtobufLog(LogLevel loglevel, const char *filename, int32_t line, int32_t 
                                           error_code + PB_NAPI_ERROR_CODE_OFFSET, std::forward<Args>(args)...);
 }
 
-#define LOG_E(error_code, arg...)                                                                                      \
+#define LOG_E(error_code, arg...) \
     turbo_trans::logger::ProtobufLog(LOG_ERROR, __FILE_NAME__, __LINE__, error_code, ##arg)
 
 #define LOGE(...) ((void)OH_LOG_Print(LOG_APP, LOG_ERROR, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
 #define LOGI(...) ((void)OH_LOG_Print(LOG_APP, LOG_INFO, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
 #define LOGW(...) ((void)OH_LOG_Print(LOG_APP, LOG_WARN, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
 #define LOGD(...) ((void)OH_LOG_Print(LOG_APP, LOG_DEBUG, APP_LOG_DOMAIN, PROTOBUF_TAG, __VA_ARGS__))
-} // namespace logger
-} // namespace turbo_trans
+}  // namespace logger
+}  // namespace turbo_trans
 
-
-#endif // TURBO_TRANS_LOGGER_H
+#endif  // TURBO_TRANS_LOGGER_H

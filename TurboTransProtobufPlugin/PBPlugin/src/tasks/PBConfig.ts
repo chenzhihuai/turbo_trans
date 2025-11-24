@@ -26,7 +26,7 @@ export class PBConfig {
   namePattern: string;
   sendable: boolean;
   debug: boolean;
-  generateFunctions: string[];
+  enableFunctions: string[];
   srcDir: string;
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, any> = {};
@@ -42,7 +42,7 @@ export class PBConfig {
     this.namePattern = PathConstants.namePattern;
     this.sendable = PathConstants.sendable;
     this.debug = PathConstants.debug;
-    this.generateFunctions = PathConstants.generateFunctions;
+    this.enableFunctions = PathConstants.enableFunctions;
     this.pluginPath = PathConstants.pluginPath;
     this.srcDir = PathConstants.srcDir;
   }
@@ -59,8 +59,8 @@ export class PBConfig {
         this.sendable = value;
       } else if (key == "debug") {
         this.debug = value;
-      } else if (key == "generateFunctions") {
-        this.generateFunctions = value;
+      } else if (key == "enableFunctions") {
+        this.enableFunctions = value;
       } else if (key == "ignoreModuleNames") {
       } else {
         this.otheMap.set(key, value);
@@ -179,8 +179,8 @@ export class PBConfig {
     let optInfoStr = " --ArkTSPlugin_opt=";
     const transformedOptInfo: Record<string, any> = {};
     transformedOptInfo['logPattern'] = this.debug ? 'Debug' : 'DefaultLog';
-    if (this.generateFunctions.length > 0) {
-      transformedOptInfo['generateFunctions'] = `"${this.generateFunctions.join('&')}"`;
+    if (this.enableFunctions.length > 0) {
+      transformedOptInfo['enableFunctions'] = `"${this.enableFunctions.join('&')}"`;
     }
     transformedOptInfo['sendable'] = this.sendable;
     transformedOptInfo['namePattern'] = this.namePattern;

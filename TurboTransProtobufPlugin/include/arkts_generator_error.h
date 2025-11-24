@@ -26,15 +26,15 @@ namespace arkts {
 
 // 错误码
 // 标准异常
-const int ERROR_STD_EXCEPTION   = 6000;
+const int ERROR_STD_EXCEPTION = 6000;
 // 未知异常
-const int ERROR_UNKNOWN         = 6001;
+const int ERROR_UNKNOWN = 6001;
 // Sendable异常
 const int ERROR_SENDABLE_NESTED = 6002;
 // TreeNode添加异常
-const int ERROR_TREE_NODE_ADD   = 6003;
+const int ERROR_TREE_NODE_ADD = 6003;
 // 处理到未知字段
-const int ERROR_UNKNOWN_FIELD   = 6004;
+const int ERROR_UNKNOWN_FIELD = 6004;
 
 inline const std::unordered_map<int, std::string> g_error_code_message = {
     {ERROR_UNKNOWN, "Unknown exception occurred."},
@@ -50,7 +50,7 @@ inline const std::unordered_map<int, std::string> g_error_code_message = {
 class ArkTSGeneratorError : public std::exception {
 public:
     ArkTSGeneratorError(int code, const std::string& message) : code_(code), message_(message) {}
-    
+
     /**
      * 根据错误码抛出 ArkTSGeneratorError 异常，可选附加信息拼接到默认消息后。
      * @param code
@@ -58,26 +58,19 @@ public:
      * @return
      */
     static void ThrowFromCode(int code, const std::string& extraMessage = "");
-    
-    int Code() const noexcept
-    {
-        return code_;
-    }
-    
-    const std::string& Message() const noexcept
-    {
-        return message_;
-    }
+
+    int Code() const noexcept { return code_; }
+
+    const std::string& Message() const noexcept { return message_; }
 
 private:
     int code_;
     std::string message_;
 };
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google
 
-
-#endif // TURBO_TRANS_ARKTS_GENERATOR_ERROR_H
+#endif  // TURBO_TRANS_ARKTS_GENERATOR_ERROR_H

@@ -61,7 +61,7 @@ export default function BigdataPerformanceTest() {
 
 
     /**
-     * 小数据，20条，种子使用1（种子保证数据可以复现）
+     * 小数据，2000条，种子使用1（种子保证数据可以复现）
      */
     it('bigdataTest-turbo-trans-protobuf-2000', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
@@ -95,19 +95,7 @@ export default function BigdataPerformanceTest() {
         return;
       }
       smallRes.push(encodeAverage);
-      // expect(smallData.items.length).assertEqual(10);
-      // expect(smallData.items[0].doubleVal).assertEqual(31105169911891280000);
-      // expect(smallData.items[0].fixed32Val).assertEqual(69919023);
-      // expect(smallData.items[0].fixed64Val).assertEqual(7813497161378842344n);
-      // expect(smallData.items[0].int32Val).assertEqual(-884876226);
-      // expect(smallData.items[0].int64Val).assertEqual(-144895307711186549n);
-      // expect(smallData.items[0].sfixed32Val).assertEqual(1868579686);
-      // expect(smallData.items[0].sfixed64Val).assertEqual(-1728434241028535783n);
-      // expect(smallData.items[0].sint32Val).assertEqual(990324140);
-      // expect(smallData.items[0].sint64Val).assertEqual(1054412044467431918n);
-      // expect(smallData.items[0].stringVal).assertEqual("4bZj1Cp");
-      // expect(smallData.items[0].uint32Val).assertEqual(4029868217);
-      // expect(smallData.items[0].uint64Val).assertEqual(11021831128136023278n);
+
       expect(getUint8ArrayChecksum(new Uint8Array(data))).assertEqual(getUint8ArrayChecksum(new Uint8Array(smallDateArraybuffer)));
       PrintOnePerformanceResult('TurboTrans', '2000', smallRes);
       ArkTools.hintGC();

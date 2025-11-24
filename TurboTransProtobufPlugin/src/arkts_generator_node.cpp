@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
-#include <google/protobuf/stubs/common.h>
 #include "arkts_generator_node.h"
+
+#include <google/protobuf/stubs/common.h>
 
 namespace google {
 namespace protobuf {
@@ -39,7 +40,7 @@ std::string PbBaseNodeTree::GetTreeNodeStr()
 // 获取节点名称的虚函数（由子类实现）
 std::string PbBaseNodeTree::GetNodeName() const
 {
-    return ""; // 基类默认返回空字符串
+    return "";  // 基类默认返回空字符串
 }
 
 // 获取树结构
@@ -49,9 +50,8 @@ std::string PbBaseNodeTree::GetTreeStructure(int level)
 
     // 按照顺序对子节点进行排序
     std::vector<std::unique_ptr<PbBaseNodeTree>> sortedChildren = std::move(children_);
-    std::sort(sortedChildren.begin(), sortedChildren.end(), [](const auto& a, const auto& b) {
-        return a->GetNodeType() < b->GetNodeType();
-    });
+    std::sort(sortedChildren.begin(), sortedChildren.end(),
+              [](const auto& a, const auto& b) { return a->GetNodeType() < b->GetNodeType(); });
 
     // 打印当前节点类型和名称
     std::string indentation(level * 4, ' ');  // 每一级缩进4个空格
@@ -79,16 +79,26 @@ std::string PbBaseNodeTree::GetTreeStructure(int level)
 std::string PbBaseNodeTree::GetNodeTypeName() const
 {
     switch (GetNodeType()) {
-        case PB_NODE_TYPE_FILE_E: return "file";
-        case PB_NODE_TYPE_IMPORT_E: return "import";
-        case PB_NODE_TYPE_NAMESPACE_E: return "namespace";
-        case PB_NODE_TYPE_INTERFACE_E: return "interface";
-        case PB_NODE_TYPE_CLASS_E: return "class";
-        case PB_NODE_TYPE_FUN_E: return "function";
-        case PB_NODE_TYPE_PROPERTY_E: return "property";
-        case PB_NODE_TYPE_ENUM_E: return "enum";
-        case PB_NODE_TYPE_TEXT_E: return "text";
-        default: return "unknown";
+        case PB_NODE_TYPE_FILE_E:
+            return "file";
+        case PB_NODE_TYPE_IMPORT_E:
+            return "import";
+        case PB_NODE_TYPE_NAMESPACE_E:
+            return "namespace";
+        case PB_NODE_TYPE_INTERFACE_E:
+            return "interface";
+        case PB_NODE_TYPE_CLASS_E:
+            return "class";
+        case PB_NODE_TYPE_FUN_E:
+            return "function";
+        case PB_NODE_TYPE_PROPERTY_E:
+            return "property";
+        case PB_NODE_TYPE_ENUM_E:
+            return "enum";
+        case PB_NODE_TYPE_TEXT_E:
+            return "text";
+        default:
+            return "unknown";
     }
 }
 
@@ -156,7 +166,7 @@ std::string PbFileNode::GetTreeNodeStr()
     std::string kPluginVersion = "v1.0.0";
     std::string protocSuffix = std::string(GOOGLE_PROTOBUF_VERSION_SUFFIX);
     std::string protocVersion = google::protobuf::internal::VersionString(GOOGLE_PROTOBUF_VERSION);
-    
+
     std::ostringstream ss;
     ss << "/**\n";
     ss << " * Auto-generated ArkTS file: " << fileName_ << "\n";
@@ -206,8 +216,8 @@ PbClassNode* PbFileNode::AddClass(const std::string& name, const std::string& iN
     return AddNode<PbClassNode>(name, iName);
 }
 
-PbPropertyNode* PbFileNode::AddProperty(const std::string& name, const std::string& type,
-                                        const std::string& modifier, bool optional, const std::string& defaultValue)
+PbPropertyNode* PbFileNode::AddProperty(const std::string& name, const std::string& type, const std::string& modifier,
+                                        bool optional, const std::string& defaultValue)
 {
     return AddNode<PbPropertyNode>(name, type, modifier, optional, defaultValue);
 }
@@ -229,14 +239,9 @@ PbTextNode* PbFileNode::AddText(const std::string& text)
 
 bool PbFileNode::AcceptsChild(PbNodeType t) const
 {
-    return t == PB_NODE_TYPE_IMPORT_E ||
-            t == PB_NODE_TYPE_NAMESPACE_E ||
-            t == PB_NODE_TYPE_INTERFACE_E ||
-            t == PB_NODE_TYPE_CLASS_E ||
-            t == PB_NODE_TYPE_ENUM_E ||
-            t == PB_NODE_TYPE_PROPERTY_E ||
-            t == PB_NODE_TYPE_FUN_E ||
-            t == PB_NODE_TYPE_TEXT_E;
+    return t == PB_NODE_TYPE_IMPORT_E || t == PB_NODE_TYPE_NAMESPACE_E || t == PB_NODE_TYPE_INTERFACE_E ||
+           t == PB_NODE_TYPE_CLASS_E || t == PB_NODE_TYPE_ENUM_E || t == PB_NODE_TYPE_PROPERTY_E ||
+           t == PB_NODE_TYPE_FUN_E || t == PB_NODE_TYPE_TEXT_E;
 }
 
 PbNodeType PbImportNode::GetNodeType() const
@@ -271,7 +276,7 @@ std::string PbNsNode::GetTreeNodeStr()
 {
     std::ostringstream ss;
     if (!comments_.empty()) {
-        for (const auto& comment: comments_) {
+        for (const auto& comment : comments_) {
             ss << GetSpaceStr() << comment << "\n";
         }
     }
@@ -310,11 +315,8 @@ PbTextNode* PbNsNode::AddText(const std::string& text)
 
 bool PbNsNode::AcceptsChild(PbNodeType t) const
 {
-    return t == PB_NODE_TYPE_NAMESPACE_E ||
-            t == PB_NODE_TYPE_INTERFACE_E ||
-            t == PB_NODE_TYPE_CLASS_E ||
-            t == PB_NODE_TYPE_ENUM_E ||
-            t == PB_NODE_TYPE_TEXT_E;
+    return t == PB_NODE_TYPE_NAMESPACE_E || t == PB_NODE_TYPE_INTERFACE_E || t == PB_NODE_TYPE_CLASS_E ||
+           t == PB_NODE_TYPE_ENUM_E || t == PB_NODE_TYPE_TEXT_E;
 }
 
 PbNodeType PbEnumNode::GetNodeType() const
@@ -331,7 +333,7 @@ std::string PbEnumNode::GetTreeNodeStr()
 {
     std::ostringstream ss;
     if (!comments_.empty()) {
-        for (const auto& comment: comments_) {
+        for (const auto& comment : comments_) {
             ss << GetSpaceStr() << comment << "\n";
         }
     }
@@ -367,7 +369,7 @@ std::string PbInterfaceNode::GetTreeNodeStr()
 {
     std::ostringstream ss;
     if (!comments_.empty()) {
-        for (const auto& comment: comments_) {
+        for (const auto& comment : comments_) {
             ss << GetSpaceStr() << comment << "\n";
         }
     }
@@ -403,9 +405,7 @@ PbTextNode* PbInterfaceNode::AddText(const std::string& text)
 
 bool PbInterfaceNode::AcceptsChild(PbNodeType t) const
 {
-    return t == PB_NODE_TYPE_PROPERTY_E ||
-            t == PB_NODE_TYPE_FUN_E ||
-            t == PB_NODE_TYPE_TEXT_E;
+    return t == PB_NODE_TYPE_PROPERTY_E || t == PB_NODE_TYPE_FUN_E || t == PB_NODE_TYPE_TEXT_E;
 }
 
 PbNodeType PbClassNode::GetNodeType() const
@@ -422,16 +422,16 @@ std::string PbClassNode::GetTreeNodeStr()
 {
     std::ostringstream ss;
     if (!comments_.empty()) {
-        for (const auto& comment: comments_) {
+        for (const auto& comment : comments_) {
             ss << GetSpaceStr() << comment << "\n";
         }
     }
-    
+
     // --- 打印注解（每行一个，带缩进） ---
     for (const auto& anno : annotations_) {
         ss << GetSpaceStr() << "@" << anno << "\n";
     }
-    
+
     ss << GetSpaceStr() << "export class " << name_ << " implements " << iName_ << " {\n";
 
     // --- 先输出属性 ---
@@ -440,9 +440,9 @@ std::string PbClassNode::GetTreeNodeStr()
             ss << c->GetTreeNodeStr();
         }
     }
-    
+
     ss << "\n";
-    
+
     // --- 再输出函数 ---
     for (const auto& c : children_) {
         if (c->GetNodeType() == PB_NODE_TYPE_FUN_E) {
@@ -453,8 +453,7 @@ std::string PbClassNode::GetTreeNodeStr()
 
     // --- 最后输出其他节点（文本、注释等） ---
     for (const auto& c : children_) {
-        if ((c->GetNodeType() != PB_NODE_TYPE_PROPERTY_E) &&
-            (c->GetNodeType() != PB_NODE_TYPE_FUN_E)) {
+        if ((c->GetNodeType() != PB_NODE_TYPE_PROPERTY_E) && (c->GetNodeType() != PB_NODE_TYPE_FUN_E)) {
             ss << c->GetTreeNodeStr();
             ss << "\n";
         }
@@ -476,14 +475,13 @@ void PbClassNode::AddAnnotation(const std::string& annotation)
     }
 }
 
-PbPropertyNode* PbClassNode::AddProperty(const std::string& name, const std::string& type,
-                                         const std::string& modifier, bool optional, const std::string& defaultValue)
+PbPropertyNode* PbClassNode::AddProperty(const std::string& name, const std::string& type, const std::string& modifier,
+                                         bool optional, const std::string& defaultValue)
 {
     return AddNode<PbPropertyNode>(name, type, modifier, optional, defaultValue);
 }
 
-PbFunNode* PbClassNode::AddMethod(const std::string& name, const std::string& returnType,
-                                  const std::string& modifier)
+PbFunNode* PbClassNode::AddMethod(const std::string& name, const std::string& returnType, const std::string& modifier)
 {
     return AddNode<PbFunNode>(name, returnType, modifier);
 }
@@ -495,9 +493,7 @@ PbTextNode* PbClassNode::AddText(const std::string& text)
 
 bool PbClassNode::AcceptsChild(PbNodeType t) const
 {
-    return (t == PB_NODE_TYPE_PROPERTY_E) ||
-            (t == PB_NODE_TYPE_FUN_E) ||
-            (t == PB_NODE_TYPE_TEXT_E);
+    return (t == PB_NODE_TYPE_PROPERTY_E) || (t == PB_NODE_TYPE_FUN_E) || (t == PB_NODE_TYPE_TEXT_E);
 }
 
 PbNodeType PbPropertyNode::GetNodeType() const
@@ -514,7 +510,7 @@ std::string PbPropertyNode::GetTreeNodeStr()
 {
     std::ostringstream ss;
     if (!comments_.empty()) {
-        for (const auto& comment: comments_) {
+        for (const auto& comment : comments_) {
             ss << GetSpaceStr() << comment << "\n";
         }
     }
@@ -544,10 +540,10 @@ std::string PbFunNode::GetNodeName() const
     return name_;
 }
 
-PbFunNode& PbFunNode::AddParam(const std::string& name, const std::string& type,
-                               bool optional, const std::string& defaultValue)
+PbFunNode& PbFunNode::AddParam(const std::string& name, const std::string& type, bool optional,
+                               const std::string& defaultValue)
 {
-    params_.push_back(Param{ name, type, optional, defaultValue });
+    params_.push_back(Param{name, type, optional, defaultValue});
     return *this;
 }
 
@@ -561,7 +557,7 @@ std::string PbFunNode::GetTreeNodeStr()
 {
     std::ostringstream ss;
     if (!comments_.empty()) {
-        for (const auto& comment: comments_) {
+        for (const auto& comment : comments_) {
             ss << GetSpaceStr() << comment << "\n";
         }
     }
@@ -597,7 +593,7 @@ std::string PbFunNode::GetTreeNodeStr()
         }
     }
     ss << ")";
-    
+
     if (modifier_ != "set" && returnType_ != "void" || body_.empty()) {
         ss << ": " << returnType_;
     }
@@ -628,7 +624,7 @@ std::string PbTextNode::GetTreeNodeStr()
     return GetSpaceStr() + text_ + "\n";
 }
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google

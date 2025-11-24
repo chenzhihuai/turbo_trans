@@ -14,7 +14,6 @@
  */
 
 #include "napi/native_api.h"
-#include "turbo_trans_protobuf_util.h"
 #include "protobuf_upb.h"
 #include "pb_option.h"
 

@@ -20,7 +20,7 @@ export interface Config {
   namePattern: string;
   sendable: boolean;
   debug: boolean;
-  generateFunctions: string[];
+  enableFunctions: string[];
   scanDir: string[];
   srcDir: string;
   ignoreModuleNames: string[];

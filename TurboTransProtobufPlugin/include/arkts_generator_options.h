@@ -16,10 +16,11 @@
 #ifndef TURBO_TRANS_ARKTS_GENERATOR_OPTIONS_H
 #define TURBO_TRANS_ARKTS_GENERATOR_OPTIONS_H
 
+#include <google/protobuf/compiler/code_generator.h>
+#include <google/protobuf/compiler/scc.h>
+
 #include <set>
 #include <string>
-#include <google/protobuf/compiler/scc.h>
-#include <google/protobuf/compiler/code_generator.h>
 
 namespace google {
 namespace protobuf {
@@ -27,20 +28,20 @@ namespace compiler {
 namespace arkts {
 
 enum GenerateFunc {
-    CREATE,       // create
-    ENCODE,       // encode
-    DECODE,       // decode
-    FROM_OBJECT,  // fromObject
-    TO_OBJECT,    // toObject
-    VERIFY,       // verify
-    GET_TYPE_URL, // getTypeUrl
+    CREATE,        // create
+    ENCODE,        // encode
+    DECODE,        // decode
+    FROM_OBJECT,   // fromObject
+    TO_OBJECT,     // toObject
+    VERIFY,        // verify
+    GET_TYPE_URL,  // getTypeUrl
 };
 
 struct GeneratorOptions {
     // 命名模式
     enum NamingPattern {
-        DefaultPattern, // 默认命名模式
-        CamelCase       // 驼峰命名模式
+        DefaultPattern,  // 默认命名模式
+        CamelCase        // 驼峰命名模式
     } namePattern;
 
     // sendable 注解开关
@@ -48,19 +49,19 @@ struct GeneratorOptions {
 
     // 日志级别
     enum LogPattern {
-        DefaultLog, // 默认日志级别
-        Debug       // 调试日志级别
+        DefaultLog,  // 默认日志级别
+        Debug        // 调试日志级别
     } logPattern;
 
     std::set<GenerateFunc> generateFuncSet;
 
     // 构造函数
     GeneratorOptions()
-        : namePattern(NamingPattern::DefaultPattern), // 默认为默认命名模式
-          sendable(true),                             // 默认开启 sendable 注解
-          logPattern(LogPattern::DefaultLog),         // 默认日志级别为默认
+        : namePattern(NamingPattern::DefaultPattern),  // 默认为默认命名模式
+          sendable(true),                              // 默认开启 sendable 注解
+          logPattern(LogPattern::DefaultLog),          // 默认日志级别为默认
           generateFuncSet(
-              {CREATE, ENCODE, DECODE, FROM_OBJECT, TO_OBJECT, VERIFY, GET_TYPE_URL}) // 默认所有的函数都会生成
+              {CREATE, ENCODE, DECODE, FROM_OBJECT, TO_OBJECT, VERIFY, GET_TYPE_URL})  // 默认所有的函数都会生成
     {}
 
     /**
@@ -69,7 +70,7 @@ struct GeneratorOptions {
      * @param error
      * @return
      */
-    bool ParseFromOptions(const std::vector<std::pair<std::string, std::string> > &options, std::string *error);
+    bool ParseFromOptions(const std::vector<std::pair<std::string, std::string>> &options, std::string *error);
 };
 
 /**
@@ -77,9 +78,9 @@ struct GeneratorOptions {
  */
 extern GeneratorOptions g_options;
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google
 
-#endif // TURBO_TRANS_ARKTS_GENERATOR_OPTIONS_H
+#endif  // TURBO_TRANS_ARKTS_GENERATOR_OPTIONS_H

@@ -16,12 +16,12 @@
 #ifndef TURBO_TRANS_ARKTS_GENERATOR_NODE_H
 #define TURBO_TRANS_ARKTS_GENERATOR_NODE_H
 
-#include <string>
-#include <vector>
-#include <sstream>
-#include <memory>
-#include <utility>
 #include <algorithm>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace google {
 namespace protobuf {
@@ -85,8 +85,8 @@ class PbTextNode;
  */
 class PbBaseNodeTree {
 public:
-    static constexpr int INDENT_PER_LEVEL = 2; // 每一级缩进的空格数
-    
+    static constexpr int INDENT_PER_LEVEL = 2;  // 每一级缩进的空格数
+
     PbBaseNodeTree() : spaceCount_(0) {}
     virtual ~PbBaseNodeTree() = default;
 
@@ -94,21 +94,21 @@ public:
 
     // 生成当前节点及其所有子节点的字符串表示
     virtual std::string GetTreeNodeStr();
-    
+
     // 获取节点名称的虚函数（由子类实现）
     virtual std::string GetNodeName() const;
-    
+
     // 获取树结构
     std::string GetTreeStructure(int level = 0);
-    
+
     // 获取节点类型的字符串（用于打印）
     std::string GetNodeTypeName() const;
-    
+
     PbTextNode* AddText(const std::string& text);
 
     // 缩进控制，每一级默认增加 2 个空格
     std::string GetSpaceStr() const;
-    
+
     void SetSpaceCount(int count);
 
     // 默认每增加一级子节点，缩进 +1
@@ -120,22 +120,22 @@ public:
     virtual bool AcceptsChild(PbNodeType) const;
 
     // 创建并添加子节点
-    template<typename T, typename... Args>
-    T* AddNode(Args&& ...args);
-    
+    template <typename T, typename... Args>
+    T* AddNode(Args&&... args);
+
     virtual void AddComment(std::string comment);
 
     std::vector<std::unique_ptr<PbBaseNodeTree>> children_;
     int spaceCount_;
     std::vector<std::string> comments_;
-    
+
 private:
     PbBaseNodeTree(const PbBaseNodeTree&) = delete;
     PbBaseNodeTree& operator=(const PbBaseNodeTree&) = delete;
 };
 
 // 创建并添加子节点
-template<typename T, typename... Args>
+template <typename T, typename... Args>
 T* PbBaseNodeTree::AddNode(Args&&... args)
 {
     auto node = std::make_unique<T>(std::forward<Args>(args)...);
@@ -157,33 +157,32 @@ T* PbBaseNodeTree::AddNode(Args&&... args)
 class PbFileNode : public PbBaseNodeTree {
 public:
     explicit PbFileNode(std::string fileName) : fileName_(std::move(fileName)) {}
-    
+
     PbNodeType GetNodeType() const override;
 
     // 顶层节点不增加缩进
     int GetChildIndentOffset() const override;
-    
+
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
-    
+
     PbImportNode* AddImport(const std::string& importedSymbols, const std::string& source);
 
     PbNsNode* AddNamespace(const std::string& name);
-    
+
     PbInterfaceNode* AddInterface(const std::string& name, const bool sendable);
 
     PbClassNode* AddClass(const std::string& name, const std::string& iName);
-    
-    PbPropertyNode* AddProperty(const std::string& name, const std::string& type,
-                                const std::string& modifier = "", bool optional = false,
-                                const std::string& defaultValue = "");
-    
+
+    PbPropertyNode* AddProperty(const std::string& name, const std::string& type, const std::string& modifier = "",
+                                bool optional = false, const std::string& defaultValue = "");
+
     PbFunNode* AddMethod(const std::string& name, const std::string& returnType = "void",
                          const std::string& modifier = "");
-    
+
     PbEnumNode* AddEnum(const std::string& name);
-    
+
     PbTextNode* AddText(const std::string& text);
 
 protected:
@@ -200,10 +199,11 @@ private:
 class PbImportNode : public PbBaseNodeTree {
 public:
     PbImportNode(std::string importedSymbols, std::string source)
-        : importedSymbols_(std::move(importedSymbols)), source_(std::move(source)) {}
+        : importedSymbols_(std::move(importedSymbols)), source_(std::move(source))
+    {}
 
     PbNodeType GetNodeType() const override;
-    
+
     // 实现 GetNodeName 方法，返回节点的名称
     std::string GetNodeName() const override;
 
@@ -214,7 +214,6 @@ private:
     std::string source_;           // 存储源模块
 };
 
-
 /* ============================================================
  *                   Namespace 节点：PbNsNode
  * ============================================================
@@ -222,21 +221,21 @@ private:
 class PbNsNode : public PbBaseNodeTree {
 public:
     explicit PbNsNode(std::string name) : name_(std::move(name)) {}
-    
+
     PbNodeType GetNodeType() const override;
-    
+
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
-    
+
     PbNsNode* AddNamespace(const std::string& name);
-    
+
     PbInterfaceNode* AddInterface(const std::string& name, const bool sendable);
 
     PbClassNode* AddClass(const std::string& name, const std::string& iName);
-    
+
     PbEnumNode* AddEnum(const std::string& name);
-    
+
     PbTextNode* AddText(const std::string& text);
 
 protected:
@@ -253,9 +252,9 @@ private:
 class PbEnumNode : public PbBaseNodeTree {
 public:
     explicit PbEnumNode(std::string name) : name_(std::move(name)) {}
-    
+
     PbNodeType GetNodeType() const override;
-    
+
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
@@ -274,19 +273,18 @@ private:
 class PbInterfaceNode : public PbBaseNodeTree {
 public:
     explicit PbInterfaceNode(std::string name, bool sendable) : name_(std::move(name)), sendable_(sendable) {}
-    
+
     PbNodeType GetNodeType() const override;
-    
+
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
-    
+
     PbFunNode* AddMethod(const std::string& name, const std::string& returnType = "void",
                          const std::string& modifier = "");
-    
-    PbPropertyNode* AddProperty(const std::string& name, const std::string& type,
-                                const std::string& modifier = "", bool optional = false,
-                                const std::string& defaultValue = "");
+
+    PbPropertyNode* AddProperty(const std::string& name, const std::string& type, const std::string& modifier = "",
+                                bool optional = false, const std::string& defaultValue = "");
 
     PbTextNode* AddText(const std::string& text);
 
@@ -298,22 +296,20 @@ private:
     bool sendable_;
 };
 
-
 /* ============================================================
  *                   Class 节点：PbClassNode
  * ============================================================
  */
 class PbClassNode : public PbBaseNodeTree {
 public:
-    explicit PbClassNode(std::string name, std::string iName)
-        : name_(std::move(name)), iName_(std::move(iName)) {}
+    explicit PbClassNode(std::string name, std::string iName) : name_(std::move(name)), iName_(std::move(iName)) {}
 
     PbNodeType GetNodeType() const override;
-    
+
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
-    
+
     /**
      * @brief 添加注解（例如 "@Sendable"）
      * @param annotation 注解名称，不需要带 "@"（内部自动添加）
@@ -321,9 +317,8 @@ public:
      */
     void AddAnnotation(const std::string& annotation);
 
-    PbPropertyNode* AddProperty(const std::string& name, const std::string& type,
-                                const std::string& modifier = "", bool optional = false,
-                                const std::string& defaultValue = "");
+    PbPropertyNode* AddProperty(const std::string& name, const std::string& type, const std::string& modifier = "",
+                                bool optional = false, const std::string& defaultValue = "");
 
     PbFunNode* AddMethod(const std::string& name, const std::string& returnType = "void",
                          const std::string& modifier = "");
@@ -336,7 +331,7 @@ protected:
 private:
     std::string name_;
     std::string iName_;
-    std::vector<std::string> annotations_; // 注解列表（每个字符串对应一个注解）
+    std::vector<std::string> annotations_;  // 注解列表（每个字符串对应一个注解）
 };
 
 /* ============================================================
@@ -347,14 +342,17 @@ private:
  */
 class PbPropertyNode : public PbBaseNodeTree {
 public:
-    PbPropertyNode(std::string name, std::string type, std::string modifier = "",
-                   bool optional = false, std::string defaultValue = "")
-        : name_(std::move(name)), type_(std::move(type)),
-          modifier_(std::move(modifier)), optional_(optional),
-          defaultValue_(std::move(defaultValue)) {}
+    PbPropertyNode(std::string name, std::string type, std::string modifier = "", bool optional = false,
+                   std::string defaultValue = "")
+        : name_(std::move(name)),
+          type_(std::move(type)),
+          modifier_(std::move(modifier)),
+          optional_(optional),
+          defaultValue_(std::move(defaultValue))
+    {}
 
     PbNodeType GetNodeType() const override;
-    
+
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
@@ -382,17 +380,16 @@ public:
         std::string defaultValue;
     };
 
-    explicit PbFunNode(std::string name = "", std::string returnType = "void",
-                       std::string modifier = "")
-        : name_(std::move(name)), returnType_(std::move(returnType)),
-          modifier_(std::move(modifier)) {}
+    explicit PbFunNode(std::string name = "", std::string returnType = "void", std::string modifier = "")
+        : name_(std::move(name)), returnType_(std::move(returnType)), modifier_(std::move(modifier))
+    {}
 
     PbNodeType GetNodeType() const override;
-    
+
     std::string GetNodeName() const override;
 
-    PbFunNode& AddParam(const std::string& name, const std::string& type,
-                        bool optional = false, const std::string& defaultValue = "");
+    PbFunNode& AddParam(const std::string& name, const std::string& type, bool optional = false,
+                        const std::string& defaultValue = "");
 
     PbFunNode& SetBody(const std::string& body);
 
@@ -415,7 +412,7 @@ private:
 class PbTextNode : public PbBaseNodeTree {
 public:
     explicit PbTextNode(std::string text) : text_(std::move(text)) {}
-    
+
     PbNodeType GetNodeType() const override;
 
     std::string GetTreeNodeStr() override;
@@ -443,7 +440,7 @@ private:
 /**
  * 通用模板：在未知父节点类型（PbFileNode 或 PbNsNode）时安全地添加指定类型节点。
  */
-template<typename NodeT, typename... Args>
+template <typename NodeT, typename... Args>
 NodeT* AddNodeSafe(PbBaseNodeTree* parent, Args&&... args)
 {
     if (!parent) {
@@ -501,9 +498,9 @@ inline PbEnumNode* AddEnumSafe(PbBaseNodeTree* parent, const std::string& name)
     return AddNodeSafe<PbEnumNode>(parent, name);
 }
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google
 
-#endif // TURBO_TRANS_ARKTS_GENERATOR_NODE_H
+#endif  // TURBO_TRANS_ARKTS_GENERATOR_NODE_H

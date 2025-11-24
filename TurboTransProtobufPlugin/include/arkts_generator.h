@@ -16,14 +16,16 @@
 #ifndef TURBO_TRANS_ARKTS_GENERATOR_H
 #define TURBO_TRANS_ARKTS_GENERATOR_H
 
+#include <google/protobuf/compiler/code_generator.h>
+#include <google/protobuf/compiler/scc.h>
+
 #include <set>
 #include <string>
-#include <google/protobuf/compiler/scc.h>
-#include <google/protobuf/compiler/code_generator.h>
+
+#include "arkts_generator_error.h"
+#include "arkts_generator_logger.h"
 #include "arkts_generator_node.h"
 #include "arkts_generator_options.h"
-#include "arkts_generator_logger.h"
-#include "arkts_generator_error.h"
 
 namespace google {
 namespace protobuf {
@@ -50,8 +52,8 @@ public:
 
     Generator& operator=(const Generator&) = delete;
 
-    bool Generate(const FileDescriptor* file, const std::string& parameter,
-                  GeneratorContext* context, std::string* error) const override
+    bool Generate(const FileDescriptor* file, const std::string& parameter, GeneratorContext* context,
+                  std::string* error) const override
     {
         *error = "Unimplemented Generate() method. Call GenerateAll() instead.";
         return false;
@@ -68,7 +70,7 @@ public:
      * @return
      */
     bool GenerateAll(const std::vector<const FileDescriptor*>& files, const std::string& parameter,
-                   GeneratorContext* context, std::string* error) const override;
+                     GeneratorContext* context, std::string* error) const override;
 
     uint64_t GetSupportedFeatures() const override { return FEATURE_PROTO3_OPTIONAL | FEATURE_SUPPORTS_EDITIONS; }
     Edition GetMinimumEdition() const override { return Edition::EDITION_PROTO2; }
@@ -93,7 +95,8 @@ private:
      * @return
      */
     std::pair<std::string, std::string> GenerateFileAndDeps(const FileDescriptor* file, GeneratorContext* context,
-                    std::set<const FileDescriptor*>* all_files, std::set<const FileDescriptor*>* generated) const;
+                                                            std::set<const FileDescriptor*>* all_files,
+                                                            std::set<const FileDescriptor*>* generated) const;
 
     /**
      * 生成单个 proto 文件对应的 ArkTS 源文件。
@@ -202,7 +205,7 @@ private:
      * @param requiredFields
      */
     void GenerateField(PbClassNode* classNode, const Descriptor* msg,
-                              std::vector<const FieldDescriptor*> &requiredFields) const;
+                       std::vector<const FieldDescriptor*>& requiredFields) const;
 
     /**
      * Get file head information
@@ -211,7 +214,7 @@ private:
      */
     std::string GetFileHeadInfo() const;
 
-     /**
+    /**
      * option file generate
      * @param context
      */
@@ -222,7 +225,7 @@ private:
      * @param msg
      * @param msgVec
      */
-    std::string GenerateFunCallStr(const Descriptor* msg, std::vector<std::string> &msgVec) const;
+    std::string GenerateFunCallStr(const Descriptor* msg, std::vector<std::string>& msgVec) const;
 
     /**
      * Generate submessage option call
@@ -318,7 +321,7 @@ private:
      * @param requiredFields
      */
     void GenerateConstructorForMessage(PbClassNode* classNode, const Descriptor* msg,
-                                              const std::vector<const FieldDescriptor*>& requiredFields) const;
+                                       const std::vector<const FieldDescriptor*>& requiredFields) const;
 
     /**
      * 生成 ArkTS 端的必填字段检查方法。该方法会在运行时验证指定对象中所有 required 字段是否已定义。
@@ -327,7 +330,7 @@ private:
      * @param requiredFields
      */
     void GenerateCheckRequiredFields(PbClassNode* classNode, const Descriptor* msg,
-                                            const std::vector<const FieldDescriptor*>& requiredFields) const;
+                                     const std::vector<const FieldDescriptor*>& requiredFields) const;
 
     /**
      * 该方法用于根据可选的属性对象创建并返回当前 message 类型的实例。
@@ -350,7 +353,7 @@ private:
      * @param requiredFields
      */
     void GenerateDecodeMethod(PbClassNode* classNode, const Descriptor* msg,
-                                     const std::vector<const FieldDescriptor*>& requiredFields) const;
+                              const std::vector<const FieldDescriptor*>& requiredFields) const;
 
     /**
      * 从 Record<string, ESObject> 类型转换为指定 messageType
@@ -443,25 +446,22 @@ static constexpr std::string_view ENUM_TYPE = ARKTS_TYPE_NUMBER;
 
 static const std::set<std::string> ArkTSReserved = {
     // ---- ArkTS language keywords ----
-    "abstract", "any", "as", "async", "await", "bigint", "boolean", "break", "case", "catch",
-    "class", "const", "constructor", "continue", "declare", "default", "delete", "do", "else",
-    "enum", "export", "extends", "false", "final", "finally", "for", "from", "function", "get",
-    "if", "implements", "import", "in", "instanceof", "interface", "is", "let", "module",
-    "namespace", "new", "null", "number", "package", "private", "protected", "public", "return",
-    "set", "static", "super", "string", "switch", "symbol", "this", "throw", "true", "try",
-    "typeof", "undefined", "void", "while", "with", "yield",
+    "abstract", "any", "as", "async", "await", "bigint", "boolean", "break", "case", "catch", "class", "const",
+    "constructor", "continue", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "false",
+    "final", "finally", "for", "from", "function", "get", "if", "implements", "import", "in", "instanceof", "interface",
+    "is", "let", "module", "namespace", "new", "null", "number", "package", "private", "protected", "public", "return",
+    "set", "static", "super", "string", "switch", "symbol", "this", "throw", "true", "try", "typeof", "undefined",
+    "void", "while", "with", "yield",
 
     // ---- Built-in types ----
-    "Array", "ArrayBuffer", "BigInt", "BigInt64Array", "BigUint64Array", "Boolean", "DataView",
-    "Date", "Error", "Float32Array", "Float64Array", "Function", "JSON", "Map", "Number",
-    "Object", "Promise", "RangeError", "Record", "RegExp", "Set", "SharedArrayBuffer", "String",
-    "Symbol", "Uint8Array", "Uint8ClampedArray", "Uint16Array", "Uint32Array", "WeakMap",
-    "WeakRef", "WeakSet"
-};
+    "Array", "ArrayBuffer", "BigInt", "BigInt64Array", "BigUint64Array", "Boolean", "DataView", "Date", "Error",
+    "Float32Array", "Float64Array", "Function", "JSON", "Map", "Number", "Object", "Promise", "RangeError", "Record",
+    "RegExp", "Set", "SharedArrayBuffer", "String", "Symbol", "Uint8Array", "Uint8ClampedArray", "Uint16Array",
+    "Uint32Array", "WeakMap", "WeakRef", "WeakSet"};
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google
 
-#endif // TURBO_TRANS_ARKTS_GENERATOR_H
+#endif  // TURBO_TRANS_ARKTS_GENERATOR_H

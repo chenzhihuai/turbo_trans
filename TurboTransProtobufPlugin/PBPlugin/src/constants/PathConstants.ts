@@ -58,7 +58,7 @@ export const PathConstants: Config = {
   namePattern: 'DefaultPattern',
   sendable: false,
   debug: false,
-  generateFunctions:[],
+  enableFunctions:[],
   scanDir: ['src/main'],
   srcDir: srcDir,
   ignoreModuleNames: [],

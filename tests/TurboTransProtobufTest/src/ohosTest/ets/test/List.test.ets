@@ -56,6 +56,7 @@ import javaMapTestPb3ProtobufTest from './javatest/map_test_pb3.test';
 import javaSimpleTestPb2ProtobufTest from './javatest/simple_test_pb2.test';
 import javaSimpleTestPb3ProtobufTest from './javatest/simple_test_pb3.test';
 import BigdataPerformanceTest from './performance/BigData.test';
+import AddressBookPerformanceTest from './performance/AddressBook.test';
 
 export default function testsuite() {
   OptionalTest();
@@ -76,6 +77,7 @@ export default function testsuite() {
   SimpleTestPb3ProtobufTest();
   AllTypesPerformanceTest();
   BigdataPerformanceTest();
+  AddressBookPerformanceTest();
   AnyTestProtobufTest();
 
   SimpleTestPb2camelCase();

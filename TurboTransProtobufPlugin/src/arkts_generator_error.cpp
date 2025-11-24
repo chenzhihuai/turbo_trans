@@ -40,7 +40,7 @@ void ArkTSGeneratorError::ThrowFromCode(int code, const std::string& extraMessag
     throw ArkTSGeneratorError(code, finalMessage);
 }
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google

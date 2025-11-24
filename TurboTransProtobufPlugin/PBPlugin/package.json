@@ -7,7 +7,7 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "clean": "rm -rf dist",
-    "build:cmake": "cd .. && mkdirp build && cd build && cmake  .. && cmake --build .",
+    "build:cmake": "cd .. && mkdirp build && cd build && cmake -G \"Ninja\" .. && ninja",
     "build:copy_windows": "mkdirp ./bin && cpy ../build/bin/protoc.exe ./bin && cpy ../build/bin/protoc-gen-ArkTS.exe ./bin",
     "build:copy_mac": " mkdirp ./bin && mv ../build/bin/protoc-3* ./bin/protoc && cpy ../build/bin/protoc-gen-ArkTS ./bin",
     "build:build_protoc_windows": "npm run build:cmake && npm run build:copy_windows",

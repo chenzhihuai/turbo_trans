@@ -18,6 +18,7 @@
 
 #include <iostream>
 #include <string>
+
 #include "arkts_generator_options.h"
 
 namespace google {
@@ -46,9 +47,9 @@ void Log(const std::string& message, const char* function = __builtin_FUNCTION()
  */
 void DebugLog(const std::string& message, const char* function = __builtin_FUNCTION(), int line = __builtin_LINE());
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google
 
-#endif // TURBO_TRANS_ARKTS_GENERATE_LOG_H
+#endif  // TURBO_TRANS_ARKTS_GENERATE_LOG_H

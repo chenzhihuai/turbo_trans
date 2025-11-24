@@ -62,7 +62,7 @@ export default {
 | `namePattern`       | `string`         | 否    | `DefaultPattern`      | 变量的命名模式，可选项有`DefaultPattern camelCase`，camelCase表示驼峰命名，DefaultPattern表示默认命名用下线连接         |
 | `debug`             | `boolean`        | 否    | `false`               | 是否开启debug模式                                                                              |
 | `sendable`          | `boolean`        | 否    | `false`               | 生成的代码是否开启sendable                                                                        |
-| `generateFunctions` | `string[]`       | 否    | `[]`                  | 默认值为空数组，表示生成所有函数。按需生成代码，可选值有`create encode decode fromObject toObject verify getTypeUrl` |
+| `enableFunctions` | `string[]`       | 否    | `[]`                  | 默认值为空数组，表示生成所有函数。按需生成代码，可选值有`create encode decode fromObject toObject verify getTypeUrl` |
 | `scanDir`           | `string[]`       | 否    | `['src/main']`        | 扫描每个模块下的路径的proto文件                                                                       |
 
 ### 3.3 完整选项配置示例
@@ -74,7 +74,7 @@ turboTransJsonPlugin({
   namePattern: 'camelCase',
   sendable: false,
   debug: false,
-  generateFunctions:[],
+  enableFunctions:[],
   scanDir: ['src/main'],
 })
 ```

@@ -14,6 +14,7 @@
  */
 
 #include "arkts_generator_options.h"
+
 #include "arkts_generator_logger.h"
 
 namespace google {
@@ -30,17 +31,13 @@ GeneratorOptions g_options;
  * 命名模式 映射表
  */
 static const std::unordered_map<std::string, GeneratorOptions::NamingPattern> g_name_pattern = {
-    {"DefaultPattern", GeneratorOptions::DefaultPattern},
-    {"CamelCase", GeneratorOptions::CamelCase}
-};
+    {"DefaultPattern", GeneratorOptions::DefaultPattern}, {"CamelCase", GeneratorOptions::CamelCase}};
 
 /**
  * 日志级别 映射表
  */
 static const std::unordered_map<std::string, GeneratorOptions::LogPattern> g_log_pattern = {
-    {"DefaultLog", GeneratorOptions::DefaultLog},
-    {"Debug", GeneratorOptions::Debug}
-};
+    {"DefaultLog", GeneratorOptions::DefaultLog}, {"Debug", GeneratorOptions::Debug}};
 /**
  * 方法映射表
  */
@@ -91,15 +88,15 @@ static const std::unordered_map<std::string,
                  return false;
              }
          }},
-        {"generateFunctions", [](GeneratorOptions &opts, const std::string &value, std::string *error) -> bool {
-             auto process = [&opts, &error](const std::string &sub) -> bool { 
-                 auto it = g_generate_function.find(sub); 
+        {"enableFunctions", [](GeneratorOptions &opts, const std::string &value, std::string *error) -> bool {
+             auto process = [&opts, &error](const std::string &sub) -> bool {
+                 auto it = g_generate_function.find(sub);
                  if (it != g_generate_function.end()) {
                      opts.generateFuncSet.insert(it->second);
                      return true;
                  } else {
                      if (error != nullptr) {
-                         *error = "Unexpected option value for generateFunctions: " + sub; 
+                         *error = "Unexpected option value for enableFunctions: " + sub;
                      }
                      return false;
                  }
@@ -109,7 +106,7 @@ static const std::unordered_map<std::string,
              size_t comma_pos;
              opts.generateFuncSet.clear();
              while ((comma_pos = value.find('&', pos)) != std::string::npos) {
-                 std::string sub = value.substr(pos, comma_pos - pos); 
+                 std::string sub = value.substr(pos, comma_pos - pos);
                  bool res = process(sub);
                  if (!res) {
                      return false;
@@ -123,14 +120,13 @@ static const std::unordered_map<std::string,
                  return false;
              }
 
-             return true; 
-         }}
-};
+             return true;
+         }}};
 
-bool GeneratorOptions::ParseFromOptions(const std::vector<std::pair<std::string, std::string>>& options,
-                                        std::string* error)
+bool GeneratorOptions::ParseFromOptions(const std::vector<std::pair<std::string, std::string>> &options,
+                                        std::string *error)
 {
-    for (const auto& [key, value] : options) {
+    for (const auto &[key, value] : options) {
         auto it = g_optionHandlers.find(key);
         if (it != g_optionHandlers.end()) {
             if (!it->second(*this, value, error)) {
@@ -144,7 +140,7 @@ bool GeneratorOptions::ParseFromOptions(const std::vector<std::pair<std::string,
     return true;
 }
 
-} // namespace arkts
-} // namespace compiler
-} // namespace protobuf
-} // namespace google
+}  // namespace arkts
+}  // namespace compiler
+}  // namespace protobuf
+}  // namespace google

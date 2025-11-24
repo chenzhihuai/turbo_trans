@@ -17,6 +17,7 @@
 #define TURBO_TRANS_PROTOBUF_UPB_CONVERT_H
 
 #include <string>
+
 #include "napi/native_api.h"
 #include "upb/base/status.h"
 #include "upb/reflection/def_pool.h"
@@ -29,8 +30,8 @@
 #include "upb/port/def.inc"
 
 namespace protobuf_upb_convert {
-constexpr int64_t numberMinValue = -9007199254740992LL; // -2^53
-constexpr int64_t numberMaxValue = 9007199254740992LL; // 2^53
+constexpr int64_t numberMinValue = -9007199254740992LL;  // -2^53
+constexpr int64_t numberMaxValue = 9007199254740992LL;   // 2^53
 
 struct FieldContext {
     upb_Message* msg;
@@ -62,6 +63,6 @@ bool JSObjectToUpbMessage(napi_env env, napi_value objVal, upb_Message* msg, con
  * @return
  */
 napi_value UpbMessageToJSObject(napi_env env, const upb_Message* msg, const upb_MessageDef* msgDef, upb_Arena* arena);
-}
+}  // namespace protobuf_upb_convert
 
-#endif // TURBO_TRANS_PROTOBUF_UPB_CONVERT_H
+#endif  // TURBO_TRANS_PROTOBUF_UPB_CONVERT_H

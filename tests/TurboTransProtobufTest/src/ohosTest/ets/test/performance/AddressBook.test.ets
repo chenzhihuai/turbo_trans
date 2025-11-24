@@ -14,9 +14,10 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
-import { camelCaseAndNoSendable_all_types, pbjs } from '@hadss/turbotransprotobufcommon';
+import { camelCaseAndNoSendable_addressbook, pbjs } from '@hadss/turbotransprotobufcommon';
 import {
-  getAllTypesByCount} from 'libturbotransprotobuftest.so';
+  getAddressBookByCount, getAddressBookDecodeStr
+} from 'libturbotransprotobuftest.so';
 import { measureBatch } from '../../utils/PerformanceUtil';
 import { getUint8ArrayChecksum } from '../../utils/Compare';
 
@@ -63,7 +64,8 @@ export default function AddressBookPerformanceTest() {
      */
     it('smallPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(10, 0);
+      const count = 10;
+      const data = getAddressBookByCount(count, 0);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -71,9 +73,9 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 10;
       const smallRes: Array<number> = new Array();
-      let smallData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      let smallData: camelCaseAndNoSendable_addressbook.tutorial.AddressBook | undefined;
       let decodeAverage = await measureBatch(() => {
-        smallData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        smallData = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.decode(data);
       }, round);
       smallRes.push(decodeAverage);
 
@@ -85,7 +87,7 @@ export default function AddressBookPerformanceTest() {
       }
       const decodeData = smallData;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        smallDateArraybuffer = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.encode(decodeData);
       }, round);
       if (!smallDateArraybuffer) {
         console.log("data 为空");
@@ -93,20 +95,26 @@ export default function AddressBookPerformanceTest() {
         return;
       }
       smallRes.push(encodeAverage);
-      expect(smallData.items.length).assertEqual(10);
-      expect(smallData.items[0].doubleVal).assertEqual(31105169911891280000);
-      expect(smallData.items[0].fixed32Val).assertEqual(69919023);
-      expect(smallData.items[0].fixed64Val).assertEqual(7813497161378842344n);
-      expect(smallData.items[0].int32Val).assertEqual(-884876226);
-      expect(smallData.items[0].int64Val).assertEqual(-144895307711186549n);
-      expect(smallData.items[0].sfixed32Val).assertEqual(1868579686);
-      expect(smallData.items[0].sfixed64Val).assertEqual(-1728434241028535783n);
-      expect(smallData.items[0].sint32Val).assertEqual(990324140);
-      expect(smallData.items[0].sint64Val).assertEqual(1054412044467431918n);
-      expect(smallData.items[0].stringVal).assertEqual("4bZj1Cp");
-      expect(smallData.items[0].uint32Val).assertEqual(4029868217);
-      expect(smallData.items[0].uint64Val).assertEqual(11021831128136023278n);
+      const decodeStr = getAddressBookDecodeStr(data);
+      const obj: ESObject = JSON.parse(decodeStr);
+      expect(smallData.people.length).assertEqual(count);
+      for (let i = 0; i < smallData.people.length; i++) {
+        expect(smallData.people[i].name).assertEqual(obj["people"][i]["name"]);
+        expect(smallData.people[i].email).assertEqual(obj["people"][i]["email"]);
+        expect(smallData.people[i].insertTime).assertEqual(obj["people"][i]["insertTime"]);
+        expect(smallData.people[i].id).assertEqual(obj["people"][i]["id"]);
+        for (let j = 0; j < smallData.people[i].historyCallTime.length; j++) {
+          const element = smallData.people[i].historyCallTime[j];
+          expect(element).assertEqual(obj["people"][i]["historyCallTime"][j]);
+        }
+        for (let j = 0; j < smallData.people[i].phones.length; j++) {
+          const element = smallData.people[i].phones[j];
+          expect(element.number).assertEqual(obj["people"][i]["phones"][j]["number"]);
+          expect(element.type).assertEqual(obj["people"][i]["phones"][j]["type"]);
+        }
+      }
       expect(getUint8ArrayChecksum(new Uint8Array(data))).assertEqual(getUint8ArrayChecksum(new Uint8Array(smallDateArraybuffer)));
+
       PrintOnePerformanceResult('TurboTrans', 'small', smallRes);
       ArkTools.hintGC();
     });
@@ -116,7 +124,8 @@ export default function AddressBookPerformanceTest() {
      */
     it('mediumPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(1000, 1);
+      const count = 1000;
+      const data = getAddressBookByCount(count, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -124,9 +133,9 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 3;
       const mediumRes: Array<number> = new Array();
-      let mediumData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      let mediumData: camelCaseAndNoSendable_addressbook.tutorial.AddressBook | undefined;
       let decodeAverage = await measureBatch(() => {
-        mediumData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        mediumData = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.decode(data);
       }, round);
       mediumRes.push(decodeAverage);
 
@@ -138,7 +147,7 @@ export default function AddressBookPerformanceTest() {
       }
       const decodeData = mediumData;
       const encodeAverage = await measureBatch(() => {
-        mediumDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        mediumDateArraybuffer = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.encode(decodeData);
       }, round);
 
       if (!mediumDateArraybuffer) {
@@ -147,19 +156,24 @@ export default function AddressBookPerformanceTest() {
         return;
       }
       mediumRes.push(encodeAverage);
-      expect(mediumData.items.length).assertEqual(1000);
-      expect(mediumData.items[0].doubleVal).assertEqual(11235779824475996000);
-      expect(mediumData.items[0].fixed32Val).assertEqual(2438713780);
-      expect(mediumData.items[0].fixed64Val).assertEqual(1372899666868390665n);
-      expect(mediumData.items[0].int32Val).assertEqual(-1150783640);
-      expect(mediumData.items[0].int64Val).assertEqual(2516265689700432462n);
-      expect(mediumData.items[0].sfixed32Val).assertEqual(1693737216);
-      expect(mediumData.items[0].sfixed64Val).assertEqual(-6728796361845342192n);
-      expect(mediumData.items[0].sint32Val).assertEqual(-319002824);
-      expect(mediumData.items[0].sint64Val).assertEqual(-1635155404376545207n);
-      expect(mediumData.items[0].stringVal).assertEqual("Czb6JOpNeBJAlXykN1buU8stf8qWW97QVVs7KKHghRxwPBFCap1TpIki8t3pzftXAPTHmmQJmdt62FW0YOFGvImhEQU5mDtlFCtH");
-      expect(mediumData.items[0].uint32Val).assertEqual(2061911450);
-      expect(mediumData.items[0].uint64Val).assertEqual(387828560950575246n);
+      const decodeStr = getAddressBookDecodeStr(data);
+      const obj: ESObject = JSON.parse(decodeStr);
+      expect(mediumData.people.length).assertEqual(count);
+      for (let i = 0; i < mediumData.people.length; i++) {
+        expect(mediumData.people[i].name).assertEqual(obj["people"][i]["name"]);
+        expect(mediumData.people[i].email).assertEqual(obj["people"][i]["email"]);
+        expect(mediumData.people[i].insertTime).assertEqual(obj["people"][i]["insertTime"]);
+        expect(mediumData.people[i].id).assertEqual(obj["people"][i]["id"]);
+        for (let j = 0; j < mediumData.people[i].historyCallTime.length; j++) {
+          const element = mediumData.people[i].historyCallTime[j];
+          expect(element).assertEqual(obj["people"][i]["historyCallTime"][j]);
+        }
+        for (let j = 0; j < mediumData.people[i].phones.length; j++) {
+          const element = mediumData.people[i].phones[j];
+          expect(element.number).assertEqual(obj["people"][i]["phones"][j]["number"]);
+          expect(element.type).assertEqual(obj["people"][i]["phones"][j]["type"]);
+        }
+      }
       expect(getUint8ArrayChecksum(new Uint8Array(data))).assertEqual(getUint8ArrayChecksum(new Uint8Array(mediumDateArraybuffer)));
       PrintOnePerformanceResult('TurboTrans', 'medium', mediumRes);
       ArkTools.hintGC();
@@ -170,7 +184,8 @@ export default function AddressBookPerformanceTest() {
      */
     it('largePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(5000, 2);
+      const count = 10000;
+      const data = getAddressBookByCount(10000, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -178,9 +193,9 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 1;
       const largeRes: Array<number> = new Array();
-      let largeData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      let largeData: camelCaseAndNoSendable_addressbook.tutorial.AddressBook | undefined;
       let decodeAverage = await measureBatch(() => {
-        largeData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        largeData = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.decode(data);
       }, round);
       largeRes.push(decodeAverage);
 
@@ -192,7 +207,7 @@ export default function AddressBookPerformanceTest() {
       }
       const decodeData = largeData;
       const encodeAverage = await measureBatch(() => {
-        largeDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        largeDateArraybuffer = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.encode(decodeData);
       }, round);
       if (!largeDateArraybuffer) {
         console.log("data 为空");
@@ -200,27 +215,33 @@ export default function AddressBookPerformanceTest() {
         return;
       }
       largeRes.push(encodeAverage);
-      expect(largeData.items.length).assertEqual(5000);
-      expect(largeData.items[0].doubleVal).assertEqual(93679034510385450000);
-      expect(largeData.items[0].fixed32Val).assertEqual(1382478937);
-      expect(largeData.items[0].fixed64Val).assertEqual(1838224231312793315n);
-      expect(largeData.items[0].int32Val).assertEqual(159484492);
-      expect(largeData.items[0].int64Val).assertEqual(-2762655604735791271n);
-      expect(largeData.items[0].sfixed32Val).assertEqual(994816478);
-      expect(largeData.items[0].sfixed64Val).assertEqual(-5795176182457514810n);
-      expect(largeData.items[0].sint32Val).assertEqual(-1427472996);
-      expect(largeData.items[0].sint64Val).assertEqual(2506651028494935005n);
-      expect(largeData.items[0].stringVal).assertEqual("aqUZf7PHgvzU54vmaZgRpi7CyMo77tri4X2RTYwIzEJz64lu1t4VllRCQHNqzPQWYGXehg3ESWUKBCKHJyo86a2vWrvEOmnjjatFHyhFfGO7afqpTxNamvhiTeqR08ibsu3ub");
-      expect(largeData.items[0].uint32Val).assertEqual(3598004773);
-      expect(largeData.items[0].uint64Val).assertEqual(17069087732856008243n);
-      expect(getUint8ArrayChecksum(new Uint8Array(data))).assertEqual(getUint8ArrayChecksum(new Uint8Array(largeDateArraybuffer)));
+      const decodeStr = getAddressBookDecodeStr(data);
+      const obj: ESObject = JSON.parse(decodeStr);
+      expect(largeData.people.length).assertEqual(count);
+      for (let i = 0; i < largeData.people.length; i++) {
+        expect(largeData.people[i].name).assertEqual(obj["people"][i]["name"]);
+        expect(largeData.people[i].email).assertEqual(obj["people"][i]["email"]);
+        expect(largeData.people[i].insertTime).assertEqual(obj["people"][i]["insertTime"]);
+        expect(largeData.people[i].id).assertEqual(obj["people"][i]["id"]);
+        for (let j = 0; j < largeData.people[i].historyCallTime.length; j++) {
+          const element = largeData.people[i].historyCallTime[j];
+          expect(element).assertEqual(obj["people"][i]["historyCallTime"][j]);
+        }
+        for (let j = 0; j < largeData.people[i].phones.length; j++) {
+          const element = largeData.people[i].phones[j];
+          expect(element.number).assertEqual(obj["people"][i]["phones"][j]["number"]);
+          expect(element.type).assertEqual(obj["people"][i]["phones"][j]["type"]);
+        }
+      }
+      expect(getUint8ArrayChecksum(new Uint8Array(data)))
+        .assertEqual(getUint8ArrayChecksum(new Uint8Array(largeDateArraybuffer)));
       PrintOnePerformanceResult('TurboTrans', 'large', largeRes);
       ArkTools.hintGC();
     });
 
     it('smallPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(10, 0);
+      const data = getAddressBookByCount(10, 0);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -228,16 +249,16 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 10;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.proto_perf_test.DataSet | undefined;
+      let smallData: pbjs.tutorial.AddressBook | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.proto_perf_test.DataSet.decode(uint8Data);
+        smallData = pbjs.tutorial.AddressBook.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
+        smallDateArraybuffer = pbjs.tutorial.AddressBook.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'media', smallRes);
@@ -246,7 +267,7 @@ export default function AddressBookPerformanceTest() {
 
     it('mediumPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(1000, 1);
+      const data = getAddressBookByCount(1000, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -254,16 +275,16 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 3;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.proto_perf_test.DataSet | undefined;
+      let smallData: pbjs.tutorial.AddressBook | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.proto_perf_test.DataSet.decode(uint8Data);
+        smallData = pbjs.tutorial.AddressBook.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
+        smallDateArraybuffer = pbjs.tutorial.AddressBook.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'medium', smallRes);
@@ -272,7 +293,7 @@ export default function AddressBookPerformanceTest() {
 
     it('latgePerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(5000, 2);
+      const data = getAddressBookByCount(10000, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -280,16 +301,16 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 1;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.proto_perf_test.DataSet | undefined;
+      let smallData: pbjs.tutorial.AddressBook | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.proto_perf_test.DataSet.decode(uint8Data);
+        smallData = pbjs.tutorial.AddressBook.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
+        smallDateArraybuffer = pbjs.tutorial.AddressBook.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'large', smallRes);

@@ -14,11 +14,13 @@
  */
 
 #include "pb_option.h"
+
+#include <napi/native_api.h>
+
+#include "bundle/native_interface_bundle.h"
 #include "logger.h"
 #include "pb_error.h"
 #include "protobuf_trace.h"
-#include <napi/native_api.h>
-#include "bundle/native_interface_bundle.h"
 
 // Constants
 constexpr size_t MAX_FILED_URL_STR_LEN = 128;
@@ -141,8 +143,8 @@ bool PBMessageOption::FieldInfoHandle(napi_env env, napi_value napiNameArr, napi
     napi_status status = napi_get_array_length(env, napiNameArr, &nameCount);
     napi_status aliasStatus = napi_get_array_length(env, napiAliasArr, &aliasCount);
     if ((status != napi_ok) || (aliasStatus != napi_ok) || (nameCount != aliasCount)) {
-        LOGW("Field info handle, count get failed, nameCount:%{public}u, aliasCount:%{public}u.",
-             nameCount, aliasCount);
+        LOGW("Field info handle, count get failed, nameCount:%{public}u, aliasCount:%{public}u.", nameCount,
+             aliasCount);
         return false;
     }
 
@@ -158,8 +160,8 @@ bool PBMessageOption::FieldInfoHandle(napi_env env, napi_value napiNameArr, napi
 
         size_t nameLen = 0;
         size_t aliasLen = 0;
-        char nameBuf[MAX_FILED_URL_STR_LEN] = { 0 };
-        char aliasBuf[MAX_FILED_URL_STR_LEN] = { 0 };
+        char nameBuf[MAX_FILED_URL_STR_LEN] = {0};
+        char aliasBuf[MAX_FILED_URL_STR_LEN] = {0};
         status = napi_get_value_string_utf8(env, napiName, nameBuf, MAX_FILED_URL_STR_LEN, &nameLen);
         aliasStatus = napi_get_value_string_utf8(env, napiAlias, aliasBuf, MAX_FILED_URL_STR_LEN, &aliasLen);
         if ((status != napi_ok) || (aliasStatus != napi_ok)) {
@@ -248,7 +250,7 @@ void PBOption::SetMainThreadId(pthread_t mainThreadId)
  * @param env NAPI environment pointer
  * @param typeUrl The type URL of the object to create
  */
-napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string& typeUrl)
+napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string &typeUrl)
 {
     LOGI("Message option info handle, create object by load module.");
     OH_NativeBundle_ElementName element = OH_NativeBundle_GetMainElementName();
@@ -259,13 +261,12 @@ napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string& t
         pb_error::PBErrorHandle(env, napi_invalid_arg);
         return nullptr;
     }
-    std:string combined = std::string(element.bundleName) + "/" + std::string(moduleMetaData->moduleName);
+std:
+    string combined = std::string(element.bundleName) + "/" + std::string(moduleMetaData->moduleName);
     free(moduleMetaData);
     napi_value result = nullptr;
-    napi_status status = napi_load_module_with_info(env,
-                                                    "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
-                                                    combined.c_str(),
-                                                    &result);
+    napi_status status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
+                                                    combined.c_str(), &result);
     if (status != napi_ok) {
         pb_error::PBErrorHandle(env, status);
         return nullptr;
@@ -310,7 +311,7 @@ bool PBOption::MessageOptionHandle(napi_env env, napi_value msgOption)
     }
 
     // Convert type URL to string
-    char buf[MAX_FILED_URL_STR_LEN] = { 0 };
+    char buf[MAX_FILED_URL_STR_LEN] = {0};
     size_t len = 0;
     status = napi_get_value_string_utf8(env, napiTypeUrl, buf, MAX_FILED_URL_STR_LEN, &len);
     if (status != napi_ok) {
@@ -319,7 +320,7 @@ bool PBOption::MessageOptionHandle(napi_env env, napi_value msgOption)
     }
 
     // Create message option object
-    PBMessageOption *msgOptionObj = new PBMessageOption(); // Global data, no free
+    PBMessageOption *msgOptionObj = new PBMessageOption();  // Global data, no free
     if (msgOptionObj == nullptr) {
         pb_error::PBErrorHandle(env, pb_error::OUT_OF_MEMORY, "");
         return false;
@@ -420,8 +421,8 @@ bool PBOption::GetAliasByName(std::string typeUrl, std::string name, std::string
 
     alias = msgOption->GetAliasByName(name);
     if (alias == "") {
-        LOGI("Get alias by name, data does not exist, type url:%{public}s, name:%{public}s.",
-             typeUrl.c_str(), name.c_str());
+        LOGI("Get alias by name, data does not exist, type url:%{public}s, name:%{public}s.", typeUrl.c_str(),
+             name.c_str());
         return false;
     }
     return true;
@@ -454,8 +455,8 @@ bool PBOption::GetNameByAlias(std::string typeUrl, std::string alias, std::strin
 
     name = msgOption->GetNameByAlias(alias);
     if (name == "") {
-        LOGI("Get name by alias, data does not exist, type url:%{public}s, alias:%{public}s.",
-             typeUrl.c_str(), alias.c_str());
+        LOGI("Get name by alias, data does not exist, type url:%{public}s, alias:%{public}s.", typeUrl.c_str(),
+             alias.c_str());
         return false;
     }
     return true;
@@ -495,7 +496,7 @@ bool PBOption::GetSendableFlag(std::string typeUrl)
  * @param typeUrl The type URL of the message to create
  * @return napi_value The created object instance, or nullptr if creation failed
  */
-napi_value PBOption::CreateObject(napi_env env, const std::string& typeUrl)
+napi_value PBOption::CreateObject(napi_env env, const std::string &typeUrl)
 {
     if (pthread_self() != mainThreadId_) {
         return CreateObjectByLoadModule(env, typeUrl);

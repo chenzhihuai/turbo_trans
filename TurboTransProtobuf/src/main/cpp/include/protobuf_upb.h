@@ -22,10 +22,10 @@ namespace protobuf_upb {
 
 /**
  * @brief Adds a Base64-encoded FileDescriptorSet to the global upb definition pool
- * 
+ *
  * Parses and registers protobuf file descriptors from a Base64-encoded FileDescriptorSet.
  * This allows the runtime to understand and work with the message types defined in the files.
- * 
+ *
  * @param env NAPI environment pointer
  * @param info NAPI callback info
  * @return napi_value Boolean indicating success or failure
@@ -34,10 +34,10 @@ napi_value AddFileDescriptor(napi_env env, napi_callback_info info);
 
 /**
  * @brief Encodes a JavaScript object into a Protobuf message
- * 
+ *
  * Converts a JavaScript object to a Protobuf-encoded ArrayBuffer using the specified message name.
  * The function validates the input, creates the appropriate message structure, and encodes it.
- * 
+ *
  * @param env NAPI environment pointer
  * @param info NAPI callback info containing the object to encode and the message name
  * @return napi_value ArrayBuffer containing the encoded Protobuf data, or undefined on failure
@@ -46,16 +46,16 @@ napi_value Encode(napi_env env, napi_callback_info info);
 
 /**
  * @brief Decodes a Protobuf-encoded ArrayBuffer into a JavaScript object
- * 
+ *
  * Converts a Protobuf-encoded ArrayBuffer back to a JavaScript object using the specified message name.
  * The function validates the input, decodes the message structure, and converts it to JS format.
- * 
+ *
  * @param env NAPI environment pointer
  * @param info NAPI callback info containing the ArrayBuffer to decode and the message name
  * @return napi_value JavaScript object representing the decoded Protobuf message, or undefined on failure
  */
 napi_value Decode(napi_env env, napi_callback_info info);
 
-} // namespace protobuf_upb
+}  // namespace protobuf_upb
 
-#endif // TURBO_TRANS_PROTOBUF_UPB_H
+#endif  // TURBO_TRANS_PROTOBUF_UPB_H

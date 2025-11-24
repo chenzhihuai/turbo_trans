@@ -45,6 +45,7 @@ napi_value GetAnyDecodeRes(napi_env env, napi_callback_info info);
 napi_value GetAnyEncodeRes(napi_env env, napi_callback_info info);
 napi_value GetAllTypesBySize(napi_env env, napi_callback_info info);
 napi_value GetAddressBookByCount(napi_env env, napi_callback_info info);
+napi_value GetAddressBookDecodeStr(napi_env env, napi_callback_info info);
 
 } // namespace protobuf_cpp
 

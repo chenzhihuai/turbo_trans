@@ -16,9 +16,10 @@
 #ifndef TURBO_TRANS_PB_OPTION_H
 #define TURBO_TRANS_PB_OPTION_H
 
+#include <napi/native_api.h>
+
 #include <map>
 #include <string>
-#include <napi/native_api.h>
 
 using namespace std;
 
@@ -105,9 +106,9 @@ private:
     bool FieldInfoHandle(napi_env env, napi_value naipNameArr, napi_value napiAliasArr);
 
 private:
-    bool sendableFlag_ = true;  ///< Flag indicating if the message is sendable
+    bool sendableFlag_ = true;                 ///< Flag indicating if the message is sendable
     napi_ref createInstanceFunRef_ = nullptr;  ///< NAPI reference to creation function
-    map<string, string> fieldInfoMap_;  ///< Map storing field name to alias mappings { name, alias }
+    map<string, string> fieldInfoMap_;         ///< Map storing field name to alias mappings { name, alias }
 };
 
 /**
@@ -173,7 +174,7 @@ public:
      * @param typeUrl The type URL of the message to create
      * @return napi_value The created object instance, or nullptr if creation failed
      */
-    static napi_value CreateObject(napi_env env, const std::string& typeUrl);
+    static napi_value CreateObject(napi_env env, const std::string &typeUrl);
 
     /**
      * @brief Save main thread id.
@@ -213,11 +214,12 @@ private:
      * @param env NAPI environment pointer
      * @param typeUrl The type URL of the object to create
      */
-    static napi_value CreateObjectByLoadModule(napi_env env, const std::string& typeUrl);
+    static napi_value CreateObjectByLoadModule(napi_env env, const std::string &typeUrl);
 
 private:
-    static std::map<string, PBMessageOption *> fileOptionMap_;  ///< Global map storing type URL to message option mappings { typeUrl, PBMessageOption * }
+    static std::map<string, PBMessageOption *>
+        fileOptionMap_;  ///< Global map storing type URL to message option mappings { typeUrl, PBMessageOption * }
     static pthread_t mainThreadId_;
 };
 
-#endif // TURBO_TRANS_PB_OPTION_H
+#endif  // TURBO_TRANS_PB_OPTION_H
