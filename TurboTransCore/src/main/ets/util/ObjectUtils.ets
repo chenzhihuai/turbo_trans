@@ -88,5 +88,16 @@ export namespace ObjectUtils {
     return obj[key] as T;
   }
 
+  /**
+   * Set a property to an object by its key.
+   *
+   * @param { object } obj - The object to set the property to.
+   * @param { string } key - The key of the property to set.
+   * @param { T } value - The value of the property to set.
+   */
+  export function setProp<T>(obj: object, key: string, value: T): void {
+    obj[key] = value;
+  }
+
 }
 
