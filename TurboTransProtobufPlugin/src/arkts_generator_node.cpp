@@ -174,7 +174,14 @@ std::string PbFileNode::GetTreeNodeStr()
     ss << " *  @internal\n";
     ss << " */\n\n";
     for (const auto& c : children_) {
-        ss << c->GetTreeNodeStr();
+        if (c->GetNodeType() == PB_NODE_TYPE_IMPORT_E) {
+            ss << c->GetTreeNodeStr();
+        }
+    }
+    for (const auto& c : children_) {
+        if (c->GetNodeType() != PB_NODE_TYPE_IMPORT_E) {
+            ss << c->GetTreeNodeStr();
+        }
     }
     return ss.str();
 }

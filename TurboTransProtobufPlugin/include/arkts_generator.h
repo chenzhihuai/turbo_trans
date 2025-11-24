@@ -226,11 +226,56 @@ private:
 
     /**
      * Generate submessage option call
+     * @param root
+     * @param file
      * @param msg
      * @param msgVec
+     * @param isAddImport
      */
-    std::string GenerateSubMessageOptionCall(const Descriptor* msg, std::vector<std::string> &msgVec) const;
+    std::string GenerateSubMessageOptionCall(PbFileNode* root, 
+                                            const FileDescriptor* file,
+                                            const Descriptor* msg,
+                                            std::vector<std::string> &msgVec,
+                                            std::map<std::string, std::vector<std::string>>& newImportInfo,
+                                            bool isAddImport) const;
 
+    /**
+     * Add new inport data of option to file.
+     * @param root
+     * @param newImportInfo
+     */
+    void AddNewImportToFile(PbFileNode* root,
+                                   std::map<std::string, std::vector<std::string>>& newImportInfo) const;
+
+    /**
+     * Insert import data of option
+     * @param msg
+     * @param partValue
+     * @param newImportInfo
+     */
+    void InsertOptionImporData(std::string key,
+                                      std::string partValue,
+                                      std::map<std::string, std::vector<std::string>>& newImportInfo) const;
+
+    /**
+     * Generate part function name string
+     * @param msg
+     */
+    std::string GenerateMsgPartNameStr(const Descriptor* msg) const;
+
+    /**
+     * Insert message import data of option
+     * @param root
+     * @param file
+     * @param msg
+     * @param newImportInfo
+     * @param isAddImport
+     */
+    void AddSubMessageOptionImport(PbFileNode* root,
+                                          const FileDescriptor* file,
+                                          const Descriptor* msg,
+                                          std::map<std::string, std::vector<std::string>>& newImportInfo,
+                                          bool isAddImport) const;
     /**
      * 根据字段类型（map、enum、repeated、required、optional）分别调用对应生成逻辑，输出成员变量及其默认值、访问器等定义。
      * @param classNode

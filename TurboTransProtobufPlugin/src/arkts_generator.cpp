@@ -2659,16 +2659,26 @@ void Generator::GenerateDescriptorRegister(PbFileNode* root, const FileDescripto
 }
 
 /**
- * Generate Generate Function Call String
+ * Generate part function name string
  * @param msg
- * @param msgVec
  */
-std::string Generator::GenerateFunCallStr(const Descriptor* msg, std::vector<std::string> &msgVec) const
+std::string Generator::GenerateMsgPartNameStr(const Descriptor* msg) const
 {
     std::string msgPartName = GetMsgFullNameWithNs(msg, false);
     msgPartName.erase(std::remove(msgPartName.begin(), msgPartName.end(), '.'), msgPartName.end());
     msgPartName = ToCamelCase(msgPartName);
     msgPartName[0] = std::toupper(static_cast<unsigned char>(msgPartName[0]));
+    return msgPartName;
+}
+
+/**
+ * Generate function call string
+ * @param msg
+ * @param msgVec
+ */
+std::string Generator::GenerateFunCallStr(const Descriptor* msg, std::vector<std::string> &msgVec) const
+{
+    std::string msgPartName = GenerateMsgPartNameStr(msg);
     if (std::find(msgVec.begin(), msgVec.end(), msgPartName) != msgVec.end()) {
         return "";
     }
@@ -2678,16 +2688,89 @@ std::string Generator::GenerateFunCallStr(const Descriptor* msg, std::vector<std
 }
 
 /**
+ * Insert import data of option
+ * @param msg
+ * @param partValue
+ * @param newImportInfo
+ */
+void Generator::InsertOptionImporData(std::string key,
+                                      std::string partValue,
+                                      std::map<std::string, std::vector<std::string>>& newImportInfo) const
+{
+    auto it = newImportInfo.find(key);
+    if (it != newImportInfo.end()) {
+        std::vector<std::string> &importVec = it->second;
+        auto itVec = find(importVec.begin(), importVec.end(), partValue);
+        if (itVec == importVec.end()) {
+            importVec.push_back(partValue);
+        }
+    } else {
+        std::vector<std::string> importVec;
+        importVec.push_back(partValue);
+        newImportInfo.insert(std::make_pair(key, importVec));
+    }
+}
+
+/**
+ * Insert message import data of option
+ * @param root
+ * @param file
+ * @param msg
+ * @param newImportInfo
+ * @param isAddImport
+ */
+void Generator::AddSubMessageOptionImport(PbFileNode* root,
+                                          const FileDescriptor* file,
+                                          const Descriptor* msg,
+                                          std::map<std::string, std::vector<std::string>>& newImportInfo,
+                                          bool isAddImport) const
+{
+    if (!isAddImport) {
+        return;
+    }
+    if (file->dependency_count() == 0) {
+        return;
+    }
+    std::string msgPartName = GetMsgFullNameWithNs(msg, false);
+    for (int i = 0; i < file->dependency_count(); ++i) {
+        const FileDescriptor* dep = file->dependency(i);
+        if (dep == nullptr) {
+            continue;
+        }
+        auto allMessages = CollectAllMessages(dep);
+        for (const Descriptor* depMsg : allMessages) {
+            std::string depMsgPartName = GetMsgFullNameWithNs(depMsg, false);
+            if (msgPartName == depMsgPartName) {
+                // add import
+                std::string msgFunName = GenerateMsgPartNameStr(depMsg);
+                std::string funCallStr = "add" + msgFunName + "Option";
+                std::string depFile = StripProtoSuffix(dep->name());
+                InsertOptionImporData(depFile, funCallStr, newImportInfo);
+                return;
+            }
+        }
+    }
+}
+
+/**
  * Generate submessage option call
+ * @param root
+ * @param file
  * @param msg
  * @param msgVec
+ * @param newImportInfo
+ * @param isAddImport
  */
-std::string Generator::GenerateSubMessageOptionCall(const Descriptor* msg, std::vector<std::string> &msgVec) const
+std::string Generator::GenerateSubMessageOptionCall(PbFileNode* root,
+                                                    const FileDescriptor* file,
+                                                    const Descriptor* msg,
+                                                    std::vector<std::string> &msgVec,
+                                                    std::map<std::string, std::vector<std::string>>& newImportInfo,
+                                                    bool isAddImport) const
 {
     std::string subFunCallStr = "";
     std::string subSubFunCallStr = "";
     std::string funCallStr = "";
-
     for (int j = 0; j < msg->field_count(); ++j) {
         const FieldDescriptor* field = msg->field(j);
         if (field->is_map()) {
@@ -2698,16 +2781,20 @@ std::string Generator::GenerateSubMessageOptionCall(const Descriptor* msg, std::
                 funCallStr = GenerateFunCallStr(keyField->message_type(), msgVec);
                 if (funCallStr != "") {
                     subFunCallStr += funCallStr;
-                    subSubFunCallStr = GenerateSubMessageOptionCall(keyField->message_type(), msgVec);
+                    subSubFunCallStr = GenerateSubMessageOptionCall(root, file, keyField->message_type(),
+                                                                    msgVec, newImportInfo, false);
                     subFunCallStr += subSubFunCallStr;
+                    AddSubMessageOptionImport(root, file, keyField->message_type(), newImportInfo, isAddImport);
                 }
             }
             if (valField->type() == FieldDescriptor::TYPE_MESSAGE) {
                 funCallStr = GenerateFunCallStr(valField->message_type(), msgVec);
                 if (funCallStr != "") {
                     subFunCallStr += funCallStr;
-                    subSubFunCallStr = GenerateSubMessageOptionCall(valField->message_type(), msgVec);
+                    subSubFunCallStr = GenerateSubMessageOptionCall(root, file, valField->message_type(),
+                                                                    msgVec, newImportInfo, false);
                     subFunCallStr += subSubFunCallStr;
+                    AddSubMessageOptionImport(root, file, valField->message_type(), newImportInfo, isAddImport);
                 }
             }
         } else if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
@@ -2716,12 +2803,35 @@ std::string Generator::GenerateSubMessageOptionCall(const Descriptor* msg, std::
                 continue;
             }
             subFunCallStr += funCallStr;
-            subSubFunCallStr = GenerateSubMessageOptionCall(field->message_type(), msgVec);
+            subSubFunCallStr = GenerateSubMessageOptionCall(root, file, field->message_type(),
+                                                            msgVec, newImportInfo, false);
             subFunCallStr += subSubFunCallStr;
+            AddSubMessageOptionImport(root, file, field->message_type(), newImportInfo, isAddImport);
         }
     }
-
     return subFunCallStr;
+}
+
+/**
+ * Add new inport data of option to file.
+ * @param root
+ * @param newImportInfo
+ */
+void Generator::AddNewImportToFile(PbFileNode* root,
+                                   std::map<std::string, std::vector<std::string>>& newImportInfo) const
+{
+    for (const auto& importData : newImportInfo) {
+        std::string importInterfaceStr = "";
+        const std::vector<std::string> &importVec = importData.second;
+        for (size_t i = 0; i < importVec.size(); i++) {
+            if (i % 2 == 0) {
+                importInterfaceStr += importVec[i];
+            } else {
+                importInterfaceStr += + ", " + importVec[i];
+            }
+        }
+        root->AddImport(importInterfaceStr, "./" + importData.first);
+    }
 }
 
 /**
@@ -2732,6 +2842,7 @@ std::string Generator::GenerateSubMessageOptionCall(const Descriptor* msg, std::
 void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescriptor* file) const
 {
     if (file->message_type_count() > 0) {
+        std::map<std::string, std::vector<std::string>> newImportInfo;
         auto allMessages = CollectAllMessages(file);
         std::string sendable = g_options.sendable ? "true" : "false";
         std::string namePattern = std::to_string(GeneratorOptions::DefaultPattern);
@@ -2768,9 +2879,11 @@ void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescripto
                        sendable + ",\n      " +
                        ConvertStringArrayToString(nameArray) + ",\n      " +
                        ConvertStringArrayToString(aliasArray) + "\n    )\n  );\n" +
-                       "  " + optionFlagName + " = addFileOption([option]);" + GenerateSubMessageOptionCall(msg, msgVec));
+                       "  " + optionFlagName + " = addFileOption([option]);" +
+                       GenerateSubMessageOptionCall(root, file, msg, msgVec, newImportInfo, true));
             root->AddText("}\n");
         }
+        AddNewImportToFile(root, newImportInfo);
     }
 }
 
