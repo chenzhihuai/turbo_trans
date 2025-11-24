@@ -84,7 +84,11 @@ deserialize(decoder: Decoder, plain: ESObject): {{class.className}}{{#if class.g
   {{#each (postConstructorAssignments class.constructorParams properties)}}
   {{#unless analysis.decorators.isTransient}}
   if ({{analysis.name}}Seen) {
+    {{#if (eq analysis.visibility "private")}}
+    ObjectUtils.setProp(result, '{{analysis.name}}', {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}});
+    {{else}}
     result.{{analysis.name}} = {{analysis.name}}Value!{{#if serializer.needsTypeAssertion}} as {{analysis.type.sourceText}}{{/if}};
+    {{/if}}
   }
   {{/unless}}
   {{/each}}
