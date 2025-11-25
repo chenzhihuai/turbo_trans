@@ -35,5 +35,4 @@ export function turboTransProtobufPlugin(options: Config): HvigorPlugin {
       });
     }
   };
-
 }

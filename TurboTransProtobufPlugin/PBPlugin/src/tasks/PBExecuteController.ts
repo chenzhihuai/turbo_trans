@@ -20,6 +20,7 @@ import { Config } from '../constants/TypesConfig';
 import { Target } from '@ohos/hvigor-ohos-plugin';
 
 let totalExecutionTime: number = 0;
+
 class PBExecuteController {
   public execute(subnode: HvigorNode, options: Config): void {
     // 获取上下文信息
@@ -29,7 +30,7 @@ class PBExecuteController {
       subnode.registerTask({
         name: targetName,
         // 任务执行逻辑主体函数
-        async run() {
+        run: async () => {
           let config: PBConfig = new PBConfig();
           config.setParas(options);
           config.parseParas();
@@ -61,7 +62,7 @@ class PBExecuteController {
             throw error;
           }
         },
-        dependencies: [`${targetName}@PreBuild`],
+        postDependencies: [`${targetName}@PreBuild`],
       });
     });
   }

@@ -40,6 +40,11 @@ import AllTypesPerformanceTest from './performance/AllTypes.test';
 
 //defaultPatternAndSendable
 import SimpleTestPb2Sendable from './pbjstest/defaultPatternAndSendable/simple_test_pb2.test';
+import SimpleTestPb3Sendable from './pbjstest/defaultPatternAndSendable/simple_test_pb3.test';
+import OneofTestPb3Sendable from './pbjstest/defaultPatternAndSendable/oneof_test_pb3.test';
+import MapTestPb3Sendable from './pbjstest/defaultPatternAndSendable/map_test_pb3.test';
+import EnumTestPb2Sendable from './pbjstest/defaultPatternAndSendable/enum_test_pb2.test';
+
 
 import CppMapTestPb3ProtobufTest from './cpptest/map_test_pb3.test';
 import CppEnumTestPb2ProtobufTest from './cpptest/enum_test_pb2.test';
@@ -83,6 +88,10 @@ export default function testsuite() {
   SimpleTestPb2camelCase();
 
   SimpleTestPb2Sendable();
+  SimpleTestPb3Sendable();
+  OneofTestPb3Sendable();
+  MapTestPb3Sendable();
+  EnumTestPb2Sendable()
 
   CppEnumTestPb2ProtobufTest();
   CppSimpleTestPb2ProtobufTest();

@@ -107,12 +107,12 @@ export class PBConfig {
   }
 
   private getPluginPath(): string {
-    let pluginPathStr = " --plugin=protoc-gen-ArkTSPlugin=";
+    let pluginPathStr = " --plugin=protoc-gen-ArkTS=";
     return pluginPathStr += this.pluginPath;
   }
 
   private getSavePath(subNodePath: string): string {
-    let savePathStr = " --ArkTSPlugin_out=";
+    let savePathStr = " --ArkTS_out=";
     const saveDir = path.join(subNodePath, this.saveDir);
     return savePathStr += saveDir;
   }
@@ -176,7 +176,7 @@ export class PBConfig {
   }
 
   private getOptInfo(): string {
-    let optInfoStr = " --ArkTSPlugin_opt=";
+    let optInfoStr = " --ArkTS_opt=";
     const transformedOptInfo: Record<string, any> = {};
     transformedOptInfo['logPattern'] = this.debug ? 'Debug' : 'DefaultLog';
     if (this.enableFunctions.length > 0) {

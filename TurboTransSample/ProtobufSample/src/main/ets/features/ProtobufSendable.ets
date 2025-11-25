@@ -242,9 +242,14 @@ export default struct protobufSendable {
         Button('ProtoBuf反序列化').onClick(async () => {
           console.log("begin decode native");
           let ret_simple = simple.simple_test_pb2.decode(this.res_simple as ArrayBuffer) as simple.simple_test_pb2;
+          console.log("end decode");
           const hash = util.getHash(ret_simple)
           const taskPoolHash =  await taskpool.execute(getHash,ret_simple)
-          console.log("end decode");
+          if (hash === taskPoolHash) {
+            console.log('[Thread] Same execution')
+          } else {
+            console.log('[Thread] Different execution')
+          }
           this.logString = this.messageToString(ret_simple);
         }).height($r('app.float.vp_40'));
       }
