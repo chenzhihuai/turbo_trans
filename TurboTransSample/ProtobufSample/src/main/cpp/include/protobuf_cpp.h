@@ -54,8 +54,8 @@ napi_value MessageToJs(napi_env env, google::protobuf::Message *original);
 
 napi_value DecodeUtil(napi_env env, napi_callback_info info, google::protobuf::Message *original);
 
-} // namespace protobuf_cpp
+}  // namespace protobuf_cpp
 
-} // namespace turbo_trans
+}  // namespace turbo_trans
 
-#endif // TURBO_TRANS_PROTOBUF_H
+#endif  // TURBO_TRANS_PROTOBUF_H

@@ -12,19 +12,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "protobuf_cpp.h"
-#include "napi/native_api.h"
 #include "enum_test_pb2.pb.h"
+#include "napi/native_api.h"
+#include "protobuf_cpp.h"
 
-napi_value turbo_trans::protobuf_cpp::GetEnumTestPb2EncodeRes(napi_env env, napi_callback_info info) {
-  enum_test_pb2 original;
+napi_value turbo_trans::protobuf_cpp::GetEnumTestPb2EncodeRes(napi_env env, napi_callback_info info)
+{
+    enum_test_pb2 original;
 
-  original.set_required_integer_enum(ENUM_TEST_PB2_ACTIVE);
+    original.set_required_integer_enum(ENUM_TEST_PB2_ACTIVE);
 
-  return turbo_trans::protobuf_cpp::EncodeUtil(env, &original);
+    return turbo_trans::protobuf_cpp::EncodeUtil(env, &original);
 }
 
-napi_value turbo_trans::protobuf_cpp::GetEnumTestPb2DecodeRes(napi_env env, napi_callback_info info) {
-  enum_test_pb2 original;
-  return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &original);
+napi_value turbo_trans::protobuf_cpp::GetEnumTestPb2DecodeRes(napi_env env, napi_callback_info info)
+{
+    enum_test_pb2 original;
+    return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &original);
 }

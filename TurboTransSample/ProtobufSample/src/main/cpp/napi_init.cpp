@@ -16,16 +16,16 @@
 #include "napi/native_api.h"
 #include "protobuf_cpp.h"
 
-
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor desc[] = {
-        { "GetSimpleTestPb2EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb2EncodeRes, nullptr,
-         nullptr, nullptr, napi_default, nullptr},
-        { "GetSimpleTestPb2DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb2DecodeRes, nullptr,
-         nullptr, nullptr, napi_default, nullptr},
-        { "getAllTypesBySize", nullptr, turbo_trans::protobuf_cpp::GetAllTypesBySize, nullptr, nullptr, nullptr, napi_default, nullptr },
+        {"GetSimpleTestPb2EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb2EncodeRes, nullptr, nullptr,
+         nullptr, napi_default, nullptr},
+        {"GetSimpleTestPb2DecodeRes", nullptr, turbo_trans::protobuf_cpp::GetSimpleTestPb2DecodeRes, nullptr, nullptr,
+         nullptr, napi_default, nullptr},
+        {"getAllTypesBySize", nullptr, turbo_trans::protobuf_cpp::GetAllTypesBySize, nullptr, nullptr, nullptr,
+         napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;
@@ -39,7 +39,7 @@ static napi_module demoModule = {
     .nm_register_func = Init,
     .nm_modname = "protobufsample",
     .nm_priv = ((void*)0),
-    .reserved = { 0 },
+    .reserved = {0},
 };
 
 extern "C" __attribute__((constructor)) void RegisterProtobufSampleModule(void)

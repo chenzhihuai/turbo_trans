@@ -13,21 +13,22 @@
  * limitations under the License.
  */
 
-#include <iostream>
-#include <string>
-#include <random>
 #include <ctime>
 #include <iomanip>
-#include "addressbook.pb.h"
-#include "protobuf_cpp.h"
-#include "napi/native_api.h"
-#include "logger.h"
+#include <iostream>
+#include <random>
+#include <string>
 
-std::string
-generate_random_string(std::mt19937 &rng, int min_len, int max_len,
-                       const std::string &charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") {
-    if (min_len > max_len)
-        min_len = max_len;
+#include "addressbook.pb.h"
+#include "logger.h"
+#include "napi/native_api.h"
+#include "protobuf_cpp.h"
+
+std::string generate_random_string(
+    std::mt19937 &rng, int min_len, int max_len,
+    const std::string &charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+{
+    if (min_len > max_len) min_len = max_len;
     std::uniform_int_distribution<> len_dist(min_len, max_len);
     int len = len_dist(rng);
 
@@ -39,7 +40,8 @@ generate_random_string(std::mt19937 &rng, int min_len, int max_len,
     return result;
 }
 
-std::string generate_random_time(std::mt19937 &rng) {
+std::string generate_random_time(std::mt19937 &rng)
+{
     std::uniform_int_distribution<> year_dist(2020, 2030);
     std::uniform_int_distribution<> month_dist(1, 12);
     std::uniform_int_distribution<> day_dist(1, 28);
@@ -59,7 +61,8 @@ std::string generate_random_time(std::mt19937 &rng) {
     return ss.str();
 }
 
-std::string generate_random_phone(std::mt19937 &rng) {
+std::string generate_random_phone(std::mt19937 &rng)
+{
     std::uniform_int_distribution<> type_dist(0, 1);
     if (type_dist(rng) == 0) {
         std::string prefixes[] = {"13", "14", "15", "16", "17", "18", "19"};
@@ -86,7 +89,8 @@ std::string generate_random_phone(std::mt19937 &rng) {
     }
 }
 
-tutorial::Person generate_random_person(std::mt19937 &rng, int history_call_count, int phone_count) {
+tutorial::Person generate_random_person(std::mt19937 &rng, int history_call_count, int phone_count)
+{
     tutorial::Person person;
 
     person.set_name(generate_random_string(rng, 3, 10));
@@ -117,7 +121,8 @@ tutorial::Person generate_random_person(std::mt19937 &rng, int history_call_coun
 }
 
 tutorial::AddressBook generate_random_address_book(uint32_t seed, int person_count, int history_call_count_per_person,
-                                                   int phone_count_per_person) {
+                                                   int phone_count_per_person)
+{
     std::mt19937 rng(seed);
 
     tutorial::AddressBook address_book;
@@ -130,7 +135,8 @@ tutorial::AddressBook generate_random_address_book(uint32_t seed, int person_cou
     return address_book;
 }
 
-void print_address_book(const tutorial::AddressBook &address_book) {
+void print_address_book(const tutorial::AddressBook &address_book)
+{
     std::cout << "AddressBook contains " << address_book.people_size() << " people:\n";
     for (int i = 0; i < address_book.people_size(); ++i) {
         const tutorial::Person &person = address_book.people(i);
@@ -150,27 +156,28 @@ void print_address_book(const tutorial::AddressBook &address_book) {
             const tutorial::Person::PhoneNumber &phone = person.phones(j);
             std::string phone_type_str;
             switch (phone.type()) {
-            case tutorial::Person::PHONE_TYPE_UNSPECIFIED:
-                phone_type_str = "Unspecified";
-                break;
-            case tutorial::Person::PHONE_TYPE_MOBILE:
-                phone_type_str = "Mobile";
-                break;
-            case tutorial::Person::PHONE_TYPE_HOME:
-                phone_type_str = "Home";
-                break;
-            case tutorial::Person::PHONE_TYPE_WORK:
-                phone_type_str = "Work";
-                break;
-            default:
-                phone_type_str = "Unknown";
+                case tutorial::Person::PHONE_TYPE_UNSPECIFIED:
+                    phone_type_str = "Unspecified";
+                    break;
+                case tutorial::Person::PHONE_TYPE_MOBILE:
+                    phone_type_str = "Mobile";
+                    break;
+                case tutorial::Person::PHONE_TYPE_HOME:
+                    phone_type_str = "Home";
+                    break;
+                case tutorial::Person::PHONE_TYPE_WORK:
+                    phone_type_str = "Work";
+                    break;
+                default:
+                    phone_type_str = "Unknown";
             }
             std::cout << "    - Number: " << phone.number() << " (Type: " << phone_type_str << ")\n";
         }
     }
 }
 
-napi_value turbo_trans::protobuf_cpp::GetAddressBookByCount(napi_env env, napi_callback_info info) {
+napi_value turbo_trans::protobuf_cpp::GetAddressBookByCount(napi_env env, napi_callback_info info)
+{
     size_t argc = 2;
     napi_value args[2] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
@@ -192,7 +199,8 @@ napi_value turbo_trans::protobuf_cpp::GetAddressBookByCount(napi_env env, napi_c
     return turbo_trans::protobuf_cpp::EncodeUtil(env, &address_book);
 }
 
-napi_value turbo_trans::protobuf_cpp::GetAddressBookDecodeStr(napi_env env, napi_callback_info info) {
+napi_value turbo_trans::protobuf_cpp::GetAddressBookDecodeStr(napi_env env, napi_callback_info info)
+{
     tutorial::AddressBook address_book;
     return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &address_book);
 }

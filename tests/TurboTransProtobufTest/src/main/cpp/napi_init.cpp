@@ -17,7 +17,8 @@
 #include "protobuf_cpp.h"
 
 EXTERN_C_START
-static napi_value Init(napi_env env, napi_value exports) {
+static napi_value Init(napi_env env, napi_value exports)
+{
     napi_property_descriptor desc[] = {
         {"getRepeatedTestPb3EncodeRes", nullptr, turbo_trans::protobuf_cpp::GetRepeatedTestPb3EncodeRes, nullptr,
          nullptr, nullptr, napi_default, nullptr},
@@ -50,15 +51,15 @@ static napi_value Init(napi_env env, napi_value exports) {
         {"getAllTypesByCount", nullptr, turbo_trans::protobuf_cpp::GetAllTypesByCount, nullptr, nullptr, nullptr,
          napi_default, nullptr},
         {"GetAnyEncodeRes", nullptr, turbo_trans::protobuf_cpp::GetAnyEncodeRes, nullptr, nullptr, nullptr,
-        napi_default, nullptr},
+         napi_default, nullptr},
         {"GetAnyDecodeRes", nullptr, turbo_trans::protobuf_cpp::GetAnyDecodeRes, nullptr, nullptr, nullptr,
-        napi_default, nullptr},
-        {"generateAllTypesBySize", nullptr, turbo_trans::protobuf_cpp::GenerateAllTypesBySize, nullptr, nullptr, nullptr,
-         napi_default, nullptr}, 
+         napi_default, nullptr},
+        {"generateAllTypesBySize", nullptr, turbo_trans::protobuf_cpp::GenerateAllTypesBySize, nullptr, nullptr,
+         nullptr, napi_default, nullptr},
         {"getAddressBookByCount", nullptr, turbo_trans::protobuf_cpp::GetAddressBookByCount, nullptr, nullptr, nullptr,
          napi_default, nullptr},
-        {"getAddressBookDecodeStr", nullptr, turbo_trans::protobuf_cpp::GetAddressBookDecodeStr, nullptr, nullptr, nullptr,
-         napi_default, nullptr},
+        {"getAddressBookDecodeStr", nullptr, turbo_trans::protobuf_cpp::GetAddressBookDecodeStr, nullptr, nullptr,
+         nullptr, napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;
@@ -75,6 +76,7 @@ static napi_module demoModule = {
     .reserved = {0},
 };
 
-extern "C" __attribute__((constructor)) void RegisterTurboTransProtobufTestModule(void) {
+extern "C" __attribute__((constructor)) void RegisterTurboTransProtobufTestModule(void)
+{
     napi_module_register(&demoModule);
 }

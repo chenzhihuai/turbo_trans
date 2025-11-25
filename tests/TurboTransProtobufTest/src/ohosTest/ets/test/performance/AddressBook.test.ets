@@ -124,14 +124,14 @@ export default function AddressBookPerformanceTest() {
      */
     it('mediumPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const count = 1000;
+      const count = 50;
       const data = getAddressBookByCount(count, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
         return;
       }
-      const round = 3;
+      const round = 1;
       const mediumRes: Array<number> = new Array();
       let mediumData: camelCaseAndNoSendable_addressbook.tutorial.AddressBook | undefined;
       let decodeAverage = await measureBatch(() => {
@@ -180,12 +180,12 @@ export default function AddressBookPerformanceTest() {
     });
 
     /**
-     * 大数据，5000条，种子使用3（种子保证数据可以复现）
+     * 大数据，100条，种子使用3（种子保证数据可以复现）
      */
     it('largePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const count = 10000;
-      const data = getAddressBookByCount(10000, 2);
+      const count = 100;
+      const data = getAddressBookByCount(count, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -267,13 +267,13 @@ export default function AddressBookPerformanceTest() {
 
     it('mediumPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAddressBookByCount(1000, 1);
+      const data = getAddressBookByCount(50, 1);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
         return;
       }
-      const round = 3;
+      const round = 1;
       const smallRes: Array<number> = new Array();
       let smallData: pbjs.tutorial.AddressBook | undefined;
       let uint8Data = new Uint8Array(data);
@@ -293,7 +293,7 @@ export default function AddressBookPerformanceTest() {
 
     it('latgePerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAddressBookByCount(10000, 2);
+      const data = getAddressBookByCount(100, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);

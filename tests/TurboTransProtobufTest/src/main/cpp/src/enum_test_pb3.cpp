@@ -12,25 +12,27 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "protobuf_cpp.h"
-#include "napi/native_api.h"
 #include "enum_test_pb3.pb.h"
+#include "napi/native_api.h"
+#include "protobuf_cpp.h"
 
-napi_value turbo_trans::protobuf_cpp::GetEnumTestPb3EncodeRes(napi_env env, napi_callback_info info) {
-  enum_test_pb3 original;
+napi_value turbo_trans::protobuf_cpp::GetEnumTestPb3EncodeRes(napi_env env, napi_callback_info info)
+{
+    enum_test_pb3 original;
 
-  // 设置枚举字段
-  original.set_singular_integer_enum(ENUM_TEST_PB3_ACTIVE);
-  original.set_optional_integer_enum(ENUM_TEST_PB3_INACTIVE);
-  original.add_repeated_integer_enum(ENUM_TEST_PB3_UNKNOWN);
-  original.add_repeated_integer_enum(ENUM_TEST_PB3_ACTIVE);
-  original.add_repeated_integer_enum(ENUM_TEST_PB3_INACTIVE);
-  original.set_inner_enum_(enum_test_pb3::inner_enum_ACTIVE);
+    // 设置枚举字段
+    original.set_singular_integer_enum(ENUM_TEST_PB3_ACTIVE);
+    original.set_optional_integer_enum(ENUM_TEST_PB3_INACTIVE);
+    original.add_repeated_integer_enum(ENUM_TEST_PB3_UNKNOWN);
+    original.add_repeated_integer_enum(ENUM_TEST_PB3_ACTIVE);
+    original.add_repeated_integer_enum(ENUM_TEST_PB3_INACTIVE);
+    original.set_inner_enum_(enum_test_pb3::inner_enum_ACTIVE);
 
-  return turbo_trans::protobuf_cpp::EncodeUtil(env, &original);
+    return turbo_trans::protobuf_cpp::EncodeUtil(env, &original);
 }
 
-napi_value turbo_trans::protobuf_cpp::GetEnumTestPb3DecodeRes(napi_env env, napi_callback_info info) {
-  enum_test_pb3 original;
-  return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &original);
+napi_value turbo_trans::protobuf_cpp::GetEnumTestPb3DecodeRes(napi_env env, napi_callback_info info)
+{
+    enum_test_pb3 original;
+    return turbo_trans::protobuf_cpp::DecodeUtil(env, info, &original);
 }

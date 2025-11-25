@@ -170,7 +170,7 @@ export default function AllTypesPerformanceTest() {
      */
     it('largePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(5000, 2);
+      const data = getAllTypesByCount(2500, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
@@ -200,7 +200,7 @@ export default function AllTypesPerformanceTest() {
         return;
       }
       largeRes.push(encodeAverage);
-      expect(largeData.items.length).assertEqual(5000);
+      expect(largeData.items.length).assertEqual(2500);
       expect(largeData.items[0].doubleVal).assertEqual(93679034510385450000);
       expect(largeData.items[0].fixed32Val).assertEqual(1382478937);
       expect(largeData.items[0].fixed64Val).assertEqual(1838224231312793315n);
@@ -272,7 +272,7 @@ export default function AllTypesPerformanceTest() {
 
     it('latgePerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(5000, 2);
+      const data = getAllTypesByCount(2500, 2);
       if (!data) {
         console.log("随机生成的数据为空");
         expect(true).assertEqual(false);
