@@ -2837,7 +2837,7 @@ void Generator::AddNewImportToFile(PbFileNode* root,
         std::string importInterfaceStr = "";
         const std::vector<std::string> &importVec = importData.second;
         for (size_t i = 0; i < importVec.size(); i++) {
-            if (i % 2 == 0) {
+            if (i % 2 == 0) { // 2表示下标为奇数时,需要增加链接符
                 importInterfaceStr += importVec[i];
             } else {
                 importInterfaceStr += + ", " + importVec[i];

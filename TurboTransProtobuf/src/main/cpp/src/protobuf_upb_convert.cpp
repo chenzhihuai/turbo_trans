@@ -24,32 +24,31 @@
 #include "pb_option.h"
 #include "securec.h"
 
-#define MAP_KEY_VALUE_PARA_LEN 2
-
+static const int32_t MAP_KEY_VALUE_PARA_LEN = 2;
 using namespace protobuf_upb_convert;
 
 static napi_value UpbFieldToJSObject(napi_env env, const FieldContext& context);
 static bool JSObjectToUpbScalarField(napi_env env, napi_value fieldVal, const FieldContext& context);
 
-typedef struct MapFieldDefContext {
+struct MapFieldDefContext {
     upb_FieldType fieldType;
     upb_CType cType;
     const upb_FieldDef* fieldDef;
     const upb_MiniTable* miniTable;
     const upb_MiniTableField* miniTableField;
-} MapFieldDefContext;
+};
 
-typedef struct MapIteratorInfo {
+struct MapIteratorInfo {
     napi_value iterator;
     napi_value getFun;
     napi_value nextFun;
     napi_value nextResult;
-} MapIteratorInfo;
+};
 
-typedef struct MapNapiDataInfo {
+struct MapNapiDataInfo {
     napi_value napiKey;
     napi_value napiValue;
-} MapNapiDataInfo;
+};
 
 // -----------------------------------------------------------------------------------------------------------------
 // js -> upb
@@ -534,15 +533,15 @@ static bool JSMapToUpbMapField(napi_env env, napi_value fieldVal, const FieldCon
     const upb_MessageDef* msgDef = upb_FieldDef_MessageSubDef(context.fieldDef);
     MapFieldDefContext keyFieldInfo;
     MapFieldDefContext vluFieldInfo;
-    memset_s((void*)&keyFieldInfo, sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
-    memset_s((void*)&vluFieldInfo, sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
+    memset_s(static_cast<void*>(&keyFieldInfo), sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
+    memset_s(static_cast<void*>(&vluFieldInfo), sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
     if (!GetFieldDefInfoByMsgDef(msgDef, 0, keyFieldInfo) ||  // key field info
         !GetFieldDefInfoByMsgDef(msgDef, 1, vluFieldInfo)) {  // value field info
         LOGE("Map js to message, get key or value field information failed.");
         return false;
     }
     MapIteratorInfo itInfo;
-    memset_s((void*)&itInfo, sizeof(MapIteratorInfo), 0, sizeof(MapIteratorInfo));
+    memset_s(static_cast<void*>(&itInfo), sizeof(MapIteratorInfo), 0, sizeof(MapIteratorInfo));
     if (!GetMapIteratorInfo(env, fieldVal, itInfo)) {
         LOGE("Map js to message, get map iterator information failed.");
         return false;
@@ -561,8 +560,8 @@ static bool JSMapToUpbMapField(napi_env env, napi_value fieldVal, const FieldCon
         }
         upb_MessageValue keyMsgValue;
         upb_MessageValue vluMsgValue;
-        memset_s((void*)&keyMsgValue, sizeof(upb_MessageValue), 0, sizeof(upb_MessageValue));
-        memset_s((void*)&vluMsgValue, sizeof(upb_MessageValue), 0, sizeof(upb_MessageValue));
+        memset_s(static_cast<void*>(&keyMsgValue), sizeof(upb_MessageValue), 0, sizeof(upb_MessageValue));
+        memset_s(static_cast<void*>(&vluMsgValue), sizeof(upb_MessageValue), 0, sizeof(upb_MessageValue));
         bool keyStatus = SingleJsToUpbField(env, napiData.napiKey, keyFieldInfo.fieldType, keyMsgValue,
                                             {nullptr, nullptr, keyFieldInfo.fieldDef, context.arena, nullptr, ""});
         bool vluStatus = SingleJsToUpbField(env, napiData.napiValue, vluFieldInfo.fieldType, vluMsgValue,
@@ -1030,8 +1029,8 @@ static napi_value UpbMapFieldToJSMap(napi_env env, const FieldContext& context)
     const upb_MessageDef* msgDef = upb_FieldDef_MessageSubDef(context.fieldDef);
     MapFieldDefContext keyFieldInfo;
     MapFieldDefContext vluFieldInfo;
-    memset_s((void*)&keyFieldInfo, sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
-    memset_s((void*)&vluFieldInfo, sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
+    memset_s(static_cast<void*>(&keyFieldInfo), sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
+    memset_s(static_cast<void*>(&vluFieldInfo), sizeof(MapFieldDefContext), 0, sizeof(MapFieldDefContext));
     if (!GetFieldDefInfoByMsgDef(msgDef, 0, keyFieldInfo) || !GetFieldDefInfoByMsgDef(msgDef, 1, vluFieldInfo)) {
         LOGE("Map message to js, get key or value field define info failed.");
         return nullptr;

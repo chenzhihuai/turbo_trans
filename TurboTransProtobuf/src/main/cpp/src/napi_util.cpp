@@ -52,9 +52,9 @@ napi_status GetDouble(napi_env env, napi_value arg, double *value)
  */
 napi_status GetFloat(napi_env env, napi_value arg, float *value)
 {
-    double double_value;
-    CHECK_NAPI_STATUS(napi_get_value_double(env, arg, &double_value), "Failed to get double type");
-    *value = static_cast<float>(double_value);
+    double dblValue;
+    CHECK_NAPI_STATUS(napi_get_value_double(env, arg, &dblValue), "Failed to get double type");
+    *value = static_cast<float>(dblValue);
     return napi_ok;
 }
 

@@ -96,9 +96,9 @@ void PBErrorHandleByFormat(napi_env env, size_t errorCode, ...)
             va_list args;
             char errBuffer[PB_ERROR_STR_MAX_LEN] = {0};
             va_start(args, messageIter->second);
-            int msg_len = vsnprintf(errBuffer, sizeof(errBuffer), messageIter->second, args);
+            int msgLen = vsnprintf_s(errBuffer, sizeof(errBuffer), sizeof(errBuffer), messageIter->second, args);
             va_end(args);
-            if (msg_len < 0) {
+            if (msgLen < 0) {
                 napi_throw_error(env, errorCodeStr, "Format string too long or format invalid.");
             } else {
                 napi_throw_error(env, errorCodeStr, errBuffer);

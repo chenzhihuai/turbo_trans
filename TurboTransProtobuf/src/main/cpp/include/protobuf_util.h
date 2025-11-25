@@ -29,32 +29,20 @@ namespace protobuf_util {
  * 转换类
  */
 class ConverterSingleton {
-private:
-    ConverterSingleton() = default;
-
-    ~ConverterSingleton() = default;
-
-    ConverterSingleton(const ConverterSingleton &) = delete;
-    ConverterSingleton &operator=(const ConverterSingleton &) = delete;
+public:
     /**
      * js to message function
      */
     using JsToMessageFunction = std::function<bool(const napi_env, google::protobuf::Message *,
                                                    const google::protobuf::FieldDescriptor *, napi_value, bool)>;
-    // key=>Type ,value 转换方法
-    std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> js_to_message_function_map;
 
     using MessageToJsFunction = std::function<bool(const napi_env, const google::protobuf::Message *,
                                                    const google::protobuf::FieldDescriptor *, napi_value *, int32_t)>;
 
-    std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> message_to_js_function_map;
-
     using GetFieldDescriptorFunction =
         std::function<bool(const google::protobuf::Descriptor *desc, const std::string &property_name,
                            const google::protobuf::FieldDescriptor *&field)>;
-    std::vector<GetFieldDescriptorFunction> get_field_descriptor_function_vec;
 
-public:
     static ConverterSingleton &getInstance();
     /**
      * JS转换为Message
@@ -109,6 +97,20 @@ public:
     {
         return get_field_descriptor_function_vec;
     }
+private:
+    ConverterSingleton() = default;
+
+    ~ConverterSingleton() = default;
+
+    ConverterSingleton(const ConverterSingleton &) = delete;
+    ConverterSingleton &operator=(const ConverterSingleton &) = delete;
+    
+    // key=>Type ,value 转换方法
+    std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> js_to_message_function_map;
+
+    std::map<google::protobuf::internal::FieldDescriptorLite::Type, MessageToJsFunction> message_to_js_function_map;
+
+    std::vector<GetFieldDescriptorFunction> get_field_descriptor_function_vec;
 };
 
 class DynamicMessageFactorySingleton {

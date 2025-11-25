@@ -43,6 +43,9 @@
 #include "protobuf_util.h"
 #include "securec.h"
 
+static const int32_t BASE64_ARRAY_ENCODE_SIZE = 4;
+static const int32_t BASE64_ARRAY_DECODE_SIZE = 3;
+
 /**
  * @brief Converts a JavaScript int32 value to a Protobuf message field
  *
@@ -53,17 +56,17 @@
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageInt32(const napi_env env, google::protobuf::Message *msg,
-                      const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                      const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     int32_t val;
     CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false,
                "js to message error,get int32 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddInt32(msg, field, val);
     } else {
         reflection->SetInt32(msg, field, val);
@@ -82,11 +85,11 @@ bool JsToMessageInt32(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript number value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageEnum(const napi_env env, google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field,
-                     napi_value value, bool is_repeated = false)
+                     napi_value value, bool isRepeated = false)
 {
     int32_t val;
     CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false,
@@ -94,7 +97,7 @@ bool JsToMessageEnum(const napi_env env, google::protobuf::Message *msg, const g
     auto *reflection = msg->GetReflection();
     const google::protobuf::EnumDescriptor *enum_descriptor = field->enum_type();
     const google::protobuf::EnumValueDescriptor *enum_value_Descriptor = enum_descriptor->FindValueByNumber(val);
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddEnum(msg, field, enum_value_Descriptor);
     } else {
         reflection->SetEnum(msg, field, enum_value_Descriptor);
@@ -112,11 +115,11 @@ bool JsToMessageEnum(const napi_env env, google::protobuf::Message *msg, const g
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageInt64(const napi_env env, google::protobuf::Message *msg,
-                      const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                      const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     napi_valuetype value_type = napi_undefined;
     CHECK_COND(napi_typeof(env, value, &value_type) == napi_ok, false, "Failed to get type");
@@ -124,7 +127,7 @@ bool JsToMessageInt64(const napi_env env, google::protobuf::Message *msg,
     CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
                "js to message error,get int64 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddInt64(msg, field, val);
     } else {
         reflection->SetInt64(msg, field, val);
@@ -141,17 +144,17 @@ bool JsToMessageInt64(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageDouble(const napi_env env, google::protobuf::Message *msg,
-                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                       const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     double val;
     CHECK_COND(turbo_trans::napi_util::GetDouble(env, value, &val) == napi_ok, false,
                "js to message error,get double error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddDouble(msg, field, val);
     } else {
         reflection->SetDouble(msg, field, val);
@@ -170,17 +173,17 @@ bool JsToMessageDouble(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageFloat(const napi_env env, google::protobuf::Message *msg,
-                      const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                      const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     float val;
     CHECK_COND(turbo_trans::napi_util::GetFloat(env, value, &val) == napi_ok, false,
                "js to message error,get float error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddFloat(msg, field, val);
     } else {
         reflection->SetFloat(msg, field, val);
@@ -198,17 +201,17 @@ bool JsToMessageFloat(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageUInt32(const napi_env env, google::protobuf::Message *msg,
-                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                       const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     uint32_t val;
     CHECK_COND(turbo_trans::napi_util::GetUInt32(env, value, &val) == napi_ok, false,
                "js to message error,get uint32 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddUInt32(msg, field, val);
     } else {
         reflection->SetUInt32(msg, field, val);
@@ -226,17 +229,17 @@ bool JsToMessageUInt32(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageUInt64(const napi_env env, google::protobuf::Message *msg,
-                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                       const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     uint64_t val;
     CHECK_COND(turbo_trans::napi_util::GetUInt64(env, value, &val) == napi_ok, false,
                "js to message error,get uint64 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddUInt64(msg, field, val);
     } else {
         reflection->SetUInt64(msg, field, val);
@@ -255,17 +258,17 @@ bool JsToMessageUInt64(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSInt32(const napi_env env, google::protobuf::Message *msg,
-                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                       const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     int32_t val;
     CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false,
                "js to message error,get int32 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddInt32(msg, field, val);
     } else {
         reflection->SetInt32(msg, field, val);
@@ -284,17 +287,17 @@ bool JsToMessageSInt32(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSInt64(const napi_env env, google::protobuf::Message *msg,
-                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                       const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     int64_t val;
     CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
                "js to message error,get int64 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddInt64(msg, field, val);
     } else {
         reflection->SetInt64(msg, field, val);
@@ -313,17 +316,17 @@ bool JsToMessageSInt64(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageFixed32(const napi_env env, google::protobuf::Message *msg,
-                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                        const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     uint32_t val;
     CHECK_COND(turbo_trans::napi_util::GetUInt32(env, value, &val) == napi_ok, false,
                "js to message error,get uint32 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddUInt32(msg, field, val);
     } else {
         reflection->SetUInt32(msg, field, val);  // for循环获取
@@ -342,17 +345,17 @@ bool JsToMessageFixed32(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageFixed64(const napi_env env, google::protobuf::Message *msg,
-                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                        const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     uint64_t val;
     CHECK_COND(turbo_trans::napi_util::GetUInt64(env, value, &val) == napi_ok, false,
                "js to message error,get uint64 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddUInt64(msg, field, val);
     } else {
         reflection->SetUInt64(msg, field, val);
@@ -371,17 +374,17 @@ bool JsToMessageFixed64(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSFixed32(const napi_env env, google::protobuf::Message *msg,
-                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                         const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     int32_t val;
     CHECK_COND(turbo_trans::napi_util::GetInt32(env, value, &val) == napi_ok, false,
                "js to message error,get int32 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddInt32(msg, field, val);
     } else {
         reflection->SetInt32(msg, field, val);
@@ -400,17 +403,17 @@ bool JsToMessageSFixed32(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageSFixed64(const napi_env env, google::protobuf::Message *msg,
-                         const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                         const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     int64_t val;
     CHECK_COND(turbo_trans::napi_util::GetInt64(env, value, &val) == napi_ok, false,
                "js to message error,get int64 error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddInt64(msg, field, val);
     } else {
         reflection->SetInt64(msg, field, val);
@@ -429,17 +432,17 @@ bool JsToMessageSFixed64(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript boolean value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageBool(const napi_env env, google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field,
-                     napi_value value, bool is_repeated = false)
+                     napi_value value, bool isRepeated = false)
 {
     bool val;
     CHECK_COND(turbo_trans::napi_util::GetBool(env, value, &val) == napi_ok, false,
                "js to message error,get bool error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddBool(msg, field, val);
     } else {
         reflection->SetBool(msg, field, val);
@@ -447,15 +450,6 @@ bool JsToMessageBool(const napi_env env, google::protobuf::Message *msg, const g
     return true;
 }
 
-/**
- * 解析string类型
- * @param env env
- * @param msg msg
- * @param field field
- * @param value value
- * @param is_repeated is_repeated
- * @return 是否成功
- */
 /**
  * @brief Converts a JavaScript string value to a Protobuf message field
  *
@@ -467,17 +461,17 @@ bool JsToMessageBool(const napi_env env, google::protobuf::Message *msg, const g
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageString(const napi_env env, google::protobuf::Message *msg,
-                       const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                       const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     std::string val;
     CHECK_COND(turbo_trans::napi_util::GetStringUtf8(env, value, &val) == napi_ok, false,
                "js to message error,get string error");
     auto *reflection = msg->GetReflection();
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddString(msg, field, val);
     } else {
         reflection->SetString(msg, field, val);
@@ -497,11 +491,11 @@ bool JsToMessageString(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript Uint8Array value to convert
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
-                      const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                      const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     size_t length;
     void *data;
@@ -512,7 +506,7 @@ bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
 
     uint8_t *actual_data = static_cast<uint8_t *>(data) + byte_offset;
 
-    if (is_repeated) {
+    if (isRepeated) {
         reflection->AddString(msg, field, std::string(reinterpret_cast<char *>(actual_data), length));
     } else {
         reflection->SetString(msg, field, std::string(reinterpret_cast<char *>(actual_data), length));
@@ -531,11 +525,11 @@ bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert (not used)
- * @param is_repeated Flag indicating if the field is a repeated field
+ * @param isRepeated Flag indicating if the field is a repeated field
  * @return true (always returns true, but conversion is not actually performed)
  */
 bool JsToMessageGroup(const napi_env env, google::protobuf::Message *msg,
-                      const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                      const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     LOGW("not support group,filed is %{public}s", std::string(field->name()).c_str());
     return true;
@@ -579,7 +573,7 @@ static bool NextDone(napi_env env, napi_value nextResult)
 }
 
 bool JsToMessageMap(const napi_env env, google::protobuf::Message *msg, const google::protobuf::FieldDescriptor *field,
-                    napi_value map, bool is_repeated = false)
+                    napi_value map, bool isRepeated = false)
 {
     napi_value napiSize = nullptr;
     napi_get_named_property(env, map, "size", &napiSize);
@@ -669,7 +663,7 @@ bool JsToMessageOther(const napi_env env, google::protobuf::Message *msg, napi_v
 }
 
 bool JsToMessageMessage(const napi_env env, google::protobuf::Message *msg,
-                        const google::protobuf::FieldDescriptor *field, napi_value value, bool is_repeated = false)
+                        const google::protobuf::FieldDescriptor *field, napi_value value, bool isRepeated = false)
 {
     turbo_trans::protobuf_util::ConverterSingleton &instance =
         turbo_trans::protobuf_util::ConverterSingleton::getInstance();
@@ -679,7 +673,7 @@ bool JsToMessageMessage(const napi_env env, google::protobuf::Message *msg,
         JsToMessageMap(env, msg, field, value);
         return true;
     }
-    if (!is_repeated) {
+    if (!isRepeated) {
         google::protobuf::Message *property_message = msg->GetReflection()->MutableMessage(msg, field);
         instance.JsToMessage(env, value, property_message);
     } else {
@@ -977,11 +971,11 @@ bool MessageToJsMessageMap(const napi_env env, const google::protobuf::Message *
     const google::protobuf::FieldDescriptor *key_field = field->message_type()->FindFieldByName("key");
     const google::protobuf::FieldDescriptor *value_field = field->message_type()->FindFieldByName("value");
 
-    int map_size = reflection->FieldSize(*msg, field);
-    if (map_size <= 0) {
+    int mapSize = reflection->FieldSize(*msg, field);
+    if (mapSize <= 0) {
         return false;
     }
-    for (int i = 0; i < map_size; ++i) {
+    for (int i = 0; i < mapSize; ++i) {
         const google::protobuf::Message &entry = reflection->GetRepeatedMessage(*msg, field, i);
         napi_value napiKey = nullptr;
         MessageToJsMapValueHandle(env, &entry, key_field, &napiKey);
@@ -1405,7 +1399,6 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
 bool turbo_trans::protobuf_util::ConverterSingleton::JsToMessage(napi_env env, napi_value value,
                                                                  google::protobuf::Message *msg)
 {
-    //  CHECK_COND(turbo_trans::napi_util::CheckObject(env, value), false, "value is not object");
     const google::protobuf::Descriptor *desc = msg->GetDescriptor();
     const google::protobuf::Reflection *reflection = msg->GetReflection();
     if (!desc || !reflection) {
@@ -1490,39 +1483,6 @@ bool turbo_trans::protobuf_util::ConverterSingleton::JsToMessage(napi_env env, n
     return true;
 }
 
-// std::string snakeToCamel(const std::string &snake) {
-//   std::string camel;
-//   bool nextUpper = false; // 标记下一个字符是否需要大写
-//   for (char c : snake) {
-//     if (c == '_') {
-//       nextUpper = true; // 遇到下划线，标记下一个字符大写
-//     } else {
-//       if (nextUpper) {
-//         camel += std::toupper(c); // 下划线后字符转为大写
-//         nextUpper = false;
-//       } else {
-//         camel += c; // 其他字符直接添加
-//       }
-//     }
-//   }
-//   return camel;
-// }
-// std::string camelToSnake(const std::string &camel) {
-//   std::string snake;
-//   for (size_t i = 0; i < camel.size(); ++i) {
-//     char c = camel[i];
-//     if (std::isupper(c)) {
-//       // 大写字母前添加下划线（首字母大写则不添加下划线，直接转小写）
-//       if (i > 0) {
-//         snake += '_';
-//       }
-//       snake += std::tolower(c); // 大写转小写
-//     } else {
-//       snake += c; // 小写字母直接添加
-//     }
-//   }
-//   return snake;
-// }
 std::string turbo_trans::protobuf_util::ConverterSingleton::PropertyToJs(std::string propertyName)
 {
     return propertyName;
@@ -1543,7 +1503,7 @@ const std::string base64_chars =
     "abcdefghijklmnopqrstuvwxyz"
     "0123456789+/";
 
-inline bool is_base64(unsigned char c)
+inline bool IsBase64(unsigned char c)
 {
     return (isalnum(c) || (c == '+') || (c == '/'));
 }
@@ -1568,33 +1528,49 @@ std::string turbo_trans::protobuf_util::Base64Encode(unsigned char const *bytes_
 {
     std::string ret;
     int i = 0;
-    unsigned char char_array_3[3];
-    unsigned char char_array_4[4];
+    unsigned char char_array_3[BASE64_ARRAY_DECODE_SIZE];
+    unsigned char char_array_4[BASE64_ARRAY_ENCODE_SIZE];
 
     while (in_len--) {
         char_array_3[i++] = *(bytes_to_encode++);
-        if (i == 3) {
+        if (i == BASE64_ARRAY_DECODE_SIZE) {
+            // 1111 1100 获取2~7bit的数据,共6位bit数据
             char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+            // 1表示第2个字节;获取第0字节的bit0~1数据和第1字节的高4bit数据，组成6位bit数据
             char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+            // 2表示第3个字节;获取第1字节的低4bit数据和第2字节的bit6~7数据，组成6位bit数据
             char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+            // 3表示第4个字节;获取第2字节的bit0~5数据，组成6位bit数据
             char_array_4[3] = char_array_3[2] & 0x3f;
 
-            for (i = 0; (i < 4); i++) ret += base64_chars[char_array_4[i]];
+            for (i = 0; (i < BASE64_ARRAY_ENCODE_SIZE); i++) {
+                ret += base64_chars[char_array_4[i]];
+            }
             i = 0;
         }
     }
 
-    if (i) {
-        for (int j = i; j < 3; j++) char_array_3[j] = '\0';
+    if (i) { // 不足字节数处理
+        for (int j = i; j < BASE64_ARRAY_DECODE_SIZE; j++) {
+            char_array_3[j] = '\0';
+        }
 
+        // 1111 1100 获取2~7bit的数据,共6位bit数据
         char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+        // 1表示第2个字节;获取第0字节的bit0~1数据和第1字节的高4bit数据，组成6位bit数据
         char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+        // 2表示第3个字节;获取第1字节的低4bit数据和第2字节的bit6~7数据，组成6位bit数据
         char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+        // 2表示数据第4个字节;直接填充0100 0000
         char_array_4[3] = 0x40;
 
-        for (int j = 0; (j < i + 1); j++) ret += base64_chars[char_array_4[j]];
+        for (int j = 0; (j < i + 1); j++) {
+            ret += base64_chars[char_array_4[j]];
+        }
 
-        while ((i++ < 3)) ret += '=';
+        while ((i++ < BASE64_ARRAY_DECODE_SIZE)) {
+            ret += '=';
+        }
     }
 
     return ret;
@@ -1623,34 +1599,51 @@ std::string turbo_trans::protobuf_util::Base64Decode(std::string const &encoded_
     int i = 0;
     int j = 0;
     int in_ = 0;
-    unsigned char char_array_4[4], char_array_3[3];
+    unsigned char char_array_4[BASE64_ARRAY_ENCODE_SIZE];
+    unsigned char char_array_3[BASE64_ARRAY_DECODE_SIZE];
     std::string ret;
 
-    while (in_len-- && (encoded_string[in_] != '=') && is_base64(encoded_string[in_])) {
+    while (in_len-- && (encoded_string[in_] != '=') && IsBase64(encoded_string[in_])) {
         char_array_4[i++] = encoded_string[in_];
         in_++;
-        if (i == 4) {
-            for (i = 0; i < 4; i++) char_array_4[i] = base64_chars.find(char_array_4[i]);
+        if (i == BASE64_ARRAY_ENCODE_SIZE) {
+            for (i = 0; i < BASE64_ARRAY_ENCODE_SIZE; i++) {
+                char_array_4[i] = base64_chars.find(char_array_4[i]);
+            }
 
+            // 2,4表示移动bit位数;将字节0的低6位数据与字节1的bit4~5数据,组成一个字节数据
             char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+            // 将字节1的低4位数据与字节2的bit2~5数据,组成一个字节数据
             char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+            // 6表示移动bit位数,2表示第4个字节;将字节2的低2位与字节3的数据组成一个字节数据
             char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
 
-            for (i = 0; (i < 3); i++) ret += char_array_3[i];
+            for (i = 0; (i < BASE64_ARRAY_DECODE_SIZE); i++) {
+                ret += char_array_3[i];
+            }
             i = 0;
         }
     }
 
-    if (i) {
-        for (j = i; j < 4; j++) char_array_4[j] = 0;
+    if (i) { // 不足字节数处理
+        for (j = i; j < BASE64_ARRAY_ENCODE_SIZE; j++) {
+            char_array_4[j] = 0;
+        }
 
-        for (j = 0; j < 4; j++) char_array_4[j] = base64_chars.find(char_array_4[j]);
+        for (j = 0; j < BASE64_ARRAY_ENCODE_SIZE; j++) {
+            char_array_4[j] = base64_chars.find(char_array_4[j]);
+        }
 
+        // 2,4表示移动bit位数;将字节0的低6位数据与字节1的bit4~5数据,组成一个字节数据
         char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+        // 将字节1的低4位数据与字节2的bit2~5数据,组成一个字节数据
         char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+        // 6表示移动bit位数,2表示第4个字节;将字节2的低2位与字节3的数据组成一个字节数据
         char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
 
-        for (j = 0; (j < i - 1); j++) ret += char_array_3[j];
+        for (j = 0; (j < i - 1); j++) {
+            ret += char_array_3[j];
+        }
     }
 
     return ret;
