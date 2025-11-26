@@ -19,10 +19,27 @@ import { resolve, join, delimiter } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readdirSync, statSync, existsSync, readFileSync, renameSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import os from 'os';
+import fs from 'fs/promises';
+import path from 'path';
 
 function execCommand(command, workdir) {
   console.log(`执行命令: ${command}, 工作目录: ${workdir}`);
   return execSync(command, { cwd: workdir, stdio: 'inherit' });
+}
+
+function getOS() {
+  const platform = os.platform();
+  switch (platform) {
+    case 'win32':
+      return 'windows';
+    case 'darwin':
+      return 'macos';
+    case 'linux':
+      return 'linux';
+    default:
+      return 'other';
+  }
 }
 
 function getNpm() {
@@ -96,6 +113,74 @@ function buildPlugin(pluginDir) {
   execCommand(`npx tsc && npm pack`, pluginDir);
 }
 
+function buildProtoc(pluginDir) {
+  console.log(`构建插件: ${pluginDir}`);
+  if (!existsSync(join(pluginDir, 'package.json'))) {
+    console.log(`跳过 ${pluginDir}: 没有 package.json`);
+    return;
+  }
+
+  // 清理bin目录
+  const distDir = resolve(pluginDir, 'bin');
+  if (existsSync(distDir)) {
+    console.log(`清理 bin 目录: ${distDir}`);
+    rmSync(distDir, { recursive: true, force: true });
+  }
+
+  execCommand(`${getNpm()} install --loglevel error`, pluginDir);
+  const currentOS = getOS();
+  if (currentOS === 'windows') {
+    execCommand(`npm run build:build_protoc_windows`, pluginDir);
+  } else if (currentOS === 'macos') {
+    execCommand(`npm run build:build_protoc_mac`, pluginDir);
+  } else {
+    console.log(`当前是其他系统：${os.platform()}`);
+  }
+
+}
+
+async function replaceImportStatement(filePath, targetReg, newContent) {
+  try {
+    let content = await fs.readFile(filePath, 'utf8');
+    if (targetReg.test(content)) {
+      content = content.replace(targetReg, newContent);
+      await fs.writeFile(filePath, content, 'utf8');
+      console.log(`文件 ${filePath} 替换成功`);
+    } else {
+      console.log(`文件 ${filePath} 中未找到目标语句`);
+    }
+  } catch (err) {
+    console.error('操作失败：', err);
+  }
+}
+
+async function copyFolderRecursive(source, target) {
+  try {
+    await fs.access(source);
+
+    await fs.mkdir(target, { recursive: true });
+
+    const entries = await fs.readdir(source, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const sourcePath = path.join(source, entry.name);
+      const targetPath = path.join(target, entry.name);
+
+      if (entry.isDirectory()) {
+        await copyFolderRecursive(sourcePath, targetPath);
+      } else {
+        await fs.copyFile(sourcePath, targetPath);
+        console.log(`已复制文件：${sourcePath} -> ${targetPath}`);
+      }
+    }
+
+    console.log(`\n文件夹拷贝完成：${source} -> ${target}`);
+  } catch (err) {
+    console.error('拷贝失败：', err.message);
+  }
+  }
+
+
 function moveArtifact(pluginDir) {
   console.log(`移动构建产物: ${pluginDir}`);
   const packageData = readFileSync(resolve(pluginDir, 'package.json'));
@@ -155,6 +240,7 @@ function main() {
   }
 
   const pluginDir = resolve(projectDir, 'TurboTransJSONPlugin');
+  const pluginPBDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin');
   const outputDir = resolve('tpc', 'outputs', 'plugin');
 
   if (!existsSync(pluginDir)) {
@@ -168,6 +254,11 @@ function main() {
 
     buildPlugin(pluginDir);
     moveArtifact(pluginDir);
+
+    buildProtoc(pluginPBDir)
+    buildPlugin(pluginPBDir);
+    moveArtifact(pluginPBDir);
+
     signArtifacts();
 
     generateBuildLock(hash);

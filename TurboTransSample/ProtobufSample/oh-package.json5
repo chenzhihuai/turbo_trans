@@ -1,0 +1,18 @@
+{
+  "name": "@hadss/protobuf-sample",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "Index.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "packageType": "InterfaceHar",
+  "dependencies": {
+    "common": "file:../Common",
+    "libprotobufsample.so": "file:./src/main/cpp/types/libprotobufsample",
+    "long": "^5.2.1",
+    "@hadss/hmrouter": "^1.2.0-beta.1",
+    "@ohos/protobufjs": "^3.0.0",
+    "@hadss/turbo-trans-protobuf": "file:../../TurboTransProtobuf",
+    "@hadss/turbotransprotobufcommon": "file:../../tests/TurboTransProtobufCommon"
+  }
+}

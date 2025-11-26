@@ -1,0 +1,24 @@
+syntax = "proto3";
+option java_package = "com.hadss.turboTransProtobuf";
+package string;
+
+message keywords_test_pb3_outer_message {
+    string content = 1;
+}
+
+message keywords_test_pb3 {
+    string string = 1;
+}
+
+message string {
+    string string = 1;
+    keywords_test_pb3_outer_message outer_message = 2;
+    message keywords_test_pb3_inner_message {
+        string content = 1;
+    }
+    keywords_test_pb3_inner_message inner_message = 3;
+}
+
+message PB_string {
+    string string = 1;
+}
