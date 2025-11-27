@@ -15,7 +15,7 @@
 
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
+import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { SerialNameModel } from 'sampleentry/ets/model/SerialNameModel';
 
 @HMRouter({ pageUrl: PageRouteConstants.USE_ANNOTATION_PAGE })
@@ -29,12 +29,14 @@ export default struct BasicSerialization {
     this.buildLogString();
   }
 
-  buildLogString() {
-    const serialNameModel = new SerialNameModel(false, 29, 'dty', 100_1000n, '1111', '222');
-    const serialNameModelStr = TJSON.toString(serialNameModel, SerialNameModel);
-    // 反序列化
-    const model = TJSON.fromString<SerialNameModel>(serialNameModelStr, SerialNameModel);
-    this.logString = `序列化: \n${serialNameModelStr}\n` + `反序列化: \n获取到award的值: ${model.award}`;
+  private buildLogString(): void {
+    const serialNameModel = new SerialNameModel(false, 22, 'My Name', 100_000n, '500', '2');
+    const encoded = TJSON.toString(serialNameModel, SerialNameModel);
+    const decoded = TJSON.fromString<SerialNameModel>(encoded, SerialNameModel);
+    this.logString = `序列化:\n` +
+      `${encoded}\n\n` +
+      `反序列化:\n` +
+      `获取到award的值: ${decoded.award}`;
   }
 
   build() {
@@ -47,7 +49,23 @@ export default struct BasicSerialization {
       CaseDescriptor({
         desc: this.title
       });
+      CodePreviewer({
+        title: $r('app.string.object_structure'),
+        code: this.buildMyCode()
+      });
       LogContainer({ logString: this.logString });
-    }.attributeModifier(this.baseContainerStyles);
+    }
+    .attributeModifier(this.baseContainerStyles);
+  }
+
+  private buildMyCode(): string {
+    return 'serialNameModel: {\n' +
+      '    gender: false,\n' +
+      '    age: 22,\n' +
+      '    name: "My Name",\n' +
+      '    money: 100_000n,\n' +
+      '    award: "500",\n' +
+      '    punish: "2"\n' +
+      '}';
   }
 }

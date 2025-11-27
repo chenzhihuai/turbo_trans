@@ -133,6 +133,18 @@
       "value": "32vp"
     },
     {
+      "name": "code_display_area_line_height",
+      "value": "26vp"
+    },
+    {
+      "name": "code_display_area_min_height",
+      "value": "120vp"
+    },
+    {
+      "name": "code_preview_area_max_height",
+      "value": "150vp"
+    },
+    {
       "name": "log_display_area_column_space",
       "value": "12vp"
     },

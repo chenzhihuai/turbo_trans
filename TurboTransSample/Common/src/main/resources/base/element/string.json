@@ -21,28 +21,16 @@
       "value": "78"
     },
     {
-      "name": "tab_basic_demo",
-      "value": "基础使用"
-    },
-    {
-      "name": "tab_integrated_demo",
-      "value": "集成使用"
-    },
-    {
-      "name": "tab_advanced_demo",
-      "value": "进阶使用"
-    },
-    {
       "name": "main_title",
       "value": "开发者示例场景"
     },
     {
-      "name": "serialization_case_title",
-      "value": "序列化场景"
+      "name": "json_usage_case_title",
+      "value": "JSON使用场景"
     },
     {
-      "name": "basic_type_serialization",
-      "value": "基本类型序列化"
+      "name": "primitive_type_serialization",
+      "value": "原始类型序列化"
     },
     {
       "name": "use_annotation_serialization",
@@ -73,30 +61,6 @@
       "value": "联合类型序列化"
     },
     {
-      "name": "high_level_use_scene",
-      "value": "高阶用法场景"
-    },
-    {
-      "name": "with_sendable_serialization",
-      "value": "结合sendable使用"
-    },
-    {
-      "name": "cooperate_with_state_variable_v2",
-      "value": "与状态变量v2协作"
-    },
-    {
-      "name": "network_data_interaction_case",
-      "value": "网络数据交互场景"
-    },
-    {
-      "name": "comprehensive_use_case",
-      "value": "综合使用场景"
-    },
-    {
-      "name": "custom_serializer",
-      "value": "自定义序列化器"
-    },
-    {
       "name": "stream_data_decode",
       "value": "JSON大文件解析"
     },
@@ -121,6 +85,18 @@
       "value": "确定"
     },
     {
+      "name": "code_display_placeholder",
+      "value": "暂无相关代码展示"
+    },
+    {
+      "name": "object_structure",
+      "value": "对象结构"
+    },
+    {
+      "name": "object_creation",
+      "value": "对象创建方式"
+    },
+    {
       "name": "log_display_area",
       "value": "日志展示区"
     },
@@ -137,8 +113,8 @@
       "value": "加载中..."
     },
     {
-      "name": "basic_demo",
-      "value": "基础演示"
+      "name": "json_function_demo",
+      "value": "JSON功能演示"
     },
     {
       "name": "state_demo",

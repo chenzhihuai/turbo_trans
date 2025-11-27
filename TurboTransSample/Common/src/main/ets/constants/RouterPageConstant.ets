@@ -86,4 +86,8 @@ export class PageConstants {
    * Case descriptor space
    */
   static readonly CASE_DESCRIPTOR_SPACE: number = 8;
+  /**
+   * Code previewer space
+   */
+  static readonly CODE_PREVIEWER_SPACE: number = 8;
 }

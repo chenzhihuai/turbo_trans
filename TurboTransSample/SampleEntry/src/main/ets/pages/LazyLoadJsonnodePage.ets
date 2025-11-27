@@ -474,7 +474,7 @@ export default struct LazyLoadJsonnodePage {
       case JsonNodeType.JSON_ARRAY:
         return '数组（JsonArray）';
       case JsonNodeType.JSON_PRIMITIVE:
-        return '基础类型（JsonPrimitive）';
+        return '原始类型（JsonPrimitive）';
       case JsonNodeType.JSON_NULL:
         return '空值（JsonNull）';
       default:

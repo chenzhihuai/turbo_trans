@@ -12,12 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Serializable } from '@hadss/turbo-trans-core';
+import { Serializable, SerialName } from '@hadss/turbo-trans-core';
 import { Root } from './Root';
 
 /**
  * @brief A derived class of root class and has no additional generic parameter.
  */
+@SerialName({ name: 'Child' })
 @Serializable({ deserializationMode: 'performance' })
 export class Child extends Root {
   /**

@@ -15,7 +15,7 @@
 
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
+import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { Person } from 'sampleentry/ets/model/Person';
 
 @HMRouter({ pageUrl: PageRouteConstants.ENTITY_CLASS_PAGE })
@@ -29,16 +29,19 @@ export default struct EntityClassSerialization {
     this.buildLogString();
   }
 
-  buildLogString() {
-    const person = new Person(true, 29, 'dty', 100_000n);
+  private buildLogString(): void {
+    const person = new Person(true, 22, 'My Name', 100_000n);
 
     // 序列化
-    const perSonStr = TJSON.toString(person, Person);
+    const encoded = TJSON.toString(person, Person);
 
     // 反序列化
-    const personEntity = TJSON.fromString<Person>(perSonStr, Person);
-    this.logString = `序列化: \n${perSonStr} \n` +
-      `反序列化: \n${personEntity}`;
+    const decoded = TJSON.fromString<Person>(encoded, Person);
+
+    this.logString = `序列化:\n` +
+      `${encoded}\n\n` +
+      `反序列化:\n` +
+      `${JSON.stringify(decoded)}`;
   }
 
   build() {
@@ -51,7 +54,21 @@ export default struct EntityClassSerialization {
       CaseDescriptor({
         desc: this.title
       });
+      CodePreviewer({
+        title: $r('app.string.object_structure'),
+        code: this.buildMyCode()
+      });
       LogContainer({ logString: this.logString });
-    }.attributeModifier(this.baseContainerStyles);
+    }
+    .attributeModifier(this.baseContainerStyles);
+  }
+
+  private buildMyCode(): string {
+    return 'person: {\n' +
+      '    gender: true,\n' +
+      '    age: 22,\n' +
+      '    name: "My Name",\n' +
+      '    money: 100_000n\n' +
+      '}';
   }
 }

@@ -28,7 +28,6 @@ export default struct BigJsonFileDecodePage {
   private jsonFiles: string[] = [
     // JSON文件下载URL https://sample.json-format.com/
     'citylots.json',
-    '200MB_1.json',
     '300MB_1.json',
   ];
   private currentJsonFile: string = '';
@@ -187,13 +186,6 @@ export default struct BigJsonFileDecodePage {
             Span(this.jsonFiles[1])
               .fontColor($r('app.color.text_blue'))
               .onClick(() => this.changeJsonType(1));
-
-            Span('|')
-              .fontColor($r('app.color.text_secondary'));
-
-            Span(this.jsonFiles[2])
-              .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(2));
           }
           .lineHeight($r('app.float.desc_line_height'))
           .wordBreak(WordBreak.BREAK_ALL)
