@@ -995,14 +995,21 @@ static napi_value UpbRepeatedFieldToJSArray(napi_env env, const FieldContext& co
     return jsArray;
 }
 
-static napi_value HandleMapFieldElement(napi_env env, upb_MessageValue val, const FieldContext& context)
+static napi_value HandleMapFieldElement(napi_env env, upb_MessageValue val,
+                                        const FieldContext& context, bool isSendableFlag)
 {
     upb_FieldType elemType = upb_MiniTableField_Type(context.field);
     if (elemType == kUpb_FieldType_Message) {
         const upb_MessageDef* subDef = upb_FieldDef_MessageSubDef(context.fieldDef);
         return protobuf_upb_convert::UpbMessageToJSObject(env, val.msg_val, subDef, context.arena);
     }
-    return HandleFieldToJs(env, val, elemType);
+    if ((elemType == kUpb_FieldType_Bytes) && isSendableFlag) {
+        napi_value jsElem = nullptr;
+        CreateSendableUint8ArrayFromBytes(env, val.str_val, &jsElem);
+        return jsElem;
+    } else {
+        return HandleFieldToJs(env, val, elemType);
+    }
 }
 
 /**
@@ -1040,20 +1047,23 @@ static napi_value UpbMapFieldToJSMap(napi_env env, const FieldContext& context)
         LOGE("Map message to js, get upb map failed.");
         return nullptr;
     }
+    bool isSendableFlag = false;
+    napi_is_sendable(env, context.obj, &isSendableFlag);
+    
     size_t iter = kUpb_Map_Begin;
     while (upb_MapIterator_Next(mapData, &iter)) {
         upb_MessageValue key = upb_MapIterator_Key(mapData, iter);
         upb_MessageValue val = upb_MapIterator_Value(mapData, iter);
         FieldContext keyContext = {
             context.msg, keyFieldInfo.miniTableField, keyFieldInfo.fieldDef, context.arena, nullptr, ""};
-        napi_value napiKey = HandleMapFieldElement(env, key, keyContext);
+        napi_value napiKey = HandleMapFieldElement(env, key, keyContext, isSendableFlag);
         if (napiKey == nullptr) {  // no permit
             LOGE("Map message to js, get key data failed.");
             return nullptr;
         }
         FieldContext valueContext = {
             context.msg, vluFieldInfo.miniTableField, vluFieldInfo.fieldDef, context.arena, nullptr, ""};
-        napi_value napiValue = HandleMapFieldElement(env, val, valueContext);
+        napi_value napiValue = HandleMapFieldElement(env, val, valueContext, isSendableFlag);
         napi_value argv[MAP_KEY_VALUE_PARA_LEN] = {napiKey, napiValue};
         if (napi_call_function(env, napiMapInfo, napiSetFun, MAP_KEY_VALUE_PARA_LEN, argv, nullptr) != napi_ok) {
             LOGE("Map message to js, set map data failed.");
