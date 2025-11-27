@@ -742,7 +742,12 @@ static void AddMessageImports(PbFileNode* root, const FileDescriptor* dep, const
             joined += msgNames[k];
             joined += ", " + std::string(INTERFACE_PREFIX) + msgNames[k];
         }
-        root->AddImport(joined, "./" + depFile);
+        std::string importDataStr = "./";
+        if (depFile == "any") {
+            importDataStr += "google/protobuf/";
+        }
+        importDataStr += depFile;
+        root->AddImport(joined, importDataStr);
         imported.insert(depFile);
     }
 }
@@ -764,7 +769,12 @@ static void AddDependencyImports(PbFileNode* root, const FileDescriptor* dep, st
         alias = package;
         // 如果没有导入过这个依赖，添加 import
         if (imported.count(alias) == 0) {
-            root->AddImport(alias, "./" + depFile);
+            std::string importDataStr = "./";
+            if (depFile == "any") {
+                importDataStr += "google/protobuf/";
+            }
+            importDataStr += depFile;
+            root->AddImport(alias, importDataStr);
             imported.insert(alias);
         }
     } else {
@@ -1089,6 +1099,37 @@ static void GenerateGetTypeUrlComment(PbFunNode* getTypeUrlFunc, std::string msg
 }
 
 /**
+ * Add option file import path.
+ * @param root
+ * @param file
+ */
+void Generator::AddImportOptionPath(PbFileNode* root, const FileDescriptor* file) const
+{
+    std::string filePath = GetArkTSOutputFileName(file->name());
+    if (filePath == "any.ets") {
+        root->AddImport("GeneratorOption, MessageOption", "../../OptionInfo");
+        return;
+    }
+
+    Log("Generating file path: " + filePath);  // 记录日志
+
+    std::string importPath = "";
+    bool bExistDirFlag = false;
+    for (char& c : filePath) {
+        if ((c == '\\') || (c == '/')) {
+            importPath += "../";
+            bExistDirFlag = true;
+        }
+    }
+    if (bExistDirFlag) {
+        importPath += "OptionInfo";
+    } else {
+        importPath += "./OptionInfo";
+    }
+    root->AddImport("GeneratorOption, MessageOption", importPath);
+}
+
+/**
  * 生成外部 imports（包括 collections 与依赖文件 imports）。
  * @param root
  * @param file
@@ -1106,7 +1147,7 @@ void Generator::GenerateImports(PbFileNode* root, const FileDescriptor* file) co
     }
 
     root->AddImport("addFileDescriptor, addFileOption, encode, decode, addMapData", "@hadss/turbo-trans-protobuf");
-    root->AddImport("GeneratorOption, MessageOption", "./OptionInfo");
+    AddImportOptionPath(root, file);
     if (g_options.sendable) {
         root->AddText("type ISendable = lang.ISendable");
     }
@@ -2843,7 +2884,12 @@ void Generator::AddNewImportToFile(PbFileNode* root,
                 importInterfaceStr += + ", " + importVec[i];
             }
         }
-        root->AddImport(importInterfaceStr, "./" + importData.first);
+        std::string importDataStr = "./";
+        if (importData.first == "any") {
+            importDataStr += "google/protobuf/";
+        }
+        importDataStr += importData.first;
+        root->AddImport(importInterfaceStr, importDataStr);
     }
 }
 

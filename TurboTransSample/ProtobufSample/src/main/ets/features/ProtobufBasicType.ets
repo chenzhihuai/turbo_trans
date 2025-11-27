@@ -274,6 +274,9 @@ export default struct protobufBasicType {
         }).height($r('app.float.vp_40'));
         Button('ProtoBuf反序列化').onClick(() => {
           console.log("begin decode native");
+          if (this.res_simple == undefined) {
+            return;
+          }
           let ret_simple = simple.simple_test_pb2.decode(this.res_simple as ArrayBuffer) as simple.simple_test_pb2;
           let ret_enum = enum_pb3.enum_test_pb3.decode(this.res_enum as ArrayBuffer) as enum_pb3.enum_test_pb3;
           console.log("end decode");

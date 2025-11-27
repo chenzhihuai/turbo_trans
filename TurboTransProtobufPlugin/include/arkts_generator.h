@@ -235,12 +235,19 @@ private:
      * @param msgVec
      * @param isAddImport
      */
-    std::string GenerateSubMessageOptionCall(PbFileNode* root, 
+    std::string GenerateSubMessageOptionCall(PbFileNode* root,
                                             const FileDescriptor* file,
                                             const Descriptor* msg,
                                             std::vector<std::string> &msgVec,
                                             std::map<std::string, std::vector<std::string>>& newImportInfo,
                                             bool isAddImport) const;
+
+    /**
+     * Add option file import path.
+     * @param root
+     * @param file
+     */
+    void AddImportOptionPath(PbFileNode* root, const FileDescriptor* file) const;
 
     /**
      * Add new inport data of option to file.

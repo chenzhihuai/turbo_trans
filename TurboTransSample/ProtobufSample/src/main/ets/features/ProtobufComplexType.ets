@@ -346,6 +346,9 @@ export default struct protobufComplexType {
         }).height($r('app.float.vp_40'));
         Button('ProtoBuf反序列化').onClick(() => {
           console.log("begin decode native");
+          if (this.res_oneof == undefined) {
+            return;
+          }
           let ret_simple = oneof.oneof_test_pb3.decode(this.res_oneof as ArrayBuffer) as oneof.oneof_test_pb3;
           let ret_enum = map.map_test_pb3.decode(this.res_map as ArrayBuffer) as map.map_test_pb3;
           console.log("end decode");
