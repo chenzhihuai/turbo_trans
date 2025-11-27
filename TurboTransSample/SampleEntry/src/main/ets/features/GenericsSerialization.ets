@@ -14,8 +14,9 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
+import { TypeKey } from '@hadss/turbo-trans-core';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
+import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { GroupModel } from 'sampleentry/ets/model/GroupModel';
 import { Person } from 'sampleentry/ets/model/Person';
 import { PersonWithDefaults } from 'sampleentry/ets/model/PersonWithDefaults';
@@ -31,7 +32,7 @@ export default struct NestedTypeSerialization {
     this.buildLogString();
   }
 
-  buildLogString() {
+  private buildLogString(): void {
     const owner = new PersonWithDefaults();
     owner.name = 'Team Leader';
     owner.age = 32;
@@ -43,13 +44,14 @@ export default struct NestedTypeSerialization {
     ];
     const groupModel = new GroupModel<PersonWithDefaults, Person>(owner, group, group);
 
-    const groupModelStr = TJSON.toString(groupModel,
-      { classKey: GroupModel, genericTypes: [PersonWithDefaults, Person] });
-    // 反序列化
-    const model = TJSON.fromString<GroupModel<PersonWithDefaults, Person>>(groupModelStr,
-      { classKey: GroupModel, genericTypes: [PersonWithDefaults, Person] });
-    this.logString = `序列化: \n${groupModelStr}\n`
-      + `反序列化: \n获取到owner的age值: ${model.owner.age}`;
+    const typeKey: TypeKey = { classKey: GroupModel, genericTypes: [PersonWithDefaults, Person] };
+    const encoded = TJSON.toString(groupModel, typeKey);
+    const decoded = TJSON.fromString<GroupModel<PersonWithDefaults, Person>>(encoded, typeKey);
+
+    this.logString = `序列化:\n` +
+      `${encoded}\n\n` +
+      `反序列化:\n` +
+      `获取到owner的age值: ${decoded.owner.age}`;
   }
 
   build() {
@@ -62,7 +64,47 @@ export default struct NestedTypeSerialization {
       CaseDescriptor({
         desc: this.title
       });
+      CodePreviewer({
+        title: $r('app.string.object_structure'),
+        code: this.buildMyCode()
+      });
       LogContainer({ logString: this.logString });
-    }.attributeModifier(this.baseContainerStyles);
+    }
+    .attributeModifier(this.baseContainerStyles);
+  }
+
+  private buildMyCode(): string {
+    return 'groupModel: {\n' +
+      '    owner: {\n' +
+      '        gender: true,\n' +
+      '        age: 32,\n' +
+      '        name: "Team Leader",\n' +
+      '        money: 888_888_888n\n' +
+      '    },\n' +
+      '    group: [{\n' +
+      '        gender: true,\n' +
+      '        age: 28,\n' +
+      '        name: "Member 1",\n' +
+      '        money: 100_000n\n' +
+      '    },\n' +
+      '    {\n' +
+      '        gender: false,\n' +
+      '        age: 48,\n' +
+      '        name: "EliteMember 4",\n' +
+      '        money: 1_000_000_000n\n' +
+      '    }],\n' +
+      '    group2: [{\n' +
+      '        gender: true,\n' +
+      '        age: 28,\n' +
+      '        name: "Member 1",\n' +
+      '        money: 100_000n\n' +
+      '    },\n' +
+      '    {\n' +
+      '        gender: false,\n' +
+      '        age: 48,\n' +
+      '        name: "EliteMember 4",\n' +
+      '        money: 1_000_000_000n\n' +
+      '    }]\n' +
+      '}';
   }
 }

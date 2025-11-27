@@ -15,7 +15,7 @@
 
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
+import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { CoerceInputValuesModel } from 'sampleentry/ets/model/CoerceInputValuesModel';
 
 @HMRouter({ pageUrl: PageRouteConstants.UNION_TYPE_PAGE })
@@ -29,18 +29,25 @@ export default struct PolymorphicSerialization {
     this.buildLogString();
   }
 
-  buildLogString() {
+  private buildLogString(): void {
     const model = new CoerceInputValuesModel(29);
     model.cool = 10_000_000_000_000_100n;
-    const modelCoolBigintStr = TJSON.toString(model, CoerceInputValuesModel);
-    const modelCoolBigint = TJSON.fromString<CoerceInputValuesModel>(modelCoolBigintStr, CoerceInputValuesModel);
+
+    const encoded1 = TJSON.toString(model, CoerceInputValuesModel);
+    const decoded1 = TJSON.fromString<CoerceInputValuesModel>(encoded1, CoerceInputValuesModel);
+
     model.cool = false;
-    const modelCoolBoolStr = TJSON.toString(model, CoerceInputValuesModel);
-    const modelCoolBool = TJSON.fromString<CoerceInputValuesModel>(modelCoolBoolStr, CoerceInputValuesModel);
-    this.logString = `序列化, cool类型为bigint: \n${modelCoolBigintStr}\n` +
-      `反序列化, cool值为: \n${modelCoolBigint.cool}\n` +
-      `序列化, cool类型为bool: \n${modelCoolBoolStr}\n` +
-      `反序列化, cool值为: \n${modelCoolBool.cool}\n`;
+    const encoded2 = TJSON.toString(model, CoerceInputValuesModel);
+    const decoded2 = TJSON.fromString<CoerceInputValuesModel>(encoded2, CoerceInputValuesModel);
+
+    this.logString = `序列化(cool属性类型为bigint):\n` +
+      `${encoded1}\n\n` +
+      `反序列化, cool属性值为:\n` +
+      `${decoded1.cool}\n\n` +
+      `序列化(cool属性类型为bool):\n` +
+      `${encoded2}\n\n` +
+      `反序列化, cool属性值为:\n` +
+      `${decoded2.cool}`;
   }
 
   build() {
@@ -53,8 +60,29 @@ export default struct PolymorphicSerialization {
       CaseDescriptor({
         desc: this.title
       });
+      CodePreviewer({
+        title: $r('app.string.object_structure'),
+        code: this.buildMyCode()
+      });
       LogContainer({ logString: this.logString });
-    }.attributeModifier(this.baseContainerStyles);
+    }
+    .attributeModifier(this.baseContainerStyles);
+  }
 
+  private buildMyCode(): string {
+    return '// 对象1, cool属性类型为bigint\n' +
+      'model1: {\n' +
+      '    name: "default value",\n' +
+      '    age: 29,\n' +
+      '    habit: Habit.HAVE_FUN,\n' +
+      '    cool: 10_000_000_000_000_100n\n' +
+      '}\n\n' +
+      '// 对象2, cool属性类型为boolean\n' +
+      'model2: {\n' +
+      '    name: "default value",\n' +
+      '    age: 29,\n' +
+      '    habit: Habit.HAVE_FUN,\n' +
+      '    cool: false\n' +
+      '}';
   }
 }

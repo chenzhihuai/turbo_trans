@@ -25,7 +25,7 @@ SDK: API 12 Release及以上
 #### 使用 ohpm 安装
 
 ```shell
-# 安装序列化框架核心库
+ohpm install @hadss/turbo-trans-core
 ohpm install @hadss/turbo-trans-json
 ```
 
@@ -39,7 +39,7 @@ ohpm install @hadss/turbo-trans-json
 {
   "modelVersion": "6.0.0",
   "dependencies": {
-    "@hadss/turbo-trans-json-plugin": "^1.0.0"
+    "@hadss/turbo-trans-json-plugin": "^1.0.0-rc.1"
     // 使用npm仓版本号
   }
   // ...其余配置
@@ -178,7 +178,8 @@ export class Person {
 }
 ```
 
-使用该装饰器后，序列化时，JSON字符串中'user_age'的值会转换成age属性的值；反序列化时，age的属性会转成JSON字符串中'user_age'属性。
+使用该装饰器后，序列化时，JSON字符串中'user_age'的值会转换成age属性的值；反序列化时，age的属性会转成JSON字符串中'user_age'
+属性。
 
 #### @Required 必须验证的字段
 
@@ -226,7 +227,8 @@ export class Person {
 
 ## 贡献代码
 
-使用过程中发现任何问题都可以提 [Issue](https://gitcode.com/openharmony-sig/turbo_trans/issues)，当然，也非常欢迎发 [PullRequest](https://gitcode.com/openharmony-sig/turbo_trans/pulls) 共建。
+使用过程中发现任何问题都可以提 [Issue](https://gitcode.com/openharmony-sig/turbo_trans/issues)
+，当然，也非常欢迎发 [PullRequest](https://gitcode.com/openharmony-sig/turbo_trans/pulls) 共建。
 
 ## 开源协议
 

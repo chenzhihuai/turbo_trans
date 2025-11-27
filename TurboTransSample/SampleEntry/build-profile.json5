@@ -1,11 +1,6 @@
 {
   "apiType": "stageMode",
   "buildOption": {
-    "sourceOption": {
-      "workers": [
-        "./src/main/ets/workers/SendableWorker.ets"
-      ]
-    }
   },
   "buildOptionSet": [
     {

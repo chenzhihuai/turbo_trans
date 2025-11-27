@@ -14,40 +14,61 @@
  */
 
 import { HMRouter } from '@hadss/hmrouter';
-import { TJSON } from '@hadss/turbo-trans-json';
-import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { util } from '@kit.ArkTS';
+import { ITJSON, json } from '@hadss/turbo-trans-json';
+import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { Child } from 'sampleentry/ets/model/polymorphic/Child';
 import { Grandchild } from 'sampleentry/ets/model/polymorphic/Grandchild';
 import { Root } from 'sampleentry/ets/model/polymorphic/Root';
+import { serializersModule } from '@hadss/turbo-trans-core';
 
 @HMRouter({ pageUrl: PageRouteConstants.POLYMORPHIC_PAGE })
 @Component
 export default struct PolymorphicSerialization {
   private baseContainerStyles: BaseContainerStyles = new BaseContainerStyles();
   private title: string = '多态序列化';
+  private readonly tjson: ITJSON = this.buildTjson();
   @State logString: string = '';
+
+  private buildTjson(): ITJSON {
+    return json({
+      serializersModule: serializersModule(builder => {
+        builder.polymorphic(Root, Child);
+        builder.polymorphic(Child, Grandchild);
+      })
+    });
+  }
 
   aboutToAppear(): void {
     this.buildLogString();
   }
 
-  buildLogString() {
-    const data = this.getUIContext().getHostContext()?.resourceManager.getRawFileContentSync('child.json');
-    const decoder = util.TextDecoder.create('utf-8');
-    const fullText = decoder.decodeToString(data);
-    const child = TJSON.fromString<Child>(fullText, Child);
-    const childStr = TJSON.toString(child, Child);
+  private buildLogString(): void {
+    const root = new Root(true);
+    const child = new Child(false, 100);
+    const grandchild = new Grandchild(true, 200, 'Hello world!');
 
-    const grandchild = TJSON.fromString<Grandchild>(fullText, Grandchild);
-    const grandchildStr = TJSON.toString(grandchild, Grandchild);
+    const encodedRoot = this.tjson.toString(root, Root);
+    const encodedChild = this.tjson.toString(child, Root);
+    const encodedGrandchild = this.tjson.toString(grandchild, Root);
 
-    const root = TJSON.fromString<Root>(fullText, Root);
-    const rootStr = TJSON.toString(root, Root);
+    const decodedRoot = this.tjson.fromString<Root>(encodedRoot, Root);
+    const decodedChild = this.tjson.fromString<Root>(encodedChild, Root);
+    const decodedGrandchild = this.tjson.fromString<Root>(encodedGrandchild, Root);
 
-    this.logString = `反序列化成child对象,转换成字符串: \n${childStr}\n` +
-      `反序列化成grandChild对象，转换成字符串:: \n${grandchildStr}\n` +
-      `反序列化成root对象，转换成字符串:: \n${rootStr}\n`;
+    this.logString = `使用Root类型多态序列化:\n` +
+      `root:\n` +
+      `${encodedRoot}\n` +
+      `child:\n` +
+      `${encodedChild}\n` +
+      `grandchild:\n` +
+      `${encodedGrandchild}\n\n` +
+      `使用Root类型多态反序列化:\n` +
+      `root:\n` +
+      `${JSON.stringify(decodedRoot)}\n` +
+      `child:\n` +
+      `${JSON.stringify(decodedChild)}\n` +
+      `grandchild:\n` +
+      `${JSON.stringify(decodedGrandchild)}\n`;
   }
 
   build() {
@@ -60,7 +81,27 @@ export default struct PolymorphicSerialization {
       CaseDescriptor({
         desc: this.title
       });
+      CodePreviewer({
+        title: $r('app.string.object_structure'),
+        code: this.buildMyCode()
+      });
       LogContainer({ logString: this.logString });
-    }.attributeModifier(this.baseContainerStyles);
+    }
+    .attributeModifier(this.baseContainerStyles);
+  }
+
+  private buildMyCode(): string {
+    return 'root: {\n' +
+      '    rootProperty: true\n' +
+      '}\n' +
+      'child: {\n' +
+      '    rootProperty: false,\n' +
+      '    childProperty: 100\n' +
+      '}\n' +
+      'grandchild: {\n' +
+      '    rootProperty: true,\n' +
+      '    childProperty: 200,\n' +
+      '    grandchildProperty: "Hello world!"\n' +
+      '}';
   }
 }

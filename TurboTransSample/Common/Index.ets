@@ -23,6 +23,8 @@ export { SampleConstants } from './src/main/ets/constants/SampleConstants';
 
 export { CaseDescriptor } from './src/main/ets/components/CaseDescriptor';
 
+export { CodePreviewer } from './src/main/ets/components/CodePreviewer';
+
 export { Cell } from './src/main/ets/components/CellComponent';
 
 export { CellGroup } from './src/main/ets/components/CellGroupComponent';

@@ -15,7 +15,7 @@
 
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
-import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
+import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
 
 @HMRouter({ pageUrl: PageRouteConstants.ARRAY_MAP_SET_TYPE_PAGE })
 @Component
@@ -30,22 +30,31 @@ export default struct BasicSerialization {
 
   buildLogString() {
     // 数组序列化
-    const array: string[] = ['1', '2', '3'];
+    const array = ['1', '2', '3', '3'];
     const arrayVar = TJSON.toString(array, { classKey: 'Array', genericTypes: ['string'] });
+
     // map序列化
     const map = new Map<string, string>();
-    map.set('1', 'city');
+    map.set('1', 'country');
+    map.set('2', 'province');
+    map.set('3', 'city');
+    map.set('3', 'town');
     const mapVar = TJSON.toString(map, { classKey: 'Map', genericTypes: ['string', 'string'] });
+
     // set序列化
     const set = new Set<number>();
     set.add(123);
+    set.add(456);
+    set.add(789);
+    set.add(123);
     const setVar = TJSON.toString(set, { classKey: 'Set', genericTypes: ['number'] });
-    // 反序列化
-    const arrayObject = TJSON.fromString<string[]>(arrayVar, { classKey: 'Array', genericTypes: ['string'] });
-    const mapObject = TJSON.fromString<Map<string, string>>(mapVar,
-      { classKey: 'Map', genericTypes: ['string', 'string'] });
-    const setObject = TJSON.fromString<Set<number>>(setVar, { classKey: 'Set', genericTypes: ['number'] });
-    this.logString = `数组序列化: \n${arrayVar}\n` + `Map序列化: \n${mapVar}\n` + `Set序列化: \n${setVar}`;
+
+    this.logString = `数组序列化:\n` +
+      `${arrayVar}\n\n` +
+      `Map序列化:\n` +
+      `${mapVar}\n\n` +
+      `Set序列化:\n` +
+      `${setVar}`;
   }
 
   build() {
@@ -58,7 +67,26 @@ export default struct BasicSerialization {
       CaseDescriptor({
         desc: this.title
       });
+      CodePreviewer({
+        title: $r('app.string.object_creation'),
+        code: this.buildMyCode()
+      });
       LogContainer({ logString: this.logString });
-    }.attributeModifier(this.baseContainerStyles);
+    }
+    .attributeModifier(this.baseContainerStyles);
+  }
+
+  private buildMyCode(): string {
+    return 'const array = ["1", "2", "3", "3"];\n\n' +
+      'const map = new Map<string, string>();\n' +
+      'map.set("1", "country");\n' +
+      'map.set("2", "province");\n' +
+      'map.set("3", "city");\n' +
+      'map.set("3", "town");\n\n' +
+      'const set = new Set<number>();\n' +
+      'set.add(123);\n' +
+      'set.add(456);\n' +
+      'set.add(789);\n' +
+      'set.add(123);';
   }
 }

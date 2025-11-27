@@ -12,11 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Serializable } from '@hadss/turbo-trans-core';
+import { Serializable, SerialName } from '@hadss/turbo-trans-core';
 
 /**
  * @brief The polymorphic root class in the polymorphic example.
  */
+@SerialName({ name: 'Root' })
 @Serializable({ deserializationMode: 'performance' })
 export class Root {
   /**

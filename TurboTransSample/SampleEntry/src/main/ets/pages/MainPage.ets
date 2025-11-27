@@ -16,9 +16,8 @@
 import { HMLifecycleState, HMRouter, HMRouterMgr } from '@hadss/hmrouter';
 import { TabStateManager } from '../model/TabStateManager';
 import { TabBarConfig, TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstants';
-import BasicDemo from './BasicDemo';
+import JsonFunctionDemo from './JsonFunctionDemo';
 import { BaseContainerStyles, PageRouteConstants } from 'common';
-import AdvancedDemo from './AdvancedDemo';
 
 @HMRouter({ pageUrl: PageRouteConstants.MAIN_PAGE })
 @Component
@@ -71,9 +70,7 @@ export default struct MainPage {
     if (this.tabsLoaded[index]) {
       // 懒加载：仅在Tab被访问时才创建内容
       if (index === 0) {
-        BasicDemo();
-      } else if (index === 1) {
-        AdvancedDemo();
+        JsonFunctionDemo();
       }
     } else {
       // 占位符，显示加载状态
@@ -125,26 +122,6 @@ export default struct MainPage {
         }
         .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[0]))
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM]);
-
-        TabContent() {
-          Column() {
-            Text($r('app.string.main_title'))
-              .fontSize(24)
-              .fontWeight(FontWeight.Bold)
-              .align(Alignment.Bottom)
-              .padding({ left: 20, right: 20, bottom: 12 })
-              .height($r('app.string.title_height'))
-              .width('100%')
-              .backgroundColor($r('app.color.main_content_background'));
-
-            Column() {
-              this.TabContentBuilder(1);
-            }
-            .backgroundColor($r('app.color.main_content_background'))
-            .height('100%');
-          }.height('100%');
-        }
-        .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[1]));
       }
       .width('100%')
       .height('100%')

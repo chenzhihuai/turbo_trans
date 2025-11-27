@@ -16,31 +16,26 @@
 import { HMRouterMgr } from '@hadss/hmrouter';
 import { Cell, CellGroup, MainPageListItem } from 'common';
 import { TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstants';
-import { TcpServerClass } from '../common/NetworkConstants';
 
 @Component
-export default struct AdvancedDemo {
-  private highLevelUsePageList: MainPageListItem[] = TabsMenuConstants.HIGH_LEVEL_USE_PAGE_LIST;
-
-  aboutToAppear(): void {
-    TcpServerClass.getInstance().createListen()
-  }
+export default struct JsonFunctionDemo {
+  private serializationPageList: MainPageListItem[] = TabsMenuConstants.JSON_FUNCTION_DEMO_PAGE_LIST;
 
   build() {
     Column() {
-      CellGroup({ title: $r('app.string.high_level_use_scene') }) {
-        ForEach(this.highLevelUsePageList, (item: MainPageListItem, index: number) => {
+      CellGroup({ title: $r('app.string.json_usage_case_title') }) {
+        ForEach(this.serializationPageList, (item: MainPageListItem, index: number) => {
           Cell({
             title: item.title,
             description: item.description,
             isLink: true,
-            isLast: this.highLevelUsePageList.length - 1 === index,
+            isLast: this.serializationPageList.length - 1 === index,
             click: () => {
-              HMRouterMgr.pushAsync(item.pathInfo, item.callback);
+              HMRouterMgr.pushAsync({ pageUrl: item.pathInfo.pageUrl, param: item.pathInfo.param }, item.callback);
             }
-          })
+          });
         }, (_item: MainPageListItem, index: number) => index.toString());
-      }
+      };
     }
     .backgroundColor($r('app.color.main_content_background'));
   }

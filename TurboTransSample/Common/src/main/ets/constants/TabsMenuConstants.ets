@@ -14,9 +14,8 @@
  */
 
 // import { MainPageListItem } from 'ui_components';
-import { PageRouteConstants } from '../constants/PageRouteConstants';
 import { MainPageListItem } from '../components/interface/Interface';
-
+import { PageRouteConstants } from '../constants/PageRouteConstants';
 
 export interface TabBarConfig {
   index: number;
@@ -29,30 +28,24 @@ export class TabsMenuConstants {
   static readonly MAIN_PAGE_TABS: Array<TabBarConfig> = [
     {
       index: 0,
-      title: $r('app.string.basic_demo'),
+      title: $r('app.string.json_function_demo'),
       iconSelected: $r('sys.symbol.doc_plaintext_fill'),
       iconNormal: $r('sys.symbol.doc_plaintext')
-    },
-    {
-      index: 1,
-      title: $r('app.string.tab_advanced_demo'),
-      iconSelected: $r('sys.symbol.arrow_right_folder_fill'),
-      iconNormal: $r('sys.symbol.arrow_right_folder_circle'),
     }
   ];
-  // ========== 基础使用 ==========
-  static SERIALIZATION_PAGE_LIST: MainPageListItem[] = [
+  // ========== JSON功能演示 ==========
+  static JSON_FUNCTION_DEMO_PAGE_LIST: MainPageListItem[] = [
     {
-      title: $r('app.string.basic_type_serialization'),
-      pathInfo: { pageUrl: PageRouteConstants.BASIC_TYPE_PAGE }
-    },
-    {
-      title: $r('app.string.use_annotation_serialization'),
-      pathInfo: { pageUrl: PageRouteConstants.USE_ANNOTATION_PAGE }
+      title: $r('app.string.primitive_type_serialization'),
+      pathInfo: { pageUrl: PageRouteConstants.PRIMITIVE_TYPE_PAGE }
     },
     {
       title: $r('app.string.entity_class_serialization'),
       pathInfo: { pageUrl: PageRouteConstants.ENTITY_CLASS_PAGE }
+    },
+    {
+      title: $r('app.string.use_annotation_serialization'),
+      pathInfo: { pageUrl: PageRouteConstants.USE_ANNOTATION_PAGE }
     },
     {
       title: $r('app.string.nested_type_serialization'),
@@ -73,30 +66,6 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.union_type_serialization'),
       pathInfo: { pageUrl: PageRouteConstants.UNION_TYPE_PAGE }
-    }
-  ];
-  // ========== 高阶使用 ==========
-  static HIGH_LEVEL_USE_PAGE_LIST: MainPageListItem[] = [
-
-    {
-      title: $r('app.string.with_sendable_serialization'),
-      pathInfo: { pageUrl: PageRouteConstants.WITH_SENDABLE_PAGE }
-    },
-    {
-      title: $r('app.string.cooperate_with_state_variable_v2'),
-      pathInfo: { pageUrl: PageRouteConstants.COOPERATE_WITH_STATE_VARIABLE_V2_PAGE }
-    },
-    {
-      title: $r('app.string.network_data_interaction_case'),
-      pathInfo: { pageUrl: PageRouteConstants.NETWORK_DATA_INTERACTION_PAGE }
-    },
-    {
-      title: $r('app.string.comprehensive_use_case'),
-      pathInfo: { pageUrl: PageRouteConstants.COMPREHENSIVE_USE_PAGE }
-    },
-    {
-      title: $r('app.string.custom_serializer'),
-      pathInfo: { pageUrl: PageRouteConstants.CUSTOM_SERIALIZER_PAGE }
     },
     {
       title: $r('app.string.stream_data_decode'),

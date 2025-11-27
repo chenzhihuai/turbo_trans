@@ -12,8 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { TabsMenuConstants } from "common/src/main/ets/constants/TabsMenuConstants";
-
+import { TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstants';
 
 /**
  * Tab栈状态接口
@@ -108,7 +107,7 @@ export class TabStateManager {
    * @returns 根页面URL
    */
   public getTabRootPage(tabIndex: number): ResourceStr {
-    return TabsMenuConstants.MAIN_PAGE_TABS[tabIndex].title || $r('app.string.basic_demo')
+    return TabsMenuConstants.MAIN_PAGE_TABS[tabIndex].title || $r('app.string.json_function_demo');
   }
 
   /**
@@ -118,9 +117,7 @@ export class TabStateManager {
    */
   public isTabRootPage(pageUrl: ResourceStr): boolean {
     const rootPages = [
-      $r('app.string.tab_basic_demo'),
-      $r('app.string.tab_integrated_demo'),
-      $r('app.string.tab_advanced_demo'),
+      $r('app.string.json_function_demo'),
     ];
     return rootPages.includes(pageUrl as Resource);
   }
