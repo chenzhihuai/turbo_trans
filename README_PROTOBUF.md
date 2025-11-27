@@ -16,6 +16,10 @@ TurboTrans 作为高性能序列化解决方案，为开发者提供了功能完
 
 SDK: API 12 Release及以上
 
+## TurboTransProtobufPlugin手动编译
+
+`TurboTransProtobufPlugin`插件是基于`protoc`插件封装，基于C++编写的，如果你需要运行项目，请参考[手动构建指南](docs/TurboTransProtobufPluginBuild.md)
+
 ## 快速开始
 
 ### 1. 安装依赖
