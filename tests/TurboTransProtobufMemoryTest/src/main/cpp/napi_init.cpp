@@ -25,27 +25,32 @@ using namespace std;
 const uint64_t RANDOM_SEED = 123456;
 const int LONG_STRING_LENGTH = 1000;
 const int LONG_BYTES_LENGTH = 1024;
+const int NUM_1 = 1;
+const int NUM_2 = 2;
+const int NUM_3 = 3;
+const int NUM_5 = 5;
+const int NUM_6 = 6;
+const int NUM_255 = 255;
 
 class RandomGenerator {
-private:
-    mt19937_64 rng;
+
 
 public:
     RandomGenerator(uint64_t seed) : rng(seed) {}
 
-    uint32_t rand_uint32(uint32_t max = UINT32_MAX)
+    uint32_t randUint32(uint32_t max = UINT32_MAX)
     {
         uniform_int_distribution<uint32_t> dist(0, max);
         return dist(rng);
     }
 
-    uint64_t rand_uint64(uint64_t max = UINT64_MAX)
+    uint64_t randUint64(uint64_t max = UINT64_MAX)
     {
         uniform_int_distribution<uint64_t> dist(0, max);
         return dist(rng);
     }
 
-    bool rand_bool() { return rand_uint32(1) == 1; }
+    bool randBool() { return randUint32(1) == 1; }
 
     string rand_string(size_t length)
     {
@@ -53,151 +58,155 @@ public:
         string res;
         res.reserve(length);
         for (size_t i = 0; i < length; ++i) {
-            res += chars[rand_uint32(chars.size() - 1)];
+            res += chars[randUint32(chars.size() - 1)];
         }
         return res;
     }
 
-    string rand_bytes(size_t length)
+    string randBytes(size_t length)
     {
         string res;
         res.resize(length);
         for (size_t i = 0; i < length; ++i) {
-            res[i] = static_cast<char>(rand_uint32(255));
+            res[i] = static_cast<char>(randUint32(NUM_255));
         }
         return res;
     }
 
-    int rand_count(int min, int max)
+    int randCount(int min, int max)
     {
-        if (min > max) swap(min, max);
-        return min + rand_uint32(max - min);
+        if (min > max) {
+            swap(min, max);
+        }
+        return min + randUint32(max - min);
     }
+private:
+    mt19937_64 rng;
 };
 
-com::example::FSource generateFSource(RandomGenerator& rng)
+com::example::FSource GenerateFSource(RandomGenerator& rng)
 {
     com::example::FSource msg;
-    msg.set_a(rng.rand_uint32());
-    msg.set_b(rng.rand_uint64());
+    msg.set_a(rng.randUint32());
+    msg.set_b(rng.randUint64());
     return msg;
 }
 
-com::example::SInfo generateSInfo(RandomGenerator& rng)
+com::example::SInfo GenerateSInfo(RandomGenerator& rng)
 {
     com::example::SInfo msg;
-    msg.set_a(rng.rand_uint32());
-    msg.set_b(rng.rand_uint32());
-    msg.set_c(rng.rand_uint64());
+    msg.set_a(rng.randUint32());
+    msg.set_b(rng.randUint32());
+    msg.set_c(rng.randUint64());
     msg.set_d(rng.rand_string(LONG_STRING_LENGTH));
-    msg.set_e(rng.rand_uint64());
+    msg.set_e(rng.randUint64());
     msg.set_f(rng.rand_string(LONG_STRING_LENGTH));
     return msg;
 }
 
-com::example::TStatus generateTStatus(RandomGenerator& rng)
+com::example::TStatus GenerateTStatus(RandomGenerator& rng)
 {
     com::example::TStatus msg;
-    msg.set_a(rng.rand_uint32());
-    msg.set_b(rng.rand_uint32());
+    msg.set_a(rng.randUint32());
+    msg.set_b(rng.randUint32());
     return msg;
 }
 
-com::example::LId generateLId(RandomGenerator& rng)
+com::example::LId GenerateLId(RandomGenerator& rng)
 {
     com::example::LId msg;
-    msg.set_a(rng.rand_uint64());
-    msg.set_b(rng.rand_uint64());
-    msg.set_c(rng.rand_uint64());
-    msg.set_d(rng.rand_uint32());
-    msg.set_e(rng.rand_uint64());
+    msg.set_a(rng.randUint64());
+    msg.set_b(rng.randUint64());
+    msg.set_c(rng.randUint64());
+    msg.set_d(rng.randUint32());
+    msg.set_e(rng.randUint64());
     return msg;
 }
 
-com::example::TInfo generateTInfo(RandomGenerator& rng)
+com::example::TInfo GenerateTInfo(RandomGenerator& rng)
 {
     com::example::TInfo msg;
-    msg.set_a(rng.rand_uint32());
-    msg.set_b(rng.rand_bytes(LONG_BYTES_LENGTH));
-    msg.set_c(rng.rand_bytes(LONG_BYTES_LENGTH));
-    msg.set_f(rng.rand_uint64());
-    msg.set_g(rng.rand_uint32());
-    msg.set_h(rng.rand_bytes(LONG_BYTES_LENGTH));
-    msg.set_i(rng.rand_bytes(LONG_BYTES_LENGTH));
-    msg.set_k(rng.rand_uint32());
-    msg.set_l(rng.rand_bool());
-    *msg.mutable_m() = generateTStatus(rng);
-    *msg.mutable_n() = generateSInfo(rng);
-    *msg.mutable_o() = generateFSource(rng);
+    msg.set_a(rng.randUint32());
+    msg.set_b(rng.randBytes(LONG_BYTES_LENGTH));
+    msg.set_c(rng.randBytes(LONG_BYTES_LENGTH));
+    msg.set_f(rng.randUint64());
+    msg.set_g(rng.randUint32());
+    msg.set_h(rng.randBytes(LONG_BYTES_LENGTH));
+    msg.set_i(rng.randBytes(LONG_BYTES_LENGTH));
+    msg.set_k(rng.randUint32());
+    msg.set_l(rng.randBool());
+    *msg.mutable_m() = GenerateTStatus(rng);
+    *msg.mutable_n() = GenerateSInfo(rng);
+    *msg.mutable_o() = GenerateFSource(rng);
 
-    int bytes_count = rng.rand_count(1, 5);
+    int bytes_count = rng.randCount(NUM_1, NUM_5);
     for (int i = 0; i < bytes_count; ++i) {
-        msg.add_d(rng.rand_bytes(LONG_BYTES_LENGTH));
+        msg.add_d(rng.randBytes(LONG_BYTES_LENGTH));
     }
 
-    int lid_count = rng.rand_count(1, 3);
+    int lid_count = rng.randCount(NUM_1, NUM_3);
     for (int i = 0; i < lid_count; ++i) {
-        *msg.add_j() = generateLId(rng);
+        *msg.add_j() = GenerateLId(rng);
     }
 
     return msg;
 }
 
-com::example::TList generateTList(RandomGenerator& rng)
+com::example::TList GenerateTList(RandomGenerator& rng)
 {
     com::example::TList msg;
     // TInfo数量：随机2-6个
-    int tinfo_count = rng.rand_count(2, 6);
-    for (int i = 0; i < tinfo_count; ++i) {
-        *msg.add_items() = generateTInfo(rng);
+    int tinfoCount = rng.randCount(NUM_2, NUM_6);
+    for (int i = 0; i < tinfoCount; ++i) {
+        *msg.add_items() = GenerateTInfo(rng);
     }
     return msg;
 }
 
-com::example::Info generateInfo(RandomGenerator& rng)
+com::example::Info GenerateInfo(RandomGenerator& rng)
 {
     com::example::Info msg;
-    msg.set_a(rng.rand_uint64());
-    msg.set_b(rng.rand_uint64());
-    msg.set_c(rng.rand_uint64());
-    msg.set_d(rng.rand_uint32());
-    msg.set_e(rng.rand_uint32());
-    msg.set_f(rng.rand_uint32());
-    msg.set_g(rng.rand_uint64());
-    msg.set_h(rng.rand_uint32());
-    *msg.mutable_i() = generateTInfo(rng);
-    msg.set_j(rng.rand_uint64());
-    *msg.mutable_k() = generateTList(rng);
-    msg.set_l(rng.rand_uint64());
-    msg.set_m(rng.rand_uint32());
-    msg.set_n(rng.rand_uint32());
-    msg.set_o(rng.rand_uint64());
+    msg.set_a(rng.randUint64());
+    msg.set_b(rng.randUint64());
+    msg.set_c(rng.randUint64());
+    msg.set_d(rng.randUint32());
+    msg.set_e(rng.randUint32());
+    msg.set_f(rng.randUint32());
+    msg.set_g(rng.randUint64());
+    msg.set_h(rng.randUint32());
+    *msg.mutable_i() = GenerateTInfo(rng);
+    msg.set_j(rng.randUint64());
+    *msg.mutable_k() = GenerateTList(rng);
+    msg.set_l(rng.randUint64());
+    msg.set_m(rng.randUint32());
+    msg.set_n(rng.randUint32());
+    msg.set_o(rng.randUint64());
     return msg;
 }
 
-com::example::InfoList generateInfoList(int size, RandomGenerator& rng)
+com::example::InfoList GenerateInfoList(int size, RandomGenerator& rng)
 {
     com::example::InfoList msg;
     for (int i = 0; i < size; ++i) {
-        *msg.add_a() = generateInfo(rng);
+        *msg.add_a() = GenerateInfo(rng);
     }
     return msg;
 }
 
-com::example::Resp generateResp(int infoListSize, RandomGenerator& rng)
+com::example::Resp GenerateResp(int infoListSize, RandomGenerator& rng)
 {
     com::example::Resp msg;
-    msg.set_a(static_cast<int32_t>(rng.rand_uint32()));
-    msg.set_b(static_cast<int32_t>(rng.rand_uint32()));
-    msg.set_c(rng.rand_uint64());
-    *msg.mutable_d() = generateInfoList(infoListSize, rng);
+    msg.set_a(static_cast<int32_t>(rng.randUint32()));
+    msg.set_b(static_cast<int32_t>(rng.randUint32()));
+    msg.set_c(rng.randUint64());
+    *msg.mutable_d() = GenerateInfoList(infoListSize, rng);
     return msg;
 }
 
 static napi_value GetDataByLength(napi_env env, napi_callback_info info)
 {
     size_t argc = 2;
-    napi_value args[2] = {};
+    napi_value args[NUM_2] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     napi_valuetype type;
@@ -217,17 +226,17 @@ static napi_value GetDataByLength(napi_env env, napi_callback_info info)
         return nullptr;
     }
     RandomGenerator rng(seed);
-    com::example::Resp resp = generateResp(count, rng);
+    com::example::Resp resp = GenerateResp(count, rng);
     size_t size = resp.ByteSizeLong();
-    void* arr_buf_ptr = nullptr;
-    napi_value array_buffer = nullptr;
-    napi_create_arraybuffer(env, size, &arr_buf_ptr, &array_buffer);
+    void* arrBufPtr = nullptr;
+    napi_value arrayBuffer = nullptr;
+    napi_create_arraybuffer(env, size, &arrBufPtr, &arrayBuffer);
 
-    if (!resp.SerializeToArray(static_cast<char*>(arr_buf_ptr), size)) {
+    if (!resp.SerializeToArray(static_cast<char*>(arrBufPtr), size)) {
         throw std::runtime_error("Failed to serialize data set");
     }
 
-    return array_buffer;
+    return arrayBuffer;
 }
 
 EXTERN_C_START

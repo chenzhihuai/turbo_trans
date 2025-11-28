@@ -336,40 +336,40 @@ export default function BinaryFileProtobufTest() {
       arktsSimple.repeated_uint32 = [9, 4294967295];
 
       arktsSimple.singular_uint64 = 10n;
-      arktsSimple.optional_uint64 = 11n;
-      arktsSimple.repeated_uint64 = [12n, 9007199254740991n];
+      arktsSimple.optional_uint64 = 100n;
+      arktsSimple.repeated_uint64 = [200n, 9007199254740991n];
 
-      arktsSimple.singular_sint32 = 13;
-      arktsSimple.optional_sint32 = 14;
-      arktsSimple.repeated_sint32 = [15, 2147483647];
+      arktsSimple.singular_sint32 = 300;
+      arktsSimple.optional_sint32 = 400;
+      arktsSimple.repeated_sint32 = [500, 2147483647];
 
-      arktsSimple.singular_sint64 = 16n;
-      arktsSimple.optional_sint64 = 17n;
-      arktsSimple.repeated_sint64 = [18n, 9007199254740991n];
+      arktsSimple.singular_sint64 = 600n;
+      arktsSimple.optional_sint64 = 700n;
+      arktsSimple.repeated_sint64 = [800n, 9007199254740991n];
 
-      arktsSimple.singular_fixed32 = 19;
-      arktsSimple.optional_fixed32 = 20;
-      arktsSimple.repeated_fixed32 = [21];
+      arktsSimple.singular_fixed32 = 900;
+      arktsSimple.optional_fixed32 = 1000;
+      arktsSimple.repeated_fixed32 = [1024];
 
-      arktsSimple.singular_fixed64 = 22n;
-      arktsSimple.optional_fixed64 = 23n;
-      arktsSimple.repeated_fixed64 = [24n];
+      arktsSimple.singular_fixed64 = 1n;
+      arktsSimple.optional_fixed64 = 2n;
+      arktsSimple.repeated_fixed64 = [3n];
 
-      arktsSimple.singular_sfixed32 = 25;
-      arktsSimple.optional_sfixed32 = 26;
-      arktsSimple.repeated_sfixed32 = [27];
+      arktsSimple.singular_sfixed32 = 4;
+      arktsSimple.optional_sfixed32 = 5;
+      arktsSimple.repeated_sfixed32 = [6];
 
-      arktsSimple.singular_sfixed64 = 28n;
-      arktsSimple.optional_sfixed64 = 29n;
-      arktsSimple.repeated_sfixed64 = [30n];
+      arktsSimple.singular_sfixed64 = 7n;
+      arktsSimple.optional_sfixed64 = 8n;
+      arktsSimple.repeated_sfixed64 = [9n];
 
-      arktsSimple.singular_float = 31;
-      arktsSimple.optional_float = 32;
-      arktsSimple.repeated_float = [33, 3.141592];
+      arktsSimple.singular_float = 10;
+      arktsSimple.optional_float = 100;
+      arktsSimple.repeated_float = [200, 3.141592];
 
-      arktsSimple.singular_double = 34;
-      arktsSimple.optional_double = 35;
-      arktsSimple.repeated_double = [36, 2.718281];
+      arktsSimple.singular_double = 300;
+      arktsSimple.optional_double = 400;
+      arktsSimple.repeated_double = [500, 2.718281];
 
       arktsSimple.singular_bool = true;
       arktsSimple.optional_bool = true;

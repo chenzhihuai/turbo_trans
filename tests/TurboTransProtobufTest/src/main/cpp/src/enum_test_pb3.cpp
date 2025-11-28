@@ -20,7 +20,6 @@ napi_value turbo_trans::protobuf_cpp::GetEnumTestPb3EncodeRes(napi_env env, napi
 {
     enum_test_pb3 original;
 
-    // 设置枚举字段
     original.set_singular_integer_enum(ENUM_TEST_PB3_ACTIVE);
     original.set_optional_integer_enum(ENUM_TEST_PB3_INACTIVE);
     original.add_repeated_integer_enum(ENUM_TEST_PB3_UNKNOWN);

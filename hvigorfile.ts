@@ -19,11 +19,11 @@ export default {
       }
     }),
     turboTransProtobufPlugin({
-      saveDir: 'src/generated/ArkTS',
-      ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline'],
-      sendable: false,
+      saveDir: 'src/main/ets/protobuf',
+      ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline','TurboTransProtobufCommon'],
+      sendable: true,
       debug:false,
-      scanDir: ['protofile', 'src/main'],
+      scanDir: ['protofile'],
     }),
     appPlugin({ ignoreModuleNames: ['TurboTransCore', 'TurboTransJSON', 'PerformanceBaseline'] }),
     // 目前quick-transformer的插件和HMRouter的插件存在冲突, 暂时的处理方案是保留quick-transformer生成的代码, 并移除其插件

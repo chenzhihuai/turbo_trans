@@ -18,100 +18,107 @@
 
 const long long VALUE_64 = 9007199254740991;
 
+void GenerateSimpleTestPb3Encode(simple_test_pb3 *original)
+{
+    original->set_singular_sfixed64(NUM_7);
+    original->set_optional_sfixed64(NUM_8);
+    original->add_repeated_sfixed64(NUM_9);
+
+    // float
+    const float repeatedFloat = 3.141592f;
+    original->set_singular_float(NUM_10);
+    original->set_optional_float(NUM_100);
+    original->add_repeated_float(NUM_200);
+    original->add_repeated_float(repeatedFloat);
+
+    // double
+    const double repeatedDouble = 2.718281;
+    original->set_singular_double(NUM_300);
+    original->set_optional_double(NUM_400);
+    original->add_repeated_double(NUM_500);
+    original->add_repeated_double(repeatedDouble);
+
+    // bool
+    original->set_singular_bool(true);
+    original->set_optional_bool(true);
+    original->add_repeated_bool(true);
+    original->add_repeated_bool(false);
+
+    // string
+    original->set_singular_string("40");
+    original->set_optional_string("41");
+    original->add_repeated_string("42");
+    original->add_repeated_string("hello");
+
+    // bytes
+    original->set_singular_bytes("43");
+    original->set_optional_bytes("44");
+    original->add_repeated_bytes("45");
+    original->add_repeated_bytes("\x65\x66\x67");
+}
+
 napi_value turbo_trans::protobuf_cpp::GetSimpleTestPb3EncodeRes(napi_env env, napi_callback_info info)
 {
     simple_test_pb3 original;
 
     // int32
-    original.set_singular_int32(1);
-    original.set_optional_int32(2);
-    original.add_repeated_int32(3);
-    original.add_repeated_int32(2147483647);
+    const int32_t repeatedInt32 = 2147483647;
+    original.set_singular_int32(NUM_1);
+    original.set_optional_int32(NUM_2);
+    original.add_repeated_int32(NUM_3);
+    original.add_repeated_int32(repeatedInt32);
 
     // int64
-    original.set_singular_int64(4);
-    original.set_optional_int64(5);
-    original.add_repeated_int64(6);
+    original.set_singular_int64(NUM_4);
+    original.set_optional_int64(NUM_5);
+    original.add_repeated_int64(NUM_6);
     original.add_repeated_int64(VALUE_64);
 
     // uint32
-    original.set_singular_uint32(7);
-    original.set_optional_uint32(8);
-    original.add_repeated_uint32(9);
-    original.add_repeated_uint32(4294967295);
+    const uint32_t repeatedUInt32 = 4294967295;
+    original.set_singular_uint32(NUM_7);
+    original.set_optional_uint32(NUM_8);
+    original.add_repeated_uint32(NUM_9);
+    original.add_repeated_uint32(repeatedUInt32);
 
     // uint64
-    original.set_singular_uint64(10);
-    original.set_optional_uint64(11);
-    original.add_repeated_uint64(12);
+    original.set_singular_uint64(NUM_10);
+    original.set_optional_uint64(NUM_100);
+    original.add_repeated_uint64(NUM_200);
     original.add_repeated_uint64(VALUE_64);
 
     // sint32
-    original.set_singular_sint32(13);
-    original.set_optional_sint32(14);
-    original.add_repeated_sint32(15);
-    original.add_repeated_sint32(2147483647);
+    const int32_t repeatedSInt32 = 2147483647;
+    original.set_singular_sint32(NUM_300);
+    original.set_optional_sint32(NUM_400);
+    original.add_repeated_sint32(NUM_500);
+    original.add_repeated_sint32(repeatedSInt32);
 
     // sint64
-    original.set_singular_sint64(16);
-    original.set_optional_sint64(17);
-    original.add_repeated_sint64(18);
+    original.set_singular_sint64(NUM_600);
+    original.set_optional_sint64(NUM_700);
+    original.add_repeated_sint64(NUM_800);
     original.add_repeated_sint64(VALUE_64);
 
     // fixed32
-    original.set_singular_fixed32(19);
-    original.set_optional_fixed32(20);
-    original.add_repeated_fixed32(21);
+    original.set_singular_fixed32(NUM_900);
+    original.set_optional_fixed32(NUM_1000);
+    original.add_repeated_fixed32(NUM_1024);
     // 删除多余的重复项
 
     // fixed64
-    original.set_singular_fixed64(22);
-    original.set_optional_fixed64(23);
-    original.add_repeated_fixed64(24);
+    original.set_singular_fixed64(NUM_1);
+    original.set_optional_fixed64(NUM_2);
+    original.add_repeated_fixed64(NUM_3);
     // 删除多余的重复项
 
     // sfixed32
-    original.set_singular_sfixed32(25);
-    original.set_optional_sfixed32(26);
-    original.add_repeated_sfixed32(27);
+    original.set_singular_sfixed32(NUM_4);
+    original.set_optional_sfixed32(NUM_5);
+    original.add_repeated_sfixed32(NUM_6);
     // 删除多余的重复项
 
-    // sfixed64
-    original.set_singular_sfixed64(28);
-    original.set_optional_sfixed64(29);
-    original.add_repeated_sfixed64(30);
-    // 删除多余的重复项
-
-    // float
-    original.set_singular_float(31);
-    original.set_optional_float(32);
-    original.add_repeated_float(33);
-    original.add_repeated_float(3.141592f);
-
-    // double
-    original.set_singular_double(34);
-    original.set_optional_double(35);
-    original.add_repeated_double(36);
-    original.add_repeated_double(2.718281);
-
-    // bool
-    original.set_singular_bool(true);
-    original.set_optional_bool(true);
-    original.add_repeated_bool(true);
-    original.add_repeated_bool(false);
-
-    // string
-    original.set_singular_string("40");
-    original.set_optional_string("41");
-    original.add_repeated_string("42");
-    original.add_repeated_string("hello");
-
-    // bytes
-    original.set_singular_bytes("43");
-    original.set_optional_bytes("44");
-    original.add_repeated_bytes("45");
-    original.add_repeated_bytes("\x65\x66\x67");
-
+    GenerateSimpleTestPb3Encode(&original);
     return turbo_trans::protobuf_cpp::EncodeUtil(env, &original);
 }
 

@@ -45,21 +45,21 @@ export default function BinaryFileProtobufTest() {
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
       // This API supports only one parameter: preset action function.
-    })
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
-    })
+    });
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
-    })
+    });
     afterAll(() => {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
-    })
+    });
 
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('SimplePb2ReadBinaryAndDeserializeTest', 0, () => {
@@ -73,7 +73,7 @@ export default function BinaryFileProtobufTest() {
 
       try {
         const object = arkts_simple_test_pb2.decode(fileData);
-        if(object !== undefined){
+        if (object !== undefined) {
           deserializedSimple = object;
         } else {
           throw Error("Error: simple decode return undefined");
@@ -204,15 +204,19 @@ export default function BinaryFileProtobufTest() {
       // 8. 比较 fixed64 类型字段
       console.log('开始比较 fixed64 类型字段...');
       if (typeof deserializedSimple.singular_fixed64 === 'number') {
-        expect(deserializedSimple.singular_fixed64.toString()).assertEqual(expectedSimple['singular_fixed64'].toString());
+        expect(deserializedSimple.singular_fixed64.toString())
+          .assertEqual(expectedSimple['singular_fixed64'].toString());
       } else if (typeof deserializedSimple.singular_fixed64 === 'bigint') {
-        expect(deserializedSimple.singular_fixed64.toString()).assertEqual(expectedSimple['singular_fixed64'].toString());
+        expect(deserializedSimple.singular_fixed64.toString())
+          .assertEqual(expectedSimple['singular_fixed64'].toString());
       }
 
       if (typeof deserializedSimple.optional_fixed64 === 'number') {
-        expect(deserializedSimple.optional_fixed64.toString()).assertEqual(expectedSimple['optional_fixed64'].toString());
+        expect(deserializedSimple.optional_fixed64.toString())
+          .assertEqual(expectedSimple['optional_fixed64'].toString());
       } else if (typeof deserializedSimple.optional_fixed64 === 'bigint') {
-        expect(deserializedSimple.optional_fixed64.toString()).assertEqual(expectedSimple['optional_fixed64'].toString());
+        expect(deserializedSimple.optional_fixed64.toString())
+          .assertEqual(expectedSimple['optional_fixed64'].toString());
       }
 
       const deserializedRepeatedFixed64 = deserializedSimple.repeated_fixed64 as (number | bigint)[];
@@ -237,15 +241,19 @@ export default function BinaryFileProtobufTest() {
       // 10. 比较 sfixed64 类型字段
       console.log('开始比较 sfixed64 类型字段...');
       if (typeof deserializedSimple.singular_sfixed64 === 'number') {
-        expect(deserializedSimple.singular_sfixed64.toString()).assertEqual(expectedSimple['singular_sfixed64'].toString());
+        expect(deserializedSimple.singular_sfixed64.toString())
+          .assertEqual(expectedSimple['singular_sfixed64'].toString());
       } else if (typeof deserializedSimple.singular_sfixed64 === 'bigint') {
-        expect(deserializedSimple.singular_sfixed64.toString()).assertEqual(expectedSimple['singular_sfixed64'].toString());
+        expect(deserializedSimple.singular_sfixed64.toString())
+          .assertEqual(expectedSimple['singular_sfixed64'].toString());
       }
 
       if (typeof deserializedSimple.optional_sfixed64 === 'number') {
-        expect(deserializedSimple.optional_sfixed64.toString()).assertEqual(expectedSimple['optional_sfixed64'].toString());
+        expect(deserializedSimple.optional_sfixed64.toString())
+          .assertEqual(expectedSimple['optional_sfixed64'].toString());
       } else if (typeof deserializedSimple.optional_sfixed64 === 'bigint') {
-        expect(deserializedSimple.optional_sfixed64.toString()).assertEqual(expectedSimple['optional_sfixed64'].toString());
+        expect(deserializedSimple.optional_sfixed64.toString())
+          .assertEqual(expectedSimple['optional_sfixed64'].toString());
       }
 
       const deserializedRepeatedSfixed64 = deserializedSimple.repeated_sfixed64 as (number | bigint)[];
@@ -257,8 +265,10 @@ export default function BinaryFileProtobufTest() {
 
       // 11. 比较 float 类型字段
       console.log('开始比较 float 类型字段...');
-      expect(Math.abs((deserializedSimple.singular_float) - (expectedSimple['singular_float'])) < 0.0001).assertEqual(true);
-      expect(Math.abs((deserializedSimple.optional_float) - (expectedSimple['optional_float'])) < 0.0001).assertEqual(true);
+      expect(Math.abs((deserializedSimple.singular_float) - (expectedSimple['singular_float'])) < 0.0001)
+        .assertEqual(true);
+      expect(Math.abs((deserializedSimple.optional_float) - (expectedSimple['optional_float'])) < 0.0001)
+        .assertEqual(true);
 
       const deserializedRepeatedFloat = deserializedSimple.repeated_float as number[];
       const expectedRepeatedFloat = expectedSimple['repeated_float'] as number[];
@@ -269,8 +279,10 @@ export default function BinaryFileProtobufTest() {
 
       // 12. 比较 double 类型字段
       console.log('开始比较 double 类型字段...');
-      expect(Math.abs((deserializedSimple.singular_double) - (expectedSimple['singular_double'])) < 0.000001).assertEqual(true);
-      expect(Math.abs((deserializedSimple.optional_double) - (expectedSimple['optional_double'])) < 0.000001).assertEqual(true);
+      expect(Math.abs((deserializedSimple.singular_double) - (expectedSimple['singular_double'])) < 0.000001)
+        .assertEqual(true);
+      expect(Math.abs((deserializedSimple.optional_double) - (expectedSimple['optional_double'])) < 0.000001)
+        .assertEqual(true);
 
       const deserializedRepeatedDouble = deserializedSimple.repeated_double as number[];
       const expectedRepeatedDouble = expectedSimple['repeated_double'] as number[];
@@ -305,7 +317,7 @@ export default function BinaryFileProtobufTest() {
 
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
-    })
+    });
 
     // 功能2：根据给定数据进行序列化到二进制文件
     it('SimplePb2SerializeToBinaryTest', 0, () => {
@@ -315,6 +327,7 @@ export default function BinaryFileProtobufTest() {
 
       // arkts序列化
       let arktsSimple = new arkts_simple_test_pb2();
+
       arktsSimple.singular_int32 = 1;
       arktsSimple.optional_int32 = 2;
       arktsSimple.repeated_int32 = [3, 2147483647];
@@ -328,40 +341,40 @@ export default function BinaryFileProtobufTest() {
       arktsSimple.repeated_uint32 = [9, 4294967295];
 
       arktsSimple.singular_uint64 = 10n;
-      arktsSimple.optional_uint64 = 11n;
-      arktsSimple.repeated_uint64 = [12n, 9007199254740991n];
+      arktsSimple.optional_uint64 = 100n;
+      arktsSimple.repeated_uint64 = [200n, 9007199254740991n];
 
-      arktsSimple.singular_sint32 = 13;
-      arktsSimple.optional_sint32 = 14;
-      arktsSimple.repeated_sint32 = [15, 2147483647];
+      arktsSimple.singular_sint32 = 300;
+      arktsSimple.optional_sint32 = 400;
+      arktsSimple.repeated_sint32 = [500, 2147483647];
 
-      arktsSimple.singular_sint64 = 16n;
-      arktsSimple.optional_sint64 = 17n;
-      arktsSimple.repeated_sint64 = [18n, 9007199254740991n];
+      arktsSimple.singular_sint64 = 600n;
+      arktsSimple.optional_sint64 = 700n;
+      arktsSimple.repeated_sint64 = [800n, 9007199254740991n];
 
-      arktsSimple.singular_fixed32 = 19;
-      arktsSimple.optional_fixed32 = 20;
-      arktsSimple.repeated_fixed32 = [21];
+      arktsSimple.singular_fixed32 = 900;
+      arktsSimple.optional_fixed32 = 1000;
+      arktsSimple.repeated_fixed32 = [1024];
 
-      arktsSimple.singular_fixed64 = 22n;
-      arktsSimple.optional_fixed64 = 23n;
-      arktsSimple.repeated_fixed64 = [24n];
+      arktsSimple.singular_fixed64 = 1n;
+      arktsSimple.optional_fixed64 = 2n;
+      arktsSimple.repeated_fixed64 = [3n];
 
-      arktsSimple.singular_sfixed32 = 25;
-      arktsSimple.optional_sfixed32 = 26;
-      arktsSimple.repeated_sfixed32 = [27];
+      arktsSimple.singular_sfixed32 = 4;
+      arktsSimple.optional_sfixed32 = 5;
+      arktsSimple.repeated_sfixed32 = [6];
 
-      arktsSimple.singular_sfixed64 = 28n;
-      arktsSimple.optional_sfixed64 = 29n;
-      arktsSimple.repeated_sfixed64 = [30n];
+      arktsSimple.singular_sfixed64 = 7n;
+      arktsSimple.optional_sfixed64 = 8n;
+      arktsSimple.repeated_sfixed64 = [9n];
 
-      arktsSimple.singular_float = 31;
-      arktsSimple.optional_float = 32;
-      arktsSimple.repeated_float = [33, 3.141592];
+      arktsSimple.singular_float = 10;
+      arktsSimple.optional_float = 100;
+      arktsSimple.repeated_float = [200, 3.141592];
 
-      arktsSimple.singular_double = 34;
-      arktsSimple.optional_double = 35;
-      arktsSimple.repeated_double = [36, 2.718281];
+      arktsSimple.singular_double = 300;
+      arktsSimple.optional_double = 400;
+      arktsSimple.repeated_double = [500, 2.718281];
 
       arktsSimple.singular_bool = true;
       arktsSimple.optional_bool = true;
@@ -375,7 +388,7 @@ export default function BinaryFileProtobufTest() {
       arktsSimple.optional_bytes = new Uint8Array([0x34, 0x34]); // "44"
       arktsSimple.repeated_bytes = [
         new Uint8Array([0x34, 0x35]), // "45"
-        new Uint8Array([0x65, 0x66, 0x67]) // "efg"
+        new Uint8Array([0x65, 0x66, 0x67])// "efg"
       ];
 
       console.log('测试数据创建完成');
@@ -383,7 +396,7 @@ export default function BinaryFileProtobufTest() {
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
         const data = arkts_simple_test_pb2.encode(arktsSimple);
-        if(data !== undefined){
+        if (data !== undefined) {
           arktsSerializedData = data;
         } else {
           throw Error("Error: simple encode return undefined");
@@ -395,15 +408,18 @@ export default function BinaryFileProtobufTest() {
       }
 
       // 比较16进制
-      expect(getHexString(new Uint8Array(cppSerializedData))).assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
+      expect(getHexString(new Uint8Array(cppSerializedData)))
+        .assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
 
       // 比较10进制
-      expect(getDecimalString(new Uint8Array(cppSerializedData))).assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
+      expect(getDecimalString(new Uint8Array(cppSerializedData)))
+        .assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
 
       // 比较校验和
-      expect(validateUint8Array(new Uint8Array(cppSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
+      expect(validateUint8Array(new Uint8Array(cppSerializedData)))
+        .assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
 
 
-    })
-  })
+    });
+  });
 }

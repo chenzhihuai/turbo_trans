@@ -20,16 +20,16 @@
 
 napi_value turbo_trans::protobuf_cpp::EncodeUtil(napi_env env, google::protobuf::Message *msg)
 {
-    size_t serialized_size = msg->ByteSizeLong();
-    void *arr_buf_ptr = nullptr;
+    size_t serializedSize = msg->ByteSizeLong();
+    void *arrBufPtr = nullptr;
     napi_value arraybuffer = nullptr;
-    napi_create_arraybuffer(env, serialized_size, &arr_buf_ptr, &arraybuffer);
+    napi_create_arraybuffer(env, serializedSize, &arrBufPtr, &arraybuffer);
 
-    bool serialize_status = msg->SerializeToArray(static_cast<char *>(arr_buf_ptr), serialized_size);
-    if (!serialize_status) {
+    bool serializeStatus = msg->SerializeToArray(static_cast<char *>(arrBufPtr), serializedSize);
+    if (!serializeStatus) {
         return nullptr;
     }
-    if (arr_buf_ptr != nullptr) {
+    if (arrBufPtr != nullptr) {
         return arraybuffer;
     } else {
         return nullptr;
@@ -47,12 +47,12 @@ napi_value turbo_trans::protobuf_cpp::DecodeUtil(napi_env env, napi_callback_inf
     if (type != napi_object) {
         napi_throw_error(env, nullptr, "param must be an object");
     }
-    void *data_ptr = nullptr;
-    size_t data_length = 0;
-    napi_get_arraybuffer_info(env, args[0], &data_ptr, &data_length);
+    void *dataPtr = nullptr;
+    size_t dataLength = 0;
+    napi_get_arraybuffer_info(env, args[0], &dataPtr, &dataLength);
 
     napi_value res;
-    if (!original->ParseFromArray(data_ptr, data_length)) {
+    if (!original->ParseFromArray(dataPtr, dataLength)) {
         std::string error = original->InitializationErrorString();
         if (!error.empty()) {
             napi_create_string_utf8(env, error.c_str(), NAPI_AUTO_LENGTH, &res);
@@ -64,10 +64,10 @@ napi_value turbo_trans::protobuf_cpp::DecodeUtil(napi_env env, napi_callback_inf
     options.preserve_proto_field_names = true;
     options.always_print_enums_as_ints = true;
 
-    std::string json_str;
-    google::protobuf::util::MessageToJsonString(*original, &json_str, options);
+    std::string jsonStr;
+    google::protobuf::util::MessageToJsonString(*original, &jsonStr, options);
 
-    napi_create_string_utf8(env, json_str.c_str(), NAPI_AUTO_LENGTH, &res);
+    napi_create_string_utf8(env, jsonStr.c_str(), NAPI_AUTO_LENGTH, &res);
     return res;
 }
 napi_value turbo_trans::protobuf_cpp::GetRepeatedTestPb3EncodeRes(napi_env env, napi_callback_info info)

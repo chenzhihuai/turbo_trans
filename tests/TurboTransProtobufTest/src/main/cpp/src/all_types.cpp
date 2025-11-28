@@ -26,41 +26,39 @@ const std::string LOWERCASE_POOL = "abcdefghijklmnopqrstuvwxyz";
 const std::string UPPERCASE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 class ProtoDataGenerator {
-private:
-    std::mt19937_64 rng;
-
 public:
-    ProtoDataGenerator(uint64_t seed = turbo_trans::protobuf_cpp::FIXED_SEED) : rng(seed) {}
+    explicit ProtoDataGenerator(uint64_t seed = turbo_trans::protobuf_cpp::FIXED_SEED) : rng(seed) {}
 
-    std::string generateRandomBytes(size_t min_len, size_t max_len)
+    std::string GenerateRandomBytes(size_t minLen, size_t maxLen)
     {
-        std::uniform_int_distribution<size_t> len_dist(min_len, max_len);
-        size_t len = len_dist(rng);
+        std::uniform_int_distribution<size_t> lenDist(minLen, maxLen);
+        size_t len = lenDist(rng);
 
-        std::uniform_int_distribution<uint8_t> byte_dist(0, 255);
+        const int byteDistMax = 255;
+        std::uniform_int_distribution<uint8_t> byteDist(0, byteDistMax);
         std::string bytes;
         bytes.reserve(len);
         for (size_t i = 0; i < len; ++i) {
-            bytes.push_back(static_cast<char>(byte_dist(rng)));
+            bytes.push_back(static_cast<char>(byteDist(rng)));
         }
         return bytes;
     }
 
-    std::string generateRandomString(const std::string &char_pool, size_t min_len, size_t max_len)
+    std::string GenerateRandomString(const std::string &charPool, size_t minLen, size_t maxLen)
     {
-        std::uniform_int_distribution<size_t> len_dist(min_len, max_len);
-        size_t len = len_dist(rng);
+        std::uniform_int_distribution<size_t> lenDist(minLen, maxLen);
+        size_t len = lenDist(rng);
 
-        std::uniform_int_distribution<size_t> char_dist(0, char_pool.size() - 1);
+        std::uniform_int_distribution<size_t> charDist(0, charPool.size() - 1);
         std::string str;
         str.reserve(len);
         for (size_t i = 0; i < len; ++i) {
-            str.push_back(char_pool[char_dist(rng)]);
+            str.push_back(charPool[charDist(rng)]);
         }
         return str;
     }
 
-    proto_perf_test::NestedInfo generateNestedInfo()
+    proto_perf_test::NestedInfo GenerateNestedInfo()
     {
         proto_perf_test::NestedInfo nested;
 
@@ -91,25 +89,45 @@ public:
         std::uniform_real_distribution<double> double_dist(-1e20, 1e20);
         nested.set_nested_double(double_dist(rng));
 
-        std::bernoulli_distribution bool_dist(0.5);
-        nested.set_nested_bool(bool_dist(rng));
+        const double boolDistValue = 0.5;
+        std::bernoulli_distribution boolDist(boolDistValue);
+        nested.set_nested_bool(boolDist(rng));
 
-        nested.set_nested_string(generateRandomString(CHAR_POOL, 1, 100));
-        nested.set_nested_bytes(generateRandomBytes(1, 1024));
+        nested.set_nested_string(GenerateRandomString(CHAR_POOL, NUM_1, NUM_100));
+        nested.set_nested_bytes(GenerateRandomBytes(NUM_1, NUM_1024));
 
-        std::uniform_int_distribution<int> enum_dist(0, 3);
-        nested.set_nested_enum(static_cast<proto_perf_test::DataType>(enum_dist(rng)));
+        std::uniform_int_distribution<int> enumDist(0, NUM_3);
+        nested.set_nested_enum(static_cast<proto_perf_test::DataType>(enumDist(rng)));
 
-        std::uniform_int_distribution<int> rep_count_dist(1, 10);
-        int rep_count = rep_count_dist(rng);
-        for (int i = 0; i < rep_count; ++i) {
+        std::uniform_int_distribution<int> repCountDist(NUM_1, NUM_10);
+        int repCount = repCountDist(rng);
+        for (int i = 0; i < repCount; ++i) {
             nested.add_nested_repeated_int32(int32_dist(rng));
         }
 
         return nested;
     }
+    
+    void GenerateTopLevelMessageMap(proto_perf_test::TopLevelMessage &msg)
+    {
+        std::uniform_int_distribution<int> mapIntKeyDist(-NUM_1000, NUM_1000);
+        std::uniform_int_distribution<int> mapIntCountDist(NUM_1, NUM_10);
+        int mapIntCount = mapIntCountDist(rng);
+        for (int i = 0; i < mapIntCount; ++i) {
+            int key = mapIntKeyDist(rng);
+            std::string value = GenerateRandomString(UPPERCASE_POOL, NUM_1, NUM_10);
+            (*msg.mutable_map_int_str())[key] = value;
+        }
 
-    proto_perf_test::TopLevelMessage generateTopLevelMessage()
+        std::uniform_int_distribution<int> mapStrCountDist(NUM_1, NUM_5);
+        int mapStrCount = mapStrCountDist(rng);
+        for (int i = 0; i < mapStrCount; ++i) {
+            std::string key = GenerateRandomString(LOWERCASE_POOL, NUM_3, NUM_10);
+            (*msg.mutable_map_str_nested())[key] = GenerateNestedInfo();
+        }
+    }
+
+    proto_perf_test::TopLevelMessage GenerateTopLevelMessage()
     {
         proto_perf_test::TopLevelMessage msg;
 
@@ -140,94 +158,72 @@ public:
         std::uniform_real_distribution<double> double_dist(-1e20, 1e20);
         msg.set_double_val(double_dist(rng));
 
-        std::bernoulli_distribution bool_dist(0.5);
-        msg.set_bool_val(bool_dist(rng));
+        const double boolDistValue = 0.5;
+        std::bernoulli_distribution boolDist(boolDistValue);
+        msg.set_bool_val(boolDist(rng));
 
-        msg.set_string_val(generateRandomString(CHAR_POOL, 1, 200));
-        msg.set_bytes_val(generateRandomBytes(1, 2048));
+        msg.set_string_val(GenerateRandomString(CHAR_POOL, NUM_1, NUM_100));
+        msg.set_bytes_val(GenerateRandomBytes(NUM_1, NUM_1024));
 
-        std::uniform_int_distribution<int> enum_dist(0, 3);
+        std::uniform_int_distribution<int> enum_dist(NUM_1, NUM_3);
         msg.set_enum_val(static_cast<proto_perf_test::DataType>(enum_dist(rng)));
 
-        *msg.mutable_nested_info() = generateNestedInfo();
+        *msg.mutable_nested_info() = GenerateNestedInfo();
 
-        std::uniform_int_distribution<int> str_count_dist(1, 50);
-        int str_count = str_count_dist(rng);
-        for (int i = 0; i < str_count; ++i) {
-            msg.add_repeated_string(generateRandomString(LOWERCASE_POOL, 1, 50));
+        std::uniform_int_distribution<int> strCountDist(NUM_1, NUM_100);
+        int strCount = strCountDist(rng);
+        for (int i = 0; i < strCount; ++i) {
+            msg.add_repeated_string(GenerateRandomString(LOWERCASE_POOL, NUM_1, NUM_100));
         }
 
-        std::uniform_int_distribution<int> double_count_dist(1, 15);
-        int double_count = double_count_dist(rng);
-        for (int i = 0; i < double_count; ++i) {
+        std::uniform_int_distribution<int> doubleCountDist(NUM_1, NUM_10);
+        int doubleCount = doubleCountDist(rng);
+        for (int i = 0; i < doubleCount; ++i) {
             msg.add_repeated_double(double_dist(rng));
         }
 
-        std::uniform_int_distribution<int> nested_count_dist(1, 10);
-        int nested_count = nested_count_dist(rng);
-        for (int i = 0; i < nested_count; ++i) {
-            *msg.add_repeated_nested() = generateNestedInfo();
+        std::uniform_int_distribution<int> nestedCountDist(NUM_1, NUM_10);
+        int nestedCount = nestedCountDist(rng);
+        for (int i = 0; i < nestedCount; ++i) {
+            *msg.add_repeated_nested() = GenerateNestedInfo();
         }
-
-        std::uniform_int_distribution<int> map_int_key_dist(-1000, 1000);
-        std::uniform_int_distribution<int> map_int_count_dist(1, 10);
-        int map_int_count = map_int_count_dist(rng);
-        for (int i = 0; i < map_int_count; ++i) {
-            int key = map_int_key_dist(rng);
-            std::string value = generateRandomString(UPPERCASE_POOL, 1, 30);
-            (*msg.mutable_map_int_str())[key] = value;
-        }
-
-        std::uniform_int_distribution<int> map_str_count_dist(1, 5);
-        int map_str_count = map_str_count_dist(rng);
-        for (int i = 0; i < map_str_count; ++i) {
-            std::string key = generateRandomString(LOWERCASE_POOL, 3, 10);
-            (*msg.mutable_map_str_nested())[key] = generateNestedInfo();
-        }
-
+        GenerateTopLevelMessageMap(msg);
         return msg;
     }
 
     /**
      * 生成指定数量条目的二进制protobuf数据
      * @param env
-     * @param item_count 条目数量（10、1000、10000等）
+     * @param itemCount 条目数量（10、1000、10000等）
      * @return 序列化后的二进制数据（std::string存储）
      */
-    napi_value generateDataSetByCount(napi_env env, size_t item_count)
+    napi_value GenerateDataSetByCount(napi_env env, size_t itemCount)
     {
-        if (item_count == 0) {
+        if (itemCount == 0) {
             throw std::invalid_argument("Item count must be greater than 0");
         }
 
         proto_perf_test::DataSet data_set;
-        for (size_t i = 0; i < item_count; ++i) {
-            *data_set.add_items() = generateTopLevelMessage();
+        for (size_t i = 0; i < itemCount; ++i) {
+            *data_set.add_items() = GenerateTopLevelMessage();
         }
 
         size_t size = data_set.ByteSizeLong();
-        void *arr_buf_ptr = nullptr;
-        napi_value array_buffer = nullptr;
-        napi_create_arraybuffer(env, size, &arr_buf_ptr, &array_buffer);
+        void *arrBufPtr = nullptr;
+        napi_value arrayBuffer = nullptr;
+        napi_create_arraybuffer(env, size, &arrBufPtr, &arrayBuffer);
 
-        if (!data_set.SerializeToArray(static_cast<char *>(arr_buf_ptr), size)) {
+        if (!data_set.SerializeToArray(static_cast<char *>(arrBufPtr), size)) {
             throw std::runtime_error("Failed to serialize data set");
         }
 
-        return array_buffer;
+        return arrayBuffer;
     }
+private:
+    std::mt19937_64 rng;
 };
 
 class RandomGenerator {
-private:
-    std::mt19937 rng;
-    std::uniform_int_distribution<int> int_dist;
-    std::uniform_int_distribution<uint32_t> uint32_dist;
-    std::uniform_int_distribution<uint64_t> uint64_dist;
-    std::uniform_real_distribution<float> float_dist;
-    std::uniform_real_distribution<double> double_dist;
-    std::uniform_int_distribution<int> enum_dist;  // 用于DataType枚举
-
 public:
     explicit RandomGenerator(uint32_t seed) : rng(seed)
     {
@@ -240,29 +236,31 @@ public:
     }
 
     // 生成随机字符串（固定长度）
-    std::string random_string(size_t length)
+    std::string RandomString(size_t length)
     {
+        const int asc94 = 94;
+        const int asc32 = 32;
         std::string s;
         s.reserve(length);
         for (size_t i = 0; i < length; ++i) {
-            s += static_cast<char>(rng() % 94 + 32);  // 可打印ASCII字符
+            s += static_cast<char>(rng() % asc94 + asc32);
         }
         return s;
     }
 
-    // 生成随机字节数组（固定长度）
-    std::string random_bytes(size_t length)
+    std::string RandomBytes(size_t length)
     {
+        const int asc256 = 256;
         std::string s;
         s.reserve(length);
         for (size_t i = 0; i < length; ++i) {
-            s += static_cast<char>(rng() % 256);  // 随机字节
+            s += static_cast<char>(rng() % asc256);
         }
         return s;
     }
 
     // 生成随机NestedInfo
-    proto_perf_test::NestedInfo generate_nested_info()
+    proto_perf_test::NestedInfo GenerateNestedInfo()
     {
         proto_perf_test::NestedInfo info;
         info.set_nested_int32(int_dist(rng));
@@ -277,9 +275,9 @@ public:
         info.set_nested_sfixed64(int_dist(rng));
         info.set_nested_float(float_dist(rng));
         info.set_nested_double(double_dist(rng));
-        info.set_nested_bool(rng() % 2 == 0);
-        info.set_nested_string(random_string(32));  // 固定32字节字符串
-        info.set_nested_bytes(random_bytes(16));    // 固定16字节bytes
+        info.set_nested_bool(rng() % NUM_2 == 0);
+        info.set_nested_string(RandomString(NUM_50));
+        info.set_nested_bytes(RandomBytes(NUM_50));
         info.set_nested_enum(static_cast<proto_perf_test::DataType>(enum_dist(rng)));
 
         // 添加重复字段（固定5个元素）
@@ -290,7 +288,7 @@ public:
     }
 
     // 生成随机TopLevelMessage
-    proto_perf_test::TopLevelMessage generate_top_level()
+    proto_perf_test::TopLevelMessage GenerateTopLevel()
     {
         proto_perf_test::TopLevelMessage msg;
         // 基础字段
@@ -306,80 +304,51 @@ public:
         msg.set_sfixed64_val(int_dist(rng));
         msg.set_float_val(float_dist(rng));
         msg.set_double_val(double_dist(rng));
-        msg.set_bool_val(rng() % 2 == 0);
-        msg.set_string_val(random_string(64));  // 固定64字节字符串
-        msg.set_bytes_val(random_bytes(32));    // 固定32字节bytes
+        msg.set_bool_val(rng() % NUM_2 == 0);
+        msg.set_string_val(RandomString(NUM_50));  // 固定64字节字符串
+        msg.set_bytes_val(RandomBytes(NUM_50));    // 固定32字节bytes
         msg.set_enum_val(static_cast<proto_perf_test::DataType>(enum_dist(rng)));
 
-        // 嵌套消息
-        *msg.mutable_nested_info() = generate_nested_info();
+        *msg.mutable_nested_info() = GenerateNestedInfo();
 
-        // 重复字符串（固定8个元素，每个32字节）
-        for (int i = 0; i < 8; ++i) {
-            msg.add_repeated_string(random_string(32));
+        for (int i = 0; i < NUM_8; ++i) {
+            msg.add_repeated_string(RandomString(NUM_50));
         }
 
-        // 重复double（固定10个元素）
-        for (int i = 0; i < 10; ++i) {
+        for (int i = 0; i < NUM_10; ++i) {
             msg.add_repeated_double(double_dist(rng));
         }
 
-        // 重复嵌套消息（固定3个元素）
-        for (int i = 0; i < 3; ++i) {
-            *msg.add_repeated_nested() = generate_nested_info();
+        for (int i = 0; i < NUM_3; ++i) {
+            *msg.add_repeated_nested() = GenerateNestedInfo();
         }
 
-        // map字段（固定5个键值对）
-        for (int i = 0; i < 5; ++i) {
-            msg.mutable_map_int_str()->insert({i, random_string(16)});
+        for (int i = 0; i < NUM_5; ++i) {
+            msg.mutable_map_int_str()->insert({i, RandomString(16)});
         }
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < NUM_5; ++i) {
             std::string key = "key_" + std::to_string(i);
-            msg.mutable_map_str_nested()->operator[](key) = generate_nested_info();
+            msg.mutable_map_str_nested()->operator[](key) = GenerateNestedInfo();
         }
 
         return msg;
     }
+
+private:
+    std::mt19937 rng;
+    std::uniform_int_distribution<int> int_dist;
+    std::uniform_int_distribution<uint32_t> uint32_dist;
+    std::uniform_int_distribution<uint64_t> uint64_dist;
+    std::uniform_real_distribution<float> float_dist;
+    std::uniform_real_distribution<double> double_dist;
+    std::uniform_int_distribution<int> enum_dist;  // 用于DataType枚举
 };
 
-int main(int argc, char *argv[])
-{
-    GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-    uint32_t seed = 12345;
-
-    const size_t target_size = 50 * 1024 * 1024;
-    RandomGenerator generator(seed);
-    proto_perf_test::DataSet data_set;
-
-    size_t current_size = 0;
-    int count = 0;
-
-    while (current_size < target_size) {
-        proto_perf_test::TopLevelMessage *msg = data_set.add_items();
-        *msg = generator.generate_top_level();
-
-        current_size = data_set.ByteSizeLong();
-        count++;
-
-        if (count % 100 == 0) {
-            std::cout << "已添加 " << count << " 个消息，当前大小: " << current_size / (1024 * 1024) << "M"
-                      << std::endl;
-        }
-
-        if (current_size > target_size * 1.1) {
-            data_set.mutable_items()->RemoveLast();
-            current_size = data_set.ByteSizeLong();
-            break;
-        }
-        return 0;
-    }
-}
 
 napi_value turbo_trans::protobuf_cpp::GenerateAllTypesBySize(napi_env env, napi_callback_info info)
 {
-    size_t argc = 2;
-    napi_value args[2] = {};
+    size_t argc = NUM_2;
+    napi_value args[NUM_2] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     napi_valuetype type;
@@ -409,11 +378,12 @@ napi_value turbo_trans::protobuf_cpp::GenerateAllTypesBySize(napi_env env, napi_
 
     while (current_size < target_size) {
         proto_perf_test::TopLevelMessage *msg = data_set.add_items();
-        *msg = generator.generate_top_level();
+        *msg = generator.GenerateTopLevel();
 
         current_size = data_set.ByteSizeLong();
         count++;
-        if (current_size > target_size * 1.1) {
+        const double maxSize = 1.1;
+        if (current_size > target_size * maxSize) {
             data_set.mutable_items()->RemoveLast();
             current_size = data_set.ByteSizeLong();
             break;
@@ -433,8 +403,8 @@ napi_value turbo_trans::protobuf_cpp::GenerateAllTypesBySize(napi_env env, napi_
 
 napi_value turbo_trans::protobuf_cpp::GetAllTypesByCount(napi_env env, napi_callback_info info)
 {
-    size_t argc = 2;
-    napi_value args[2] = {};
+    size_t argc = NUM_2;
+    napi_value args[NUM_2] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
     napi_valuetype type;
@@ -456,5 +426,5 @@ napi_value turbo_trans::protobuf_cpp::GetAllTypesByCount(napi_env env, napi_call
         return nullptr;
     }
     ProtoDataGenerator generator(seed);
-    return generator.generateDataSetByCount(env, count);
+    return generator.GenerateDataSetByCount(env, count);
 }

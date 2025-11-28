@@ -18,7 +18,6 @@ import { BaseContainerStyles, CaseDescriptor, LogContainer, NavBar, PageRouteCon
 import { getAllTypesBySize } from 'libprotobufsample.so';
 import { camelCaseAndNoSendable_all_types } from '@hadss/turbotransprotobufcommon';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
-import { compareUint8Array } from '../utils/util';
 import hiTraceMeter from '@ohos.hiTraceMeter';
 import { DataSizeConstants } from '../constants/Constants';
 

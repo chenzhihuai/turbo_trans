@@ -15,11 +15,40 @@
 
 #ifndef TURBO_TRANS_PROTOBUF_H
 #define TURBO_TRANS_PROTOBUF_H
+#include "addressbook.pb.h"
 #include "google/protobuf/message.h"
 #include "napi/native_api.h"
 namespace turbo_trans {
 namespace protobuf_cpp {
 const uint64_t FIXED_SEED = 42;
+
+#define NUM_0 0
+#define NUM_1 1
+#define NUM_2 2
+#define NUM_3 3
+#define NUM_4 4
+#define NUM_5 5
+#define NUM_6 6
+#define NUM_7 7
+#define NUM_8 8
+#define NUM_9 9
+#define NUM_10 10
+#define NUM_50 50
+#define NUM_100 100
+#define NUM_200 200
+#define NUM_300 300
+#define NUM_400 400
+#define NUM_500 500
+#define NUM_600 600
+#define NUM_700 700
+#define NUM_800 800
+#define NUM_900 900
+#define NUM_1000 1000
+#define NUM_1024 1024
+
+const std::string CHAR_POOL = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const std::string LOWERCASE_POOL = "abcdefghijklmnopqrstuvwxyz";
+const std::string UPPERCASE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 napi_value EncodeUtil(napi_env env, google::protobuf::Message *original);
 
