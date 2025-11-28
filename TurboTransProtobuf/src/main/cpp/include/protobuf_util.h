@@ -25,6 +25,17 @@
 namespace turbo_trans {
 namespace protobuf_util {
 
+struct MessageContext {
+    napi_env env;
+    const google::protobuf::Message *msg;
+    const google::protobuf::Descriptor *desc;
+    int32_t fieldCount;
+    std::string typeUrl;
+    bool sendableFlag;
+    std::vector<napi_value> valueVec;
+    std::vector<std::string> valueKeyVec;
+};
+
 /**
  * 转换类
  */
@@ -104,6 +115,21 @@ private:
 
     ConverterSingleton(const ConverterSingleton &) = delete;
     ConverterSingleton &operator=(const ConverterSingleton &) = delete;
+    
+    bool MessageToJsGetAliasName(MessageContext& context, int32_t index, std::string& aliasName);
+    bool MessageToJsInitContext(napi_env env, const google::protobuf::Message *msg, MessageContext& context);
+    bool CreateArrayInfo(MessageContext& context,
+                         int32_t index, 
+                         const google::protobuf::FieldDescriptor *field,
+                         int32_t& fieldCout);
+    void MessageToJsObjectHandle(MessageContext& context, napi_value *value);
+    const google::protobuf::FieldDescriptor* JsToMessageGetFieldData(MessageContext& context,
+                                                                     uint32_t index,
+                                                                     napi_value aliasNames,
+                                                                     std::string& aliasNameStr);
+    bool JsToMessageRepeated(MessageContext& context, google::protobuf::Message *msg,
+                             const google::protobuf::FieldDescriptor *field,
+                             napi_value aliasName, JsToMessageFunction& func);
     
     // key=>Type ,value 转换方法
     std::map<google::protobuf::internal::FieldDescriptorLite::Type, JsToMessageFunction> js_to_message_function_map;

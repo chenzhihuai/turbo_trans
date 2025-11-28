@@ -61,9 +61,6 @@ napi_status GetUInt32(napi_env env, napi_value arg, uint32_t *value);
 napi_status GetUInt64(napi_env env, napi_value arg, uint64_t *value);
 napi_status GetBool(napi_env env, napi_value arg, bool *value);
 napi_status GetStringUtf8(napi_env env, napi_value arg, std::string *value);
-napi_status GetUint8Array(napi_env env, napi_value arg, size_t *length, void **data, napi_value *arraybuffer,
-                          size_t *byte_offset);
-napi_status GetArrayBuffer(napi_env env, napi_value arg, void **data, size_t *buffer_size);
 bool CheckObject(napi_env env, napi_value arg);
 }  // namespace napi_util
 }  // namespace turbo_trans

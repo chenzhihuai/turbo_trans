@@ -212,7 +212,6 @@ napi_value Decode(napi_env env, napi_callback_info info)
     napi_value args[2] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
-    napi_value binVal = args[0];
     std::string message_name_str;
     napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[1], &message_name_str);
     if (status != napi_ok) {
@@ -231,7 +230,7 @@ napi_value Decode(napi_env env, napi_callback_info info)
 
     void* buffer = nullptr;
     size_t buffer_size = 0;
-    status = turbo_trans::napi_util::GetArrayBuffer(env, binVal, &buffer, &buffer_size);
+    status = napi_get_arraybuffer_info(env, args[0], &buffer, &buffer_size);
     if (status != napi_ok) {
         pb_error::PBErrorHandle(env, status, "cannot get array buffer");
         return res;

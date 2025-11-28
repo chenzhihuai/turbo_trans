@@ -59,6 +59,10 @@ static napi_status GetNapiStringValue(napi_env env, napi_value napiValue, upb_Ar
     napi_status status = napi_get_value_string_utf8(env, napiValue, nullptr, 0, &size);
     char* data = static_cast<char*>(upb_Arena_Malloc(arena, size + 1));
     status = napi_get_value_string_utf8(env, napiValue, data, size + 1, &size);
+    if (status != napi_ok) {
+        pb_error::PBErrorHandle(env, status);
+        return status;
+    }
     res->data = data;
     res->size = size;
     return status;
@@ -137,9 +141,19 @@ static napi_status GetNapiBooleanValue(napi_env env, napi_value napiValue, bool*
 static napi_status GetNapiUint8ArrayValue(napi_env env, napi_value napiValue, upb_StringView* res)
 {
     size_t length;
-    void* data;
-    size_t byteOffset;
-    napi_status status = turbo_trans::napi_util::GetUint8Array(env, napiValue, &length, &data, nullptr, &byteOffset);
+    void* data = nullptr;
+    size_t byteOffset = 0;
+    napi_typedarray_type arrayType;
+    napi_status status = napi_get_typedarray_info(env, napiValue, &arrayType, &length, &data, nullptr, &byteOffset);
+    if (status != napi_ok) {
+        pb_error::PBErrorHandle(env, status, "napi get typedarray error.");
+        return status;
+    }
+    if (arrayType != napi_uint8_array) {
+        pb_error::PBErrorHandle(env, napi_string_expected, "Type is not uint8array type.");
+        return status;
+    }
+
     res->data = reinterpret_cast<const char*>(data);
     res->size = length;
     return status;
@@ -718,7 +732,41 @@ static void CreateSendableUint8ArrayFromBytes(napi_env env, upb_StringView val, 
 }
 
 /**
- * 通用的字段转换函数，将Protobuf字段值转换为JavaScript值。
+ * S64的字段转换函数，将Protobuf字段值转换为napi_value值。
+ * @param env
+ * @param val
+ * @return
+ */
+static napi_value HandleFieldToJsS64(napi_env env, upb_MessageValue& val)
+{
+    napi_value jsVal = nullptr;
+    if (val.int64_val >= numberMinValue && val.int64_val <= numberMaxValue) {
+        napi_create_int64(env, val.int64_val, &jsVal);
+    } else {
+        napi_create_bigint_int64(env, val.int64_val, &jsVal);
+    }
+    return jsVal;
+}
+
+/**
+ * U64的字段转换函数，将Protobuf字段值转换为napi_value值。
+ * @param env
+ * @param val
+ * @return
+ */
+static napi_value HandleFieldToJsU64(napi_env env, upb_MessageValue& val)
+{
+    napi_value jsVal = nullptr;
+    if (val.uint64_val <= protobuf_upb_convert::numberMaxValue) {
+        napi_create_int64(env, static_cast<int64_t>(val.uint64_val), &jsVal);
+    } else {
+        napi_create_bigint_uint64(env, val.uint64_val, &jsVal);
+    }
+    return jsVal;
+}
+
+/**
+ * 通用的字段转换函数，将Protobuf字段值转换为napi_value值。
  * @param env
  * @param val
  * @param type
@@ -745,11 +793,7 @@ static napi_value HandleFieldToJs(napi_env env, upb_MessageValue val, upb_FieldT
         case kUpb_FieldType_SFixed64:
         case kUpb_FieldType_SInt64:
         case kUpb_FieldType_Int64:
-            if (val.int64_val >= numberMinValue && val.int64_val <= numberMaxValue) {
-                napi_create_int64(env, val.int64_val, &jsVal);
-            } else {
-                napi_create_bigint_int64(env, val.int64_val, &jsVal);
-            }
+            jsVal = HandleFieldToJsS64(env, val);
             break;
         case kUpb_FieldType_Fixed32:
         case kUpb_FieldType_UInt32:
@@ -757,11 +801,7 @@ static napi_value HandleFieldToJs(napi_env env, upb_MessageValue val, upb_FieldT
             break;
         case kUpb_FieldType_Fixed64:
         case kUpb_FieldType_UInt64:
-            if (val.uint64_val <= protobuf_upb_convert::numberMaxValue) {
-                napi_create_int64(env, static_cast<int64_t>(val.uint64_val), &jsVal);
-            } else {
-                napi_create_bigint_uint64(env, val.uint64_val, &jsVal);
-            }
+            jsVal = HandleFieldToJsU64(env, val);
             break;
         case kUpb_FieldType_Enum:
             napi_create_int32(env, val.int32_val, &jsVal);

@@ -193,50 +193,6 @@ napi_status GetStringUtf8(napi_env env, napi_value arg, std::string *value)
 }
 
 /**
- * @brief Extracts a Uint8Array from a NAPI typed array value
- *
- * Converts a NAPI typed array value to a Uint8Array.
- * This function extracts the array information including length, data pointer,
- * and buffer details for Uint8Array typed arrays.
- *
- * @param env NAPI environment pointer
- * @param arg NAPI typed array value to extract from
- * @param length Pointer to store the array length
- * @param data Pointer to store the data pointer
- * @param arraybuffer Pointer to store the array buffer
- * @param byte_offset Pointer to store the byte offset
- * @return napi_status Status of the extraction operation
- */
-napi_status GetUint8Array(napi_env env, napi_value arg, size_t *length, void **data, napi_value *arraybuffer,
-                          size_t *byte_offset)
-{
-    napi_typedarray_type array_type;
-    CHECK_NAPI_STATUS(napi_get_typedarray_info(env, arg, &array_type, length, data, arraybuffer, byte_offset),
-                      "napi get typedarray error");
-    CHECK_COND(array_type == napi_uint8_array, napi_string_expected, "type is not uint8array type");
-    return napi_ok;
-}
-
-/**
- * @brief Extracts an ArrayBuffer from a NAPI value
- *
- * Converts a NAPI value to an ArrayBuffer.
- * This function extracts the ArrayBuffer information including data pointer
- * and buffer size.
- *
- * @param env NAPI environment pointer
- * @param arg NAPI ArrayBuffer value to extract from
- * @param data Pointer to store the data pointer
- * @param buffer_size Pointer to store the buffer size
- * @return napi_status Status of the extraction operation
- */
-napi_status GetArrayBuffer(napi_env env, napi_value arg, void **data, size_t *buffer_size)
-{
-    CHECK_NAPI_STATUS(napi_get_arraybuffer_info(env, arg, data, buffer_size), "napi get arraybuffer error");
-    return napi_ok;
-}
-
-/**
  * @brief Checks if a NAPI value is an object
  *
  * Validates that a NAPI value is of object type.
