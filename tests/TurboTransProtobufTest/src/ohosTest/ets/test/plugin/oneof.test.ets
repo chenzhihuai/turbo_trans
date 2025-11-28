@@ -16,6 +16,7 @@
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { defaultPatternAndNoSendable_oneof_test_pb3 } from '@hadss/turbotransprotobufcommon';
 
+const ONEOF_TEST_PB3_ACTIVE = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
 
 export default function OneOfTest() {
   describe('OneOfTest', () => {
@@ -78,7 +79,24 @@ export default function OneOfTest() {
       expect(oneofObject.hasStringMessage_0()).assertEqual(false);
       expect(oneofObject.hasStringMessage_1()).assertEqual(false);
 
-      // TODO create 带参数
+      let string_int32_0 = 'abc';
+      let string_enum_1 = ONEOF_TEST_PB3_ACTIVE;
+      let message = new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();
+      message.content = 'test';
+      let string_message_1 = message;
+      let oneofObjectCreateWithValue = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.create({
+        string_int32_0: string_int32_0,
+        string_enum_1: string_enum_1,
+        string_message_1: string_message_1
+      });
+      expect(oneofObjectCreateWithValue.string_int32).assertEqual(string_int32_0);
+      expect(oneofObjectCreateWithValue.string_int32_0).assertEqual(string_int32_0);
+      expect(oneofObjectCreateWithValue.string_int32_1).assertEqual(undefined);
+      expect(oneofObjectCreateWithValue.string_enum).assertEqual(string_enum_1);
+      expect(oneofObjectCreateWithValue.string_enum_0).assertEqual(undefined);
+      expect(oneofObjectCreateWithValue.string_enum_1).assertEqual(string_enum_1);
+      expect(oneofObjectCreateWithValue.string_message_0).assertEqual(undefined);
+      expect(oneofObjectCreateWithValue.string_message_1?.content).assertEqual(string_message_1.content);
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
@@ -157,7 +175,7 @@ export default function OneOfTest() {
       expect(oneofObject.string_enum).assertEqual(str);
       expect(oneofObject.hasStringEnum_0()).assertEqual(true);
       expect(oneofObject.hasStringEnum_1()).assertEqual(false);
-      let enumValue = 1;
+      let enumValue = ONEOF_TEST_PB3_ACTIVE;
       oneofObject.string_enum_1 = enumValue;
       expect(oneofObject.string_enum_0).assertEqual(undefined);
       expect(oneofObject.string_enum_1).assertEqual(enumValue);
@@ -198,7 +216,7 @@ export default function OneOfTest() {
 
       let str = 'abc';
       oneofObject.string_int32_0 = str;
-      let enumValue = 1;
+      let enumValue = ONEOF_TEST_PB3_ACTIVE;
       oneofObject.string_enum_1 = enumValue;
       let message: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message =
         new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();
@@ -245,7 +263,7 @@ export default function OneOfTest() {
 
       let str = 'abc';
       object['string_int32_0'] = str;
-      let enumValue = 1;
+      let enumValue = ONEOF_TEST_PB3_ACTIVE;
       object['string_enum_1'] = enumValue;
       let message: defaultPatternAndNoSendable_oneof_test_pb3.Ioneof_test_pb3_message =
         new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();

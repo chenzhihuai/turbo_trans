@@ -121,7 +121,7 @@ public:
 
     // 创建并添加子节点
     template <typename T, typename... Args>
-    T* AddNode(Args&&... args);
+    T* AddNode(Args&& ...args);
 
     virtual void AddComment(std::string comment);
 

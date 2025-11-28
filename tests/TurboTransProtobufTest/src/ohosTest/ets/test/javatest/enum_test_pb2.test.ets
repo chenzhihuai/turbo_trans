@@ -21,7 +21,7 @@ import { loadData } from '../../utils/convert';
 import { common } from '@kit.AbilityKit';
 
 const arkts_enum_test_pb2 = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2;
-const arkts_enum_test_pb2_enum = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum;
+const ENUM_TEST_PB2_ACTIVE = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 
 
 export default function javaEnumTestPb2ProtobufTest() {
@@ -65,7 +65,7 @@ export default function javaEnumTestPb2ProtobufTest() {
         expect(true).assertEqual(false);
       }
       expect(deserializedEnum.required_integer_enum.valueOf())
-        .assertEqual(arkts_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE.valueOf());
+        .assertEqual(ENUM_TEST_PB2_ACTIVE.valueOf());
       let encodeRes: ArrayBuffer | undefined;
       try {
         encodeRes = arkts_enum_test_pb2.encode(deserializedEnum);

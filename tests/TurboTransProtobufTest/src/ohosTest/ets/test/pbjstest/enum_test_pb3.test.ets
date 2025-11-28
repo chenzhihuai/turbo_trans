@@ -18,7 +18,9 @@ import { defaultPatternAndNoSendable_enum_test_pb3 } from '@hadss/turbotransprot
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 
 type arkts_enum_test_pb3 = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3;
-const arkts_enum_test_pb3_enum = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum;
+const ENUM_TEST_PB3_UNKNOWN = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_UNKNOWN;
+const ENUM_TEST_PB3_ACTIVE = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
+const ENUM_TEST_PB3_INACTIVE = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
 type pbjs_enum_test_pb3 = pbjs.enum_test_pb3;
 const pbjs_enum_test_pb3_enum = pbjs.enum_test_pb3_enum;
 
@@ -144,12 +146,12 @@ export default function EnumTestPb3ProtobufTest() {
 
       // arkts序列化
       let arktsEnum = new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
-      arktsEnum.singular_integer_enum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
-      arktsEnum.optional_integer_enum = arkts_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
+      arktsEnum.singular_integer_enum = ENUM_TEST_PB3_ACTIVE;
+      arktsEnum.optional_integer_enum = ENUM_TEST_PB3_INACTIVE;
       arktsEnum.repeated_integer_enum = [
-        arkts_enum_test_pb3_enum.ENUM_TEST_PB3_UNKNOWN,
-        arkts_enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE,
-        arkts_enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE
+        ENUM_TEST_PB3_UNKNOWN,
+        ENUM_TEST_PB3_ACTIVE,
+        ENUM_TEST_PB3_INACTIVE
       ];
       arktsEnum.inner_enum_ = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.inner_enum.inner_enum_ACTIVE;
 

@@ -22,7 +22,6 @@ import { getUint8ArrayChecksum } from '../../utils/Compare';
 
 const arkts_oneof_test_pb3 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3;
 const arkts_oneof_test_pb3_message = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message;
-const arkts_oneof_test_pb3_enum = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_enum;
 
 
 export default function javaOneofTestPb3ProtobufTest() {

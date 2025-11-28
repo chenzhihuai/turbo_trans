@@ -14,9 +14,13 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { getRepeatedTestPb3EncodeRes } from 'libturbotransprotobuftest.so';
 import { defaultPatternAndNoSendable_repeated_test_pb3 } from '@hadss/turbotransprotobufcommon';
 import { Uint8ArrayToString } from '../../utils/convert';
+
+const REPEATED_TEST_PB3_UNKNOWN =
+  defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_enum.REPEATED_TEST_PB3_UNKNOWN;
+const REPEATED_TEST_PB3_ACTIVE =
+  defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_enum.REPEATED_TEST_PB3_ACTIVE;
 
 export default function RepeatedTest() {
   describe('RepeatedTest', () => {
@@ -57,11 +61,65 @@ export default function RepeatedTest() {
       expect(repeatedObject1.repeated_message.length).assertEqual(0);
       expect(repeatedObject1.repeated_int64.length).assertEqual(0);
 
-      // TODO create 带参数
+      let repeated_string = ['abc', 'def'];
+      let repeated_bytes = [new Uint8Array([123, 201]), new Uint8Array([23, 21])];
+      let repeated_enum = [REPEATED_TEST_PB3_ACTIVE, REPEATED_TEST_PB3_ACTIVE];
+      let message1 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
+      message1.content = 'text1';
+      let message2 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
+      message2.content = 'text2';
+      let repeated_message = [message1, message2];
+      let repeated_int64 = [444, 1];
+      let repeatedObjectCreateWithValue = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.create({
+        repeated_string: repeated_string,
+        repeated_bytes: repeated_bytes,
+        repeated_enum: repeated_enum,
+        repeated_message: repeated_message,
+        repeated_int64: repeated_int64
+      });
+      let len: number = 0;
+      len = repeatedObjectCreateWithValue.repeated_string.length;
+      expect(len).assertEqual(repeated_string.length);
+      for (let i = 0; i < len; i++) {
+        expect(repeatedObjectCreateWithValue.repeated_string[i]).assertEqual(repeated_string[i]);
+      }
+      len = repeatedObjectCreateWithValue.repeated_bytes.length;
+      expect(len).assertEqual(repeated_bytes.length);
+      for (let i = 0; i < len; i++) {
+        expect(Uint8ArrayToString(repeatedObjectCreateWithValue.repeated_bytes[i]))
+          .assertEqual(Uint8ArrayToString(repeated_bytes[i]));
+      }
+      len = repeatedObjectCreateWithValue.repeated_enum.length;
+      expect(len).assertEqual(repeated_enum.length);
+      for (let i = 0; i < len; i++) {
+        expect(repeatedObjectCreateWithValue.repeated_enum[i]).assertEqual(repeated_enum[i]);
+      }
+      len = repeatedObjectCreateWithValue.repeated_message.length;
+      expect(len).assertEqual(repeated_message.length);
+      for (let i = 0; i < len; i++) {
+        expect(repeatedObjectCreateWithValue.repeated_message[i].content).assertEqual(repeated_message[i].content);
+      }
+      len = repeatedObjectCreateWithValue.repeated_int64.length;
+      expect(len).assertEqual(repeated_int64.length);
+      for (let i = 0; i < len; i++) {
+        expect(repeatedObjectCreateWithValue.repeated_int64[i]).assertEqual(repeated_int64[i]);
+      }
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
-      // TODO 默认值encode、decode测试
+      let repeatedObject: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3 =
+        new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3();
+      let buffer: ArrayBuffer;
+      let res: defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3;
+
+      buffer = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.encode(repeatedObject)!;
+      res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.decode(buffer)!;
+
+      expect(res.repeated_string.length).assertEqual(0);
+      expect(res.repeated_bytes.length).assertEqual(0);
+      expect(res.repeated_enum.length).assertEqual(0);
+      expect(res.repeated_message.length).assertEqual(0);
+      expect(res.repeated_int64.length).assertEqual(0);
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
@@ -74,7 +132,11 @@ export default function RepeatedTest() {
       let uint8Array1 = new Uint8Array([123, 201]);
       let uint8Array2 = new Uint8Array([124, 202]);
       let bytesArray = new Array(uint8Array1, uint8Array2);
-      let enumArray = [1, 0, 1];
+      let enumArray = [
+        REPEATED_TEST_PB3_ACTIVE,
+        REPEATED_TEST_PB3_UNKNOWN,
+        REPEATED_TEST_PB3_ACTIVE
+      ];
       let message1 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message1.content = 'str1';
       let message2 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
@@ -135,7 +197,11 @@ export default function RepeatedTest() {
       let uint8Array1 = new Uint8Array([123, 201]);
       let uint8Array2 = new Uint8Array([124, 202]);
       let bytesArray = new Array(uint8Array1, uint8Array2);
-      let enumArray = [1, 0, 1];
+      let enumArray = [
+        REPEATED_TEST_PB3_ACTIVE,
+        REPEATED_TEST_PB3_UNKNOWN,
+        REPEATED_TEST_PB3_ACTIVE
+      ];
       let message1 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message1.content = 'str1';
       let message2 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
@@ -196,7 +262,11 @@ export default function RepeatedTest() {
       let uint8Array1 = new Uint8Array([123, 201]);
       let uint8Array2 = new Uint8Array([124, 202]);
       let bytesArray = new Array(uint8Array1, uint8Array2);
-      let enumArray = [1, 0, 1];
+      let enumArray = [
+        REPEATED_TEST_PB3_ACTIVE,
+        REPEATED_TEST_PB3_UNKNOWN,
+        REPEATED_TEST_PB3_ACTIVE
+      ];
       let message1 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
       message1.content = 'str1';
       let message2 = new defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3_message();
@@ -470,12 +540,6 @@ export default function RepeatedTest() {
       plainObject[fieldName] = errorInt64Array;
       res = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.verify(plainObject);
       expect(res).assertEqual('repeated_test_pb3.' + fieldName + ': array element number or bigint expected');
-    });
-
-    it('cppEcodeTest', 0, () => {
-      const encodeRes = getRepeatedTestPb3EncodeRes();
-      const turboTransDecodeRes = defaultPatternAndNoSendable_repeated_test_pb3.repeated_test_pb3.decode(encodeRes);
-      console.log(JSON.stringify(turboTransDecodeRes));
     });
   });
 }

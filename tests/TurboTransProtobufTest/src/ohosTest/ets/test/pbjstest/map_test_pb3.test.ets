@@ -19,7 +19,6 @@ import { pbjs } from '@hadss/turbotransprotobufcommon';
 
 const arkts_map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
 const arkts_map_test_pb3_inner = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner;
-const arkts_map_test_pb3_enum = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum;
 const pbjs_map_test_pb3 = pbjs.map_test_pb3;
 const pbjs_map_test_pb3_inner = pbjs.map_test_pb3_inner;
 const pbjs_map_test_pb3_enum = pbjs.map_test_pb3_enum;

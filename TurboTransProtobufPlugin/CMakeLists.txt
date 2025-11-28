@@ -37,7 +37,8 @@ add_executable(${PLUGIN_NAME}
     src/arkts_generator_node.cpp
     src/arkts_generator_options.cpp
     src/arkts_generator_logger.cpp
-    src/arkts_generator_error.cpp)
+    src/arkts_generator_error.cpp
+    src/arkts_generator_util.cpp)
 
 # 链接 protobuf
 target_link_libraries(${PLUGIN_NAME}

@@ -29,13 +29,6 @@
 
 namespace google {
 namespace protobuf {
-
-class Descriptor;
-class EnumDescriptor;
-class FieldDescriptor;
-class OneofDescriptor;
-class FileDescriptor;
-
 namespace compiler {
 namespace arkts {
 
@@ -190,6 +183,15 @@ private:
      * @param msg
      */
     void GenerateMessageInterface(PbBaseNodeTree* parent, const Descriptor* msg) const;
+    
+    /**
+     * 生成 ArkTS 中的 message 类定义中的可选函数
+     * @param classNode
+     * @param msg
+     * @param requiredFields
+     */
+    void GenerateMessageOptionalMethod(PbClassNode* classNode, const Descriptor* msg,
+                                       std::vector<const FieldDescriptor*> requiredFields) const;
 
     /**
      * 生成 ArkTS 中的 message 类定义。
@@ -292,13 +294,6 @@ private:
      * @param field
      */
     void GenerateFieldDeclaration(PbClassNode* classNode, const FieldDescriptor* field) const;
-
-    /**
-     * 根据枚举字段的 required、optional、repeated 属性，生成对应的成员变量、getter/setter 方法及枚举值合法性检查逻辑。
-     * @param classNode
-     * @param field
-     */
-    void GenerateEnumField(PbClassNode* classNode, const FieldDescriptor* field) const;
 
     /**
      * 生成 repeated 类型字段的 ArkTS 成员定义代码。
@@ -446,9 +441,6 @@ static constexpr std::string_view ARKTS_TYPE_RECORD = "Record";
 static constexpr int64_t ARKTS_NUMBER_MAX = 9007199254740992;
 static constexpr int64_t ARKTS_NUMBER_MIN = -9007199254740992;
 
-/**
- * enum 类型处理为 number
- */
 static constexpr std::string_view ENUM_TYPE = ARKTS_TYPE_NUMBER;
 
 static const std::set<std::string> ArkTSReserved = {

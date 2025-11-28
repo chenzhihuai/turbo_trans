@@ -20,6 +20,13 @@ import {
 } from '@hadss/turbotransprotobufcommon';
 
 const enum_test_pb2 = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2;
+const ENUM_TEST_PB3_UNKNOWN = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_UNKNOWN;
+const ENUM_TEST_PB3_ACTIVE = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
+const ENUM_TEST_PB3_INACTIVE = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
+const inner_enum_UNKNOWN = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.inner_enum.inner_enum_UNKNOWN;
+const inner_enum_INACTIVE2 = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.inner_enum.inner_enum_INACTIVE2;
+const ENUM_TEST_PB2_UNKNOWN = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum.ENUM_TEST_PB2_UNKNOWN;
+const ENUM_TEST_PB2_INACTIVE = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum.ENUM_TEST_PB2_INACTIVE;
 
 export default function EnumTest() {
   describe('EnumTest', () => {
@@ -46,29 +53,53 @@ export default function EnumTest() {
     it('ConstructorAndCreateTest', 0, () => {
       let enumObject: defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3 =
         new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
-      expect(enumObject.singular_integer_enum).assertEqual(0);
-      expect(enumObject.optional_integer_enum).assertEqual(0);
+      expect(enumObject.singular_integer_enum).assertEqual(ENUM_TEST_PB3_UNKNOWN);
+      expect(enumObject.optional_integer_enum).assertEqual(ENUM_TEST_PB3_UNKNOWN);
       expect(enumObject.repeated_integer_enum.length).assertEqual(0);
-      expect(enumObject.inner_enum_).assertEqual(0);
+      expect(enumObject.inner_enum_).assertEqual(inner_enum_UNKNOWN);
 
       expect(enumObject.hasOptionalIntegerEnum()).assertEqual(false);
 
       let enumObject1: defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3 =
         defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.create();
-      expect(enumObject1.singular_integer_enum).assertEqual(0);
-      expect(enumObject1.optional_integer_enum).assertEqual(0);
+      expect(enumObject1.singular_integer_enum).assertEqual(ENUM_TEST_PB3_UNKNOWN);
+      expect(enumObject1.optional_integer_enum).assertEqual(ENUM_TEST_PB3_UNKNOWN);
       expect(enumObject1.repeated_integer_enum.length).assertEqual(0);
-      expect(enumObject1.inner_enum_).assertEqual(0);
+      expect(enumObject1.inner_enum_).assertEqual(inner_enum_UNKNOWN);
 
       expect(enumObject1.hasOptionalIntegerEnum()).assertEqual(false);
 
+      let singular_integer_enum = ENUM_TEST_PB3_ACTIVE;
+      let optional_integer_enum = ENUM_TEST_PB3_INACTIVE;
+      let repeated_integer_enum = [
+        ENUM_TEST_PB3_ACTIVE,
+        ENUM_TEST_PB3_INACTIVE
+      ];
+      let inner_enum_ = inner_enum_INACTIVE2;
+      let enumObject1CreateWithValue = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.create({
+        singular_integer_enum: singular_integer_enum,
+        optional_integer_enum: optional_integer_enum,
+        repeated_integer_enum: repeated_integer_enum,
+        inner_enum_: inner_enum_
+      });
+      expect(enumObject1CreateWithValue.singular_integer_enum).assertEqual(ENUM_TEST_PB3_ACTIVE);
+      expect(enumObject1CreateWithValue.optional_integer_enum).assertEqual(ENUM_TEST_PB3_INACTIVE);
+      expect(enumObject1CreateWithValue.repeated_integer_enum.length).assertEqual(repeated_integer_enum.length);
+      for (let i = 0; i < repeated_integer_enum.length; i++) {
+        expect(enumObject1CreateWithValue.repeated_integer_enum[i]).assertEqual(repeated_integer_enum[i]);
+      }
+      expect(enumObject1CreateWithValue.inner_enum_).assertEqual(inner_enum_);
+
+      expect(enumObject1CreateWithValue.hasOptionalIntegerEnum()).assertEqual(true);
+
       let enumObject2 = new enum_test_pb2();
-      expect(enumObject2.required_integer_enum).assertEqual(0);
+      expect(enumObject2.required_integer_enum).assertEqual(ENUM_TEST_PB2_UNKNOWN);
 
-      let enumObject3 = enum_test_pb2.create();
-      expect(enumObject3.required_integer_enum).assertEqual(0);
-
-      // TODO create 带参数
+      let required_integer_enum = ENUM_TEST_PB2_INACTIVE;
+      let enumObject2CreateWithValue = enum_test_pb2.create({
+        required_integer_enum: required_integer_enum,
+      });
+      expect(enumObject2CreateWithValue.required_integer_enum).assertEqual(required_integer_enum);
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
@@ -92,10 +123,14 @@ export default function EnumTest() {
       let buffer: ArrayBuffer;
       let res: defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3;
 
-      enumObject.singular_integer_enum = 2;
-      enumObject.optional_integer_enum = 1;
-      enumObject.repeated_integer_enum = [1, 2, 0];
-      enumObject.inner_enum_ = 0;
+      enumObject.singular_integer_enum = ENUM_TEST_PB3_INACTIVE;
+      enumObject.optional_integer_enum = ENUM_TEST_PB3_ACTIVE;
+      enumObject.repeated_integer_enum = [
+        ENUM_TEST_PB3_ACTIVE,
+        ENUM_TEST_PB3_INACTIVE,
+        ENUM_TEST_PB3_UNKNOWN
+      ];
+      enumObject.inner_enum_ = inner_enum_UNKNOWN;
 
       buffer = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.encode(enumObject)!;
       res = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.decode(buffer)!;
@@ -110,56 +145,28 @@ export default function EnumTest() {
       let enumObject: defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3 =
         new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
 
-      enumObject.singular_integer_enum = 1;
-      expect(enumObject.singular_integer_enum).assertEqual(1);
-      try {
-        enumObject.singular_integer_enum = 3;
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('invalid enum code');
-      }
+      enumObject.singular_integer_enum = ENUM_TEST_PB3_ACTIVE;
+      expect(enumObject.singular_integer_enum).assertEqual(ENUM_TEST_PB3_ACTIVE);
 
-      enumObject.optional_integer_enum = 2;
-      expect(enumObject.optional_integer_enum).assertEqual(2);
-      try {
-        enumObject.optional_integer_enum = 3;
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('invalid enum code');
-      }
+      enumObject.optional_integer_enum = ENUM_TEST_PB3_INACTIVE;
+      expect(enumObject.optional_integer_enum).assertEqual(ENUM_TEST_PB3_INACTIVE);
 
-      let enumArray = [1, 2];
+      let enumArray = [
+        ENUM_TEST_PB3_ACTIVE,
+        ENUM_TEST_PB3_INACTIVE
+      ];
       enumObject.repeated_integer_enum = enumArray;
       expect(enumObject.repeated_integer_enum.length).assertEqual(enumArray.length);
       for (let i = 0; i < enumObject.repeated_integer_enum.length; i++) {
         expect(enumObject.repeated_integer_enum[i]).assertEqual(enumArray[i]);
       }
-      try {
-        enumArray = [1, 3];
-        enumObject.repeated_integer_enum = enumArray;
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('invalid enum code');
-      }
 
-      enumObject.inner_enum_ = 3;
-      expect(enumObject.inner_enum_).assertEqual(3);
-      try {
-        enumObject.inner_enum_ = 5;
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('invalid enum code');
-      }
+      enumObject.inner_enum_ = inner_enum_INACTIVE2;
+      expect(enumObject.inner_enum_).assertEqual(inner_enum_INACTIVE2);
 
       let enumObject1 = new enum_test_pb2();
-      enumObject1.required_integer_enum = 2;
-      expect(enumObject1.required_integer_enum).assertEqual(2);
-      try {
-        enumObject1.required_integer_enum = 3;
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('invalid enum code');
-      }
+      enumObject1.required_integer_enum = ENUM_TEST_PB2_INACTIVE;
+      expect(enumObject1.required_integer_enum).assertEqual(ENUM_TEST_PB2_INACTIVE);
     });
 
     it('toObjectTest', 0, () => {
@@ -167,34 +174,38 @@ export default function EnumTest() {
         new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
       let object: Record<string, ESObject> =
         defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.toObject(enumObject);
-      expect(object['singular_integer_enum']).assertEqual(0);
-      expect(object['optional_integer_enum']).assertEqual(undefined);
+      expect(object['singular_integer_enum']).assertEqual(ENUM_TEST_PB3_UNKNOWN);
+      expect(object['optional_integer_enum'])
+        .assertEqual(undefined);
       expect(object['repeated_integer_enum'].length).assertEqual(0);
-      expect(object['inner_enum_']).assertEqual(0);
+      expect(object['inner_enum_']).assertEqual(inner_enum_UNKNOWN);
 
-      enumObject.singular_integer_enum = 2;
-      enumObject.optional_integer_enum = 1;
-      let enumArray = [1, 2];
+      enumObject.singular_integer_enum = ENUM_TEST_PB3_INACTIVE;
+      enumObject.optional_integer_enum = ENUM_TEST_PB3_ACTIVE;
+      let enumArray = [
+        ENUM_TEST_PB3_ACTIVE,
+        ENUM_TEST_PB3_INACTIVE
+      ];
       enumObject.repeated_integer_enum = enumArray;
-      enumObject.inner_enum_ = 3;
+      enumObject.inner_enum_ = inner_enum_INACTIVE2;
 
       object = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.toObject(enumObject);
-      expect(object['singular_integer_enum']).assertEqual(2);
-      expect(object['optional_integer_enum']).assertEqual(1);
+      expect(object['singular_integer_enum']).assertEqual(ENUM_TEST_PB3_INACTIVE);
+      expect(object['optional_integer_enum']).assertEqual(ENUM_TEST_PB3_ACTIVE);
       expect(object['repeated_integer_enum'].length).assertEqual(enumArray.length);
       for (let i = 0; i < object['repeated_integer_enum'].length; i++) {
         expect(object['repeated_integer_enum'][i]).assertEqual(enumArray[i]);
       }
-      expect(object['inner_enum_']).assertEqual(3);
+      expect(object['inner_enum_']).assertEqual(inner_enum_INACTIVE2);
 
       let enumObject1 = new enum_test_pb2();
       let object1: Record<string, ESObject> = enum_test_pb2.toObject(enumObject1);
-      expect(object1['required_integer_enum']).assertEqual(0);
+      expect(object1['required_integer_enum']).assertEqual(ENUM_TEST_PB2_UNKNOWN);
 
-      enumObject1.required_integer_enum = 2;
+      enumObject1.required_integer_enum = ENUM_TEST_PB2_INACTIVE;
 
       object1 = enum_test_pb2.toObject(enumObject1);
-      expect(object1['required_integer_enum']).assertEqual(2);
+      expect(object1['required_integer_enum']).assertEqual(ENUM_TEST_PB2_INACTIVE);
     });
 
     it('fromObjectTest', 0, () => {
@@ -205,27 +216,30 @@ export default function EnumTest() {
 
       let enumObject1: defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3 =
         defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.fromObject(object);
-      expect(enumObject1.singular_integer_enum).assertEqual(0);
-      expect(enumObject1.optional_integer_enum).assertEqual(0);
+      expect(enumObject1.singular_integer_enum).assertEqual(ENUM_TEST_PB3_UNKNOWN);
+      expect(enumObject1.optional_integer_enum).assertEqual(ENUM_TEST_PB3_UNKNOWN);
       expect(enumObject1.repeated_integer_enum!.length).assertEqual(0);
-      expect(enumObject1.inner_enum_).assertEqual(0);
+      expect(enumObject1.inner_enum_).assertEqual(inner_enum_UNKNOWN);
 
       expect(enumObject1.hasOptionalIntegerEnum()).assertEqual(false);
 
-      object['singular_integer_enum'] = 2;
-      object['optional_integer_enum'] = 1;
-      let enumArray = [1, 2];
+      object['singular_integer_enum'] = ENUM_TEST_PB3_INACTIVE;
+      object['optional_integer_enum'] = ENUM_TEST_PB3_ACTIVE;
+      let enumArray = [
+        ENUM_TEST_PB3_ACTIVE,
+        ENUM_TEST_PB3_INACTIVE
+      ];
       object['repeated_integer_enum'] = enumArray;
-      object['inner_enum_'] = 0;
+      object['inner_enum_'] = inner_enum_UNKNOWN;
 
       enumObject1 = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.fromObject(object);
-      expect(enumObject1.singular_integer_enum).assertEqual(2);
-      expect(enumObject1.optional_integer_enum).assertEqual(1);
+      expect(enumObject1.singular_integer_enum).assertEqual(ENUM_TEST_PB3_INACTIVE);
+      expect(enumObject1.optional_integer_enum).assertEqual(ENUM_TEST_PB3_ACTIVE);
       expect(enumObject1.repeated_integer_enum.length).assertEqual(enumArray.length);
       for (let i = 0; i < enumObject1.repeated_integer_enum.length; i++) {
         expect(enumObject1.repeated_integer_enum[i]).assertEqual(enumArray[i]);
       }
-      expect(enumObject1.inner_enum_).assertEqual(0);
+      expect(enumObject1.inner_enum_).assertEqual(inner_enum_UNKNOWN);
 
       expect(enumObject1.hasOptionalIntegerEnum()).assertEqual(true);
 

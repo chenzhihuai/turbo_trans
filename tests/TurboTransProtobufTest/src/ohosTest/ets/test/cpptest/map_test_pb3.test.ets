@@ -19,7 +19,7 @@ import { GetMapTestPb3EncodeRes, GetMapTestPb3DecodeRes } from 'libturbotranspro
 
 const arkts_map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
 const arkts_map_test_pb3_inner = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner;
-const arkts_map_test_pb3_enum = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum;
+const ACTIVE = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -204,7 +204,8 @@ export default function MapTestPb3ProtobufTest() {
 
       // 16. 比较 mapStringEnum
       console.log('比较 mapStringEnum...');
-      const deserializedMapStringEnum = deserializedMap.map_string_enum as Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum>;
+      const deserializedMapStringEnum =
+        deserializedMap.map_string_enum as Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum>;
       expect(deserializedMapStringEnum.size).assertEqual(Object.keys(expectedMap['map_string_enum']).length);
       deserializedMapStringEnum.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_string_enum'][key]);
@@ -237,7 +238,7 @@ export default function MapTestPb3ProtobufTest() {
       arktsMap.map_string_float.set('pi', 3.14);
       arktsMap.map_string_double.set('e', 2.718);
       arktsMap.map_string_bytes.set('bin', new Uint8Array([0x65, 0x66, 0x67]));
-      arktsMap.map_string_enum.set('state', 1);
+      arktsMap.map_string_enum.set('state', ACTIVE);
       arktsMap.map_string_message.set('msg', arkts_map_test_pb3_inner.create({ content: "map_test_pb3" }));
 
       console.log('测试数据创建完成');

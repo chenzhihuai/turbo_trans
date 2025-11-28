@@ -18,6 +18,8 @@ import { defaultPatternAndNoSendable_default_test_pb2 } from '@hadss/turbotransp
 import { IsDoubleEqual, IsFloatEqual } from '../../utils/Compare';
 import { Uint8ArrayToString } from '../../utils/convert';
 
+const BLUE = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.Color.BLUE;
+const MAGENTA = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.Color.MAGENTA;
 
 export default function DefaultValueTest() {
   let object: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample =
@@ -96,8 +98,7 @@ export default function DefaultValueTest() {
     });
 
     it('NestedDefaultValueTest', 0, () => {
-      expect(object.default_message?.note).assertEqual('inner default text');
-      expect(object.default_message?.value).assertEqual(42);
+      expect(object.default_message).assertEqual(undefined);
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
@@ -147,8 +148,8 @@ export default function DefaultValueTest() {
       expect(res.default_enum_explicit).assertEqual(defaultObject.default_enum_explicit);
       expect(res.default_enum_implicit).assertEqual(defaultObject.default_enum_implicit);
 
-      expect(res.default_message!.note).assertEqual(defaultObject.default_message!.note);
-      expect(res.default_message!.value).assertEqual(defaultObject.default_message!.value);
+      expect(res.default_message).assertEqual(defaultObject.default_message);
+      expect(res.default_message).assertEqual(defaultObject.default_message);
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
@@ -187,8 +188,8 @@ export default function DefaultValueTest() {
       defaultObject.default_bytes_ascii = new Uint8Array([123, 201]);
       defaultObject.default_bytes_hex = new Uint8Array([123, 201]);
 
-      defaultObject.default_enum_explicit = 2;
-      defaultObject.default_enum_implicit = 3;
+      defaultObject.default_enum_explicit = BLUE;
+      defaultObject.default_enum_implicit = MAGENTA;
 
       let inner = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.Inner();
       inner.note = 'note';

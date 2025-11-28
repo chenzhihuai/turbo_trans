@@ -67,7 +67,7 @@ export default function javaEnumTestPb3ProtobufTest() {
         expect(true).assertEqual(false);
       }
 
-      expect(deserializedEnum.singular_integer_enum.valueOf())
+      expect(deserializedEnum.singular_integer_enum!.valueOf())
         .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE.valueOf());
       expect(deserializedEnum.optional_integer_enum.valueOf())
         .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE.valueOf());
@@ -75,7 +75,7 @@ export default function javaEnumTestPb3ProtobufTest() {
         .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE.valueOf());
       expect(deserializedEnum.repeated_integer_enum[1].valueOf())
         .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE.valueOf());
-      expect(deserializedEnum.inner_enum_.valueOf())
+      expect(deserializedEnum.inner_enum_!.valueOf())
         .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.inner_enum.inner_enum_ACTIVE.valueOf());
       let encodeRes: ArrayBuffer | undefined;
       try {

@@ -337,7 +337,7 @@ std::string PbEnumNode::GetTreeNodeStr()
             ss << GetSpaceStr() << comment << "\n";
         }
     }
-    ss << GetSpaceStr() << "export enum " << name_ << " {\n";
+    ss << GetSpaceStr() << "export const enum " << name_ << " {\n";
     for (size_t i = 0; i < values_.size(); ++i) {
         const auto& kv = values_[i];
         ss << GetSpaceStr() << "  " << kv.first << " = " << kv.second;

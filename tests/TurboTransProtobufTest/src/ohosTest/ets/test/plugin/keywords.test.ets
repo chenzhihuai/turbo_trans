@@ -49,8 +49,8 @@ export default function KeyWordsTest() {
       let classObject: defaultPatternAndNoSendable_keywords_test_pb3.string.IPB_string =
         new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string();
       expect(classObject.string).assertEqual('');
-      expect(classObject.inner_message?.content).assertEqual('');
-      expect(classObject.outer_message?.content).assertEqual('');
+      expect(classObject.inner_message).assertEqual(undefined);
+      expect(classObject.outer_message).assertEqual(undefined);
 
       let classObject1: defaultPatternAndNoSendable_keywords_test_pb3.string.PB_PB_string =
         new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_PB_string();
@@ -67,8 +67,8 @@ export default function KeyWordsTest() {
       res = defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string.decode(buffer)!;
 
       expect(res.string).assertEqual(classObject.string);
-      expect(res.outer_message?.content).assertEqual(classObject.outer_message.content);
-      expect(res.inner_message?.content).assertEqual(classObject.inner_message.content);
+      expect(res.outer_message).assertEqual(classObject.outer_message);
+      expect(res.inner_message).assertEqual(classObject.inner_message);
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
@@ -78,10 +78,11 @@ export default function KeyWordsTest() {
       let res: defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string;
 
       classObject.string = 'abc';
-      let outer_message = classObject.outer_message;
+      let outer_message = new defaultPatternAndNoSendable_keywords_test_pb3.string.keywords_test_pb3_outer_message();
       outer_message.content = 'outer';
       classObject.outer_message = outer_message;
-      let inner_message = classObject.inner_message;
+      let inner_message =
+        new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string.keywords_test_pb3_inner_message();
       inner_message.content = 'inner';
       classObject.inner_message = inner_message;
 

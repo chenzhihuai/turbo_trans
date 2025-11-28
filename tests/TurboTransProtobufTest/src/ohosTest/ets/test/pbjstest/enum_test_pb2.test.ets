@@ -18,7 +18,7 @@ import { defaultPatternAndNoSendable_enum_test_pb2 } from '@hadss/turbotransprot
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 
 const arkts_enum_test_pb2 = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2;
-const arkts_enum_test_pb2_enum = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum;
+const ENUM_TEST_PB2_ACTIVE = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 const pbjs_enum_test_pb2 = pbjs.enum_test_pb2;
 const pbjs_enum_test_pb2_enum = pbjs.enum_test_pb2_enum;
 
@@ -118,7 +118,7 @@ export default function EnumTestPb2ProtobufTest() {
 
       // arkts序列化
       let arktsEnum = new arkts_enum_test_pb2();
-      arktsEnum.required_integer_enum = arkts_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+      arktsEnum.required_integer_enum = ENUM_TEST_PB2_ACTIVE;
 
       console.log('测试数据创建完成');
 

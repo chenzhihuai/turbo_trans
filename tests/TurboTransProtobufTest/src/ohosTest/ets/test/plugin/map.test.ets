@@ -20,6 +20,7 @@ import { Uint8ArrayToString } from '../../utils/convert';
 
 const map_test_pb3_inner = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner;
 const map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
+const ACTIVE = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE;
 
 export default function MapTest() {
   describe('MapTest', () => {
@@ -82,7 +83,132 @@ export default function MapTest() {
       expect(mapObject1.map_string_message !== undefined).assertEqual(true);
       expect(mapObject1.map_string_enum !== undefined).assertEqual(true);
 
-      // TODO create 带参数
+      let int32int32Map: Map<number, number> = new Map();
+      int32int32Map.set(123, 123);
+
+      let int64int64Map: Map<bigint, bigint> = new Map();
+      int64int64Map.set(9223372036854775807n, 9223372036854775807n);
+
+      let uint32uint32Map: Map<number, number> = new Map();
+      uint32uint32Map.set(123, 123);
+
+      let uint64uint64Map: Map<bigint, bigint> = new Map();
+      uint64uint64Map.set(9223372036854775807n, 9223372036854775807n);
+
+      let sint32sint32Map: Map<number, number> = new Map();
+      sint32sint32Map.set(-123, -123);
+
+      let sint64sint64Map: Map<bigint, bigint> = new Map();
+      sint64sint64Map.set(-9223372036854775808n, -9223372036854775808n);
+
+      let fixed32fixed32Map: Map<number, number> = new Map();
+      fixed32fixed32Map.set(123, 123);
+
+      let fixed64fixed64Map: Map<bigint, bigint> = new Map();
+      fixed64fixed64Map.set(9223372036854775807n, 9223372036854775807n);
+
+      let sFixed32sFixed32Map: Map<number, number> = new Map();
+      sFixed32sFixed32Map.set(-123, -123);
+
+      let sFixed64sFixed64Map: Map<bigint, bigint> = new Map();
+      sFixed64sFixed64Map.set(-9223372036854775808n, -9223372036854775808n);
+
+      let boolBoolMap: Map<boolean, boolean> = new Map();
+      boolBoolMap.set(false, true);
+
+      let stringStringMap: Map<string, string> = new Map();
+      stringStringMap.set("abc", "def");
+
+      let stringFloatMap: Map<string, number> = new Map();
+      stringFloatMap.set("abc", 1.33);
+
+      let stringDoubleMap: Map<string, number> = new Map();
+      stringDoubleMap.set("abc", 1.33333);
+
+      let uint8Array = new Uint8Array([123, 201]);
+      let stringBytesMap: Map<string, Uint8Array> = new Map();
+      stringBytesMap.set("abc", uint8Array);
+
+      let innerObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = new map_test_pb3_inner();
+      innerObject.content = 'abc';
+      let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
+      stringMessageMap.set('abc', innerObject);
+
+      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      stringEnumMap.set("abc", defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE);
+
+      let mapObjectCreateWithValue = map_test_pb3.create({
+        map_int32_int32: int32int32Map,
+        map_int64_int64: int64int64Map,
+        map_uint32_uint32: uint32uint32Map,
+        map_uint64_uint64: uint64uint64Map,
+        map_sint32_sint32: sint32sint32Map,
+        map_sint64_sint64: sint64sint64Map,
+        map_fixed32_fixed32: fixed32fixed32Map,
+        map_fixed64_fixed64: fixed64fixed64Map,
+        map_sfixed32_sfixed32: sFixed32sFixed32Map,
+        map_sfixed64_sfixed64: sFixed64sFixed64Map,
+        map_bool_bool: boolBoolMap,
+        map_string_string: stringStringMap,
+        map_string_float: stringFloatMap,
+        map_string_double: stringDoubleMap,
+        map_string_bytes: stringBytesMap,
+        map_string_message: stringMessageMap,
+        map_string_enum: stringEnumMap
+      });
+
+      mapObjectCreateWithValue.map_int32_int32.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(int32int32Map.get(key));
+      });
+      mapObjectCreateWithValue.map_int64_int64.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(int64int64Map.get(key));
+      });
+      mapObjectCreateWithValue.map_uint32_uint32.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(uint32uint32Map.get(key));
+      });
+      mapObjectCreateWithValue.map_uint64_uint64.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(uint64uint64Map.get(key));
+      });
+      mapObjectCreateWithValue.map_sint32_sint32.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(sint32sint32Map.get(key));
+      });
+      mapObjectCreateWithValue.map_sint64_sint64.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(sint64sint64Map.get(key));
+      });
+      mapObjectCreateWithValue.map_fixed32_fixed32.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(fixed32fixed32Map.get(key));
+      });
+      mapObjectCreateWithValue.map_fixed64_fixed64.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(fixed64fixed64Map.get(key));
+      });
+      mapObjectCreateWithValue.map_sfixed32_sfixed32.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(sFixed32sFixed32Map.get(key));
+      });
+      mapObjectCreateWithValue.map_sfixed64_sfixed64.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(sFixed64sFixed64Map.get(key));
+      });
+      mapObjectCreateWithValue.map_bool_bool.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(boolBoolMap.get(key));
+      });
+      mapObjectCreateWithValue.map_string_string.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(stringStringMap.get(key));
+      });
+      mapObjectCreateWithValue.map_string_float.forEach((value: ESObject, key: ESObject) => {
+        expect(IsFloatEqual(value, stringFloatMap.get(key)!)).assertEqual(true);
+      });
+      mapObjectCreateWithValue.map_string_double.forEach((value: ESObject, key: ESObject) => {
+        expect(IsDoubleEqual(value, stringDoubleMap.get(key)!)).assertEqual(true);
+      });
+      mapObjectCreateWithValue.map_string_bytes.forEach((value: ESObject, key: ESObject) => {
+        expect(Uint8ArrayToString(value)).assertEqual(Uint8ArrayToString(stringBytesMap.get(key)!));
+      });
+      mapObjectCreateWithValue.map_string_message.forEach((value: ESObject, key: ESObject) => {
+        let obj: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = stringMessageMap.get(key)!;
+        expect(value.content).assertEqual(obj.content);
+      });
+      mapObjectCreateWithValue.map_string_enum.forEach((value: ESObject, key: ESObject) => {
+        expect(value).assertEqual(stringEnumMap.get(key));
+      });
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
@@ -168,8 +294,8 @@ export default function MapTest() {
       let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
       stringMessageMap.set('abc', innerObject);
       mapObject.map_string_message = stringMessageMap;
-      let stringEnumMap: Map<string, number> = new Map();
-      stringEnumMap.set("abc", 1);
+      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      stringEnumMap.set("abc", defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE);
       mapObject.map_string_enum = stringEnumMap;
 
       buffer = map_test_pb3.encode(mapObject)!;
@@ -301,8 +427,8 @@ export default function MapTest() {
       let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
       stringMessageMap.set('abc', innerObject);
       mapObject.map_string_message = stringMessageMap;
-      let stringEnumMap: Map<string, number> = new Map();
-      stringEnumMap.set("abc", 1);
+      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      stringEnumMap.set("abc", ACTIVE);
       mapObject.map_string_enum = stringEnumMap;
 
       object = map_test_pb3.toObject(mapObject);
@@ -436,8 +562,8 @@ export default function MapTest() {
       let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
       stringMessageMap.set('abc', innerObject);
       object['map_string_message'] = stringMessageMap;
-      let stringEnumMap: Map<string, number> = new Map();
-      stringEnumMap.set("abc", 1);
+      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      stringEnumMap.set("abc", ACTIVE);
       object['map_string_enum'] = stringEnumMap;
 
       mapObject1 = map_test_pb3.fromObject(object);
@@ -687,7 +813,7 @@ export default function MapTest() {
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       }
-      let errorStringEnumMap1: Map<number, string> = new Map();
+      let errorStringEnumMap1: Map<defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum, string> = new Map();
       errorStringEnumMap1.set(123, 'abc');
       errObject[fieldName] = errorStringEnumMap1;
       try {
@@ -696,7 +822,7 @@ export default function MapTest() {
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
       }
-      let errorStringEnumMap2: Map<string, number> = new Map();
+      let errorStringEnumMap2: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
       errorStringEnumMap2.set('abc', 123);
       errObject[fieldName] = errorStringEnumMap2;
       try {
@@ -875,12 +1001,12 @@ export default function MapTest() {
       plainObject[fieldName] = '123';
       res = map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
-      let errorStringEnumMap1: Map<number, string> = new Map();
+      let errorStringEnumMap1: Map<defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum, string> = new Map();
       errorStringEnumMap1.set(123, 'abc');
       plainObject[fieldName] = errorStringEnumMap1;
       res = map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
-      let errorStringEnumMap2: Map<string, number> = new Map();
+      let errorStringEnumMap2: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
       errorStringEnumMap2.set('abc', 123);
       plainObject[fieldName] = errorStringEnumMap2;
       res = map_test_pb3.verify(plainObject);

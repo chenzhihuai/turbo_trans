@@ -20,7 +20,6 @@ import { collections, taskpool, util } from '@kit.ArkTS';
 
 const arkts_map_test_pb3 = defaultPatternAndSendable_map_test_pb3.map_test_pb3;
 const arkts_map_test_pb3_inner = defaultPatternAndSendable_map_test_pb3.map_test_pb3_inner;
-const arkts_map_test_pb3_enum = defaultPatternAndSendable_map_test_pb3.map_test_pb3_enum;
 const pbjs_map_test_pb3 = pbjs.map_test_pb3;
 const pbjs_map_test_pb3_inner = pbjs.map_test_pb3_inner;
 const pbjs_map_test_pb3_enum = pbjs.map_test_pb3_enum;

@@ -16,6 +16,11 @@
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { defaultPatternAndNoSendable_optional_test_pb2 } from '@hadss/turbotransprotobufcommon';
 
+const OPTIONAL_TEST_PB2_UNKNOWN =
+  defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_enum.OPTIONAL_TEST_PB2_UNKNOWN;
+const OPTIONAL_TEST_PB2_ACTIVE =
+  defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_enum.OPTIONAL_TEST_PB2_ACTIVE;
+
 export default function OptionalTest() {
   describe('OptionalTest', () => {
     // Defines a test suite. Two parameters are supported: test suite name and test suite function.
@@ -43,9 +48,9 @@ export default function OptionalTest() {
         new defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2();
       expect(optionalObject.optional_string_no_default).assertEqual('');
       expect(optionalObject.optional_string_has_default).assertEqual('default_string');
-      expect(optionalObject.optional_enum_no_default).assertEqual(0);
-      expect(optionalObject.optional_enum_has_default).assertEqual(1);
-      expect(optionalObject.optional_message !== undefined).assertEqual(true);
+      expect(optionalObject.optional_enum_no_default).assertEqual(OPTIONAL_TEST_PB2_UNKNOWN);
+      expect(optionalObject.optional_enum_has_default).assertEqual(OPTIONAL_TEST_PB2_ACTIVE);
+      expect(optionalObject.optional_message).assertEqual(undefined);
       expect(optionalObject.optional_int64_no_default).assertEqual(0);
       expect(optionalObject.optional_int64_has_default).assertEqual(9223372036854775807n);
 
@@ -61,9 +66,9 @@ export default function OptionalTest() {
         defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2.create();
       expect(optionalObject1.optional_string_no_default).assertEqual('');
       expect(optionalObject1.optional_string_has_default).assertEqual('default_string');
-      expect(optionalObject1.optional_enum_no_default).assertEqual(0);
-      expect(optionalObject1.optional_enum_has_default).assertEqual(1);
-      expect(optionalObject1.optional_message !== undefined).assertEqual(true);
+      expect(optionalObject1.optional_enum_no_default).assertEqual(OPTIONAL_TEST_PB2_UNKNOWN);
+      expect(optionalObject1.optional_enum_has_default).assertEqual(OPTIONAL_TEST_PB2_ACTIVE);
+      expect(optionalObject1.optional_message).assertEqual(undefined);
       expect(optionalObject1.optional_int64_no_default).assertEqual(0);
       expect(optionalObject1.optional_int64_has_default).assertEqual(9223372036854775807n);
 
@@ -75,7 +80,31 @@ export default function OptionalTest() {
       expect(optionalObject1.hasOptionalInt64NoDefault()).assertEqual(false);
       expect(optionalObject1.hasOptionalInt64HasDefault()).assertEqual(false);
 
-      // TODO create 带参数
+      let optional_string_no_default = 'no default';
+      let optional_string_has_default = 'has default';
+      let optional_enum_no_default = OPTIONAL_TEST_PB2_UNKNOWN;
+      let optional_enum_has_default = OPTIONAL_TEST_PB2_ACTIVE;
+      let message = new defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_message();
+      message.content = 'text';
+      let optional_message = message;
+      let optional_int64_no_default = 0;
+      let optional_int64_has_default = 9223372036854775807n;
+      let optionalObjectCreateWithValue = defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2.create({
+        optional_string_no_default: optional_string_no_default,
+        optional_string_has_default: optional_string_has_default,
+        optional_enum_no_default: optional_enum_no_default,
+        optional_enum_has_default: optional_enum_has_default,
+        optional_message: optional_message,
+        optional_int64_no_default: optional_int64_no_default,
+        optional_int64_has_default: optional_int64_has_default
+      });
+      expect(optionalObjectCreateWithValue.optional_string_no_default).assertEqual(optional_string_no_default);
+      expect(optionalObjectCreateWithValue.optional_string_has_default).assertEqual(optional_string_has_default);
+      expect(optionalObjectCreateWithValue.optional_enum_no_default).assertEqual(optional_enum_no_default);
+      expect(optionalObjectCreateWithValue.optional_enum_has_default).assertEqual(optional_enum_has_default);
+      expect(optionalObjectCreateWithValue.optional_message?.content).assertEqual(optional_message.content);
+      expect(optionalObjectCreateWithValue.optional_int64_no_default).assertEqual(optional_int64_no_default);
+      expect(optionalObjectCreateWithValue.optional_int64_has_default).assertEqual(optional_int64_has_default);
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
@@ -91,7 +120,7 @@ export default function OptionalTest() {
       expect(res.optional_string_has_default).assertEqual(optionalObject.optional_string_has_default);
       expect(res.optional_enum_no_default).assertEqual(optionalObject.optional_enum_no_default);
       expect(res.optional_enum_has_default).assertEqual(optionalObject.optional_enum_has_default);
-      expect(res.optional_message?.content).assertEqual(optionalObject.optional_message.content);
+      expect(res.optional_message).assertEqual(undefined);
       expect(res.optional_int64_no_default).assertEqual(optionalObject.optional_int64_no_default);
       expect(res.optional_int64_has_default).assertEqual(optionalObject.optional_int64_has_default);
 
@@ -112,8 +141,8 @@ export default function OptionalTest() {
 
       optionalObject.optional_string_no_default = '111';
       optionalObject.optional_string_has_default = '222';
-      optionalObject.optional_enum_no_default = 1;
-      optionalObject.optional_enum_has_default = 1;
+      optionalObject.optional_enum_no_default = OPTIONAL_TEST_PB2_ACTIVE;
+      optionalObject.optional_enum_has_default = OPTIONAL_TEST_PB2_ACTIVE;
       let optionalNestedObject: defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_message =
         new defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_message();
       optionalNestedObject.content = 'str';
@@ -148,8 +177,8 @@ export default function OptionalTest() {
 
       optionalObject.optional_string_no_default = '111';
       optionalObject.optional_string_has_default = '222';
-      optionalObject.optional_enum_no_default = 1;
-      optionalObject.optional_enum_has_default = 1;
+      optionalObject.optional_enum_no_default = OPTIONAL_TEST_PB2_ACTIVE;
+      optionalObject.optional_enum_has_default = OPTIONAL_TEST_PB2_ACTIVE;
       let optionalNestedObject: defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_message =
         new defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_message();
       optionalNestedObject.content = 'str';
@@ -158,13 +187,13 @@ export default function OptionalTest() {
       optionalObject.optional_int64_has_default = 123;
 
       object = defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2.toObject(optionalObject);
-      expect(object['optional_string_no_default']).assertEqual('111');
-      expect(object['optional_string_has_default']).assertEqual('222');
-      expect(object['optional_enum_no_default']).assertEqual(1);
-      expect(object['optional_enum_has_default']).assertEqual(1);
-      expect(object['optional_message']['content']).assertEqual('str');
-      expect(object['optional_int64_no_default']).assertEqual(123n);
-      expect(object['optional_int64_has_default']).assertEqual(123);
+      expect(object['optional_string_no_default']).assertEqual(optionalObject.optional_string_no_default);
+      expect(object['optional_string_has_default']).assertEqual(optionalObject.optional_string_has_default);
+      expect(object['optional_enum_no_default']).assertEqual(optionalObject.optional_enum_no_default);
+      expect(object['optional_enum_has_default']).assertEqual(optionalObject.optional_enum_has_default);
+      expect(object['optional_message']['content']).assertEqual(optionalObject.optional_message.content);
+      expect(object['optional_int64_no_default']).assertEqual(optionalObject.optional_int64_no_default);
+      expect(object['optional_int64_has_default']).assertEqual(optionalObject.optional_int64_has_default);
     });
 
     it('fromObjectTest', 0, () => {
@@ -177,9 +206,9 @@ export default function OptionalTest() {
         defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2.fromObject(object);
       expect(optionalObject1.optional_string_no_default).assertEqual('');
       expect(optionalObject1.optional_string_has_default).assertEqual('default_string');
-      expect(optionalObject1.optional_enum_no_default).assertEqual(0);
-      expect(optionalObject1.optional_enum_has_default).assertEqual(1);
-      expect(optionalObject1.optional_message !== undefined).assertEqual(true);
+      expect(optionalObject1.optional_enum_no_default).assertEqual(OPTIONAL_TEST_PB2_UNKNOWN);
+      expect(optionalObject1.optional_enum_has_default).assertEqual(OPTIONAL_TEST_PB2_ACTIVE);
+      expect(optionalObject1.optional_message).assertEqual(undefined);
       expect(optionalObject1.optional_int64_no_default).assertEqual(0);
       expect(optionalObject1.optional_int64_has_default).assertEqual(9223372036854775807n);
 
@@ -193,8 +222,8 @@ export default function OptionalTest() {
 
       object['optional_string_no_default'] = '111';
       object['optional_string_has_default'] = '222';
-      object['optional_enum_no_default'] = 1;
-      object['optional_enum_has_default'] = 1;
+      object['optional_enum_no_default'] = OPTIONAL_TEST_PB2_ACTIVE;
+      object['optional_enum_has_default'] = OPTIONAL_TEST_PB2_ACTIVE;
       let optionalNestedObject: defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_message =
         new defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2_message();
       optionalNestedObject.content = 'str';
@@ -203,13 +232,13 @@ export default function OptionalTest() {
       object['optional_int64_has_default'] = 123;
 
       optionalObject1 = defaultPatternAndNoSendable_optional_test_pb2.optional_test_pb2.fromObject(object);
-      expect(optionalObject1.optional_string_no_default).assertEqual('111');
-      expect(optionalObject1.optional_string_has_default).assertEqual('222');
-      expect(optionalObject1.optional_enum_no_default).assertEqual(1);
-      expect(optionalObject1.optional_enum_has_default).assertEqual(1);
-      expect(optionalObject1.optional_message!.content).assertEqual('str');
-      expect(optionalObject1.optional_int64_no_default).assertEqual(123n);
-      expect(optionalObject1.optional_int64_has_default).assertEqual(123);
+      expect(optionalObject1.optional_string_no_default).assertEqual(object['optional_string_no_default']);
+      expect(optionalObject1.optional_string_has_default).assertEqual(object['optional_string_has_default']);
+      expect(optionalObject1.optional_enum_no_default).assertEqual(object['optional_enum_no_default']);
+      expect(optionalObject1.optional_enum_has_default).assertEqual(object['optional_enum_has_default']);
+      expect(optionalObject1.optional_message!.content).assertEqual(object['optional_message']['content']);
+      expect(optionalObject1.optional_int64_no_default).assertEqual(object['optional_int64_no_default']);
+      expect(optionalObject1.optional_int64_has_default).assertEqual(object['optional_int64_has_default']);
 
       expect(optionalObject1.hasOptionalStringNoDefault()).assertEqual(true);
       expect(optionalObject1.hasOptionalStringHasDefault()).assertEqual(true);

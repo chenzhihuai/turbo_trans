@@ -20,7 +20,7 @@ import { taskpool, util } from '@kit.ArkTS';
 
 const arkts_oneof_test_pb3 = defaultPatternAndSendable_oneof_test_pb3.oneof_test_pb3;
 const arkts_oneof_test_pb3_message = defaultPatternAndSendable_oneof_test_pb3.oneof_test_pb3_message;
-const arkts_oneof_test_pb3_enum = defaultPatternAndSendable_oneof_test_pb3.oneof_test_pb3_enum;
+const ONEOF_TEST_PB3_ACTIVE = defaultPatternAndSendable_oneof_test_pb3.oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
 const pbjs_oneof_test_pb3 = pbjs.oneof_test_pb3;
 const pbjs_oneof_test_pb3_message = pbjs.oneof_test_pb3_message;
 const pbjs_oneof_test_pb3_enum = pbjs.oneof_test_pb3_enum;
@@ -154,7 +154,7 @@ export default function OneofTestPb3Sendable() {
       // arkts序列化
       let arktsOneof = new arkts_oneof_test_pb3();
       arktsOneof.string_int32_0 = "test string";
-      arktsOneof.string_enum_1 = arkts_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
+      arktsOneof.string_enum_1 = ONEOF_TEST_PB3_ACTIVE;
       let message = new arkts_oneof_test_pb3_message();
       message.content = "message content";
       arktsOneof.string_message_1 = message;

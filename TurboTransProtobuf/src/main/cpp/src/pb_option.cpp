@@ -261,8 +261,7 @@ napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string &t
         pb_error::PBErrorHandle(env, napi_invalid_arg);
         return nullptr;
     }
-std:
-    string combined = std::string(element.bundleName) + "/" + std::string(moduleMetaData->moduleName);
+    std:string combined = std::string(element.bundleName) + "/" + std::string(moduleMetaData->moduleName);
     free(moduleMetaData);
     napi_value result = nullptr;
     napi_status status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",

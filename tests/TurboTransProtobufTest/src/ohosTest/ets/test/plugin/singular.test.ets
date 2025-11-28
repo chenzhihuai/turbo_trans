@@ -18,6 +18,10 @@ import { getRepeatedTestPb3EncodeRes } from 'libturbotransprotobuftest.so';
 import { Uint8ArrayToString } from '../../utils/convert';
 import { defaultPatternAndNoSendable_singular_test_pb3 } from '@hadss/turbotransprotobufcommon';
 
+const SINGULAR_TEST_PB3_UNKNOWN =
+  defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_enum.SINGULAR_TEST_PB3_UNKNOWN;
+const SINGULAR_TEST_PB3_ACTIVE =
+  defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_enum.SINGULAR_TEST_PB3_ACTIVE;
 
 export default function SingularTest() {
   describe('SingularTest', () => {
@@ -42,25 +46,47 @@ export default function SingularTest() {
     });
 
     it('ConstructorAndCreateTest', 0, () => {
-      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
+      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
       expect(singularObject.singular_string_no_default).assertEqual('');
       expect(singularObject.singular_bytes_no_default!.length).assertEqual(0);
-      expect(singularObject.singular_enum_no_default).assertEqual(0);
-      expect(singularObject.singular_message !== undefined).assertEqual(true);
+      expect(singularObject.singular_enum_no_default).assertEqual(SINGULAR_TEST_PB3_UNKNOWN);
+      expect(singularObject.singular_message).assertEqual(undefined);
       expect(singularObject.singular_int64_no_default).assertEqual(0);
 
-      let singularObject1: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.create();
+      let singularObject1: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.create();
       expect(singularObject1.singular_string_no_default).assertEqual('');
       expect(singularObject1.singular_bytes_no_default!.length).assertEqual(0);
-      expect(singularObject1.singular_enum_no_default).assertEqual(0);
-      expect(singularObject1.singular_message !== undefined).assertEqual(true);
+      expect(singularObject1.singular_enum_no_default).assertEqual(SINGULAR_TEST_PB3_UNKNOWN);
+      expect(singularObject1.singular_message).assertEqual(undefined);
       expect(singularObject1.singular_int64_no_default).assertEqual(0);
 
-      // TODO create 带参数
+      let singular_string_no_default = 'no default';
+      let singular_bytes_no_default = new Uint8Array([45, 123]);
+      let singular_enum_no_default = SINGULAR_TEST_PB3_ACTIVE;
+      let message = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message();
+      message.content = 'text';
+      let singular_message = message;
+      let singular_int64_no_default = 123;
+      let singularObjectCreateWithValue = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.create({
+        singular_string_no_default: singular_string_no_default,
+        singular_bytes_no_default: singular_bytes_no_default,
+        singular_enum_no_default: singular_enum_no_default,
+        singular_message: singular_message,
+        singular_int64_no_default: singular_int64_no_default
+      });
+      expect(singularObjectCreateWithValue.singular_string_no_default).assertEqual(singular_string_no_default);
+      expect(Uint8ArrayToString(singularObjectCreateWithValue.singular_bytes_no_default!))
+        .assertEqual(Uint8ArrayToString(singular_bytes_no_default));
+      expect(singularObjectCreateWithValue.singular_enum_no_default).assertEqual(singular_enum_no_default);
+      expect(singularObjectCreateWithValue.singular_message?.content).assertEqual(singular_message.content);
+      expect(singularObjectCreateWithValue.singular_int64_no_default).assertEqual(singular_int64_no_default);
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
-      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
+      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
       let buffer: ArrayBuffer;
       let res: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3;
 
@@ -71,19 +97,21 @@ export default function SingularTest() {
       expect(Uint8ArrayToString(res.singular_bytes_no_default!))
         .assertEqual(Uint8ArrayToString(singularObject.singular_bytes_no_default!));
       expect(res.singular_enum_no_default).assertEqual(singularObject.singular_enum_no_default);
-      expect(res.singular_message!.content).assertEqual(singularObject.singular_message.content);
+      expect(res.singular_message).assertEqual(undefined);
       expect(res.singular_int64_no_default).assertEqual(singularObject.singular_int64_no_default);
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
-      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
+      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
       let buffer: ArrayBuffer;
       let res: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3;
 
       singularObject.singular_string_no_default = '111';
       singularObject.singular_bytes_no_default = new Uint8Array([123, 201]);
-      singularObject.singular_enum_no_default = 1;
-      let singularNestedObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message();
+      singularObject.singular_enum_no_default = SINGULAR_TEST_PB3_ACTIVE;
+      let singularNestedObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message();
       singularNestedObject.content = 'str';
       singularObject.singular_message = singularNestedObject;
       singularObject.singular_int64_no_default = 123;
@@ -104,40 +132,46 @@ export default function SingularTest() {
     });
 
     it('toObjectTest', 0, () => {
-      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
-      let object: Record<string, ESObject> = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.toObject(singularObject);
+      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
+      let object: Record<string, ESObject> =
+        defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.toObject(singularObject);
       expect(object['singular_string_no_default']).assertEqual('');
       expect(object['singular_bytes_no_default'].length).assertEqual(0);
-      expect(object['singular_enum_no_default']).assertEqual(0);
+      expect(object['singular_enum_no_default']).assertEqual(SINGULAR_TEST_PB3_UNKNOWN);
       expect(object['singular_message']).assertEqual(undefined);
       expect(object['singular_int64_no_default']).assertEqual(0);
 
       singularObject.singular_string_no_default = '111';
       singularObject.singular_bytes_no_default = new Uint8Array([123, 201]);
-      singularObject.singular_enum_no_default = 1;
-      let singularNestedObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message();
+      singularObject.singular_enum_no_default = SINGULAR_TEST_PB3_ACTIVE;
+      let singularNestedObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message();
       singularNestedObject.content = 'str';
       singularObject.singular_message = singularNestedObject;
       singularObject.singular_int64_no_default = 123n;
 
       object = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.toObject(singularObject);
-      expect(object['singular_string_no_default']).assertEqual('111');
+      expect(object['singular_string_no_default']).assertEqual(singularObject.singular_string_no_default);
       expect(Uint8ArrayToString(object['singular_bytes_no_default']))
-        .assertEqual(Uint8ArrayToString(new Uint8Array([123, 201])));
-      expect(object['singular_enum_no_default']).assertEqual(1);
-      expect(object['singular_message']['content']).assertEqual('str');
-      expect(object['singular_int64_no_default']).assertEqual(123n);
+        .assertEqual(Uint8ArrayToString(singularObject.singular_bytes_no_default));
+      expect(object['singular_enum_no_default']).assertEqual(singularObject.singular_enum_no_default);
+      expect(object['singular_message']['content']).assertEqual(singularObject.singular_message.content);
+      expect(object['singular_int64_no_default']).assertEqual(singularObject.singular_int64_no_default);
     });
 
     it('fromObjectTest', 0, () => {
-      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
-      let object: Record<string, ESObject> = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.toObject(singularObject);
+      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
+      let object: Record<string, ESObject> =
+        defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.toObject(singularObject);
 
-      let singularObject1: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.fromObject(object);
+      let singularObject1: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.fromObject(object);
       expect(singularObject1.singular_string_no_default).assertEqual('');
       expect(singularObject1.singular_bytes_no_default!.length).assertEqual(0);
       expect(singularObject1.singular_enum_no_default).assertEqual(0);
-      expect(singularObject1.singular_message !== undefined).assertEqual(true);
+      expect(singularObject1.singular_message).assertEqual(undefined);
       expect(singularObject1.singular_int64_no_default).assertEqual(0);
 
       expect(singularObject1.hasSingularMessage()).assertEqual(false);
@@ -145,19 +179,20 @@ export default function SingularTest() {
       let uint8Array = new Uint8Array([123, 201]);
       object['singular_string_no_default'] = '111';
       object['singular_bytes_no_default'] = uint8Array;
-      object['singular_enum_no_default'] = 1;
-      let singularNestedObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message();
+      object['singular_enum_no_default'] = SINGULAR_TEST_PB3_ACTIVE;
+      let singularNestedObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3_message();
       singularNestedObject.content = 'str';
       object['singular_message'] = singularNestedObject;
       object['singular_int64_no_default'] = 123n;
 
       singularObject1 = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.fromObject(object);
-      expect(singularObject1.singular_string_no_default).assertEqual("111");
+      expect(singularObject1.singular_string_no_default).assertEqual(object['singular_string_no_default']);
       expect(Uint8ArrayToString(singularObject1.singular_bytes_no_default!))
-        .assertEqual(Uint8ArrayToString(uint8Array));
-      expect(singularObject1.singular_enum_no_default).assertEqual(1);
-      expect(singularObject1.singular_message!.content).assertEqual('str');
-      expect(singularObject1.singular_int64_no_default).assertEqual(123n);
+        .assertEqual(Uint8ArrayToString(object['singular_bytes_no_default']));
+      expect(singularObject1.singular_enum_no_default).assertEqual(object['singular_enum_no_default']);
+      expect(singularObject1.singular_message!.content).assertEqual(object['singular_message']['content']);
+      expect(singularObject1.singular_int64_no_default).assertEqual(object['singular_int64_no_default']);
 
 
       let errObject: Record<string, ESObject>;
@@ -231,7 +266,8 @@ export default function SingularTest() {
     });
 
     it('verifyTest', 0, () => {
-      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 = new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
+      let singularObject: defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3 =
+        new defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3();
       let res = defaultPatternAndNoSendable_singular_test_pb3.singular_test_pb3.verify(singularObject);
       expect(res).assertEqual(null);
 
