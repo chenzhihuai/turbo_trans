@@ -1392,11 +1392,13 @@ void turbo_trans::protobuf_util::ConverterSingleton::MessageToJsObjectHandle(Mes
         napi_property_descriptor propertyDesc[size];
         memset_s(propertyDesc, size * sizeof(napi_property_descriptor), 0, size * sizeof(napi_property_descriptor));
         for (size_t i = 0; i < size; i++) {
-            propertyDesc[i] = {c_str_vec[i], nullptr, nullptr, nullptr, nullptr, context.valueVec[i], napi_default, nullptr};
+            propertyDesc[i] = {c_str_vec[i], nullptr, nullptr, nullptr, nullptr,
+                context.valueVec[i], napi_default, nullptr};
         }
         napi_create_sendable_object_with_properties(context.env, c_str_vec.size(), propertyDesc, value);
     } else {
-        napi_create_object_with_named_properties(context.env, value, c_str_vec.size(), c_str_vec.data(), context.valueVec.data());
+        napi_create_object_with_named_properties(context.env, value, c_str_vec.size(),
+                                                 c_str_vec.data(), context.valueVec.data());
     }
 }
 
@@ -1433,11 +1435,8 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJs(napi_env env, c
             }
             for (int32_t j = 0; j < fieldCout; j++) {
                 napi_value propIndexValue = nullptr;
-                bool res = func(env, msg, field, &propIndexValue, j);
-                if (!res || napi_set_element(env, context.valueVec[i], j, propIndexValue) != napi_ok) {
-                    LOGE("get array element error ,field is %{public}s,index is %{public}d", aliasName.c_str(), j);
-                    continue;
-                }
+                func(env, msg, field, &propIndexValue, j);
+                napi_set_element(env, context.valueVec[i], j, propIndexValue);
             }
         } else {
             bool res = func(context.env, context.msg, field, &prop_value, 0);
