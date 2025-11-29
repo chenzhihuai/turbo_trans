@@ -21,8 +21,8 @@ import { getUint8ArrayChecksum, orderQueryResponseToString } from '../utils/util
 
 @HMRouter({ pageUrl: PageRouteConstants.PROTOBUF_JAVA })
 @Component
-export default struct protobufJs {
-  private title: string = 'JAVA序列化交互';
+export default struct protobufJava {
+  private title: string = 'Java序列化交互';
   private messageSimple: com.hadss.OrderQueryResponse | undefined = undefined;
   private res_simple: ArrayBuffer | undefined = undefined;
   private bin: Uint8Array | undefined = undefined;

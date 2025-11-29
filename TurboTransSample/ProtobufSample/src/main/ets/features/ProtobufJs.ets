@@ -22,7 +22,7 @@ import { com } from '../protobuf/order_data';
 @HMRouter({ pageUrl: PageRouteConstants.PROTOBUF_JS })
 @Component
 export default struct protobufJs {
-  private title: string = 'C++序列化交互';
+  private title: string = 'pbjs序列化交互';
   private messageSimple: com.hadss.OrderQueryResponse | undefined = undefined;
   private res_simple: ArrayBuffer | undefined = undefined;
   private bin: Uint8Array | undefined = undefined;

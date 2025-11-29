@@ -147,10 +147,6 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.protobuf_java'),
       pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_JAVA }
-    },
-    {
-      title: $r('app.string.protobuf_performance'),
-      pathInfo: { pageUrl: PageRouteConstants.PERFORMANCE }
     }
   ];
 }

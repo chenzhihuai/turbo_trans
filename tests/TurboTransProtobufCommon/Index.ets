@@ -59,8 +59,6 @@ export * as defaultPatternAndSendable_bigdata
 
 export * as pbjs from './protobufs/pbjs/pbjs';
 
-export * as camelCaseAndNoSendable_any_test
-  from './protobufs/ArkTS/camelCaseAndNoSendable/any';
 
 export * as camelCaseAndNoSendable_addressbook
   from './protobufs/ArkTS/camelCaseAndNoSendable/addressbook';

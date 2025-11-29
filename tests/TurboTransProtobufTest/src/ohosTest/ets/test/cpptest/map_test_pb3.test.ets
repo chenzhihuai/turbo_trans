@@ -47,21 +47,21 @@ export default function MapTestPb3ProtobufTest() {
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
       // This API supports only one parameter: preset action function.
-    })
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
-    })
+    });
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
-    })
+    });
     afterAll(() => {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
-    })
+    });
 
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('MapPb3ReadBinaryAndDeserializeTest', 0, () => {
@@ -95,7 +95,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapInt32Int32.size).assertEqual(Object.keys(expectedMap['map_int32_int32']).length);
       deserializedMapInt32Int32.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_int32_int32'][key.toString()]);
-      })
+      });
 
       // 2. 比较 mapInt64Int64
       console.log('比较 mapInt64Int64...');
@@ -103,7 +103,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapInt64Int64.size).assertEqual(Object.keys(expectedMap['map_int64_int64']).length);
       deserializedMapInt64Int64.forEach((value, key) => {
         expect(value.toString()).assertEqual(expectedMap['map_int64_int64'][key.toString()] as string);
-      })
+      });
 
       // 3. 比较 mapUint32Uint32
       console.log('比较 mapUint32Uint32...');
@@ -111,7 +111,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapUint32Uint32.size).assertEqual(Object.keys(expectedMap['map_uint32_uint32']).length);
       deserializedMapUint32Uint32.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_uint32_uint32'][key.toString()]);
-      })
+      });
 
       // 4. 比较 mapUint64Uint64
       console.log('比较 mapUint64Uint64...');
@@ -119,7 +119,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapUint64Uint64.size).assertEqual(Object.keys(expectedMap['map_uint64_uint64']).length);
       deserializedMapUint64Uint64.forEach((value, key) => {
         expect(value.toString()).assertEqual(expectedMap['map_uint64_uint64'][key.toString()] as string);
-      })
+      });
 
       // 5. 比较 mapSint32Sint32
       console.log('比较 mapSint32Sint32...');
@@ -127,7 +127,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapSint32Sint32.size).assertEqual(Object.keys(expectedMap['map_sint32_sint32']).length);
       deserializedMapSint32Sint32.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_sint32_sint32'][key.toString()]);
-      })
+      });
 
       // 6. 比较 mapSint64Sint64
       console.log('比较 mapSint64Sint64...');
@@ -135,7 +135,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapSint64Sint64.size).assertEqual(Object.keys(expectedMap['map_sint64_sint64']).length);
       deserializedMapSint64Sint64.forEach((value, key) => {
         expect(value.toString()).assertEqual(expectedMap['map_sint64_sint64'][key.toString()] as string);
-      })
+      });
 
       // 7. 比较 mapFixed32Fixed32
       console.log('比较 mapFixed32Fixed32...');
@@ -143,7 +143,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapFixed32Fixed32.size).assertEqual(Object.keys(expectedMap['map_fixed32_fixed32']).length);
       deserializedMapFixed32Fixed32.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_fixed32_fixed32'][key.toString()]);
-      })
+      });
 
       // 8. 比较 mapFixed64Fixed64
       console.log('比较 mapFixed64Fixed64...');
@@ -151,23 +151,25 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapFixed64Fixed64.size).assertEqual(Object.keys(expectedMap['map_fixed64_fixed64']).length);
       deserializedMapFixed64Fixed64.forEach((value, key) => {
         expect(value.toString()).assertEqual(expectedMap['map_fixed64_fixed64'][key.toString()] as string);
-      })
+      });
 
       // 9. 比较 mapSfixed32Sfixed32
       console.log('比较 mapSfixed32Sfixed32...');
       const deserializedMapSfixed32Sfixed32 = deserializedMap.map_sfixed32_sfixed32 as Map<number, number>;
-      expect(deserializedMapSfixed32Sfixed32.size).assertEqual(Object.keys(expectedMap['map_sfixed32_sfixed32']).length);
+      expect(deserializedMapSfixed32Sfixed32.size)
+        .assertEqual(Object.keys(expectedMap['map_sfixed32_sfixed32']).length);
       deserializedMapSfixed32Sfixed32.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_sfixed32_sfixed32'][key.toString()]);
-      })
+      });
 
       // 10. 比较 mapSfixed64Sfixed64
       console.log('比较 mapSfixed64Sfixed64...');
       const deserializedMapSfixed64Sfixed64 = deserializedMap.map_sfixed64_sfixed64 as Map<bigint, bigint>;
-      expect(deserializedMapSfixed64Sfixed64.size).assertEqual(Object.keys(expectedMap['map_sfixed64_sfixed64']).length);
+      expect(deserializedMapSfixed64Sfixed64.size)
+        .assertEqual(Object.keys(expectedMap['map_sfixed64_sfixed64']).length);
       deserializedMapSfixed64Sfixed64.forEach((value, key) => {
         expect(value.toString()).assertEqual(expectedMap['map_sfixed64_sfixed64'][key.toString()] as string);
-      })
+      });
 
       // 11. 比较 mapBoolBool
       console.log('比较 mapBoolBool...');
@@ -175,7 +177,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapBoolBool.size).assertEqual(Object.keys(expectedMap['map_bool_bool']).length);
       deserializedMapBoolBool.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_bool_bool'][key.toString()]);
-      })
+      });
 
       // 12. 比较 mapStringString
       console.log('比较 mapStringString...');
@@ -183,7 +185,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapStringString.size).assertEqual(Object.keys(expectedMap['map_string_string']).length);
       deserializedMapStringString.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_string_string'][key]);
-      })
+      });
 
       // 13. 比较 mapStringFloat
       console.log('比较 mapStringFloat...');
@@ -191,7 +193,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapStringFloat.size).assertEqual(Object.keys(expectedMap['map_string_float']).length);
       deserializedMapStringFloat.forEach((value, key) => {
         expect((value - expectedMap['map_string_float'][key]) < 1e-6).assertTrue();
-      })
+      });
 
       // 14. 比较 mapStringDouble
       console.log('比较 mapStringDouble...');
@@ -199,7 +201,7 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapStringDouble.size).assertEqual(Object.keys(expectedMap['map_string_double']).length);
       deserializedMapStringDouble.forEach((value, key) => {
         expect((value - expectedMap['map_string_double'][key]) < 1e-10).assertTrue();
-      })
+      });
 
 
       // 16. 比较 mapStringEnum
@@ -209,11 +211,11 @@ export default function MapTestPb3ProtobufTest() {
       expect(deserializedMapStringEnum.size).assertEqual(Object.keys(expectedMap['map_string_enum']).length);
       deserializedMapStringEnum.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_string_enum'][key]);
-      })
+      });
 
 
       console.log('所有字段比较通过！反序列化数据与预期完全一致');
-    })
+    });
 
     // 功能2：根据给定数据进行序列化到二进制文件
     it('MapPb3SerializeToBinaryTest', 0, () => {
@@ -269,6 +271,6 @@ export default function MapTestPb3ProtobufTest() {
       expect(validateUint8Array(new Uint8Array(cppSerializedData)))
         .assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
 
-    })
-  })
+    });
+  });
 }

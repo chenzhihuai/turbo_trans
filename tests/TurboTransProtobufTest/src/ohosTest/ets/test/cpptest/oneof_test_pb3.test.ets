@@ -47,21 +47,21 @@ export default function BinaryFileProtobufTest() {
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
       // This API supports only one parameter: preset action function.
-    })
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
-    })
+    });
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
-    })
+    });
     afterAll(() => {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
-    })
+    });
 
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('OneofPb3ReadBinaryAndDeserializeTest', 0, () => {
@@ -74,7 +74,7 @@ export default function BinaryFileProtobufTest() {
 
       try {
         const object = arkts_oneof_test_pb3.decode(fileData);
-        if(object !== undefined){
+        if (object !== undefined) {
           deserializedOneof = object;
         } else {
           throw Error("Error: oneof decode return undefined");
@@ -112,7 +112,7 @@ export default function BinaryFileProtobufTest() {
       expect(deserializedOneof.onlyone_0).assertEqual(expectedOneof['onlyone_0']);
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
-    })
+    });
 
     // 功能2：根据给定数据进行序列化到二进制文件
     it('OneofPb3SerializeToBinaryTest', 0, () => {
@@ -134,7 +134,7 @@ export default function BinaryFileProtobufTest() {
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
         const data = arkts_oneof_test_pb3.encode(arktsOneof);
-        if(data !== undefined){
+        if (data !== undefined) {
           arktsSerializedData = data;
         } else {
           throw Error("Error: oneof encode return undefined");
@@ -146,14 +146,17 @@ export default function BinaryFileProtobufTest() {
       }
 
       // 比较16进制
-      expect(getHexString(new Uint8Array(arktsSerializedData))).assertEqual(getHexString(new Uint8Array(cppSerializedData)));
+      expect(getHexString(new Uint8Array(arktsSerializedData)))
+        .assertEqual(getHexString(new Uint8Array(cppSerializedData)));
 
       // 比较10进制
-      expect(getDecimalString(new Uint8Array(arktsSerializedData))).assertEqual(getDecimalString(new Uint8Array(cppSerializedData)));
+      expect(getDecimalString(new Uint8Array(arktsSerializedData)))
+        .assertEqual(getDecimalString(new Uint8Array(cppSerializedData)));
 
       // 比较校验和
-      expect(validateUint8Array(new Uint8Array(arktsSerializedData))).assertEqual(validateUint8Array(new Uint8Array(cppSerializedData)));
+      expect(validateUint8Array(new Uint8Array(arktsSerializedData)))
+        .assertEqual(validateUint8Array(new Uint8Array(cppSerializedData)));
 
-    })
-  })
+    });
+  });
 }

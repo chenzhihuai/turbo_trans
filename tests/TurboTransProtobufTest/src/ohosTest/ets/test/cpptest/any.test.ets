@@ -15,31 +15,14 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { camelCaseAndNoSendable_any_test as any } from '@hadss/turbotransprotobufcommon';
-import { getAddressBookByCount, getAddressBookDecodeStr,
+import {
+  getAddressBookByCount,
+  getAddressBookDecodeStr,
   GetAnyDecodeRes,
-  GetAnyEncodeRes } from 'libturbotransprotobuftest.so';
+  GetAnyEncodeRes
+} from 'libturbotransprotobuftest.so';
 import { camelCaseAndNoSendable_addressbook } from '@hadss/turbotransprotobufcommon';
-import { getUint8ArrayChecksum } from '../../utils/Compare';
 
-function getHexString(data: Uint8Array): string {
-  let hexOutput = '';
-  for (let i = 0; i < data.length; i++) {
-    hexOutput += data[i].toString(16).padStart(2, '0') + ' ';
-    if ((i + 1) % 16 === 0) {
-      hexOutput += '\n';
-    }
-  }
-  return hexOutput;
-}
-
-function getDecimalString(data: Uint8Array): string {
-  return "" + Array.from(data).join;
-}
-
-function validateUint8Array(data: Uint8Array): number {
-  const checksum = data.reduce((sum, byte) => sum + byte, 0);
-  return checksum;
-}
 
 export default function CppAnyTestProtobufTest() {
   describe('CppAnyTestProtobufTest', () => {

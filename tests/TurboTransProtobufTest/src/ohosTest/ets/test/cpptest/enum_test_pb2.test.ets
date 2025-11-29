@@ -47,21 +47,21 @@ export default function EnumTestPb2ProtobufTest() {
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
       // This API supports only one parameter: preset action function.
-    })
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
-    })
+    });
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
-    })
+    });
     afterAll(() => {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
-    })
+    });
 
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('EnumPb2ReadBinaryAndDeserializeTest', 0, () => {
@@ -75,7 +75,7 @@ export default function EnumTestPb2ProtobufTest() {
 
       try {
         const object = arkts_enum_test_pb2.decode(fileData);
-        if(object !== undefined){
+        if (object !== undefined) {
           deserializedEnum = object;
         } else {
           throw Error("Error: enum decode return undefined");
@@ -88,7 +88,7 @@ export default function EnumTestPb2ProtobufTest() {
 
       // 步骤3：C++反序列化
       const jsonRet = GetEnumTestPb2DecodeRes(fileData);
-      let expectedEnum:ESObject = JSON.parse(jsonRet);
+      let expectedEnum: ESObject = JSON.parse(jsonRet);
 
       // 步骤4：比较反序列化结果与预期值
       console.log('=== 开始数据比较 ===');
@@ -96,7 +96,7 @@ export default function EnumTestPb2ProtobufTest() {
       expect(deserializedEnum.required_integer_enum).assertEqual(expectedEnum['required_integer_enum']);
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
-    })
+    });
 
     // 功能2：根据给定数据进行序列化到二进制文件
     it('EnumPb2SerializeToBinaryTest', 0, () => {
@@ -113,7 +113,7 @@ export default function EnumTestPb2ProtobufTest() {
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
         const data = arkts_enum_test_pb2.encode(arktsEnum);
-        if(data !== undefined){
+        if (data !== undefined) {
           arktsSerializedData = data;
         } else {
           throw Error("Error: enum encode return undefined");
@@ -125,14 +125,17 @@ export default function EnumTestPb2ProtobufTest() {
       }
 
       // 比较16进制
-      expect(getHexString(new Uint8Array(cppSerializedData))).assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
+      expect(getHexString(new Uint8Array(cppSerializedData)))
+        .assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
 
       // 比较10进制
-      expect(getDecimalString(new Uint8Array(cppSerializedData))).assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
+      expect(getDecimalString(new Uint8Array(cppSerializedData)))
+        .assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
 
       // 比较校验和
-      expect(validateUint8Array(new Uint8Array(cppSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
+      expect(validateUint8Array(new Uint8Array(cppSerializedData)))
+        .assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
 
-    })
-  })
+    });
+  });
 }

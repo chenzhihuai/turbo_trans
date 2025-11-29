@@ -41,5 +41,4 @@ export class PageRouteConstants {
   static readonly PROTOBUF_CPP: string = 'protobufCpp';
   static readonly PROTOBUF_JS: string = 'protobufJs';
   static readonly PROTOBUF_JAVA: string = 'protobufJava';
-  static readonly PERFORMANCE: string = 'protobufPerformance';
 }
