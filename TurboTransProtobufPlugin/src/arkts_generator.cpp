@@ -279,8 +279,6 @@ void Generator::AddImportOptionPath(PbFileNode* root, const FileDescriptor* file
         return;
     }
 
-    Log("Generating file path: " + filePath);  // 记录日志
-
     std::string importPath = "";
     bool bExistDirFlag = false;
     for (char& c : filePath) {
@@ -632,11 +630,13 @@ void Generator::GenerateCheckRequiredFields(PbClassNode* classNode, const Descri
     GenerateCheckRequiredFieldComment(checkRequiredFieldsFunc);
     checkRequiredFieldsFunc->AddParam(param, StringViewToString(ARKTS_TYPE_ESOBJECT), false);
 
+    const std::string messageType = GetArkTSSafeIdentifier(msg->name());
     std::ostringstream checkRequiredFieldsBody;
     for (const auto* field : requiredFields) {
         std::string name = GetConvertName(StringViewToString(field->name()));
+        std::string fieldFullName = messageType + "." + name;
         checkRequiredFieldsBody << "if (" + param + "['" + name + "'] === undefined) {\n"
-                                << "  throw new Error(\"Required field '" + name + "' is missing\");\n"
+                                << "  throw new Error('" + fieldFullName + ": missing required field');\n"
                                 << "}\n";
     }
 
@@ -1202,7 +1202,7 @@ static void FromObjectWithBasicType(std::string messageType, std::ostringstream&
             std::string nestedValType = GetMsgFullNameWithNs(field->message_type(), false);
             fromObjectBody << "  if (typeof " + param + " !== 'object') throw new Error('" + fieldFullName +
                                   ": object expected');\n";
-            fromObjectBody << "    " + res + "." + name + " = " + nestedValType + "." + "fromObject(" + param + ")";
+            fromObjectBody << "  " + res + "." + name + " = " + nestedValType + "." + "fromObject(" + param + ")\n";
             return;
         }
         case FieldDescriptor::TYPE_ENUM: {
@@ -1231,7 +1231,7 @@ static void FromObjectWithBasicType(std::string messageType, std::ostringstream&
                                   ": " + valType + " expected');\n";
         }
     }
-    fromObjectBody << "    " + res + "." + name + " = " + param + ";\n";
+    fromObjectBody << "  " + res + "." + name + " = " + param + ";\n";
 }
 
 /**
@@ -1270,7 +1270,13 @@ void Generator::GenerateFromObjectMethod(PbClassNode* classNode, const Descripto
         }
         // ========== optional / singular / required ==========
         FromObjectWithBasicType(messageType, fromObjectBody, field, object, res);
-        fromObjectBody << "}\n";
+        if (field->is_required()) {
+            std::string fieldFullName = messageType + "." + fieldName;
+            fromObjectBody << "} else {\n" << "  throw new Error('" + fieldFullName + ": missing required field');\n"
+                                << "}\n";
+        } else {
+            fromObjectBody << "}\n";
+        }
     }
     fromObjectBody << "return " + res + ";\n";
 
@@ -2266,7 +2272,7 @@ bool Generator::GenerateAll(const std::vector<const FileDescriptor*>& files, con
 int main(int argc, char** argv)
 {
     // 记录程序启动日志
-    google::protobuf::compiler::arkts::Log("protoc-gen-ArkTSPlugin started.");
+    google::protobuf::compiler::arkts::Log("protoc-gen-ArkTS started.");
 
     std::unique_ptr<google::protobuf::compiler::CodeGenerator> generator(
         new google::protobuf::compiler::arkts::Generator());

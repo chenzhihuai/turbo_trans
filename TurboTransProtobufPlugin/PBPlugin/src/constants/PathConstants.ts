@@ -21,44 +21,44 @@ import fs from 'fs';
 const platform = os.platform();
 const exeExtension = platform === 'win32' ? '.exe' : '';
 
+// 文件名常量
+const PROTOC_FILENAME = `protoc${exeExtension}`;
+const PLUGIN_FILENAME = `protoc-gen-ArkTS${exeExtension}`;
+const ANY_PROTO_FILENAME = 'any.proto';
+
 // 根据平台决定执行文件目录
 let exeDir = path.resolve(__dirname, '../../../bin');
-let srcDir = path.resolve(__dirname, '../../../include');
-if (platform === 'win32') {
-  const targetDir = '.hvigor/cache/include';
-  const protocSource = path.join(exeDir, `protoc${exeExtension}`);
-  const protocTarget = path.join(targetDir, `protoc${exeExtension}`);
-  const pluginSource = path.join(exeDir, `protoc-gen-ArkTS${exeExtension}`);
-  const pluginTarget = path.join(targetDir, `protoc-gen-ArkTS${exeExtension}`);
+let srcDir = path.resolve(__dirname, '../../../include/google/protobuf');
 
-  const targetSrc = '.hvigor/cache/include/google/protobuf';
-  const srcSource = path.join(srcDir, 'google/protobuf/any.proto');
-  const srcTarget = path.join(targetSrc, 'any.proto');
+if (platform === 'win32') {
+  const cacheDir = path.join('.hvigor/cache/protoc-gen-ArkTS');
+  const includeDir = path.join(cacheDir, 'include/google/protobuf');
 
   // 确保目标目录存在
-  if (!fs.existsSync(targetDir)) {
-    fs.mkdirSync(targetDir, { recursive: true });
+  if (!fs.existsSync(cacheDir)) {
+    fs.mkdirSync(cacheDir, { recursive: true });
   }
-  if (!fs.existsSync(targetSrc)) {
-    fs.mkdirSync(targetSrc, { recursive: true });
+  if (!fs.existsSync(includeDir)) {
+    fs.mkdirSync(includeDir, { recursive: true });
   }
-  // 复制文件
-  fs.copyFileSync(protocSource, protocTarget);
-  fs.copyFileSync(pluginSource, pluginTarget);
-  fs.copyFileSync(srcSource, srcTarget);
 
-  exeDir = targetDir;
-  srcDir = targetDir;
+  // 复制文件
+  fs.copyFileSync(path.join(exeDir, PROTOC_FILENAME), path.join(cacheDir, PROTOC_FILENAME));
+  fs.copyFileSync(path.join(exeDir, PLUGIN_FILENAME), path.join(cacheDir, PLUGIN_FILENAME));
+  fs.copyFileSync(path.join(srcDir, ANY_PROTO_FILENAME), path.join(includeDir, ANY_PROTO_FILENAME));
+
+  exeDir = cacheDir;
+  srcDir = cacheDir;
 }
 
 export const PathConstants: Config = {
-  exePath: path.join(exeDir, `/protoc${exeExtension}`),
-  pluginPath: path.join(exeDir, `/protoc-gen-ArkTS${exeExtension}`),
+  exePath: path.join(exeDir, PROTOC_FILENAME),
+  pluginPath: path.join(exeDir, PLUGIN_FILENAME),
   saveDir: 'src/generated/ArkTS',
   namePattern: 'DefaultPattern',
   sendable: false,
   debug: false,
-  enableFunctions:[],
+  enableFunctions: [],
   scanDir: ['src/main'],
   srcDir: srcDir,
   ignoreModuleNames: [],

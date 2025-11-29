@@ -18,6 +18,8 @@ import { HvigorNode } from '@ohos/hvigor';
 import { PBConfig } from './PBConfig';
 import { Config } from '../constants/TypesConfig';
 import { Target } from '@ohos/hvigor-ohos-plugin';
+import { Logger } from '../core/logger/Logger';
+import path from 'path';
 
 let totalExecutionTime: number = 0;
 
@@ -49,15 +51,18 @@ class PBExecuteController {
                   const errorMsg = new Error(stderr);
                   return reject(errorMsg);
                 }
-                console.log(stderr);
                 resolve();
               });
             });
             const endTime = Date.now();
             const executionTime = endTime - startTime;
             totalExecutionTime += executionTime;
-            console.log(`Current subnode : ${subnode.getNodeName()}, execution Duration: ${executionTime}ms`);
-            console.log(`Total execution time: ${totalExecutionTime}ms`);
+            const protoFiles = config.protoFiles;
+            for (let i = 0; i < protoFiles.length; i++) {
+              Logger.info(`Generating file: ${protoFiles[i]}... done`);
+            }
+            Logger.info(`Output directory: ${path.join(subnode.getNodePath(), config.saveDir)}`);
+            Logger.info(`Generated ${protoFiles.length} files successfully in ${executionTime}ms`);
           } catch (error) {
             throw error;
           }

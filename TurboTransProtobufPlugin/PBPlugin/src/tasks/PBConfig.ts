@@ -17,12 +17,13 @@ import { hvigor, HvigorNode } from '@ohos/hvigor';
 import path from 'path';
 import fs from 'fs';
 import { PathConstants } from '../constants/PathConstants';
+import { Logger } from '../core/logger/Logger';
 
 export class PBConfig {
   exePath: string;
   pluginPath: string;
   scanDir: Array<string>;
-  saveDir: string;
+  public saveDir: string;
   namePattern: string;
   sendable: boolean;
   debug: boolean;
@@ -30,6 +31,7 @@ export class PBConfig {
   srcDir: string;
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, any> = {};
+  public protoFiles: string[] = [];
 
   public setParas(paras: Record<string, any>) {
     this.paras = paras;
@@ -143,6 +145,7 @@ export class PBConfig {
     const protoFiles: string[] = [];
     const rootNodePath = hvigor.getRootNode().getNodePath();
     const currentPath = path.relative(rootNodePath, subNodePath);
+
     // 遍历 scanDir 中的每个子目录
     for (const dir of this.scanDir) {
       const fullPath = path.join(currentPath, dir);
@@ -150,6 +153,7 @@ export class PBConfig {
       if (!fs.existsSync(fullPath)) {
         continue;
       }
+
       // 递归扫描目录
       const scanResults = this._scanDirectory(fullPath, rootNodePath);
       if (scanResults.length !== 0) {
@@ -157,22 +161,29 @@ export class PBConfig {
       }
       protoFiles.push(...scanResults);
     }
+
+    const scanDirStr = '[' + this.scanDir.map(dir => `'${dir}'`).join(', ') + ']';
+
     // 如果没有找到任何 .proto 文件，立即返回空字符串
     if (protoFiles.length === 0) {
+      Logger.warn(`No .proto files found in: ${subNodePath}, scanDir: ${scanDirStr}`);
       return '';
     } else {
+      Logger.info(`Scanned ${protoFiles.length} .proto files in: ${subNodePath}, scanDir: ${scanDirStr}`);
       try {
         const saveDir = path.join(subNodePath, this.saveDir);
         if (!fs.existsSync(saveDir)) {
           fs.mkdirSync(saveDir, { recursive: true });
-          console.log(`目录创建成功: ${saveDir}`);
+          Logger.info(`Directory created successfully: ${saveDir}`);
         }
       } catch (error: any) {
-        console.error(`目录创建失败: ${error}`);
+        Logger.error(`Failed to create directory: ${error}`);
       }
     }
+    this.protoFiles = protoFiles;
+
     // 用空格拼接所有文件的路径
-    return scanPathStr += protoFiles.join(' ');
+    return scanPathStr + protoFiles.join(' ');
   }
 
   private getOptInfo(): string {

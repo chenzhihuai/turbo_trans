@@ -261,6 +261,15 @@ export default function RequiredTest() {
 
       errObject = {};
       fieldName = 'required_string_no_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      fieldName = 'required_string_no_default';
       errObject[fieldName] = 123;
       try {
         requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
@@ -270,6 +279,17 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      errObject['required_string_no_default'] = '123';
+      fieldName = 'required_string_has_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      errObject['required_string_no_default'] = '123';
       fieldName = 'required_string_has_default';
       errObject[fieldName] = 123;
       try {
@@ -280,6 +300,19 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      fieldName = 'required_bytes_no_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
       fieldName = 'required_bytes_no_default';
       errObject[fieldName] = 123;
       try {
@@ -290,6 +323,21 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      fieldName = 'required_bytes_has_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
       fieldName = 'required_bytes_has_default';
       errObject[fieldName] = 123;
       try {
@@ -300,6 +348,23 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      fieldName = 'required_enum_no_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
       fieldName = 'required_enum_no_default';
       errObject[fieldName] = '123';
       try {
@@ -310,6 +375,25 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      fieldName = 'required_enum_has_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
       fieldName = 'required_enum_has_default';
       errObject[fieldName] = '123';
       try {
@@ -320,6 +404,27 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      fieldName = 'required_message';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
       fieldName = 'required_message';
       errObject[fieldName] = 123;
       try {
@@ -334,8 +439,33 @@ export default function RequiredTest() {
 
       nestedObject = {};
       nestedObjectFieldName = 'content'
+      errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      fieldName = 'required_message';
+      errObject[fieldName] = nestedObject;
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message)
+          .assertEqual('required_test_pb2_message.' + nestedObjectFieldName + ': missing required field');
+      }
+
+      nestedObject = {};
+      nestedObjectFieldName = 'content'
       nestedObject[nestedObjectFieldName] = 123;
       errObject = {};
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
       fieldName = 'required_message';
       errObject[fieldName] = nestedObject;
       try {
@@ -346,6 +476,35 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      nestedObject = {};
+      nestedObjectFieldName = 'content'
+      nestedObject[nestedObjectFieldName] = '123';
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_message'] = nestedObject;
+      fieldName = 'required_int64_no_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      nestedObject = {};
+      nestedObjectFieldName = 'content'
+      nestedObject[nestedObjectFieldName] = '123';
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_message'] = nestedObject;
       fieldName = 'required_int64_no_default';
       errObject[fieldName] = '123';
       try {
@@ -356,6 +515,37 @@ export default function RequiredTest() {
       }
 
       errObject = {};
+      nestedObject = {};
+      nestedObjectFieldName = 'content'
+      nestedObject[nestedObjectFieldName] = '123';
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_message'] = nestedObject;
+      errObject['required_int64_no_default'] = 123;
+      fieldName = 'required_int64_has_default';
+      try {
+        requiredObject1 = defaultPatternAndNoSendable_required_test_pb2.required_test_pb2.fromObject(errObject);
+        expect(1).assertEqual(0);
+      } catch (e) {
+        expect(e.message).assertEqual('required_test_pb2.' + fieldName + ': missing required field');
+      }
+
+      errObject = {};
+      nestedObject = {};
+      nestedObjectFieldName = 'content'
+      nestedObject[nestedObjectFieldName] = '123';
+      errObject['required_string_no_default'] = '123';
+      errObject['required_string_has_default'] = '123';
+      errObject['required_bytes_no_default'] = new Uint8Array([123]);
+      errObject['required_bytes_has_default'] = new Uint8Array([123]);
+      errObject['required_enum_no_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_enum_has_default'] = REQUIRED_TEST_PB2_ACTIVE;
+      errObject['required_message'] = nestedObject;
+      errObject['required_int64_no_default'] = 123;
       fieldName = 'required_int64_has_default';
       errObject[fieldName] = '123';
       try {
