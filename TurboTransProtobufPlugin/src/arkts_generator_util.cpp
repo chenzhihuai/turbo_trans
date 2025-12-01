@@ -206,6 +206,9 @@ std::string GetMsgFullNameWithNs(T desc, bool isInterface, bool isAlias)
     // 获取文件描述符及其 package 名称
     const FileDescriptor* fd = desc->file();
     std::string package = StringViewToString(fd->package());  // 获取 package 名称
+    if (package == "google.protobuf") {
+        package = g_options.sendable ? "sendableGoogle.protobuf" : "google.protobuf";
+    }
     // 如果文件定义了 package，则直接返回 package.消息/枚举类型
     if (!package.empty()) {
         return package + "." + fullName;
@@ -554,6 +557,15 @@ void AddCollectionsAndLangImports(PbFileNode* root, const FileDescriptor* file)
                         "@kit.ArkTS");
     } else if (g_options.sendable) {
         root->AddImport(StringViewToString(ARKTS_MODULE_LANG), "@kit.ArkTS");
+    }
+}
+
+void AddAnyImports(PbFileNode* root)
+{
+    if (g_options.sendable) {
+        root->AddImport("sendableGoogle, sendableAddGoogleprotobufAnyOption", "@hadss/turbo-trans-protobuf");
+    } else {
+        root->AddImport("google, addGoogleprotobufAnyOption", "@hadss/turbo-trans-protobuf");
     }
 }
 

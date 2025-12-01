@@ -240,11 +240,17 @@ void PrintProcessField(const FieldDescriptor* field);
 std::string GetEnumValuesCondition(const FieldDescriptor* field, std::string parameter);
 
 /**
- * // 检查是否需要添加 collections 和 lang 的 imports
+ * 根据字段情况和sendable选项添加 collections 和 lang 的 imports
  * @param root
  * @param file
  */
 void AddCollectionsAndLangImports(PbFileNode* root, const FileDescriptor* file);
+
+/**
+ * 根据sendable选项生成 any 的 imports
+ * @param root
+ */
+void AddAnyImports(PbFileNode* root);
 
 /**
  * 添加 message 类型的 imports

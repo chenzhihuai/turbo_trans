@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { camelCaseAndNoSendable_any_test as any } from '@hadss/turbotransprotobufcommon';
+import { google } from '@hadss/turbo-trans-protobuf';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 
 function getHexString(data: Uint8Array): string {
@@ -70,10 +70,10 @@ export default function AnyTestProtobufTest() {
       let fileData: Uint8Array = pbjs.google.protobuf.Any.encode(expectedAny).finish();
 
       // 步骤2：反序列化
-      let deserializedAny = new any.google.protobuf.Any();
+      let deserializedAny = new google.protobuf.Any();
 
       try {
-        const object = any.google.protobuf.Any.decode(fileData.buffer as ArrayBuffer);
+        const object = google.protobuf.Any.decode(fileData.buffer as ArrayBuffer);
         if(object !== undefined){
           deserializedAny = object;
         } else {
@@ -89,7 +89,7 @@ export default function AnyTestProtobufTest() {
       console.log('=== 开始数据比较 ===');
 
       console.log('开始比较 string 类型字段...');
-      expect(deserializedAny.typeUrl).assertEqual(expectedAny.type_url);
+      expect(deserializedAny.type_url).assertEqual(expectedAny.type_url);
 
       console.log('开始比较 bytes 类型字段...');
       const deserializedBytes = deserializedAny.value as Uint8Array;
@@ -120,15 +120,15 @@ export default function AnyTestProtobufTest() {
       }
 
       // arkts序列化
-      let arktsAny = new any.google.protobuf.Any();
-      arktsAny.typeUrl = '123'
+      let arktsAny = new google.protobuf.Any();
+      arktsAny.type_url = '123'
       arktsAny.value = new Uint8Array([0x34, 0x33]);
 
       console.log('测试数据创建完成');
 
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        const data = any.google.protobuf.Any.encode(arktsAny);
+        const data = google.protobuf.Any.encode(arktsAny);
         if(data !== undefined){
           arktsSerializedData = data;
         } else {

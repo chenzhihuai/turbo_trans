@@ -12,7 +12,6 @@
  *  @internal
  */
 
-import { collections } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, decode, encode } from 'libturbotransprotobuf.so';
 import { addMapData } from '../LoadModule';
 import { GeneratorOption, MessageOption } from './OptionInfo';
@@ -42,7 +41,7 @@ export function addGoogleprotobufAnyOption() {
       return new google.protobuf.Any();
     },
     new GeneratorOption(
-      true,
+      false,
       ['type_url', 'value'],
       ['type_url', 'value']
     )
@@ -55,11 +54,11 @@ export namespace google {
   /** Namespace protobuf. */
   export namespace protobuf {
     /** Properties of a Any. */
-    export interface IAny  {
+    export interface IAny {
       /** Any type_url. */
       type_url?: string | undefined;
       /** Any value. */
-      value?: collections.Uint8Array | undefined;
+      value?: Uint8Array | undefined;
     }
 
     /** Represents a Any. */
@@ -67,7 +66,7 @@ export namespace google {
       /** Any type_url. */
       type_url?: string = '';
       /** Any value. */
-      value?: collections.Uint8Array = new collections.Uint8Array();
+      value?: Uint8Array = new Uint8Array();
 
       /**
        * Constructs a new Any.
@@ -127,7 +126,7 @@ export namespace google {
           res.type_url = plainObject['type_url'];
         }
         if (plainObject['value'] !== undefined) {
-          if (!(plainObject['value'] instanceof collections.Uint8Array)) throw new Error('Any.value: collections.Uint8Array expected');
+          if (!(plainObject['value'] instanceof Uint8Array)) throw new Error('Any.value: Uint8Array expected');
           res.value = plainObject['value'];
         }
         return res;
@@ -155,7 +154,7 @@ export namespace google {
           if (typeof plainObject['type_url'] !== 'string') return 'Any.type_url: string expected';
         }
         if (plainObject['value'] !== undefined) {
-          if (!(plainObject['value'] instanceof collections.Uint8Array)) return 'Any.value: collections.Uint8Array expected';
+          if (!(plainObject['value'] instanceof Uint8Array)) return 'Any.value: Uint8Array expected';
         }
         return null;
       }

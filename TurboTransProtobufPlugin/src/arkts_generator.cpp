@@ -307,7 +307,14 @@ void Generator::GenerateImports(PbFileNode* root, const FileDescriptor* file) co
     std::set<std::string> imported;
     for (int i = 0; i < file->dependency_count(); ++i) {
         const FileDescriptor* dep = file->dependency(i);
-        if (dep) {
+        if (!dep) {
+            continue;
+        }
+
+        bool isAny = StripProtoSuffix(dep->name()) == "google/protobuf/any";
+        if (isAny) {
+            AddAnyImports(root);
+        } else {
             AddDependencyImports(root, dep, imported);
         }
     }
@@ -1906,8 +1913,8 @@ void Generator::AddNewImportToFile(PbFileNode* root,
             }
         }
         std::string importDataStr = "./";
-        if (importData.first == "any") {
-            importDataStr += "google/protobuf/";
+        if (importData.first == "google/protobuf/any") {
+            continue;
         }
         importDataStr += importData.first;
         root->AddImport(importInterfaceStr, importDataStr);

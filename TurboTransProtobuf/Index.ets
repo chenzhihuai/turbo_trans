@@ -17,8 +17,8 @@ export { encode, decode, addFileDescriptor, addFileOption } from "libturbotransp
 
 export { addMapData } from './src/main/ets/LoadModule';
 
-export { addGoogleprotobufAnyOption as sendableAddGoogleprotobufAnyOption,
+export { addGoogleprotobufAnyOption as addSendableGoogleprotobufAnyOption,
   google as sendableGoogle } from './src/main/ets/protobufs/SendableAny';
 
 export { addGoogleprotobufAnyOption as addGoogleprotobufAnyOption,
-  google as google } from './src/main/ets/protobufs/SendableAny';
+  google as google } from './src/main/ets/protobufs/Any';

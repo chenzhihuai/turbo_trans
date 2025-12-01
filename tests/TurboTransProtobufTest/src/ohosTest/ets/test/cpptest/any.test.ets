@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { camelCaseAndNoSendable_any_test as any } from '@hadss/turbotransprotobufcommon';
+import { google } from '@hadss/turbo-trans-protobuf';
 import {
   getAddressBookByCount,
   getAddressBookDecodeStr,
@@ -53,10 +53,10 @@ export default function CppAnyTestProtobufTest() {
       let fileData: ArrayBuffer = GetAnyEncodeRes();
 
       // 步骤2：反序列化
-      let deserializedAny = new any.google.protobuf.Any();
+      let deserializedAny = new google.protobuf.Any();
 
       try {
-        const object = any.google.protobuf.Any.decode(fileData);
+        const object = google.protobuf.Any.decode(fileData);
         if (object !== undefined) {
           deserializedAny = object;
         } else {
@@ -67,7 +67,7 @@ export default function CppAnyTestProtobufTest() {
         console.error('Protobuf 反序列化失败:', error);
         expect(true).assertEqual(false);
       }
-      expect(deserializedAny.typeUrl).assertEqual("type.googleapis.com/tutorial.AddressBook");
+      expect(deserializedAny.type_url).assertEqual("type.googleapis.com/tutorial.AddressBook");
       if (!deserializedAny.value) {
         console.error('Protobuf 反序列化失败:');
         expect(true).assertEqual(false);
@@ -117,12 +117,12 @@ export default function CppAnyTestProtobufTest() {
         return;
       }
 
-      let arktsData = new any.google.protobuf.Any();
+      let arktsData = new google.protobuf.Any();
 
-      arktsData.typeUrl = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.getTypeUrl();
+      arktsData.type_url = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.getTypeUrl();
       arktsData.value = new Uint8Array(data);
       console.log("测试数据构造完成");
-      const encodeRes = any.google.protobuf.Any.encode(arktsData);
+      const encodeRes = google.protobuf.Any.encode(arktsData);
       if (!encodeRes) {
         console.error('Protobuf序列化失败');
         expect(true).assertEqual(false);
