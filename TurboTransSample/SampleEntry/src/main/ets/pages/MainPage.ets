@@ -18,9 +18,7 @@ import { TabStateManager } from '../model/TabStateManager';
 import { TabBarConfig, TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstants';
 import JsonFunctionDemo from './JsonFunctionDemo';
 import { BaseContainerStyles, PageRouteConstants } from 'common';
-import AdvancedDemo from './AdvancedDemo';
 import ProtobufBase from './ProtobufBase';
-import ProtobufAdvanced from './ProtobufAdvanced';
 
 @HMRouter({ pageUrl: PageRouteConstants.MAIN_PAGE })
 @Component
@@ -76,8 +74,6 @@ export default struct MainPage {
         JsonFunctionDemo();
       }else if (index === 1) {
         ProtobufBase();
-      }else if (index === 2) {
-        ProtobufAdvanced();
       }
     } else {
       // 占位符，显示加载状态
@@ -128,6 +124,38 @@ export default struct MainPage {
           .height('100%');
         }
         .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[0]))
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM]);
+
+        TabContent() {
+          Stack({ alignContent: Alignment.Top }) {
+            Column() {
+              Scroll(this.scroller) {
+                this.TabContentBuilder(1);
+              }
+              .scrollBar(BarState.Off)
+              .padding({ top: 78, bottom: 56 })
+              .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM]);
+            };
+
+            Column() {
+              Text($r('app.string.main_title'))
+                .fontSize(24)
+                .fontWeight(FontWeight.Bold)
+                .align(Alignment.Bottom)
+                .padding({ left: 20, right: 20, bottom: 12 })
+                .height($r('app.string.title_height'))
+                .width('100%')
+                .backdropBlur(20);
+            }
+            .height($r('app.string.title_height'))
+            .width('100%')
+            .backgroundColor($r('app.color.main_content_background'))
+            .opacity(0.9)
+            .alignItems(HorizontalAlign.Start);
+          }
+          .height('100%');
+        }
+        .tabBar(this.TabBarBuilder(TabsMenuConstants.MAIN_PAGE_TABS[1]))
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM]);
       }
       .width('100%')

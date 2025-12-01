@@ -37,12 +37,6 @@ export class TabsMenuConstants {
       title: $r('app.string.protobuf_base'),
       iconSelected: $r('sys.symbol.arrow_right_folder_fill'),
       iconNormal: $r('sys.symbol.arrow_right_folder_circle'),
-    },
-    {
-      index: 2,
-      title: $r('app.string.protobuf_third'),
-      iconSelected: $r('sys.symbol.arrow_right_folder_fill'),
-      iconNormal: $r('sys.symbol.arrow_right_folder_circle'),
     }
   ];
   // ========== JSON功能演示 ==========
@@ -101,17 +95,14 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.protobuf_sendable'),
       pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_SENDABLE }
-    }
-  ];
-  // ========== protobuf高级用法 ==========
-  static PROTOBUF_THIRD_USE: MainPageListItem[] = [
+    },
     {
       title: $r('app.string.protobuf_cpp'),
       pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_CPP }
     },
     {
-    title: $r('app.string.protobuf_js'),
-    pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_JS }
+      title: $r('app.string.protobuf_js'),
+      pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_JS }
     },
     {
       title: $r('app.string.protobuf_java'),
