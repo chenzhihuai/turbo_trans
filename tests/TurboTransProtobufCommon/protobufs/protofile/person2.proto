@@ -1,0 +1,11 @@
+syntax = "proto3";
+option java_package = "com.hadss.turboTransProtobuf";
+import "user.proto";
+
+import "user2.proto";
+
+message person2 {
+    pkg1.pkg2.user user_ = 1;
+    user2 user2_ = 2;
+    user3 user3_ = 3;
+}

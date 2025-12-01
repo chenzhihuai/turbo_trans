@@ -1,0 +1,52 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "TurboTrans memory test"
+    },
+    {
+      "name": "TurboTransProtobufMemoryTestAbility_desc",
+      "value": "TurboTrans memory test"
+    },
+    {
+      "name": "TurboTransProtobufMemoryTestAbility_label",
+      "value": "TurboTrans memory test"
+    },
+    {
+      "name": "data_set",
+      "value": "数据集"
+    },
+    {
+      "name": "serialization_tool",
+      "value": "序列化工具"
+    },
+    {
+      "name": "prepare_for_serialization",
+      "value": "准备数据"
+    },
+    {
+      "name": "TurboTransProtobufSerialize",
+      "value": "TurboTransProtobuf序列化"
+    },
+    {
+      "name": "TurboTransProtobufDeserialize",
+      "value": "TurboTransProtobuf反序列化"
+    },
+    {
+      "name": "ProtobufJsSerialize",
+      "value": "ProtobufJs序列化"
+    },
+    {
+      "name": "ProtobufJsDeserialize",
+      "value": "ProtobufJs反序列化"
+    },
+    {
+      "name": "test_case_is_not_prepared_for_serialization",
+      "value": "数据尚未准备序列化"
+    },
+    {
+      "name": "log_display_area",
+      "value": "日志展示区"
+    }
+  ]
+}

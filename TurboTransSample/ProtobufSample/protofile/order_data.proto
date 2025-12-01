@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package com.hadss;
+
+option java_package = "com.hadss.turboTransProtobuf";
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PAID = 1;
+  ORDER_STATUS_COMPLETED = 2;
+}
+
+enum PayMethod {
+  PAY_METHOD_UNSPECIFIED = 0;
+  PAY_METHOD_ALIPAY = 1;
+  PAY_METHOD_WECHAT = 2;
+}
+
+message User {
+  string user_id = 1;
+  string username = 2;
+  string phone = 3;
+}
+
+message Product {
+  string product_id = 1;
+  string product_name = 2;
+  int64 unit_price = 3;
+}
+
+message OrderItem {
+  Product product = 1;
+  int32 quantity = 2;
+  int64 total_price = 3;
+}
+
+message Order {
+  string order_id = 1;
+  User user = 2;
+  repeated OrderItem items = 3;
+  PayMethod pay_method = 4;
+  OrderStatus status = 5;
+  int64 total_amount = 6;
+  string create_time = 7;
+}
+
+message OrderQueryResponse {
+  repeated Order orders = 1;
+  int64 total = 2;
+}
