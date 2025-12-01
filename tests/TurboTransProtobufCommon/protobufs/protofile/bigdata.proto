@@ -1,0 +1,82 @@
+syntax = "proto2";
+
+package com.example;
+option java_package = "com.hadss.turboTransProtobuf";
+
+message Resp {
+  optional int32 a = 1;
+  optional int32 b = 2;
+  optional uint64 c = 3;
+  optional InfoList d = 4;
+}
+
+message InfoList {
+  repeated Info a = 1;
+}
+
+message Info {
+  optional uint64 a = 1;
+  optional uint64 b = 2;
+  optional uint64 c = 3;
+  optional uint32 d = 4;
+  optional uint32 e = 5;
+  optional uint32 f = 6;
+  optional uint64 g = 7;
+  optional uint32 h = 8;
+  optional TInfo i = 9;
+  optional uint64 j = 10;
+  optional TList k = 11;
+  optional uint64 l = 12;
+  optional uint32 m = 13;
+  optional uint32 n = 14;
+  optional uint64 o = 15;
+}
+
+message TList {
+  repeated TInfo items = 1;
+}
+
+message TInfo {
+  optional uint32 a = 1;
+  optional bytes b = 2;
+  optional bytes c = 3;
+  repeated bytes d = 4;
+  optional bytes e = 5;
+  optional uint64 f = 6;
+  optional uint32 g = 7;
+  optional bytes h = 8;
+  optional bytes i = 9;
+  repeated LId j = 10;
+  optional uint32 k = 11;
+  optional bool l = 12;
+  optional TStatus m = 13;
+  optional SInfo n = 14;
+  optional FSource o = 15;
+}
+
+message LId {
+  optional uint64 a = 1;
+  optional uint64 b = 2;
+  optional uint64 c = 3;
+  optional uint32 d = 4;
+  optional uint64 e = 5;
+}
+
+message TStatus {
+  optional uint32 a = 1;
+  optional uint32 b = 2;
+}
+
+message SInfo {
+  optional uint32 a = 1;
+  optional uint32 b = 2;
+  optional uint64 c = 3;
+  optional string d = 4;
+  optional uint64 e = 5;
+  optional string f = 6;
+}
+
+message FSource {
+  optional uint32 a = 1;
+  optional uint64 b = 2;
+}

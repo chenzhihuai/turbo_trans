@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "TurboTransProtobuf",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}

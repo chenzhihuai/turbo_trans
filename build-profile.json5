@@ -28,7 +28,7 @@
         // 设置test编译产物为不可调试模式
         "name": "test",
         "buildOption": {
-          "debuggable": false
+          "debuggable": true
         }
       }
     ]
@@ -69,6 +69,34 @@
     {
       "name": "PerformanceTestSharedStuff",
       "srcPath": "./tests/PerformanceTestSharedStuff",
+    },
+    {
+      "name": "TurboTransProtobuf",
+      "srcPath": "./TurboTransProtobuf",
+    },
+    {
+      "name": "TurboTransProtobufTest",
+      "srcPath": "./tests/TurboTransProtobufTest",
+    },
+    {
+      "name": "ProtobufSample",
+      "srcPath": "./TurboTransSample/ProtobufSample"
+    },
+    {
+      "name": "TurboTransProtobufCommon",
+      "srcPath": "./tests/TurboTransProtobufCommon"
+    },
+    {
+      "name": "TurboTransProtobufMemoryTest",
+      "srcPath": "./tests/TurboTransProtobufMemoryTest",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
     }
   ]
 }

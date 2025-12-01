@@ -6,3 +6,6 @@
 	path = third_party/libboundscheck
 	url = https://gitee.com/openeuler/libboundscheck.git
 	branch = master
+[submodule "third_party/protobuf"]
+	path = third_party/protobuf
+	url = https://gitcode.com/GitHub_Trending/pr/protobuf.git

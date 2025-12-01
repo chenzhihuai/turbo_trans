@@ -18,6 +18,9 @@ import { TabStateManager } from '../model/TabStateManager';
 import { TabBarConfig, TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstants';
 import JsonFunctionDemo from './JsonFunctionDemo';
 import { BaseContainerStyles, PageRouteConstants } from 'common';
+import AdvancedDemo from './AdvancedDemo';
+import ProtobufBase from './ProtobufBase';
+import ProtobufAdvanced from './ProtobufAdvanced';
 
 @HMRouter({ pageUrl: PageRouteConstants.MAIN_PAGE })
 @Component
@@ -71,6 +74,10 @@ export default struct MainPage {
       // 懒加载：仅在Tab被访问时才创建内容
       if (index === 0) {
         JsonFunctionDemo();
+      }else if (index === 1) {
+        ProtobufBase();
+      }else if (index === 2) {
+        ProtobufAdvanced();
       }
     } else {
       // 占位符，显示加载状态

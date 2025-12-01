@@ -1,0 +1,9 @@
+syntax = "proto2";
+option java_package = "com.hadss.turboTransProtobuf";
+message user2 {
+  optional string optional_string_no_default = 1;
+}
+
+message user3 {
+  optional string optional_string_no_default = 1;
+}
