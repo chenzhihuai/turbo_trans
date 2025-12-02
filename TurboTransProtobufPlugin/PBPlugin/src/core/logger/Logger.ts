@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-import { HvigorLogger } from '@ohos/hvigor'
+import { HvigorLogger } from '@ohos/hvigor';
 
-const PREFIX = '[TSerialization][TurboTransProtobuf]'
+const PREFIX = '[TSerialization][TurboTransProtobuf]';
 
 /**
  * TSerialization 日志工具类
@@ -23,28 +23,28 @@ const PREFIX = '[TSerialization][TurboTransProtobuf]'
  */
 export class Logger {
   /** 当前模块上下文 */
-  private static currentModule: string = ''
+  private static currentModule: string = '';
 
   /**
    * 设置当前模块上下文
    * @param moduleName 模块名称
    */
   static setModuleContext(moduleName: string): void {
-    this.currentModule = moduleName
+    this.currentModule = moduleName;
   }
 
   /**
    * 清除当前模块上下文
    */
   static clearModuleContext(): void {
-    this.currentModule = ''
+    this.currentModule = '';
   }
 
   /**
    * 获取当前模块上下文
    */
   static getCurrentModule(): string {
-    return this.currentModule
+    return this.currentModule;
   }
 
   /**
@@ -53,8 +53,8 @@ export class Logger {
    * @returns 格式化后的消息
    */
   private static formatMessage(msg: string): string {
-    const modulePrefix = this.currentModule ? `[${this.currentModule}]` : ''
-    return `${PREFIX}${modulePrefix} ${msg}`
+    const modulePrefix = this.currentModule ? `[${this.currentModule}]` : '';
+    return `${PREFIX}${modulePrefix} ${msg}`;
   }
 
   /**
@@ -63,11 +63,11 @@ export class Logger {
    * @param args 额外参数
    */
   static error(msg: string, ...args: unknown[]): void {
-    const formattedMsg = this.formatMessage(msg)
+    const formattedMsg = this.formatMessage(msg);
     if (args.length > 0) {
-      HvigorLogger.getLogger().error(formattedMsg, ...args)
+      HvigorLogger.getLogger().error(formattedMsg, ...args);
     } else {
-      HvigorLogger.getLogger().error(formattedMsg)
+      HvigorLogger.getLogger().error(formattedMsg);
     }
   }
 
@@ -77,11 +77,11 @@ export class Logger {
    * @param args 额外参数
    */
   static info(msg: string, ...args: unknown[]): void {
-    const formattedMsg = this.formatMessage(msg)
+    const formattedMsg = this.formatMessage(msg);
     if (args.length > 0) {
-      HvigorLogger.getLogger().info(formattedMsg, ...args)
+      HvigorLogger.getLogger().info(formattedMsg, ...args);
     } else {
-      HvigorLogger.getLogger().info(formattedMsg)
+      HvigorLogger.getLogger().info(formattedMsg);
     }
   }
 
@@ -91,11 +91,11 @@ export class Logger {
    * @param args 额外参数
    */
   static warn(msg: string, ...args: unknown[]): void {
-    const formattedMsg = this.formatMessage(msg)
+    const formattedMsg = this.formatMessage(msg);
     if (args.length > 0) {
-      HvigorLogger.getLogger().warn(formattedMsg, ...args)
+      HvigorLogger.getLogger().warn(formattedMsg, ...args);
     } else {
-      HvigorLogger.getLogger().warn(formattedMsg)
+      HvigorLogger.getLogger().warn(formattedMsg);
     }
   }
 
@@ -105,11 +105,11 @@ export class Logger {
    * @param args 额外参数
    */
   static debug(msg: string, ...args: unknown[]): void {
-    const formattedMsg = this.formatMessage(msg)
+    const formattedMsg = this.formatMessage(msg);
     if (args.length > 0) {
-      HvigorLogger.getLogger().debug(formattedMsg, ...args)
+      HvigorLogger.getLogger().debug(formattedMsg, ...args);
     } else {
-      HvigorLogger.getLogger().debug(formattedMsg)
+      HvigorLogger.getLogger().debug(formattedMsg);
     }
   }
 
@@ -120,13 +120,13 @@ export class Logger {
    * @returns 函数执行结果
    */
   static withModuleContext<T>(moduleName: string, fn: () => T): T {
-    const previousModule = this.currentModule
+    const previousModule = this.currentModule;
     try {
-      this.setModuleContext(moduleName)
-      return fn()
+      this.setModuleContext(moduleName);
+      return fn();
     } finally {
       // 恢复之前的模块上下文
-      this.currentModule = previousModule
+      this.currentModule = previousModule;
     }
   }
 
@@ -137,13 +137,13 @@ export class Logger {
    * @returns Promise
    */
   static async withModuleContextAsync<T>(moduleName: string, fn: () => Promise<T>): Promise<T> {
-    const previousModule = this.currentModule
+    const previousModule = this.currentModule;
     try {
-      this.setModuleContext(moduleName)
-      return await fn()
+      this.setModuleContext(moduleName);
+      return await fn();
     } finally {
       // 恢复之前的模块上下文
-      this.currentModule = previousModule
+      this.currentModule = previousModule;
     }
   }
 }
