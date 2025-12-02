@@ -106,7 +106,7 @@ export default function AnyTestProtobufTest() {
     it('AnySerializeToBinaryTest', 0, () => {
 
       let expectedAny = new pbjs.google.protobuf.Any();
-      expectedAny.type_url = '123'
+      expectedAny.type_url = 'type.googleapis.com/123'
       expectedAny.value = new Uint8Array([0x34, 0x33]);
       console.log('测试数据创建完成');
 
@@ -121,7 +121,7 @@ export default function AnyTestProtobufTest() {
 
       // arkts序列化
       let arktsAny = new google.protobuf.Any();
-      arktsAny.type_url = '123'
+      arktsAny.type_url = 'type.googleapis.com/123'
       arktsAny.value = new Uint8Array([0x34, 0x33]);
 
       console.log('测试数据创建完成');

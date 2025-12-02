@@ -24,7 +24,9 @@ using namespace std;
 
 const uint64_t RANDOM_SEED = 123456;
 const int LONG_STRING_LENGTH = 1000;
+const int SMALL_LONG_STRING_LENGTH = 100;
 const int LONG_BYTES_LENGTH = 1024;
+const int SMALL_BYTES_LENGTH = 256;
 const int NUM_1 = 1;
 const int NUM_2 = 2;
 const int NUM_3 = 3;
@@ -100,7 +102,7 @@ com::example::SInfo GenerateSInfo(RandomGenerator& rng)
     msg.set_c(rng.RandUint64());
     msg.set_d(rng.RandString(LONG_STRING_LENGTH));
     msg.set_e(rng.RandUint64());
-    msg.set_f(rng.RandString(LONG_STRING_LENGTH));
+    msg.set_f(rng.RandString(SMALL_LONG_STRING_LENGTH));
     return msg;
 }
 
@@ -127,12 +129,12 @@ com::example::TInfo GenerateTInfo(RandomGenerator& rng)
 {
     com::example::TInfo msg;
     msg.set_a(rng.RandUint32());
-    msg.set_b(rng.RandBytes(LONG_BYTES_LENGTH));
+    msg.set_b(rng.RandBytes(SMALL_BYTES_LENGTH));
     msg.set_c(rng.RandBytes(LONG_BYTES_LENGTH));
     msg.set_f(rng.RandUint64());
     msg.set_g(rng.RandUint32());
     msg.set_h(rng.RandBytes(LONG_BYTES_LENGTH));
-    msg.set_i(rng.RandBytes(LONG_BYTES_LENGTH));
+    msg.set_i(rng.RandBytes(SMALL_BYTES_LENGTH));
     msg.set_k(rng.RandUint32());
     msg.set_l(rng.RandBool());
     *msg.mutable_m() = GenerateTStatus(rng);
@@ -141,7 +143,7 @@ com::example::TInfo GenerateTInfo(RandomGenerator& rng)
 
     int bytesCount = rng.RandCount(NUM_1, NUM_5);
     for (int i = 0; i < bytesCount; ++i) {
-        msg.add_d(rng.RandBytes(LONG_BYTES_LENGTH));
+        msg.add_d(rng.RandBytes(SMALL_BYTES_LENGTH));
     }
 
     int lidCount = rng.RandCount(NUM_1, NUM_3);

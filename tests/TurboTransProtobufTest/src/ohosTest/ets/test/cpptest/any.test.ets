@@ -57,7 +57,7 @@ export default function CppAnyTestProtobufTest() {
 
       try {
         const object = google.protobuf.Any.decode(fileData);
-        if (object !== undefined) {
+        if (object) {
           deserializedAny = object;
         } else {
           throw Error("Error: any decode return undefined");

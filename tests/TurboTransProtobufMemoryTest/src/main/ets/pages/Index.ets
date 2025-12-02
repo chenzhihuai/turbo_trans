@@ -12,10 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { defaultPatternAndSendable_bigdata, pbjs } from '@hadss/turbotransprotobufcommon';
+import { defaultPatternAndSendable_bigdata, pbjs as protobufjs } from '@hadss/turbotransprotobufcommon';
 import { getDataByLength } from 'libturbotransprotobufmemorytest.so';
 import { hiTraceMeter } from '@kit.PerformanceAnalysisKit';
-import { taskpool } from '@kit.ArkTS';
+import { lang, taskpool } from '@kit.ArkTS';
+import { SendableFunctionExecuteInfo } from '../utils/MemoryTest';
+
+type ISendable = lang.ISendable;
 
 enum ButtonType {
   TURBO_TRANS_PROTOBUF_ENCODE,
@@ -29,46 +32,51 @@ interface FunctionExecuteInfo {
   taskPoolExecuteTime: number; //ms
 }
 
+
 @Concurrent
-function turboTransDecode(data: ArrayBuffer): FunctionExecuteInfo {
-  console.log("turboTransDecode begin");
+function turboTransDecode(data: ArrayBuffer): SendableFunctionExecuteInfo {
+  console.log('turboTransDecode begin');
   const begin = Date.now();
   let result: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
   result = defaultPatternAndSendable_bigdata.com.example.Resp.decode(data);
   const end = Date.now();
-  console.log("turboTransDecode end");
-  return { result: result, taskPoolExecuteTime: end - begin };
+  console.log('turboTransDecode end');
+  const res = new SendableFunctionExecuteInfo();
+  res.result = result;
+  res.taskPoolExecuteTime = end - begin;
+
+  return res;
 }
 
 @Concurrent
 function turboTransEncode(data: defaultPatternAndSendable_bigdata.com.example.Resp): FunctionExecuteInfo {
-  console.log("turboTransEncode begin");
+  console.log('turboTransEncode begin');
   let result: ArrayBuffer | undefined;
   const begin = Date.now();
   try {
     result = defaultPatternAndSendable_bigdata.com.example.Resp.encode(data);
   } catch (error) {
-    console.log("encode error", JSON.stringify(error));
+    console.log('encode error', JSON.stringify(error));
   }
   const end = Date.now();
-  console.log("turboTransEncode end");
+  console.log('turboTransEncode end');
   return { result: result, taskPoolExecuteTime: end - begin };
 }
 
 @Concurrent
 function protobufJsDecode(data: Uint8Array): FunctionExecuteInfo {
   const begin = Date.now();
-  let result: pbjs.com.example.Resp | undefined;
-  result = pbjs.com.example.Resp.decode(data);
+  let result: protobufjs.com.example.Resp | undefined;
+  result = protobufjs.com.example.Resp.decode(data);
   const end = Date.now();
   return { result: result, taskPoolExecuteTime: end - begin };
 }
 
 @Concurrent
-function protobufJsEncode(data: pbjs.com.example.Resp): FunctionExecuteInfo {
+function protobufJsEncode(data: protobufjs.com.example.Resp): FunctionExecuteInfo {
   let result: Uint8Array | undefined;
   const begin = Date.now();
-  result = pbjs.com.example.Resp.encode(data)
+  result = protobufjs.com.example.Resp.encode(data)
     .finish();
   const end = Date.now();
   return { result: result, taskPoolExecuteTime: end - begin };
@@ -78,7 +86,7 @@ function protobufJsEncode(data: pbjs.com.example.Resp): FunctionExecuteInfo {
 export struct Index {
   decodedObject: ESObject = undefined;
   length: number = 2000;
-  seed: number = 1;
+  seed: number = 0;
   data: ArrayBuffer | undefined;
   @State dataReady: boolean = false;
   @State uint8ArrayReady: boolean = false;
@@ -86,7 +94,7 @@ export struct Index {
   @State protobufjsDataReady: boolean = false;
   uint8Array: Uint8Array | undefined;
   turboTransData: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
-  protobufJsData: pbjs.com.example.Resp | undefined;
+  protobufJsData: protobufjs.com.example.Resp | undefined;
   @State logString: string = '';
 
   build() {
@@ -121,41 +129,39 @@ export struct Index {
             this.turboTransDataReady = false;
             this.protobufjsDataReady = false;
             this.data = getDataByLength(this.length > 0 ? this.length : 2000, this.seed);
-            console.log("length===>" + this.length);
             this.dataReady = true;
             this.uint8Array = new Uint8Array(this.data);
             this.uint8ArrayReady = true;
+            this.logString = '';
           });
 
 
         this.buildButton($r('app.string.TurboTransProtobufDeserialize'), ButtonType.TURBO_TRANS_PROTOBUF_DECODE,
           async () => {
             if (!this.data) {
-              this.logString = "反序列化失败";
+              this.logString = '反序列化失败';
               return;
             }
-            const turboTransDecodeBeginTime = Date.now();
-            hiTraceMeter.startTrace(`turbo_trans_decode`, 1);
             const uint8array = new Uint8Array(this.data);
             const copiedUint8Array = uint8array.slice();
             const copiedArraybuffer = copiedUint8Array.buffer;
-            const funcResult = await taskpool.execute(turboTransDecode, copiedArraybuffer) as FunctionExecuteInfo;
+            const turboTransDecodeBeginTime = Date.now();
+            hiTraceMeter.startTrace(`turbo_trans_decode`, 1);
+            const funcResult = await taskpool.execute(turboTransDecode, copiedArraybuffer) as SendableFunctionExecuteInfo;
             hiTraceMeter.startTrace(`turbo_trans_decode`, 1);
             const turboTransDecodeEndTime = Date.now();
             this.turboTransData = funcResult.result;
             this.turboTransDataReady = true;
-            this.logString =
-              "数据长度:" + (this.data.byteLength / 1024 / 1024).toFixed(3) + "MB\n" +
-                "turbo trans反序列化子线程耗时: " +
-                (funcResult.taskPoolExecuteTime) + "ms\n\"turbo trans 反序列化总耗时: \" +\n" +
-                (turboTransDecodeEndTime - turboTransDecodeBeginTime) + "ms";
+            this.logString = 'turbo trans反序列化子线程耗时: ' +
+              (funcResult.taskPoolExecuteTime) + 'ms\nTurboTransProtobuf 反序列化总耗时: ' +
+              (turboTransDecodeEndTime - turboTransDecodeBeginTime) + 'ms';
 
 
           });
         this.buildButton($r('app.string.TurboTransProtobufSerialize'), ButtonType.TURBO_TRANS_PROTOBUF_ENCODE,
           async () => {
             if (!this.turboTransData || !this.data) {
-              this.logString = "序列化失败";
+              this.logString = '序列化失败';
               return;
             }
             const turboTransEncodeBeginTime = Date.now();
@@ -163,35 +169,34 @@ export struct Index {
             const funcResult = await taskpool.execute(turboTransEncode, this.turboTransData) as FunctionExecuteInfo;
             hiTraceMeter.finishTrace(`turbo_trans_encode`, 1);
             const turboTransEncodeEndTime = Date.now();
-            this.logString =
-              "数据长度:" + (this.data?.byteLength / 1024 / 1024).toFixed(3) + "MB\nturbo trans 子线程序列化耗时" +
-              funcResult.taskPoolExecuteTime + "ms\nturbo trans 总序列化耗时: " +
-                (turboTransEncodeEndTime -
-                  turboTransEncodeBeginTime) + "ms";
+            this.logString = 'TurboTransProtobuf 子线程序列化耗时: ' +
+            funcResult.taskPoolExecuteTime + 'ms\nTurboTransProtobuf 总序列化耗时: ' +
+              (turboTransEncodeEndTime -
+                turboTransEncodeBeginTime) + 'ms';
 
           });
         this.buildButton($r('app.string.ProtobufJsDeserialize'), ButtonType.PROTOBUF_JS_DECODE, async () => {
           if (!this.uint8Array || !this.data) {
-            this.logString = "反序列化失败";
+            this.logString = '反序列化失败';
             return;
           }
+          const uint8Array = this.uint8Array.slice();
           const pbjsDecodeBeginTime = Date.now();
           hiTraceMeter.startTrace(`pbjs_decode`, 1);
-          const funcResult = await taskpool.execute(protobufJsDecode, this.uint8Array) as FunctionExecuteInfo;
+          const funcResult = await taskpool.execute(protobufJsDecode, uint8Array) as FunctionExecuteInfo;
           this.protobufJsData = funcResult.result;
           hiTraceMeter.finishTrace(`pbjs_decode`, 1);
           const pbjsDecodeEndTime = Date.now();
           this.protobufjsDataReady = true;
-          this.logString =
-            "数据长度:" + (this.data?.byteLength / 1024 / 1024).toFixed(3) + "MB\npbjs子线程反序列化耗时" +
-            funcResult.taskPoolExecuteTime + "ms\npbjs 反序列化总耗时: " +
-              (pbjsDecodeEndTime -
-                pbjsDecodeBeginTime) + "ms";
+          this.logString = 'protobufjs子线程反序列化耗时: ' +
+          funcResult.taskPoolExecuteTime + 'ms\nprotobufjs反序列化总耗时: ' +
+            (pbjsDecodeEndTime -
+              pbjsDecodeBeginTime) + 'ms';
 
         });
         this.buildButton($r('app.string.ProtobufJsSerialize'), ButtonType.PROTOBUF_JS_ENCODE, async () => {
           if (!this.protobufJsData || !this.data) {
-            this.logString = "序列化失败";
+            this.logString = '序列化失败';
             return;
           }
           const turboTransEncodeBeginTime = Date.now();
@@ -199,11 +204,10 @@ export struct Index {
           const funcResult = await taskpool.execute(protobufJsEncode, this.protobufJsData) as FunctionExecuteInfo;
           hiTraceMeter.finishTrace(`protobufjs_encode`, 1);
           const turboTransEncodeEndTime = Date.now();
-          this.logString =
-            "数据长度:" + (this.data?.byteLength / 1024 / 1024).toFixed(3) + "MB\nprotobufjs反序列化子线程耗时" +
-            funcResult.taskPoolExecuteTime + "ms\nprotobufjs 序列化总耗时: " +
-              (turboTransEncodeEndTime -
-                turboTransEncodeBeginTime) + "ms";
+          this.logString = 'protobufjs反序列化子线程耗时: ' +
+          funcResult.taskPoolExecuteTime + 'ms\nprotobufjs 序列化总耗时: ' +
+            (turboTransEncodeEndTime -
+              turboTransEncodeBeginTime) + 'ms';
 
         });
         this.LogContainer();
@@ -248,18 +252,27 @@ export struct Index {
     Column({ space: 12 }) {
       Text($r('app.string.log_display_area'))
         .margin({
-          top: "18vp",
-          bottom: "8vp"
+          top: '18vp',
+          bottom: '8vp'
         })
         .fontWeight(FontWeight.Bold)
         .fontColor($r('sys.color.password_icon_focus_color'))
-        .fontSize("18vp");
-      TextArea({
-        text: $$this.logString
-      }).enabled(false);
-    }.margin("16vp")
+        .fontSize('18vp');
+      Scroll() {
+        TextArea({
+          text: $$this.logString,
+          controller: new TextAreaController()
+        })
+          .enabled(false)
+          .borderRadius('16vp')
+          .lineHeight('26vp')
+          .constraintSize({
+            minHeight: '120vp'
+          });
+      }.constraintSize({
+        maxHeight: '300vp'
+      }).borderRadius('16vp');
+    }.margin('16vp')
     .alignItems(HorizontalAlign.Start);
-  };
+  }
 }
-
-
