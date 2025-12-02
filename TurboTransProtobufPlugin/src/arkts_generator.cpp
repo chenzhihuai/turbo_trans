@@ -673,7 +673,7 @@ void Generator::GenerateEncodeMethod(PbClassNode* classNode, const Descriptor* m
     std::string optionFlagName = "b" + msgPartName + "OptionFlag";
     std::ostringstream encodeBody;
     encodeBody << "add" + msgPartName + "Option();\n";
-    encodeBody << "return encode(" + param + ", \"" + GetMsgLocalTypeUrl(msg) + "\");\n";
+    encodeBody << "return encode(" + param + ", '" + GetMsgLocalTypeUrl(msg) + "');\n";
 
     encodeFunc->SetBody(encodeBody.str());
 }
@@ -717,20 +717,21 @@ static void VerifyWithMapValueType(const FieldDescriptor* valField, std::ostring
     switch (valField->type()) {
         case FieldDescriptor::TYPE_MESSAGE: {
             std::string nestedValType = GetMsgFullNameWithNs(valField->message_type(), false);
-            verifyBody << "      if (typeof value !== 'object') throw new Error('" + fieldFullName +
-                              ": map value object expected');\n";
+            verifyBody << "      if (typeof value !== 'object') {\n        throw new Error('" + fieldFullName +
+                              ": map value object expected');\n      }\n";
             verifyBody << "      const err = " + nestedValType + ".verify(value);\n";
-            verifyBody << "      if (err) throw new Error('" + messageType + "' + '.' + " + "err);\n";
+            verifyBody << "      if (err) {\n        throw new Error('" + messageType + "' + '.' + " +
+                            "err);\n      }\n";
             break;
         }
         case FieldDescriptor::TYPE_ENUM: {
-            verifyBody << "      if (" + GetEnumValuesCondition(valField, "value") + ") throw new Error('" +
-                              fieldFullName + ": map value valid enum code expected');\n";
+            verifyBody << "      if (" + GetEnumValuesCondition(valField, "value") + ") {\n        throw new Error('" +
+                              fieldFullName + ": map value valid enum code expected');\n      }\n";
             break;
         }
         case FieldDescriptor::TYPE_BYTES: {
-            verifyBody << "      if (!(value instanceof " + GetUint8ArrayType() + ")) throw new Error('" +
-                              fieldFullName + ": map value " + GetUint8ArrayType() + " expected');\n";
+            verifyBody << "      if (!(value instanceof " + GetUint8ArrayType() + ")) {\n        throw new Error('" +
+                              fieldFullName + ": map value " + GetUint8ArrayType() + " expected');\n      }\n";
             break;
         }
         case FieldDescriptor::TYPE_INT64:
@@ -738,14 +739,15 @@ static void VerifyWithMapValueType(const FieldDescriptor* valField, std::ostring
         case FieldDescriptor::TYPE_SINT64:
         case FieldDescriptor::TYPE_FIXED64:
         case FieldDescriptor::TYPE_SFIXED64: {
-            verifyBody << "      if (typeof " + param + " !== 'number' && typeof " + param + " !== 'bigint') " +
-                              "throw new Error('" + fieldFullName + ": map value number or bigint expected');\n";
+            verifyBody << "      if (typeof " + param + " !== 'number' && typeof " + param +
+                            " !== 'bigint') {\n        " + "throw new Error('" + fieldFullName +
+                            ": map value number or bigint expected');\n      }\n";
             break;
         }
         default: {
             std::string valType = MapProtoTypeToArkTS(valField);
-            verifyBody << "      if (typeof value !== '" + valType + "') throw new Error('" + fieldFullName +
-                              ": map value " + valType + " expected');\n";
+            verifyBody << "      if (typeof value !== '" + valType + "') {\n        throw new Error('" + fieldFullName +
+                              ": map value " + valType + " expected');\n      }\n";
         }
     }
 }
@@ -766,24 +768,24 @@ static void VerifyWithMapType(std::string messageType, std::ostringstream& verif
     const FieldDescriptor* valField = entry->map_value();
     std::string param = plainObject + "['" + name + "']";
     verifyBody << "if (" + param + " !== undefined) {\n"
-               << "  if (!(" + param + " instanceof " + GetMapType() + ")) return '" + fieldFullName + ": " +
-                      GetMapType() + " expected';\n"
+               << "  if (!(" + param + " instanceof " + GetMapType() + ")) {\n    return '" + fieldFullName + ": " +
+                      GetMapType() + " expected';\n  }\n"
                << "  try {\n"
                << "    " + param + ".forEach((value: " + StringViewToString(ARKTS_TYPE_ESOBJECT) +
                       ", key: " + StringViewToString(ARKTS_TYPE_ESOBJECT) + ") => {\n";
     // 键检查
     std::string keyType = MapProtoScalarTypeToArkTS(keyField);
     if (keyType == (StringViewToString(ARKTS_TYPE_NUMBER) + " | " + StringViewToString(ARKTS_TYPE_BIGINT))) {
-        verifyBody << "      if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('" +
-                          fieldFullName + ": map key number or bigint expected');\n";
+        verifyBody << "      if (typeof key !== 'number' && typeof key !== 'bigint') {\n        throw new Error('" +
+                          fieldFullName + ": map key number or bigint expected');\n      }\n";
     } else {
-        verifyBody << "      if (typeof key !== '" + keyType + "') throw new Error('" + fieldFullName + ": map key " +
-                          keyType + " expected');\n";
+        verifyBody << "      if (typeof key !== '" + keyType + "') {\n        throw new Error('" + fieldFullName +
+                        ": map key " + keyType + " expected');\n      }\n";
     }
     // 值检查
     VerifyWithMapValueType(valField, verifyBody, param, fieldFullName, messageType);
     verifyBody << "    });\n";
-    verifyBody << "  } catch (error) { return error.message; }\n";
+    verifyBody << "  } catch (error) {\n    return error.message;\n  }\n";
     verifyBody << "}\n";
 }
 
@@ -803,20 +805,20 @@ static void VerifyWithRepeatedElementType(const FieldDescriptor* field, std::ost
     switch (field->type()) {
         case FieldDescriptor::TYPE_MESSAGE: {
             std::string nestedType = GetMsgFullNameWithNs(field->message_type(), false);
-            verifyBody << "    if (typeof " + elementName + " !== 'object') return '" + fieldFullName +
-                              ": array element object expected';\n";
+            verifyBody << "    if (typeof " + elementName + " !== 'object') {\n      return '" + fieldFullName +
+                              ": array element object expected';\n    }\n";
             verifyBody << "    const err = " + nestedType + ".verify(" + elementName + ");\n";
-            verifyBody << "    if (err) return '" + messageType + "' + '.' + " + "err;\n";
+            verifyBody << "    if (err) {\n      return '" + messageType + "' + '.' + " + "err;\n    }\n";
             break;
         }
         case FieldDescriptor::TYPE_ENUM: {
-            verifyBody << "    if (" + GetEnumValuesCondition(field, elementName) + ") return '" + fieldFullName +
-                              ": array element valid enum code expected';\n";
+            verifyBody << "    if (" + GetEnumValuesCondition(field, elementName) + ") {\n      return '" +
+                            fieldFullName + ": array element valid enum code expected';\n    }\n";
             break;
         }
         case FieldDescriptor::TYPE_BYTES: {
-            verifyBody << "    if (!(" + elementName + " instanceof " + GetUint8ArrayType() + ")) return '" +
-                              fieldFullName + ": array element " + GetUint8ArrayType() + " expected';\n";
+            verifyBody << "    if (!(" + elementName + " instanceof " + GetUint8ArrayType() + ")) {\n      return '" +
+                              fieldFullName + ": array element " + GetUint8ArrayType() + " expected';\n    }\n";
             break;
         }
         case FieldDescriptor::TYPE_INT64:
@@ -825,14 +827,14 @@ static void VerifyWithRepeatedElementType(const FieldDescriptor* field, std::ost
         case FieldDescriptor::TYPE_FIXED64:
         case FieldDescriptor::TYPE_SFIXED64: {
             verifyBody << "    if (typeof " + elementName + " !== 'number' && typeof " + elementName +
-                              " !== 'bigint') return '" + fieldFullName +
-                              ": array element number or bigint expected';\n";
+                              " !== 'bigint') {\n      return '" + fieldFullName +
+                              ": array element number or bigint expected';\n    }\n";
             break;
         }
         default: {
             verifyBody << "    if (typeof " + elementName + " !== '" + MapProtoScalarTypeToArkTS(field) +
-                              "') return '" + fieldFullName + ": array element " + MapProtoScalarTypeToArkTS(field) +
-                              " expected';\n";
+                              "') {\n      return '" + fieldFullName + ": array element " +
+                              MapProtoScalarTypeToArkTS(field) + " expected';\n    }\n";
         }
     }
 }
@@ -850,10 +852,9 @@ void VerifyWithRepeatedType(std::string messageType, std::ostringstream& verifyB
     std::string fieldFullName = messageType + "." + name;
     std::string param = plainObject + "['" + name + "']";
     verifyBody << "if (" + param + " !== undefined) {\n";
-    verifyBody << "  if (!(" + param + " instanceof " + GetArrayType() + ")) return '" + fieldFullName + ": " +
-                      GetArrayType() + " expected';\n";
+    verifyBody << "  if (!(" + param + " instanceof " + GetArrayType() + ")) {\n    return '" + fieldFullName + ": " +
+                      GetArrayType() + " expected';\n  }\n";
     std::string arrayName = param;
-    std::string elementName = arrayName + "[i]";
     verifyBody << "  for (let i = 0; i < " + arrayName + ".length; i++) {\n";
     VerifyWithRepeatedElementType(field, verifyBody, param, fieldFullName, messageType);
     verifyBody << "  }\n";
@@ -881,19 +882,21 @@ void VerifyWithRequiredType(std::string messageType, std::ostringstream& verifyB
     switch (field->type()) {
         case FieldDescriptor::TYPE_MESSAGE: {
             std::string nestedType = GetMsgFullNameWithNs(field->message_type(), false);
-            verifyBody << "  if (typeof " + param + " !== 'object') return '" + fieldFullName + ": object expected';\n";
+            verifyBody << "  if (typeof " + param + " !== 'object') {\n    return '" + fieldFullName +
+                            ": object expected';\n  }\n";
             verifyBody << "  const err_" + name + " = " + nestedType + ".verify(" + param + ");\n";
-            verifyBody << "  if (err_" + name + ") return '" + messageType + "' + '.' + " + "err_" + name + ";\n";
+            verifyBody << "  if (err_" + name + ") {\n    return '" + messageType + "' + '.' + " + "err_" + name +
+                            ";\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_ENUM: {
-            verifyBody << "  if (" + GetEnumValuesCondition(field, param) + ") return '" + fieldFullName +
-                              ": valid enum code expected';\n";
+            verifyBody << "  if (" + GetEnumValuesCondition(field, param) + ") {\n    return '" + fieldFullName +
+                              ": valid enum code expected';\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_BYTES: {
-            verifyBody << "  if (!(" + param + " instanceof " + GetUint8ArrayType() + "))\n";
-            verifyBody << "    return '" + fieldFullName + ": " + GetUint8ArrayType() + " expected';\n";
+            verifyBody << "  if (!(" + param + " instanceof " + GetUint8ArrayType() + ")) {\n";
+            verifyBody << "    return '" + fieldFullName + ": " + GetUint8ArrayType() + " expected';\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_INT64:
@@ -901,13 +904,13 @@ void VerifyWithRequiredType(std::string messageType, std::ostringstream& verifyB
         case FieldDescriptor::TYPE_SINT64:
         case FieldDescriptor::TYPE_FIXED64:
         case FieldDescriptor::TYPE_SFIXED64: {
-            verifyBody << "  if (typeof " + param + " !== 'number' && typeof " + param + " !== 'bigint')\n";
-            verifyBody << "    return '" + fieldFullName + ": number or bigint expected';\n";
+            verifyBody << "  if (typeof " + param + " !== 'number' && typeof " + param + " !== 'bigint') {\n";
+            verifyBody << "    return '" + fieldFullName + ": number or bigint expected';\n  }\n";
             break;
         }
         default: {
-            verifyBody << "  if (typeof " + param + " !== '" + basicType + "')\n";
-            verifyBody << "    return '" + fieldFullName + ": " + basicType + " expected';\n";
+            verifyBody << "  if (typeof " + param + " !== '" + basicType + "') {\n";
+            verifyBody << "    return '" + fieldFullName + ": " + basicType + " expected';\n  }\n";
         }
     }
     verifyBody << "}\n";
@@ -931,19 +934,21 @@ void VerifyWithSingularAndOptionalType(std::string messageType, std::ostringstre
     switch (field->type()) {
         case FieldDescriptor::TYPE_MESSAGE: {
             std::string nestedType = GetMsgFullNameWithNs(field->message_type(), false);
-            verifyBody << "  if (typeof " + param + " !== 'object') return '" + fieldFullName + ": object expected';\n";
+            verifyBody << "  if (typeof " + param + " !== 'object') {\n    return '" + fieldFullName +
+                            ": object expected';\n  }\n";
             verifyBody << "  const err_" + name + " = " + nestedType + ".verify(" + param + ");\n";
-            verifyBody << "  if (err_" + name + ") return '" + messageType + "' + '.' + " + "err_" + name + ";\n";
+            verifyBody << "  if (err_" + name + ") {\n    return '" + messageType + "' + '.' + " + "err_" + name +
+                            ";\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_ENUM: {
-            verifyBody << "  if (" + GetEnumValuesCondition(field, param) + ") return '" + fieldFullName +
-                              ": valid enum code expected';\n";
+            verifyBody << "  if (" + GetEnumValuesCondition(field, param) + ") {\n    return '" + fieldFullName +
+                              ": valid enum code expected';\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_BYTES: {
-            verifyBody << "  if (!(" + param + " instanceof " + GetUint8ArrayType() + ")) return '" + fieldFullName +
-                              ": " + GetUint8ArrayType() + " expected';\n";
+            verifyBody << "  if (!(" + param + " instanceof " + GetUint8ArrayType() + ")) {\n    return '" +
+                            fieldFullName + ": " + GetUint8ArrayType() + " expected';\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_INT64:
@@ -951,13 +956,13 @@ void VerifyWithSingularAndOptionalType(std::string messageType, std::ostringstre
         case FieldDescriptor::TYPE_SINT64:
         case FieldDescriptor::TYPE_FIXED64:
         case FieldDescriptor::TYPE_SFIXED64: {
-            verifyBody << "  if (typeof " + param + " !== 'number' && typeof " + param + " !== 'bigint') return '" +
-                              fieldFullName + ": number or bigint expected';\n";
+            verifyBody << "  if (typeof " + param + " !== 'number' && typeof " + param +
+                            " !== 'bigint') {\n    return '" + fieldFullName + ": number or bigint expected';\n  }\n";
             break;
         }
         default: {
-            verifyBody << "  if (typeof " + param + " !== '" + basicType + "') return '" + fieldFullName + ": " +
-                              basicType + " expected';\n";
+            verifyBody << "  if (typeof " + param + " !== '" + basicType + "') {\n    return '" + fieldFullName +
+                            ": " + basicType + " expected';\n  }\n";
         }
     }
     verifyBody << "}\n";
@@ -1032,7 +1037,7 @@ void Generator::GenerateDecodeMethod(PbClassNode* classNode, const Descriptor* m
     std::string optionFlagName = "b" + msgPartName + "OptionFlag";
     std::ostringstream decodeBody;
     decodeBody << "add" + msgPartName + "Option();\n";
-    decodeBody << "return decode(" + param + ", \"" + GetMsgLocalTypeUrl(msg) + "\") as " + typeName + ";\n";
+    decodeBody << "return decode(" + param + ", '" + GetMsgLocalTypeUrl(msg) + "') as " + typeName + ";\n";
 
     decodeFunc->SetBody(decodeBody.str());
 }
@@ -1050,19 +1055,19 @@ static void FromObjectWithMapValueType(const FieldDescriptor* valField, std::ost
     switch (valField->type()) {
         case FieldDescriptor::TYPE_MESSAGE: {
             std::string nestedValType = GetMsgFullNameWithNs(valField->message_type(), false);
-            fromObjectBody << "    if (typeof value !== 'object') throw new Error('" + fieldFullName +
-                                  ": map value object expected');\n";
+            fromObjectBody << "    if (typeof value !== 'object') {\n      throw new Error('" + fieldFullName +
+                                  ": map value object expected');\n    }\n";
             setValue = nestedValType + ".fromObject(value)";
             break;
         }
         case FieldDescriptor::TYPE_ENUM: {
-            fromObjectBody << "    if (" + GetEnumValuesCondition(valField, "value") + ") throw new Error('" +
-                                  fieldFullName + ": map value valid enum code expected');\n";
+            fromObjectBody << "    if (" + GetEnumValuesCondition(valField, "value") + ") {\n      throw new Error('" +
+                                  fieldFullName + ": map value valid enum code expected');\n    }\n";
             break;
         }
         case FieldDescriptor::TYPE_BYTES: {
-            fromObjectBody << "    if (!(value instanceof " + GetUint8ArrayType() + ")) throw new Error('" +
-                                  fieldFullName + ": map value " + GetUint8ArrayType() + " expected');\n";
+            fromObjectBody << "    if (!(value instanceof " + GetUint8ArrayType() + ")) {\n      throw new Error('" +
+                                  fieldFullName + ": map value " + GetUint8ArrayType() + " expected');\n    }\n";
             break;
         }
         case FieldDescriptor::TYPE_INT64:
@@ -1070,14 +1075,14 @@ static void FromObjectWithMapValueType(const FieldDescriptor* valField, std::ost
         case FieldDescriptor::TYPE_SINT64:
         case FieldDescriptor::TYPE_FIXED64:
         case FieldDescriptor::TYPE_SFIXED64: {
-            fromObjectBody << "    if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error('" +
-                                  fieldFullName + ": map value number or bigint expected');\n";
+            fromObjectBody << "    if (typeof value !== 'number' && typeof value !== 'bigint') {\n      throw "
+                                "new Error('" + fieldFullName + ": map value number or bigint expected');\n    }\n";
             break;
         }
         default: {
             std::string valType = MapProtoTypeToArkTS(valField);
-            fromObjectBody << "    if (typeof value !== '" + valType + "') throw new Error('" + fieldFullName +
-                                  ": map value " + valType + " expected');\n";
+            fromObjectBody << "    if (typeof value !== '" + valType + "') {\n      throw new Error('" + fieldFullName +
+                                  ": map value " + valType + " expected');\n    }\n";
         }
     }
 }
@@ -1098,19 +1103,19 @@ void FromObjectWithMapType(std::string messageType, std::ostringstream& fromObje
     const FieldDescriptor* keyField = entry->map_key();
     const FieldDescriptor* valField = entry->map_value();
 
-    fromObjectBody << "  if (!(" + object + "['" + name + "'] instanceof " + GetMapType() + ")) throw new Error('" +
-                          fieldFullName + ": " + GetMapType() + " expected');\n";
+    fromObjectBody << "  if (!(" + object + "['" + name + "'] instanceof " + GetMapType() +
+                        ")) {\n    throw new Error('" + fieldFullName + ": " + GetMapType() + " expected');\n  }\n";
     fromObjectBody << "  " + object + "['" + name + "'].forEach((value: " + StringViewToString(ARKTS_TYPE_ESOBJECT) +
                           ", key: " + StringViewToString(ARKTS_TYPE_ESOBJECT) + ") => {\n";
     std::string setValue = "value";
     // 键检查
     std::string keyType = MapProtoScalarTypeToArkTS(keyField);
     if (keyType == (StringViewToString(ARKTS_TYPE_NUMBER) + " | " + StringViewToString(ARKTS_TYPE_BIGINT))) {
-        fromObjectBody << "    if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('" +
-                              fieldFullName + ": map key number or bigint expected');\n";
+        fromObjectBody << "    if (typeof key !== 'number' && typeof key !== 'bigint') {\n      throw new Error('" +
+                              fieldFullName + ": map key number or bigint expected');\n    }\n";
     } else {
-        fromObjectBody << "    if (typeof key !== '" + keyType + "') throw new Error('" + fieldFullName + ": map key " +
-                              keyType + " expected');\n";
+        fromObjectBody << "    if (typeof key !== '" + keyType + "') {\n      throw new Error('" + fieldFullName +
+                            ": map key " + keyType + " expected');\n    }\n";
     }
 
     // 值检查
@@ -1133,20 +1138,20 @@ static void FromObjectWithRepeatedEleType(const FieldDescriptor* field, std::ost
     switch (field->type()) {
         case FieldDescriptor::TYPE_MESSAGE: {
             std::string nestedValType = GetMsgFullNameWithNs(field->message_type(), false);
-            fromObjectBody << "    if (typeof " + elementName + " !== 'object') throw new Error('" + fieldFullName +
-                                  ": array element object expected');\n";
+            fromObjectBody << "    if (typeof " + elementName + " !== 'object') {\n      throw new Error('" +
+                                fieldFullName + ": array element object expected');\n    }\n";
             setValue = nestedValType + ".fromObject(" + elementName + ")";
             break;
         }
         case FieldDescriptor::TYPE_ENUM: {
-            fromObjectBody << "    if (" + GetEnumValuesCondition(field, elementName) + ") throw new Error('" +
-                                  fieldFullName + ": array element valid enum code expected');\n";
+            fromObjectBody << "    if (" + GetEnumValuesCondition(field, elementName) + ") {\n      throw new Error('" +
+                                  fieldFullName + ": array element valid enum code expected');\n    }\n";
             break;
         }
         case FieldDescriptor::TYPE_BYTES: {
             fromObjectBody << "    if (!(" + elementName + " instanceof " + GetUint8ArrayType() +
-                                  ")) throw new Error('" + fieldFullName + ": array element " + GetUint8ArrayType() +
-                                  " expected');\n";
+                                  ")) {\n      throw new Error('" + fieldFullName + ": array element " +
+                                    GetUint8ArrayType() + " expected');\n    }\n";
             break;
         }
         case FieldDescriptor::TYPE_INT64:
@@ -1155,14 +1160,14 @@ static void FromObjectWithRepeatedEleType(const FieldDescriptor* field, std::ost
         case FieldDescriptor::TYPE_FIXED64:
         case FieldDescriptor::TYPE_SFIXED64: {
             fromObjectBody << "    if (typeof " + elementName + " !== 'number' && typeof " + elementName +
-                                  " !== 'bigint') throw new Error('" + fieldFullName +
-                                  ": array element number or bigint expected');\n";
+                                  " !== 'bigint') {\n      throw new Error('" + fieldFullName +
+                                  ": array element number or bigint expected');\n    }\n";
             break;
         }
         default: {
             std::string valType = MapProtoScalarTypeToArkTS(field);
-            fromObjectBody << "    if (typeof " + elementName + " !== '" + valType + "') throw new Error('" +
-                                  fieldFullName + ": array element " + valType + " expected');\n";
+            fromObjectBody << "    if (typeof " + elementName + " !== '" + valType + "') {\n      throw new Error('" +
+                                  fieldFullName + ": array element " + valType + " expected');\n    }\n";
         }
     }
 }
@@ -1180,8 +1185,8 @@ static void FromObjectWithRepeatedType(std::string messageType, std::ostringstre
     std::string name = GetConvertName(StringViewToString(field->name()));
     std::string fieldFullName = messageType + "." + name;
 
-    fromObjectBody << "  if (!(" + object + "['" + name + "'] instanceof " + GetArrayType() + ")) throw new Error('" +
-                          fieldFullName + ": " + GetArrayType() + " expected');\n";
+    fromObjectBody << "  if (!(" + object + "['" + name + "'] instanceof " + GetArrayType() +
+                        ")) {\n    throw new Error('" + fieldFullName + ": " + GetArrayType() + " expected');\n  }\n";
     std::string arrayName = object + "['" + name + "']";
     std::string elementName = arrayName + "[i]";
     fromObjectBody << "  for (let i = 0; i < " + arrayName + ".length; i++) {\n";
@@ -1207,19 +1212,20 @@ static void FromObjectWithBasicType(std::string messageType, std::ostringstream&
     switch (field->type()) {
         case FieldDescriptor::TYPE_MESSAGE: {
             std::string nestedValType = GetMsgFullNameWithNs(field->message_type(), false);
-            fromObjectBody << "  if (typeof " + param + " !== 'object') throw new Error('" + fieldFullName +
-                                  ": object expected');\n";
+            fromObjectBody << "  if (typeof " + param + " !== 'object') {\n    throw new Error('" + fieldFullName +
+                                  ": object expected');\n  }\n";
             fromObjectBody << "  " + res + "." + name + " = " + nestedValType + "." + "fromObject(" + param + ")\n";
             return;
         }
         case FieldDescriptor::TYPE_ENUM: {
-            fromObjectBody << "  if (" + GetEnumValuesCondition(field, param) + ") throw new Error('" + fieldFullName +
-                                  ": valid enum code expected');\n";
+            fromObjectBody << "  if (" + GetEnumValuesCondition(field, param) + ") {\n    throw new Error('" +
+                                fieldFullName + ": valid enum code expected');\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_BYTES: {
-            fromObjectBody << "  if (!(" + param + " instanceof " + GetUint8ArrayType() + ")) throw new Error('" +
-                                  fieldFullName + ": " + GetUint8ArrayType() + " expected');\n";
+            fromObjectBody << "  if (!(" + param + " instanceof " + GetUint8ArrayType() +
+                                ")) {\n    throw new Error('" + fieldFullName + ": " + GetUint8ArrayType() +
+                                " expected');\n  }\n";
             break;
         }
         case FieldDescriptor::TYPE_INT64:
@@ -1228,14 +1234,14 @@ static void FromObjectWithBasicType(std::string messageType, std::ostringstream&
         case FieldDescriptor::TYPE_FIXED64:
         case FieldDescriptor::TYPE_SFIXED64: {
             fromObjectBody << "  if (typeof " + param + " !== 'number' && typeof " + param +
-                                  " !== 'bigint') throw new Error('" + fieldFullName +
-                                  ": number or bigint expected');\n";
+                                  " !== 'bigint') {\n    throw new Error('" + fieldFullName +
+                                  ": number or bigint expected');\n  }\n";
             break;
         }
         default: {
             std::string valType = MapProtoScalarTypeToArkTS(field);
-            fromObjectBody << "  if (typeof " + param + " !== '" + valType + "') throw new Error('" + fieldFullName +
-                                  ": " + valType + " expected');\n";
+            fromObjectBody << "  if (typeof " + param + " !== '" + valType + "') {\n    throw new Error('" +
+                                fieldFullName + ": " + valType + " expected');\n  }\n";
         }
     }
     fromObjectBody << "  " + res + "." + name + " = " + param + ";\n";
@@ -1341,9 +1347,9 @@ void Generator::GenerateGetTypeUrlMethod(PbClassNode* classNode, const Descripto
 
     std::ostringstream getTypeUrlBody;
     getTypeUrlBody << "if (" + param + " === undefined) {\n"
-                   << "  " + param + " = \"type.googleapis.com\";\n"
+                   << "  " + param + " = 'type.googleapis.com';\n"
                    << "}\n";
-    getTypeUrlBody << "return " + param + " + \"/" + GetMsgLocalTypeUrl(msg) + "\";";
+    getTypeUrlBody << "return " + param + " + '/" + GetMsgLocalTypeUrl(msg) + "';";
     getTypeUrlFunc->SetBody(getTypeUrlBody.str());
 }
 
@@ -1489,14 +1495,14 @@ void Generator::GenerateDesc(PbFileNode* root, const FileDescriptor* file) const
     const std::string indent = "        ";  // 与 ArkTS 类属性体内缩进保持一致
     std::ostringstream formatted;
 
-    formatted << "\n" << indent << "\"";  // 起始引号
+    formatted << "\n" << indent << "'";  // 起始引号
     for (size_t i = 0; i < base64.size(); ++i) {
         formatted << base64[i];
         if ((i + 1) % maxLine == 0 && i + 1 < base64.size()) {
-            formatted << "\" +\n" << indent << "\"";
+            formatted << "' +\n" << indent << "'";
         }
     }
-    formatted << "\"";  // 结尾引号和分号
+    formatted << "'";  // 结尾引号和分号
     root->AddProperty("DESC_BASE64", StringViewToString(ARKTS_TYPE_STRING), "let", false, formatted.str());
 }
 

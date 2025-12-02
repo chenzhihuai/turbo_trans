@@ -563,7 +563,7 @@ void AddCollectionsAndLangImports(PbFileNode* root, const FileDescriptor* file)
 void AddAnyImports(PbFileNode* root)
 {
     if (g_options.sendable) {
-        root->AddImport("sendableGoogle, sendableAddGoogleprotobufAnyOption", "@hadss/turbo-trans-protobuf");
+        root->AddImport("sendableGoogle, addSendableGoogleprotobufAnyOption", "@hadss/turbo-trans-protobuf");
     } else {
         root->AddImport("google, addGoogleprotobufAnyOption", "@hadss/turbo-trans-protobuf");
     }

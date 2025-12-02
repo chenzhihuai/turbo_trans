@@ -221,7 +221,7 @@ async function generatepbjs(projectDir) {
     execCommand(pbtsCmd, pluginPBPluginDir);
     //替换pbjs中import的部分
     const targetJSReg = /^\s*import \* as \$protobuf from ["']protobufjs\/minimal["'];\s*/m;
-    const newJSImportContent = `import { index } from "@ohos/protobufjs";\nconst $protobuf = index\nimport Long from 'long';\n$protobuf.util.Long=Long\n$protobuf.configure()\n`;
+    const newJSImportContent = `import $protobuf from "@ohos/protobufjs";\nimport Long from 'long';\n$protobuf.util.Long=Long\n$protobuf.configure()\n`;
     await replaceImportStatement(jsOut,targetJSReg,newJSImportContent);
     const targetTSReg = /^\s*import \* as \$protobuf from ["']protobufjs["'];\s*/m;
     const newTsImportContent = `import \$protobuf from "@ohos/protobufjs";\n`;
