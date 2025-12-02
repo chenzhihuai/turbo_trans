@@ -252,20 +252,42 @@ void PBOption::SetMainThreadId(pthread_t mainThreadId)
  */
 napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string &typeUrl)
 {
-    LOGI("Message option info handle, create object by load module.");
-    OH_NativeBundle_ElementName element = OH_NativeBundle_GetMainElementName();
-    size_t size = 0;
-    OH_NativeBundle_ModuleMetadata *moduleMetaData = OH_NativeBundle_GetModuleMetadata(&size);
-    if (moduleMetaData == nullptr) {
-        LOGE("Message option info handle, get module meta data failed.");
-        pb_error::PBErrorHandle(env, napi_invalid_arg);
-        return nullptr;
-    }
-    std:string combined = std::string(element.bundleName) + "/" + std::string(moduleMetaData->moduleName);
-    free(moduleMetaData);
+    static std::string saveCombinedStr = "";
     napi_value result = nullptr;
-    napi_status status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
-                                                    combined.c_str(), &result);
+    napi_status status = napi_generic_failure;
+    if (saveCombinedStr != "") {
+        status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
+                                            saveCombinedStr.c_str(), &result);
+    }
+    LOGD("Message option create object by load module, saveCombinedStr:%{public}s.", saveCombinedStr.c_str());
+    if (status != napi_ok) {
+        size_t size = 0;
+        OH_NativeBundle_ElementName element = OH_NativeBundle_GetMainElementName();
+        OH_NativeBundle_ModuleMetadata *moduleMetaData = OH_NativeBundle_GetModuleMetadata(&size);
+        if ((moduleMetaData == nullptr) || (size == 0)) {
+            pb_error::PBErrorHandle(env, napi_generic_failure);
+            return nullptr;
+        }
+        for (size_t i = 0; i < size; i++) {
+            std::string combined = std::string(element.bundleName) + "/" + std::string(moduleMetaData[i].moduleName);
+            status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
+                                                combined.c_str(), &result);
+            if (status == napi_ok) {
+                saveCombinedStr = combined;
+                break;
+            }
+        }
+        for (size_t i = 0; i < size; i++) {
+            free(moduleMetaData[i].moduleName);
+            for (size_t j = 0; j < moduleMetaData[i].metadataArraySize; j++) {
+                free(moduleMetaData[i].metadataArray[j].name);
+                free(moduleMetaData[i].metadataArray[j].value);
+                free(moduleMetaData[i].metadataArray[j].resource);
+            }
+            free(moduleMetaData[i].metadataArray);
+        }
+        free(moduleMetaData);
+    }
     if (status != napi_ok) {
         pb_error::PBErrorHandle(env, status);
         return nullptr;
@@ -275,8 +297,29 @@ napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string &t
     napi_value napiTypeUrl = nullptr;
     napi_create_string_utf8(env, typeUrl.c_str(), typeUrl.size(), &napiTypeUrl);
     napi_value obj = nullptr;
-    napi_call_function(env, result, napiFun, 1, &napiTypeUrl, &obj);
+    napi_call_function(env, result, napiFun, 1, &napiTypeUrl, &obj); // 1:para count
     return obj;
+}
+
+/**
+ * @brief create or get messageOption object.
+ *
+ * @param typeUrl The type URL of the object to get or create
+ */
+PBMessageOption* PBOption::GetOrCreateOptionByTypeUrl(const std::string &typeUrl)
+{
+    PBMessageOption *msgOptionObj = nullptr;
+    auto it = fileOptionMap_.find(typeUrl);
+    if (it == fileOptionMap_.end()) {
+        // Create message option object
+        msgOptionObj = new PBMessageOption();  // Global data, no free
+        if (msgOptionObj == nullptr) {
+            return nullptr;
+        }
+    } else {
+        msgOptionObj = it->second;
+    }
+    return msgOptionObj;
 }
 
 /**
@@ -318,8 +361,7 @@ bool PBOption::MessageOptionHandle(napi_env env, napi_value msgOption)
         return false;
     }
 
-    // Create message option object
-    PBMessageOption *msgOptionObj = new PBMessageOption();  // Global data, no free
+    PBMessageOption *msgOptionObj = GetOrCreateOptionByTypeUrl(std::string(buf));
     if (msgOptionObj == nullptr) {
         pb_error::PBErrorHandle(env, pb_error::OUT_OF_MEMORY, "");
         return false;
@@ -342,8 +384,7 @@ bool PBOption::MessageOptionHandle(napi_env env, napi_value msgOption)
         return false;
     }
 
-    // Store in global map
-    std::string typeUrlKey(buf);
+    std::string typeUrlKey(buf); // Store in global map
     fileOptionMap_[typeUrlKey] = msgOptionObj;
 
     return true;

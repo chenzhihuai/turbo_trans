@@ -183,7 +183,7 @@ private:
      * @param msg
      */
     void GenerateMessageInterface(PbBaseNodeTree* parent, const Descriptor* msg) const;
-    
+
     /**
      * 生成 ArkTS 中的 message 类定义中的可选函数
      * @param classNode
@@ -221,6 +221,22 @@ private:
      * @param context
      */
     void GenerateOptionFile(GeneratorContext* context) const;
+
+    /**
+     * Generate add sub message option call
+     * @param root
+     * @param file
+     * @param field
+     * @param msgVec
+     * @param newImportInfo
+     * @param isAddImport
+     */
+    std::string AddSubMessageOptionCall(PbFileNode* root,
+                                        const FileDescriptor* file,
+                                        const FieldDescriptor* field,
+                                        std::vector<std::string> &msgVec,
+                                        std::map<std::string, std::vector<std::string>>& newImportInfo,
+                                        bool isAddImport) const;
 
     /**
      * Generate Generate Function Call String

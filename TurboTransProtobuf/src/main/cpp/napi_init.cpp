@@ -16,6 +16,8 @@
 #include "napi/native_api.h"
 #include "protobuf_upb.h"
 #include "pb_option.h"
+#include <sys/syscall.h>
+#include <unistd.h>
 
 EXTERN_C_START
 
@@ -31,7 +33,12 @@ EXTERN_C_START
  */
 static napi_value Init(napi_env env, napi_value exports)
 {
-    PBOption::SetMainThreadId(pthread_self());
+    static bool isSet = false;
+    if ((!isSet) && (getpid() == syscall(SYS_gettid))) {
+        PBOption::SetMainThreadId(pthread_self());
+        isSet = true;
+    }
+
     napi_property_descriptor desc[] = {
         {"addFileDescriptor", nullptr, protobuf_upb::AddFileDescriptor, nullptr, nullptr, nullptr, napi_default,
          nullptr},

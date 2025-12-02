@@ -559,7 +559,7 @@ void Generator::GenerateOptionalField(PbClassNode* classNode, const FieldDescrip
         std::string _name = StringViewToString(FIELD_PREFIX) + name;
 
         propertyNode = classNode->AddProperty(_name, type, "private", true, "");
-        
+
         PbFunNode* getFunc;
         std::ostringstream getBody;
         if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
@@ -1841,6 +1841,39 @@ void Generator::AddSubMessageOptionImport(PbFileNode* root,
 }
 
 /**
+ * Generate add sub message option call
+ * @param root
+ * @param file
+ * @param field
+ * @param msgVec
+ * @param newImportInfo
+ * @param isAddImport
+ */
+std::string Generator::AddSubMessageOptionCall(PbFileNode* root,
+                                               const FileDescriptor* file,
+                                               const FieldDescriptor* field,
+                                               std::vector<std::string> &msgVec,
+                                               std::map<std::string, std::vector<std::string>>& newImportInfo,
+                                               bool isAddImport) const
+{
+    std::string subFunCallStr = "";
+    std::string subSubFunCallStr = "";
+    std::string funCallStr = "";
+
+    if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
+        funCallStr = GenerateFunCallStr(field->message_type(), msgVec);
+        if (funCallStr != "") {
+            subFunCallStr += funCallStr;
+            subSubFunCallStr = GenerateSubMessageOptionCall(root, file, field->message_type(),
+                                                            msgVec, newImportInfo, false);
+            subFunCallStr += subSubFunCallStr;
+            AddSubMessageOptionImport(root, file, field->message_type(), newImportInfo, isAddImport);
+        }
+    }
+    return subFunCallStr;
+}
+
+/**
  * Generate submessage option call
  * @param root
  * @param file
@@ -1865,25 +1898,15 @@ std::string Generator::GenerateSubMessageOptionCall(PbFileNode* root,
             const Descriptor* entry = field->message_type();
             const FieldDescriptor* keyField = entry->map_key();
             const FieldDescriptor* valField = entry->map_value();
-            if (keyField->type() == FieldDescriptor::TYPE_MESSAGE) {
-                funCallStr = GenerateFunCallStr(keyField->message_type(), msgVec);
-                if (funCallStr != "") {
-                    subFunCallStr += funCallStr;
-                    subSubFunCallStr = GenerateSubMessageOptionCall(root, file, keyField->message_type(),
-                                                                    msgVec, newImportInfo, false);
-                    subFunCallStr += subSubFunCallStr;
-                    AddSubMessageOptionImport(root, file, keyField->message_type(), newImportInfo, isAddImport);
-                }
+            funCallStr = AddSubMessageOptionCall(root, file, keyField,
+                                                 msgVec, newImportInfo, isAddImport);
+            if  (funCallStr != "") {
+                subFunCallStr += funCallStr;
             }
-            if (valField->type() == FieldDescriptor::TYPE_MESSAGE) {
-                funCallStr = GenerateFunCallStr(valField->message_type(), msgVec);
-                if (funCallStr != "") {
-                    subFunCallStr += funCallStr;
-                    subSubFunCallStr = GenerateSubMessageOptionCall(root, file, valField->message_type(),
-                                                                    msgVec, newImportInfo, false);
-                    subFunCallStr += subSubFunCallStr;
-                    AddSubMessageOptionImport(root, file, valField->message_type(), newImportInfo, isAddImport);
-                }
+            funCallStr = AddSubMessageOptionCall(root, file, valField,
+                                                 msgVec, newImportInfo, isAddImport);
+            if  (funCallStr != "") {
+                subFunCallStr += funCallStr;
             }
         } else if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
             funCallStr = GenerateFunCallStr(field->message_type(), msgVec);
@@ -1973,8 +1996,7 @@ void Generator::GenerateFileOptionRegister(PbFileNode* root, const FileDescripto
                        "    () => {\n"
                        "      return new " + GetMsgFullNameWithNs(msg, false) + "();\n"
                        "    },\n"
-                       "    new GeneratorOption(\n      " +
-                       sendable + ",\n      " +
+                       "    new GeneratorOption(\n      " + sendable + ",\n      " +
                        ConvertStringArrayToString(nameArray) + ",\n      " +
                        ConvertStringArrayToString(aliasArray) + "\n    )\n  );\n" +
                        "  " + optionFlagName + " = addFileOption([option]);" +
@@ -2076,38 +2098,22 @@ void Generator::GenerateOptionFile(GeneratorContext* context) const
         content +=
             "/** Generator option information. **/\n"
             "export class GeneratorOption {\n"
-            "  sendable: boolean;\n"
-            "  name: Array<string>;\n"
-            "  alias: Array<string>;\n\n"
-            "  /**\n"
+            "  sendable: boolean;\n  name: Array<string>;\n  alias: Array<string>;\n\n  /**\n"
             "  * Constructs a new generator option object.\n"
-            "  * @param [boolean] sendable to set\n"
-            "  * @param [Array<string>] name array to set\n"
-            "  * @param [Array<string>] alias array to set\n"
-            "  */\n"
+            "  * @param [boolean] sendable to set\n  * @param [Array<string>] name array to set\n"
+            "  * @param [Array<string>] alias array to set\n  */\n"
             "  constructor(sendable: boolean, name: Array<string>, alias: Array<string>) {\n"
-            "    this.sendable = sendable;\n"
-            "    this.name = name;\n"
-            "    this.alias = alias;\n"
-            "  }\n"
-            "}\n\n"
+            "    this.sendable = sendable;\n    this.name = name;\n    this.alias = alias;\n"
+            "  }\n}\n\n"
             "/** Message option information. **/\n"
             "export class MessageOption {\n"
-            "  typeUrl: string;\n"
-            "  createInstanceFunc: () => ESObject;\n"
-            "  option: GeneratorOption;\n\n"
-            "  /**\n"
+            "  typeUrl: string;\n  createInstanceFunc: () => ESObject;\n  option: GeneratorOption;\n\n  /**\n"
             "  * Constructs a new message option object.\n"
-            "  * @param [string] type url to set\n"
-            "  * @param [function] function to set\n"
-            "  * @param [GeneratorOption] generator option to set\n"
-            "  */\n"
+            "  * @param [string] type url to set\n  * @param [function] function to set\n"
+            "  * @param [GeneratorOption] generator option to set\n  */\n"
             "  constructor(typeUrl: string, createInstanceFunc: () => ESObject, option: GeneratorOption) {\n"
-            "    this.typeUrl = typeUrl;\n"
-            "    this.createInstanceFunc = createInstanceFunc;\n"
-            "    this.option = option;\n"
-            "  }\n"
-            "}\n";
+            "    this.typeUrl = typeUrl;\n    this.createInstanceFunc = createInstanceFunc;\n"
+            "    this.option = option;\n  }\n}\n";
         printer.Print(content);
         DebugLog("generate option file success\n");
     } catch (const ArkTSGeneratorError& e) {
