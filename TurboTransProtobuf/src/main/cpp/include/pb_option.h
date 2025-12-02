@@ -216,6 +216,13 @@ private:
      */
     static napi_value CreateObjectByLoadModule(napi_env env, const std::string &typeUrl);
 
+    /**
+     * @brief create or get messageOption object.
+     *
+     * @param typeUrl The type URL of the object to get or create
+     */
+    static PBMessageOption* GetOrCreateOptionByTypeUrl(const std::string &typeUrl);
+
 private:
     static std::map<string, PBMessageOption *>
         fileOptionMap_;  ///< Global map storing type URL to message option mappings { typeUrl, PBMessageOption * }
