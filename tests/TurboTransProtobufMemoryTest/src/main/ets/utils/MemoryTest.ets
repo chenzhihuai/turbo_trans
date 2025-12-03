@@ -12,11 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { defaultPatternAndSendable_bigdata } from "@hadss/turbotransprotobufcommon";
 
-export interface MemoryTestCase {
-  name: string,
-  length: number,
-  seed: number,
-  afterTest?: () => void;
-  beforeTest?: () => void;
+@Sendable
+export class SendableFunctionExecuteInfo {
+  result: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
+  taskPoolExecuteTime: number = 0;
 }

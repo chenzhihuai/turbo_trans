@@ -21,15 +21,15 @@ tutorial::AddressBook GenerateRandomAddressBook(uint32_t seed, int person_count,
                                                 int phone_count_per_person);
 napi_value turbo_trans::protobuf_cpp::GetAnyEncodeRes(napi_env env, napi_callback_info info)
 {
-    google::protobuf::Any original;
+    google::protobuf::Any any_original;
     tutorial::AddressBook book = GenerateRandomAddressBook(1, 10, 10, 10);
-    original.PackFrom(book);
-    return turbo_trans::protobuf_cpp::EncodeUtil(env, &original);
+    any_original.PackFrom(book);
+    return turbo_trans::protobuf_cpp::EncodeUtil(env, &any_original);
 }
 
 napi_value turbo_trans::protobuf_cpp::GetAnyDecodeRes(napi_env env, napi_callback_info info)
 {
-    google::protobuf::Any original;
+    google::protobuf::Any any_original;
     size_t argc = 1;
     napi_value args[1] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
@@ -44,16 +44,16 @@ napi_value turbo_trans::protobuf_cpp::GetAnyDecodeRes(napi_env env, napi_callbac
     napi_get_arraybuffer_info(env, args[0], &data_ptr, &data_length);
 
     napi_value res;
-    if (!original.ParseFromArray(data_ptr, data_length)) {
-        std::string error = original.InitializationErrorString();
+    if (!any_original.ParseFromArray(data_ptr, data_length)) {
+        std::string error = any_original.InitializationErrorString();
         if (!error.empty()) {
             napi_create_string_utf8(env, error.c_str(), NAPI_AUTO_LENGTH, &res);
             return res;
         }
     }
-    if (original.Is<tutorial::AddressBook>()) {
+    if (any_original.Is<tutorial::AddressBook>()) {
         tutorial::AddressBook book;
-        original.UnpackTo(&book);
+        any_original.UnpackTo(&book);
         google::protobuf::util::JsonPrintOptions options;
         options.add_whitespace = true;
         options.preserve_proto_field_names = true;

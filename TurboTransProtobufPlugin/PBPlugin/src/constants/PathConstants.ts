@@ -48,7 +48,7 @@ if (platform === 'win32') {
   fs.copyFileSync(path.join(srcDir, ANY_PROTO_FILENAME), path.join(includeDir, ANY_PROTO_FILENAME));
 
   exeDir = cacheDir;
-  srcDir = cacheDir;
+  srcDir = path.join(cacheDir, 'include');
 }
 
 export const PathConstants: Config = {

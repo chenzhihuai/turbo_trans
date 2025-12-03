@@ -50,9 +50,9 @@ const std::string CHAR_POOL = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVW
 const std::string LOWERCASE_POOL = "abcdefghijklmnopqrstuvwxyz";
 const std::string UPPERCASE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-napi_value EncodeUtil(napi_env env, google::protobuf::Message *original);
+napi_value EncodeUtil(napi_env env, google::protobuf::Message *message);
 
-napi_value DecodeUtil(napi_env env, napi_callback_info info, google::protobuf::Message *original);
+napi_value DecodeUtil(napi_env env, napi_callback_info info, google::protobuf::Message *message);
 
 napi_value GetRepeatedTestPb3EncodeRes(napi_env env, napi_callback_info info);
 napi_value GetRepeatedTestPb3DecodeRes(napi_env env, napi_callback_info info);

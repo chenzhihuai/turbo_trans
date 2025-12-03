@@ -1,8 +1,8 @@
 # TurboTransProtobufPlugin插件手动构建指南
 
-`TurboTransProtobufPlugin`分为`protoc-gen-ArkTS`和`@hadss/turbo-trans-protobuf-plugin`两部分组成，`protoc-gen-ArkTS`基于`protoc`插件机制封装，
-提供将`proto`文件生成`ets`文件的核心逻辑。`@hadss/turbo-trans-protobuf-plugin`基于`hvigor`插件机制，调用`protoc-gen-ArkTS`生成的二进制文件，实现项目
-自动将`proto`文件转换为`ets`文件。在手动编译插件之前，你需要执行下面的命令去下载依赖的三方库
+`TurboTransProtobufPlugin`由`protoc-gen-ArkTS`@hadss/turbo-trans-protobuf-plugin`两部分组成，`protoc-gen-ArkTS`基于`protoc`插件机制封装，
+提供将`proto转换为`ets`文件的核心逻辑。`@hadss/turbo-trans-protobuf-plugin`基于`hvigor`插件机制，调用`protoc-gen-ATS`生成的二进制文件，实现项目
+自动将proto`文件转换为`ets`文件。在手动编译插件之前，你需要执行以下命令下载依赖库
 ```shell
 git submodule update --init
 ```
@@ -12,13 +12,13 @@ git submodule update --init
 
 基于`protoc`插件机制，通过命令行的方式，将`proto`文件转换为`ets`文件
 
-### 1.2 构建说明
+### 1 构建说明
 
-插件使用`cmake`构建，在构建之前，你需要在你的电脑删改你安装[cmake](https://cmake.org/) [mingw](https://www.mingw-w64.org/) [git](https://git-scm.com/)环境
+插件使用`cmake`构建，在构建之前，你需要在你的电脑上安装[cmake](https://cmake.org/) [mingw](://www.mingw-w6.org/) [git](https://git-scm.com/)环境
 ```shell
 #切换到TurboTransProtobufPlugin目录
-cmake -B build -G "MinGW Makefiles"
-mingw32-make-j8
+cmake build -G "MinGW Makefiles"
+mingw32-make -j8
 ```
 
 或者使用ninja构建

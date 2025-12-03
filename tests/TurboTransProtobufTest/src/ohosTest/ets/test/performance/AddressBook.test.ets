@@ -120,7 +120,7 @@ export default function AddressBookPerformanceTest() {
     });
 
     /**
-     * 中数据，1000条，种子使用2（种子保证数据可以复现）
+     * 中数据，50条，种子使用2（种子保证数据可以复现）
      */
     it('mediumPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();

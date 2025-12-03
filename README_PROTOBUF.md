@@ -117,8 +117,8 @@ const arrayBuffer =optional_test_pb3.encode(obj);
 
 ```extendtypescript
 import { Ioptional_test_pb3, optional_test_pb3 } from '../../../generated/ArkTS/optional_test_pb3';
-let arrayBuffer:ArrayBuffer ;//从其他地方获取arrayBuffer
-const obj:Ioptional_test_pb3 =optional_test_pb3.decode(arrayBuffer);
+let arrayBuffer:; // 从外部获取的二进制数据
+const obj: Ioptional_test_pb3 = optional_test_pb3.decode(arrayBuffer);
 ```
 
 

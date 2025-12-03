@@ -113,24 +113,10 @@ bool SerializeToFile(const string& outputPath)
     OrderQueryResponse response = BuildQueryResponse();
     fstream outputFile(outputPath, ios::out | ios::binary | ios::trunc);
     if (!outputFile.is_open()) {
-        cerr << "Failed to open file: " << outputPath << endl;
         return false;
     }
     if (!response.SerializeToOstream(&outputFile)) {
-        cerr << "Failed to serialize: " << outputPath << endl;
         return false;
     }
-    cout << "C++ serialized to: " << outputPath << endl;
     return true;
-}
-
-int main() 
-{
-    GOOGLE_PROTOBUF_VERIFY_VERSION;
-    string outputFile = DEFAULT_OUTPUT_FILE;
-    if (!SerializeToFile(outputFile)) {
-        return 1;
-    }
-    google::protobuf::ShutdownProtobufLibrary();
-    return 0;
 }
