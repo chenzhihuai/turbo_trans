@@ -181,7 +181,7 @@ bool JsToMessageFloat(const napi_env env, google::protobuf::Message *msg,
 {
     float val;
     CHECK_COND(turbo_trans::napi_util::GetFloat(env, value, &val) == napi_ok, false,
-               "js to message error,get float error");
+               "js to message float error");
     auto *reflection = msg->GetReflection();
     if (isRepeated) {
         reflection->AddFloat(msg, field, val);
@@ -345,7 +345,7 @@ bool JsToMessageFixed32(const napi_env env, google::protobuf::Message *msg,
  * @param msg The Protocol Buffer message to set the field in
  * @param field The field descriptor for the field to set
  * @param value The JavaScript value to convert
- * @param isRepeated Flag indicating if the field is a repeated field
+ * @param isRepeated whether the field is a repeated field
  * @return true if conversion was successful, false otherwise
  */
 bool JsToMessageFixed64(const napi_env env, google::protobuf::Message *msg,
@@ -702,7 +702,7 @@ bool MessageToJsDouble(const napi_env env, const google::protobuf::Message *msg,
     } else {
         val = reflection->GetDouble(*msg, field);
     }
-    CHECK_COND(napi_create_double(env, val, value) == napi_ok, false, "create double error");
+    CHECK_COND(napi_create_double(env, val, value) == napi_ok, false, "Failed to create double");
     return true;
 }
 
@@ -716,7 +716,7 @@ bool MessageToJsFloat(const napi_env env, const google::protobuf::Message *msg,
     } else {
         val = reflection->GetFloat(*msg, field);
     }
-    CHECK_COND(napi_create_double(env, val, value) == napi_ok, false, "create double error");
+    CHECK_COND(napi_create_double(env, val, value) == napi_ok, false, "Failed to create double");
     return true;
 }
 
@@ -730,7 +730,7 @@ bool MessageToJsInt32(const napi_env env, const google::protobuf::Message *msg,
     } else {
         val = reflection->GetInt32(*msg, field);
     }
-    CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "create int32 error");
+    CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "Failed to create int32");
     return true;
 }
 bool MessageToJsInt64(const napi_env env, const google::protobuf::Message *msg,
@@ -744,9 +744,9 @@ bool MessageToJsInt64(const napi_env env, const google::protobuf::Message *msg,
         val = reflection->GetInt64(*msg, field);
     }
     if (val > turbo_trans::napi_util::numberMaxValue || val < turbo_trans::napi_util::numberMinValue) {
-        CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "create bigint int64 error");
+        CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "Failed to create bigint");
     } else {
-        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
+        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "Failed to create int64");
     }
 
     return true;
@@ -794,7 +794,7 @@ bool MessageToJsSInt32(const napi_env env, const google::protobuf::Message *msg,
     } else {
         val = reflection->GetInt32(*msg, field);
     }
-    CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "create int32 error");
+    CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "Failed to create int32");
     return true;
 }
 bool MessageToJsSInt64(const napi_env env, const google::protobuf::Message *msg,
@@ -808,9 +808,9 @@ bool MessageToJsSInt64(const napi_env env, const google::protobuf::Message *msg,
         val = reflection->GetInt64(*msg, field);
     }
     if (val > turbo_trans::napi_util::numberMaxValue || val < turbo_trans::napi_util::numberMinValue) {
-        CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "create int64 error");
+        CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "Failed to create int64");
     } else {
-        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
+        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "Failed to create int64");
     }
 
     return true;
@@ -826,7 +826,7 @@ bool MessageToJsFixed32(const napi_env env, const google::protobuf::Message *msg
     } else {
         val = reflection->GetUInt32(*msg, field);
     }
-    CHECK_COND(napi_create_uint32(env, val, value) == napi_ok, false, "create uint32 error");
+    CHECK_COND(napi_create_uint32(env, val, value) == napi_ok, false, "Failed to create uint32");
     return true;
 }
 bool MessageToJsFixed64(const napi_env env, const google::protobuf::Message *msg,
@@ -840,9 +840,9 @@ bool MessageToJsFixed64(const napi_env env, const google::protobuf::Message *msg
         val = reflection->GetUInt64(*msg, field);
     }
     if (val > turbo_trans::napi_util::numberMaxValue || val < turbo_trans::napi_util::numberMinValue) {
-        CHECK_COND(napi_create_bigint_uint64(env, val, value) == napi_ok, false, "create int64 error");
+        CHECK_COND(napi_create_bigint_uint64(env, val, value) == napi_ok, false, "Failed to create uint64");
     } else {
-        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
+        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "Failed to create int64");
     }
     return true;
 }
@@ -857,7 +857,7 @@ bool MessageToJsSFixed32(const napi_env env, const google::protobuf::Message *ms
     } else {
         val = reflection->GetInt32(*msg, field);
     }
-    CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "create int32 error");
+    CHECK_COND(napi_create_int32(env, val, value) == napi_ok, false, "Failed to create int32");
     return true;
 }
 bool MessageToJsSFixed64(const napi_env env, const google::protobuf::Message *msg,
@@ -871,9 +871,9 @@ bool MessageToJsSFixed64(const napi_env env, const google::protobuf::Message *ms
         val = reflection->GetInt64(*msg, field);
     }
     if (val > turbo_trans::napi_util::numberMaxValue || val < turbo_trans::napi_util::numberMinValue) {
-        CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "create int64 error");
+        CHECK_COND(napi_create_bigint_int64(env, val, value) == napi_ok, false, "Failed to create int64");
     } else {
-        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "create int64 error");
+        CHECK_COND(napi_create_int64(env, val, value) == napi_ok, false, "Failed to create int64");
     }
     return true;
 }
@@ -888,7 +888,7 @@ bool MessageToJsBool(const napi_env env, const google::protobuf::Message *msg,
     } else {
         val = reflection->GetBool(*msg, field);
     }
-    CHECK_COND(napi_get_boolean(env, val, value) == napi_ok, false, "error get boolean");
+    CHECK_COND(napi_get_boolean(env, val, value) == napi_ok, false, "Failed to get boolean");
     return true;
 }
 
@@ -925,21 +925,21 @@ bool MessageToJsBytes(const napi_env env, const google::protobuf::Message *msg,
     bool sendableFlag = PBOption::GetSendableFlag(typeUrl);
     if (sendableFlag) {
         CHECK_COND(napi_create_sendable_arraybuffer(env, buffer_size, &data, &array_buffer) == napi_ok, false,
-                   "error create arraybuffer string");
+                   "Failed to create arraybuffer");
     } else {
         CHECK_COND(napi_create_arraybuffer(env, buffer_size, &data, &array_buffer) == napi_ok, false,
-                   "error create arraybuffer string");
+                   "Failed to create arraybuffer");
     }
     memcpy_s(data, buffer_size, val.data(), buffer_size);
     size_t byte_offset = 0;
     if (sendableFlag) {
         CHECK_COND(napi_create_sendable_typedarray(env, napi_uint8_array, buffer_size, array_buffer, byte_offset,
                                                    value) == napi_ok,
-                   false, "error create uint8 array");
+                   false, "Failed to create sendable uint8array");
     } else {
         CHECK_COND(
             napi_create_typedarray(env, napi_uint8_array, buffer_size, array_buffer, byte_offset, value) == napi_ok,
-            false, "error create uint8 array");
+            false, "Failed to create uint8array");
     }
     return true;
 }

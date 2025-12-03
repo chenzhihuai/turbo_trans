@@ -9,7 +9,7 @@
  *  It contains internal initialization logic used by the ArkTS runtime.
  *  Do NOT modify this part manually.
 
- *  @internal
+ * @internal
  */
 
 import { addFileDescriptor, addFileOption, decode, encode } from 'libturbotransprotobuf.so';
@@ -17,17 +17,19 @@ import { addMapData } from '../LoadModule';
 import { GeneratorOption, MessageOption } from './OptionInfo';
 
 let addFileDescriptorSuccess: boolean = false;
-let DESC_BASE64: string = 
-        "CtQBCglhbnkucHJvdG8SD2dvb2dsZS5wcm90b2J1ZiI2CgNBbnkSGQoIdHlwZV91cmwYASABKAlSB3R5cGVVcmwSFAoFdmFsdWUY" +
-        "AiABKAxSBXZhbHVlQnYKE2NvbS5nb29nbGUucHJvdG9idWZCCEFueVByb3RvUAFaLGdvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVm" +
-        "L3R5cGVzL2tub3duL2FueXBiogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM=";
+let DESC_BASE64: string =
+    'CuQBChlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29nbGUucHJvdG9idWYiNgoDQW55EhkKCHR5cGVfdXJsGAEgASgJUgd0' +
+    'eXBlVXJsEhQKBXZhbHVlGAIgASgMUgV2YWx1ZUJ2ChNjb20uZ29vZ2xlLnByb3RvYnVmQghBbnlQcm90b1ABWixnb29nbGUuZ29s' +
+    'YW5nLm9yZy9wcm90b2J1Zi90eXBlcy9rbm93bi9hbnlwYqICA0dQQqoCHkdvb2dsZS5Qcm90b2J1Zi5XZWxsS25vd25UeXBlc2IG' +
+    'cHJvdG8z';
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
 let bGoogleprotobufAnyOptionFlag: boolean = false;
+
 export function addGoogleprotobufAnyOption() {
-  if(bGoogleprotobufAnyOptionFlag) {
+  if (bGoogleprotobufAnyOptionFlag) {
     return;
   }
 
@@ -57,6 +59,7 @@ export namespace google {
     export interface IAny {
       /** Any type_url. */
       type_url?: string | undefined;
+
       /** Any value. */
       value?: Uint8Array | undefined;
     }
@@ -122,11 +125,15 @@ export namespace google {
       public static fromObject(plainObject: Record<string, ESObject>): Any {
         let res: Any = new Any();
         if (plainObject['type_url'] !== undefined) {
-          if (typeof plainObject['type_url'] !== 'string') throw new Error('Any.type_url: string expected');
+          if (typeof plainObject['type_url'] !== 'string') {
+            throw new Error('Any.type_url: string expected');
+          }
           res.type_url = plainObject['type_url'];
         }
         if (plainObject['value'] !== undefined) {
-          if (!(plainObject['value'] instanceof Uint8Array)) throw new Error('Any.value: Uint8Array expected');
+          if (!(plainObject['value'] instanceof Uint8Array)) {
+            throw new Error('Any.value: Uint8Array expected');
+          }
           res.value = plainObject['value'];
         }
         return res;
@@ -151,10 +158,14 @@ export namespace google {
        */
       public static verify(plainObject: Record<string, ESObject>): string | null {
         if (plainObject['type_url'] !== undefined) {
-          if (typeof plainObject['type_url'] !== 'string') return 'Any.type_url: string expected';
+          if (typeof plainObject['type_url'] !== 'string') {
+            return 'Any.type_url: string expected';
+          }
         }
         if (plainObject['value'] !== undefined) {
-          if (!(plainObject['value'] instanceof Uint8Array)) return 'Any.value: Uint8Array expected';
+          if (!(plainObject['value'] instanceof Uint8Array)) {
+            return 'Any.value: Uint8Array expected';
+          }
         }
         return null;
       }
@@ -170,7 +181,6 @@ export namespace google {
         }
         return typeUrlPrefix + "/google.protobuf.Any";
       }
-
     }
 
   }

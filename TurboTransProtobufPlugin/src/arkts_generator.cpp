@@ -1461,9 +1461,6 @@ void Generator::GenerateDesc(PbFileNode* root, const FileDescriptor* file) const
     // 构造完整 descriptorSet（包含当前文件及其依赖）
     FileDescriptorSet descriptorSet;
     file->CopyTo(descriptorSet.add_file());
-    for (int i = 0; i < file->dependency_count(); i++) {
-        file->dependency(i)->CopyTo(descriptorSet.add_file());
-    }
 
     std::string descBinary;
     descriptorSet.SerializeToString(&descBinary);
