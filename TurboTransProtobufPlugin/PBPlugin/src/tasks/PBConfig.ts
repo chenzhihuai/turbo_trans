@@ -188,7 +188,7 @@ export class PBConfig {
 
   private getOptInfo(): string {
     let optInfoStr = ' --ArkTS_opt=';
-    const transformedOptInfo: Record<string, any> = {};
+    const transformedOptInfo: Record<string, string | boolean | string[]> = {};
     transformedOptInfo['logPattern'] = this.debug ? 'Debug' : 'DefaultLog';
     if (this.enableFunctions.length > 0) {
       transformedOptInfo['enableFunctions'] = `"${this.enableFunctions.join('&')}"`;

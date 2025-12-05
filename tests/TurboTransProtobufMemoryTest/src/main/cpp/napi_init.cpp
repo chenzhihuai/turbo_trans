@@ -50,7 +50,8 @@ public:
         return dist(rng);
     }
 
-    bool RandBool() { 
+    bool RandBool()
+    { 
         return RandUint32(1) == 1; 
     }
 
