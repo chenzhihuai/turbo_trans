@@ -1114,7 +1114,59 @@ export namespace nested_test_pb3 {
 
 **生成规则：**
 
-any 和普通 message 处理方式保持一致。
+google.protobuf.Any为系统对象，Any生成的对象存放在核心库中，生成规则和其他Message类型类似。核心库提供支持Sendable的Any和不支持Sendable的Any，如下所示
+
+1、支持Sendable的Any
+```typescript
+/** Properties of a Any. */
+export interface IAny extends ISendable {
+  /** Any type_url. */
+  type_url?: string | undefined;
+
+  /** Any value. */
+  value?: collections.Uint8Array | undefined;
+}
+
+/** Represents a Any. */
+@Sendable
+export class Any implements IAny {
+  /** Any type_url. */
+  type_url?: string = '';
+  /** Any value. */
+  value?: collections.Uint8Array = new collections.Uint8Array();
+  //其他代码
+}
+```
+
+2、不支持Sendable的Any
+```typescript
+/** Properties of a Any. */
+export interface IAny {
+/** Any type_url. */
+type_url?: string | undefined;
+
+/** Any value. */
+value?: Uint8Array | undefined;
+}
+
+/** Represents a Any. */
+export class Any implements IAny {
+  /** Any type_url. */
+  type_url?: string = '';
+  /** Any value. */
+  value?: Uint8Array = new Uint8Array();
+  //其他代码
+}
+```
+
+3、对外暴露的Any接口
+```typescript
+export { addAnyOption as addSendableAnyOption,
+  IAny as ISendableAny,
+  Any as SendableAny } from './src/main/ets/protobufs/SendableAny';
+
+export { addAnyOption as addAnyOption, IAny as IAny, Any as Any } from './src/main/ets/protobufs/Any';
+```
 
 ## 8. 默认值规则
 

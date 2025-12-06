@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { google } from '@hadss/turbo-trans-protobuf';
+import { Any } from '@hadss/turbo-trans-protobuf';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 
 function getHexString(data: Uint8Array): string {
@@ -70,10 +70,10 @@ export default function AnyTestProtobufTest() {
       let fileData: Uint8Array = pbjs.google.protobuf.Any.encode(expectedAny).finish();
 
       // 步骤2：反序列化
-      let deserializedAny = new google.protobuf.Any();
+      let deserializedAny = new Any();
 
       try {
-        const object = google.protobuf.Any.decode(fileData.buffer as ArrayBuffer);
+        const object = Any.decode(fileData.buffer as ArrayBuffer);
         if(object !== undefined){
           deserializedAny = object;
         } else {
@@ -120,7 +120,7 @@ export default function AnyTestProtobufTest() {
       }
 
       // arkts序列化
-      let arktsAny = new google.protobuf.Any();
+      let arktsAny = new Any();
       arktsAny.type_url = 'type.googleapis.com/123'
       arktsAny.value = new Uint8Array([0x34, 0x33]);
 
@@ -128,7 +128,7 @@ export default function AnyTestProtobufTest() {
 
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        const data = google.protobuf.Any.encode(arktsAny);
+        const data = Any.encode(arktsAny);
         if(data !== undefined){
           arktsSerializedData = data;
         } else {

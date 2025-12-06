@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { google } from '@hadss/turbo-trans-protobuf';
+import { Any } from '@hadss/turbo-trans-protobuf';
 import {
   getAddressBookByCount,
   getAddressBookDecodeStr,
@@ -49,14 +49,13 @@ export default function CppAnyTestProtobufTest() {
     // 功能1：C++构建any对象，any中使用tutorial.AddressBook对象序列化结果,turboTransProtobuf反序列化，并和C++
     it('AnyReadBinaryAndDeserializeTest', 0, () => {
 
-
       let fileData: ArrayBuffer = GetAnyEncodeRes();
 
       // 步骤2：反序列化
-      let deserializedAny = new google.protobuf.Any();
+      let deserializedAny = new Any();
 
       try {
-        const object = google.protobuf.Any.decode(fileData);
+        const object = Any.decode(fileData);
         if (object) {
           deserializedAny = object;
         } else {
@@ -117,12 +116,12 @@ export default function CppAnyTestProtobufTest() {
         return;
       }
 
-      let arktsData = new google.protobuf.Any();
+      let arktsData = new Any();
 
       arktsData.type_url = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.getTypeUrl();
       arktsData.value = new Uint8Array(data);
       console.log("测试数据构造完成");
-      const encodeRes = google.protobuf.Any.encode(arktsData);
+      const encodeRes = Any.encode(arktsData);
       if (!encodeRes) {
         console.error('Protobuf序列化失败');
         expect(true).assertEqual(false);

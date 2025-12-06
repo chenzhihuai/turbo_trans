@@ -39,11 +39,11 @@ import SimpleTestPb2camelCase from './pbjstest/camelCaseAndNoSendable/simple_tes
 import AllTypesPerformanceTest from './performance/AllTypes.test';
 
 //defaultPatternAndSendable
-import SimpleTestPb2Sendable from './pbjstest/defaultPatternAndSendable/simple_test_pb2.test';
-import SimpleTestPb3Sendable from './pbjstest/defaultPatternAndSendable/simple_test_pb3.test';
-import OneofTestPb3Sendable from './pbjstest/defaultPatternAndSendable/oneof_test_pb3.test';
-import MapTestPb3Sendable from './pbjstest/defaultPatternAndSendable/map_test_pb3.test';
-import EnumTestPb2Sendable from './pbjstest/defaultPatternAndSendable/enum_test_pb2.test';
+import SimpleTestPb2Sendable from './defaultPatternAndSendable/simple_test_pb2.test';
+import SimpleTestPb3Sendable from './defaultPatternAndSendable/simple_test_pb3.test';
+import OneofTestPb3Sendable from './defaultPatternAndSendable/oneof_test_pb3.test';
+import MapTestPb3Sendable from './defaultPatternAndSendable/map_test_pb3.test';
+import EnumTestPb2Sendable from './defaultPatternAndSendable/enum_test_pb2.test';
 
 
 import CppMapTestPb3ProtobufTest from './cpptest/map_test_pb3.test';
@@ -61,6 +61,7 @@ import javaMapTestPb3ProtobufTest from './javatest/map_test_pb3.test';
 import javaSimpleTestPb2ProtobufTest from './javatest/simple_test_pb2.test';
 import javaSimpleTestPb3ProtobufTest from './javatest/simple_test_pb3.test';
 import AddressBookPerformanceTest from './performance/AddressBook.test';
+import PersonTestProtobufTest from './pbjstest/person.test';
 
 export default function testsuite() {
   OptionalTest();
@@ -90,6 +91,7 @@ export default function testsuite() {
   OneofTestPb3Sendable();
   MapTestPb3Sendable();
   EnumTestPb2Sendable()
+  PersonTestProtobufTest()
 
   CppEnumTestPb2ProtobufTest();
   CppSimpleTestPb2ProtobufTest();
