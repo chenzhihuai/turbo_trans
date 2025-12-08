@@ -18,6 +18,19 @@ TurboTransJSON 作为高性能 JSON 序列化解决方案，为开发者提供�
 
 SDK: API 12 Release及以上
 
+## 项目运行
+
+### 1. 获取代码
+项目内包含yyjson子仓库内容，获取项目代码参考下述方式：
+```bash
+git clone --recursive https://gitcode.com/openharmony-sig/turbo_trans.git
+// 或者采用下述两步方式
+git clone https://gitcode.com/openharmony-sig/turbo_trans.git
+git submodule update --init
+```
+### 2. 编译运行
+连接设备之后，使用DevEco Studio 6.0 release及以上版本打开项目，选择SampleEntry模块编译安装。
+
 ## 快速开始
 
 ### 1. 安装依赖
