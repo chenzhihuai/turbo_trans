@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { collections } from "@kit.ArkTS";
 
 const epsilonFloat = 0.0001;
 
@@ -30,7 +31,7 @@ export function getUint8ArrayChecksum(data: Uint8Array): number {
   return checksum;
 }
 
-export function getHexString(data: Uint8Array): string {
+export function getHexString(data: Uint8Array|collections.Uint8Array): string {
   let hexOutput = '';
 
   for (let i = 0; i < data.length; i++) {

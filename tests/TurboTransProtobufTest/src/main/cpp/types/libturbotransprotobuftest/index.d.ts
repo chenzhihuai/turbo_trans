@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { collections } from "@kit.ArkTS";
+
 /**
  • 通过C++序列化的结果
 
@@ -72,3 +74,13 @@ export const generateAllTypesBySize: (a: number, b: number) => ArrayBuffer | und
 export const getAddressBookByCount: (a: number, b: number) => ArrayBuffer | undefined;
 
 export const getAddressBookDecodeStr: (a: ArrayBuffer) => string;
+
+/**
+ * 转换为collections.ArrayBuffer
+ */
+export const getCollectionsArraybuffer: (a: ArrayBuffer | collections.ArrayBuffer) => collections.ArrayBuffer;
+
+/**
+ * 转换为ArrayBuffer
+ */
+export const getArraybuffer: (a: ArrayBuffer | collections.ArrayBuffer) => ArrayBuffer;

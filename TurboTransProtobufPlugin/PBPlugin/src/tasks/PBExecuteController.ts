@@ -42,6 +42,7 @@ class PBExecuteController {
           }
           try {
             const startTime = Date.now();
+            let message = '';
             await new Promise<void>((resolve, reject) => {
               exec(cmdStr, { encoding: 'utf8' }, (error, stdout, stderr) => {
                 if (error) {
@@ -51,12 +52,16 @@ class PBExecuteController {
                   const errorMsg = new Error(stderr);
                   return reject(errorMsg);
                 }
+                message = stderr;
                 resolve();
               });
             });
             const endTime = Date.now();
             const executionTime = endTime - startTime;
             totalExecutionTime += executionTime;
+            if(config.debug){
+              Logger.info(message);
+            }
             const protoFiles = config.protoFiles;
             for (let i = 0; i < protoFiles.length; i++) {
               Logger.info(`Generating file: ${protoFiles[i]}... done`);

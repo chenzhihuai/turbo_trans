@@ -17,33 +17,14 @@ import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from
 import { defaultPatternAndSendable_simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 import { collections, taskpool, util } from '@kit.ArkTS';
+import { getHexString } from '../../utils/Compare';
 
 const arkts_simple_test_pb3 = defaultPatternAndSendable_simple_test_pb3.simple_test_pb3;
 const pbjs_simple_test_pb3 = pbjs.simple_test_pb3;
 
-function getHexString(data: Uint8Array): string {
-  let hexOutput = '';
-  for (let i = 0; i < data.length; i++) {
-    hexOutput += data[i].toString(16).padStart(2, '0') + ' ';
-    if ((i + 1) % 16 === 0) {
-      hexOutput += '\n';
-    }
-  }
-  return hexOutput;
-}
-
-function getDecimalString(data: Uint8Array): string {
-  return "" + Array.from(data).join;
-}
-
-function validateUint8Array(data: Uint8Array): number {
-  const checksum = data.reduce((sum, byte) => sum + byte, 0);
-  return checksum;
-}
-
 @Concurrent
-function getHash(obj:ESObject):number{
-  return util.getHash(obj)
+function getHash(obj: ESObject): number {
+  return util.getHash(obj);
 }
 
 export default function SimpleTestPb3Sendable() {
@@ -52,24 +33,24 @@ export default function SimpleTestPb3Sendable() {
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
       // This API supports only one parameter: preset action function.
-    })
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
-    })
+    });
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
-    })
+    });
     afterAll(() => {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
-    })
+    });
 
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
-    it('SimplePb3ReadBinaryAndDeserializeTest', 0, async() => {
+    it('SimplePb3ReadBinaryAndDeserializeTest', 0, async () => {
 
       // 步骤1：pbjs序列化二进制
       let expectedSimple = new pbjs_simple_test_pb3();
@@ -133,7 +114,7 @@ export default function SimpleTestPb3Sendable() {
       expectedSimple.optionalBytes = new Uint8Array([0x34, 0x34]); // "44"
       expectedSimple.repeatedBytes = [
         new Uint8Array([0x34, 0x35]), // "45"
-        new Uint8Array([0x65, 0x66, 0x67]) // "efg"
+        new Uint8Array([0x65, 0x66, 0x67])// "efg"
       ];
 
       let fileData: Uint8Array = pbjs_simple_test_pb3.encode(expectedSimple).finish();
@@ -143,10 +124,10 @@ export default function SimpleTestPb3Sendable() {
 
       try {
         const object = arkts_simple_test_pb3.decode(fileData.buffer as ArrayBuffer);
-        if(object !== undefined){
+        if (object !== undefined) {
           deserializedSimple = object;
           const val = util.getHash(object);
-          const hash = await taskpool.execute(getHash,deserializedSimple) as number;
+          const hash = await taskpool.execute(getHash, deserializedSimple) as number;
           expect(val).assertEqual(hash);
         } else {
           throw Error("Error: simple decode return undefined");
@@ -174,8 +155,10 @@ export default function SimpleTestPb3Sendable() {
 
       // 2. 比较 int64 类型字段
       console.log('开始比较 int64 类型字段...');
-      expect(deserializedSimple.singular_int64?.toString()).assertEqual(BigInt(expectedSimple.singularInt64).toString());
-      expect(deserializedSimple.optional_int64?.toString()).assertEqual(BigInt(expectedSimple.optionalInt64).toString());
+      expect(deserializedSimple.singular_int64?.toString())
+        .assertEqual(BigInt(expectedSimple.singularInt64).toString());
+      expect(deserializedSimple.optional_int64?.toString())
+        .assertEqual(BigInt(expectedSimple.optionalInt64).toString());
 
       const deserializedRepeatedInt64 = deserializedSimple.repeated_int64;
       const expectedRepeatedInt64 = expectedSimple.repeatedInt64 as number[];
@@ -198,8 +181,10 @@ export default function SimpleTestPb3Sendable() {
 
       // 4. 比较 uint64 类型字段
       console.log('开始比较 uint64 类型字段...');
-      expect(deserializedSimple.singular_uint64?.toString()).assertEqual(BigInt(expectedSimple.singularUint64).toString());
-      expect(deserializedSimple.optional_uint64?.toString()).assertEqual(BigInt(expectedSimple.optionalUint64).toString());
+      expect(deserializedSimple.singular_uint64?.toString())
+        .assertEqual(BigInt(expectedSimple.singularUint64).toString());
+      expect(deserializedSimple.optional_uint64?.toString())
+        .assertEqual(BigInt(expectedSimple.optionalUint64).toString());
 
       const deserializedRepeatedUint64 = deserializedSimple.repeated_uint64;
       const expectedRepeatedUint64 = expectedSimple.repeatedUint64 as number[];
@@ -222,8 +207,10 @@ export default function SimpleTestPb3Sendable() {
 
       // 6. 比较 sint64 类型字段
       console.log('开始比较 sint64 类型字段...');
-      expect(deserializedSimple.singular_sint64?.toString()).assertEqual(BigInt(expectedSimple.singularSint64)?.toString());
-      expect(deserializedSimple.optional_sint64?.toString()).assertEqual(BigInt(expectedSimple.optionalSint64)?.toString());
+      expect(deserializedSimple.singular_sint64?.toString())
+        .assertEqual(BigInt(expectedSimple.singularSint64)?.toString());
+      expect(deserializedSimple.optional_sint64?.toString())
+        .assertEqual(BigInt(expectedSimple.optionalSint64)?.toString());
 
       const deserializedRepeatedSint64 = deserializedSimple.repeated_sint64;
       const expectedRepeatedSint64 = expectedSimple.repeatedSint64 as number[];
@@ -246,8 +233,10 @@ export default function SimpleTestPb3Sendable() {
 
       // 8. 比较 fixed64 类型字段
       console.log('开始比较 fixed64 类型字段...');
-      expect(deserializedSimple.singular_fixed64?.toString()).assertEqual(BigInt(expectedSimple.singularFixed64)?.toString());
-      expect(deserializedSimple.optional_fixed64?.toString()).assertEqual(BigInt(expectedSimple.optionalFixed64)?.toString());
+      expect(deserializedSimple.singular_fixed64?.toString())
+        .assertEqual(BigInt(expectedSimple.singularFixed64)?.toString());
+      expect(deserializedSimple.optional_fixed64?.toString())
+        .assertEqual(BigInt(expectedSimple.optionalFixed64)?.toString());
 
       const deserializedRepeatedFixed64 = deserializedSimple.repeated_fixed64;
       const expectedRepeatedFixed64 = expectedSimple.repeatedFixed64 as number[];
@@ -270,20 +259,25 @@ export default function SimpleTestPb3Sendable() {
 
       // 10. 比较 sfixed64 类型字段
       console.log('开始比较 sfixed64 类型字段...');
-      expect(deserializedSimple.singular_sfixed64?.toString()).assertEqual(BigInt(expectedSimple.singularSfixed64)?.toString());
-      expect(deserializedSimple.optional_sfixed64?.toString()).assertEqual(BigInt(expectedSimple.optionalSfixed64)?.toString());
+      expect(deserializedSimple.singular_sfixed64?.toString())
+        .assertEqual(BigInt(expectedSimple.singularSfixed64)?.toString());
+      expect(deserializedSimple.optional_sfixed64?.toString())
+        .assertEqual(BigInt(expectedSimple.optionalSfixed64)?.toString());
 
       const deserializedRepeatedSfixed64 = deserializedSimple.repeated_sfixed64;
       const expectedRepeatedSfixed64 = expectedSimple.repeatedSfixed64 as number[];
       expect(deserializedRepeatedSfixed64.length).assertEqual(expectedRepeatedSfixed64.length);
       for (let i = 0; i < deserializedRepeatedSfixed64.length; i++) {
-        expect(deserializedRepeatedSfixed64[i]?.toString()).assertEqual(BigInt(expectedRepeatedSfixed64[i])?.toString());
+        expect(deserializedRepeatedSfixed64[i]?.toString())
+          .assertEqual(BigInt(expectedRepeatedSfixed64[i])?.toString());
       }
 
       // 11. 比较 float 类型字段
       console.log('开始比较 float 类型字段...');
-      expect(Math.abs((deserializedSimple.singular_float as number) - (expectedSimple.singularFloat as number)) < 0.0001).assertEqual(true);
-      expect(Math.abs((deserializedSimple.optional_float as number) - (expectedSimple.optionalFloat as number)) < 0.0001).assertEqual(true);
+      expect(Math.abs((deserializedSimple.singular_float as number) - (expectedSimple.singularFloat as number)) <
+        0.0001).assertEqual(true);
+      expect(Math.abs((deserializedSimple.optional_float as number) - (expectedSimple.optionalFloat as number)) <
+        0.0001).assertEqual(true);
 
       const deserializedRepeatedFloat = deserializedSimple.repeated_float;
       const expectedRepeatedFloat = expectedSimple.repeatedFloat as number[];
@@ -294,8 +288,10 @@ export default function SimpleTestPb3Sendable() {
 
       // 12. 比较 double 类型字段
       console.log('开始比较 double 类型字段...');
-      expect(Math.abs((deserializedSimple.singular_double as number) - (expectedSimple.singularDouble as number)) < 0.000001).assertEqual(true);
-      expect(Math.abs((deserializedSimple.optional_double as number) - (expectedSimple.optionalDouble as number)) < 0.000001).assertEqual(true);
+      expect(Math.abs((deserializedSimple.singular_double as number) - (expectedSimple.singularDouble as number)) <
+        0.000001).assertEqual(true);
+      expect(Math.abs((deserializedSimple.optional_double as number) - (expectedSimple.optionalDouble as number)) <
+        0.000001).assertEqual(true);
 
       const deserializedRepeatedDouble = deserializedSimple.repeated_double;
       const expectedRepeatedDouble = expectedSimple.repeatedDouble as number[];
@@ -355,7 +351,7 @@ export default function SimpleTestPb3Sendable() {
       }
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
-    })
+    });
 
     // 功能2：根据给定数据进行序列化到二进制文件
     it('SimplePb3SerializeToBinaryTest', 0, () => {
@@ -422,7 +418,7 @@ export default function SimpleTestPb3Sendable() {
       pbjsSimple.optionalBytes = new Uint8Array([0x34, 0x34]); // "44"
       pbjsSimple.repeatedBytes = [
         new Uint8Array([0x34, 0x35]), // "45"
-        new Uint8Array([0x65, 0x66, 0x67]) // "efg"
+        new Uint8Array([0x65, 0x66, 0x67])// "efg"
       ];
 
       console.log('测试数据创建完成');
@@ -440,7 +436,7 @@ export default function SimpleTestPb3Sendable() {
       let arktsSimple = new arkts_simple_test_pb3();
       arktsSimple.singular_int32 = 1;
       arktsSimple.optional_int32 = 2;
-      arktsSimple.repeated_int32 =  new collections.Array(3, 2147483647);
+      arktsSimple.repeated_int32 = new collections.Array(3, 2147483647);
 
       arktsSimple.singular_int64 = 4n;
       arktsSimple.optional_int64 = 5n;
@@ -503,10 +499,10 @@ export default function SimpleTestPb3Sendable() {
 
       console.log('测试数据创建完成');
 
-      let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
+      let arktsSerializedData: ArrayBuffer | undefined;
       try {
         const data = arkts_simple_test_pb3.encode(arktsSimple);
-        if(data !== undefined){
+        if (data !== undefined) {
           arktsSerializedData = data;
         } else {
           throw Error("Error: simple encode return undefined");
@@ -516,16 +512,16 @@ export default function SimpleTestPb3Sendable() {
         console.error('序列化失败:', error);
         expect(true).assertEqual(false);
       }
+      if (!arktsSerializedData) {
+        expect(true).assertEqual(false);
+        return;
+      }
 
       // 比较16进制
-      expect(getHexString(new Uint8Array(pbjsSerializedData))).assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
+      expect(getHexString(new Uint8Array(pbjsSerializedData)))
+        .assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
 
-      // 比较10进制
-      expect(getDecimalString(new Uint8Array(pbjsSerializedData))).assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
 
-      // 比较校验和
-      expect(validateUint8Array(new Uint8Array(pbjsSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
-
-    })
-  })
+    });
+  });
 }

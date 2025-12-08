@@ -17,6 +17,7 @@ import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from
 import { defaultPatternAndSendable_map_test_pb3 } from '@hadss/turbotransprotobufcommon';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 import { collections, taskpool, util } from '@kit.ArkTS';
+import { getHexString } from '../../utils/Compare';
 
 const arkts_map_test_pb3 = defaultPatternAndSendable_map_test_pb3.map_test_pb3;
 const arkts_map_test_pb3_inner = defaultPatternAndSendable_map_test_pb3.map_test_pb3_inner;
@@ -24,25 +25,6 @@ const pbjs_map_test_pb3 = pbjs.map_test_pb3;
 const pbjs_map_test_pb3_inner = pbjs.map_test_pb3_inner;
 const pbjs_map_test_pb3_enum = pbjs.map_test_pb3_enum;
 
-function getHexString(data: Uint8Array): string {
-  let hexOutput = '';
-  for (let i = 0; i < data.length; i++) {
-    hexOutput += data[i].toString(16).padStart(2, '0') + ' ';
-    if ((i + 1) % 16 === 0) {
-      hexOutput += '\n';
-    }
-  }
-  return hexOutput;
-}
-
-function getDecimalString(data: Uint8Array): string {
-  return "" + Array.from(data).join;
-}
-
-function validateUint8Array(data: Uint8Array): number {
-  const checksum = data.reduce((sum, byte) => sum + byte, 0);
-  return checksum;
-}
 
 @Concurrent
 function getHash(obj: ESObject): number {
@@ -320,7 +302,7 @@ export default function MapTestPb3Sendable() {
 
       console.log('测试数据创建完成');
 
-      let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
+      let arktsSerializedData: ArrayBuffer | undefined;
       try {
         const data = arkts_map_test_pb3.encode(arktsMap);
         if (data !== undefined) {
@@ -334,17 +316,14 @@ export default function MapTestPb3Sendable() {
         expect(true).assertEqual(false);
       }
 
+      if (!arktsSerializedData) {
+        expect(true).assertEqual(false);
+        return;
+      }
       // 比较16进制
       expect(getHexString(new Uint8Array(pbjsSerializedData)))
         .assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
 
-      // 比较10进制
-      expect(getDecimalString(new Uint8Array(pbjsSerializedData)))
-        .assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
-
-      // 比较校验和
-      expect(validateUint8Array(new Uint8Array(pbjsSerializedData)))
-        .assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
 
     });
   });

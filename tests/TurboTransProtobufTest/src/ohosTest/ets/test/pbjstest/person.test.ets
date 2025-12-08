@@ -22,6 +22,7 @@ import {
 } from '@hadss/turbotransprotobufcommon';
 import { SendableAny } from '@hadss/turbo-trans-protobuf';
 import { collections } from '@kit.ArkTS';
+import { getCollectionsArraybuffer } from 'libturbotransprotobuftest.so';
 
 const TurboTransPerson = defaultPatternAndSendable_person.hmprotobuf.person;
 const TurboTransPerson2 = defaultPatternAndSendable_person2.person2;
@@ -139,7 +140,12 @@ export default function PersonTestProtobufTest() {
       for (let i = 0; i < person2EncodeRes.byteLength; i++) {
         person.singular_any.value[i] = uint8Array[i];
       }
-
+      let res = getCollectionsArraybuffer(person2EncodeRes);
+      let test = new collections.Uint8Array(getCollectionsArraybuffer(person2EncodeRes));
+      // person.singular_any.value = new collections.Uint8Array(getCollectionsArraybuffer(person2EncodeRes));
+      for(let i = 0 ; i <test.length;i++ ){
+        expect(test[i]).assertEqual(person.singular_any.value[i]);
+      }
 
       let fileData = defaultPatternAndSendable_person.hmprotobuf.person.encode(person);
       if (!fileData) {

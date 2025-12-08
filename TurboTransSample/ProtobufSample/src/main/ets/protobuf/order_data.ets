@@ -9,36 +9,39 @@
  *  It contains internal initialization logic used by the ArkTS runtime.
  *  Do NOT modify this part manually.
 
- *  @internal
+ * @internal
  */
 
-import { collections, lang } from '@kit.ArkTS';
+import { collections } from '@kit.ArkTS';
+import { lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode, addMapData } from '@hadss/turbo-trans-protobuf';
 import { GeneratorOption, MessageOption } from './OptionInfo';
-type ISendable = lang.ISendable
+
+type ISendable = lang.ISendable;
 
 let addFileDescriptorSuccess: boolean = false;
-let DESC_BASE64: string = 
-        "CqgHChBvcmRlcl9kYXRhLnByb3RvEgljb20uaGFkc3MiUQoEVXNlchIXCgd1c2VyX2lkGAEgASgJUgZ1c2VySWQSGgoIdXNlcm5h" +
-        "bWUYAiABKAlSCHVzZXJuYW1lEhQKBXBob25lGAMgASgJUgVwaG9uZSJqCgdQcm9kdWN0Eh0KCnByb2R1Y3RfaWQYASABKAlSCXBy" +
-        "b2R1Y3RJZBIhCgxwcm9kdWN0X25hbWUYAiABKAlSC3Byb2R1Y3ROYW1lEh0KCnVuaXRfcHJpY2UYAyABKANSCXVuaXRQcmljZSJ2" +
-        "CglPcmRlckl0ZW0SLAoHcHJvZHVjdBgBIAEoCzISLmNvbS5oYWRzcy5Qcm9kdWN0Ugdwcm9kdWN0EhoKCHF1YW50aXR5GAIgASgF" +
-        "UghxdWFudGl0eRIfCgt0b3RhbF9wcmljZRgDIAEoA1IKdG90YWxQcmljZSKcAgoFT3JkZXISGQoIb3JkZXJfaWQYASABKAlSB29y" +
-        "ZGVySWQSIwoEdXNlchgCIAEoCzIPLmNvbS5oYWRzcy5Vc2VyUgR1c2VyEioKBWl0ZW1zGAMgAygLMhQuY29tLmhhZHNzLk9yZGVy" +
-        "SXRlbVIFaXRlbXMSMwoKcGF5X21ldGhvZBgEIAEoDjIULmNvbS5oYWRzcy5QYXlNZXRob2RSCXBheU1ldGhvZBIuCgZzdGF0dXMY" +
-        "BSABKA4yFi5jb20uaGFkc3MuT3JkZXJTdGF0dXNSBnN0YXR1cxIhCgx0b3RhbF9hbW91bnQYBiABKANSC3RvdGFsQW1vdW50Eh8K" +
-        "C2NyZWF0ZV90aW1lGAcgASgJUgpjcmVhdGVUaW1lIlQKEk9yZGVyUXVlcnlSZXNwb25zZRIoCgZvcmRlcnMYASADKAsyEC5jb20u" +
-        "aGFkc3MuT3JkZXJSBm9yZGVycxIUCgV0b3RhbBgCIAEoA1IFdG90YWwqXgoLT3JkZXJTdGF0dXMSHAoYT1JERVJfU1RBVFVTX1VO" +
-        "U1BFQ0lGSUVEEAASFQoRT1JERVJfU1RBVFVTX1BBSUQQARIaChZPUkRFUl9TVEFUVVNfQ09NUExFVEVEEAIqVQoJUGF5TWV0aG9k" +
-        "EhoKFlBBWV9NRVRIT0RfVU5TUEVDSUZJRUQQABIVChFQQVlfTUVUSE9EX0FMSVBBWRABEhUKEVBBWV9NRVRIT0RfV0VDSEFUEAJC" +
-        "HgocY29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1ZmIGcHJvdG8z";
+let DESC_BASE64: string =
+  'CqgHChBvcmRlcl9kYXRhLnByb3RvEgljb20uaGFkc3MiUQoEVXNlchIXCgd1c2VyX2lkGAEgASgJUgZ1c2VySWQSGgoIdXNlcm5h' +
+    'bWUYAiABKAlSCHVzZXJuYW1lEhQKBXBob25lGAMgASgJUgVwaG9uZSJqCgdQcm9kdWN0Eh0KCnByb2R1Y3RfaWQYASABKAlSCXBy' +
+    'b2R1Y3RJZBIhCgxwcm9kdWN0X25hbWUYAiABKAlSC3Byb2R1Y3ROYW1lEh0KCnVuaXRfcHJpY2UYAyABKANSCXVuaXRQcmljZSJ2' +
+    'CglPcmRlckl0ZW0SLAoHcHJvZHVjdBgBIAEoCzISLmNvbS5oYWRzcy5Qcm9kdWN0Ugdwcm9kdWN0EhoKCHF1YW50aXR5GAIgASgF' +
+    'UghxdWFudGl0eRIfCgt0b3RhbF9wcmljZRgDIAEoA1IKdG90YWxQcmljZSKcAgoFT3JkZXISGQoIb3JkZXJfaWQYASABKAlSB29y' +
+    'ZGVySWQSIwoEdXNlchgCIAEoCzIPLmNvbS5oYWRzcy5Vc2VyUgR1c2VyEioKBWl0ZW1zGAMgAygLMhQuY29tLmhhZHNzLk9yZGVy' +
+    'SXRlbVIFaXRlbXMSMwoKcGF5X21ldGhvZBgEIAEoDjIULmNvbS5oYWRzcy5QYXlNZXRob2RSCXBheU1ldGhvZBIuCgZzdGF0dXMY' +
+    'BSABKA4yFi5jb20uaGFkc3MuT3JkZXJTdGF0dXNSBnN0YXR1cxIhCgx0b3RhbF9hbW91bnQYBiABKANSC3RvdGFsQW1vdW50Eh8K' +
+    'C2NyZWF0ZV90aW1lGAcgASgJUgpjcmVhdGVUaW1lIlQKEk9yZGVyUXVlcnlSZXNwb25zZRIoCgZvcmRlcnMYASADKAsyEC5jb20u' +
+    'aGFkc3MuT3JkZXJSBm9yZGVycxIUCgV0b3RhbBgCIAEoA1IFdG90YWwqXgoLT3JkZXJTdGF0dXMSHAoYT1JERVJfU1RBVFVTX1VO' +
+    'U1BFQ0lGSUVEEAASFQoRT1JERVJfU1RBVFVTX1BBSUQQARIaChZPUkRFUl9TVEFUVVNfQ09NUExFVEVEEAIqVQoJUGF5TWV0aG9k' +
+    'EhoKFlBBWV9NRVRIT0RfVU5TUEVDSUZJRUQQABIVChFQQVlfTUVUSE9EX0FMSVBBWRABEhUKEVBBWV9NRVRIT0RfV0VDSEFUEAJC' +
+    'HgocY29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1ZmIGcHJvdG8z';
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
 let bComhadssUserOptionFlag: boolean = false;
+
 export function addComhadssUserOption() {
-  if(bComhadssUserOptionFlag) {
+  if (bComhadssUserOptionFlag) {
     return;
   }
 
@@ -61,8 +64,9 @@ export function addComhadssUserOption() {
 }
 
 let bComhadssProductOptionFlag: boolean = false;
+
 export function addComhadssProductOption() {
-  if(bComhadssProductOptionFlag) {
+  if (bComhadssProductOptionFlag) {
     return;
   }
 
@@ -85,8 +89,9 @@ export function addComhadssProductOption() {
 }
 
 let bComhadssOrderItemOptionFlag: boolean = false;
+
 export function addComhadssOrderItemOption() {
-  if(bComhadssOrderItemOptionFlag) {
+  if (bComhadssOrderItemOptionFlag) {
     return;
   }
 
@@ -110,8 +115,9 @@ export function addComhadssOrderItemOption() {
 }
 
 let bComhadssOrderOptionFlag: boolean = false;
+
 export function addComhadssOrderOption() {
-  if(bComhadssOrderOptionFlag) {
+  if (bComhadssOrderOptionFlag) {
     return;
   }
 
@@ -137,8 +143,9 @@ export function addComhadssOrderOption() {
 }
 
 let bComhadssOrderQueryResponseOptionFlag: boolean = false;
+
 export function addComhadssOrderQueryResponseOption() {
-  if(bComhadssOrderQueryResponseOptionFlag) {
+  if (bComhadssOrderQueryResponseOptionFlag) {
     return;
   }
 
@@ -174,6 +181,7 @@ export namespace com {
       ORDER_STATUS_PAID = 1,
       ORDER_STATUS_COMPLETED = 2
     }
+
     /** PayMethod enum. */
     export const enum PayMethod {
       PAY_METHOD_UNSPECIFIED = 0,
@@ -185,8 +193,10 @@ export namespace com {
     export interface IUser extends ISendable {
       /** User user_id. */
       user_id?: string | undefined;
+
       /** User username. */
       username?: string | undefined;
+
       /** User phone. */
       phone?: string | undefined;
     }
@@ -234,7 +244,7 @@ export namespace com {
        */
       public static encode(message: IUser): ArrayBuffer | undefined {
         addComhadssUserOption();
-        return encode(message, "com.hadss.User");
+        return encode(message, 'com.hadss.User');
       }
 
       /**
@@ -243,9 +253,9 @@ export namespace com {
        * @returns User or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: ArrayBuffer): User | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): User | undefined {
         addComhadssUserOption();
-        return decode(buffer, "com.hadss.User") as User;
+        return decode(buffer, 'com.hadss.User') as User;
       }
 
       /**
@@ -256,15 +266,21 @@ export namespace com {
       public static fromObject(plainObject: Record<string, ESObject>): User {
         let res: User = new User();
         if (plainObject['user_id'] !== undefined) {
-          if (typeof plainObject['user_id'] !== 'string') throw new Error('User.user_id: string expected');
+          if (typeof plainObject['user_id'] !== 'string') {
+            throw new Error('User.user_id: string expected');
+          }
           res.user_id = plainObject['user_id'];
         }
         if (plainObject['username'] !== undefined) {
-          if (typeof plainObject['username'] !== 'string') throw new Error('User.username: string expected');
+          if (typeof plainObject['username'] !== 'string') {
+            throw new Error('User.username: string expected');
+          }
           res.username = plainObject['username'];
         }
         if (plainObject['phone'] !== undefined) {
-          if (typeof plainObject['phone'] !== 'string') throw new Error('User.phone: string expected');
+          if (typeof plainObject['phone'] !== 'string') {
+            throw new Error('User.phone: string expected');
+          }
           res.phone = plainObject['phone'];
         }
         return res;
@@ -290,13 +306,19 @@ export namespace com {
        */
       public static verify(plainObject: Record<string, ESObject>): string | null {
         if (plainObject['user_id'] !== undefined) {
-          if (typeof plainObject['user_id'] !== 'string') return 'User.user_id: string expected';
+          if (typeof plainObject['user_id'] !== 'string') {
+            return 'User.user_id: string expected';
+          }
         }
         if (plainObject['username'] !== undefined) {
-          if (typeof plainObject['username'] !== 'string') return 'User.username: string expected';
+          if (typeof plainObject['username'] !== 'string') {
+            return 'User.username: string expected';
+          }
         }
         if (plainObject['phone'] !== undefined) {
-          if (typeof plainObject['phone'] !== 'string') return 'User.phone: string expected';
+          if (typeof plainObject['phone'] !== 'string') {
+            return 'User.phone: string expected';
+          }
         }
         return null;
       }
@@ -308,18 +330,20 @@ export namespace com {
        */
       public static getTypeUrl(typeUrlPrefix?: string): string {
         if (typeUrlPrefix === undefined) {
-          typeUrlPrefix = "type.googleapis.com";
+          typeUrlPrefix = 'type.googleapis.com';
         }
-        return typeUrlPrefix + "/com.hadss.User";
+        return typeUrlPrefix + '/com.hadss.User';
       }
-
     }
+
     /** Properties of a Product. */
     export interface IProduct extends ISendable {
       /** Product product_id. */
       product_id?: string | undefined;
+
       /** Product product_name. */
       product_name?: string | undefined;
+
       /** Product unit_price. */
       unit_price?: number | bigint | undefined;
     }
@@ -367,7 +391,7 @@ export namespace com {
        */
       public static encode(message: IProduct): ArrayBuffer | undefined {
         addComhadssProductOption();
-        return encode(message, "com.hadss.Product");
+        return encode(message, 'com.hadss.Product');
       }
 
       /**
@@ -376,9 +400,9 @@ export namespace com {
        * @returns Product or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: ArrayBuffer): Product | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): Product | undefined {
         addComhadssProductOption();
-        return decode(buffer, "com.hadss.Product") as Product;
+        return decode(buffer, 'com.hadss.Product') as Product;
       }
 
       /**
@@ -389,15 +413,21 @@ export namespace com {
       public static fromObject(plainObject: Record<string, ESObject>): Product {
         let res: Product = new Product();
         if (plainObject['product_id'] !== undefined) {
-          if (typeof plainObject['product_id'] !== 'string') throw new Error('Product.product_id: string expected');
+          if (typeof plainObject['product_id'] !== 'string') {
+            throw new Error('Product.product_id: string expected');
+          }
           res.product_id = plainObject['product_id'];
         }
         if (plainObject['product_name'] !== undefined) {
-          if (typeof plainObject['product_name'] !== 'string') throw new Error('Product.product_name: string expected');
+          if (typeof plainObject['product_name'] !== 'string') {
+            throw new Error('Product.product_name: string expected');
+          }
           res.product_name = plainObject['product_name'];
         }
         if (plainObject['unit_price'] !== undefined) {
-          if (typeof plainObject['unit_price'] !== 'number' && typeof plainObject['unit_price'] !== 'bigint') throw new Error('Product.unit_price: number or bigint expected');
+          if (typeof plainObject['unit_price'] !== 'number' && typeof plainObject['unit_price'] !== 'bigint') {
+            throw new Error('Product.unit_price: number or bigint expected');
+          }
           res.unit_price = plainObject['unit_price'];
         }
         return res;
@@ -423,13 +453,19 @@ export namespace com {
        */
       public static verify(plainObject: Record<string, ESObject>): string | null {
         if (plainObject['product_id'] !== undefined) {
-          if (typeof plainObject['product_id'] !== 'string') return 'Product.product_id: string expected';
+          if (typeof plainObject['product_id'] !== 'string') {
+            return 'Product.product_id: string expected';
+          }
         }
         if (plainObject['product_name'] !== undefined) {
-          if (typeof plainObject['product_name'] !== 'string') return 'Product.product_name: string expected';
+          if (typeof plainObject['product_name'] !== 'string') {
+            return 'Product.product_name: string expected';
+          }
         }
         if (plainObject['unit_price'] !== undefined) {
-          if (typeof plainObject['unit_price'] !== 'number' && typeof plainObject['unit_price'] !== 'bigint') return 'Product.unit_price: number or bigint expected';
+          if (typeof plainObject['unit_price'] !== 'number' && typeof plainObject['unit_price'] !== 'bigint') {
+            return 'Product.unit_price: number or bigint expected';
+          }
         }
         return null;
       }
@@ -441,18 +477,20 @@ export namespace com {
        */
       public static getTypeUrl(typeUrlPrefix?: string): string {
         if (typeUrlPrefix === undefined) {
-          typeUrlPrefix = "type.googleapis.com";
+          typeUrlPrefix = 'type.googleapis.com';
         }
-        return typeUrlPrefix + "/com.hadss.Product";
+        return typeUrlPrefix + '/com.hadss.Product';
       }
-
     }
+
     /** Properties of a OrderItem. */
     export interface IOrderItem extends ISendable {
       /** OrderItem product. */
       product?: com.hadss.Product | undefined;
+
       /** OrderItem quantity. */
       quantity?: number | undefined;
+
       /** OrderItem total_price. */
       total_price?: number | bigint | undefined;
     }
@@ -524,7 +562,7 @@ export namespace com {
        */
       public static encode(message: IOrderItem): ArrayBuffer | undefined {
         addComhadssOrderItemOption();
-        return encode(message, "com.hadss.OrderItem");
+        return encode(message, 'com.hadss.OrderItem');
       }
 
       /**
@@ -533,9 +571,9 @@ export namespace com {
        * @returns OrderItem or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: ArrayBuffer): OrderItem | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): OrderItem | undefined {
         addComhadssOrderItemOption();
-        return decode(buffer, "com.hadss.OrderItem") as OrderItem;
+        return decode(buffer, 'com.hadss.OrderItem') as OrderItem;
       }
 
       /**
@@ -546,15 +584,21 @@ export namespace com {
       public static fromObject(plainObject: Record<string, ESObject>): OrderItem {
         let res: OrderItem = new OrderItem();
         if (plainObject['product'] !== undefined) {
-          if (typeof plainObject['product'] !== 'object') throw new Error('OrderItem.product: object expected');
-          res.product = com.hadss.Product.fromObject(plainObject['product'])
+          if (typeof plainObject['product'] !== 'object') {
+            throw new Error('OrderItem.product: object expected');
+          }
+          res.product = com.hadss.Product.fromObject(plainObject['product']);
         }
         if (plainObject['quantity'] !== undefined) {
-          if (typeof plainObject['quantity'] !== 'number') throw new Error('OrderItem.quantity: number expected');
+          if (typeof plainObject['quantity'] !== 'number') {
+            throw new Error('OrderItem.quantity: number expected');
+          }
           res.quantity = plainObject['quantity'];
         }
         if (plainObject['total_price'] !== undefined) {
-          if (typeof plainObject['total_price'] !== 'number' && typeof plainObject['total_price'] !== 'bigint') throw new Error('OrderItem.total_price: number or bigint expected');
+          if (typeof plainObject['total_price'] !== 'number' && typeof plainObject['total_price'] !== 'bigint') {
+            throw new Error('OrderItem.total_price: number or bigint expected');
+          }
           res.total_price = plainObject['total_price'];
         }
         return res;
@@ -582,15 +626,23 @@ export namespace com {
        */
       public static verify(plainObject: Record<string, ESObject>): string | null {
         if (plainObject['product'] !== undefined) {
-          if (typeof plainObject['product'] !== 'object') return 'OrderItem.product: object expected';
+          if (typeof plainObject['product'] !== 'object') {
+            return 'OrderItem.product: object expected';
+          }
           const err_product = com.hadss.Product.verify(plainObject['product']);
-          if (err_product) return 'OrderItem' + '.' + err_product;
+          if (err_product) {
+            return 'OrderItem' + '.' + err_product;
+          }
         }
         if (plainObject['quantity'] !== undefined) {
-          if (typeof plainObject['quantity'] !== 'number') return 'OrderItem.quantity: number expected';
+          if (typeof plainObject['quantity'] !== 'number') {
+            return 'OrderItem.quantity: number expected';
+          }
         }
         if (plainObject['total_price'] !== undefined) {
-          if (typeof plainObject['total_price'] !== 'number' && typeof plainObject['total_price'] !== 'bigint') return 'OrderItem.total_price: number or bigint expected';
+          if (typeof plainObject['total_price'] !== 'number' && typeof plainObject['total_price'] !== 'bigint') {
+            return 'OrderItem.total_price: number or bigint expected';
+          }
         }
         return null;
       }
@@ -602,26 +654,32 @@ export namespace com {
        */
       public static getTypeUrl(typeUrlPrefix?: string): string {
         if (typeUrlPrefix === undefined) {
-          typeUrlPrefix = "type.googleapis.com";
+          typeUrlPrefix = 'type.googleapis.com';
         }
-        return typeUrlPrefix + "/com.hadss.OrderItem";
+        return typeUrlPrefix + '/com.hadss.OrderItem';
       }
-
     }
+
     /** Properties of a Order. */
     export interface IOrder extends ISendable {
       /** Order order_id. */
       order_id?: string | undefined;
+
       /** Order user. */
       user?: com.hadss.User | undefined;
+
       /** Order items. */
       items: collections.Array<com.hadss.OrderItem>;
+
       /** Order pay_method. */
       pay_method?: com.hadss.PayMethod | undefined;
+
       /** Order status. */
       status?: com.hadss.OrderStatus | undefined;
+
       /** Order total_amount. */
       total_amount?: number | bigint | undefined;
+
       /** Order create_time. */
       create_time?: string | undefined;
     }
@@ -705,7 +763,7 @@ export namespace com {
        */
       public static encode(message: IOrder): ArrayBuffer | undefined {
         addComhadssOrderOption();
-        return encode(message, "com.hadss.Order");
+        return encode(message, 'com.hadss.Order');
       }
 
       /**
@@ -714,9 +772,9 @@ export namespace com {
        * @returns Order or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: ArrayBuffer): Order | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): Order | undefined {
         addComhadssOrderOption();
-        return decode(buffer, "com.hadss.Order") as Order;
+        return decode(buffer, 'com.hadss.Order') as Order;
       }
 
       /**
@@ -727,34 +785,50 @@ export namespace com {
       public static fromObject(plainObject: Record<string, ESObject>): Order {
         let res: Order = new Order();
         if (plainObject['order_id'] !== undefined) {
-          if (typeof plainObject['order_id'] !== 'string') throw new Error('Order.order_id: string expected');
+          if (typeof plainObject['order_id'] !== 'string') {
+            throw new Error('Order.order_id: string expected');
+          }
           res.order_id = plainObject['order_id'];
         }
         if (plainObject['user'] !== undefined) {
-          if (typeof plainObject['user'] !== 'object') throw new Error('Order.user: object expected');
-          res.user = com.hadss.User.fromObject(plainObject['user'])
+          if (typeof plainObject['user'] !== 'object') {
+            throw new Error('Order.user: object expected');
+          }
+          res.user = com.hadss.User.fromObject(plainObject['user']);
         }
         if (plainObject['items'] !== undefined) {
-          if (!(plainObject['items'] instanceof collections.Array)) throw new Error('Order.items: collections.Array expected');
+          if (!(plainObject['items'] instanceof collections.Array)) {
+            throw new Error('Order.items: collections.Array expected');
+          }
           for (let i = 0; i < plainObject['items'].length; i++) {
-            if (typeof plainObject['items'][i] !== 'object') throw new Error('Order.items: array element object expected');
+            if (typeof plainObject['items'][i] !== 'object') {
+              throw new Error('Order.items: array element object expected');
+            }
             res.items.push(com.hadss.OrderItem.fromObject(plainObject['items'][i]));
           }
         }
         if (plainObject['pay_method'] !== undefined) {
-          if (plainObject['pay_method'] !== 0 && plainObject['pay_method'] !== 1 && plainObject['pay_method'] !== 2) throw new Error('Order.pay_method: valid enum code expected');
+          if (plainObject['pay_method'] !== 0 && plainObject['pay_method'] !== 1 && plainObject['pay_method'] !== 2) {
+            throw new Error('Order.pay_method: valid enum code expected');
+          }
           res.pay_method = plainObject['pay_method'];
         }
         if (plainObject['status'] !== undefined) {
-          if (plainObject['status'] !== 0 && plainObject['status'] !== 1 && plainObject['status'] !== 2) throw new Error('Order.status: valid enum code expected');
+          if (plainObject['status'] !== 0 && plainObject['status'] !== 1 && plainObject['status'] !== 2) {
+            throw new Error('Order.status: valid enum code expected');
+          }
           res.status = plainObject['status'];
         }
         if (plainObject['total_amount'] !== undefined) {
-          if (typeof plainObject['total_amount'] !== 'number' && typeof plainObject['total_amount'] !== 'bigint') throw new Error('Order.total_amount: number or bigint expected');
+          if (typeof plainObject['total_amount'] !== 'number' && typeof plainObject['total_amount'] !== 'bigint') {
+            throw new Error('Order.total_amount: number or bigint expected');
+          }
           res.total_amount = plainObject['total_amount'];
         }
         if (plainObject['create_time'] !== undefined) {
-          if (typeof plainObject['create_time'] !== 'string') throw new Error('Order.create_time: string expected');
+          if (typeof plainObject['create_time'] !== 'string') {
+            throw new Error('Order.create_time: string expected');
+          }
           res.create_time = plainObject['create_time'];
         }
         return res;
@@ -786,32 +860,52 @@ export namespace com {
        */
       public static verify(plainObject: Record<string, ESObject>): string | null {
         if (plainObject['order_id'] !== undefined) {
-          if (typeof plainObject['order_id'] !== 'string') return 'Order.order_id: string expected';
+          if (typeof plainObject['order_id'] !== 'string') {
+            return 'Order.order_id: string expected';
+          }
         }
         if (plainObject['user'] !== undefined) {
-          if (typeof plainObject['user'] !== 'object') return 'Order.user: object expected';
+          if (typeof plainObject['user'] !== 'object') {
+            return 'Order.user: object expected';
+          }
           const err_user = com.hadss.User.verify(plainObject['user']);
-          if (err_user) return 'Order' + '.' + err_user;
+          if (err_user) {
+            return 'Order' + '.' + err_user;
+          }
         }
         if (plainObject['items'] !== undefined) {
-          if (!(plainObject['items'] instanceof collections.Array)) return 'Order.items: collections.Array expected';
+          if (!(plainObject['items'] instanceof collections.Array)) {
+            return 'Order.items: collections.Array expected';
+          }
           for (let i = 0; i < plainObject['items'].length; i++) {
-            if (typeof plainObject['items'][i] !== 'object') return 'Order.items: array element object expected';
+            if (typeof plainObject['items'][i] !== 'object') {
+              return 'Order.items: array element object expected';
+            }
             const err = com.hadss.OrderItem.verify(plainObject['items'][i]);
-            if (err) return 'Order' + '.' + err;
+            if (err) {
+              return 'Order' + '.' + err;
+            }
           }
         }
         if (plainObject['pay_method'] !== undefined) {
-          if (plainObject['pay_method'] !== 0 && plainObject['pay_method'] !== 1 && plainObject['pay_method'] !== 2) return 'Order.pay_method: valid enum code expected';
+          if (plainObject['pay_method'] !== 0 && plainObject['pay_method'] !== 1 && plainObject['pay_method'] !== 2) {
+            return 'Order.pay_method: valid enum code expected';
+          }
         }
         if (plainObject['status'] !== undefined) {
-          if (plainObject['status'] !== 0 && plainObject['status'] !== 1 && plainObject['status'] !== 2) return 'Order.status: valid enum code expected';
+          if (plainObject['status'] !== 0 && plainObject['status'] !== 1 && plainObject['status'] !== 2) {
+            return 'Order.status: valid enum code expected';
+          }
         }
         if (plainObject['total_amount'] !== undefined) {
-          if (typeof plainObject['total_amount'] !== 'number' && typeof plainObject['total_amount'] !== 'bigint') return 'Order.total_amount: number or bigint expected';
+          if (typeof plainObject['total_amount'] !== 'number' && typeof plainObject['total_amount'] !== 'bigint') {
+            return 'Order.total_amount: number or bigint expected';
+          }
         }
         if (plainObject['create_time'] !== undefined) {
-          if (typeof plainObject['create_time'] !== 'string') return 'Order.create_time: string expected';
+          if (typeof plainObject['create_time'] !== 'string') {
+            return 'Order.create_time: string expected';
+          }
         }
         return null;
       }
@@ -823,16 +917,17 @@ export namespace com {
        */
       public static getTypeUrl(typeUrlPrefix?: string): string {
         if (typeUrlPrefix === undefined) {
-          typeUrlPrefix = "type.googleapis.com";
+          typeUrlPrefix = 'type.googleapis.com';
         }
-        return typeUrlPrefix + "/com.hadss.Order";
+        return typeUrlPrefix + '/com.hadss.Order';
       }
-
     }
+
     /** Properties of a OrderQueryResponse. */
     export interface IOrderQueryResponse extends ISendable {
       /** OrderQueryResponse orders. */
       orders: collections.Array<com.hadss.Order>;
+
       /** OrderQueryResponse total. */
       total?: number | bigint | undefined;
     }
@@ -877,7 +972,7 @@ export namespace com {
        */
       public static encode(message: IOrderQueryResponse): ArrayBuffer | undefined {
         addComhadssOrderQueryResponseOption();
-        return encode(message, "com.hadss.OrderQueryResponse");
+        return encode(message, 'com.hadss.OrderQueryResponse');
       }
 
       /**
@@ -886,9 +981,9 @@ export namespace com {
        * @returns OrderQueryResponse or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: ArrayBuffer): OrderQueryResponse | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): OrderQueryResponse | undefined {
         addComhadssOrderQueryResponseOption();
-        return decode(buffer, "com.hadss.OrderQueryResponse") as OrderQueryResponse;
+        return decode(buffer, 'com.hadss.OrderQueryResponse') as OrderQueryResponse;
       }
 
       /**
@@ -899,14 +994,20 @@ export namespace com {
       public static fromObject(plainObject: Record<string, ESObject>): OrderQueryResponse {
         let res: OrderQueryResponse = new OrderQueryResponse();
         if (plainObject['orders'] !== undefined) {
-          if (!(plainObject['orders'] instanceof collections.Array)) throw new Error('OrderQueryResponse.orders: collections.Array expected');
+          if (!(plainObject['orders'] instanceof collections.Array)) {
+            throw new Error('OrderQueryResponse.orders: collections.Array expected');
+          }
           for (let i = 0; i < plainObject['orders'].length; i++) {
-            if (typeof plainObject['orders'][i] !== 'object') throw new Error('OrderQueryResponse.orders: array element object expected');
+            if (typeof plainObject['orders'][i] !== 'object') {
+              throw new Error('OrderQueryResponse.orders: array element object expected');
+            }
             res.orders.push(com.hadss.Order.fromObject(plainObject['orders'][i]));
           }
         }
         if (plainObject['total'] !== undefined) {
-          if (typeof plainObject['total'] !== 'number' && typeof plainObject['total'] !== 'bigint') throw new Error('OrderQueryResponse.total: number or bigint expected');
+          if (typeof plainObject['total'] !== 'number' && typeof plainObject['total'] !== 'bigint') {
+            throw new Error('OrderQueryResponse.total: number or bigint expected');
+          }
           res.total = plainObject['total'];
         }
         return res;
@@ -931,15 +1032,23 @@ export namespace com {
        */
       public static verify(plainObject: Record<string, ESObject>): string | null {
         if (plainObject['orders'] !== undefined) {
-          if (!(plainObject['orders'] instanceof collections.Array)) return 'OrderQueryResponse.orders: collections.Array expected';
+          if (!(plainObject['orders'] instanceof collections.Array)) {
+            return 'OrderQueryResponse.orders: collections.Array expected';
+          }
           for (let i = 0; i < plainObject['orders'].length; i++) {
-            if (typeof plainObject['orders'][i] !== 'object') return 'OrderQueryResponse.orders: array element object expected';
+            if (typeof plainObject['orders'][i] !== 'object') {
+              return 'OrderQueryResponse.orders: array element object expected';
+            }
             const err = com.hadss.Order.verify(plainObject['orders'][i]);
-            if (err) return 'OrderQueryResponse' + '.' + err;
+            if (err) {
+              return 'OrderQueryResponse' + '.' + err;
+            }
           }
         }
         if (plainObject['total'] !== undefined) {
-          if (typeof plainObject['total'] !== 'number' && typeof plainObject['total'] !== 'bigint') return 'OrderQueryResponse.total: number or bigint expected';
+          if (typeof plainObject['total'] !== 'number' && typeof plainObject['total'] !== 'bigint') {
+            return 'OrderQueryResponse.total: number or bigint expected';
+          }
         }
         return null;
       }
@@ -951,11 +1060,10 @@ export namespace com {
        */
       public static getTypeUrl(typeUrlPrefix?: string): string {
         if (typeUrlPrefix === undefined) {
-          typeUrlPrefix = "type.googleapis.com";
+          typeUrlPrefix = 'type.googleapis.com';
         }
-        return typeUrlPrefix + "/com.hadss.OrderQueryResponse";
+        return typeUrlPrefix + '/com.hadss.OrderQueryResponse';
       }
-
     }
 
   }

@@ -112,7 +112,7 @@ export class Any implements IAny {
    * @returns Any or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: ArrayBuffer): Any | undefined {
+  public static decode(buffer: ArrayBuffer | collections.ArrayBuffer): Any | undefined {
     addAnyOption();
     return decode(buffer, "google.protobuf.Any") as Any;
   }
