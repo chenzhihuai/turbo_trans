@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <mutex>
 #include "hilog/log.h"
 #include "json_error.h"
 #include "yyjson_util.h"
@@ -21,7 +22,10 @@
 
 constexpr size_t YYJSON_READ_INC_VALUE = 102400; // 100KB
 
-static napi_ref g_ref = nullptr;
+// 全局引用映射，用于存储每个 `napi_env` 对应的 `napi_ref`
+std::unordered_map<napi_env, napi_ref> g_refMap;
+// 全局引用映射互斥锁
+std::mutex g_refMutex;
 
 using namespace json_error;
 using namespace yyjson_util;
@@ -494,6 +498,37 @@ static napi_status CreateNapiValueFromSInt(napi_env env, int64_t sintVal, napi_v
     return napi_create_bigint_int64(env, sintVal, result);
 }
 
+/**
+ * 获取与给定 `napi_env` 关联的构造函数引用，并将其存储在 `cons` 中。
+ * @param env 表示当前的执行环境。
+ * @param cons 构造函数引用
+ * @return
+ */
+napi_status GetConstructor(napi_env env, napi_value* cons)
+{
+    if (env == nullptr || cons == nullptr) {
+        return napi_invalid_arg;
+    }
+
+    napi_ref ref = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_refMutex);
+        auto it = g_refMap.find(env);
+        if (it == g_refMap.end()) {
+            return napi_invalid_arg;
+        }
+        ref = it->second;
+    }
+
+    if (ref == nullptr) {
+        return napi_generic_failure;
+    }
+
+    napi_status status = napi_get_reference_value(env, ref, cons);
+    OH_LOG_DEBUG(LOG_APP, "[napi_get_reference_value(env, ref, &cons)], env: %{public}p, ref: %{public}p", env, ref);
+    return status;
+}
+
 napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue)
 {
     if (objValue == nullptr) {
@@ -514,7 +549,7 @@ napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objVal
         napi_get_boolean(env, yyjson_get_bool(objValue), &result);
     } else if (yyjson_is_arr(objValue) || yyjson_is_obj(objValue)) {
         napi_value cons;
-        napi_status status = napi_get_reference_value(env, g_ref, &cons);
+        napi_status status = GetConstructor(env, &cons);
         if (status != napi_ok) {
             OH_LOG_WARN(LOG_APP, "Get napi value, napi get reference value failed(%{public}d).", status);
             return nullptr;
@@ -960,6 +995,61 @@ napi_value JsonNode::GetValues(napi_env env, napi_callback_info info)
     return arrKeys;
 }
 
+/**
+ * 清理指定 N-API 环境的构造函数引用。
+ * @param data
+ */
+void CleanupForEnv(void* data)
+{
+    napi_env env = reinterpret_cast<napi_env>(data);
+    if (env == nullptr) {
+        return;
+    }
+
+    std::lock_guard<std::mutex> lock(g_refMutex);
+    auto it = g_refMap.find(env);
+    if (it != g_refMap.end()) {
+        napi_ref ref = it->second;
+        napi_status s = napi_delete_reference(env, ref);
+        if (s != napi_ok) {
+            OH_LOG_WARN(LOG_APP, "CleanupForEnv: napi_delete_reference failed (%d) for env=%p", s, (void*)env);
+        }
+        g_refMap.erase(it);
+        OH_LOG_DEBUG(LOG_APP, "[napi_delete_reference(env, ref)], env: %{public}p, ref: %{public}p", env, ref);
+    }
+}
+
+/**
+ * 存储构造函数引用，并在 N-API 环境中注册清理钩子。
+ * @param env
+ * @param cons
+ * @return
+ */
+napi_status StoreConstructor(napi_env env, napi_value cons)
+{
+    if (env == nullptr || cons == nullptr) {
+        return napi_invalid_arg;
+    }
+
+    napi_ref ref = nullptr;
+    napi_create_reference(env, cons, 1, &ref);
+    OH_LOG_DEBUG(LOG_APP, "[napi_create_reference(env, cons, 1, &ref)], env: %{public}p, ref: %{public}p", env, ref);
+    {
+        std::lock_guard<std::mutex> lock(g_refMutex);
+        auto it = g_refMap.find(env);
+        if (it != g_refMap.end()) {
+            napi_delete_reference(env, it->second);
+            it->second = ref;
+        } else {
+            g_refMap.emplace(env, ref);
+        }
+    }
+    
+    // 注册清理钩子，确保在环境销毁时进行清理操作
+    napi_add_env_cleanup_hook(env, CleanupForEnv, env);
+    return napi_ok;
+}
+
 napi_value JsonNode::Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor properties[] = {
@@ -990,7 +1080,8 @@ napi_value JsonNode::Init(napi_env env, napi_value exports)
     napi_value cons;
     napi_define_sendable_class(env, "RawJsonNode", NAPI_AUTO_LENGTH, New, nullptr,
                                sizeof(properties) / sizeof(properties[0]), properties, nullptr, &cons);
-    napi_create_reference(env, cons, 1, &g_ref);
+    // 保存构造函数引用
+    StoreConstructor(env, cons);
     napi_set_named_property(env, exports, "RawJsonNode", cons);
 
     return exports;
