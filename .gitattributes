@@ -1,3 +1,5 @@
 tests/TurboTransJSONTest/src/main/resources/rawfile/citylots.json filter=lfs diff=lfs merge=lfs -text
 TurboTransSample/BigJsonFileDecode/src/main/resources/rawfile/300MB_1.json filter=lfs diff=lfs merge=lfs -text
 TurboTransSample/BigJsonFileDecode/src/main/resources/rawfile/citylots.json filter=lfs diff=lfs merge=lfs -text
+tests/TurboTransProtobufTest/src/main/resources/rawfile/*.bin filter=lfs diff=lfs merge=lfs -text
+TurboTransSample/ProtobufSample/src/main/resources/rawfile/*.bin filter=lfs diff=lfs merge=lfs -text

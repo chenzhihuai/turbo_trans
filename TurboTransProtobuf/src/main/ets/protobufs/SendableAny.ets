@@ -21,7 +21,7 @@ type ISendable = lang.ISendable;
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string =
-    'CuQBChlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29nbGUucHJvdG9idWYiNgoDQW55EhkKCHR5cGVfdXJsGAEgASgJUgd0' +
+  'CuQBChlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29nbGUucHJvdG9idWYiNgoDQW55EhkKCHR5cGVfdXJsGAEgASgJUgd0' +
     'eXBlVXJsEhQKBXZhbHVlGAIgASgMUgV2YWx1ZUJ2ChNjb20uZ29vZ2xlLnByb3RvYnVmQghBbnlQcm90b1ABWixnb29nbGUuZ29s' +
     'YW5nLm9yZy9wcm90b2J1Zi90eXBlcy9rbm93bi9hbnlwYqICA0dQQqoCHkdvb2dsZS5Qcm90b2J1Zi5XZWxsS25vd25UeXBlc2IG' +
     'cHJvdG8z';
@@ -29,21 +29,21 @@ if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
-let bGoogleprotobufAnyOptionFlag: boolean = false;
+let bAnyOptionFlag: boolean = false;
 
-export function addGoogleprotobufAnyOption() {
-  if (bGoogleprotobufAnyOptionFlag) {
+export function addAnyOption() {
+  if (bAnyOptionFlag) {
     return;
   }
 
   addMapData('google.protobuf.Any', () => {
-    return new google.protobuf.Any();
+    return new Any();
   });
 
   let option = new MessageOption(
     'google.protobuf.Any',
     () => {
-      return new google.protobuf.Any();
+      return new Any();
     },
     new GeneratorOption(
       true,
@@ -51,143 +51,136 @@ export function addGoogleprotobufAnyOption() {
       ['type_url', 'value']
     )
   );
-  bGoogleprotobufAnyOptionFlag = addFileOption([option]);
+  bAnyOptionFlag = addFileOption([option]);
 }
 
-/** Namespace google. */
-export namespace google {
-  /** Namespace protobuf. */
-  export namespace protobuf {
-    /** Properties of a Any. */
-    export interface IAny extends ISendable {
-      /** Any type_url. */
-      type_url?: string | undefined;
+/** Properties of a Any. */
+export interface IAny extends ISendable {
+  /** Any type_url. */
+  type_url?: string | undefined;
 
-      /** Any value. */
-      value?: collections.Uint8Array | undefined;
+  /** Any value. */
+  value?: collections.Uint8Array | undefined;
+}
+
+/** Represents a Any. */
+@Sendable
+export class Any implements IAny {
+  /** Any type_url. */
+  type_url?: string = '';
+  /** Any value. */
+  value?: collections.Uint8Array = new collections.Uint8Array();
+
+  /**
+   * Constructs a new Any.
+   * @param [properties] Properties to set
+   */
+  constructor(properties?: IAny) {
+    if (properties !== undefined) {
+      this.type_url = properties.type_url;
+      this.value = properties.value;
     }
+  }
 
-    /** Represents a Any. */
-    @Sendable
-    export class Any implements IAny {
-      /** Any type_url. */
-      type_url?: string = '';
-      /** Any value. */
-      value?: collections.Uint8Array = new collections.Uint8Array();
+  /**
+   * Creates a new Any instance using the specified properties.
+   * @param [properties] Properties to set
+   * @returns Any instance
+   */
+  public static create(properties?: Any | IAny): Any {
+    if (properties instanceof Any) {
+      return properties;
+    } else {
+      return new Any(properties);
+    }
+  }
 
-      /**
-       * Constructs a new Any.
-       * @param [properties] Properties to set
-       */
-      constructor(properties?: IAny) {
-        if (properties !== undefined) {
-          this.type_url = properties.type_url;
-          this.value = properties.value;
-        }
+  /**
+   * Encodes the specified Any message.
+   * @param message Any message or plain object to encode
+   * @returns ArrayBuffer or undefined if encoding fails.
+   * @throws {Error} if encode error
+   */
+  public static encode(message: IAny): ArrayBuffer | undefined {
+    addAnyOption();
+    return encode(message, "google.protobuf.Any");
+  }
+
+  /**
+   * Decodes a Any message from the buffer.
+   * @param buffer buffer to decode from
+   * @returns Any or undefined if decoding fails.
+   * @throws {Error} if decode error
+   */
+  public static decode(buffer: ArrayBuffer): Any | undefined {
+    addAnyOption();
+    return decode(buffer, "google.protobuf.Any") as Any;
+  }
+
+  /**
+   * Creates a Any message from a plain object. Also converts values to their respective internal types.
+   * @param plainObject Plain object
+   * @returns Any
+   */
+  public static fromObject(plainObject: Record<string, ESObject>): Any {
+    let res: Any = new Any();
+    if (plainObject['type_url'] !== undefined) {
+      if (typeof plainObject['type_url'] !== 'string') {
+        throw new Error('Any.type_url: string expected');
       }
-
-      /**
-       * Creates a new Any instance using the specified properties.
-       * @param [properties] Properties to set
-       * @returns Any instance
-       */
-      public static create(properties?: Any | IAny): Any {
-        if (properties instanceof Any) {
-          return properties;
-        } else {
-          return new Any(properties);
-        }
+      res.type_url = plainObject['type_url'];
+    }
+    if (plainObject['value'] !== undefined) {
+      if (!(plainObject['value'] instanceof
+      collections.Uint8Array)) {
+        throw new Error('Any.value: collections.Uint8Array expected');
       }
+      res.value = plainObject['value'];
+    }
+    return res;
+  }
 
-      /**
-       * Encodes the specified Any message.
-       * @param message Any message or plain object to encode
-       * @returns ArrayBuffer or undefined if encoding fails.
-       * @throws {Error} if encode error
-       */
-      public static encode(message: IAny): ArrayBuffer | undefined {
-        addGoogleprotobufAnyOption();
-        return encode(message, "google.protobuf.Any");
-      }
+  /**
+   * Creates a plain object from a Any message. Also converts values to other types if specified.
+   * @param message Any
+   * @returns Plain object
+   */
+  public static toObject(message: Any): Record<string, ESObject> {
+    let res: Record<string, ESObject> = {};
+    res['type_url'] = message.type_url;
+    res['value'] = message.value;
+    return res;
+  }
 
-      /**
-       * Decodes a Any message from the buffer.
-       * @param buffer buffer to decode from
-       * @returns Any or undefined if decoding fails.
-       * @throws {Error} if decode error
-       */
-      public static decode(buffer: ArrayBuffer): Any | undefined {
-        addGoogleprotobufAnyOption();
-        return decode(buffer, "google.protobuf.Any") as Any;
-      }
-
-      /**
-       * Creates a Any message from a plain object. Also converts values to their respective internal types.
-       * @param plainObject Plain object
-       * @returns Any
-       */
-      public static fromObject(plainObject: Record<string, ESObject>): Any {
-        let res: Any = new Any();
-        if (plainObject['type_url'] !== undefined) {
-          if (typeof plainObject['type_url'] !== 'string') {
-            throw new Error('Any.type_url: string expected');
-          }
-          res.type_url = plainObject['type_url'];
-        }
-        if (plainObject['value'] !== undefined) {
-          if (!(plainObject['value'] instanceof
-          collections.Uint8Array)) {
-            throw new Error('Any.value: collections.Uint8Array expected');
-          }
-          res.value = plainObject['value'];
-        }
-        return res;
-      }
-
-      /**
-       * Creates a plain object from a Any message. Also converts values to other types if specified.
-       * @param message Any
-       * @returns Plain object
-       */
-      public static toObject(message: Any): Record<string, ESObject> {
-        let res: Record<string, ESObject> = {};
-        res['type_url'] = message.type_url;
-        res['value'] = message.value;
-        return res;
-      }
-
-      /**
-       * Verifies a Any plain object.
-       * @param plainObject Plain object to verify
-       * @returns `null` if valid, otherwise the reason why it is not
-       */
-      public static verify(plainObject: Record<string, ESObject>): string | null {
-        if (plainObject['type_url'] !== undefined) {
-          if (typeof plainObject['type_url'] !== 'string') {
-            return 'Any.type_url: string expected';
-          }
-        }
-        if (plainObject['value'] !== undefined) {
-          if (!(plainObject['value'] instanceof
-          collections.Uint8Array)) {
-            return 'Any.value: collections.Uint8Array expected';
-          }
-        }
-        return null;
-      }
-
-      /**
-       * Gets the default type url for Any.
-       * @param [typeUrlPrefix] your custom typeUrlPrefix(default 'type.googleapis.com'))
-       * @returns The default type url
-       */
-      public static getTypeUrl(typeUrlPrefix?: string): string {
-        if (typeUrlPrefix === undefined) {
-          typeUrlPrefix = "type.googleapis.com";
-        }
-        return typeUrlPrefix + "/google.protobuf.Any";
+  /**
+   * Verifies a Any plain object.
+   * @param plainObject Plain object to verify
+   * @returns `null` if valid, otherwise the reason why it is not
+   */
+  public static verify(plainObject: Record<string, ESObject>): string | null {
+    if (plainObject['type_url'] !== undefined) {
+      if (typeof plainObject['type_url'] !== 'string') {
+        return 'Any.type_url: string expected';
       }
     }
+    if (plainObject['value'] !== undefined) {
+      if (!(plainObject['value'] instanceof
+      collections.Uint8Array)) {
+        return 'Any.value: collections.Uint8Array expected';
+      }
+    }
+    return null;
+  }
 
+  /**
+   * Gets the default type url for Any.
+   * @param [typeUrlPrefix] your custom typeUrlPrefix(default 'type.googleapis.com'))
+   * @returns The default type url
+   */
+  public static getTypeUrl(typeUrlPrefix?: string): string {
+    if (typeUrlPrefix === undefined) {
+      typeUrlPrefix = "type.googleapis.com";
+    }
+    return typeUrlPrefix + "/google.protobuf.Any";
   }
 }

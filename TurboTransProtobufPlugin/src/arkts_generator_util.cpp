@@ -179,6 +179,10 @@ std::string GetMsgFullNameWithNs(T desc, bool isInterface, bool isAlias)
         return "";
     }
     
+    if (StringViewToString(desc->name()) == "Any") {
+        return g_options.sendable ? "SendableAny" : "Any";
+    }
+    
     std::vector<std::string> parts;
     // 先存放当前消息/枚举的名称
     parts.push_back(isAlias ? GetArkTSSafeIdentifier(desc->name()) : StringViewToString(desc->name()));
@@ -563,9 +567,9 @@ void AddCollectionsAndLangImports(PbFileNode* root, const FileDescriptor* file)
 void AddAnyImports(PbFileNode* root)
 {
     if (g_options.sendable) {
-        root->AddImport("sendableGoogle, addSendableGoogleprotobufAnyOption", "@hadss/turbo-trans-protobuf");
+        root->AddImport("SendableAny, addSendableAnyOption", "@hadss/turbo-trans-protobuf");
     } else {
-        root->AddImport("google, addGoogleprotobufAnyOption", "@hadss/turbo-trans-protobuf");
+        root->AddImport("Any, addAnyOption", "@hadss/turbo-trans-protobuf");
     }
 }
 
