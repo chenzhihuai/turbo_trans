@@ -101,9 +101,9 @@ napi_value AddFileDescriptor(napi_env env, napi_callback_info info)
     }
 
     upb_Status status;
-    size_t file_count = 0;
-    const UPB_DESC(FileDescriptorProto)* const* files = UPB_DESC(FileDescriptorSet_file)(fds, &file_count);
-    for (size_t i = 0; i < file_count; ++i) {
+    size_t fileCount = 0;
+    const UPB_DESC(FileDescriptorProto)* const* files = UPB_DESC(FileDescriptorSet_file)(fds, &fileCount);
+    for (size_t i = 0; i < fileCount; ++i) {
         const UPB_DESC(FileDescriptorProto)* file_proto = files[i];
         if (!file_proto) {
             continue;
@@ -140,15 +140,15 @@ napi_value Encode(napi_env env, napi_callback_info info)
     napi_value args[PARAMETER_TWO] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
-    std::string message_name;
-    turbo_trans::napi_util::GetStringUtf8(env, args[1], &message_name);
+    std::string messageName;
+    turbo_trans::napi_util::GetStringUtf8(env, args[1], &messageName);
 
     turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
-    tracer.Start("turbo_trans_protobuf_encode", message_name.c_str());
+    tracer.Start("turbo_trans_protobuf_encode", messageName.c_str());
 
-    const upb_MessageDef* msgDef = GetMessageDescriptor(message_name);
+    const upb_MessageDef* msgDef = GetMessageDescriptor(messageName);
     if (!msgDef) {
-        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, message_name.c_str());
+        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, messageName.c_str());
         return undefined;
     }
 
@@ -212,25 +212,25 @@ napi_value Decode(napi_env env, napi_callback_info info)
     napi_value args[2] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
 
-    std::string message_name_str;
-    napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[1], &message_name_str);
+    std::string messageNameStr;
+    napi_status status = turbo_trans::napi_util::GetStringUtf8(env, args[1], &messageNameStr);
     if (status != napi_ok) {
         pb_error::PBErrorHandle(env, status, "cannot get message name");
         return res;
     }
 
     turbo_trans::protobuf_trace::TurboTransProtobufTracer tracer;
-    tracer.Start("turbo_trans_protobuf_decode", message_name_str.c_str());
+    tracer.Start("turbo_trans_protobuf_decode", messageNameStr.c_str());
 
-    const upb_MessageDef* msgDef = GetMessageDescriptor(message_name_str);
+    const upb_MessageDef* msgDef = GetMessageDescriptor(messageNameStr);
     if (!msgDef) {
-        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, message_name_str.c_str());
+        pb_error::PBErrorHandleByFormat(env, pb_error::INVALID_NAMESPACE, messageNameStr.c_str());
         return res;
     }
 
     void* buffer = nullptr;
-    size_t buffer_size = 0;
-    status = napi_get_arraybuffer_info(env, args[0], &buffer, &buffer_size);
+    size_t bufferSize = 0;
+    status = napi_get_arraybuffer_info(env, args[0], &buffer, &bufferSize);
     if (status != napi_ok) {
         pb_error::PBErrorHandle(env, status, "cannot get array buffer");
         return res;
@@ -246,10 +246,10 @@ napi_value Decode(napi_env env, napi_callback_info info)
     }
 
     upb_ExtensionRegistry* ext_reg = nullptr;
-    upb_DecodeStatus decode_status = upb_Decode((const char*)buffer, buffer_size, msg, miniTable, ext_reg, 0, arena);
+    upb_DecodeStatus decode_status = upb_Decode((const char*)buffer, bufferSize, msg, miniTable, ext_reg, 0, arena);
     if (decode_status != kUpb_DecodeStatus_Ok) {
         pb_error::PBErrorHandleByFormat(env, pb_error::DECODE_ERROR, decode_status,
-                                        std::move(upb_DecodeStatus_String(decode_status)), message_name_str.c_str());
+                                        std::move(upb_DecodeStatus_String(decode_status)), messageNameStr.c_str());
         upb_Arena_Free(arena);
         return res;
     }

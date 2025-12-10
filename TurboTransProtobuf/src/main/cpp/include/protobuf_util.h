@@ -119,7 +119,7 @@ private:
     bool MessageToJsGetAliasName(MessageContext& context, int32_t index, std::string& aliasName);
     bool MessageToJsInitContext(napi_env env, const google::protobuf::Message *msg, MessageContext& context);
     bool CreateArrayInfo(MessageContext& context,
-                         int32_t index, 
+                         int32_t index,
                          const google::protobuf::FieldDescriptor *field,
                          int32_t& fieldCout);
     void MessageToJsObjectHandle(MessageContext& context, napi_value *value);

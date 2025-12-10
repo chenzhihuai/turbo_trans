@@ -1028,7 +1028,7 @@ void Generator::GenerateDecodeMethod(PbClassNode* classNode, const Descriptor* m
 
     PbFunNode* decodeFunc = classNode->AddMethod("decode", typeName + " | undefined", "public static");
     GenerateDecodeComment(decodeFunc, StringViewToString(msg->name()));
-   std::string type =  (StringViewToString(ARKTS_MODULE_COLLECTIONS) + "." +
+    std::string type =  (StringViewToString(ARKTS_MODULE_COLLECTIONS) + "." +
                          StringViewToString(ARKTS_TYPE_ARRAYBUFFER)) + " | " +
                          StringViewToString(ARKTS_TYPE_ARRAYBUFFER);
     decodeFunc->AddParam(param, type, false);

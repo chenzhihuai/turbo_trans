@@ -513,12 +513,12 @@ bool JsToMessageBytes(const napi_env env, google::protobuf::Message *msg,
 
     auto *reflection = msg->GetReflection();
 
-    uint8_t *actual_data = static_cast<uint8_t *>(data) + byteOffset;
+    uint8_t *actualData = static_cast<uint8_t *>(data) + byteOffset;
 
     if (isRepeated) {
-        reflection->AddString(msg, field, std::string(reinterpret_cast<char *>(actual_data), length));
+        reflection->AddString(msg, field, std::string(reinterpret_cast<char *>(actualData), length));
     } else {
-        reflection->SetString(msg, field, std::string(reinterpret_cast<char *>(actual_data), length));
+        reflection->SetString(msg, field, std::string(reinterpret_cast<char *>(actualData), length));
     }
     return true;
 }
@@ -918,27 +918,27 @@ bool MessageToJsBytes(const napi_env env, const google::protobuf::Message *msg,
         val = reflection->GetString(*msg, field);
     }
     void *data = nullptr;
-    napi_value array_buffer;
-    size_t buffer_size = val.size();
+    napi_value arrayBuffer;
+    size_t bufferSize = val.size();
     const google::protobuf::Descriptor *desc = msg->GetDescriptor();
     std::string typeUrl = std::string(desc->full_name());
     bool sendableFlag = PBOption::GetSendableFlag(typeUrl);
     if (sendableFlag) {
-        CHECK_COND(napi_create_sendable_arraybuffer(env, buffer_size, &data, &array_buffer) == napi_ok, false,
+        CHECK_COND(napi_create_sendable_arraybuffer(env, bufferSize, &data, &arrayBuffer) == napi_ok, false,
                    "Failed to create arraybuffer");
     } else {
-        CHECK_COND(napi_create_arraybuffer(env, buffer_size, &data, &array_buffer) == napi_ok, false,
+        CHECK_COND(napi_create_arraybuffer(env, bufferSize, &data, &arrayBuffer) == napi_ok, false,
                    "Failed to create arraybuffer");
     }
-    memcpy_s(data, buffer_size, val.data(), buffer_size);
-    size_t byte_offset = 0;
+    memcpy_s(data, bufferSize, val.data(), bufferSize);
+    size_t byteOffset = 0;
     if (sendableFlag) {
-        CHECK_COND(napi_create_sendable_typedarray(env, napi_uint8_array, buffer_size, array_buffer, byte_offset,
+        CHECK_COND(napi_create_sendable_typedarray(env, napi_uint8_array, bufferSize, arrayBuffer, byteOffset,
                                                    value) == napi_ok,
                    false, "Failed to create sendable uint8array");
     } else {
         CHECK_COND(
-            napi_create_typedarray(env, napi_uint8_array, buffer_size, array_buffer, byte_offset, value) == napi_ok,
+            napi_create_typedarray(env, napi_uint8_array, bufferSize, arrayBuffer, byteOffset, value) == napi_ok,
             false, "Failed to create uint8array");
     }
     return true;
@@ -1106,8 +1106,8 @@ bool MessageToJsEnum(const napi_env env, const google::protobuf::Message *msg,
     } else {
         val = reflection->GetEnum(*msg, field);
     }
-    uint32_t number_val = val->number();
-    CHECK_COND(napi_create_uint32(env, number_val, value) == napi_ok, false, "create enum number error");
+    uint32_t numberVal = val->number();
+    CHECK_COND(napi_create_uint32(env, numberVal, value) == napi_ok, false, "create enum number error");
     return true;
 }
 
@@ -1319,7 +1319,7 @@ bool turbo_trans::protobuf_util::ConverterSingleton::MessageToJsGetAliasName(Mes
         pb_error::PBErrorHandleByFormat(context.env, pb_error::INVALID_NAMESPACE, "Get reflection failed.");
         return false;
     }
-    const google::protobuf::FieldDescriptor *field = context.desc->field(index);    
+    const google::protobuf::FieldDescriptor *field = context.desc->field(index);
     std::string typeUrl = std::string(context.desc->full_name());
     if (MessageToJsIsOneOf(context.msg, field)) {
         return false;
@@ -1554,9 +1554,9 @@ bool turbo_trans::protobuf_util::ConverterSingleton::JsToMessage(napi_env env, n
         if (!field->is_repeated() || field->is_map()) {
             success = func(env, msg, field, aliasName, false);
         } else {
-            success = JsToMessageRepeated(context, msg, field, aliasName, func);          
+            success = JsToMessageRepeated(context, msg, field, aliasName, func);
         }
-        if (!success) {            
+        if (!success) {
             LOGW("cover js to message error ,type is %{public}d,current field name is %{public}s", file_type,
                  aliasNameStr.c_str());
             continue;

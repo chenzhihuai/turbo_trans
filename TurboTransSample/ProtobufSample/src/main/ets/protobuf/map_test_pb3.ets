@@ -9,63 +9,61 @@
  *  It contains internal initialization logic used by the ArkTS runtime.
  *  Do NOT modify this part manually.
 
- * @internal
+ *  @internal
  */
 
 import { collections } from '@kit.ArkTS';
 import { lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode, addMapData } from '@hadss/turbo-trans-protobuf';
 import { GeneratorOption, MessageOption } from './OptionInfo';
-
-type ISendable = lang.ISendable;
+type ISendable = lang.ISendable
 
 let addFileDescriptorSuccess: boolean = false;
-let DESC_BASE64: string =
-  'CroVChJtYXBfdGVzdF9wYjMucHJvdG8iLgoSbWFwX3Rlc3RfcGIzX2lubmVyEhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQijxQK' +
-    'DG1hcF90ZXN0X3BiMxJICg9tYXBfaW50MzJfaW50MzIYASADKAsyIC5tYXBfdGVzdF9wYjMuTWFwSW50MzJJbnQzMkVudHJ5Ug1t' +
-    'YXBJbnQzMkludDMyEkgKD21hcF9pbnQ2NF9pbnQ2NBgCIAMoCzIgLm1hcF90ZXN0X3BiMy5NYXBJbnQ2NEludDY0RW50cnlSDW1h' +
-    'cEludDY0SW50NjQSTgoRbWFwX3VpbnQzMl91aW50MzIYAyADKAsyIi5tYXBfdGVzdF9wYjMuTWFwVWludDMyVWludDMyRW50cnlS' +
-    'D21hcFVpbnQzMlVpbnQzMhJOChFtYXBfdWludDY0X3VpbnQ2NBgEIAMoCzIiLm1hcF90ZXN0X3BiMy5NYXBVaW50NjRVaW50NjRF' +
-    'bnRyeVIPbWFwVWludDY0VWludDY0Ek4KEW1hcF9zaW50MzJfc2ludDMyGAUgAygLMiIubWFwX3Rlc3RfcGIzLk1hcFNpbnQzMlNp' +
-    'bnQzMkVudHJ5Ug9tYXBTaW50MzJTaW50MzISTgoRbWFwX3NpbnQ2NF9zaW50NjQYBiADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU2lu' +
-    'dDY0U2ludDY0RW50cnlSD21hcFNpbnQ2NFNpbnQ2NBJUChNtYXBfZml4ZWQzMl9maXhlZDMyGAcgAygLMiQubWFwX3Rlc3RfcGIz' +
-    'Lk1hcEZpeGVkMzJGaXhlZDMyRW50cnlSEW1hcEZpeGVkMzJGaXhlZDMyElQKE21hcF9maXhlZDY0X2ZpeGVkNjQYCCADKAsyJC5t' +
-    'YXBfdGVzdF9wYjMuTWFwRml4ZWQ2NEZpeGVkNjRFbnRyeVIRbWFwRml4ZWQ2NEZpeGVkNjQSWgoVbWFwX3NmaXhlZDMyX3NmaXhl' +
-    'ZDMyGAkgAygLMiYubWFwX3Rlc3RfcGIzLk1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeVITbWFwU2ZpeGVkMzJTZml4ZWQzMhJaChVt' +
-    'YXBfc2ZpeGVkNjRfc2ZpeGVkNjQYCiADKAsyJi5tYXBfdGVzdF9wYjMuTWFwU2ZpeGVkNjRTZml4ZWQ2NEVudHJ5UhNtYXBTZml4' +
-    'ZWQ2NFNmaXhlZDY0EkIKDW1hcF9ib29sX2Jvb2wYCyADKAsyHi5tYXBfdGVzdF9wYjMuTWFwQm9vbEJvb2xFbnRyeVILbWFwQm9v' +
-    'bEJvb2wSTgoRbWFwX3N0cmluZ19zdHJpbmcYDCADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nU3RyaW5nRW50cnlSD21hcFN0' +
-    'cmluZ1N0cmluZxJLChBtYXBfc3RyaW5nX2Zsb2F0GA0gAygLMiEubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0Zsb2F0RW50cnlSDm1h' +
-    'cFN0cmluZ0Zsb2F0Ek4KEW1hcF9zdHJpbmdfZG91YmxlGA4gAygLMiIubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0RvdWJsZUVudHJ5' +
-    'Ug9tYXBTdHJpbmdEb3VibGUSSwoQbWFwX3N0cmluZ19ieXRlcxgPIAMoCzIhLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdCeXRlc0Vu' +
-    'dHJ5Ug5tYXBTdHJpbmdCeXRlcxJICg9tYXBfc3RyaW5nX2VudW0YECADKAsyIC5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nRW51bUVu' +
-    'dHJ5Ug1tYXBTdHJpbmdFbnVtElEKEm1hcF9zdHJpbmdfbWVzc2FnZRgRIAMoCzIjLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdNZXNz' +
-    'YWdlRW50cnlSEG1hcFN0cmluZ01lc3NhZ2UaQAoSTWFwSW50MzJJbnQzMkVudHJ5EhAKA2tleRgBIAEoBVIDa2V5EhQKBXZhbHVl' +
-    'GAIgASgFUgV2YWx1ZToCOAEaQAoSTWFwSW50NjRJbnQ2NEVudHJ5EhAKA2tleRgBIAEoA1IDa2V5EhQKBXZhbHVlGAIgASgDUgV2' +
-    'YWx1ZToCOAEaQgoUTWFwVWludDMyVWludDMyRW50cnkSEAoDa2V5GAEgASgNUgNrZXkSFAoFdmFsdWUYAiABKA1SBXZhbHVlOgI4' +
-    'ARpCChRNYXBVaW50NjRVaW50NjRFbnRyeRIQCgNrZXkYASABKARSA2tleRIUCgV2YWx1ZRgCIAEoBFIFdmFsdWU6AjgBGkIKFE1h' +
-    'cFNpbnQzMlNpbnQzMkVudHJ5EhAKA2tleRgBIAEoEVIDa2V5EhQKBXZhbHVlGAIgASgRUgV2YWx1ZToCOAEaQgoUTWFwU2ludDY0' +
-    'U2ludDY0RW50cnkSEAoDa2V5GAEgASgSUgNrZXkSFAoFdmFsdWUYAiABKBJSBXZhbHVlOgI4ARpEChZNYXBGaXhlZDMyRml4ZWQz' +
-    'MkVudHJ5EhAKA2tleRgBIAEoB1IDa2V5EhQKBXZhbHVlGAIgASgHUgV2YWx1ZToCOAEaRAoWTWFwRml4ZWQ2NEZpeGVkNjRFbnRy' +
-    'eRIQCgNrZXkYASABKAZSA2tleRIUCgV2YWx1ZRgCIAEoBlIFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeRIQ' +
-    'CgNrZXkYASABKA9SA2tleRIUCgV2YWx1ZRgCIAEoD1IFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDY0U2ZpeGVkNjRFbnRyeRIQCgNr' +
-    'ZXkYASABKBBSA2tleRIUCgV2YWx1ZRgCIAEoEFIFdmFsdWU6AjgBGj4KEE1hcEJvb2xCb29sRW50cnkSEAoDa2V5GAEgASgIUgNr' +
-    'ZXkSFAoFdmFsdWUYAiABKAhSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdTdHJpbmdFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2' +
-    'YWx1ZRgCIAEoCVIFdmFsdWU6AjgBGkEKE01hcFN0cmluZ0Zsb2F0RW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiAB' +
-    'KAJSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdEb3VibGVFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoAVIFdmFs' +
-    'dWU6AjgBGkEKE01hcFN0cmluZ0J5dGVzRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAxSBXZhbHVlOgI4ARpU' +
-    'ChJNYXBTdHJpbmdFbnVtRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSKAoFdmFsdWUYAiABKA4yEi5tYXBfdGVzdF9wYjNfZW51bVIF' +
-    'dmFsdWU6AjgBGlgKFU1hcFN0cmluZ01lc3NhZ2VFbnRyeRIQCgNrZXkYASABKAlSA2tleRIpCgV2YWx1ZRgCIAEoCzITLm1hcF90' +
-    'ZXN0X3BiM19pbm5lclIFdmFsdWU6AjgBKjoKEW1hcF90ZXN0X3BiM19lbnVtEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQARIMCghJ' +
-    'TkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==';
+let DESC_BASE64: string = 
+        'CroVChJtYXBfdGVzdF9wYjMucHJvdG8iLgoSbWFwX3Rlc3RfcGIzX2lubmVyEhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQijxQK' +
+        'DG1hcF90ZXN0X3BiMxJICg9tYXBfaW50MzJfaW50MzIYASADKAsyIC5tYXBfdGVzdF9wYjMuTWFwSW50MzJJbnQzMkVudHJ5Ug1t' +
+        'YXBJbnQzMkludDMyEkgKD21hcF9pbnQ2NF9pbnQ2NBgCIAMoCzIgLm1hcF90ZXN0X3BiMy5NYXBJbnQ2NEludDY0RW50cnlSDW1h' +
+        'cEludDY0SW50NjQSTgoRbWFwX3VpbnQzMl91aW50MzIYAyADKAsyIi5tYXBfdGVzdF9wYjMuTWFwVWludDMyVWludDMyRW50cnlS' +
+        'D21hcFVpbnQzMlVpbnQzMhJOChFtYXBfdWludDY0X3VpbnQ2NBgEIAMoCzIiLm1hcF90ZXN0X3BiMy5NYXBVaW50NjRVaW50NjRF' +
+        'bnRyeVIPbWFwVWludDY0VWludDY0Ek4KEW1hcF9zaW50MzJfc2ludDMyGAUgAygLMiIubWFwX3Rlc3RfcGIzLk1hcFNpbnQzMlNp' +
+        'bnQzMkVudHJ5Ug9tYXBTaW50MzJTaW50MzISTgoRbWFwX3NpbnQ2NF9zaW50NjQYBiADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU2lu' +
+        'dDY0U2ludDY0RW50cnlSD21hcFNpbnQ2NFNpbnQ2NBJUChNtYXBfZml4ZWQzMl9maXhlZDMyGAcgAygLMiQubWFwX3Rlc3RfcGIz' +
+        'Lk1hcEZpeGVkMzJGaXhlZDMyRW50cnlSEW1hcEZpeGVkMzJGaXhlZDMyElQKE21hcF9maXhlZDY0X2ZpeGVkNjQYCCADKAsyJC5t' +
+        'YXBfdGVzdF9wYjMuTWFwRml4ZWQ2NEZpeGVkNjRFbnRyeVIRbWFwRml4ZWQ2NEZpeGVkNjQSWgoVbWFwX3NmaXhlZDMyX3NmaXhl' +
+        'ZDMyGAkgAygLMiYubWFwX3Rlc3RfcGIzLk1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeVITbWFwU2ZpeGVkMzJTZml4ZWQzMhJaChVt' +
+        'YXBfc2ZpeGVkNjRfc2ZpeGVkNjQYCiADKAsyJi5tYXBfdGVzdF9wYjMuTWFwU2ZpeGVkNjRTZml4ZWQ2NEVudHJ5UhNtYXBTZml4' +
+        'ZWQ2NFNmaXhlZDY0EkIKDW1hcF9ib29sX2Jvb2wYCyADKAsyHi5tYXBfdGVzdF9wYjMuTWFwQm9vbEJvb2xFbnRyeVILbWFwQm9v' +
+        'bEJvb2wSTgoRbWFwX3N0cmluZ19zdHJpbmcYDCADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nU3RyaW5nRW50cnlSD21hcFN0' +
+        'cmluZ1N0cmluZxJLChBtYXBfc3RyaW5nX2Zsb2F0GA0gAygLMiEubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0Zsb2F0RW50cnlSDm1h' +
+        'cFN0cmluZ0Zsb2F0Ek4KEW1hcF9zdHJpbmdfZG91YmxlGA4gAygLMiIubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0RvdWJsZUVudHJ5' +
+        'Ug9tYXBTdHJpbmdEb3VibGUSSwoQbWFwX3N0cmluZ19ieXRlcxgPIAMoCzIhLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdCeXRlc0Vu' +
+        'dHJ5Ug5tYXBTdHJpbmdCeXRlcxJICg9tYXBfc3RyaW5nX2VudW0YECADKAsyIC5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nRW51bUVu' +
+        'dHJ5Ug1tYXBTdHJpbmdFbnVtElEKEm1hcF9zdHJpbmdfbWVzc2FnZRgRIAMoCzIjLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdNZXNz' +
+        'YWdlRW50cnlSEG1hcFN0cmluZ01lc3NhZ2UaQAoSTWFwSW50MzJJbnQzMkVudHJ5EhAKA2tleRgBIAEoBVIDa2V5EhQKBXZhbHVl' +
+        'GAIgASgFUgV2YWx1ZToCOAEaQAoSTWFwSW50NjRJbnQ2NEVudHJ5EhAKA2tleRgBIAEoA1IDa2V5EhQKBXZhbHVlGAIgASgDUgV2' +
+        'YWx1ZToCOAEaQgoUTWFwVWludDMyVWludDMyRW50cnkSEAoDa2V5GAEgASgNUgNrZXkSFAoFdmFsdWUYAiABKA1SBXZhbHVlOgI4' +
+        'ARpCChRNYXBVaW50NjRVaW50NjRFbnRyeRIQCgNrZXkYASABKARSA2tleRIUCgV2YWx1ZRgCIAEoBFIFdmFsdWU6AjgBGkIKFE1h' +
+        'cFNpbnQzMlNpbnQzMkVudHJ5EhAKA2tleRgBIAEoEVIDa2V5EhQKBXZhbHVlGAIgASgRUgV2YWx1ZToCOAEaQgoUTWFwU2ludDY0' +
+        'U2ludDY0RW50cnkSEAoDa2V5GAEgASgSUgNrZXkSFAoFdmFsdWUYAiABKBJSBXZhbHVlOgI4ARpEChZNYXBGaXhlZDMyRml4ZWQz' +
+        'MkVudHJ5EhAKA2tleRgBIAEoB1IDa2V5EhQKBXZhbHVlGAIgASgHUgV2YWx1ZToCOAEaRAoWTWFwRml4ZWQ2NEZpeGVkNjRFbnRy' +
+        'eRIQCgNrZXkYASABKAZSA2tleRIUCgV2YWx1ZRgCIAEoBlIFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeRIQ' +
+        'CgNrZXkYASABKA9SA2tleRIUCgV2YWx1ZRgCIAEoD1IFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDY0U2ZpeGVkNjRFbnRyeRIQCgNr' +
+        'ZXkYASABKBBSA2tleRIUCgV2YWx1ZRgCIAEoEFIFdmFsdWU6AjgBGj4KEE1hcEJvb2xCb29sRW50cnkSEAoDa2V5GAEgASgIUgNr' +
+        'ZXkSFAoFdmFsdWUYAiABKAhSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdTdHJpbmdFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2' +
+        'YWx1ZRgCIAEoCVIFdmFsdWU6AjgBGkEKE01hcFN0cmluZ0Zsb2F0RW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiAB' +
+        'KAJSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdEb3VibGVFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoAVIFdmFs' +
+        'dWU6AjgBGkEKE01hcFN0cmluZ0J5dGVzRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAxSBXZhbHVlOgI4ARpU' +
+        'ChJNYXBTdHJpbmdFbnVtRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSKAoFdmFsdWUYAiABKA4yEi5tYXBfdGVzdF9wYjNfZW51bVIF' +
+        'dmFsdWU6AjgBGlgKFU1hcFN0cmluZ01lc3NhZ2VFbnRyeRIQCgNrZXkYASABKAlSA2tleRIpCgV2YWx1ZRgCIAEoCzITLm1hcF90' +
+        'ZXN0X3BiM19pbm5lclIFdmFsdWU6AjgBKjoKEW1hcF90ZXN0X3BiM19lbnVtEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQARIMCghJ' +
+        'TkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==';
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
 let bMapTestPb3InnerOptionFlag: boolean = false;
-
 export function addMapTestPb3InnerOption() {
-  if (bMapTestPb3InnerOptionFlag) {
+  if(bMapTestPb3InnerOptionFlag) {
     return;
   }
 
@@ -88,9 +86,8 @@ export function addMapTestPb3InnerOption() {
 }
 
 let bMapTestPb3OptionFlag: boolean = false;
-
 export function addMapTestPb3Option() {
-  if (bMapTestPb3OptionFlag) {
+  if(bMapTestPb3OptionFlag) {
     return;
   }
 
@@ -105,14 +102,8 @@ export function addMapTestPb3Option() {
     },
     new GeneratorOption(
       true,
-      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32',
-        'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32',
-        'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double',
-        'map_string_bytes', 'map_string_enum', 'map_string_message'],
-      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32',
-        'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32',
-        'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double',
-        'map_string_bytes', '_map_string_enum', 'map_string_message']
+      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', 'map_string_enum', 'map_string_message'],
+      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', '_map_string_enum', 'map_string_message']
     )
   );
   bMapTestPb3OptionFlag = addFileOption([option]);
@@ -178,7 +169,7 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    * @returns map_test_pb3_inner or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): map_test_pb3_inner | undefined {
+  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): map_test_pb3_inner | undefined {
     addMapTestPb3InnerOption();
     return decode(buffer, 'map_test_pb3_inner') as map_test_pb3_inner;
   }
@@ -235,58 +226,42 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
     }
     return typeUrlPrefix + '/map_test_pb3_inner';
   }
-}
 
+}
 /** Properties of a map_test_pb3. */
 export interface Imap_test_pb3 extends ISendable {
   /** map_test_pb3 map_int32_int32. */
   map_int32_int32: collections.Map<number, number>;
-
   /** map_test_pb3 map_int64_int64. */
   map_int64_int64: collections.Map<number | bigint, number | bigint>;
-
   /** map_test_pb3 map_uint32_uint32. */
   map_uint32_uint32: collections.Map<number, number>;
-
   /** map_test_pb3 map_uint64_uint64. */
   map_uint64_uint64: collections.Map<number | bigint, number | bigint>;
-
   /** map_test_pb3 map_sint32_sint32. */
   map_sint32_sint32: collections.Map<number, number>;
-
   /** map_test_pb3 map_sint64_sint64. */
   map_sint64_sint64: collections.Map<number | bigint, number | bigint>;
-
   /** map_test_pb3 map_fixed32_fixed32. */
   map_fixed32_fixed32: collections.Map<number, number>;
-
   /** map_test_pb3 map_fixed64_fixed64. */
   map_fixed64_fixed64: collections.Map<number | bigint, number | bigint>;
-
   /** map_test_pb3 map_sfixed32_sfixed32. */
   map_sfixed32_sfixed32: collections.Map<number, number>;
-
   /** map_test_pb3 map_sfixed64_sfixed64. */
   map_sfixed64_sfixed64: collections.Map<number | bigint, number | bigint>;
-
   /** map_test_pb3 map_bool_bool. */
   map_bool_bool: collections.Map<boolean, boolean>;
-
   /** map_test_pb3 map_string_string. */
   map_string_string: collections.Map<string, string>;
-
   /** map_test_pb3 map_string_float. */
   map_string_float: collections.Map<string, number>;
-
   /** map_test_pb3 map_string_double. */
   map_string_double: collections.Map<string, number>;
-
   /** map_test_pb3 map_string_bytes. */
   map_string_bytes: collections.Map<string, collections.Uint8Array>;
-
   /** map_test_pb3 map_string_enum. */
   map_string_enum: collections.Map<string, map_test_pb3_enum>;
-
   /** map_test_pb3 map_string_message. */
   map_string_message: collections.Map<string, map_test_pb3_inner>;
 }
@@ -408,7 +383,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
    * @returns map_test_pb3 or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): map_test_pb3 | undefined {
+  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): map_test_pb3 | undefined {
     addMapTestPb3Option();
     return decode(buffer, 'map_test_pb3') as map_test_pb3;
   }
@@ -720,8 +695,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
           if (typeof key !== 'number' && typeof key !== 'bigint') {
             throw new Error('map_test_pb3.map_int64_int64: map key number or bigint expected');
           }
-          if (typeof plainObject['map_int64_int64'] !== 'number' &&
-            typeof plainObject['map_int64_int64'] !== 'bigint') {
+          if (typeof plainObject['map_int64_int64'] !== 'number' && typeof plainObject['map_int64_int64'] !== 'bigint') {
             throw new Error('map_test_pb3.map_int64_int64: map value number or bigint expected');
           }
         });
@@ -755,8 +729,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
           if (typeof key !== 'number' && typeof key !== 'bigint') {
             throw new Error('map_test_pb3.map_uint64_uint64: map key number or bigint expected');
           }
-          if (typeof plainObject['map_uint64_uint64'] !== 'number' &&
-            typeof plainObject['map_uint64_uint64'] !== 'bigint') {
+          if (typeof plainObject['map_uint64_uint64'] !== 'number' && typeof plainObject['map_uint64_uint64'] !== 'bigint') {
             throw new Error('map_test_pb3.map_uint64_uint64: map value number or bigint expected');
           }
         });
@@ -790,8 +763,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
           if (typeof key !== 'number' && typeof key !== 'bigint') {
             throw new Error('map_test_pb3.map_sint64_sint64: map key number or bigint expected');
           }
-          if (typeof plainObject['map_sint64_sint64'] !== 'number' &&
-            typeof plainObject['map_sint64_sint64'] !== 'bigint') {
+          if (typeof plainObject['map_sint64_sint64'] !== 'number' && typeof plainObject['map_sint64_sint64'] !== 'bigint') {
             throw new Error('map_test_pb3.map_sint64_sint64: map value number or bigint expected');
           }
         });
@@ -825,8 +797,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
           if (typeof key !== 'number' && typeof key !== 'bigint') {
             throw new Error('map_test_pb3.map_fixed64_fixed64: map key number or bigint expected');
           }
-          if (typeof plainObject['map_fixed64_fixed64'] !== 'number' &&
-            typeof plainObject['map_fixed64_fixed64'] !== 'bigint') {
+          if (typeof plainObject['map_fixed64_fixed64'] !== 'number' && typeof plainObject['map_fixed64_fixed64'] !== 'bigint') {
             throw new Error('map_test_pb3.map_fixed64_fixed64: map value number or bigint expected');
           }
         });
@@ -860,8 +831,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
           if (typeof key !== 'number' && typeof key !== 'bigint') {
             throw new Error('map_test_pb3.map_sfixed64_sfixed64: map key number or bigint expected');
           }
-          if (typeof plainObject['map_sfixed64_sfixed64'] !== 'number' &&
-            typeof plainObject['map_sfixed64_sfixed64'] !== 'bigint') {
+          if (typeof plainObject['map_sfixed64_sfixed64'] !== 'number' && typeof plainObject['map_sfixed64_sfixed64'] !== 'bigint') {
             throw new Error('map_test_pb3.map_sfixed64_sfixed64: map value number or bigint expected');
           }
         });
@@ -1006,5 +976,6 @@ export class map_test_pb3 implements Imap_test_pb3 {
     }
     return typeUrlPrefix + '/map_test_pb3';
   }
+
 }
 

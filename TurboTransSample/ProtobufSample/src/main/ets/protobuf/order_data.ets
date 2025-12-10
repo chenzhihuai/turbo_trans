@@ -9,39 +9,37 @@
  *  It contains internal initialization logic used by the ArkTS runtime.
  *  Do NOT modify this part manually.
 
- * @internal
+ *  @internal
  */
 
 import { collections } from '@kit.ArkTS';
 import { lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode, addMapData } from '@hadss/turbo-trans-protobuf';
 import { GeneratorOption, MessageOption } from './OptionInfo';
-
-type ISendable = lang.ISendable;
+type ISendable = lang.ISendable
 
 let addFileDescriptorSuccess: boolean = false;
-let DESC_BASE64: string =
-  'CqgHChBvcmRlcl9kYXRhLnByb3RvEgljb20uaGFkc3MiUQoEVXNlchIXCgd1c2VyX2lkGAEgASgJUgZ1c2VySWQSGgoIdXNlcm5h' +
-    'bWUYAiABKAlSCHVzZXJuYW1lEhQKBXBob25lGAMgASgJUgVwaG9uZSJqCgdQcm9kdWN0Eh0KCnByb2R1Y3RfaWQYASABKAlSCXBy' +
-    'b2R1Y3RJZBIhCgxwcm9kdWN0X25hbWUYAiABKAlSC3Byb2R1Y3ROYW1lEh0KCnVuaXRfcHJpY2UYAyABKANSCXVuaXRQcmljZSJ2' +
-    'CglPcmRlckl0ZW0SLAoHcHJvZHVjdBgBIAEoCzISLmNvbS5oYWRzcy5Qcm9kdWN0Ugdwcm9kdWN0EhoKCHF1YW50aXR5GAIgASgF' +
-    'UghxdWFudGl0eRIfCgt0b3RhbF9wcmljZRgDIAEoA1IKdG90YWxQcmljZSKcAgoFT3JkZXISGQoIb3JkZXJfaWQYASABKAlSB29y' +
-    'ZGVySWQSIwoEdXNlchgCIAEoCzIPLmNvbS5oYWRzcy5Vc2VyUgR1c2VyEioKBWl0ZW1zGAMgAygLMhQuY29tLmhhZHNzLk9yZGVy' +
-    'SXRlbVIFaXRlbXMSMwoKcGF5X21ldGhvZBgEIAEoDjIULmNvbS5oYWRzcy5QYXlNZXRob2RSCXBheU1ldGhvZBIuCgZzdGF0dXMY' +
-    'BSABKA4yFi5jb20uaGFkc3MuT3JkZXJTdGF0dXNSBnN0YXR1cxIhCgx0b3RhbF9hbW91bnQYBiABKANSC3RvdGFsQW1vdW50Eh8K' +
-    'C2NyZWF0ZV90aW1lGAcgASgJUgpjcmVhdGVUaW1lIlQKEk9yZGVyUXVlcnlSZXNwb25zZRIoCgZvcmRlcnMYASADKAsyEC5jb20u' +
-    'aGFkc3MuT3JkZXJSBm9yZGVycxIUCgV0b3RhbBgCIAEoA1IFdG90YWwqXgoLT3JkZXJTdGF0dXMSHAoYT1JERVJfU1RBVFVTX1VO' +
-    'U1BFQ0lGSUVEEAASFQoRT1JERVJfU1RBVFVTX1BBSUQQARIaChZPUkRFUl9TVEFUVVNfQ09NUExFVEVEEAIqVQoJUGF5TWV0aG9k' +
-    'EhoKFlBBWV9NRVRIT0RfVU5TUEVDSUZJRUQQABIVChFQQVlfTUVUSE9EX0FMSVBBWRABEhUKEVBBWV9NRVRIT0RfV0VDSEFUEAJC' +
-    'HgocY29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1ZmIGcHJvdG8z';
+let DESC_BASE64: string = 
+        'CqgHChBvcmRlcl9kYXRhLnByb3RvEgljb20uaGFkc3MiUQoEVXNlchIXCgd1c2VyX2lkGAEgASgJUgZ1c2VySWQSGgoIdXNlcm5h' +
+        'bWUYAiABKAlSCHVzZXJuYW1lEhQKBXBob25lGAMgASgJUgVwaG9uZSJqCgdQcm9kdWN0Eh0KCnByb2R1Y3RfaWQYASABKAlSCXBy' +
+        'b2R1Y3RJZBIhCgxwcm9kdWN0X25hbWUYAiABKAlSC3Byb2R1Y3ROYW1lEh0KCnVuaXRfcHJpY2UYAyABKANSCXVuaXRQcmljZSJ2' +
+        'CglPcmRlckl0ZW0SLAoHcHJvZHVjdBgBIAEoCzISLmNvbS5oYWRzcy5Qcm9kdWN0Ugdwcm9kdWN0EhoKCHF1YW50aXR5GAIgASgF' +
+        'UghxdWFudGl0eRIfCgt0b3RhbF9wcmljZRgDIAEoA1IKdG90YWxQcmljZSKcAgoFT3JkZXISGQoIb3JkZXJfaWQYASABKAlSB29y' +
+        'ZGVySWQSIwoEdXNlchgCIAEoCzIPLmNvbS5oYWRzcy5Vc2VyUgR1c2VyEioKBWl0ZW1zGAMgAygLMhQuY29tLmhhZHNzLk9yZGVy' +
+        'SXRlbVIFaXRlbXMSMwoKcGF5X21ldGhvZBgEIAEoDjIULmNvbS5oYWRzcy5QYXlNZXRob2RSCXBheU1ldGhvZBIuCgZzdGF0dXMY' +
+        'BSABKA4yFi5jb20uaGFkc3MuT3JkZXJTdGF0dXNSBnN0YXR1cxIhCgx0b3RhbF9hbW91bnQYBiABKANSC3RvdGFsQW1vdW50Eh8K' +
+        'C2NyZWF0ZV90aW1lGAcgASgJUgpjcmVhdGVUaW1lIlQKEk9yZGVyUXVlcnlSZXNwb25zZRIoCgZvcmRlcnMYASADKAsyEC5jb20u' +
+        'aGFkc3MuT3JkZXJSBm9yZGVycxIUCgV0b3RhbBgCIAEoA1IFdG90YWwqXgoLT3JkZXJTdGF0dXMSHAoYT1JERVJfU1RBVFVTX1VO' +
+        'U1BFQ0lGSUVEEAASFQoRT1JERVJfU1RBVFVTX1BBSUQQARIaChZPUkRFUl9TVEFUVVNfQ09NUExFVEVEEAIqVQoJUGF5TWV0aG9k' +
+        'EhoKFlBBWV9NRVRIT0RfVU5TUEVDSUZJRUQQABIVChFQQVlfTUVUSE9EX0FMSVBBWRABEhUKEVBBWV9NRVRIT0RfV0VDSEFUEAJC' +
+        'HgocY29tLmhhZHNzLnR1cmJvVHJhbnNQcm90b2J1ZmIGcHJvdG8z';
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
 let bComhadssUserOptionFlag: boolean = false;
-
 export function addComhadssUserOption() {
-  if (bComhadssUserOptionFlag) {
+  if(bComhadssUserOptionFlag) {
     return;
   }
 
@@ -64,9 +62,8 @@ export function addComhadssUserOption() {
 }
 
 let bComhadssProductOptionFlag: boolean = false;
-
 export function addComhadssProductOption() {
-  if (bComhadssProductOptionFlag) {
+  if(bComhadssProductOptionFlag) {
     return;
   }
 
@@ -89,9 +86,8 @@ export function addComhadssProductOption() {
 }
 
 let bComhadssOrderItemOptionFlag: boolean = false;
-
 export function addComhadssOrderItemOption() {
-  if (bComhadssOrderItemOptionFlag) {
+  if(bComhadssOrderItemOptionFlag) {
     return;
   }
 
@@ -115,9 +111,8 @@ export function addComhadssOrderItemOption() {
 }
 
 let bComhadssOrderOptionFlag: boolean = false;
-
 export function addComhadssOrderOption() {
-  if (bComhadssOrderOptionFlag) {
+  if(bComhadssOrderOptionFlag) {
     return;
   }
 
@@ -143,9 +138,8 @@ export function addComhadssOrderOption() {
 }
 
 let bComhadssOrderQueryResponseOptionFlag: boolean = false;
-
 export function addComhadssOrderQueryResponseOption() {
-  if (bComhadssOrderQueryResponseOptionFlag) {
+  if(bComhadssOrderQueryResponseOptionFlag) {
     return;
   }
 
@@ -181,7 +175,6 @@ export namespace com {
       ORDER_STATUS_PAID = 1,
       ORDER_STATUS_COMPLETED = 2
     }
-
     /** PayMethod enum. */
     export const enum PayMethod {
       PAY_METHOD_UNSPECIFIED = 0,
@@ -193,10 +186,8 @@ export namespace com {
     export interface IUser extends ISendable {
       /** User user_id. */
       user_id?: string | undefined;
-
       /** User username. */
       username?: string | undefined;
-
       /** User phone. */
       phone?: string | undefined;
     }
@@ -253,7 +244,7 @@ export namespace com {
        * @returns User or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): User | undefined {
+      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): User | undefined {
         addComhadssUserOption();
         return decode(buffer, 'com.hadss.User') as User;
       }
@@ -334,16 +325,14 @@ export namespace com {
         }
         return typeUrlPrefix + '/com.hadss.User';
       }
-    }
 
+    }
     /** Properties of a Product. */
     export interface IProduct extends ISendable {
       /** Product product_id. */
       product_id?: string | undefined;
-
       /** Product product_name. */
       product_name?: string | undefined;
-
       /** Product unit_price. */
       unit_price?: number | bigint | undefined;
     }
@@ -400,7 +389,7 @@ export namespace com {
        * @returns Product or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): Product | undefined {
+      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): Product | undefined {
         addComhadssProductOption();
         return decode(buffer, 'com.hadss.Product') as Product;
       }
@@ -481,16 +470,14 @@ export namespace com {
         }
         return typeUrlPrefix + '/com.hadss.Product';
       }
-    }
 
+    }
     /** Properties of a OrderItem. */
     export interface IOrderItem extends ISendable {
       /** OrderItem product. */
       product?: com.hadss.Product | undefined;
-
       /** OrderItem quantity. */
       quantity?: number | undefined;
-
       /** OrderItem total_price. */
       total_price?: number | bigint | undefined;
     }
@@ -571,7 +558,7 @@ export namespace com {
        * @returns OrderItem or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): OrderItem | undefined {
+      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): OrderItem | undefined {
         addComhadssOrderItemOption();
         return decode(buffer, 'com.hadss.OrderItem') as OrderItem;
       }
@@ -587,7 +574,7 @@ export namespace com {
           if (typeof plainObject['product'] !== 'object') {
             throw new Error('OrderItem.product: object expected');
           }
-          res.product = com.hadss.Product.fromObject(plainObject['product']);
+          res.product = com.hadss.Product.fromObject(plainObject['product'])
         }
         if (plainObject['quantity'] !== undefined) {
           if (typeof plainObject['quantity'] !== 'number') {
@@ -658,28 +645,22 @@ export namespace com {
         }
         return typeUrlPrefix + '/com.hadss.OrderItem';
       }
-    }
 
+    }
     /** Properties of a Order. */
     export interface IOrder extends ISendable {
       /** Order order_id. */
       order_id?: string | undefined;
-
       /** Order user. */
       user?: com.hadss.User | undefined;
-
       /** Order items. */
       items: collections.Array<com.hadss.OrderItem>;
-
       /** Order pay_method. */
       pay_method?: com.hadss.PayMethod | undefined;
-
       /** Order status. */
       status?: com.hadss.OrderStatus | undefined;
-
       /** Order total_amount. */
       total_amount?: number | bigint | undefined;
-
       /** Order create_time. */
       create_time?: string | undefined;
     }
@@ -772,7 +753,7 @@ export namespace com {
        * @returns Order or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): Order | undefined {
+      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): Order | undefined {
         addComhadssOrderOption();
         return decode(buffer, 'com.hadss.Order') as Order;
       }
@@ -794,7 +775,7 @@ export namespace com {
           if (typeof plainObject['user'] !== 'object') {
             throw new Error('Order.user: object expected');
           }
-          res.user = com.hadss.User.fromObject(plainObject['user']);
+          res.user = com.hadss.User.fromObject(plainObject['user'])
         }
         if (plainObject['items'] !== undefined) {
           if (!(plainObject['items'] instanceof collections.Array)) {
@@ -921,13 +902,12 @@ export namespace com {
         }
         return typeUrlPrefix + '/com.hadss.Order';
       }
-    }
 
+    }
     /** Properties of a OrderQueryResponse. */
     export interface IOrderQueryResponse extends ISendable {
       /** OrderQueryResponse orders. */
       orders: collections.Array<com.hadss.Order>;
-
       /** OrderQueryResponse total. */
       total?: number | bigint | undefined;
     }
@@ -981,7 +961,7 @@ export namespace com {
        * @returns OrderQueryResponse or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): OrderQueryResponse | undefined {
+      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): OrderQueryResponse | undefined {
         addComhadssOrderQueryResponseOption();
         return decode(buffer, 'com.hadss.OrderQueryResponse') as OrderQueryResponse;
       }
@@ -1064,6 +1044,7 @@ export namespace com {
         }
         return typeUrlPrefix + '/com.hadss.OrderQueryResponse';
       }
+
     }
 
   }

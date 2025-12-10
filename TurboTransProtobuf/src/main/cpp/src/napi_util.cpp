@@ -184,10 +184,10 @@ napi_status GetBool(napi_env env, napi_value arg, bool *value)
  */
 napi_status GetStringUtf8(napi_env env, napi_value arg, std::string *value)
 {
-    size_t result_length;
-    CHECK_NAPI_STATUS(napi_get_value_string_utf8(env, arg, nullptr, 0, &result_length), "Failed to get string type");
-    value->resize(result_length);
-    CHECK_NAPI_STATUS(napi_get_value_string_utf8(env, arg, &(*value)[0], result_length + 1, nullptr),
+    size_t resultLength;
+    CHECK_NAPI_STATUS(napi_get_value_string_utf8(env, arg, nullptr, 0, &resultLength), "Failed to get string type");
+    value->resize(resultLength);
+    CHECK_NAPI_STATUS(napi_get_value_string_utf8(env, arg, &(*value)[0], resultLength + 1, nullptr),
                       "Failed to get string type");
     return napi_ok;
 }

@@ -51,8 +51,8 @@ public:
     }
 
     bool RandBool()
-    { 
-        return RandUint32(1) == 1; 
+    {
+        return RandUint32(1) == 1;
     }
 
     string RandString(size_t length)
