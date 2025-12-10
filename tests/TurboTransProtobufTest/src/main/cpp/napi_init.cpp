@@ -15,6 +15,7 @@
 
 #include "napi/native_api.h"
 #include "protobuf_cpp.h"
+#include "util.h"
 
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports)
@@ -59,6 +60,10 @@ static napi_value Init(napi_env env, napi_value exports)
         {"getAddressBookByCount", nullptr, turbo_trans::protobuf_cpp::GetAddressBookByCount, nullptr, nullptr, nullptr,
          napi_default, nullptr},
         {"getAddressBookDecodeStr", nullptr, turbo_trans::protobuf_cpp::GetAddressBookDecodeStr, nullptr, nullptr,
+         nullptr, napi_default, nullptr},
+          {"getCollectionsArraybuffer", nullptr, turbo_trans::util::GetCollectionsArraybuffer, nullptr, nullptr,
+         nullptr, napi_default, nullptr},
+          {"getArraybuffer", nullptr, turbo_trans::util::GetArraybuffer, nullptr, nullptr,
          nullptr, napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);

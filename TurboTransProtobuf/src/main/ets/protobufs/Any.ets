@@ -15,6 +15,7 @@
 import { addFileDescriptor, addFileOption, decode, encode } from 'libturbotransprotobuf.so';
 import { addMapData } from '../LoadModule';
 import { GeneratorOption, MessageOption } from './OptionInfo';
+import { collections } from '@kit.ArkTS';
 
 let addFileDescriptorSuccess: boolean = false;
 let DESC_BASE64: string =
@@ -108,7 +109,7 @@ export class Any implements IAny {
    * @returns Any or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: ArrayBuffer): Any | undefined {
+  public static decode(buffer: ArrayBuffer | collections.ArrayBuffer): Any | undefined {
     addAnyOption();
     return decode(buffer, "google.protobuf.Any") as Any;
   }

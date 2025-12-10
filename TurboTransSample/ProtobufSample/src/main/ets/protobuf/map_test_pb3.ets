@@ -9,60 +9,63 @@
  *  It contains internal initialization logic used by the ArkTS runtime.
  *  Do NOT modify this part manually.
 
- *  @internal
+ * @internal
  */
 
-import { collections, lang } from '@kit.ArkTS';
+import { collections } from '@kit.ArkTS';
+import { lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode, addMapData } from '@hadss/turbo-trans-protobuf';
 import { GeneratorOption, MessageOption } from './OptionInfo';
-type ISendable = lang.ISendable
+
+type ISendable = lang.ISendable;
 
 let addFileDescriptorSuccess: boolean = false;
-let DESC_BASE64: string = 
-        "CroVChJtYXBfdGVzdF9wYjMucHJvdG8iLgoSbWFwX3Rlc3RfcGIzX2lubmVyEhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQijxQK" +
-        "DG1hcF90ZXN0X3BiMxJICg9tYXBfaW50MzJfaW50MzIYASADKAsyIC5tYXBfdGVzdF9wYjMuTWFwSW50MzJJbnQzMkVudHJ5Ug1t" +
-        "YXBJbnQzMkludDMyEkgKD21hcF9pbnQ2NF9pbnQ2NBgCIAMoCzIgLm1hcF90ZXN0X3BiMy5NYXBJbnQ2NEludDY0RW50cnlSDW1h" +
-        "cEludDY0SW50NjQSTgoRbWFwX3VpbnQzMl91aW50MzIYAyADKAsyIi5tYXBfdGVzdF9wYjMuTWFwVWludDMyVWludDMyRW50cnlS" +
-        "D21hcFVpbnQzMlVpbnQzMhJOChFtYXBfdWludDY0X3VpbnQ2NBgEIAMoCzIiLm1hcF90ZXN0X3BiMy5NYXBVaW50NjRVaW50NjRF" +
-        "bnRyeVIPbWFwVWludDY0VWludDY0Ek4KEW1hcF9zaW50MzJfc2ludDMyGAUgAygLMiIubWFwX3Rlc3RfcGIzLk1hcFNpbnQzMlNp" +
-        "bnQzMkVudHJ5Ug9tYXBTaW50MzJTaW50MzISTgoRbWFwX3NpbnQ2NF9zaW50NjQYBiADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU2lu" +
-        "dDY0U2ludDY0RW50cnlSD21hcFNpbnQ2NFNpbnQ2NBJUChNtYXBfZml4ZWQzMl9maXhlZDMyGAcgAygLMiQubWFwX3Rlc3RfcGIz" +
-        "Lk1hcEZpeGVkMzJGaXhlZDMyRW50cnlSEW1hcEZpeGVkMzJGaXhlZDMyElQKE21hcF9maXhlZDY0X2ZpeGVkNjQYCCADKAsyJC5t" +
-        "YXBfdGVzdF9wYjMuTWFwRml4ZWQ2NEZpeGVkNjRFbnRyeVIRbWFwRml4ZWQ2NEZpeGVkNjQSWgoVbWFwX3NmaXhlZDMyX3NmaXhl" +
-        "ZDMyGAkgAygLMiYubWFwX3Rlc3RfcGIzLk1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeVITbWFwU2ZpeGVkMzJTZml4ZWQzMhJaChVt" +
-        "YXBfc2ZpeGVkNjRfc2ZpeGVkNjQYCiADKAsyJi5tYXBfdGVzdF9wYjMuTWFwU2ZpeGVkNjRTZml4ZWQ2NEVudHJ5UhNtYXBTZml4" +
-        "ZWQ2NFNmaXhlZDY0EkIKDW1hcF9ib29sX2Jvb2wYCyADKAsyHi5tYXBfdGVzdF9wYjMuTWFwQm9vbEJvb2xFbnRyeVILbWFwQm9v" +
-        "bEJvb2wSTgoRbWFwX3N0cmluZ19zdHJpbmcYDCADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nU3RyaW5nRW50cnlSD21hcFN0" +
-        "cmluZ1N0cmluZxJLChBtYXBfc3RyaW5nX2Zsb2F0GA0gAygLMiEubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0Zsb2F0RW50cnlSDm1h" +
-        "cFN0cmluZ0Zsb2F0Ek4KEW1hcF9zdHJpbmdfZG91YmxlGA4gAygLMiIubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0RvdWJsZUVudHJ5" +
-        "Ug9tYXBTdHJpbmdEb3VibGUSSwoQbWFwX3N0cmluZ19ieXRlcxgPIAMoCzIhLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdCeXRlc0Vu" +
-        "dHJ5Ug5tYXBTdHJpbmdCeXRlcxJICg9tYXBfc3RyaW5nX2VudW0YECADKAsyIC5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nRW51bUVu" +
-        "dHJ5Ug1tYXBTdHJpbmdFbnVtElEKEm1hcF9zdHJpbmdfbWVzc2FnZRgRIAMoCzIjLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdNZXNz" +
-        "YWdlRW50cnlSEG1hcFN0cmluZ01lc3NhZ2UaQAoSTWFwSW50MzJJbnQzMkVudHJ5EhAKA2tleRgBIAEoBVIDa2V5EhQKBXZhbHVl" +
-        "GAIgASgFUgV2YWx1ZToCOAEaQAoSTWFwSW50NjRJbnQ2NEVudHJ5EhAKA2tleRgBIAEoA1IDa2V5EhQKBXZhbHVlGAIgASgDUgV2" +
-        "YWx1ZToCOAEaQgoUTWFwVWludDMyVWludDMyRW50cnkSEAoDa2V5GAEgASgNUgNrZXkSFAoFdmFsdWUYAiABKA1SBXZhbHVlOgI4" +
-        "ARpCChRNYXBVaW50NjRVaW50NjRFbnRyeRIQCgNrZXkYASABKARSA2tleRIUCgV2YWx1ZRgCIAEoBFIFdmFsdWU6AjgBGkIKFE1h" +
-        "cFNpbnQzMlNpbnQzMkVudHJ5EhAKA2tleRgBIAEoEVIDa2V5EhQKBXZhbHVlGAIgASgRUgV2YWx1ZToCOAEaQgoUTWFwU2ludDY0" +
-        "U2ludDY0RW50cnkSEAoDa2V5GAEgASgSUgNrZXkSFAoFdmFsdWUYAiABKBJSBXZhbHVlOgI4ARpEChZNYXBGaXhlZDMyRml4ZWQz" +
-        "MkVudHJ5EhAKA2tleRgBIAEoB1IDa2V5EhQKBXZhbHVlGAIgASgHUgV2YWx1ZToCOAEaRAoWTWFwRml4ZWQ2NEZpeGVkNjRFbnRy" +
-        "eRIQCgNrZXkYASABKAZSA2tleRIUCgV2YWx1ZRgCIAEoBlIFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeRIQ" +
-        "CgNrZXkYASABKA9SA2tleRIUCgV2YWx1ZRgCIAEoD1IFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDY0U2ZpeGVkNjRFbnRyeRIQCgNr" +
-        "ZXkYASABKBBSA2tleRIUCgV2YWx1ZRgCIAEoEFIFdmFsdWU6AjgBGj4KEE1hcEJvb2xCb29sRW50cnkSEAoDa2V5GAEgASgIUgNr" +
-        "ZXkSFAoFdmFsdWUYAiABKAhSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdTdHJpbmdFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2" +
-        "YWx1ZRgCIAEoCVIFdmFsdWU6AjgBGkEKE01hcFN0cmluZ0Zsb2F0RW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiAB" +
-        "KAJSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdEb3VibGVFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoAVIFdmFs" +
-        "dWU6AjgBGkEKE01hcFN0cmluZ0J5dGVzRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAxSBXZhbHVlOgI4ARpU" +
-        "ChJNYXBTdHJpbmdFbnVtRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSKAoFdmFsdWUYAiABKA4yEi5tYXBfdGVzdF9wYjNfZW51bVIF" +
-        "dmFsdWU6AjgBGlgKFU1hcFN0cmluZ01lc3NhZ2VFbnRyeRIQCgNrZXkYASABKAlSA2tleRIpCgV2YWx1ZRgCIAEoCzITLm1hcF90" +
-        "ZXN0X3BiM19pbm5lclIFdmFsdWU6AjgBKjoKEW1hcF90ZXN0X3BiM19lbnVtEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQARIMCghJ" +
-        "TkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==";
+let DESC_BASE64: string =
+  'CroVChJtYXBfdGVzdF9wYjMucHJvdG8iLgoSbWFwX3Rlc3RfcGIzX2lubmVyEhgKB2NvbnRlbnQYASABKAlSB2NvbnRlbnQijxQK' +
+    'DG1hcF90ZXN0X3BiMxJICg9tYXBfaW50MzJfaW50MzIYASADKAsyIC5tYXBfdGVzdF9wYjMuTWFwSW50MzJJbnQzMkVudHJ5Ug1t' +
+    'YXBJbnQzMkludDMyEkgKD21hcF9pbnQ2NF9pbnQ2NBgCIAMoCzIgLm1hcF90ZXN0X3BiMy5NYXBJbnQ2NEludDY0RW50cnlSDW1h' +
+    'cEludDY0SW50NjQSTgoRbWFwX3VpbnQzMl91aW50MzIYAyADKAsyIi5tYXBfdGVzdF9wYjMuTWFwVWludDMyVWludDMyRW50cnlS' +
+    'D21hcFVpbnQzMlVpbnQzMhJOChFtYXBfdWludDY0X3VpbnQ2NBgEIAMoCzIiLm1hcF90ZXN0X3BiMy5NYXBVaW50NjRVaW50NjRF' +
+    'bnRyeVIPbWFwVWludDY0VWludDY0Ek4KEW1hcF9zaW50MzJfc2ludDMyGAUgAygLMiIubWFwX3Rlc3RfcGIzLk1hcFNpbnQzMlNp' +
+    'bnQzMkVudHJ5Ug9tYXBTaW50MzJTaW50MzISTgoRbWFwX3NpbnQ2NF9zaW50NjQYBiADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU2lu' +
+    'dDY0U2ludDY0RW50cnlSD21hcFNpbnQ2NFNpbnQ2NBJUChNtYXBfZml4ZWQzMl9maXhlZDMyGAcgAygLMiQubWFwX3Rlc3RfcGIz' +
+    'Lk1hcEZpeGVkMzJGaXhlZDMyRW50cnlSEW1hcEZpeGVkMzJGaXhlZDMyElQKE21hcF9maXhlZDY0X2ZpeGVkNjQYCCADKAsyJC5t' +
+    'YXBfdGVzdF9wYjMuTWFwRml4ZWQ2NEZpeGVkNjRFbnRyeVIRbWFwRml4ZWQ2NEZpeGVkNjQSWgoVbWFwX3NmaXhlZDMyX3NmaXhl' +
+    'ZDMyGAkgAygLMiYubWFwX3Rlc3RfcGIzLk1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeVITbWFwU2ZpeGVkMzJTZml4ZWQzMhJaChVt' +
+    'YXBfc2ZpeGVkNjRfc2ZpeGVkNjQYCiADKAsyJi5tYXBfdGVzdF9wYjMuTWFwU2ZpeGVkNjRTZml4ZWQ2NEVudHJ5UhNtYXBTZml4' +
+    'ZWQ2NFNmaXhlZDY0EkIKDW1hcF9ib29sX2Jvb2wYCyADKAsyHi5tYXBfdGVzdF9wYjMuTWFwQm9vbEJvb2xFbnRyeVILbWFwQm9v' +
+    'bEJvb2wSTgoRbWFwX3N0cmluZ19zdHJpbmcYDCADKAsyIi5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nU3RyaW5nRW50cnlSD21hcFN0' +
+    'cmluZ1N0cmluZxJLChBtYXBfc3RyaW5nX2Zsb2F0GA0gAygLMiEubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0Zsb2F0RW50cnlSDm1h' +
+    'cFN0cmluZ0Zsb2F0Ek4KEW1hcF9zdHJpbmdfZG91YmxlGA4gAygLMiIubWFwX3Rlc3RfcGIzLk1hcFN0cmluZ0RvdWJsZUVudHJ5' +
+    'Ug9tYXBTdHJpbmdEb3VibGUSSwoQbWFwX3N0cmluZ19ieXRlcxgPIAMoCzIhLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdCeXRlc0Vu' +
+    'dHJ5Ug5tYXBTdHJpbmdCeXRlcxJICg9tYXBfc3RyaW5nX2VudW0YECADKAsyIC5tYXBfdGVzdF9wYjMuTWFwU3RyaW5nRW51bUVu' +
+    'dHJ5Ug1tYXBTdHJpbmdFbnVtElEKEm1hcF9zdHJpbmdfbWVzc2FnZRgRIAMoCzIjLm1hcF90ZXN0X3BiMy5NYXBTdHJpbmdNZXNz' +
+    'YWdlRW50cnlSEG1hcFN0cmluZ01lc3NhZ2UaQAoSTWFwSW50MzJJbnQzMkVudHJ5EhAKA2tleRgBIAEoBVIDa2V5EhQKBXZhbHVl' +
+    'GAIgASgFUgV2YWx1ZToCOAEaQAoSTWFwSW50NjRJbnQ2NEVudHJ5EhAKA2tleRgBIAEoA1IDa2V5EhQKBXZhbHVlGAIgASgDUgV2' +
+    'YWx1ZToCOAEaQgoUTWFwVWludDMyVWludDMyRW50cnkSEAoDa2V5GAEgASgNUgNrZXkSFAoFdmFsdWUYAiABKA1SBXZhbHVlOgI4' +
+    'ARpCChRNYXBVaW50NjRVaW50NjRFbnRyeRIQCgNrZXkYASABKARSA2tleRIUCgV2YWx1ZRgCIAEoBFIFdmFsdWU6AjgBGkIKFE1h' +
+    'cFNpbnQzMlNpbnQzMkVudHJ5EhAKA2tleRgBIAEoEVIDa2V5EhQKBXZhbHVlGAIgASgRUgV2YWx1ZToCOAEaQgoUTWFwU2ludDY0' +
+    'U2ludDY0RW50cnkSEAoDa2V5GAEgASgSUgNrZXkSFAoFdmFsdWUYAiABKBJSBXZhbHVlOgI4ARpEChZNYXBGaXhlZDMyRml4ZWQz' +
+    'MkVudHJ5EhAKA2tleRgBIAEoB1IDa2V5EhQKBXZhbHVlGAIgASgHUgV2YWx1ZToCOAEaRAoWTWFwRml4ZWQ2NEZpeGVkNjRFbnRy' +
+    'eRIQCgNrZXkYASABKAZSA2tleRIUCgV2YWx1ZRgCIAEoBlIFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDMyU2ZpeGVkMzJFbnRyeRIQ' +
+    'CgNrZXkYASABKA9SA2tleRIUCgV2YWx1ZRgCIAEoD1IFdmFsdWU6AjgBGkYKGE1hcFNmaXhlZDY0U2ZpeGVkNjRFbnRyeRIQCgNr' +
+    'ZXkYASABKBBSA2tleRIUCgV2YWx1ZRgCIAEoEFIFdmFsdWU6AjgBGj4KEE1hcEJvb2xCb29sRW50cnkSEAoDa2V5GAEgASgIUgNr' +
+    'ZXkSFAoFdmFsdWUYAiABKAhSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdTdHJpbmdFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2' +
+    'YWx1ZRgCIAEoCVIFdmFsdWU6AjgBGkEKE01hcFN0cmluZ0Zsb2F0RW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiAB' +
+    'KAJSBXZhbHVlOgI4ARpCChRNYXBTdHJpbmdEb3VibGVFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoAVIFdmFs' +
+    'dWU6AjgBGkEKE01hcFN0cmluZ0J5dGVzRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAxSBXZhbHVlOgI4ARpU' +
+    'ChJNYXBTdHJpbmdFbnVtRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSKAoFdmFsdWUYAiABKA4yEi5tYXBfdGVzdF9wYjNfZW51bVIF' +
+    'dmFsdWU6AjgBGlgKFU1hcFN0cmluZ01lc3NhZ2VFbnRyeRIQCgNrZXkYASABKAlSA2tleRIpCgV2YWx1ZRgCIAEoCzITLm1hcF90' +
+    'ZXN0X3BiM19pbm5lclIFdmFsdWU6AjgBKjoKEW1hcF90ZXN0X3BiM19lbnVtEgsKB1VOS05PV04QABIKCgZBQ1RJVkUQARIMCghJ' +
+    'TkFDVElWRRACQh4KHGNvbS5oYWRzcy50dXJib1RyYW5zUHJvdG9idWZiBnByb3RvMw==';
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
 let bMapTestPb3InnerOptionFlag: boolean = false;
+
 export function addMapTestPb3InnerOption() {
-  if(bMapTestPb3InnerOptionFlag) {
+  if (bMapTestPb3InnerOptionFlag) {
     return;
   }
 
@@ -85,8 +88,9 @@ export function addMapTestPb3InnerOption() {
 }
 
 let bMapTestPb3OptionFlag: boolean = false;
+
 export function addMapTestPb3Option() {
-  if(bMapTestPb3OptionFlag) {
+  if (bMapTestPb3OptionFlag) {
     return;
   }
 
@@ -101,8 +105,14 @@ export function addMapTestPb3Option() {
     },
     new GeneratorOption(
       true,
-      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', 'map_string_enum', 'map_string_message'],
-      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32', 'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32', 'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double', 'map_string_bytes', '_map_string_enum', 'map_string_message']
+      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32',
+        'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32',
+        'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double',
+        'map_string_bytes', 'map_string_enum', 'map_string_message'],
+      ['map_int32_int32', 'map_int64_int64', 'map_uint32_uint32', 'map_uint64_uint64', 'map_sint32_sint32',
+        'map_sint64_sint64', 'map_fixed32_fixed32', 'map_fixed64_fixed64', 'map_sfixed32_sfixed32',
+        'map_sfixed64_sfixed64', 'map_bool_bool', 'map_string_string', 'map_string_float', 'map_string_double',
+        'map_string_bytes', '_map_string_enum', 'map_string_message']
     )
   );
   bMapTestPb3OptionFlag = addFileOption([option]);
@@ -159,7 +169,7 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    */
   public static encode(message: Imap_test_pb3_inner): ArrayBuffer | undefined {
     addMapTestPb3InnerOption();
-    return encode(message, "map_test_pb3_inner");
+    return encode(message, 'map_test_pb3_inner');
   }
 
   /**
@@ -168,9 +178,9 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    * @returns map_test_pb3_inner or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: ArrayBuffer): map_test_pb3_inner | undefined {
+  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): map_test_pb3_inner | undefined {
     addMapTestPb3InnerOption();
-    return decode(buffer, "map_test_pb3_inner") as map_test_pb3_inner;
+    return decode(buffer, 'map_test_pb3_inner') as map_test_pb3_inner;
   }
 
   /**
@@ -181,7 +191,9 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
   public static fromObject(plainObject: Record<string, ESObject>): map_test_pb3_inner {
     let res: map_test_pb3_inner = new map_test_pb3_inner();
     if (plainObject['content'] !== undefined) {
-      if (typeof plainObject['content'] !== 'string') throw new Error('map_test_pb3_inner.content: string expected');
+      if (typeof plainObject['content'] !== 'string') {
+        throw new Error('map_test_pb3_inner.content: string expected');
+      }
       res.content = plainObject['content'];
     }
     return res;
@@ -205,7 +217,9 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    */
   public static verify(plainObject: Record<string, ESObject>): string | null {
     if (plainObject['content'] !== undefined) {
-      if (typeof plainObject['content'] !== 'string') return 'map_test_pb3_inner.content: string expected';
+      if (typeof plainObject['content'] !== 'string') {
+        return 'map_test_pb3_inner.content: string expected';
+      }
     }
     return null;
   }
@@ -217,46 +231,62 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    */
   public static getTypeUrl(typeUrlPrefix?: string): string {
     if (typeUrlPrefix === undefined) {
-      typeUrlPrefix = "type.googleapis.com";
+      typeUrlPrefix = 'type.googleapis.com';
     }
-    return typeUrlPrefix + "/map_test_pb3_inner";
+    return typeUrlPrefix + '/map_test_pb3_inner';
   }
-
 }
+
 /** Properties of a map_test_pb3. */
 export interface Imap_test_pb3 extends ISendable {
   /** map_test_pb3 map_int32_int32. */
   map_int32_int32: collections.Map<number, number>;
+
   /** map_test_pb3 map_int64_int64. */
   map_int64_int64: collections.Map<number | bigint, number | bigint>;
+
   /** map_test_pb3 map_uint32_uint32. */
   map_uint32_uint32: collections.Map<number, number>;
+
   /** map_test_pb3 map_uint64_uint64. */
   map_uint64_uint64: collections.Map<number | bigint, number | bigint>;
+
   /** map_test_pb3 map_sint32_sint32. */
   map_sint32_sint32: collections.Map<number, number>;
+
   /** map_test_pb3 map_sint64_sint64. */
   map_sint64_sint64: collections.Map<number | bigint, number | bigint>;
+
   /** map_test_pb3 map_fixed32_fixed32. */
   map_fixed32_fixed32: collections.Map<number, number>;
+
   /** map_test_pb3 map_fixed64_fixed64. */
   map_fixed64_fixed64: collections.Map<number | bigint, number | bigint>;
+
   /** map_test_pb3 map_sfixed32_sfixed32. */
   map_sfixed32_sfixed32: collections.Map<number, number>;
+
   /** map_test_pb3 map_sfixed64_sfixed64. */
   map_sfixed64_sfixed64: collections.Map<number | bigint, number | bigint>;
+
   /** map_test_pb3 map_bool_bool. */
   map_bool_bool: collections.Map<boolean, boolean>;
+
   /** map_test_pb3 map_string_string. */
   map_string_string: collections.Map<string, string>;
+
   /** map_test_pb3 map_string_float. */
   map_string_float: collections.Map<string, number>;
+
   /** map_test_pb3 map_string_double. */
   map_string_double: collections.Map<string, number>;
+
   /** map_test_pb3 map_string_bytes. */
   map_string_bytes: collections.Map<string, collections.Uint8Array>;
+
   /** map_test_pb3 map_string_enum. */
   map_string_enum: collections.Map<string, map_test_pb3_enum>;
+
   /** map_test_pb3 map_string_message. */
   map_string_message: collections.Map<string, map_test_pb3_inner>;
 }
@@ -369,7 +399,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
    */
   public static encode(message: Imap_test_pb3): ArrayBuffer | undefined {
     addMapTestPb3Option();
-    return encode(message, "map_test_pb3");
+    return encode(message, 'map_test_pb3');
   }
 
   /**
@@ -378,9 +408,9 @@ export class map_test_pb3 implements Imap_test_pb3 {
    * @returns map_test_pb3 or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: ArrayBuffer): map_test_pb3 | undefined {
+  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): map_test_pb3 | undefined {
     addMapTestPb3Option();
-    return decode(buffer, "map_test_pb3") as map_test_pb3;
+    return decode(buffer, 'map_test_pb3') as map_test_pb3;
   }
 
   /**
@@ -391,138 +421,240 @@ export class map_test_pb3 implements Imap_test_pb3 {
   public static fromObject(plainObject: Record<string, ESObject>): map_test_pb3 {
     let res: map_test_pb3 = new map_test_pb3();
     if (plainObject['map_int32_int32'] !== undefined) {
-      if (!(plainObject['map_int32_int32'] instanceof collections.Map)) throw new Error('map_test_pb3.map_int32_int32: collections.Map expected');
+      if (!(plainObject['map_int32_int32'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_int32_int32: collections.Map expected');
+      }
       plainObject['map_int32_int32'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number') throw new Error('map_test_pb3.map_int32_int32: map key number expected');
-        if (typeof value !== 'number') throw new Error('map_test_pb3.map_int32_int32: map value number expected');
+        if (typeof key !== 'number') {
+          throw new Error('map_test_pb3.map_int32_int32: map key number expected');
+        }
+        if (typeof value !== 'number') {
+          throw new Error('map_test_pb3.map_int32_int32: map value number expected');
+        }
         res.map_int32_int32.set(key, value);
       });
     }
     if (plainObject['map_int64_int64'] !== undefined) {
-      if (!(plainObject['map_int64_int64'] instanceof collections.Map)) throw new Error('map_test_pb3.map_int64_int64: collections.Map expected');
+      if (!(plainObject['map_int64_int64'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_int64_int64: collections.Map expected');
+      }
       plainObject['map_int64_int64'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_int64_int64: map key number or bigint expected');
-        if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error('map_test_pb3.map_int64_int64: map value number or bigint expected');
+        if (typeof key !== 'number' && typeof key !== 'bigint') {
+          throw new Error('map_test_pb3.map_int64_int64: map key number or bigint expected');
+        }
+        if (typeof value !== 'number' && typeof value !== 'bigint') {
+          throw new Error('map_test_pb3.map_int64_int64: map value number or bigint expected');
+        }
         res.map_int64_int64.set(key, value);
       });
     }
     if (plainObject['map_uint32_uint32'] !== undefined) {
-      if (!(plainObject['map_uint32_uint32'] instanceof collections.Map)) throw new Error('map_test_pb3.map_uint32_uint32: collections.Map expected');
+      if (!(plainObject['map_uint32_uint32'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_uint32_uint32: collections.Map expected');
+      }
       plainObject['map_uint32_uint32'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number') throw new Error('map_test_pb3.map_uint32_uint32: map key number expected');
-        if (typeof value !== 'number') throw new Error('map_test_pb3.map_uint32_uint32: map value number expected');
+        if (typeof key !== 'number') {
+          throw new Error('map_test_pb3.map_uint32_uint32: map key number expected');
+        }
+        if (typeof value !== 'number') {
+          throw new Error('map_test_pb3.map_uint32_uint32: map value number expected');
+        }
         res.map_uint32_uint32.set(key, value);
       });
     }
     if (plainObject['map_uint64_uint64'] !== undefined) {
-      if (!(plainObject['map_uint64_uint64'] instanceof collections.Map)) throw new Error('map_test_pb3.map_uint64_uint64: collections.Map expected');
+      if (!(plainObject['map_uint64_uint64'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_uint64_uint64: collections.Map expected');
+      }
       plainObject['map_uint64_uint64'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_uint64_uint64: map key number or bigint expected');
-        if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error('map_test_pb3.map_uint64_uint64: map value number or bigint expected');
+        if (typeof key !== 'number' && typeof key !== 'bigint') {
+          throw new Error('map_test_pb3.map_uint64_uint64: map key number or bigint expected');
+        }
+        if (typeof value !== 'number' && typeof value !== 'bigint') {
+          throw new Error('map_test_pb3.map_uint64_uint64: map value number or bigint expected');
+        }
         res.map_uint64_uint64.set(key, value);
       });
     }
     if (plainObject['map_sint32_sint32'] !== undefined) {
-      if (!(plainObject['map_sint32_sint32'] instanceof collections.Map)) throw new Error('map_test_pb3.map_sint32_sint32: collections.Map expected');
+      if (!(plainObject['map_sint32_sint32'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_sint32_sint32: collections.Map expected');
+      }
       plainObject['map_sint32_sint32'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number') throw new Error('map_test_pb3.map_sint32_sint32: map key number expected');
-        if (typeof value !== 'number') throw new Error('map_test_pb3.map_sint32_sint32: map value number expected');
+        if (typeof key !== 'number') {
+          throw new Error('map_test_pb3.map_sint32_sint32: map key number expected');
+        }
+        if (typeof value !== 'number') {
+          throw new Error('map_test_pb3.map_sint32_sint32: map value number expected');
+        }
         res.map_sint32_sint32.set(key, value);
       });
     }
     if (plainObject['map_sint64_sint64'] !== undefined) {
-      if (!(plainObject['map_sint64_sint64'] instanceof collections.Map)) throw new Error('map_test_pb3.map_sint64_sint64: collections.Map expected');
+      if (!(plainObject['map_sint64_sint64'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_sint64_sint64: collections.Map expected');
+      }
       plainObject['map_sint64_sint64'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_sint64_sint64: map key number or bigint expected');
-        if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error('map_test_pb3.map_sint64_sint64: map value number or bigint expected');
+        if (typeof key !== 'number' && typeof key !== 'bigint') {
+          throw new Error('map_test_pb3.map_sint64_sint64: map key number or bigint expected');
+        }
+        if (typeof value !== 'number' && typeof value !== 'bigint') {
+          throw new Error('map_test_pb3.map_sint64_sint64: map value number or bigint expected');
+        }
         res.map_sint64_sint64.set(key, value);
       });
     }
     if (plainObject['map_fixed32_fixed32'] !== undefined) {
-      if (!(plainObject['map_fixed32_fixed32'] instanceof collections.Map)) throw new Error('map_test_pb3.map_fixed32_fixed32: collections.Map expected');
+      if (!(plainObject['map_fixed32_fixed32'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_fixed32_fixed32: collections.Map expected');
+      }
       plainObject['map_fixed32_fixed32'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number') throw new Error('map_test_pb3.map_fixed32_fixed32: map key number expected');
-        if (typeof value !== 'number') throw new Error('map_test_pb3.map_fixed32_fixed32: map value number expected');
+        if (typeof key !== 'number') {
+          throw new Error('map_test_pb3.map_fixed32_fixed32: map key number expected');
+        }
+        if (typeof value !== 'number') {
+          throw new Error('map_test_pb3.map_fixed32_fixed32: map value number expected');
+        }
         res.map_fixed32_fixed32.set(key, value);
       });
     }
     if (plainObject['map_fixed64_fixed64'] !== undefined) {
-      if (!(plainObject['map_fixed64_fixed64'] instanceof collections.Map)) throw new Error('map_test_pb3.map_fixed64_fixed64: collections.Map expected');
+      if (!(plainObject['map_fixed64_fixed64'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_fixed64_fixed64: collections.Map expected');
+      }
       plainObject['map_fixed64_fixed64'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_fixed64_fixed64: map key number or bigint expected');
-        if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error('map_test_pb3.map_fixed64_fixed64: map value number or bigint expected');
+        if (typeof key !== 'number' && typeof key !== 'bigint') {
+          throw new Error('map_test_pb3.map_fixed64_fixed64: map key number or bigint expected');
+        }
+        if (typeof value !== 'number' && typeof value !== 'bigint') {
+          throw new Error('map_test_pb3.map_fixed64_fixed64: map value number or bigint expected');
+        }
         res.map_fixed64_fixed64.set(key, value);
       });
     }
     if (plainObject['map_sfixed32_sfixed32'] !== undefined) {
-      if (!(plainObject['map_sfixed32_sfixed32'] instanceof collections.Map)) throw new Error('map_test_pb3.map_sfixed32_sfixed32: collections.Map expected');
+      if (!(plainObject['map_sfixed32_sfixed32'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_sfixed32_sfixed32: collections.Map expected');
+      }
       plainObject['map_sfixed32_sfixed32'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number') throw new Error('map_test_pb3.map_sfixed32_sfixed32: map key number expected');
-        if (typeof value !== 'number') throw new Error('map_test_pb3.map_sfixed32_sfixed32: map value number expected');
+        if (typeof key !== 'number') {
+          throw new Error('map_test_pb3.map_sfixed32_sfixed32: map key number expected');
+        }
+        if (typeof value !== 'number') {
+          throw new Error('map_test_pb3.map_sfixed32_sfixed32: map value number expected');
+        }
         res.map_sfixed32_sfixed32.set(key, value);
       });
     }
     if (plainObject['map_sfixed64_sfixed64'] !== undefined) {
-      if (!(plainObject['map_sfixed64_sfixed64'] instanceof collections.Map)) throw new Error('map_test_pb3.map_sfixed64_sfixed64: collections.Map expected');
+      if (!(plainObject['map_sfixed64_sfixed64'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_sfixed64_sfixed64: collections.Map expected');
+      }
       plainObject['map_sfixed64_sfixed64'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_sfixed64_sfixed64: map key number or bigint expected');
-        if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error('map_test_pb3.map_sfixed64_sfixed64: map value number or bigint expected');
+        if (typeof key !== 'number' && typeof key !== 'bigint') {
+          throw new Error('map_test_pb3.map_sfixed64_sfixed64: map key number or bigint expected');
+        }
+        if (typeof value !== 'number' && typeof value !== 'bigint') {
+          throw new Error('map_test_pb3.map_sfixed64_sfixed64: map value number or bigint expected');
+        }
         res.map_sfixed64_sfixed64.set(key, value);
       });
     }
     if (plainObject['map_bool_bool'] !== undefined) {
-      if (!(plainObject['map_bool_bool'] instanceof collections.Map)) throw new Error('map_test_pb3.map_bool_bool: collections.Map expected');
+      if (!(plainObject['map_bool_bool'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_bool_bool: collections.Map expected');
+      }
       plainObject['map_bool_bool'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'boolean') throw new Error('map_test_pb3.map_bool_bool: map key boolean expected');
-        if (typeof value !== 'boolean') throw new Error('map_test_pb3.map_bool_bool: map value boolean expected');
+        if (typeof key !== 'boolean') {
+          throw new Error('map_test_pb3.map_bool_bool: map key boolean expected');
+        }
+        if (typeof value !== 'boolean') {
+          throw new Error('map_test_pb3.map_bool_bool: map value boolean expected');
+        }
         res.map_bool_bool.set(key, value);
       });
     }
     if (plainObject['map_string_string'] !== undefined) {
-      if (!(plainObject['map_string_string'] instanceof collections.Map)) throw new Error('map_test_pb3.map_string_string: collections.Map expected');
+      if (!(plainObject['map_string_string'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_string_string: collections.Map expected');
+      }
       plainObject['map_string_string'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_string: map key string expected');
-        if (typeof value !== 'string') throw new Error('map_test_pb3.map_string_string: map value string expected');
+        if (typeof key !== 'string') {
+          throw new Error('map_test_pb3.map_string_string: map key string expected');
+        }
+        if (typeof value !== 'string') {
+          throw new Error('map_test_pb3.map_string_string: map value string expected');
+        }
         res.map_string_string.set(key, value);
       });
     }
     if (plainObject['map_string_float'] !== undefined) {
-      if (!(plainObject['map_string_float'] instanceof collections.Map)) throw new Error('map_test_pb3.map_string_float: collections.Map expected');
+      if (!(plainObject['map_string_float'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_string_float: collections.Map expected');
+      }
       plainObject['map_string_float'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_float: map key string expected');
-        if (typeof value !== 'number') throw new Error('map_test_pb3.map_string_float: map value number expected');
+        if (typeof key !== 'string') {
+          throw new Error('map_test_pb3.map_string_float: map key string expected');
+        }
+        if (typeof value !== 'number') {
+          throw new Error('map_test_pb3.map_string_float: map value number expected');
+        }
         res.map_string_float.set(key, value);
       });
     }
     if (plainObject['map_string_double'] !== undefined) {
-      if (!(plainObject['map_string_double'] instanceof collections.Map)) throw new Error('map_test_pb3.map_string_double: collections.Map expected');
+      if (!(plainObject['map_string_double'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_string_double: collections.Map expected');
+      }
       plainObject['map_string_double'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_double: map key string expected');
-        if (typeof value !== 'number') throw new Error('map_test_pb3.map_string_double: map value number expected');
+        if (typeof key !== 'string') {
+          throw new Error('map_test_pb3.map_string_double: map key string expected');
+        }
+        if (typeof value !== 'number') {
+          throw new Error('map_test_pb3.map_string_double: map value number expected');
+        }
         res.map_string_double.set(key, value);
       });
     }
     if (plainObject['map_string_bytes'] !== undefined) {
-      if (!(plainObject['map_string_bytes'] instanceof collections.Map)) throw new Error('map_test_pb3.map_string_bytes: collections.Map expected');
+      if (!(plainObject['map_string_bytes'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_string_bytes: collections.Map expected');
+      }
       plainObject['map_string_bytes'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_bytes: map key string expected');
-        if (!(value instanceof collections.Uint8Array)) throw new Error('map_test_pb3.map_string_bytes: map value collections.Uint8Array expected');
+        if (typeof key !== 'string') {
+          throw new Error('map_test_pb3.map_string_bytes: map key string expected');
+        }
+        if (!(value instanceof collections.Uint8Array)) {
+          throw new Error('map_test_pb3.map_string_bytes: map value collections.Uint8Array expected');
+        }
         res.map_string_bytes.set(key, value);
       });
     }
     if (plainObject['map_string_enum'] !== undefined) {
-      if (!(plainObject['map_string_enum'] instanceof collections.Map)) throw new Error('map_test_pb3.map_string_enum: collections.Map expected');
+      if (!(plainObject['map_string_enum'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_string_enum: collections.Map expected');
+      }
       plainObject['map_string_enum'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_enum: map key string expected');
-        if (value !== 0 && value !== 1 && value !== 2) throw new Error('map_test_pb3.map_string_enum: map value valid enum code expected');
+        if (typeof key !== 'string') {
+          throw new Error('map_test_pb3.map_string_enum: map key string expected');
+        }
+        if (value !== 0 && value !== 1 && value !== 2) {
+          throw new Error('map_test_pb3.map_string_enum: map value valid enum code expected');
+        }
         res.map_string_enum.set(key, value);
       });
     }
     if (plainObject['map_string_message'] !== undefined) {
-      if (!(plainObject['map_string_message'] instanceof collections.Map)) throw new Error('map_test_pb3.map_string_message: collections.Map expected');
+      if (!(plainObject['map_string_message'] instanceof collections.Map)) {
+        throw new Error('map_test_pb3.map_string_message: collections.Map expected');
+      }
       plainObject['map_string_message'].forEach((value: ESObject, key: ESObject) => {
-        if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_message: map key string expected');
-        if (typeof value !== 'object') throw new Error('map_test_pb3.map_string_message: map value object expected');
+        if (typeof key !== 'string') {
+          throw new Error('map_test_pb3.map_string_message: map key string expected');
+        }
+        if (typeof value !== 'object') {
+          throw new Error('map_test_pb3.map_string_message: map value object expected');
+        }
         res.map_string_message.set(key, map_test_pb3_inner.fromObject(value));
       });
     }
@@ -563,159 +695,302 @@ export class map_test_pb3 implements Imap_test_pb3 {
    */
   public static verify(plainObject: Record<string, ESObject>): string | null {
     if (plainObject['map_int32_int32'] !== undefined) {
-      if (!(plainObject['map_int32_int32'] instanceof collections.Map)) return 'map_test_pb3.map_int32_int32: collections.Map expected';
+      if (!(plainObject['map_int32_int32'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_int32_int32: collections.Map expected';
+      }
       try {
         plainObject['map_int32_int32'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number') throw new Error('map_test_pb3.map_int32_int32: map key number expected');
-          if (typeof value !== 'number') throw new Error('map_test_pb3.map_int32_int32: map value number expected');
+          if (typeof key !== 'number') {
+            throw new Error('map_test_pb3.map_int32_int32: map key number expected');
+          }
+          if (typeof value !== 'number') {
+            throw new Error('map_test_pb3.map_int32_int32: map value number expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_int64_int64'] !== undefined) {
-      if (!(plainObject['map_int64_int64'] instanceof collections.Map)) return 'map_test_pb3.map_int64_int64: collections.Map expected';
+      if (!(plainObject['map_int64_int64'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_int64_int64: collections.Map expected';
+      }
       try {
         plainObject['map_int64_int64'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_int64_int64: map key number or bigint expected');
-          if (typeof plainObject['map_int64_int64'] !== 'number' && typeof plainObject['map_int64_int64'] !== 'bigint') throw new Error('map_test_pb3.map_int64_int64: map value number or bigint expected');
+          if (typeof key !== 'number' && typeof key !== 'bigint') {
+            throw new Error('map_test_pb3.map_int64_int64: map key number or bigint expected');
+          }
+          if (typeof plainObject['map_int64_int64'] !== 'number' &&
+            typeof plainObject['map_int64_int64'] !== 'bigint') {
+            throw new Error('map_test_pb3.map_int64_int64: map value number or bigint expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_uint32_uint32'] !== undefined) {
-      if (!(plainObject['map_uint32_uint32'] instanceof collections.Map)) return 'map_test_pb3.map_uint32_uint32: collections.Map expected';
+      if (!(plainObject['map_uint32_uint32'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_uint32_uint32: collections.Map expected';
+      }
       try {
         plainObject['map_uint32_uint32'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number') throw new Error('map_test_pb3.map_uint32_uint32: map key number expected');
-          if (typeof value !== 'number') throw new Error('map_test_pb3.map_uint32_uint32: map value number expected');
+          if (typeof key !== 'number') {
+            throw new Error('map_test_pb3.map_uint32_uint32: map key number expected');
+          }
+          if (typeof value !== 'number') {
+            throw new Error('map_test_pb3.map_uint32_uint32: map value number expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_uint64_uint64'] !== undefined) {
-      if (!(plainObject['map_uint64_uint64'] instanceof collections.Map)) return 'map_test_pb3.map_uint64_uint64: collections.Map expected';
+      if (!(plainObject['map_uint64_uint64'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_uint64_uint64: collections.Map expected';
+      }
       try {
         plainObject['map_uint64_uint64'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_uint64_uint64: map key number or bigint expected');
-          if (typeof plainObject['map_uint64_uint64'] !== 'number' && typeof plainObject['map_uint64_uint64'] !== 'bigint') throw new Error('map_test_pb3.map_uint64_uint64: map value number or bigint expected');
+          if (typeof key !== 'number' && typeof key !== 'bigint') {
+            throw new Error('map_test_pb3.map_uint64_uint64: map key number or bigint expected');
+          }
+          if (typeof plainObject['map_uint64_uint64'] !== 'number' &&
+            typeof plainObject['map_uint64_uint64'] !== 'bigint') {
+            throw new Error('map_test_pb3.map_uint64_uint64: map value number or bigint expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_sint32_sint32'] !== undefined) {
-      if (!(plainObject['map_sint32_sint32'] instanceof collections.Map)) return 'map_test_pb3.map_sint32_sint32: collections.Map expected';
+      if (!(plainObject['map_sint32_sint32'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_sint32_sint32: collections.Map expected';
+      }
       try {
         plainObject['map_sint32_sint32'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number') throw new Error('map_test_pb3.map_sint32_sint32: map key number expected');
-          if (typeof value !== 'number') throw new Error('map_test_pb3.map_sint32_sint32: map value number expected');
+          if (typeof key !== 'number') {
+            throw new Error('map_test_pb3.map_sint32_sint32: map key number expected');
+          }
+          if (typeof value !== 'number') {
+            throw new Error('map_test_pb3.map_sint32_sint32: map value number expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_sint64_sint64'] !== undefined) {
-      if (!(plainObject['map_sint64_sint64'] instanceof collections.Map)) return 'map_test_pb3.map_sint64_sint64: collections.Map expected';
+      if (!(plainObject['map_sint64_sint64'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_sint64_sint64: collections.Map expected';
+      }
       try {
         plainObject['map_sint64_sint64'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_sint64_sint64: map key number or bigint expected');
-          if (typeof plainObject['map_sint64_sint64'] !== 'number' && typeof plainObject['map_sint64_sint64'] !== 'bigint') throw new Error('map_test_pb3.map_sint64_sint64: map value number or bigint expected');
+          if (typeof key !== 'number' && typeof key !== 'bigint') {
+            throw new Error('map_test_pb3.map_sint64_sint64: map key number or bigint expected');
+          }
+          if (typeof plainObject['map_sint64_sint64'] !== 'number' &&
+            typeof plainObject['map_sint64_sint64'] !== 'bigint') {
+            throw new Error('map_test_pb3.map_sint64_sint64: map value number or bigint expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_fixed32_fixed32'] !== undefined) {
-      if (!(plainObject['map_fixed32_fixed32'] instanceof collections.Map)) return 'map_test_pb3.map_fixed32_fixed32: collections.Map expected';
+      if (!(plainObject['map_fixed32_fixed32'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_fixed32_fixed32: collections.Map expected';
+      }
       try {
         plainObject['map_fixed32_fixed32'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number') throw new Error('map_test_pb3.map_fixed32_fixed32: map key number expected');
-          if (typeof value !== 'number') throw new Error('map_test_pb3.map_fixed32_fixed32: map value number expected');
+          if (typeof key !== 'number') {
+            throw new Error('map_test_pb3.map_fixed32_fixed32: map key number expected');
+          }
+          if (typeof value !== 'number') {
+            throw new Error('map_test_pb3.map_fixed32_fixed32: map value number expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_fixed64_fixed64'] !== undefined) {
-      if (!(plainObject['map_fixed64_fixed64'] instanceof collections.Map)) return 'map_test_pb3.map_fixed64_fixed64: collections.Map expected';
+      if (!(plainObject['map_fixed64_fixed64'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_fixed64_fixed64: collections.Map expected';
+      }
       try {
         plainObject['map_fixed64_fixed64'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_fixed64_fixed64: map key number or bigint expected');
-          if (typeof plainObject['map_fixed64_fixed64'] !== 'number' && typeof plainObject['map_fixed64_fixed64'] !== 'bigint') throw new Error('map_test_pb3.map_fixed64_fixed64: map value number or bigint expected');
+          if (typeof key !== 'number' && typeof key !== 'bigint') {
+            throw new Error('map_test_pb3.map_fixed64_fixed64: map key number or bigint expected');
+          }
+          if (typeof plainObject['map_fixed64_fixed64'] !== 'number' &&
+            typeof plainObject['map_fixed64_fixed64'] !== 'bigint') {
+            throw new Error('map_test_pb3.map_fixed64_fixed64: map value number or bigint expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_sfixed32_sfixed32'] !== undefined) {
-      if (!(plainObject['map_sfixed32_sfixed32'] instanceof collections.Map)) return 'map_test_pb3.map_sfixed32_sfixed32: collections.Map expected';
+      if (!(plainObject['map_sfixed32_sfixed32'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_sfixed32_sfixed32: collections.Map expected';
+      }
       try {
         plainObject['map_sfixed32_sfixed32'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number') throw new Error('map_test_pb3.map_sfixed32_sfixed32: map key number expected');
-          if (typeof value !== 'number') throw new Error('map_test_pb3.map_sfixed32_sfixed32: map value number expected');
+          if (typeof key !== 'number') {
+            throw new Error('map_test_pb3.map_sfixed32_sfixed32: map key number expected');
+          }
+          if (typeof value !== 'number') {
+            throw new Error('map_test_pb3.map_sfixed32_sfixed32: map value number expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_sfixed64_sfixed64'] !== undefined) {
-      if (!(plainObject['map_sfixed64_sfixed64'] instanceof collections.Map)) return 'map_test_pb3.map_sfixed64_sfixed64: collections.Map expected';
+      if (!(plainObject['map_sfixed64_sfixed64'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_sfixed64_sfixed64: collections.Map expected';
+      }
       try {
         plainObject['map_sfixed64_sfixed64'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'number' && typeof key !== 'bigint') throw new Error('map_test_pb3.map_sfixed64_sfixed64: map key number or bigint expected');
-          if (typeof plainObject['map_sfixed64_sfixed64'] !== 'number' && typeof plainObject['map_sfixed64_sfixed64'] !== 'bigint') throw new Error('map_test_pb3.map_sfixed64_sfixed64: map value number or bigint expected');
+          if (typeof key !== 'number' && typeof key !== 'bigint') {
+            throw new Error('map_test_pb3.map_sfixed64_sfixed64: map key number or bigint expected');
+          }
+          if (typeof plainObject['map_sfixed64_sfixed64'] !== 'number' &&
+            typeof plainObject['map_sfixed64_sfixed64'] !== 'bigint') {
+            throw new Error('map_test_pb3.map_sfixed64_sfixed64: map value number or bigint expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_bool_bool'] !== undefined) {
-      if (!(plainObject['map_bool_bool'] instanceof collections.Map)) return 'map_test_pb3.map_bool_bool: collections.Map expected';
+      if (!(plainObject['map_bool_bool'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_bool_bool: collections.Map expected';
+      }
       try {
         plainObject['map_bool_bool'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'boolean') throw new Error('map_test_pb3.map_bool_bool: map key boolean expected');
-          if (typeof value !== 'boolean') throw new Error('map_test_pb3.map_bool_bool: map value boolean expected');
+          if (typeof key !== 'boolean') {
+            throw new Error('map_test_pb3.map_bool_bool: map key boolean expected');
+          }
+          if (typeof value !== 'boolean') {
+            throw new Error('map_test_pb3.map_bool_bool: map value boolean expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_string_string'] !== undefined) {
-      if (!(plainObject['map_string_string'] instanceof collections.Map)) return 'map_test_pb3.map_string_string: collections.Map expected';
+      if (!(plainObject['map_string_string'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_string_string: collections.Map expected';
+      }
       try {
         plainObject['map_string_string'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_string: map key string expected');
-          if (typeof value !== 'string') throw new Error('map_test_pb3.map_string_string: map value string expected');
+          if (typeof key !== 'string') {
+            throw new Error('map_test_pb3.map_string_string: map key string expected');
+          }
+          if (typeof value !== 'string') {
+            throw new Error('map_test_pb3.map_string_string: map value string expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_string_float'] !== undefined) {
-      if (!(plainObject['map_string_float'] instanceof collections.Map)) return 'map_test_pb3.map_string_float: collections.Map expected';
+      if (!(plainObject['map_string_float'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_string_float: collections.Map expected';
+      }
       try {
         plainObject['map_string_float'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_float: map key string expected');
-          if (typeof value !== 'number') throw new Error('map_test_pb3.map_string_float: map value number expected');
+          if (typeof key !== 'string') {
+            throw new Error('map_test_pb3.map_string_float: map key string expected');
+          }
+          if (typeof value !== 'number') {
+            throw new Error('map_test_pb3.map_string_float: map value number expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_string_double'] !== undefined) {
-      if (!(plainObject['map_string_double'] instanceof collections.Map)) return 'map_test_pb3.map_string_double: collections.Map expected';
+      if (!(plainObject['map_string_double'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_string_double: collections.Map expected';
+      }
       try {
         plainObject['map_string_double'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_double: map key string expected');
-          if (typeof value !== 'number') throw new Error('map_test_pb3.map_string_double: map value number expected');
+          if (typeof key !== 'string') {
+            throw new Error('map_test_pb3.map_string_double: map key string expected');
+          }
+          if (typeof value !== 'number') {
+            throw new Error('map_test_pb3.map_string_double: map value number expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_string_bytes'] !== undefined) {
-      if (!(plainObject['map_string_bytes'] instanceof collections.Map)) return 'map_test_pb3.map_string_bytes: collections.Map expected';
+      if (!(plainObject['map_string_bytes'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_string_bytes: collections.Map expected';
+      }
       try {
         plainObject['map_string_bytes'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_bytes: map key string expected');
-          if (!(value instanceof collections.Uint8Array)) throw new Error('map_test_pb3.map_string_bytes: map value collections.Uint8Array expected');
+          if (typeof key !== 'string') {
+            throw new Error('map_test_pb3.map_string_bytes: map key string expected');
+          }
+          if (!(value instanceof collections.Uint8Array)) {
+            throw new Error('map_test_pb3.map_string_bytes: map value collections.Uint8Array expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_string_enum'] !== undefined) {
-      if (!(plainObject['map_string_enum'] instanceof collections.Map)) return 'map_test_pb3.map_string_enum: collections.Map expected';
+      if (!(plainObject['map_string_enum'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_string_enum: collections.Map expected';
+      }
       try {
         plainObject['map_string_enum'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_enum: map key string expected');
-          if (value !== 0 && value !== 1 && value !== 2) throw new Error('map_test_pb3.map_string_enum: map value valid enum code expected');
+          if (typeof key !== 'string') {
+            throw new Error('map_test_pb3.map_string_enum: map key string expected');
+          }
+          if (value !== 0 && value !== 1 && value !== 2) {
+            throw new Error('map_test_pb3.map_string_enum: map value valid enum code expected');
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     if (plainObject['map_string_message'] !== undefined) {
-      if (!(plainObject['map_string_message'] instanceof collections.Map)) return 'map_test_pb3.map_string_message: collections.Map expected';
+      if (!(plainObject['map_string_message'] instanceof collections.Map)) {
+        return 'map_test_pb3.map_string_message: collections.Map expected';
+      }
       try {
         plainObject['map_string_message'].forEach((value: ESObject, key: ESObject) => {
-          if (typeof key !== 'string') throw new Error('map_test_pb3.map_string_message: map key string expected');
-          if (typeof value !== 'object') throw new Error('map_test_pb3.map_string_message: map value object expected');
+          if (typeof key !== 'string') {
+            throw new Error('map_test_pb3.map_string_message: map key string expected');
+          }
+          if (typeof value !== 'object') {
+            throw new Error('map_test_pb3.map_string_message: map value object expected');
+          }
           const err = map_test_pb3_inner.verify(value);
-          if (err) throw new Error('map_test_pb3' + '.' + err);
+          if (err) {
+            throw new Error('map_test_pb3' + '.' + err);
+          }
         });
-      } catch (error) { return error.message; }
+      } catch (error) {
+        return error.message;
+      }
     }
     return null;
   }
@@ -727,10 +1002,9 @@ export class map_test_pb3 implements Imap_test_pb3 {
    */
   public static getTypeUrl(typeUrlPrefix?: string): string {
     if (typeUrlPrefix === undefined) {
-      typeUrlPrefix = "type.googleapis.com";
+      typeUrlPrefix = 'type.googleapis.com';
     }
-    return typeUrlPrefix + "/map_test_pb3";
+    return typeUrlPrefix + '/map_test_pb3';
   }
-
 }
 

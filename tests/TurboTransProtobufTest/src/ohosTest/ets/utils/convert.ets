@@ -15,6 +15,7 @@
 
 import util from '@ohos.util';
 import { common } from '@kit.AbilityKit';
+import { collections } from '@kit.ArkTS';
 
 export function Uint8ArrayToString(uint8Array: Uint8Array): string {
   let textDecoderOptions: util.TextDecoderOptions = {
@@ -30,4 +31,23 @@ export function Uint8ArrayToString(uint8Array: Uint8Array): string {
 
 export function loadData(context: common.UIAbilityContext, fileName: string): ArrayBuffer {
   return context.resourceManager.getRawFileContentSync(fileName).buffer;
+}
+
+export function collectionsArraybufferToArraybuffer(sendableArraybuffer: collections.ArrayBuffer): ArrayBuffer {
+  const collectionsUint8Array = new collections.Uint8Array(sendableArraybuffer);
+  const uint8Array = new Uint8Array(sendableArraybuffer.byteLength);
+  for (let index = 0; index < sendableArraybuffer.byteLength; index++) {
+    uint8Array[index] = collectionsUint8Array[index];
+  }
+  return uint8Array.buffer;
+}
+
+
+export function arraybufferToCollectionsArraybuffer(arrayBuffer: ArrayBuffer): collections.ArrayBuffer {
+  const uint8Array = new Uint8Array(arrayBuffer);
+  const collectionsUint8Array = new collections.Uint8Array(arrayBuffer.byteLength);
+  for (let index = 0; index < arrayBuffer.byteLength; index++) {
+    collectionsUint8Array[index] = uint8Array[index];
+  }
+  return collectionsUint8Array.buffer;
 }

@@ -1,3 +1,5 @@
+import { collections } from "@kit.ArkTS";
+
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,6 +18,6 @@ export const addFileDescriptor: (desc: string) => boolean;
 
 export const encode: (object: Object, messageName: string) => ArrayBuffer | undefined;
 
-export const decode: (bin: ArrayBuffer, messageName: string) => Object | undefined;
+export const decode: (bin: ArrayBuffer | collections.ArrayBuffer, messageName: string) => Object | undefined;
 
 export const addFileOption: (options: Array<ESObject>) => boolean;

@@ -17,11 +17,12 @@ import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from
 import { defaultPatternAndSendable_simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
 import { collections, taskpool, util } from '@kit.ArkTS';
+import { getDecimalString, validateUint8Array } from '../../utils/Compare';
 
 const arkts_simple_test_pb2 = defaultPatternAndSendable_simple_test_pb2.simple_test_pb2;
 const pbjs_simple_test_pb2 = pbjs.simple_test_pb2;
 
-function getHexString(data: Uint8Array): string {
+function getHexString(data: Uint8Array | collections.Uint8Array): string {
   let hexOutput = '';
   for (let i = 0; i < data.length; i++) {
     hexOutput += data[i].toString(16).padStart(2, '0') + ' ';
@@ -32,18 +33,10 @@ function getHexString(data: Uint8Array): string {
   return hexOutput;
 }
 
-function getDecimalString(data: Uint8Array): string {
-  return "" + Array.from(data).join;
-}
-
-function validateUint8Array(data: Uint8Array): number {
-  const checksum = data.reduce((sum, byte) => sum + byte, 0);
-  return checksum;
-}
 
 @Concurrent
- function getHash(obj:ESObject):number{
-  return util.getHash(obj)
+function getHash(obj: ESObject): number {
+  return util.getHash(obj);
 }
 
 export default function SimpleTestPb2Sendable() {
@@ -142,11 +135,11 @@ export default function SimpleTestPb2Sendable() {
       let deserializedSimple = new arkts_simple_test_pb2();
 
       try {
-        const object = arkts_simple_test_pb2.decode(fileData.buffer as ArrayBuffer) ;
+        const object = arkts_simple_test_pb2.decode(fileData.buffer as ArrayBuffer);
         if (object !== undefined) {
           deserializedSimple = object;
           const val = util.getHash(object);
-          const hash = await taskpool.execute(getHash,deserializedSimple) as number;
+          const hash = await taskpool.execute(getHash, deserializedSimple) as number;
           expect(val).assertEqual(hash);
         } else {
           throw Error("Error: simple decode return undefined");
@@ -154,7 +147,7 @@ export default function SimpleTestPb2Sendable() {
         console.log('Protobuf 反序列化成功');
       } catch (error) {
         console.error('Protobuf 反序列化失败:', error);
-        expect(true).assertEqual(false);//
+        expect(true).assertEqual(false); //
       }
 
       // 步骤4：比较反序列化结果与预期值
@@ -516,7 +509,7 @@ export default function SimpleTestPb2Sendable() {
 
       console.log('测试数据创建完成');
 
-      let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
+      let arktsSerializedData: ArrayBuffer | undefined;
       try {
         const data = arkts_simple_test_pb2.encode(arktsSimple);
         if (data !== undefined) {
@@ -528,6 +521,11 @@ export default function SimpleTestPb2Sendable() {
       } catch (error) {
         console.error('序列化失败:', error);
         expect(true).assertEqual(false);
+      }
+
+      if (!arktsSerializedData) {
+        expect(true).assertEqual(false);
+        return;
       }
 
       // 比较16进制

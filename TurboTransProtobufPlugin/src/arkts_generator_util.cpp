@@ -555,13 +555,13 @@ std::string GetEnumValuesCondition(const FieldDescriptor* field, std::string par
 
 void AddCollectionsAndLangImports(PbFileNode* root, const FileDescriptor* file)
 {
-    bool needCollections = NeedsCollections(file);
-    if (needCollections && g_options.sendable) {
-        root->AddImport(StringViewToString(ARKTS_MODULE_COLLECTIONS) + ", " + StringViewToString(ARKTS_MODULE_LANG),
+       root->AddImport(StringViewToString(ARKTS_MODULE_COLLECTIONS),
                         "@kit.ArkTS");
-    } else if (g_options.sendable) {
-        root->AddImport(StringViewToString(ARKTS_MODULE_LANG), "@kit.ArkTS");
-    }
+      if (g_options.sendable) {
+        root->AddImport( StringViewToString(ARKTS_MODULE_LANG),
+                        "@kit.ArkTS");
+      }
+     
 }
 
 void AddAnyImports(PbFileNode* root)

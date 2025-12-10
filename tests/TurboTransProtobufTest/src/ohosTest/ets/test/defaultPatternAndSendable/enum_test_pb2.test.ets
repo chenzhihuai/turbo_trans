@@ -16,33 +16,14 @@
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { defaultPatternAndSendable_enum_test_pb2 } from '@hadss/turbotransprotobufcommon';
 import { pbjs } from '@hadss/turbotransprotobufcommon';
-import { taskpool, util } from '@kit.ArkTS';
+import { collections, taskpool, util } from '@kit.ArkTS';
+import { getHexString, validateUint8Array } from '../../utils/Compare';
 
 const arkts_enum_test_pb2 = defaultPatternAndSendable_enum_test_pb2.enum_test_pb2;
 const ENUM_TEST_PB2_ACTIVE = defaultPatternAndSendable_enum_test_pb2.enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 const pbjs_enum_test_pb2 = pbjs.enum_test_pb2;
 const pbjs_enum_test_pb2_enum = pbjs.enum_test_pb2_enum;
 
-function getHexString(data: Uint8Array): string {
-  let hexOutput = '';
-
-  for (let i = 0; i < data.length; i++) {
-    hexOutput += data[i].toString(16).padStart(2, '0') + ' ';
-    if ((i + 1) % 16 === 0) {
-      hexOutput += '\n';
-    }
-  }
-  return hexOutput;
-}
-
-function getDecimalString(data: Uint8Array): string {
-  return "" + Array.from(data).join;
-}
-
-function validateUint8Array(data: Uint8Array): number {
-  const checksum = data.reduce((sum, byte) => sum + byte, 0);
-  return checksum;
-}
 
 @Concurrent
 function getHash(obj: ESObject): number {
@@ -55,24 +36,24 @@ export default function EnumTestPb2Sendable() {
     beforeAll(() => {
       // Presets an action, which is performed only once before all test cases of the test suite start.
       // This API supports only one parameter: preset action function.
-    })
+    });
     beforeEach(() => {
       // Presets an action, which is performed before each unit test case starts.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: preset action function.
-    })
+    });
     afterEach(() => {
       // Presets a clear action, which is performed after each unit test case ends.
       // The number of execution times is the same as the number of test cases defined by it.
       // This API supports only one parameter: clear action function.
-    })
+    });
     afterAll(() => {
       // Presets a clear action, which is performed after all test cases of the test suite end.
       // This API supports only one parameter: clear action function.
-    })
+    });
 
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
-    it('EnumPb2ReadBinaryAndDeserializeTest', 0, async() => {
+    it('EnumPb2ReadBinaryAndDeserializeTest', 0, async () => {
 
       // 步骤1：pbjs序列化二进制
       let expectedEnum = new pbjs_enum_test_pb2();
@@ -85,7 +66,7 @@ export default function EnumTestPb2Sendable() {
 
       try {
         const object = arkts_enum_test_pb2.decode(fileData.buffer as ArrayBuffer);
-        if(object !== undefined){
+        if (object !== undefined) {
           deserializedEnum = object;
           const val = util.getHash(object);
           const hash = await taskpool.execute(getHash, deserializedEnum) as number;
@@ -105,7 +86,7 @@ export default function EnumTestPb2Sendable() {
       expect(deserializedEnum.required_integer_enum).assertEqual(expectedEnum.requiredIntegerEnum);
 
       console.log('所有字段比较通过！反序列化数据与原数据一致');
-    })
+    });
 
     // 功能2：根据给定数据进行序列化到二进制文件
     it('EnumPb2SerializeToBinaryTest', 0, () => {
@@ -131,10 +112,10 @@ export default function EnumTestPb2Sendable() {
 
       console.log('测试数据创建完成');
 
-      let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
+      let arktsSerializedData: ArrayBuffer | undefined;
       try {
         const data = arkts_enum_test_pb2.encode(arktsEnum);
-        if(data !== undefined){
+        if (data !== undefined) {
           arktsSerializedData = data;
         } else {
           throw Error("Error: enum encode return undefined");
@@ -145,11 +126,14 @@ export default function EnumTestPb2Sendable() {
         expect(true).assertEqual(false);
       }
 
+      if (!arktsSerializedData) {
+        expect(true).assertEqual(false);
+        return;
+      }
+
       // 比较16进制
       expect(getHexString(new Uint8Array(pbjsSerializedData))).assertEqual(getHexString(new Uint8Array(arktsSerializedData)));
 
-      // 比较10进制
-      expect(getDecimalString(new Uint8Array(pbjsSerializedData))).assertEqual(getDecimalString(new Uint8Array(arktsSerializedData)));
 
       // 比较校验和
       expect(validateUint8Array(new Uint8Array(pbjsSerializedData))).assertEqual(validateUint8Array(new Uint8Array(arktsSerializedData)));
