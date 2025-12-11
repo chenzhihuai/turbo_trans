@@ -125,7 +125,11 @@ napi_value JsonNode::New(napi_env env, napi_callback_info info)
     }
 
     // 通过napi_wrap_sendable将ArkTS对象jsThis与C++对象obj绑定
-    napi_status status = napi_wrap_sendable(env, jsThis, reinterpret_cast<void *>(obj), JsonNode::Destructor, nullptr);
+    // 同样大小不同形式的json数据，yyjson内部分配的内存大小不一致，且此时暂未开始解析，无法获取yyjson实际长度。因此设定预设大小为1.2倍。
+    constexpr double_t kSendableSizeFactor = 1.2;
+    size_t bingingSize = static_cast<size_t>(kSendableSizeFactor * obj->array_buffer_length_ + YYJSON_PADDING_SIZE);
+    napi_status status = napi_wrap_sendable_with_size(env, jsThis, reinterpret_cast<void *>(obj), JsonNode::Destructor,
+                                                      nullptr, bingingSize);
     if (status != napi_ok) {
         OH_LOG_WARN(LOG_APP,
                     "Failed to bind native object to js object"
@@ -142,14 +146,15 @@ napi_value JsonNode::New(napi_env env, napi_callback_info info)
 
 napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info)
 {
-    OH_LOG_DEBUG(LOG_APP, "Decode json str start.");
-
     napi_value jsThis;
     napi_get_cb_info(env, info, nullptr, nullptr, &jsThis, nullptr);
 
     JsonNode *obj;
     napi_unwrap_sendable(env, jsThis, reinterpret_cast<void **>(&obj));
-    if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
+    if (obj->root_) {
+        OH_LOG_WARN(LOG_APP, "JSON has already been parsed, skip duplicate parsing.");
+        return nullptr;
+    } else if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
         OH_LOG_WARN(LOG_APP, "Decode json str, array buffer data is null");
         JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Array buffer data is null");
         return nullptr;
@@ -177,10 +182,9 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
 
     OH_LOG_DEBUG(LOG_APP, "ByteLength:%{public}zu, read length:%{public}zu, count:%{public}d",
                  obj->array_buffer_length_, read_so_far, count);
-
-    napi_value result = nullptr;
     if (doc != nullptr) {
         obj->root_ = yyjson_doc_get_root(doc);
+        obj->doc_ = doc;
         OH_LOG_DEBUG(LOG_APP, "Decode json str, yyjson doc get root end.");
     } else {
         OH_LOG_WARN(LOG_APP, "Decode json str, read error:%{public}s, code:%{public}u at byte position:%{public}lu",
@@ -188,9 +192,6 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
         json_error::JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, obj->array_buffer_data_,
                                     obj->array_buffer_length_, err);
     }
-    obj->doc_ = doc;
-
-    OH_LOG_DEBUG(LOG_APP, "Decode json str end.");
     return nullptr;
 }
 
@@ -201,14 +202,21 @@ napi_value JsonNode::DecodeFromArrayBufferAsync(napi_env env, napi_callback_info
 
     JsonNode *obj;
     napi_unwrap_sendable(env, jsThis, reinterpret_cast<void **>(&obj));
-    if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
+    
+    napi_deferred deferred;
+    napi_value promise;
+    HANDLE_NAPI_ERROR(env, napi_create_promise(env, &deferred, &promise));
+    if (obj->root_) {
+        OH_LOG_WARN(LOG_APP, "JSON has already been parsed, skip duplicate parsing.");
+        napi_value undefinedValue;
+        napi_get_undefined(env, &undefinedValue);
+        napi_resolve_deferred(env, deferred, undefinedValue);
+        return promise;
+    } else if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
         OH_LOG_WARN(LOG_APP, "Decode json str, array buffer data is null");
         JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Array buffer data is null");
         return nullptr;
     }
-    napi_deferred deferred;
-    napi_value promise;
-    HANDLE_NAPI_ERROR(env, napi_create_promise(env, &deferred, &promise));
     
     napi_value resource_name;
     HANDLE_NAPI_ERROR(env, napi_create_string_utf8(env, "ParseIncAsync", NAPI_AUTO_LENGTH, &resource_name));
