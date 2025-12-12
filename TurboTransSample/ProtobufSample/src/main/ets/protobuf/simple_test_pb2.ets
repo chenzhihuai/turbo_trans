@@ -9,52 +9,50 @@
  *  It contains internal initialization logic used by the ArkTS runtime.
  *  Do NOT modify this part manually.
 
- * @internal
+ *  @internal
  */
 
 import { collections } from '@kit.ArkTS';
 import { lang } from '@kit.ArkTS';
 import { addFileDescriptor, addFileOption, encode, decode, addMapData } from '@hadss/turbo-trans-protobuf';
 import { GeneratorOption, MessageOption } from './OptionInfo';
-
-type ISendable = lang.ISendable;
+type ISendable = lang.ISendable
 
 let addFileDescriptorSuccess: boolean = false;
-let DESC_BASE64: string =
-  'CoAPChVzaW1wbGVfdGVzdF9wYjIucHJvdG8ixg4KD3NpbXBsZV90ZXN0X3BiMhIlCg5zaW5ndWxhcl9pbnQzMhgBIAIoBVINc2lu' +
-    'Z3VsYXJJbnQzMhIlCg5vcHRpb25hbF9pbnQzMhgCIAEoBVINb3B0aW9uYWxJbnQzMhIlCg5yZXBlYXRlZF9pbnQzMhgDIAMoBVIN' +
-    'cmVwZWF0ZWRJbnQzMhIlCg5zaW5ndWxhcl9pbnQ2NBgEIAIoA1INc2luZ3VsYXJJbnQ2NBIlCg5vcHRpb25hbF9pbnQ2NBgFIAEo' +
-    'A1INb3B0aW9uYWxJbnQ2NBIlCg5yZXBlYXRlZF9pbnQ2NBgGIAMoA1INcmVwZWF0ZWRJbnQ2NBInCg9zaW5ndWxhcl91aW50MzIY' +
-    'ByACKA1SDnNpbmd1bGFyVWludDMyEicKD29wdGlvbmFsX3VpbnQzMhgIIAEoDVIOb3B0aW9uYWxVaW50MzISJwoPcmVwZWF0ZWRf' +
-    'dWludDMyGAkgAygNUg5yZXBlYXRlZFVpbnQzMhInCg9zaW5ndWxhcl91aW50NjQYCiACKARSDnNpbmd1bGFyVWludDY0EicKD29w' +
-    'dGlvbmFsX3VpbnQ2NBgLIAEoBFIOb3B0aW9uYWxVaW50NjQSJwoPcmVwZWF0ZWRfdWludDY0GAwgAygEUg5yZXBlYXRlZFVpbnQ2' +
-    'NBInCg9zaW5ndWxhcl9zaW50MzIYDSACKBFSDnNpbmd1bGFyU2ludDMyEicKD29wdGlvbmFsX3NpbnQzMhgOIAEoEVIOb3B0aW9u' +
-    'YWxTaW50MzISJwoPcmVwZWF0ZWRfc2ludDMyGA8gAygRUg5yZXBlYXRlZFNpbnQzMhInCg9zaW5ndWxhcl9zaW50NjQYECACKBJS' +
-    'DnNpbmd1bGFyU2ludDY0EicKD29wdGlvbmFsX3NpbnQ2NBgRIAEoElIOb3B0aW9uYWxTaW50NjQSJwoPcmVwZWF0ZWRfc2ludDY0' +
-    'GBIgAygSUg5yZXBlYXRlZFNpbnQ2NBIpChBzaW5ndWxhcl9maXhlZDMyGBMgAigHUg9zaW5ndWxhckZpeGVkMzISKQoQb3B0aW9u' +
-    'YWxfZml4ZWQzMhgUIAEoB1IPb3B0aW9uYWxGaXhlZDMyEikKEHJlcGVhdGVkX2ZpeGVkMzIYFSADKAdSD3JlcGVhdGVkRml4ZWQz' +
-    'MhIpChBzaW5ndWxhcl9maXhlZDY0GBYgAigGUg9zaW5ndWxhckZpeGVkNjQSKQoQb3B0aW9uYWxfZml4ZWQ2NBgXIAEoBlIPb3B0' +
-    'aW9uYWxGaXhlZDY0EikKEHJlcGVhdGVkX2ZpeGVkNjQYGCADKAZSD3JlcGVhdGVkRml4ZWQ2NBIrChFzaW5ndWxhcl9zZml4ZWQz' +
-    'MhgZIAIoD1IQc2luZ3VsYXJTZml4ZWQzMhIrChFvcHRpb25hbF9zZml4ZWQzMhgaIAEoD1IQb3B0aW9uYWxTZml4ZWQzMhIrChFy' +
-    'ZXBlYXRlZF9zZml4ZWQzMhgbIAMoD1IQcmVwZWF0ZWRTZml4ZWQzMhIrChFzaW5ndWxhcl9zZml4ZWQ2NBgcIAIoEFIQc2luZ3Vs' +
-    'YXJTZml4ZWQ2NBIrChFvcHRpb25hbF9zZml4ZWQ2NBgdIAEoEFIQb3B0aW9uYWxTZml4ZWQ2NBIrChFyZXBlYXRlZF9zZml4ZWQ2' +
-    'NBgeIAMoEFIQcmVwZWF0ZWRTZml4ZWQ2NBIlCg5zaW5ndWxhcl9mbG9hdBgfIAIoAlINc2luZ3VsYXJGbG9hdBIlCg5vcHRpb25h' +
-    'bF9mbG9hdBggIAEoAlINb3B0aW9uYWxGbG9hdBIlCg5yZXBlYXRlZF9mbG9hdBghIAMoAlINcmVwZWF0ZWRGbG9hdBInCg9zaW5n' +
-    'dWxhcl9kb3VibGUYIiACKAFSDnNpbmd1bGFyRG91YmxlEicKD29wdGlvbmFsX2RvdWJsZRgjIAEoAVIOb3B0aW9uYWxEb3VibGUS' +
-    'JwoPcmVwZWF0ZWRfZG91YmxlGCQgAygBUg5yZXBlYXRlZERvdWJsZRIjCg1zaW5ndWxhcl9ib29sGCUgAigIUgxzaW5ndWxhckJv' +
-    'b2wSIwoNb3B0aW9uYWxfYm9vbBgmIAEoCFIMb3B0aW9uYWxCb29sEiMKDXJlcGVhdGVkX2Jvb2wYJyADKAhSDHJlcGVhdGVkQm9v' +
-    'bBInCg9zaW5ndWxhcl9zdHJpbmcYKCACKAlSDnNpbmd1bGFyU3RyaW5nEicKD29wdGlvbmFsX3N0cmluZxgpIAEoCVIOb3B0aW9u' +
-    'YWxTdHJpbmcSJwoPcmVwZWF0ZWRfc3RyaW5nGCogAygJUg5yZXBlYXRlZFN0cmluZxIlCg5zaW5ndWxhcl9ieXRlcxgrIAIoDFIN' +
-    'c2luZ3VsYXJCeXRlcxIlCg5vcHRpb25hbF9ieXRlcxgsIAEoDFINb3B0aW9uYWxCeXRlcxIlCg5yZXBlYXRlZF9ieXRlcxgtIAMo' +
-    'DFINcmVwZWF0ZWRCeXRlc0IeChxjb20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVm';
+let DESC_BASE64: string = 
+        'CoAPChVzaW1wbGVfdGVzdF9wYjIucHJvdG8ixg4KD3NpbXBsZV90ZXN0X3BiMhIlCg5zaW5ndWxhcl9pbnQzMhgBIAIoBVINc2lu' +
+        'Z3VsYXJJbnQzMhIlCg5vcHRpb25hbF9pbnQzMhgCIAEoBVINb3B0aW9uYWxJbnQzMhIlCg5yZXBlYXRlZF9pbnQzMhgDIAMoBVIN' +
+        'cmVwZWF0ZWRJbnQzMhIlCg5zaW5ndWxhcl9pbnQ2NBgEIAIoA1INc2luZ3VsYXJJbnQ2NBIlCg5vcHRpb25hbF9pbnQ2NBgFIAEo' +
+        'A1INb3B0aW9uYWxJbnQ2NBIlCg5yZXBlYXRlZF9pbnQ2NBgGIAMoA1INcmVwZWF0ZWRJbnQ2NBInCg9zaW5ndWxhcl91aW50MzIY' +
+        'ByACKA1SDnNpbmd1bGFyVWludDMyEicKD29wdGlvbmFsX3VpbnQzMhgIIAEoDVIOb3B0aW9uYWxVaW50MzISJwoPcmVwZWF0ZWRf' +
+        'dWludDMyGAkgAygNUg5yZXBlYXRlZFVpbnQzMhInCg9zaW5ndWxhcl91aW50NjQYCiACKARSDnNpbmd1bGFyVWludDY0EicKD29w' +
+        'dGlvbmFsX3VpbnQ2NBgLIAEoBFIOb3B0aW9uYWxVaW50NjQSJwoPcmVwZWF0ZWRfdWludDY0GAwgAygEUg5yZXBlYXRlZFVpbnQ2' +
+        'NBInCg9zaW5ndWxhcl9zaW50MzIYDSACKBFSDnNpbmd1bGFyU2ludDMyEicKD29wdGlvbmFsX3NpbnQzMhgOIAEoEVIOb3B0aW9u' +
+        'YWxTaW50MzISJwoPcmVwZWF0ZWRfc2ludDMyGA8gAygRUg5yZXBlYXRlZFNpbnQzMhInCg9zaW5ndWxhcl9zaW50NjQYECACKBJS' +
+        'DnNpbmd1bGFyU2ludDY0EicKD29wdGlvbmFsX3NpbnQ2NBgRIAEoElIOb3B0aW9uYWxTaW50NjQSJwoPcmVwZWF0ZWRfc2ludDY0' +
+        'GBIgAygSUg5yZXBlYXRlZFNpbnQ2NBIpChBzaW5ndWxhcl9maXhlZDMyGBMgAigHUg9zaW5ndWxhckZpeGVkMzISKQoQb3B0aW9u' +
+        'YWxfZml4ZWQzMhgUIAEoB1IPb3B0aW9uYWxGaXhlZDMyEikKEHJlcGVhdGVkX2ZpeGVkMzIYFSADKAdSD3JlcGVhdGVkRml4ZWQz' +
+        'MhIpChBzaW5ndWxhcl9maXhlZDY0GBYgAigGUg9zaW5ndWxhckZpeGVkNjQSKQoQb3B0aW9uYWxfZml4ZWQ2NBgXIAEoBlIPb3B0' +
+        'aW9uYWxGaXhlZDY0EikKEHJlcGVhdGVkX2ZpeGVkNjQYGCADKAZSD3JlcGVhdGVkRml4ZWQ2NBIrChFzaW5ndWxhcl9zZml4ZWQz' +
+        'MhgZIAIoD1IQc2luZ3VsYXJTZml4ZWQzMhIrChFvcHRpb25hbF9zZml4ZWQzMhgaIAEoD1IQb3B0aW9uYWxTZml4ZWQzMhIrChFy' +
+        'ZXBlYXRlZF9zZml4ZWQzMhgbIAMoD1IQcmVwZWF0ZWRTZml4ZWQzMhIrChFzaW5ndWxhcl9zZml4ZWQ2NBgcIAIoEFIQc2luZ3Vs' +
+        'YXJTZml4ZWQ2NBIrChFvcHRpb25hbF9zZml4ZWQ2NBgdIAEoEFIQb3B0aW9uYWxTZml4ZWQ2NBIrChFyZXBlYXRlZF9zZml4ZWQ2' +
+        'NBgeIAMoEFIQcmVwZWF0ZWRTZml4ZWQ2NBIlCg5zaW5ndWxhcl9mbG9hdBgfIAIoAlINc2luZ3VsYXJGbG9hdBIlCg5vcHRpb25h' +
+        'bF9mbG9hdBggIAEoAlINb3B0aW9uYWxGbG9hdBIlCg5yZXBlYXRlZF9mbG9hdBghIAMoAlINcmVwZWF0ZWRGbG9hdBInCg9zaW5n' +
+        'dWxhcl9kb3VibGUYIiACKAFSDnNpbmd1bGFyRG91YmxlEicKD29wdGlvbmFsX2RvdWJsZRgjIAEoAVIOb3B0aW9uYWxEb3VibGUS' +
+        'JwoPcmVwZWF0ZWRfZG91YmxlGCQgAygBUg5yZXBlYXRlZERvdWJsZRIjCg1zaW5ndWxhcl9ib29sGCUgAigIUgxzaW5ndWxhckJv' +
+        'b2wSIwoNb3B0aW9uYWxfYm9vbBgmIAEoCFIMb3B0aW9uYWxCb29sEiMKDXJlcGVhdGVkX2Jvb2wYJyADKAhSDHJlcGVhdGVkQm9v' +
+        'bBInCg9zaW5ndWxhcl9zdHJpbmcYKCACKAlSDnNpbmd1bGFyU3RyaW5nEicKD29wdGlvbmFsX3N0cmluZxgpIAEoCVIOb3B0aW9u' +
+        'YWxTdHJpbmcSJwoPcmVwZWF0ZWRfc3RyaW5nGCogAygJUg5yZXBlYXRlZFN0cmluZxIlCg5zaW5ndWxhcl9ieXRlcxgrIAIoDFIN' +
+        'c2luZ3VsYXJCeXRlcxIlCg5vcHRpb25hbF9ieXRlcxgsIAEoDFINb3B0aW9uYWxCeXRlcxIlCg5yZXBlYXRlZF9ieXRlcxgtIAMo' +
+        'DFINcmVwZWF0ZWRCeXRlc0IeChxjb20uaGFkc3MudHVyYm9UcmFuc1Byb3RvYnVm';
 if (!addFileDescriptorSuccess) {
   addFileDescriptorSuccess = addFileDescriptor(DESC_BASE64);
 }
 
 let bSimpleTestPb2OptionFlag: boolean = false;
-
 export function addSimpleTestPb2Option() {
-  if (bSimpleTestPb2OptionFlag) {
+  if(bSimpleTestPb2OptionFlag) {
     return;
   }
 
@@ -69,24 +67,8 @@ export function addSimpleTestPb2Option() {
     },
     new GeneratorOption(
       true,
-      ['singular_int32', 'optional_int32', 'repeated_int32', 'singular_int64', 'optional_int64', 'repeated_int64',
-        'singular_uint32', 'optional_uint32', 'repeated_uint32', 'singular_uint64', 'optional_uint64',
-        'repeated_uint64', 'singular_sint32', 'optional_sint32', 'repeated_sint32', 'singular_sint64',
-        'optional_sint64', 'repeated_sint64', 'singular_fixed32', 'optional_fixed32', 'repeated_fixed32',
-        'singular_fixed64', 'optional_fixed64', 'repeated_fixed64', 'singular_sfixed32', 'optional_sfixed32',
-        'repeated_sfixed32', 'singular_sfixed64', 'optional_sfixed64', 'repeated_sfixed64', 'singular_float',
-        'optional_float', 'repeated_float', 'singular_double', 'optional_double', 'repeated_double', 'singular_bool',
-        'optional_bool', 'repeated_bool', 'singular_string', 'optional_string', 'repeated_string', 'singular_bytes',
-        'optional_bytes', 'repeated_bytes'],
-      ['singular_int32', '_optional_int32', 'repeated_int32', 'singular_int64', '_optional_int64', 'repeated_int64',
-        'singular_uint32', '_optional_uint32', 'repeated_uint32', 'singular_uint64', '_optional_uint64',
-        'repeated_uint64', 'singular_sint32', '_optional_sint32', 'repeated_sint32', 'singular_sint64',
-        '_optional_sint64', 'repeated_sint64', 'singular_fixed32', '_optional_fixed32', 'repeated_fixed32',
-        'singular_fixed64', '_optional_fixed64', 'repeated_fixed64', 'singular_sfixed32', '_optional_sfixed32',
-        'repeated_sfixed32', 'singular_sfixed64', '_optional_sfixed64', 'repeated_sfixed64', 'singular_float',
-        '_optional_float', 'repeated_float', 'singular_double', '_optional_double', 'repeated_double', 'singular_bool',
-        '_optional_bool', 'repeated_bool', 'singular_string', '_optional_string', 'repeated_string', 'singular_bytes',
-        '_optional_bytes', 'repeated_bytes']
+      ['singular_int32', 'optional_int32', 'repeated_int32', 'singular_int64', 'optional_int64', 'repeated_int64', 'singular_uint32', 'optional_uint32', 'repeated_uint32', 'singular_uint64', 'optional_uint64', 'repeated_uint64', 'singular_sint32', 'optional_sint32', 'repeated_sint32', 'singular_sint64', 'optional_sint64', 'repeated_sint64', 'singular_fixed32', 'optional_fixed32', 'repeated_fixed32', 'singular_fixed64', 'optional_fixed64', 'repeated_fixed64', 'singular_sfixed32', 'optional_sfixed32', 'repeated_sfixed32', 'singular_sfixed64', 'optional_sfixed64', 'repeated_sfixed64', 'singular_float', 'optional_float', 'repeated_float', 'singular_double', 'optional_double', 'repeated_double', 'singular_bool', 'optional_bool', 'repeated_bool', 'singular_string', 'optional_string', 'repeated_string', 'singular_bytes', 'optional_bytes', 'repeated_bytes'],
+      ['singular_int32', '_optional_int32', 'repeated_int32', 'singular_int64', '_optional_int64', 'repeated_int64', 'singular_uint32', '_optional_uint32', 'repeated_uint32', 'singular_uint64', '_optional_uint64', 'repeated_uint64', 'singular_sint32', '_optional_sint32', 'repeated_sint32', 'singular_sint64', '_optional_sint64', 'repeated_sint64', 'singular_fixed32', '_optional_fixed32', 'repeated_fixed32', 'singular_fixed64', '_optional_fixed64', 'repeated_fixed64', 'singular_sfixed32', '_optional_sfixed32', 'repeated_sfixed32', 'singular_sfixed64', '_optional_sfixed64', 'repeated_sfixed64', 'singular_float', '_optional_float', 'repeated_float', 'singular_double', '_optional_double', 'repeated_double', 'singular_bool', '_optional_bool', 'repeated_bool', 'singular_string', '_optional_string', 'repeated_string', 'singular_bytes', '_optional_bytes', 'repeated_bytes']
     )
   );
   bSimpleTestPb2OptionFlag = addFileOption([option]);
@@ -96,136 +78,92 @@ export function addSimpleTestPb2Option() {
 export interface Isimple_test_pb2 extends ISendable {
   /** simple_test_pb2 singular_int32. */
   singular_int32: number;
-
   /** simple_test_pb2 optional_int32. */
   optional_int32?: number | undefined;
-
   /** simple_test_pb2 repeated_int32. */
   repeated_int32: collections.Array<number>;
-
   /** simple_test_pb2 singular_int64. */
   singular_int64: number | bigint;
-
   /** simple_test_pb2 optional_int64. */
   optional_int64?: number | bigint | undefined;
-
   /** simple_test_pb2 repeated_int64. */
   repeated_int64: collections.Array<number | bigint>;
-
   /** simple_test_pb2 singular_uint32. */
   singular_uint32: number;
-
   /** simple_test_pb2 optional_uint32. */
   optional_uint32?: number | undefined;
-
   /** simple_test_pb2 repeated_uint32. */
   repeated_uint32: collections.Array<number>;
-
   /** simple_test_pb2 singular_uint64. */
   singular_uint64: number | bigint;
-
   /** simple_test_pb2 optional_uint64. */
   optional_uint64?: number | bigint | undefined;
-
   /** simple_test_pb2 repeated_uint64. */
   repeated_uint64: collections.Array<number | bigint>;
-
   /** simple_test_pb2 singular_sint32. */
   singular_sint32: number;
-
   /** simple_test_pb2 optional_sint32. */
   optional_sint32?: number | undefined;
-
   /** simple_test_pb2 repeated_sint32. */
   repeated_sint32: collections.Array<number>;
-
   /** simple_test_pb2 singular_sint64. */
   singular_sint64: number | bigint;
-
   /** simple_test_pb2 optional_sint64. */
   optional_sint64?: number | bigint | undefined;
-
   /** simple_test_pb2 repeated_sint64. */
   repeated_sint64: collections.Array<number | bigint>;
-
   /** simple_test_pb2 singular_fixed32. */
   singular_fixed32: number;
-
   /** simple_test_pb2 optional_fixed32. */
   optional_fixed32?: number | undefined;
-
   /** simple_test_pb2 repeated_fixed32. */
   repeated_fixed32: collections.Array<number>;
-
   /** simple_test_pb2 singular_fixed64. */
   singular_fixed64: number | bigint;
-
   /** simple_test_pb2 optional_fixed64. */
   optional_fixed64?: number | bigint | undefined;
-
   /** simple_test_pb2 repeated_fixed64. */
   repeated_fixed64: collections.Array<number | bigint>;
-
   /** simple_test_pb2 singular_sfixed32. */
   singular_sfixed32: number;
-
   /** simple_test_pb2 optional_sfixed32. */
   optional_sfixed32?: number | undefined;
-
   /** simple_test_pb2 repeated_sfixed32. */
   repeated_sfixed32: collections.Array<number>;
-
   /** simple_test_pb2 singular_sfixed64. */
   singular_sfixed64: number | bigint;
-
   /** simple_test_pb2 optional_sfixed64. */
   optional_sfixed64?: number | bigint | undefined;
-
   /** simple_test_pb2 repeated_sfixed64. */
   repeated_sfixed64: collections.Array<number | bigint>;
-
   /** simple_test_pb2 singular_float. */
   singular_float: number;
-
   /** simple_test_pb2 optional_float. */
   optional_float?: number | undefined;
-
   /** simple_test_pb2 repeated_float. */
   repeated_float: collections.Array<number>;
-
   /** simple_test_pb2 singular_double. */
   singular_double: number;
-
   /** simple_test_pb2 optional_double. */
   optional_double?: number | undefined;
-
   /** simple_test_pb2 repeated_double. */
   repeated_double: collections.Array<number>;
-
   /** simple_test_pb2 singular_bool. */
   singular_bool: boolean;
-
   /** simple_test_pb2 optional_bool. */
   optional_bool?: boolean | undefined;
-
   /** simple_test_pb2 repeated_bool. */
   repeated_bool: collections.Array<boolean>;
-
   /** simple_test_pb2 singular_string. */
   singular_string: string;
-
   /** simple_test_pb2 optional_string. */
   optional_string?: string | undefined;
-
   /** simple_test_pb2 repeated_string. */
   repeated_string: collections.Array<string>;
-
   /** simple_test_pb2 singular_bytes. */
   singular_bytes: collections.Uint8Array;
-
   /** simple_test_pb2 optional_bytes. */
   optional_bytes?: collections.Uint8Array | undefined;
-
   /** simple_test_pb2 repeated_bytes. */
   repeated_bytes: collections.Array<collections.Uint8Array>;
 }
@@ -823,7 +761,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * @returns simple_test_pb2 or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): simple_test_pb2 | undefined {
+  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): simple_test_pb2 | undefined {
     addSimpleTestPb2Option();
     return decode(buffer, 'simple_test_pb2') as simple_test_pb2;
   }
@@ -879,8 +817,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         throw new Error('simple_test_pb2.repeated_int64: collections.Array expected');
       }
       for (let i = 0; i < plainObject['repeated_int64'].length; i++) {
-        if (typeof plainObject['repeated_int64'][i] !== 'number' &&
-          typeof plainObject['repeated_int64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_int64'][i] !== 'number' && typeof plainObject['repeated_int64'][i] !== 'bigint') {
           throw new Error('simple_test_pb2.repeated_int64: array element number or bigint expected');
         }
         res.repeated_int64.push(plainObject['repeated_int64'][i]);
@@ -930,8 +867,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         throw new Error('simple_test_pb2.repeated_uint64: collections.Array expected');
       }
       for (let i = 0; i < plainObject['repeated_uint64'].length; i++) {
-        if (typeof plainObject['repeated_uint64'][i] !== 'number' &&
-          typeof plainObject['repeated_uint64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_uint64'][i] !== 'number' && typeof plainObject['repeated_uint64'][i] !== 'bigint') {
           throw new Error('simple_test_pb2.repeated_uint64: array element number or bigint expected');
         }
         res.repeated_uint64.push(plainObject['repeated_uint64'][i]);
@@ -981,8 +917,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         throw new Error('simple_test_pb2.repeated_sint64: collections.Array expected');
       }
       for (let i = 0; i < plainObject['repeated_sint64'].length; i++) {
-        if (typeof plainObject['repeated_sint64'][i] !== 'number' &&
-          typeof plainObject['repeated_sint64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_sint64'][i] !== 'number' && typeof plainObject['repeated_sint64'][i] !== 'bigint') {
           throw new Error('simple_test_pb2.repeated_sint64: array element number or bigint expected');
         }
         res.repeated_sint64.push(plainObject['repeated_sint64'][i]);
@@ -1032,8 +967,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         throw new Error('simple_test_pb2.repeated_fixed64: collections.Array expected');
       }
       for (let i = 0; i < plainObject['repeated_fixed64'].length; i++) {
-        if (typeof plainObject['repeated_fixed64'][i] !== 'number' &&
-          typeof plainObject['repeated_fixed64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_fixed64'][i] !== 'number' && typeof plainObject['repeated_fixed64'][i] !== 'bigint') {
           throw new Error('simple_test_pb2.repeated_fixed64: array element number or bigint expected');
         }
         res.repeated_fixed64.push(plainObject['repeated_fixed64'][i]);
@@ -1065,8 +999,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
       }
     }
     if (plainObject['singular_sfixed64'] !== undefined) {
-      if (typeof plainObject['singular_sfixed64'] !== 'number' &&
-        typeof plainObject['singular_sfixed64'] !== 'bigint') {
+      if (typeof plainObject['singular_sfixed64'] !== 'number' && typeof plainObject['singular_sfixed64'] !== 'bigint') {
         throw new Error('simple_test_pb2.singular_sfixed64: number or bigint expected');
       }
       res.singular_sfixed64 = plainObject['singular_sfixed64'];
@@ -1074,8 +1007,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
       throw new Error('simple_test_pb2.singular_sfixed64: missing required field');
     }
     if (plainObject['optional_sfixed64'] !== undefined) {
-      if (typeof plainObject['optional_sfixed64'] !== 'number' &&
-        typeof plainObject['optional_sfixed64'] !== 'bigint') {
+      if (typeof plainObject['optional_sfixed64'] !== 'number' && typeof plainObject['optional_sfixed64'] !== 'bigint') {
         throw new Error('simple_test_pb2.optional_sfixed64: number or bigint expected');
       }
       res.optional_sfixed64 = plainObject['optional_sfixed64'];
@@ -1085,8 +1017,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         throw new Error('simple_test_pb2.repeated_sfixed64: collections.Array expected');
       }
       for (let i = 0; i < plainObject['repeated_sfixed64'].length; i++) {
-        if (typeof plainObject['repeated_sfixed64'][i] !== 'number' &&
-          typeof plainObject['repeated_sfixed64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_sfixed64'][i] !== 'number' && typeof plainObject['repeated_sfixed64'][i] !== 'bigint') {
           throw new Error('simple_test_pb2.repeated_sfixed64: array element number or bigint expected');
         }
         res.repeated_sfixed64.push(plainObject['repeated_sfixed64'][i]);
@@ -1350,8 +1281,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         return 'simple_test_pb2.repeated_int64: collections.Array expected';
       }
       for (let i = 0; i < plainObject['repeated_int64'].length; i++) {
-        if (typeof plainObject['repeated_int64'][i] !== 'number' &&
-          typeof plainObject['repeated_int64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_int64'][i] !== 'number' && typeof plainObject['repeated_int64'][i] !== 'bigint') {
           return 'simple_test_pb2.repeated_int64: array element number or bigint expected';
         }
       }
@@ -1395,8 +1325,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         return 'simple_test_pb2.repeated_uint64: collections.Array expected';
       }
       for (let i = 0; i < plainObject['repeated_uint64'].length; i++) {
-        if (typeof plainObject['repeated_uint64'][i] !== 'number' &&
-          typeof plainObject['repeated_uint64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_uint64'][i] !== 'number' && typeof plainObject['repeated_uint64'][i] !== 'bigint') {
           return 'simple_test_pb2.repeated_uint64: array element number or bigint expected';
         }
       }
@@ -1440,8 +1369,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         return 'simple_test_pb2.repeated_sint64: collections.Array expected';
       }
       for (let i = 0; i < plainObject['repeated_sint64'].length; i++) {
-        if (typeof plainObject['repeated_sint64'][i] !== 'number' &&
-          typeof plainObject['repeated_sint64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_sint64'][i] !== 'number' && typeof plainObject['repeated_sint64'][i] !== 'bigint') {
           return 'simple_test_pb2.repeated_sint64: array element number or bigint expected';
         }
       }
@@ -1485,8 +1413,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         return 'simple_test_pb2.repeated_fixed64: collections.Array expected';
       }
       for (let i = 0; i < plainObject['repeated_fixed64'].length; i++) {
-        if (typeof plainObject['repeated_fixed64'][i] !== 'number' &&
-          typeof plainObject['repeated_fixed64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_fixed64'][i] !== 'number' && typeof plainObject['repeated_fixed64'][i] !== 'bigint') {
           return 'simple_test_pb2.repeated_fixed64: array element number or bigint expected';
         }
       }
@@ -1516,14 +1443,12 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
     if (plainObject['singular_sfixed64'] === undefined) {
       return 'simple_test_pb2.singular_sfixed64: missing required field';
     } else {
-      if (typeof plainObject['singular_sfixed64'] !== 'number' &&
-        typeof plainObject['singular_sfixed64'] !== 'bigint') {
+      if (typeof plainObject['singular_sfixed64'] !== 'number' && typeof plainObject['singular_sfixed64'] !== 'bigint') {
         return 'simple_test_pb2.singular_sfixed64: number or bigint expected';
       }
     }
     if (plainObject['optional_sfixed64'] !== undefined) {
-      if (typeof plainObject['optional_sfixed64'] !== 'number' &&
-        typeof plainObject['optional_sfixed64'] !== 'bigint') {
+      if (typeof plainObject['optional_sfixed64'] !== 'number' && typeof plainObject['optional_sfixed64'] !== 'bigint') {
         return 'simple_test_pb2.optional_sfixed64: number or bigint expected';
       }
     }
@@ -1532,8 +1457,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
         return 'simple_test_pb2.repeated_sfixed64: collections.Array expected';
       }
       for (let i = 0; i < plainObject['repeated_sfixed64'].length; i++) {
-        if (typeof plainObject['repeated_sfixed64'][i] !== 'number' &&
-          typeof plainObject['repeated_sfixed64'][i] !== 'bigint') {
+        if (typeof plainObject['repeated_sfixed64'][i] !== 'number' && typeof plainObject['repeated_sfixed64'][i] !== 'bigint') {
           return 'simple_test_pb2.repeated_sfixed64: array element number or bigint expected';
         }
       }
@@ -1662,5 +1586,6 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
     }
     return typeUrlPrefix + '/simple_test_pb2';
   }
+
 }
 

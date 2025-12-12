@@ -42,10 +42,10 @@ void ProtobufErrorLog(LogLevel loglevel, const char *filename, const char *forma
     va_start(arg, format);
 
     // Format the log message with source file information and error code
-    std::string full_format = "[" + std::string(filename) + ":%{public}d] code:%{public}d msg: " + format;
+    std::string fullFormat = "[" + std::string(filename) + ":%{public}d] code:%{public}d msg: " + format;
 
     // Output the formatted log message using HarmonyOS logging system
-    OH_LOG_VPrint(LOG_APP, loglevel, LOG_DOMAIN, PROTOBUF_TAG, full_format.c_str(), arg);
+    OH_LOG_VPrint(LOG_APP, loglevel, LOG_DOMAIN, PROTOBUF_TAG, fullFormat.c_str(), arg);
 
     va_end(arg);
 }

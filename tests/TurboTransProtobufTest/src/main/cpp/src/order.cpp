@@ -41,7 +41,7 @@ constexpr const int64_t ORDER_TOTAL_AMOUNT = TOTAL_PHONE_PRICE + TOTAL_EARPHONE_
 constexpr const char* CREATE_TIME = "2025-11-29 10:00:00";
 constexpr const char* DEFAULT_OUTPUT_FILE = "OrderData_cpp.bin";
 
-User BuildUser() 
+User BuildUser()
 {
     User user;
     user.set_user_id(USER_ID);
@@ -50,7 +50,7 @@ User BuildUser()
     return user;
 }
 
-Product BuildPhoneProduct() 
+Product BuildPhoneProduct()
 {
     Product product;
     product.set_product_id(PRODUCT_PHONE_ID);
@@ -59,7 +59,7 @@ Product BuildPhoneProduct()
     return product;
 }
 
-Product BuildEarphoneProduct() 
+Product BuildEarphoneProduct()
 {
     Product product;
     product.set_product_id(PRODUCT_EARPHONE_ID);
@@ -68,7 +68,7 @@ Product BuildEarphoneProduct()
     return product;
 }
 
-OrderItem BuildPhoneOrderItem() 
+OrderItem BuildPhoneOrderItem()
 {
     OrderItem item;
     *item.mutable_product() = BuildPhoneProduct();
@@ -77,7 +77,7 @@ OrderItem BuildPhoneOrderItem()
     return item;
 }
 
-OrderItem BuildEarphoneOrderItem() 
+OrderItem BuildEarphoneOrderItem()
 {
     OrderItem item;
     *item.mutable_product() = BuildEarphoneProduct();
@@ -86,7 +86,7 @@ OrderItem BuildEarphoneOrderItem()
     return item;
 }
 
-Order BuildOrder() 
+Order BuildOrder()
 {
     Order order;
     order.set_order_id(ORDER_ID);
@@ -100,7 +100,7 @@ Order BuildOrder()
     return order;
 }
 
-OrderQueryResponse BuildQueryResponse() 
+OrderQueryResponse BuildQueryResponse()
 {
     OrderQueryResponse response;
     *response.add_orders() = BuildOrder();
@@ -108,7 +108,7 @@ OrderQueryResponse BuildQueryResponse()
     return response;
 }
 
-bool SerializeToFile(const string& outputPath) 
+bool SerializeToFile(const string& outputPath)
 {
     OrderQueryResponse response = BuildQueryResponse();
     fstream outputFile(outputPath, ios::out | ios::binary | ios::trunc);

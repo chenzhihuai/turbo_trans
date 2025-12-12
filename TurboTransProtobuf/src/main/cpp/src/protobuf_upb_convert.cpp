@@ -452,8 +452,8 @@ bool GetFieldDefInfoByMsgDef(const upb_MessageDef* msgDef, const size_t index, M
     if (fieldInfo.miniTable == nullptr) {
         return false;
     }
-    size_t field_count = upb_MiniTable_FieldCount(fieldInfo.miniTable);
-    if (index >= field_count) {
+    size_t fieldCount = upb_MiniTable_FieldCount(fieldInfo.miniTable);
+    if (index >= fieldCount) {
         return false;
     }
     fieldInfo.miniTableField = upb_MiniTable_GetFieldByIndex(fieldInfo.miniTable, index);

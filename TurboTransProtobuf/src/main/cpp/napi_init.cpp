@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
+#include <sys/syscall.h>
+#include <unistd.h>
 #include "napi/native_api.h"
 #include "protobuf_upb.h"
 #include "pb_option.h"
-#include <sys/syscall.h>
-#include <unistd.h>
 
 EXTERN_C_START
 

@@ -23,17 +23,20 @@ set(ABSL_PROPAGATE_CXX_STD ON)
 
 
 set(PROTOBUF_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../third_party/protobuf")
+set(BOUNDSCHECK_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../third_party/libboundscheck")
 add_subdirectory(${PROTOBUF_SRC_DIR} "${CMAKE_BINARY_DIR}/protobuf")
 
 include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include
                     ${PROTOBUF_SRC_DIR}/src/include
+                    ${BOUNDSCHECK_SRC_DIR}/include
                     "${NATIVERENDER_ROOT_PATH}/../../../../../tests/TurboTransProtobufCommon/protobufs/cpp")
 
 file(GLOB_RECURSE SOURCE_FILES
     "${NATIVERENDER_ROOT_PATH}/napi_init.cpp"
     "${NATIVERENDER_ROOT_PATH}/src/*.cpp"
     "${NATIVERENDER_ROOT_PATH}/../../../../../tests/TurboTransProtobufCommon/protobufs/cpp/*.cc"
+    "${BOUNDSCHECK_SRC_DIR}/src/*.c"
 )
 add_library(turbotransprotobuftest SHARED ${SOURCE_FILES})
 target_link_libraries(turbotransprotobuftest PRIVATE

@@ -13,11 +13,13 @@
  * limitations under the License.
  */
 
-#include "napi/native_api.h"
 #include <cstring>
+#include "napi/native_api.h"
 #include "util.h"
+#include "securec.h"
 
-napi_value turbo_trans::util::GetCollectionsArraybuffer(napi_env env, napi_callback_info info) {
+napi_value turbo_trans::util::GetCollectionsArraybuffer(napi_env env, napi_callback_info info)
+{
     size_t argc = 1;
     napi_value args[1] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
@@ -35,13 +37,14 @@ napi_value turbo_trans::util::GetCollectionsArraybuffer(napi_env env, napi_callb
         return nullptr;
 
     if (originalData != nullptr && sendable_data != nullptr) {
-        memcpy(sendable_data, originalData, byteLength);
+        memcpy_s(sendable_data, byteLength, originalData, byteLength);
     }
 
     return arraybuffer;
 }
 
-napi_value turbo_trans::util::GetArraybuffer(napi_env env, napi_callback_info info) {
+napi_value turbo_trans::util::GetArraybuffer(napi_env env, napi_callback_info info)
+{
     size_t argc = 1;
     napi_value args[1] = {};
     napi_get_cb_info(env, info, &argc, args, nullptr, nullptr);
@@ -59,7 +62,7 @@ napi_value turbo_trans::util::GetArraybuffer(napi_env env, napi_callback_info in
         return nullptr;
 
     if (originalData != nullptr && sendable_data != nullptr) {
-        memcpy(sendable_data, originalData, byteLength);
+        memcpy_s(sendable_data, byteLength, originalData, byteLength);
     }
 
     return arraybuffer;
