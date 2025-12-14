@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { defaultPatternAndSendable_bigdata } from "@hadss/turbotransprotobufcommon";
+import { defaultPatternAndSendable_bigdata } from '@hadss/turbotransprotobufcommon';
 
 @Sendable
 export class SendableFunctionExecuteInfo {

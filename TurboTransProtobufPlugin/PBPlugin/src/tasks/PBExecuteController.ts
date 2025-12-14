@@ -28,53 +28,101 @@ class PBExecuteController {
     // 获取上下文信息
     const hapContext = subnode.getContext(subnode.getAllPluginIds()[0]);
     hapContext?.targets((target: Target) => {
-      const targetName = target.getTargetName();
-      subnode.registerTask({
-        name: targetName,
-        // 任务执行逻辑主体函数
-        run: async () => {
-          let config: PBConfig = new PBConfig();
-          config.setParas(options);
-          config.parseParas();
-          let cmdStr = config.getExeParaStr(subnode);
-          if (cmdStr == '') {
-            return;
-          }
-          try {
-            const startTime = Date.now();
-            let message = '';
-            await new Promise<void>((resolve, reject) => {
-              exec(cmdStr, { encoding: 'utf8' }, (error, stdout, stderr) => {
-                if (error) {
-                  if (!/Error\s*600\d/.test(stderr)) {
-                    stderr = 'Error Code 6020: ' + stderr;
-                  }
-                  const errorMsg = new Error(stderr);
-                  return reject(errorMsg);
-                }
-                message = stderr;
-                resolve();
-              });
-            });
-            const endTime = Date.now();
-            const executionTime = endTime - startTime;
-            totalExecutionTime += executionTime;
-            if(config.debug){
-              Logger.info(message);
-            }
-            const protoFiles = config.protoFiles;
-            for (let i = 0; i < protoFiles.length; i++) {
-              Logger.info(`Generating file: ${protoFiles[i]}... done`);
-            }
-            Logger.info(`Output directory: ${path.join(subnode.getNodePath(), config.saveDir)}`);
-            Logger.info(`Generated ${protoFiles.length} files successfully in ${executionTime}ms`);
-          } catch (error) {
-            throw error;
-          }
-        },
-        postDependencies: [`${targetName}@PreBuild`],
+      this.registerProtoTask(subnode, target, options);
+    });
+  }
+
+  /**
+   * 注册Protobuf生成任务
+   */
+  private registerProtoTask(subnode: HvigorNode, target: Target, options: Config): void {
+    const targetName = target.getTargetName();
+    subnode.registerTask({
+      name: targetName,
+      run: async () => {
+        await this.generateProtoFiles(subnode, options);
+      },
+      postDependencies: [`${targetName}@PreBuild`],
+    });
+  }
+
+  /**
+   * 生成Protobuf文件
+   */
+  private async generateProtoFiles(subnode: HvigorNode, options: Config): Promise<void> {
+    const config = this.prepareConfig(options);
+    const cmdStr = config.getExeParaStr(subnode);
+
+    if (cmdStr === '') {
+      return;
+    }
+
+    Logger.info(cmdStr);
+
+    try {
+      const startTime = Date.now();
+      const message = await this.executeCommand(cmdStr);
+      const executionTime = Date.now() - startTime;
+
+      totalExecutionTime += executionTime;
+      this.logExecutionResult(config, subnode, executionTime, message);
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
+   * 准备配置
+   */
+  private prepareConfig(options: Config): PBConfig {
+    const config: PBConfig = new PBConfig();
+    config.setParas(options);
+    config.parseParas();
+    return config;
+  }
+
+  /**
+   * 执行命令
+   */
+  private async executeCommand(cmdStr: string): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      exec(cmdStr, { encoding: 'utf8' }, (error, stdout, stderr) => {
+        if (error) {
+          const formattedError = this.formatCommandError(stderr);
+          return reject(new Error(formattedError));
+        }
+        resolve(stderr);
       });
     });
+  }
+
+  /**
+   * 格式化命令错误
+   */
+  private formatCommandError(stderr: string): string {
+    if (!/Error\s*600\d/.test(stderr)) {
+      return 'Error Code 6020: ' + stderr;
+    }
+    return stderr;
+  }
+
+  /**
+   * 记录执行结果
+   */
+  private logExecutionResult(config: PBConfig, subnode: HvigorNode, executionTime: number, message: string): void {
+    if (config.debug) {
+      Logger.info(message);
+    }
+
+    // 记录生成的文件
+    config.protoFiles.forEach((file: string) => {
+      Logger.info(`Generating file: ${file}... done`);
+    });
+
+    // 记录输出目录和执行时间
+    const outputDir = path.join(subnode.getNodePath(), config.saveDir);
+    Logger.info(`Output directory: ${outputDir}`);
+    Logger.info(`Generated ${config.protoFiles.length} files successfully in ${executionTime}ms`);
   }
 }
 

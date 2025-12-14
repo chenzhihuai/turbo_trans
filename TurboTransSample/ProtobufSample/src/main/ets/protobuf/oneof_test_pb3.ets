@@ -141,7 +141,7 @@ export class oneof_test_pb3_message implements Ioneof_test_pb3_message {
    * @returns oneof_test_pb3_message or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): oneof_test_pb3_message | undefined {
+  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): oneof_test_pb3_message | undefined {
     addOneofTestPb3MessageOption();
     return decode(buffer, 'oneof_test_pb3_message') as oneof_test_pb3_message;
   }
@@ -522,7 +522,7 @@ export class oneof_test_pb3 implements Ioneof_test_pb3 {
    * @returns oneof_test_pb3 or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): oneof_test_pb3 | undefined {
+  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): oneof_test_pb3 | undefined {
     addOneofTestPb3Option();
     return decode(buffer, 'oneof_test_pb3') as oneof_test_pb3;
   }

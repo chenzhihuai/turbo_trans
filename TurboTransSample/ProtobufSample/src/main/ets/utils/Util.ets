@@ -12,9 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { com } from "../protobuf/order_data";
-import { Isimple_test_pb2, simple_test_pb2 } from "../protobuf/simple_test_pb2";
-import { collections } from "@kit.ArkTS";
+import { com } from '../protobuf/order_data';
+import { Isimple_test_pb2, simple_test_pb2 } from '../protobuf/simple_test_pb2';
+import { collections } from '@kit.ArkTS';
 
 export function compareUint8Array(array1: Uint8Array, array2: Uint8Array): string {
   if (array1.length !== array2.length) {
@@ -27,7 +27,7 @@ export function compareUint8Array(array1: Uint8Array, array2: Uint8Array): strin
     }
   }
   if (diffIndices.length === 0) {
-    return "内容一致";
+    return '内容一致';
   }
   return `差异为索引为:${diffIndices.join(',')}`;
 
@@ -169,9 +169,9 @@ export function simpleTestPb2ToString(message: Isimple_test_pb2): string {
   lines.push('');
 
   // 字符串
-  lines.push(`  singular_string: "${message.singular_string}",`);
-  lines.push(`  optional_string: "${message.optional_string}",`);
-  lines.push(`  repeated_string: [${message.repeated_string?.map(s => `"${s}"`).join(', ')}],`);
+  lines.push(`  singular_string: '${message.singular_string}',`);
+  lines.push(`  optional_string: '${message.optional_string}',`);
+  lines.push(`  repeated_string: [${message.repeated_string?.map(s => `'${s}'`).join(', ')}],`);
   lines.push('');
 
   // 字节数组
@@ -259,17 +259,17 @@ export function genSimpleTestPb2Data() {
   message_simple.repeated_bool = new collections.Array(true, false, true);
 
   //字符串
-  message_simple.singular_string = "Hello, World!";
-  message_simple.optional_string = "Optional String";
-  message_simple.repeated_string = new collections.Array("apple", "banana", "cherry");
+  message_simple.singular_string = 'Hello, World!';
+  message_simple.optional_string = 'Optional String';
+  message_simple.repeated_string = new collections.Array('apple', 'banana', 'cherry');
 
   //字节数组
   message_simple.singular_bytes = new collections.Uint8Array([0x48, 0x65, 0x6c, 0x6c, 0x6f]);
   message_simple.optional_bytes = new collections.Uint8Array([12, 45, 67, 89, 123, 255, 0, 42]);
   message_simple.repeated_bytes =
-    new collections.Array(new collections.Uint8Array([0x61, 0x62, 0x63]), // "abc"
-      new collections.Uint8Array([0x64, 0x65, 0x66]), // "def"
-      new collections.Uint8Array([0x67, 0x68, 0x69])); // "ghi"
+    new collections.Array(new collections.Uint8Array([0x61, 0x62, 0x63]),
+      new collections.Uint8Array([0x64, 0x65, 0x66]),
+      new collections.Uint8Array([0x67, 0x68, 0x69]));
   return message_simple;
 
 }

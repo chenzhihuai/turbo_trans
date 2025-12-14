@@ -147,7 +147,8 @@ export struct Index {
             const copiedArraybuffer = copiedUint8Array.buffer;
             const turboTransDecodeBeginTime = Date.now();
             hiTraceMeter.startTrace(`turbo_trans_decode`, 1);
-            const funcResult = await taskpool.execute(turboTransDecode, copiedArraybuffer) as SendableFunctionExecuteInfo;
+            const funcResult =
+              await taskpool.execute(turboTransDecode, copiedArraybuffer) as SendableFunctionExecuteInfo;
             hiTraceMeter.startTrace(`turbo_trans_decode`, 1);
             const turboTransDecodeEndTime = Date.now();
             this.turboTransData = funcResult.result;

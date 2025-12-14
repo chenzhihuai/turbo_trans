@@ -17,7 +17,7 @@ import { HMRouter } from '@hadss/hmrouter';
 import { CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { taskpool, util } from '@kit.ArkTS';
 import { Isimple_test_pb2, simple_test_pb2 } from '../protobuf/simple_test_pb2';
-import { genSimpleTestPb2Data, simpleTestPb2ToString } from '../utils/util';
+import { genSimpleTestPb2Data, simpleTestPb2ToString } from '../utils/Util';
 
 @HMRouter({ pageUrl: PageRouteConstants.PROTOBUF_SENDABLE })
 @Component
@@ -34,6 +34,12 @@ export default struct protobufSendable {
     this.message_simple = undefined;
   }
 
+  printLog(newMsg: string) {
+    let message = newMsg;
+    message += newMsg;
+    this.logString = message;
+  }
+
   async aboutToAppear(): Promise<void> {
     this.message_simple = genSimpleTestPb2Data();
 
@@ -42,17 +48,17 @@ export default struct protobufSendable {
     try {
       encodeRes = await taskpool.execute(encode, simpleCls) as ArrayBuffer | undefined;
     } catch (error) {
-      this.logString = "序列化失败";
+      this.printLog('序列化失败');
       return;
     }
     let ret_simple: simple_test_pb2 | undefined;
     try {
       ret_simple = await taskpool.execute(decode, encodeRes) as simple_test_pb2 | undefined;
     } catch (error) {
-      this.logString = "反序列化失败";
+      this.printLog('反序列化失败');
     }
     if (!ret_simple) {
-      this.logString = "反序列化失败";
+      this.printLog('反序列化失败');
       return;
     }
     const hash = util.getHash(ret_simple);
@@ -61,7 +67,7 @@ export default struct protobufSendable {
       console.log('[Thread] Same execution');
     } else {
       console.log('[Thread] Different execution');
-      this.logString = "反序列化失败，非sendable类型";
+      this.printLog('反序列化失败');
       return;
     }
     this.logString = this.messageToString(this.message_simple);
@@ -90,10 +96,10 @@ function getHash(obj: ESObject): number {
 function encode(simpleCls: simple_test_pb2): ArrayBuffer | undefined {
   try {
     const res = simple_test_pb2.encode(simpleCls);
-    console.log("序列化成功");
+    console.log('序列化成功');
     return res;
   } catch (error) {
-    console.log("序列化失败");
+    console.log('序列化失败');
     return undefined;
   }
 }
@@ -102,10 +108,10 @@ function encode(simpleCls: simple_test_pb2): ArrayBuffer | undefined {
 function decode(arrayBuffer: ArrayBuffer): simple_test_pb2 | undefined {
   try {
     const res = simple_test_pb2.decode(arrayBuffer);
-    console.log("反序列化成功");
+    console.log('反序列化成功');
     return res;
   } catch (error) {
-    console.log("反序列化失败");
+    console.log('反序列化失败');
     return undefined;
   }
 }

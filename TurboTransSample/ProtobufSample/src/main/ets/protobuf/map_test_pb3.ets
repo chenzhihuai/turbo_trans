@@ -169,7 +169,7 @@ export class map_test_pb3_inner implements Imap_test_pb3_inner {
    * @returns map_test_pb3_inner or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): map_test_pb3_inner | undefined {
+  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): map_test_pb3_inner | undefined {
     addMapTestPb3InnerOption();
     return decode(buffer, 'map_test_pb3_inner') as map_test_pb3_inner;
   }
@@ -383,7 +383,7 @@ export class map_test_pb3 implements Imap_test_pb3 {
    * @returns map_test_pb3 or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): map_test_pb3 | undefined {
+  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): map_test_pb3 | undefined {
     addMapTestPb3Option();
     return decode(buffer, 'map_test_pb3') as map_test_pb3;
   }

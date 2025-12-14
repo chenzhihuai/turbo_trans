@@ -136,13 +136,13 @@ const encodedData = user.encode(user);
 ## decode
 
 ### 标题介绍
-将 ArrayBuffer 格式的数据解码为 message 对象。
+将 collections.ArrayBuffer 或 ArrayBuffer 格式的数据解码为 message 对象。
 
 ### 参数
 
 | 参数名 | 类型 | 必填 | 描述 |
 |--------|------|------|------|
-| buffer | ArrayBuffer | 是 | 需要解码的二进制缓冲区 |
+| buffer | collections.ArrayBuffer\|ArrayBuffer | 是 | 需要解码的二进制缓冲区 |
 
 ### 返回值
 
@@ -157,9 +157,9 @@ const encodedData = user.encode(user);
 /**
  * Decodes a user message from the buffer.
  * @param buffer buffer to decode from
- * @returns Iuser | undefined
+ * @returns user | undefined
  */
-public static decode(buffer: ArrayBuffer): Iuser|undefined {
+public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): user|undefined {
   // 调用核心库decode方法
 }
 ```

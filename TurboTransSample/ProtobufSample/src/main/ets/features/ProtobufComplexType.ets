@@ -285,16 +285,21 @@ export default struct protobufComplexType {
     return result;
   }
 
+  printLog(newMsg: string) {
+    let message = newMsg;
+    this.logString = message;
+  }
+
   aboutToAppear(): void {
-    this.message_oneof.string_int32_0 = "hello";
+    this.message_oneof.string_int32_0 = 'hello';
     this.message_oneof.string_int32_1 = 123;
-    this.message_oneof.string_enum_0 = "abc";
+    this.message_oneof.string_enum_0 = 'abc';
     this.message_oneof.string_enum_1 = oneof_test_pb3_enum.ONEOF_TEST_PB3_INACTIVE;
-    this.message_oneof.string_message_0 = "boss";
+    this.message_oneof.string_message_0 = 'boss';
     let message = new oneof_test_pb3_message();
-    message.content = "嵌套消息内容";
+    message.content = '嵌套消息内容';
     this.message_oneof.string_message_1 = message;
-    this.message_oneof.onlyone_0 = "唯一字段值";
+    this.message_oneof.onlyone_0 = '唯一字段值';
 
     this.message_map.map_int32_int32 = new collections.Map<number, number>([[1, 100], [2, 200]]);
     this.message_map.map_int64_int64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
@@ -309,27 +314,27 @@ export default struct protobufComplexType {
     this.message_map.map_sfixed32_sfixed32 = new collections.Map<number, number>([[1, 100]]);
     this.message_map.map_sfixed64_sfixed64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
     this.message_map.map_bool_bool = new collections.Map<boolean, boolean>([[true, true]]);
-    this.message_map.map_string_string = new collections.Map<string, string>([["abc", "value"]]);
-    this.message_map.map_string_float = new collections.Map<string, number>([["abc", 3.14]]);
-    this.message_map.map_string_double = new collections.Map<string, number>([["key", 2.71828]]);
+    this.message_map.map_string_string = new collections.Map<string, string>([['abc', 'value']]);
+    this.message_map.map_string_float = new collections.Map<string, number>([['abc', 3.14]]);
+    this.message_map.map_string_double = new collections.Map<string, number>([['key', 2.71828]]);
     this.message_map.map_string_bytes =
-      new collections.Map<string, collections.Uint8Array>([["key", new collections.Uint8Array([65, 66, 67])]]);
-    this.message_map.map_string_enum = new collections.Map<string, number>([["key", 1]]);
+      new collections.Map<string, collections.Uint8Array>([['key', new collections.Uint8Array([65, 66, 67])]]);
+    this.message_map.map_string_enum = new collections.Map<string, number>([['key', 1]]);
     const inner = new map_test_pb3_inner();
-    inner.content = "消息内容";
-    this.message_map.map_string_message = new collections.Map<string, Imap_test_pb3_inner>([["msg1", inner]]);
+    inner.content = '消息内容';
+    this.message_map.map_string_message = new collections.Map<string, Imap_test_pb3_inner>([['msg1', inner]]);
 
 
     try {
       this.res_oneof = oneof_test_pb3.encode(this.message_oneof) as ArrayBuffer;
     } catch (error) {
-      this.logString = "oneof序列化失败";
+      this.printLog('序列化失败');
       return;
     }
     try {
       this.res_map = map_test_pb3.encode(this.message_map) as ArrayBuffer;
     } catch (error) {
-      this.logString = "map序列化失败";
+      this.printLog('序列化失败');
       return;
     }
     let ret_simple: oneof_test_pb3;
@@ -337,16 +342,16 @@ export default struct protobufComplexType {
     try {
       ret_simple = oneof_test_pb3.decode(this.res_oneof as ArrayBuffer) as oneof_test_pb3;
     } catch (error) {
-      this.logString = "oneof反序列化失败";
+      this.printLog('反序列化失败');
       return;
     }
     try {
       ret_map = map_test_pb3.decode(this.res_map as ArrayBuffer) as map_test_pb3;
     } catch (error) {
-      this.logString = "map反序列化失败";
+      this.printLog('反序列化失败');
       return;
     }
-    this.logString = this.messageToString(ret_simple, ret_map);
+    this.printLog(this.messageToString(ret_simple, ret_map));
   }
 
   build() {
