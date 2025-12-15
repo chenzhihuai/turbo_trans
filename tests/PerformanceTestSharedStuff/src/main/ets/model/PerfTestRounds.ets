@@ -24,28 +24,18 @@ export namespace PerfTestRounds {
   export const SMALL = 100_000;
 
   /**
-   * Test rounds for medium data set performance test.
-   */
-  export const MEDIUM = 1000;
-
-  /**
-   * Test rounds for large data set performance test.
-   */
-  export const LARGE = 300;
-
-  /**
    * Test rounds for huge data set performance test.
    */
   export const HUGE = 20;
 
   /**
-   * Test rounds for china data set performance test.
+   * Test rounds for location1 data set performance test.
    */
-  export const CHINA = 300;
+  export const LOCATION1 = 300;
 
   /**
-   * Test rounds for russia data set performance test.
+   * Test rounds for location2 data set performance test.
    */
-  export const RUSSIA = 50;
+  export const LOCATION2 = 50;
 
 }

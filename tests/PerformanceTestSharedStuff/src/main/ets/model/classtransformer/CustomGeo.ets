@@ -110,7 +110,7 @@ export class CustomGeoTransformer {
     try {
       return JSON.parse(jsonData, undefined, CustomGeoTransformer.options) as Record<string, Object>;
     } catch (error) {
-      throw new Error(`CityLots JSON.parse failed: ${error.stack}`);
+      throw new Error(`Location3 JSON.parse failed: ${error.stack}`);
     }
   }
 
@@ -118,7 +118,7 @@ export class CustomGeoTransformer {
     try {
       return JSON.stringify(obj);
     } catch (error) {
-      throw new Error(`CityLots JSON.stringify failed: ${error.stack}`);
+      throw new Error(`Location3 JSON.stringify failed: ${error.stack}`);
     }
   }
 
@@ -130,7 +130,7 @@ export class CustomGeoTransformer {
         excludeExtraneousValues: true
       }) as ClassTransCustomGeo;
     } catch (error) {
-      throw new Error(`CityLots JSON.parse+plainToInstance failed: ${error.stack}`);
+      throw new Error(`Location3 JSON.parse+plainToInstance failed: ${error.stack}`);
     }
   }
 
@@ -142,7 +142,7 @@ export class CustomGeoTransformer {
       });
       return JSON.stringify(obj);
     } catch (error) {
-      throw new Error(`CityLots instanceToPlain+JSON.stringify failed: ${error.stack}`);
+      throw new Error(`Location3 instanceToPlain+JSON.stringify failed: ${error.stack}`);
     }
   }
 }

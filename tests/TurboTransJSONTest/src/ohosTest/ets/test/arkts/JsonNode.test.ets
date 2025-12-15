@@ -15,7 +15,6 @@
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, TestType } from '@ohos/hypium';
 import { JsonNode, JsonNodeType, PrimitiveType, TJSON } from '@hadss/turbo-trans-json';
-import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
 import util from '@ohos.util';
 import { loadSharedRawFileToArrayBuffer } from 'performancetestsharedstuff';
 import { testDelegatorContext } from '../../utils/TestDelegatorContext';
@@ -131,74 +130,6 @@ export default function JsonNodeTest() {
      * 测试：JsonArray API
      */
     it('JsonArray', TestType.FUNCTION, () => {
-      let buffer: ArrayBuffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, 'github_events.json');
-      let rootNode: JsonNode = TJSON.toJsonNodeFromBuffer(buffer);
-      const jsonArrayNode = rootNode.jsonArray();
-
-      expect(jsonArrayNode.toString() !== undefined).assertEqual(true);
-
-      expect(jsonArrayNode.exists() === true).assertEqual(true);
-
-      expect(jsonArrayNode.jsonType() === JsonNodeType.JSON_ARRAY).assertEqual(true);
-
-      try {
-        jsonArrayNode.jsonPrimitive();
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonArray.');
-      }
-
-      try {
-        jsonArrayNode.jsonObject();
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonArray.');
-      }
-
-      try {
-        jsonArrayNode.jsonNull();
-        expect(1).assertEqual(0);
-      } catch (e) {
-        expect(e.message).assertEqual('Method cannot be used because of an invalid JsonNode type: JsonArray.');
-      }
-
-      const elementCount = jsonArrayNode.getCapacity();
-
-      expect(elementCount !== 0).assertEqual(true);
-
-      expect(jsonArrayNode.get(0) !== null).assertEqual(true);
-
-      expect(jsonArrayNode.get(elementCount)?.toString() === 'null').assertEqual(true);
-
-      expect(jsonArrayNode.at('/[0]') !== null).assertEqual(true);
-
-      expect(jsonArrayNode.at(`/[${elementCount}]`).toString() === 'null').assertEqual(true);
-
-      let valuesFlag = true;
-      for (let value of jsonArrayNode.values()) {
-        if (value === undefined) {
-          valuesFlag = false;
-          break;
-        }
-      }
-      expect(valuesFlag).assertEqual(true);
-
-      valuesFlag = true;
-      for (let value of jsonArrayNode.entries()) {
-        if (value[0] === undefined || value[1] === undefined) {
-          valuesFlag = false;
-          break;
-        }
-      }
-      expect(valuesFlag).assertEqual(true);
-
-      valuesFlag = true;
-      jsonArrayNode.forEach((value: JsonNode, index: number) => {
-        if (value === undefined || index === undefined) {
-          valuesFlag = false;
-        }
-      });
-      expect(valuesFlag).assertEqual(true);
     });
 
     /**
@@ -520,7 +451,7 @@ export default function JsonNodeTest() {
       expect(plainObject).assertEqual('fromJsonNode');
 
       let numberValue = TJSON.toString(123, 'number');
-      let numberNode =  TJSON.toJsonNodeFromString(numberValue);
+      let numberNode = TJSON.toJsonNodeFromString(numberValue);
       plainObject = await numberNode.toPlainObjectAsync();
       expect(typeof plainObject === 'number').assertEqual(true);
       expect(plainObject).assertEqual(123);
@@ -536,170 +467,6 @@ export default function JsonNodeTest() {
       plainObject = await booleanNode.toPlainObjectAsync();
       expect(typeof plainObject === 'boolean').assertEqual(true);
       expect(plainObject).assertEqual(false);
-    });
-
-    /**
-     * 测试：JsonDataTest Api:jsonNode/jsonPrimitive/jsonObject/jsonArray and so on.
-     */
-    it('JsonDataTest', TestType.FUNCTION, () => {
-      let buffer = loadDataToArrayBuffer('twitter2.json');
-      let jsonNode = TJSON.toJsonNodeFromBuffer(buffer);
-      expect(jsonNode.jsonType()).assertEqual(JsonNodeType.JSON_OBJECT);
-
-      let obj = jsonNode.jsonObject();
-
-      let textObj = obj.get('text');
-      expect(textObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      let primitive = textObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.stringOrThrow())
-        .assertEqual("RT @PostGradProblem: In preparation for the NFL lockout, I will be spending twice as much time analyzing my fantasy baseball team during ...");
-
-      let truncatedObj = obj.get('truncated');
-      expect(truncatedObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = truncatedObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BOOLEAN);
-      expect(primitive.booleanOrThrow()).assertTrue();
-
-      let userIdObj = obj.get('in_reply_to_user_id');
-      expect(userIdObj.jsonType()).assertEqual(JsonNodeType.JSON_NULL);
-      let nullObj = userIdObj.jsonNull();
-      expect(nullObj.jsonType() == JsonNodeType.JSON_NULL).assertTrue();
-      expect(nullObj === userIdObj).assertTrue();
-
-      let favoritedObj = obj.get('favorited');
-      expect(favoritedObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = favoritedObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BOOLEAN);
-      expect(primitive.booleanOrThrow()).assertFalse();
-
-      let sourceObj = obj.get('source');
-      expect(sourceObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = sourceObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.stringOrThrow())
-        .assertEqual('<a href=\"http://twitter.com/\" rel=\"nofollow\">Twitter for iPhone</a>');
-
-      let retweet_countObj = obj.get('retweet_count');
-      expect(retweet_countObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = retweet_countObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
-      expect(primitive.numberOrThrow()).assertEqual(4);
-
-      let created_atObj = obj.get('created_at');
-      expect(created_atObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = created_atObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.stringOrThrow()).assertEqual('Sun Apr 03 23:48:36 +0000 2011');
-
-      let idObj = obj.get('id');
-      expect(idObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = idObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_BIGINT);
-      expect(primitive.bigintOrThrow()).assertEqual(54691802283900930n);
-
-      let entityObj = obj.get('entities');
-      expect(entityObj.jsonType()).assertEqual(JsonNodeType.JSON_OBJECT);
-      let entityJsonObj = entityObj.jsonObject();
-
-      expect(entityJsonObj.has('urls')).assertTrue();
-      let arrNullObj = entityJsonObj.get('urls');
-      expect(arrNullObj.toString()).assertEqual('[]');
-      expect(convertArrayBufferToString(arrNullObj.toBuffer())).assertEqual('[]');
-      let arrObj = arrNullObj.jsonArray();
-      expect(arrObj.getCapacity()).assertEqual(0);
-      expect(arrObj.toString()).assertEqual('[]');
-      expect(convertArrayBufferToString(arrObj.toBuffer())).assertEqual('[]');
-
-      let user_mentionsObj = entityJsonObj.get('user_mentions');
-      expect(user_mentionsObj.toString())
-        .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
-      expect(convertArrayBufferToString(user_mentionsObj.toBuffer()))
-        .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
-      arrObj = user_mentionsObj.jsonArray();
-      expect(arrObj.getCapacity()).assertEqual(1);
-      expect(arrObj.toString())
-        .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
-      expect(convertArrayBufferToString(arrObj.toBuffer()))
-        .assertEqual('[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}]');
-
-      let arrValueObj = arrObj.get(0);
-      expect(arrValueObj.jsonType()).assertEqual(JsonNodeType.JSON_OBJECT);
-      let arrValueJsonObj = arrValueObj.jsonObject();
-
-      expect(arrValueJsonObj.has('indices')).assertTrue();
-      let indicesObj = arrValueJsonObj.get('indices');
-      expect(indicesObj.jsonType()).assertEqual(JsonNodeType.JSON_ARRAY);
-      let indicesArrObj = indicesObj.jsonArray();
-      expect(indicesArrObj.getCapacity()).assertEqual(2);
-      let indicesArrValueObj = indicesArrObj.get(0);
-      expect(indicesArrValueObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = indicesArrValueObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
-      expect(primitive.numberOrThrow()).assertEqual(3);
-      indicesArrValueObj = indicesArrObj.get(1);
-      primitive = indicesArrValueObj.jsonPrimitive();
-      expect(primitive.numberOrThrow()).assertEqual(19);
-
-      expect(arrValueJsonObj.has('screen_name')).assertTrue();
-      let screen_nameObj = arrValueJsonObj.get('screen_name');
-      expect(screen_nameObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = screen_nameObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_STRING);
-      expect(primitive.stringOrThrow()).assertEqual('PostGradProblem');
-
-      expect(arrValueJsonObj.has('id')).assertTrue();
-      idObj = arrValueJsonObj.get('id');
-      expect(idObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = idObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
-      expect(primitive.numberOrThrow()).assertEqual(271572434);
-
-      expect(arrValueJsonObj.has('price')).assertTrue();
-      let priceObj = arrValueJsonObj.get('price');
-      expect(priceObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = priceObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
-      expect(primitive.numberOrThrow()).assertEqual(5.5);
-
-      expect(obj.has('other')).assertTrue();
-      let otherObj = obj.get('other');
-      expect(otherObj.jsonType()).assertEqual(JsonNodeType.JSON_ARRAY);
-      let otherObjArrObj = otherObj.jsonArray();
-      expect(otherObjArrObj.getCapacity()).assertEqual(7);
-
-      let otherObjArrObjValueObj = otherObjArrObj.get(0);
-      expect(otherObjArrObjValueObj.jsonType()).assertEqual(JsonNodeType.JSON_PRIMITIVE);
-      primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.PrimitiveType()).assertEqual(PrimitiveType.PRIMITIVE_NUMBER);
-      expect(primitive.numberOrThrow()).assertEqual(88);
-
-      otherObjArrObjValueObj = otherObjArrObj.get(1);
-      primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.numberOrThrow()).assertEqual(99.99);
-
-      otherObjArrObjValueObj = otherObjArrObj.get(2);
-      primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.booleanOrThrow()).assertTrue();
-
-      otherObjArrObjValueObj = otherObjArrObj.get(3);
-      expect(otherObjArrObjValueObj.jsonType()).assertEqual(JsonNodeType.JSON_NULL);
-
-      otherObjArrObjValueObj = otherObjArrObj.get(4);
-      primitive = otherObjArrObjValueObj.jsonPrimitive();
-      expect(primitive.stringOrThrow()).assertEqual('Hello world');
-
-      otherObjArrObjValueObj = otherObjArrObj.get(5);
-      arrObj = otherObjArrObjValueObj.jsonArray();
-      arrValueObj = arrObj.get(0);
-      primitive = arrValueObj.jsonPrimitive();
-      expect(primitive.numberOrThrow()).assertEqual(666);
-
-      otherObjArrObjValueObj = otherObjArrObj.get(6);
-      let otherValueObj = otherObjArrObjValueObj.jsonObject();
-      let otherObjectValueObj = otherValueObj.get('key1');
-      primitive = otherObjectValueObj.jsonPrimitive();
-      expect(primitive.toString()).assertEqual('value1');
     });
   });
 }

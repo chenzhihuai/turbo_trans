@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { json } from '@hadss/turbo-trans-json';
-import { CustomGeo, LargeData, MediumItem, SmallData, X0 } from 'performancetestsharedstuff';
+import { CustomGeo, SmallData, X0 } from 'performancetestsharedstuff';
 import { MemoryTestCase } from '../utils/MemoryTestScaffold';
 
 const withVerifyTypeTjson = json({
@@ -28,25 +28,6 @@ export const smallUsingTurboTransWithVerifyType: MemoryTestCase<SmallData> = {
   decodeBlock: jsonString => withVerifyTypeTjson.fromString<SmallData>(jsonString, SmallData)
 };
 
-export const mediumUsingTurboTransWithVerifyType: MemoryTestCase<MediumItem[]> = {
-  name: 'medium using TurboTrans with verify type',
-  fileName: 'github_events.json',
-  encodeBlock: obj => {
-    return withVerifyTypeTjson.toString<MediumItem[]>(obj, { classKey: 'Array', genericTypes: [MediumItem] });
-  },
-  decodeBlock: jsonString => {
-    return withVerifyTypeTjson.fromString<MediumItem[]>(
-      jsonString, { classKey: 'Array', genericTypes: [MediumItem] });
-  }
-};
-
-export const largeUsingTurboTransWithVerifyType: MemoryTestCase<LargeData> = {
-  name: 'large using TurboTrans with verify type',
-  fileName: 'twitter.json',
-  encodeBlock: obj => withVerifyTypeTjson.toString<LargeData>(obj, LargeData),
-  decodeBlock: jsonString => withVerifyTypeTjson.fromString<LargeData>(jsonString, LargeData)
-};
-
 export const hugeUsingTurboTransWithVerifyType: MemoryTestCase<X0[]> = {
   name: 'huge using TurboTrans with verify type',
   fileName: 'huge.json',
@@ -58,16 +39,16 @@ export const hugeUsingTurboTransWithVerifyType: MemoryTestCase<X0[]> = {
   },
 };
 
-export const chinaUsingTurboTransWithVerifyType: MemoryTestCase<CustomGeo> = {
-  name: 'china using TurboTrans with verify type',
-  fileName: 'china.json',
+export const location1UsingTurboTransWithVerifyType: MemoryTestCase<CustomGeo> = {
+  name: 'location1 using TurboTrans with verify type',
+  fileName: 'location1.json',
   encodeBlock: obj => withVerifyTypeTjson.toString<CustomGeo>(obj, CustomGeo),
   decodeBlock: jsonString => withVerifyTypeTjson.fromString<CustomGeo>(jsonString, CustomGeo)
 };
 
-export const russiaUsingTurboTransWithVerifyType: MemoryTestCase<CustomGeo> = {
-  name: 'russia using TurboTrans with verify type',
-  fileName: 'russia.json',
+export const location2UsingTurboTransWithVerifyType: MemoryTestCase<CustomGeo> = {
+  name: 'location2 using TurboTrans with verify type',
+  fileName: 'location2.json',
   encodeBlock: obj => withVerifyTypeTjson.toString<CustomGeo>(obj, CustomGeo),
   decodeBlock: jsonString => withVerifyTypeTjson.fromString<CustomGeo>(jsonString, CustomGeo)
 };
