@@ -15,7 +15,7 @@
 
 ## 1. 概述
 
-本文档详细描述了 TurboTransProtobuf Plugin 的代码生成规则，包括 protobuf、C++、ArkTS 之间的类型对应关系以及各种字段类型的处理方式。
+本文档详细描述了 TurboTransProtobufPlugin 的代码生成规则，包括 protobuf、ArkTS 之间的类型对应关系以及各种字段类型的处理方式。
 
 ## 2. 类型对应关系
 
@@ -177,7 +177,7 @@ export enum enum_test_pb3_enum {
 }
 
 export interface Ienum_test_pb3 {
-  enum_value?: number;
+  enum_value?: enum_test_pb3_enum;
 }
 ```
 
@@ -294,14 +294,14 @@ const binary = className.encode(message);
 **定义：**
 
 ```arkts
-public static decode(buffer: ArrayBuffer): className | undefined;
+public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): className | undefined;
 ```
 
 **参数：**
 
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 |--------|------|------|--------|------|
-| buffer | ArrayBuffer/Uint8Array | 是 | - | 要解码的二进制数据 |
+| buffer | collections.ArrayBuffer/ArrayBuffer | 是 | - | 要解码的二进制数据 |
 
 **返回值：**
 
@@ -319,7 +319,7 @@ public static decode(buffer: ArrayBuffer): className | undefined;
 const message = className.decode(arrayBuffer);
 ```
 
-#### fromObject(默认不生成，可通过enableFunctions控制是否生成)
+#### fromObject(默认生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -352,7 +352,7 @@ const message = className.fromObject({
 });
 ```
 
-#### toObject(默认不生成，可通过enableFunctions控制是否生成)
+#### toObject(默认生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -382,7 +382,7 @@ public static toObject(message: className): Record<string, ESObject>;
 const object = className.toObject(message);
 ```
 
-#### verify(默认不生成，可通过enableFunctions控制是否生成)
+#### verify(默认生成，可通过enableFunctions控制是否生成)
 
 **定义：**
 
@@ -482,13 +482,13 @@ singular_test_pb3_enum singular_enum_no_default = 3;
 **生成 ArkTS：**
 
 ```arkts
-private _singular_enum_no_default?: number;
+private _singular_enum_no_default?: singular_enum_no_default;
 
-get singular_enum_no_default(): number | undefined {
+get singular_enum_no_default(): singular_enum_no_default | undefined {
     return this._singular_enum_no_default === undefined ? 0 : this._singular_enum_no_default;
 }
 
-set singular_enum_no_default(code: number | undefined) {
+set singular_enum_no_default(code: singular_enum_no_default | undefined) {
     if (code !== undefined && (code !== 0 && code !== 1 && code !== 2)) {
         throw new Error('invalid enum code');
     }
@@ -1167,6 +1167,7 @@ export { addAnyOption as addSendableAnyOption,
 
 export { addAnyOption as addAnyOption, IAny as IAny, Any as Any } from './src/main/ets/protobufs/Any';
 ```
+
 
 ## 8. 默认值规则
 

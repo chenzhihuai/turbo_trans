@@ -20,9 +20,9 @@ export default {
     }),
     turboTransProtobufPlugin({
       saveDir: 'src/main/ets/protobuf',
-      ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline','TurboTransProtobufCommon'],
+      ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline' , 'TurboTransProtobufCommon'],
       sendable: true,
-      debug:false,
+      debug: false,
       scanDir: ['protofile'],
     }),
     appPlugin({ ignoreModuleNames: ['TurboTransCore', 'TurboTransJSON', 'PerformanceBaseline'] }),

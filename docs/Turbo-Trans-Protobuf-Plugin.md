@@ -59,10 +59,10 @@ export default {
 |---------------------|------------------|------|-------------------------|:-----------------------------------------------------------------------------------------------------------------|
 | `saveDir`           | `string`         | 否 | `src/generated/ArkTS`   | 生成代码保存模块下的路径                                                                                                     |
 | `ignoreModuleNames` | `string[]`       | 否    | `[]`                    | 需要忽略的模块                                                                                                          |
-| `namePattern`       | `string`         | 否    | `DefaultPattern`        | 变量的命名模式，可选项有`DefaultPattern camelCase`，camelCase表示驼峰命名，DefaultPattern表示默认命名用下线连接                                 |
+| `namePattern`       | `string`         | 否    | `DefaultPattern`        | 变量的命名模式，可选项有`DefaultPattern CamelCase`，CamelCase表示驼峰命名，DefaultPattern表示默认命名用下线连接                                 |
 | `debug`             | `boolean`        | 否    | `false`                 | 是否开启debug模式                                                                                                      |
 | `sendable`          | `boolean`        | 否    | `true`                  | 生成的代码是否开启sendable                                                                                                |
-| `enableFunctions`   | `string[]`       | 否    | `['encode','decode','getTypeUrl' ]` | 默认值为空数组，表示生成`encode decode getTypeUrl`函数。按需生成代码，可选值有`create encode decode fromObject toObject verify getTypeUrl` |
+| `enableFunctions`   | `string[]`       | 否    | `['create','encode','decode','getTypeUrl','fromObject','toObject','verify']` | 默认值生成所有的函数，可选值有`create encode decode fromObject toObject verify getTypeUrl` |
 | `scanDir`           | `string[]`       | 否    | `['src/main']`          | 扫描每个模块下的路径的proto文件                                                                                               |
 
 ### 3.3 完整选项配置示例
@@ -71,7 +71,7 @@ export default {
 turboTransJsonPlugin({
   saveDir: 'src/generated/ArkTS',
   ignoreModuleNames: [],
-  namePattern: 'camelCase',
+  namePattern: 'CamelCase',
   sendable: false,
   debug: false,
   enableFunctions:[],
@@ -79,4 +79,4 @@ turboTransJsonPlugin({
 })
 ```
 ## 4. ets文件生成规则
-生成规则请参考[生成规则](TurboTransProtobufPluginRule.md)
+生成规则请参考[生成规则](./Turbo-Trans-Protobuf-Plugin-Rule.md)

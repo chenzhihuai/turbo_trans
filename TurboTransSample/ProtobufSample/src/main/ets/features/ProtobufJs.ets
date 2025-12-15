@@ -16,7 +16,7 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { LengthMetrics } from '@kit.ArkUI';
-import { getUint8ArrayChecksum, orderQueryResponseToString } from '../utils/util';
+import { getUint8ArrayChecksum, orderQueryResponseToString } from '../utils/Util';
 import { com } from '../protobuf/order_data';
 
 @HMRouter({ pageUrl: PageRouteConstants.PROTOBUF_JS })
@@ -32,19 +32,24 @@ export default struct protobufJs {
     return orderQueryResponseToString(message);
   }
 
+  printLog(newMsg: string) {
+    let message = newMsg;
+    this.logString = message;
+  }
+
   aboutToDisappear(): void {
     this.res_simple = undefined;
     this.messageSimple = undefined;
   }
 
   aboutToAppear(): void {
-    const context = getContext(this).createModuleContext("ProtobufSample");
+    const context = getContext(this).createModuleContext('ProtobufSample');
     try {
-      const bin = context.resourceManager.getRawFileContentSync("OrderData_pbjs.bin");
+      const bin = context.resourceManager.getRawFileContentSync('OrderData_pbjs.bin');
       this.bin = bin;
       this.messageSimple = com.hadss.OrderQueryResponse.decode(bin.buffer as ArrayBuffer);
     } catch (error) {
-      console.log("构造数据失败", error);
+      console.log('构造数据失败', error);
     }
     if (!this.messageSimple) {
       return;
@@ -77,29 +82,28 @@ export default struct protobufJs {
           try {
             this.res_simple = com.hadss.OrderQueryResponse.encode(this.messageSimple);
           } catch (error) {
-            this.logString = "序列化失败";
+            this.printLog('序列化失败');
             return;
           }
           if (!this.res_simple) {
-            this.logString = "序列化失败";
+            this.printLog('序列化失败');
             return;
           }
-          this.logString =
-            `序列化成功\n数据长度:${this.res_simple?.byteLength}\n原始数据checksum:${getUint8ArrayChecksum(this.bin)}\n` +
-              `序列化数据checksum:${getUint8ArrayChecksum(new Uint8Array(this.res_simple))}`;
+          this.printLog(`序列化成功\n数据长度:${this.res_simple?.byteLength}\n原始数据checksum:${getUint8ArrayChecksum(this.bin)}\n` +
+            `序列化数据checksum:${getUint8ArrayChecksum(new Uint8Array(this.res_simple))}`);
         }).height($r('app.float.vp_40'));
         Button('ProtoBuf反序列化').onClick(() => {
           if (this.res_simple) {
             try {
               let ret_simple =
                 com.hadss.OrderQueryResponse.decode(this.res_simple) as com.hadss.OrderQueryResponse;
-              this.logString = this.messageToString(ret_simple);
+              this.printLog(this.messageToString(ret_simple));
               return;
             } catch (error) {
-              console.log("begin decode native", error);
+              console.log('begin decode native', error);
             }
           }
-          this.logString = "反序列化失败";
+          this.printLog('反序列化失败');
         }).height($r('app.float.vp_40'));
       }
       .flexGrow(1)

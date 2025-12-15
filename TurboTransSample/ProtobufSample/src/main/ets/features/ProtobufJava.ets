@@ -17,7 +17,7 @@ import { HMRouter } from '@hadss/hmrouter';
 import { CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
 import { LengthMetrics } from '@kit.ArkUI';
 import { com } from '../protobuf/order_data';
-import { getUint8ArrayChecksum, orderQueryResponseToString } from '../utils/util';
+import { getUint8ArrayChecksum, orderQueryResponseToString } from '../utils/Util';
 
 @HMRouter({ pageUrl: PageRouteConstants.PROTOBUF_JAVA })
 @Component
@@ -32,19 +32,24 @@ export default struct protobufJava {
     return orderQueryResponseToString(message);
   }
 
+  printLog(newMsg: string) {
+    let message = newMsg;
+    this.logString = message;
+  }
+
   aboutToDisappear(): void {
     this.res_simple = undefined;
     this.messageSimple = undefined;
   }
 
   aboutToAppear(): void {
-    const context = getContext(this).createModuleContext("ProtobufSample");
+    const context = getContext(this).createModuleContext('ProtobufSample');
     try {
-      const bin = context.resourceManager.getRawFileContentSync("OrderData_java.bin");
+      const bin = context.resourceManager.getRawFileContentSync('OrderData_java.bin');
       this.bin = bin;
       this.messageSimple = com.hadss.OrderQueryResponse.decode(bin.buffer as ArrayBuffer);
     } catch (error) {
-      console.log("构造数据失败", error);
+      console.log('构造数据失败', error);
     }
     if (!this.messageSimple) {
       return;
@@ -77,11 +82,11 @@ export default struct protobufJava {
           try {
             this.res_simple = com.hadss.OrderQueryResponse.encode(this.messageSimple);
           } catch (error) {
-            this.logString = "序列化失败";
+            this.logString = '序列化失败';
             return;
           }
           if (!this.res_simple) {
-            this.logString = "序列化失败";
+            this.logString = '序列化失败';
             return;
           }
           this.logString =
@@ -96,10 +101,10 @@ export default struct protobufJava {
               this.logString = this.messageToString(ret_simple);
               return;
             } catch (error) {
-              console.log("begin decode native", error);
+              console.log('begin decode native', error);
             }
           }
-          this.logString = "反序列化失败";
+          this.logString = '反序列化失败';
         }).height($r('app.float.vp_40'));
       }
       .flexGrow(1)

@@ -15,10 +15,8 @@
 
 import { HMRouter } from '@hadss/hmrouter';
 import { CaseDescriptor, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { collections, util } from '@kit.ArkTS';
-import { LengthMetrics } from '@kit.ArkUI';
 import { Isimple_test_pb2, simple_test_pb2 } from '../protobuf/simple_test_pb2';
-import { genSimpleTestPb2Data, simpleTestPb2ToString } from '../utils/util';
+import { genSimpleTestPb2Data, simpleTestPb2ToString } from '../utils/Util';
 
 @HMRouter({ pageUrl: PageRouteConstants.PROTOBUF_BASIC_TYPE })
 @Component
@@ -27,10 +25,15 @@ export default struct protobufBasicType {
   private message_simple: Isimple_test_pb2 | undefined = undefined;
   private res_simple: ArrayBuffer | undefined = undefined;
   private res_enum: ArrayBuffer | undefined = undefined;
-  @State logString: string = '';
+  @State logString: string | undefined = undefined;
 
   private messageToString(message: Isimple_test_pb2): string {
     return simpleTestPb2ToString(message);
+  }
+
+  printLog(newMsg: string) {
+    let message = newMsg;
+    this.logString = message;
   }
 
   aboutToDisappear(): void {
@@ -44,19 +47,18 @@ export default struct protobufBasicType {
     try {
       const encodeRes = simple_test_pb2.encode(this.message_simple);
       if (!encodeRes) {
-        this.logString = "序列化失败";
+        this.printLog('序列化失败');
         return;
       }
       const decodeRes = simple_test_pb2.decode(encodeRes);
       if (!decodeRes) {
-        this.logString = "反序列化失败";
+        this.printLog('反序列化失败');
         return;
       }
       this.logString = this.messageToString(decodeRes);
     } catch (error) {
-      this.logString = "序列化/反序列化失败";
+      this.printLog('反序列化失败');
     }
-
   };
 
   build() {

@@ -761,7 +761,7 @@ export class simple_test_pb2 implements Isimple_test_pb2 {
    * @returns simple_test_pb2 or undefined if decoding fails.
    * @throws {Error} if decode error
    */
-  public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): simple_test_pb2 | undefined {
+  public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): simple_test_pb2 | undefined {
     addSimpleTestPb2Option();
     return decode(buffer, 'simple_test_pb2') as simple_test_pb2;
   }

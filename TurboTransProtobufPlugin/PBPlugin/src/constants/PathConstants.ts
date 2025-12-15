@@ -30,26 +30,24 @@ const ANY_PROTO_FILENAME = 'any.proto';
 let exeDir = path.resolve(__dirname, '../../../bin');
 let srcDir = path.resolve(__dirname, '../../../include/google/protobuf');
 
-if (platform === 'win32') {
-  const cacheDir = path.join('.hvigor/cache/protoc-gen-ArkTS');
-  const includeDir = path.join(cacheDir, 'include/google/protobuf');
+const cacheDir = path.join('.hvigor/cache/protoc-gen-ArkTS');
+const includeDir = path.join(cacheDir, 'include/google/protobuf');
 
-  // 确保目标目录存在
-  if (!fs.existsSync(cacheDir)) {
-    fs.mkdirSync(cacheDir, { recursive: true });
-  }
-  if (!fs.existsSync(includeDir)) {
-    fs.mkdirSync(includeDir, { recursive: true });
-  }
-
-  // 复制文件
-  fs.copyFileSync(path.join(exeDir, PROTOC_FILENAME), path.join(cacheDir, PROTOC_FILENAME));
-  fs.copyFileSync(path.join(exeDir, PLUGIN_FILENAME), path.join(cacheDir, PLUGIN_FILENAME));
-  fs.copyFileSync(path.join(srcDir, ANY_PROTO_FILENAME), path.join(includeDir, ANY_PROTO_FILENAME));
-
-  exeDir = cacheDir;
-  srcDir = path.join(cacheDir, 'include');
+// 确保目标目录存在
+if (!fs.existsSync(cacheDir)) {
+  fs.mkdirSync(cacheDir, { recursive: true });
 }
+if (!fs.existsSync(includeDir)) {
+  fs.mkdirSync(includeDir, { recursive: true });
+}
+
+// 复制文件
+fs.copyFileSync(path.join(exeDir, PROTOC_FILENAME), path.join(cacheDir, PROTOC_FILENAME));
+fs.copyFileSync(path.join(exeDir, PLUGIN_FILENAME), path.join(cacheDir, PLUGIN_FILENAME));
+fs.copyFileSync(path.join(srcDir, ANY_PROTO_FILENAME), path.join(includeDir, ANY_PROTO_FILENAME));
+
+exeDir = cacheDir;
+srcDir = path.join(cacheDir, 'include');
 
 export const PathConstants: Config = {
   exePath: path.join(exeDir, PROTOC_FILENAME),

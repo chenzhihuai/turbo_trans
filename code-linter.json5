@@ -10,7 +10,9 @@
     "**/oh_modules/**/*",
     "**/build/**/*",
     "**/.preview/**/*",
-    "**/BuildProfile.ets"
+    "**/BuildProfile.ets",
+    "**/*.bin",
+    "TurboTransSample/ProtobufSample/src/main/ets/protobuf/*.ets"
   ],
   "ruleSet": [
     "plugin:@performance/recommended",

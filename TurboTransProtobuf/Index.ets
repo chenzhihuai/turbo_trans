@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-export { encode, decode, addFileDescriptor, addFileOption } from "libturbotransprotobuf.so";
+export { encode, decode, addFileDescriptor, addFileOption } from 'libturbotransprotobuf.so';
 
 export { addMapData } from './src/main/ets/LoadModule';
 

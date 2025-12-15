@@ -244,7 +244,7 @@ export namespace com {
        * @returns User or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): User | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): User | undefined {
         addComhadssUserOption();
         return decode(buffer, 'com.hadss.User') as User;
       }
@@ -389,7 +389,7 @@ export namespace com {
        * @returns Product or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): Product | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): Product | undefined {
         addComhadssProductOption();
         return decode(buffer, 'com.hadss.Product') as Product;
       }
@@ -558,7 +558,7 @@ export namespace com {
        * @returns OrderItem or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): OrderItem | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): OrderItem | undefined {
         addComhadssOrderItemOption();
         return decode(buffer, 'com.hadss.OrderItem') as OrderItem;
       }
@@ -753,7 +753,7 @@ export namespace com {
        * @returns Order or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): Order | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): Order | undefined {
         addComhadssOrderOption();
         return decode(buffer, 'com.hadss.Order') as Order;
       }
@@ -961,7 +961,7 @@ export namespace com {
        * @returns OrderQueryResponse or undefined if decoding fails.
        * @throws {Error} if decode error
        */
-      public static decode(buffer: collections.ArrayBuffer|ArrayBuffer): OrderQueryResponse | undefined {
+      public static decode(buffer: collections.ArrayBuffer | ArrayBuffer): OrderQueryResponse | undefined {
         addComhadssOrderQueryResponseOption();
         return decode(buffer, 'com.hadss.OrderQueryResponse') as OrderQueryResponse;
       }

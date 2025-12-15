@@ -103,7 +103,7 @@ export class Any implements IAny {
    */
   public static encode(message: IAny): ArrayBuffer | undefined {
     addAnyOption();
-    return encode(message, "google.protobuf.Any");
+    return encode(message, 'google.protobuf.Any');
   }
 
   /**
@@ -114,7 +114,7 @@ export class Any implements IAny {
    */
   public static decode(buffer: ArrayBuffer | collections.ArrayBuffer): Any | undefined {
     addAnyOption();
-    return decode(buffer, "google.protobuf.Any") as Any;
+    return decode(buffer, 'google.protobuf.Any') as Any;
   }
 
   /**
@@ -179,8 +179,8 @@ export class Any implements IAny {
    */
   public static getTypeUrl(typeUrlPrefix?: string): string {
     if (typeUrlPrefix === undefined) {
-      typeUrlPrefix = "type.googleapis.com";
+      typeUrlPrefix = 'type.googleapis.com';
     }
-    return typeUrlPrefix + "/google.protobuf.Any";
+    return typeUrlPrefix + '/google.protobuf.Any';
   }
 }

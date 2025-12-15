@@ -166,7 +166,7 @@ export class PBConfig {
 
     // 如果没有找到任何 .proto 文件，立即返回空字符串
     if (protoFiles.length === 0) {
-      Logger.warn(`No .proto files found in: ${subNodePath}, scanDir: ${scanDirStr}`);
+      Logger.debug(`No .proto files found in: ${subNodePath}, scanDir: ${scanDirStr}`);
       return '';
     } else {
       Logger.info(`Scanned ${protoFiles.length} .proto files in: ${subNodePath}, scanDir: ${scanDirStr}`);
