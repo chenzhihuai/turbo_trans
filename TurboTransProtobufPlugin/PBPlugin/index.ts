@@ -26,7 +26,7 @@ export function turboTransProtobufPlugin(options: Config): HvigorPlugin {
       hvigor.nodesEvaluated(async () => {
         node.subNodes(subNode => {
           const subNodeName = subNode.getNodeName();
-          if (options.ignoreModuleNames.includes(subNodeName)) {
+          if (options.ignoreModuleNames?.includes(subNodeName)) {
             return;
           }
           // 注册模块级任务

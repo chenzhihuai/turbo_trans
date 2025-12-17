@@ -250,43 +250,68 @@ void PBOption::SetMainThreadId(pthread_t mainThreadId)
  * @param env NAPI environment pointer
  * @param typeUrl The type URL of the object to create
  */
-napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string &typeUrl)
+void freeModuleMetadata(OH_NativeBundle_ModuleMetadata *moduleMetaData, size_t size)
 {
-    static std::string saveCombinedStr = "";
-    napi_value result = nullptr;
-    napi_status status = napi_generic_failure;
-    if (saveCombinedStr != "") {
-        status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
-                                            saveCombinedStr.c_str(), &result);
+	for (size_t i = 0; i < size; i++) {
+        free(moduleMetaData[i].moduleName);
+        for (size_t j = 0; j < moduleMetaData[i].metadataArraySize; j++) {
+            free(moduleMetaData[i].metadataArray[j].name);
+            free(moduleMetaData[i].metadataArray[j].value);
+            free(moduleMetaData[i].metadataArray[j].resource);
+        }
+        free(moduleMetaData[i].metadataArray);
     }
-    LOGD("Message option create object by load module, saveCombinedStr:%{public}s.", saveCombinedStr.c_str());
+    free(moduleMetaData);
+}
+
+napi_status loadModuleFromCacheOrMetadata(napi_env env, std::string &saveCombinedStr,
+                                          std::map<pthread_t, napi_ref> &moduleRefMap,
+                                          napi_value *result, pthread_t currentThreadId)
+{
+    napi_status status = napi_generic_failure;
+    if (!saveCombinedStr.empty()) {
+        status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
+                                            saveCombinedStr.c_str(), result);
+    }
+    if (status == napi_ok) {
+        napi_ref ref = nullptr;
+        napi_create_reference(env, *result, 1, &ref);
+        moduleRefMap[currentThreadId] = ref;
+    }
     if (status != napi_ok) {
         size_t size = 0;
         OH_NativeBundle_ElementName element = OH_NativeBundle_GetMainElementName();
         OH_NativeBundle_ModuleMetadata *moduleMetaData = OH_NativeBundle_GetModuleMetadata(&size);
         if ((moduleMetaData == nullptr) || (size == 0)) {
             pb_error::PBErrorHandle(env, napi_generic_failure);
-            return nullptr;
+            return napi_generic_failure;
         }
         for (size_t i = 0; i < size; i++) {
             std::string combined = std::string(element.bundleName) + "/" + std::string(moduleMetaData[i].moduleName);
             status = napi_load_module_with_info(env, "@hadss/turbo-trans-protobuf/src/main/ets/LoadModule",
-                                                combined.c_str(), &result);
+                                                combined.c_str(), result);
             if (status == napi_ok) {
                 saveCombinedStr = combined;
                 break;
             }
         }
-        for (size_t i = 0; i < size; i++) {
-            free(moduleMetaData[i].moduleName);
-            for (size_t j = 0; j < moduleMetaData[i].metadataArraySize; j++) {
-                free(moduleMetaData[i].metadataArray[j].name);
-                free(moduleMetaData[i].metadataArray[j].value);
-                free(moduleMetaData[i].metadataArray[j].resource);
-            }
-            free(moduleMetaData[i].metadataArray);
-        }
-        free(moduleMetaData);
+        freeModuleMetadata(moduleMetaData, size);
+    }
+    return status;
+}
+
+napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string &typeUrl)
+{
+    static std::string saveCombinedStr = "";
+    static std::map<pthread_t, napi_ref> moduleRefMap;
+    napi_value result = nullptr;
+    napi_status status = napi_generic_failure;
+    pthread_t currentThreadId = pthread_self();
+    if (moduleRefMap.find(currentThreadId) != moduleRefMap.end()) {
+        napi_ref moduleRef = moduleRefMap[currentThreadId];
+        status = napi_get_reference_value(env, moduleRef, &result);
+    } else {
+        status = loadModuleFromCacheOrMetadata(env, saveCombinedStr, moduleRefMap, &result, currentThreadId);
     }
     if (status != napi_ok) {
         pb_error::PBErrorHandle(env, status);
@@ -300,6 +325,7 @@ napi_value PBOption::CreateObjectByLoadModule(napi_env env, const std::string &t
     napi_call_function(env, result, napiFun, 1, &napiTypeUrl, &obj); // 1:para count
     return obj;
 }
+
 
 /**
  * @brief create or get messageOption object.

@@ -1,11 +1,28 @@
 {
   "module": {
     "name": "ProtobufSample",
-    "type": "shared",
-    "description": "$string:shared_desc",
+    "type": "feature",
+    "description": "$string:module_desc",
+    "mainElement": "TurboTransProtobufSampleAbility",
     "deviceTypes": [
-      "default"
+      "default",
+      "tablet"
     ],
-    "deliveryWithInstall": true
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "srcEntry": "./ets/turbotranssampleability/TurboTransSampleAbility.ets",
+    "abilities": [
+      {
+        "name": "TurboTransProtobufSampleAbility",
+        "srcEntry": "./ets/turbotranssampleability/TurboTransSampleAbility.ets",
+        "description": "$string:TurboTransMemoryTestAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:TurboTransMemoryTestAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true
+      }
+    ]
   }
 }
