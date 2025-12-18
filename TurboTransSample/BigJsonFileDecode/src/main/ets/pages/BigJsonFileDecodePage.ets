@@ -29,7 +29,6 @@ import { generateLogContent } from '../util/GenerateLogContent';
 export default struct BigJsonFileDecodePage {
   private desc: ResourceStr = $r('app.string.big_jsonfile_decode_desc');
   private jsonFiles: string[] = [
-    // JSON文件下载URL https://sample.json-format.com/
     'location3.json'
   ];
   private currentJsonFile: string = '';
