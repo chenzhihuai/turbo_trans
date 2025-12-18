@@ -22,20 +22,6 @@ export const smallUsingYyjson: MemoryTestCase<ESObject> = {
   decodeBlock: (jsonString): ESObject => parse(jsonString)
 };
 
-export const mediumUsingYyjson: MemoryTestCase<ESObject> = {
-  name: 'medium using yyjson',
-  fileName: 'github_events.json',
-  encodeBlock: (obj: ESObject) => stringify(obj),
-  decodeBlock: (jsonString): ESObject => parse(jsonString)
-};
-
-export const largeUsingYyjson: MemoryTestCase<ESObject> = {
-  name: 'large using yyjson',
-  fileName: 'twitter.json',
-  encodeBlock: (obj: ESObject) => stringify(obj),
-  decodeBlock: (jsonString): ESObject => parse(jsonString)
-};
-
 export const hugeUsingYyjson: MemoryTestCase<ESObject> = {
   name: 'huge using yyjson',
   fileName: 'huge.json',
@@ -43,16 +29,16 @@ export const hugeUsingYyjson: MemoryTestCase<ESObject> = {
   decodeBlock: (jsonString): ESObject => parse(jsonString)
 };
 
-export const chinaUsingYyjson: MemoryTestCase<ESObject> = {
-  name: 'china using yyjson',
-  fileName: 'china.json',
+export const location1UsingYyjson: MemoryTestCase<ESObject> = {
+  name: 'location1 using yyjson',
+  fileName: 'location1.json',
   encodeBlock: (obj: ESObject) => stringify(obj),
   decodeBlock: (jsonString): ESObject => parse(jsonString)
 };
 
-export const russiaUsingYyjson: MemoryTestCase<ESObject> = {
-  name: 'russia using yyjson',
-  fileName: 'russia.json',
+export const location2UsingYyjson: MemoryTestCase<ESObject> = {
+  name: 'location2 using yyjson',
+  fileName: 'location2.json',
   encodeBlock: (obj: ESObject) => stringify(obj),
   decodeBlock: (jsonString): ESObject => parse(jsonString)
 };

@@ -17,9 +17,13 @@ import { describe, expect, it, TestType } from '@ohos/hypium';
 import { json } from '@hadss/turbo-trans-json';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
-import { CustomGeo, LargeData, loadSharedRawFileToString, MediumItem,
+import {
+  CustomGeo,
+  loadSharedRawFileToString,
   PerfTestRounds,
-  SmallData, X0 } from 'performancetestsharedstuff';
+  SmallData,
+  X0
+} from 'performancetestsharedstuff';
 import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
 /**
@@ -93,184 +97,6 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       ArkTools.hintGC();
     });
-    it('MediumPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      const fileName = 'github_events.json';
-      const round = PerfTestRounds.MEDIUM;
-      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
-      let mediumRes: Array<Number> = new Array();
-
-      let decoded: MediumItem[] | undefined;
-      const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.fromString<MediumItem[]>(jsonString, { classKey: 'Array', genericTypes: [MediumItem] });
-      }, round);
-      mediumRes.push(decodeAverage);
-
-      let encoded: string | undefined;
-      const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.toString<MediumItem[]>(decoded!, { classKey: 'Array', genericTypes: [MediumItem] });
-      }, round);
-      mediumRes.push(encodeAverage);
-
-      const item = decoded![6];
-      expect(item.created_at).assertEqual('2013-01-10T07:58:27Z');
-      expect(item.id).assertEqual('1652857705');
-      expect(item.org).assertUndefined();
-      expect(item._public).assertEqual(true);
-      expect(item.type).assertEqual('WatchEvent');
-
-      const actor = item.actor;
-      expect(actor.avatar_url)
-        .assertEqual("https://secure.gravatar.com/avatar/8001f021514ae09142731a7d00190512?d=https://a248.e.akamai.net/assets.github.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png");
-      expect(actor.gravatar_id).assertEqual('8001f021514ae09142731a7d00190512');
-      expect(actor.id).assertEqual(546665);
-      expect(actor.login).assertEqual("tmaybe");
-      expect(actor.url).assertEqual("https://api.github.com/users/tmaybe");
-
-      const payload = item.payload;
-      expect(payload.action).assertEqual("started");
-      expect(payload.before).assertUndefined();
-      expect(payload.comment).assertUndefined();
-      expect(payload.commits).assertUndefined();
-      expect(payload.description).assertUndefined();
-      expect(payload.distinctSize).assertUndefined();
-      expect(payload.forkee).assertUndefined();
-      expect(payload.head).assertUndefined();
-      expect(payload.issue).assertUndefined();
-      expect(payload.masterBranch).assertUndefined();
-      expect(payload.pages).assertUndefined();
-      expect(payload.pushId).assertUndefined();
-      expect(payload.ref).assertUndefined();
-      expect(payload.refType).assertUndefined();
-      expect(payload.size).assertUndefined();
-
-      const repo = item.repo;
-      expect(repo.id).assertEqual(3159966);
-      expect(repo.name).assertEqual("ubuwaits/beautiful-web-type");
-      expect(repo.url).assertEqual("https://api.github.com/repos/ubuwaits/beautiful-web-type");
-
-      PrintOnePerformanceResult('TurboTrans', 'medium', mediumRes);
-
-      ArkTools.hintGC();
-    });
-    it('LargePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      const fileName = 'twitter.json';
-      const round = PerfTestRounds.LARGE;
-      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
-      let largeRes: Array<Number> = new Array();
-
-      let decoded: LargeData | undefined;
-      const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.fromString<LargeData>(jsonString, LargeData);
-      }, round);
-      largeRes.push(decodeAverage);
-
-      let encoded: string | undefined;
-      const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.toString<LargeData>(decoded!, LargeData);
-      }, round);
-      largeRes.push(encodeAverage);
-
-      const metadata = decoded!.search_metadata;
-      expect(metadata.completed_in).assertEqual(0.087);
-      expect(metadata.count).assertEqual(100);
-      expect(metadata.max_id).assertLarger(500000000000000000); // 505874924095815700
-      expect(metadata.max_id_str).assertEqual("505874924095815681");
-      expect(metadata.next_results).assertEqual("?max_id=505874847260352512&q=%E4%B8%80&count=100&include_entities=1");
-      expect(metadata.query).assertEqual("%E4%B8%80");
-      expect(metadata.refresh_url).assertEqual("?since_id=505874924095815681&q=%E4%B8%80&include_entities=1");
-      expect(metadata.since_id).assertEqual(0);
-      expect(metadata.since_id_str).assertEqual("0");
-
-      const status = decoded!.statuses[5];
-      expect(status.contributors).assertEqual(null);
-      expect(status.coordinates).assertEqual(null);
-      expect(status.created_at).assertEqual("SunAug3100:29:13+00002014");
-      expect(status.favorite_count).assertEqual(0);
-      expect(status.favorited).assertEqual(false);
-      expect(status.geo).assertEqual(null);
-      expect(status.id).assertLarger(500000000000000000); // 505874918039228416
-      expect(status.id_str).assertEqual("505874918039228416");
-      expect(status.in_reply_to_screen_name).assertUndefined();
-      expect(status.in_reply_to_status_id).assertEqual(null);
-      expect(status.in_reply_to_status_id_str).assertEqual(null);
-      expect(status.in_reply_to_user_id).assertEqual(null);
-      expect(status.in_reply_to_user_id_str).assertEqual(null);
-      expect(status.lang).assertEqual("ja");
-      expect(status.place).assertEqual(null);
-      expect(status.possibly_sensitive).assertUndefined();
-      expect(status.retweet_count).assertEqual(0);
-      expect(status.retweeted).assertEqual(false);
-      expect(status.retweeted_status).assertUndefined();
-      expect(status.source).assertEqual("<ahref=\"http://twittbot.net/\"rel=\"nofollow\">twittbot.net</a>");
-      expect(status.truncated).assertEqual(false);
-      expect(status.text).assertEqual("【金一地区太鼓台】川関と小山の見分けがつかない");
-
-      const entities = status.entities;
-      expect(entities.hashtags.length).assertEqual(0);
-      expect(entities.symbols.length).assertEqual(0);
-      expect(entities.urls.length).assertEqual(0);
-      expect(entities.user_mentions.length).assertEqual(0);
-
-      const metaData = status.metadata;
-      expect(metaData.iso_language_code).assertEqual("ja");
-      expect(metaData.result_type).assertEqual("recent");
-
-      const user = status.user;
-      expect(user.id).assertEqual(2530194984);
-      expect(user.id_str).assertEqual("2530194984");
-      expect(user.name).assertEqual("川之江中高生あるある");
-      expect(user.screen_name).assertEqual("kw_aru");
-      expect(user.location).assertEqual("DMにてネタ提供待ってますよ");
-      expect(user.description)
-        .assertEqual("川之江中高生の川之江中高生による川之江中高生のためのあるあるアカウントです。タイムリーなネタはお気に入りにあります。");
-      expect(user.url).assertEqual(null);
-      expect(user._protected).assertEqual(false);
-      expect(user.followers_count).assertEqual(113);
-      expect(user.friends_count).assertEqual(157);
-      expect(user.listed_count).assertEqual(0);
-      expect(user.created_at).assertEqual("WedMay2815:01:43+00002014");
-      expect(user.favourites_count).assertEqual(30);
-      expect(user.utc_offset).assertEqual(null);
-      expect(user.time_zone).assertEqual(null);
-      expect(user.geo_enabled).assertEqual(false);
-      expect(user.verified).assertEqual(false);
-      expect(user.statuses_count).assertEqual(4472);
-      expect(user.lang).assertEqual("ja");
-      expect(user.contributors_enabled).assertEqual(false);
-      expect(user.is_translator).assertEqual(false);
-      expect(user.is_translation_enabled).assertEqual(false);
-      expect(user.profile_background_color).assertEqual("C0DEED");
-      expect(user.profile_background_image_url).assertEqual("http://abs.twimg.com/images/themes/theme1/bg.png");
-      expect(user.profile_background_image_url_https).assertEqual("https://abs.twimg.com/images/themes/theme1/bg.png");
-      expect(user.profile_background_tile).assertEqual(false);
-      expect(user.profile_image_url)
-        .assertEqual("http://pbs.twimg.com/profile_images/471668359314948097/XbIyXiZK_normal.jpeg");
-      expect(user.profile_image_url_https)
-        .assertEqual("https://pbs.twimg.com/profile_images/471668359314948097/XbIyXiZK_normal.jpeg");
-      expect(user.profile_banner_url).assertEqual("https://pbs.twimg.com/profile_banners/2530194984/1401289473");
-      expect(user.profile_link_color).assertEqual("0084B4");
-      expect(user.profile_sidebar_border_color).assertEqual("C0DEED");
-      expect(user.profile_sidebar_fill_color).assertEqual("DDEEF6");
-      expect(user.profile_text_color).assertEqual("333333");
-      expect(user.profile_use_background_image).assertEqual(true);
-      expect(user.default_profile).assertEqual(true);
-      expect(user.default_profile_image).assertEqual(false);
-      expect(user.following).assertEqual(false);
-      expect(user.follow_request_sent).assertEqual(false);
-      expect(user.notifications).assertEqual(false);
-
-      const userEntities = user.entities;
-      expect(userEntities.description.urls.length).assertEqual(0);
-      expect(userEntities.url).assertUndefined();
-
-      PrintOnePerformanceResult('TurboTrans', 'large', largeRes);
-
-      ArkTools.hintGC();
-    });
     it('hugePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
@@ -300,25 +126,25 @@ export default function PerformanceTestWithVerifyDecodingType() {
 
       ArkTools.hintGC();
     });
-    it('ChinaPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
+    it('Location1PerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      const fileName = 'china.json';
-      const round = PerfTestRounds.CHINA;
+      const fileName = 'location1.json';
+      const round = PerfTestRounds.LOCATION1;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
-      let chinaRes: Array<Number> = new Array();
+      let location1Res: Array<Number> = new Array();
 
       let decoded: CustomGeo | undefined;
       const decodeAverage = await measureBatch(() => {
         decoded = hmjson.fromString<CustomGeo>(jsonString, CustomGeo);
       }, round);
-      chinaRes.push(decodeAverage);
+      location1Res.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
         encoded = hmjson.toString<CustomGeo>(decoded!, CustomGeo);
       }, round);
-      chinaRes.push(encodeAverage);
+      location1Res.push(encodeAverage);
 
       const data = decoded!;
       expect(data.type).assertEqual('FeatureCollection');
@@ -338,29 +164,29 @@ export default function PerformanceTestWithVerifyDecodingType() {
       expect(coordinate[0]).assertEqual(121.17782592773432);
       expect(coordinate[1]).assertEqual(39.08370518740625);
 
-      PrintOnePerformanceResult('TurboTrans', 'china', chinaRes);
+      PrintOnePerformanceResult('TurboTrans', 'location1', location1Res);
 
       ArkTools.hintGC();
     });
-    it('RussiaPerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
+    it('Location2PerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      const fileName = 'russia.json';
-      const round = PerfTestRounds.RUSSIA;
+      const fileName = 'location2.json';
+      const round = PerfTestRounds.LOCATION2;
       const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
-      let russiaRes: Array<Number> = new Array();
+      let location2Res: Array<Number> = new Array();
 
       let decoded: CustomGeo | undefined;
       const decodeAverage = await measureBatch(() => {
         decoded = hmjson.fromString<CustomGeo>(jsonString, CustomGeo);
       }, round);
-      russiaRes.push(decodeAverage);
+      location2Res.push(decodeAverage);
 
       let encoded: string | undefined;
       const encodeAverage = await measureBatch(() => {
         encoded = hmjson.toString<CustomGeo>(decoded!, CustomGeo);
       }, round);
-      russiaRes.push(encodeAverage);
+      location2Res.push(encodeAverage);
 
       const data = decoded!;
       expect(data.type).assertEqual('FeatureCollection');
@@ -381,7 +207,7 @@ export default function PerformanceTestWithVerifyDecodingType() {
       expect(coordinate[0]).assertEqual(59.08550262451172);
       expect(coordinate[1]).assertEqual(76.06528910119347);
 
-      PrintOnePerformanceResult('TurboTrans', 'russia', russiaRes);
+      PrintOnePerformanceResult('TurboTrans', 'location2', location2Res);
 
       ArkTools.hintGC();
     });

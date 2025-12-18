@@ -30,8 +30,7 @@ export default struct BigJsonFileDecodePage {
   private desc: ResourceStr = $r('app.string.big_jsonfile_decode_desc');
   private jsonFiles: string[] = [
     // JSON文件下载URL https://sample.json-format.com/
-    'citylots.json',
-    '300MB_1.json',
+    'location3.json'
   ];
   private currentJsonFile: string = '';
   private json: ArrayBuffer | null = null;
@@ -107,13 +106,6 @@ export default struct BigJsonFileDecodePage {
               .fontColor($r('app.color.text_blue'))
               .onClick(() => this.changeJsonType(0))
               .width('95%');
-
-            Span('|')
-              .fontColor($r('app.color.text_secondary'));
-
-            Span(this.jsonFiles[1])
-              .fontColor($r('app.color.text_blue'))
-              .onClick(() => this.changeJsonType(1));
           }
           .lineHeight($r('app.float.desc_line_height'))
           .wordBreak(WordBreak.BREAK_ALL)

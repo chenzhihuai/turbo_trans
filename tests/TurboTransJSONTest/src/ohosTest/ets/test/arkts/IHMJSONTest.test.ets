@@ -46,16 +46,16 @@ export default function ITJSONTest() {
     });
 
     it('fromBufferTest', TestType.FUNCTION, () => {
-      const fileName = 'china.json';
+      const fileName = 'location1.json';
       const buffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, fileName);
 
       let decoded = TJSON.fromBuffer<CustomGeo>(buffer, CustomGeo);
 
-      const china = decoded!;
-      expect(china.type).assertEqual('FeatureCollection');
-      expect(china.features.length).assertEqual(208);
+      const location1 = decoded!;
+      expect(location1.type).assertEqual('FeatureCollection');
+      expect(location1.features.length).assertEqual(208);
 
-      const feature = china.features[9];
+      const feature = location1.features[9];
       expect(feature.type).assertEqual('Feature');
       expect(feature.properties.size).assertEqual(0);
 
@@ -73,16 +73,16 @@ export default function ITJSONTest() {
     });
 
     it('fromBufferAsyncTest', TestType.FUNCTION, async () => {
-      const fileName = 'china.json';
+      const fileName = 'location1.json';
       const buffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, fileName);
 
       let decoded = await TJSON.fromBufferAsync<CustomGeo>(buffer, CustomGeo);
 
-      const china = decoded!;
-      expect(china.type).assertEqual('FeatureCollection');
-      expect(china.features.length).assertEqual(208);
+      const location1 = decoded!;
+      expect(location1.type).assertEqual('FeatureCollection');
+      expect(location1.features.length).assertEqual(208);
 
-      const feature = china.features[9];
+      const feature = location1.features[9];
       expect(feature.type).assertEqual('Feature');
       expect(feature.properties.size).assertEqual(0);
 
@@ -100,17 +100,17 @@ export default function ITJSONTest() {
     });
 
     it('fromJsonNodeTest', TestType.FUNCTION, () => {
-      const fileName = 'china.json';
+      const fileName = 'location1.json';
       const buffer = loadSharedRawFileToArrayBuffer(testDelegatorContext, fileName);
 
       let jsonNode = TJSON.toJsonNodeFromBuffer(buffer);
       let decoded = TJSON.fromJsonNode<CustomGeo>(jsonNode, CustomGeo);
 
-      const china = decoded!;
-      expect(china.type).assertEqual('FeatureCollection');
-      expect(china.features.length).assertEqual(208);
+      const location1 = decoded!;
+      expect(location1.type).assertEqual('FeatureCollection');
+      expect(location1.features.length).assertEqual(208);
 
-      const feature = china.features[9];
+      const feature = location1.features[9];
       expect(feature.type).assertEqual('Feature');
       expect(feature.properties.size).assertEqual(0);
 

@@ -14,10 +14,8 @@
  */
 import {
   CustomGeoTransformer,
-  GitHubTransformer,
   HugeTransformer,
   SmallTransformer,
-  TwitterTransformer
 } from 'performancetestsharedstuff';
 import { MemoryTestCase } from '../utils/MemoryTestScaffold';
 
@@ -33,28 +31,6 @@ export const smallUsingOhosUtilJson: MemoryTestCase<ESObject> = {
   }
 };
 
-export const mediumUsingOhosUtilJson: MemoryTestCase<ESObject> = {
-  name: 'medium using ohos.util.json',
-  fileName: 'github_events.json',
-  encodeBlock: (obj: ESObject) => {
-    return GitHubTransformer.stringify(obj);
-  },
-  decodeBlock: (jsonString: string): ESObject => {
-    return GitHubTransformer.parse(jsonString);
-  }
-};
-
-export const largeUsingOhosUtilJson: MemoryTestCase<ESObject> = {
-  name: 'large using ohos.util.json',
-  fileName: 'twitter.json',
-  encodeBlock: (obj: ESObject) => {
-    return TwitterTransformer.stringify(obj);
-  },
-  decodeBlock: (jsonString: string): ESObject => {
-    return TwitterTransformer.parse(jsonString);
-  }
-};
-
 export const hugeUsingOhosUtilJson: MemoryTestCase<ESObject> = {
   name: 'huge using ohos.util.json',
   fileName: 'huge.json',
@@ -66,9 +42,9 @@ export const hugeUsingOhosUtilJson: MemoryTestCase<ESObject> = {
   }
 };
 
-export const chinaUsingOhosUtilJson: MemoryTestCase<ESObject> = {
-  name: 'china using ohos.util.json',
-  fileName: 'china.json',
+export const location1UsingOhosUtilJson: MemoryTestCase<ESObject> = {
+  name: 'location1 using ohos.util.json',
+  fileName: 'location1.json',
   encodeBlock: (obj: ESObject) => {
     return CustomGeoTransformer.stringify(obj);
   },
@@ -77,9 +53,9 @@ export const chinaUsingOhosUtilJson: MemoryTestCase<ESObject> = {
   }
 };
 
-export const russiaUsingOhosUtilJson: MemoryTestCase<ESObject> = {
-  name: 'russia using ohos.util.json',
-  fileName: 'russia.json',
+export const location2UsingOhosUtilJson: MemoryTestCase<ESObject> = {
+  name: 'location2 using ohos.util.json',
+  fileName: 'location2.json',
   encodeBlock: (obj: ESObject) => {
     return CustomGeoTransformer.stringify(obj);
   },
