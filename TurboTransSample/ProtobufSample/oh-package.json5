@@ -1,11 +1,10 @@
 {
-  "name": "@hadss/protobuf-sample",
+  "name": "protobufsample",
   "version": "1.0.0",
   "description": "Please describe the basic information.",
-  "main": "Index.ets",
+  "main": "",
   "author": "",
   "license": "Apache-2.0",
-  "packageType": "InterfaceHar",
   "dependencies": {
     "common": "file:../Common",
     "long": "^5.2.1",

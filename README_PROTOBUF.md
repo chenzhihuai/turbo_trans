@@ -14,7 +14,7 @@ TurboTrans 作为高性能序列化解决方案，为开发者提供了功能完
 
 ## 依赖系统版本
 
-SDK: API 12 Release及以上
+SDK: API 20 Release及以上
 
 ## TurboTransProtobufPlugin手动编译
 

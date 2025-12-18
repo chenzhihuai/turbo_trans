@@ -1,13 +1,13 @@
 {
   "devices": {
     "general": [
-      "default"
+      "default",
+      "tablet"
     ]
   },
   "production": {
     "removedSysCaps": [
       "SystemCapability.Multimedia.Media.AVTranscoder",
-      "SystemCapability.BundleManager.AppDomainVerify",
       "SystemCapability.Telephony.CellularData",
       "SystemCapability.Communication.Bluetooth.Core",
       "SystemCapability.Telephony.CoreService",
@@ -17,8 +17,10 @@
       "SystemCapability.DistributedHardware.DeviceManager",
       "SystemCapability.Multimedia.Drm.Core",
       "SystemCapability.Advertising.Ads",
+      "SystemCapability.BundleManager.AppDomainVerify",
       "SystemCapability.Customization.EnterpriseDeviceManager",
-      "SystemCapability.Test.PerfTest"
+      "SystemCapability.Security.DeviceAuth",
+      "SystemCapability.USB.USBManager.Serial"
     ]
   }
 }

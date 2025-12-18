@@ -3,6 +3,13 @@
     {
       "name": "shared_desc",
       "value": "description"
+    }, {
+      "name": "TurboTransMemoryTestAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "TurboTransMemoryTestAbility_label",
+      "value": "description"
     }
   ]
 }
