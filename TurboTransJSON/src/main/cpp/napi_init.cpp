@@ -41,9 +41,6 @@ static napi_value Init(napi_env env, napi_value exports)
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
 
     JsonNode::Init(env, exports);
-    
-    napi_get_boolean(env, true, &yyjson_util::g_napiTrue);
-    napi_get_boolean(env, false, &yyjson_util::g_napiFalse);
 
     return exports;
 }

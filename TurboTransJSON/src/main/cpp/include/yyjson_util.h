@@ -96,10 +96,6 @@ using unique_yyjson_mut_doc = std::unique_ptr<yyjson_mut_doc, yyjson_mut_doc_del
 
 using unique_char_ptr = std::unique_ptr<char[], CharPtrDeleter>;
 
-// 长生命周期的 bool 类型 napi_value
-inline napi_value g_napiTrue;
-inline napi_value g_napiFalse;
-
 constexpr int64_t numberMinValue = -9007199254740992LL; // -2^53
 constexpr int64_t numberMaxValue = 9007199254740992LL; // 2^53
 

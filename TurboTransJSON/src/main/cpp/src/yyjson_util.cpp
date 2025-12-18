@@ -387,11 +387,14 @@ napi_value yyjson_util::YYJSONToNapi(napi_env env, yyjson_val *val, size_t mode)
     } else if (yyjson_is_num(val)) {
         HANDLE_NAPI_ERROR(env, napi_create_double(env, unsafe_yyjson_get_num(val), &result));
     } else if (yyjson_is_bool(val)) {
-        return unsafe_yyjson_get_bool(val) ? g_napiTrue : g_napiFalse;
+        HANDLE_NAPI_ERROR(env, napi_get_boolean(env, unsafe_yyjson_get_bool(val), &result));
     } else if (yyjson_is_raw(val)) {
         HANDLE_NAPI_ERROR(env, CreateBigintFromRawStr(env, unsafe_yyjson_get_raw(val), &result));
     } else if (yyjson_is_null(val)) {
         HANDLE_NAPI_ERROR(env, napi_get_null(env, &result));
+    }
+    if (UNLIKELY(result == nullptr)) {
+        napi_get_undefined(env, &result);
     }
     return result;
 }
