@@ -149,7 +149,7 @@ export struct Index {
             hiTraceMeter.startTrace(`turbo_trans_decode`, 1);
             const funcResult =
               await taskpool.execute(turboTransDecode, copiedArraybuffer) as SendableFunctionExecuteInfo;
-            hiTraceMeter.startTrace(`turbo_trans_decode`, 1);
+            hiTraceMeter.finishTrace(`turbo_trans_decode`, 1);
             const turboTransDecodeEndTime = Date.now();
             this.turboTransData = funcResult.result;
             this.turboTransDataReady = true;

@@ -5,11 +5,11 @@
       "value": "description"
     }, {
       "name": "TurboTransMemoryTestAbility_desc",
-      "value": "description"
+      "value": "TurboTransMemoryTestAbility_desc"
     },
     {
       "name": "TurboTransMemoryTestAbility_label",
-      "value": "description"
+      "value": "TurboTransMemoryTestAbility_label"
     }
   ]
 }
