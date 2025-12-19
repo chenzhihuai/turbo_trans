@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { HMRouterMgr } from "@hadss/hmrouter";
+import { HMRouterMgr } from '@hadss/hmrouter';
 
 @Component
 export struct NavBar {
@@ -20,6 +20,9 @@ export struct NavBar {
   private hideBackBtn: boolean = false;
   private backFunction?: () => void;
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
 
   build() {
     Row() {

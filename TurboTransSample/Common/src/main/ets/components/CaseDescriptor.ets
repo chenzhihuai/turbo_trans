@@ -19,6 +19,10 @@ export struct CaseDescriptor {
   title: ResourceStr = $r('app.string.case_description');
   @Require desc: ResourceStr = '';
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   build() {
     Column({ space: PageConstants.CASE_DESCRIPTOR_SPACE }) {
       Text(this.title)

@@ -291,7 +291,9 @@ export const DEFINED_ERROR: Map<string, ErrorInfo> = new Map<TurboTransError, Er
       errorMsg: 'Missing required properties [%s] when deserialize `%s`.'
     }],
     [TurboTransError.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT, {
-      errorCode: Number.parseInt(SerializationErrorCodes.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT),
+      errorCode: Number.parseInt(
+        SerializationErrorCodes.CANNOT_CONVERT_A_NON_GENERATED_SENDABLE_OBJECT_TO_ORIGIN_CLASS_OBJECT
+      ),
       errorMsg: 'Cannot convert a non-generated sendable object of `%s` type to origin class object.'
     }],
     [TurboTransError.METHOD_CANNOT_BE_USED_BY_INVALID_TYPE, {

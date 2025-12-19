@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-// import { MainPageListItem } from 'ui_components';
 import { MainPageListItem } from '../components/interface/Interface';
 import { PageRouteConstants } from '../constants/PageRouteConstants';
 

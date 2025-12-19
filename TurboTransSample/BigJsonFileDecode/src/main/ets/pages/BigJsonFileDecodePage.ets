@@ -42,6 +42,10 @@ export default struct BigJsonFileDecodePage {
   @State previewText: string = '请先加载文件...';
   @State logContent: string = '显示部分解析结果...';
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   // 添加提取预览文本的方法
   private extractPreviewText(): void {
     if (!this.json || this.json.byteLength === 0) {
