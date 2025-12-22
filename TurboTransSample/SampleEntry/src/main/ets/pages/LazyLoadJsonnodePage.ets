@@ -261,6 +261,9 @@ export default struct LazyLoadJsonnodePage {
       this.showParamInput = this.filteredMethods()[0].requiresParam;
     }
 
+    // 重置方法参数
+    this.methodParam = '';
+
     promptAction.showToast({
       message: `已切换到${this.jsonTypeOptions[index].label}`,
       duration: 1000
@@ -272,6 +275,7 @@ export default struct LazyLoadJsonnodePage {
     const method = this.filteredMethods()[idx];
     this.selectedMethod = method.name;
     this.showParamInput = method.requiresParam;
+    this.methodParam = '';
   }
 
   // 执行选择的方法
@@ -570,6 +574,7 @@ export default struct LazyLoadJsonnodePage {
 
           if (this.showParamInput) {
             TextInput({
+              text: this.methodParam,
               placeholder: this.filteredMethods().find(m => m.name === this.selectedMethod)?.paramPlaceholder || '输入参数'
             })
               .placeholderColor(0x999999)
