@@ -1114,17 +1114,17 @@ export namespace nested_test_pb3 {
 
 **生成规则：**
 
-google.protobuf.Any为系统对象，Any生成的对象存放在核心库中，生成规则和其他Message类型类似。核心库提供支持Sendable的Any和不支持Sendable的Any，如下所示
+google.protobuf.Any为系统对象，Any生成的对象存放在核心库中，生成规则和其他Message类型类似。核心库提供Sendable的Any和非Sendable的Any，如下所示
 
 1、支持Sendable的Any
 ```typescript
 /** Properties of a Any. */
 export interface IAny extends ISendable {
-  /** Any type_url. */
-  type_url?: string | undefined;
+/** Any type_url. */
+type_url?: string | undefined;
 
-  /** Any value. */
-  value?: collections.Uint8Array | undefined;
+/** Any value. */
+value?: collections.Uint8Array | undefined;
 }
 
 /** Represents a Any. */
@@ -1138,7 +1138,7 @@ export class Any implements IAny {
 }
 ```
 
-2、不支持Sendable的Any
+2、非sendable的Any
 ```typescript
 /** Properties of a Any. */
 export interface IAny {

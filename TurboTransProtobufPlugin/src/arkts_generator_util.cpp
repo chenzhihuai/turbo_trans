@@ -282,9 +282,7 @@ std::string DefaultValueForFloatingPoint(T value)
         return "NaN";
     }
 
-    char buf[128];
-    auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), value, std::chars_format::general);
-    return (ec == std::errc() ? std::string(buf, ptr) : "0");
+    return std::to_string(value);
 }
 
 std::string HandleNonPrintableChars(unsigned char c)
