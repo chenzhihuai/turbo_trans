@@ -29,7 +29,8 @@ const SERIAL_NAME = '@kit.ArkTS.collections.Map';
 /**
  * @brief The serializer for collections.Map type.
  */
-export class CollectionsMapSerializer<K extends lang.ISendable, V extends lang.ISendable> extends Serializer<collections.Map<K, V>> {
+export class CollectionsMapSerializer<K extends lang.ISendable, V extends lang.ISendable>
+  extends Serializer<collections.Map<K, V>> {
   private readonly keySerializer: Serializer<K>;
   private readonly valueSerializer: Serializer<V>;
   readonly serialName: string = SERIAL_NAME;
@@ -60,7 +61,8 @@ export class CollectionsMapSerializer<K extends lang.ISendable, V extends lang.I
 /**
  * @brief The serializer factory for collections.Map type.
  */
-export class CollectionsMapSerializerFactory extends BaseSerializerFactory<collections.Map<lang.ISendable, lang.ISendable>> {
+export class CollectionsMapSerializerFactory
+  extends BaseSerializerFactory<collections.Map<lang.ISendable, lang.ISendable>> {
   protected getSerialName(): string {
     return SERIAL_NAME;
   }

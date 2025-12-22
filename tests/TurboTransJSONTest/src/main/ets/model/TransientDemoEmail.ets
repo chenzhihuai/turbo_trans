@@ -20,10 +20,10 @@ import { Person } from './Person';
  */
 @Serializable()
 export class Email {
-  name: string;
+  public name: string;
   @Transient()
-  address: string = 'x@huawie.com';
-  person: Person;
+  public address: string = 'x@huawie.com';
+  public person: Person;
 
   constructor(name: string, person: Person, address?: string) {
     this.name = name;

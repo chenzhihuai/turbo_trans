@@ -25,6 +25,10 @@ export struct Cell {
   click: () => void = () => {
   };
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   build() {
     Column() {
       Row() {

@@ -18,12 +18,12 @@ export class PageRouteConstants {
   static readonly MAIN_PAGE: string = 'MainPage';
   // ========== JSON功能演示页面路由 ==========
   static readonly PRIMITIVE_TYPE_PAGE: string = 'primitiveTypePage';
-  static readonly ENTITY_CLASS_PAGE: string  = 'entityClassPage';
+  static readonly ENTITY_CLASS_PAGE: string = 'entityClassPage';
   static readonly USE_ANNOTATION_PAGE: string = 'useAnnotationPage';
   static readonly NESTED_TYPE_PAGE: string = 'nestedTypePage';
   static readonly ARRAY_MAP_SET_TYPE_PAGE: string = 'arrayMapSetTypePage';
   static readonly GENERICS_PAGE: string = 'genericsPage';
-  static readonly POLYMORPHIC_PAGE: string = 'polymorphicPage' ;
+  static readonly POLYMORPHIC_PAGE: string = 'polymorphicPage';
   static readonly UNION_TYPE_PAGE: string = 'unionTypePage';
   static readonly BIG_JSONFILE_DECODE_PAGE: string = 'bigJsonFileDecodePage';
   static readonly LAZY_LOAD_JSONNODE_PAGE: string = 'lazyLoadJsonnodePage';

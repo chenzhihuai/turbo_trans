@@ -20,6 +20,10 @@ export struct CellGroup {
   title: string | Resource | undefined = '';
   @BuilderParam closer: () => void = this.closerDefault;
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   @Builder
   closerDefault() {
   }
