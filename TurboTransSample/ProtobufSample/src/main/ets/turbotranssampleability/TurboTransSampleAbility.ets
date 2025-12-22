@@ -17,7 +17,6 @@ import { AbilityConstant, application, ConfigurationConstant, UIAbility, Want } 
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { HMRouterMgr } from '@hadss/hmrouter';
-import { util } from '@kit.ArkTS';
 
 const DOMAIN = 0x0000;
 

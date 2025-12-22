@@ -1,4 +1,5 @@
 # Turbo Trans Protobuf 性能测试报告
+
 本文档展示了TurboTransProtobuf与protobufjs在不同场景下的性能对比测试结果。
 
 ## 测试环境
@@ -12,9 +13,9 @@
 - Protobuf性能测试：
   - [数据集1](https://gitcode.com/openharmony-sig/turbo_trans/blob/turbo_trans_protobuf/tests/TurboTransProtobufTest/src/ohosTest/ets/test/performance/AddressBook.test.ets)
   - [数据集2](https://gitcode.com/openharmony-sig/turbo_trans/blob/turbo_trans_protobuf/tests/TurboTransProtobufTest/src/ohosTest/ets/test/performance/AllTypes.test.ets)
-  - [内存测试数据集](https://gitcode.com/openharmony-sig/turbo_trans/blob/turbo_trans_protobuf/tests/TurboTransProtobufMemoryTest/src/main/ets/pages/Index.ets)（包含可配置种子参数以复现不同测试数据）
+  - [其他测试数据集](https://gitcode.com/openharmony-sig/turbo_trans/blob/turbo_trans_protobuf/tests/TurboTransProtobufMemoryTest/src/main/ets/pages/Index.ets)（包含可配置种子参数以复现不同测试数据）
 
-## 核心数据集性能测试
+## 数据集性能测试
 
 ### 数据集1性能测试
 
@@ -54,47 +55,39 @@
 
 ## 其他数据集性能测试
 
-### 小数据集（数量10，种子1，大小0.4M）
-
-| 操作            | 耗时(ms) | 内存占用（峰值） |
-|-----------------|----------|------------------|
-| turboTransEncode | 8        | 41.7MB           |
-| turboTransDecode | 13       | 41.7MB           |
-| protobufjsEncode | 48       | 41.4MB           |
-| protobufjsDecode | 21       | 41.4MB           |
-
-### 中数据集（数量100，种子1，大小4.693M）
-
-| 操作            | 耗时(ms) | 内存占用（峰值） |
-|-----------------|----------|------------------|
-| turboTransEncode | 38       | 72.1MB           |
-| turboTransDecode | 32       | 72.1MB           |
-| protobufjsEncode | 329      | 76.9MB           |
-| protobufjsDecode | 102      | 76.9MB           |
-
-### 大数据集（数量1000，种子1，大小45.4M）
-
-| 操作            | 耗时(ms) | 内存占用（峰值） |
-|-----------------|----------|------------------|
-| turboTransEncode | 264      | 205MB            |
-| turboTransDecode | 252      | 205MB            |
-| protobufjsEncode | 918      | 263MB            |
-| protobufjsDecode | 938      | 263MB            |
-
-### 大数据集（数量2000，种子0，大小90.491M）
-
-| 操作            | 耗时(ms) | 内存占用（峰值） |
-|-----------------|----------|------------------|
-| turboTransEncode | 475      | 398.2MB          |
-| turboTransDecode | 511      | 398.2MB          |
-| protobufjsEncode | 无响应     |                  |
-| protobufjsDecode | 无响应    | 432.5MB          |
-
-### 超大数据集（数量10000，种子0，大小450.558M）
+### 小数据集（数量10，种子1）
 
 | 操作            | 耗时(ms) | 内存占用 |
-|-----------------|----------|----------|
-| turboTransEncode | 2325     | 2.2GB    |
-| turboTransDecode | 3035     | 2.2GB    |
-| protobufjsEncode | 无响应    |          |
-| protobufjsDecode | 无响应    | 1.8GB    |
+|-----------------|----------|--------------|
+| turboTransEncode | 5        | 1.4MB        |
+| turboTransDecode | 8        | 0.1MB        |
+| protobufjsEncode | 19       | 4.1MB        |
+| protobufjsDecode | 10       | 4.1MB        |
+
+### 中数据集（数量100，种子1）
+
+| 操作            | 耗时(ms) | 内存占用 |
+|-----------------|----------|--------------|
+| turboTransEncode | 30       | 11.2MB       |
+| turboTransDecode | 37       | 10MB         |
+| protobufjsEncode | 199      | 14MB         |
+| protobufjsDecode | 66       | 8.7MB        |
+
+### 大数据集（数量1000，种子1）
+
+| 操作            | 耗时(ms) | 内存占用 |
+|-----------------|----------|--------------|
+| turboTransEncode | 169      | 44MB         |
+| turboTransDecode | 317      | 70MB         |
+| protobufjsEncode | 559      | 50MB         |
+| protobufjsDecode | 590      | 60MB         |
+
+### 超大数据集（数量10000，种子1）
+
+| 操作            | 耗时(ms) | 内存占用 |
+|-----------------|----------|--------------|
+| turboTransEncode | 1640     | 480MB        |
+| turboTransDecode | 3653     | 825MB        |
+| protobufjsEncode | 无响应   | -            |
+| protobufjsDecode | 无响应   | -            |
+
