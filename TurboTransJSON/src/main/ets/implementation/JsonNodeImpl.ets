@@ -31,7 +31,7 @@ import {
   TurboTransLogger
 } from '@hadss/turbo-trans-core';
 
-enum NATIVE_TYPE {
+enum NativeType {
   JSON_NODE_TYPE_STRING,
   JSON_NODE_TYPE_INT, // retain
   JSON_NODE_TYPE_UBIGINT,
@@ -52,13 +52,13 @@ export class JsonNodeImpl implements JsonNode {
   private changeRawValue(): void {
     if (typeof this.rawValue === 'object' && this.rawValue !== null) {
       const type = this.rawValue.getType();
-      if (type === null || type === undefined || type === NATIVE_TYPE.JSON_NODE_TYPE_NULL) {
+      if (type === null || type === undefined || type === NativeType.JSON_NODE_TYPE_NULL) {
         this.rawJsonNodeType = JsonNodeType.JSON_NULL;
         this.rawValue = null;
-      } else if (type === NATIVE_TYPE.JSON_NODE_TYPE_ARRAY) {
+      } else if (type === NativeType.JSON_NODE_TYPE_ARRAY) {
         // If the node itself is an object or array, keep the rawValue as a RawJsonNode.
         this.rawJsonNodeType = JsonNodeType.JSON_ARRAY;
-      } else if (type === NATIVE_TYPE.JSON_NODE_TYPE_OBJECT) {
+      } else if (type === NativeType.JSON_NODE_TYPE_OBJECT) {
         this.rawJsonNodeType = JsonNodeType.JSON_OBJECT;
       } else {
         // If the node itself is a primitive type, convert the rawValue to its primitive value.
@@ -401,7 +401,7 @@ class EntryIterator implements IterableIterator<[string, JsonNode]> {
 class JsonObjectImpl extends JsonNodeImpl implements JsonObject {
   private keyList: List<string> = new List();
   private valueList: List<JsonNode> = new List();
-  elementCount: number = 0;
+  public elementCount: number = 0;
 
   constructor(rawJsonNode: RawJsonNode, initFlag?: boolean) {
     super(rawJsonNode, initFlag);
@@ -502,8 +502,8 @@ class ArrayEntryIterator implements IterableIterator<[number, JsonNode]> {
 }
 
 export class JsonArrayImpl extends JsonNodeImpl implements JsonArray {
-  valueList: List<JsonNode> = new List();
-  elementCount: number = 0;
+  public valueList: List<JsonNode> = new List();
+  public elementCount: number = 0;
 
   constructor(rawJsonNode: RawJsonNode, initFlag?: boolean) {
     super(rawJsonNode, initFlag);
