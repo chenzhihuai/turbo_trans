@@ -22,8 +22,8 @@ import { Tier2 } from './Tier2';
  */
 @Sendable
 export class Tier1 {
-  name: string;
-  tier2: Tier2;
+  public name: string;
+  public tier2: Tier2;
 
   constructor(name: string, tier2: Tier2) {
     this.name = name;

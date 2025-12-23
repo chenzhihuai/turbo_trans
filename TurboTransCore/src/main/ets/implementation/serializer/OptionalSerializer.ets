@@ -29,16 +29,17 @@ import { UndefinedSerializer } from './UndefinedSerializer';
  *
  * Advantages:
  * - Reduces type checking overhead compared to serializers handling multi-element union types.
- * - Optimized for "nullable value" scenarios with clearer logic, aligning with the semantics of nullable types in languages like Kotlin (T?).
+ * - Optimized for "nullable value" scenarios with clearer logic.
  *
  * Notes:
- * - Does not support unions containing null or more types (e.g., undefined | null、string | number | undefined is not applicable).
+ * - Does not support unions containing null or more types
+ * (e.g., undefined | null、string | number | undefined is not applicable).
  */
 export class OptionalSerializer<T extends Object> extends Serializer<T | undefined> {
   private readonly primarySerializer: Serializer<T>;
   private readonly undefinedSerializer: Serializer<undefined>;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(primarySerializer: Serializer<T>) {
     super();

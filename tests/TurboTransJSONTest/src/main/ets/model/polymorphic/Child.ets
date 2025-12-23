@@ -23,7 +23,7 @@ export class Child extends Root {
   /**
    * A child property.
    */
-  childProperty: number;
+  public childProperty: number;
 
   constructor(rootProperty: boolean, childProperty: number) {
     super(rootProperty);

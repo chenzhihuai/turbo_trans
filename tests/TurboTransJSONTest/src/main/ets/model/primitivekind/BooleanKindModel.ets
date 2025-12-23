@@ -22,9 +22,10 @@ import {
 } from '@hadss/turbo-trans-core';
 
 class BooleanKindModelSerializer extends Serializer<BooleanKindModel> {
-  static readonly INSTANCE = new BooleanKindModelSerializer();
-  readonly serialName: string = 'SampleEntry/ets/model/primitivekind/BooleanKindModel.ets/BooleanKindModel.class';
-  readonly serialDescriptor = new PrimitiveSerialDescriptor(this.serialName, PrimitiveKind.BOOLEAN);
+  public static readonly INSTANCE = new BooleanKindModelSerializer();
+  public readonly serialName: string =
+    'SampleEntry/ets/model/primitivekind/BooleanKindModel.ets/BooleanKindModel.class';
+  public readonly serialDescriptor = new PrimitiveSerialDescriptor(this.serialName, PrimitiveKind.BOOLEAN);
 
   private constructor() {
     super();
@@ -44,7 +45,7 @@ class BooleanKindModelSerializer extends Serializer<BooleanKindModel> {
  */
 @Serializable({ with: BooleanKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class BooleanKindModel {
-  value: boolean;
+  public value: boolean;
 
   constructor(value: boolean) {
     this.value = value;

@@ -25,19 +25,16 @@ export class GroupModel<T, U> {
   /**
    * The owner of the group.
    */
-  owner: T;
+  public owner: T;
   /**
    * The group elements.
    */
-  group: Array<U>;
+  public group: Array<U>;
   /**
    * The group elements too, but in another array type form.
    * This property is designed only for demonstration purpose.
    */
-  group2: U[];
-  /**
-   * Some property for demonstration purpose, has no real meaning.
-   */
+  public group2: U[];
 
   constructor(owner: T, group: Array<U>, group2: U[]) {
     this.owner = owner;

@@ -19,10 +19,10 @@ import { SerialKind, StructureKind } from '../../interface/SerialKind';
  * @brief Base Serial descriptor for array like types.
  */
 export abstract class ArrayLikeSerialDescriptor implements SerialDescriptor {
-  readonly serialName: string;
-  readonly kind: SerialKind;
-  readonly elementsCount: number;
-  readonly elementDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly kind: SerialKind;
+  public readonly elementsCount: number;
+  public readonly elementDescriptor: SerialDescriptor;
 
   constructor(serialName: string, elementDescriptor: SerialDescriptor) {
     this.serialName = serialName;

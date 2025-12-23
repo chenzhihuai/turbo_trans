@@ -24,7 +24,7 @@ export class ChildWithAdditionalGenericParameter<T> extends Root {
   /**
    * A childWithAdditionalGenericParameter property.
    */
-  childWithAdditionalGenericParameterProperty: T;
+  public childWithAdditionalGenericParameterProperty: T;
 
   constructor(rootProperty: boolean, childWithAdditionalGenericParameterProperty: T) {
     super(rootProperty);

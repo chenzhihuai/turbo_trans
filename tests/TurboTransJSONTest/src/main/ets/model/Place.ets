@@ -22,15 +22,15 @@ export class Place {
   /**
    * Country.
    */
-  country: string = '中国';
+  public country: string = '中国';
   /**
    * Province.
    */
-  province: string = '';
+  public province: string = '';
   /**
    * City.
    */
-  city: string;
+  public city: string;
 
   constructor(city: string) {
     this.city = city;

@@ -33,8 +33,8 @@ export class CollectionsMapSerializer<K extends lang.ISendable, V extends lang.I
   extends Serializer<collections.Map<K, V>> {
   private readonly keySerializer: Serializer<K>;
   private readonly valueSerializer: Serializer<V>;
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(keySerializer: Serializer<K>, valueSerializer: Serializer<V>) {
     super();

@@ -22,7 +22,7 @@ export class Trophy {
   /**
    * The name of the trophy.
    */
-  name: string;
+  public name: string;
 
   constructor(name: string) {
     this.name = name;

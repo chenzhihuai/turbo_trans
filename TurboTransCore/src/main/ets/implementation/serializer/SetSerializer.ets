@@ -29,8 +29,8 @@ const SERIAL_NAME = 'Set';
  */
 export class SetSerializer<T> extends Serializer<Set<T>> {
   private readonly elementSerializer: Serializer<T>;
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(elementSerializer: Serializer<T>) {
     super();

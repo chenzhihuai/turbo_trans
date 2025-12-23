@@ -22,9 +22,9 @@ import {
 } from '@hadss/turbo-trans-core';
 
 class BigintKindModelSerializer extends Serializer<BigintKindModel> {
-  static readonly INSTANCE = new BigintKindModelSerializer();
-  readonly serialName: string = 'SampleEntry/ets/model/primitivekind/BigintKindModel.ets/BigintKindModel.class';
-  readonly serialDescriptor = new PrimitiveSerialDescriptor(this.serialName, PrimitiveKind.BIGINT);
+  public static readonly INSTANCE = new BigintKindModelSerializer();
+  public readonly serialName: string = 'SampleEntry/ets/model/primitivekind/BigintKindModel.ets/BigintKindModel.class';
+  public readonly serialDescriptor = new PrimitiveSerialDescriptor(this.serialName, PrimitiveKind.BIGINT);
 
   private constructor() {
     super();
@@ -44,7 +44,7 @@ class BigintKindModelSerializer extends Serializer<BigintKindModel> {
  */
 @Serializable({ with: BigintKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class BigintKindModel {
-  value: bigint;
+  public value: bigint;
 
   constructor(value: bigint) {
     this.value = value;

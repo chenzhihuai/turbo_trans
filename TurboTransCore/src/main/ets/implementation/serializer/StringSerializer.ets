@@ -31,9 +31,9 @@ export class StringSerializer extends Serializer<string> {
   /**
    * The single instance.
    */
-  static readonly INSTANCE = new StringSerializer();
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
+  public static readonly INSTANCE = new StringSerializer();
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     this.serialName,
     PrimitiveKind.STRING,
   );

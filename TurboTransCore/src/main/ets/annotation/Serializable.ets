@@ -41,7 +41,8 @@ export interface SerializableOptions {
    *
    * Behavior based on type:
    * - If a `Serializer` is provided: Replaces the entire serializer for the class or property.
-   * - If a `SerializerFactory` is provided: The serializer for the class or property will still need to be combined with the actual generic parameter serializers to product the final `Serializer` instance.
+   * - If a `SerializerFactory` is provided: The serializer for the class or property will still need to be
+   * combined with the actual generic parameter serializers to product the final `Serializer` instance.
    *
    * @default auto-generated serializer or factory
    */
@@ -57,8 +58,10 @@ export interface SerializableOptions {
    * const sendableVersionInstance = (originInstance as ITSerializable).toSendable();
    * ```
    *
-   * Note: The generated sendable class will include the `@Sendable` decorator (added during generation, as it's not present in the original class)
-   * and remove all other decorators from the original class (regardless of where they were applied: on the class itself, its properties, or its methods).
+   * Note: The generated sendable class will include the `@Sendable` decorator
+   * (added during generation, as it's not present in the original class)
+   * and remove all other decorators from the original class
+   * (regardless of where they were applied: on the class itself, its properties, or its methods).
    * This behavior is a limitation imposed by the exclusive nature of the `@Sendable` decorator.
    *
    * @default false
