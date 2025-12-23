@@ -17,8 +17,8 @@ import { Serializable } from '@hadss/turbo-trans-core';
 
 @Serializable()
 export class Geometry {
-  type: string = 'Polygon';
-  coordinates: Array<Array<Array<number>>>;
+  public type: string = 'Polygon';
+  public coordinates: Array<Array<Array<number>>>;
 
   constructor(type: string, coordinates: Array<Array<Array<number>>>) {
     this.type = type;

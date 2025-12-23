@@ -22,7 +22,7 @@ export class Root {
   /**
    * A root property.
    */
-  rootProperty: boolean;
+  public rootProperty: boolean;
 
   constructor(rootProperty: boolean) {
     this.rootProperty = rootProperty;

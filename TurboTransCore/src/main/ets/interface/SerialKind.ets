@@ -37,11 +37,11 @@ export namespace SerialKind {
     /**
      * The singleton instance of EnumKind.
      */
-    static readonly INSTANCE = new EnumKind();
+    public static readonly INSTANCE = new EnumKind();
     /**
      * The name identifier for enum types.
      */
-    readonly name = 'Enum';
+    public readonly name = 'Enum';
 
     private constructor() {
     }
@@ -59,11 +59,11 @@ export namespace SerialKind {
     /**
      * The singleton instance of ContextualKind.
      */
-    static readonly INSTANCE = new ContextualKind();
+    public static readonly INSTANCE = new ContextualKind();
     /**
      * The name identifier for contextual types.
      */
-    readonly name = 'Contextual';
+    public readonly name = 'Contextual';
 
     private constructor() {
     }
@@ -81,11 +81,11 @@ export namespace SerialKind {
     /**
      * The singleton instance of PolymorphicKind.
      */
-    static readonly INSTANCE = new PolymorphicKind();
+    public static readonly INSTANCE = new PolymorphicKind();
     /**
      * The name identifier for polymorphic types.
      */
-    readonly name = 'Polymorphic';
+    public readonly name = 'Polymorphic';
 
     private constructor() {
     }
@@ -103,11 +103,11 @@ export namespace SerialKind {
     /**
      * The singleton instance of UnionTypeKind.
      * */
-    static readonly INSTANCE = new UnionTypeKind();
+    public static readonly INSTANCE = new UnionTypeKind();
     /**
      * The name identifier for union types.
      * */
-    readonly name = 'UnionType';
+    public readonly name = 'UnionType';
 
     private constructor() {
     }
@@ -138,11 +138,11 @@ export namespace PrimitiveKind {
     /**
      * The singleton instance of UndefinedKind.
      */
-    static readonly INSTANCE = new UndefinedKind();
+    public static readonly INSTANCE = new UndefinedKind();
     /**
      * The name identifier for `undefined` type.
      */
-    readonly name = 'undefined';
+    public readonly name = 'undefined';
 
     private constructor() {
       super();
@@ -161,11 +161,11 @@ export namespace PrimitiveKind {
     /**
      * The singleton instance of NullKind.
      */
-    static readonly INSTANCE = new NullKind();
+    public static readonly INSTANCE = new NullKind();
     /**
      * The name identifier for `null` type.
      */
-    readonly name = 'null';
+    public readonly name = 'null';
 
     private constructor() {
       super();
@@ -184,11 +184,11 @@ export namespace PrimitiveKind {
     /**
      * The singleton instance of BooleanKind.
      */
-    static readonly INSTANCE = new BooleanKind();
+    public static readonly INSTANCE = new BooleanKind();
     /**
      * The name identifier for `boolean` type.
      * */
-    readonly name = 'boolean';
+    public readonly name = 'boolean';
 
     private constructor() {
       super();
@@ -207,11 +207,11 @@ export namespace PrimitiveKind {
     /**
      * The singleton instance of NumberKind.
      */
-    static readonly INSTANCE = new NumberKind();
+    public static readonly INSTANCE = new NumberKind();
     /**
      * The name identifier for `number` type.
      * */
-    readonly name = 'number';
+    public readonly name = 'number';
 
     private constructor() {
       super();
@@ -230,11 +230,11 @@ export namespace PrimitiveKind {
     /**
      * The singleton instance of StringKind.
      */
-    static readonly INSTANCE = new StringKind();
+    public static readonly INSTANCE = new StringKind();
     /**
      * The name identifier for `string` type.
      */
-    readonly name = 'string';
+    public readonly name = 'string';
 
     private constructor() {
       super();
@@ -253,11 +253,11 @@ export namespace PrimitiveKind {
     /**
      * The singleton instance of BigintKind.
      */
-    static readonly INSTANCE = new BigintKind();
+    public static readonly INSTANCE = new BigintKind();
     /**
      * The name identifier for `bigint` type.
      */
-    readonly name = 'bigint';
+    public readonly name = 'bigint';
 
     private constructor() {
       super();
@@ -299,11 +299,11 @@ export namespace StructureKind {
     /**
      * The singleton instance of ClassKind.
      */
-    static readonly INSTANCE = new ClassKind();
+    public static readonly INSTANCE = new ClassKind();
     /**
      * The name identifier for class/object types.
      */
-    readonly name = 'Class';
+    public readonly name = 'Class';
 
     private constructor() {
       super();
@@ -322,11 +322,11 @@ export namespace StructureKind {
     /**
      * The singleton instance of ArrayKind.
      */
-    static readonly INSTANCE = new ArrayKind();
+    public static readonly INSTANCE = new ArrayKind();
     /**
      * The name identifier for array types.
      */
-    readonly name = 'Array';
+    public readonly name = 'Array';
 
     private constructor() {
       super();
@@ -345,11 +345,11 @@ export namespace StructureKind {
     /**
      * The singleton instance of MapKind.
      */
-    static readonly INSTANCE = new MapKind();
+    public static readonly INSTANCE = new MapKind();
     /**
      * The name identifier for map types.
      */
-    readonly name = 'Map';
+    public readonly name = 'Map';
 
     private constructor() {
       super();

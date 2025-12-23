@@ -31,9 +31,9 @@ export class BooleanSerializer extends Serializer<boolean> {
   /**
    * The single instance.
    */
-  static readonly INSTANCE = new BooleanSerializer();
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
+  public static readonly INSTANCE = new BooleanSerializer();
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     SERIAL_NAME,
     PrimitiveKind.BOOLEAN
   );

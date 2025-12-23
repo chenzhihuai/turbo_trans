@@ -31,9 +31,9 @@ export class BigintSerializer extends Serializer<bigint> {
   /**
    * The single instance.
    */
-  static readonly INSTANCE = new BigintSerializer();
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
+  public static readonly INSTANCE = new BigintSerializer();
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     SERIAL_NAME,
     PrimitiveKind.BIGINT,
   );

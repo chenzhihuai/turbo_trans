@@ -31,9 +31,9 @@ export class NullSerializer extends Serializer<null> {
   /**
    * The single instance.
    */
-  static readonly INSTANCE = new NullSerializer();
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
+  public static readonly INSTANCE = new NullSerializer();
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     this.serialName,
     PrimitiveKind.NULL,
   );

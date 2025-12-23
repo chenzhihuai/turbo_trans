@@ -28,7 +28,7 @@ export abstract class Serializer<T> implements SerializeStrategy<T>, Deserialize
   /**
    * Identifies this as a serializer entry type, used for type discrimination.
    */
-  readonly entryType = 'serializer';
+  public readonly entryType = 'serializer';
   /**
    * The canonical name used to identify this serializer during serialization and deserialization operations.
    */

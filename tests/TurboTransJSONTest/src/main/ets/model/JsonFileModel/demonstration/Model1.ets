@@ -26,11 +26,11 @@ import { Serializable } from '@hadss/turbo-trans-core';
  */
 @Serializable()
 export class Model1 {
-  p0: null;
-  p1: boolean;
-  p2: number;
-  p3: string;
-  p4: bigint;
+  public p0: null;
+  public p1: boolean;
+  public p2: number;
+  public p3: string;
+  public p4: bigint;
 
   constructor(
     p0: null,

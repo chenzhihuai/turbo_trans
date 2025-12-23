@@ -18,9 +18,9 @@ import { Geometry } from './Geometry';
 
 @Serializable()
 export class CustomGeoFeature {
-  type: string = 'Feature';
-  geometry: Geometry;
-  properties: Map<string, null | number | string | bigint>;
+  public type: string = 'Feature';
+  public geometry: Geometry;
+  public properties: Map<string, null | number | string | bigint>;
 
   constructor(type: string, geometry: Geometry, properties: Map<string, null | number | string | bigint>) {
     this.type = type;

@@ -30,8 +30,8 @@ const SERIAL_NAME = '@kit.ArkTS.collections.Set';
  */
 export class CollectionsSetSerializer<T extends lang.ISendable> extends Serializer<collections.Set<T>> {
   private readonly elementSerializer: Serializer<T>;
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(elementSerializer: Serializer<T>) {
     super();

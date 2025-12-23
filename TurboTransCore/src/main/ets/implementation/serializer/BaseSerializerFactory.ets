@@ -24,7 +24,7 @@ import { TurboTransLogger } from '../../interface/TurboTransLogger';
  * Encapsulates generic parameter serializers count validation logic.
  */
 export abstract class BaseSerializerFactory<T> extends SerializerFactory<T> {
-  readonly serialName: string = this.getSerialName();
+  public readonly serialName: string = this.getSerialName();
   private readonly REQUIRED_SERIALIZERS: number = this.getRequiredSerializersCount();
 
   /**

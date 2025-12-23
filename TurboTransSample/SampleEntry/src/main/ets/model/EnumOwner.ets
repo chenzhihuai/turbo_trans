@@ -22,11 +22,11 @@ export class EnumOwner {
   /**
    * The habit of the owner.
    */
-  habit: Habit;
+  public habit: Habit;
   /**
    * The sport of the owner.
    */
-  sport: Sport;
+  public sport: Sport;
 
   constructor(habit: Habit, sport: Sport) {
     this.habit = habit;

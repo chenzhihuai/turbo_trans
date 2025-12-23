@@ -19,13 +19,13 @@ import { Sponsor } from './Sponsor';
 @Serializable()
 export class X0 {
   @SerialName({ name: '@context' })
-  _context: string | null = null;
+  public _context: string | null = null;
   @SerialName({ name: '@type' })
-  _type: string | null = null;
-  author: HugeAuthor;
-  description: string;
-  name: string;
-  sponsor: Sponsor | null;
+  public _type: string | null = null;
+  public author: HugeAuthor;
+  public description: string;
+  public name: string;
+  public sponsor: Sponsor | null;
 
   constructor(
     _context: string | null,

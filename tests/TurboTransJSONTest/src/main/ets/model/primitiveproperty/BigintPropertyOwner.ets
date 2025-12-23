@@ -19,7 +19,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
  */
 @Serializable({ deserializationMode: 'performance' })
 export class BigintPropertyOwner {
-  p0: bigint;
+  public p0: bigint;
 
   constructor(p0: bigint) {
     this.p0 = p0;

@@ -28,8 +28,8 @@ import { buildSerialDescriptor } from '../descriptor/UniversalSerialDescriptor';
 export class WithEntryContextualSerializer<T> extends Serializer<T> {
   private readonly withEntry: SerializerEntry<T>;
   private readonly genericTypes: readonly TypeKey[];
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(
     withEntry: SerializerEntry<T>,

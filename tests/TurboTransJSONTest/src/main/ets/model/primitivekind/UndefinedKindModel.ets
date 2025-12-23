@@ -22,9 +22,10 @@ import {
 } from '@hadss/turbo-trans-core';
 
 class UndefinedKindModelSerializer extends Serializer<UndefinedKindModel> {
-  static readonly INSTANCE = new UndefinedKindModelSerializer();
-  readonly serialName: string = 'SampleEntry/ets/model/primitivekind/UndefinedKindModel.ets/UndefinedKindModel.class';
-  readonly serialDescriptor = new PrimitiveSerialDescriptor(this.serialName, PrimitiveKind.UNDEFINED);
+  public static readonly INSTANCE = new UndefinedKindModelSerializer();
+  public readonly serialName: string =
+    'SampleEntry/ets/model/primitivekind/UndefinedKindModel.ets/UndefinedKindModel.class';
+  public readonly serialDescriptor = new PrimitiveSerialDescriptor(this.serialName, PrimitiveKind.UNDEFINED);
 
   private constructor() {
     super();
@@ -44,7 +45,7 @@ class UndefinedKindModelSerializer extends Serializer<UndefinedKindModel> {
  */
 @Serializable({ with: UndefinedKindModelSerializer.INSTANCE, deserializationMode: 'performance' })
 export class UndefinedKindModel {
-  p0: string;
+  public p0: string;
 
   constructor(p0: string) {
     this.p0 = p0;

@@ -24,7 +24,7 @@ export class GrandchildThatRemovedGenericParameter extends ChildWithAdditionalGe
   /**
    * A grandChildThatRemovedGenericParameter property.
    */
-  grandChildThatRemovedGenericParameterProperty: bigint;
+  public grandChildThatRemovedGenericParameterProperty: bigint;
 
   constructor(
     rootProperty: boolean,

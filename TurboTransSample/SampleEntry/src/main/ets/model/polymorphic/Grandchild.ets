@@ -24,7 +24,7 @@ export class Grandchild extends Child {
   /**
    * A grandchild property.
    */
-  grandchildProperty: string;
+  public grandchildProperty: string;
 
   constructor(rootProperty: boolean, childProperty: number, grandchildProperty: string) {
     super(rootProperty, childProperty);

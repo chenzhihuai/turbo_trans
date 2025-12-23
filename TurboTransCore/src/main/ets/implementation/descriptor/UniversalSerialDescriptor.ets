@@ -145,10 +145,10 @@ export class SerialDescriptorBuilderImpl implements SerialDescriptorBuilder {
 }
 
 class UniversalSerialDescriptor implements SerialDescriptor {
-  readonly serialName: string;
-  readonly kind: SerialKind;
+  public readonly serialName: string;
+  public readonly kind: SerialKind;
   private readonly elements: readonly Required<ClassElement>[];
-  readonly elementsCount: number;
+  public readonly elementsCount: number;
   private readonly name2Index: ReadonlyMap<string, number>;
   private readonly _elementNames: readonly string[];
   private readonly _elementDecodingNames: readonly string[];

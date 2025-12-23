@@ -19,7 +19,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
  */
 @Serializable({ deserializationMode: 'performance' })
 export class NumberPropertyOwner {
-  p0: number;
+  public p0: number;
 
   constructor(p0: number) {
     this.p0 = p0;

@@ -28,7 +28,7 @@ export class SerializationError extends Error {
    *
    * @see { SerializationErrorCodes }
    */
-  readonly code: string;
+  public readonly code: string;
 
   /**
    * Creates a new SerializationError instance.

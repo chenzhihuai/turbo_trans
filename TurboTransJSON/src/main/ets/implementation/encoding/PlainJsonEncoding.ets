@@ -34,8 +34,8 @@ import { ITJSON } from '../../interface/TJSON';
  * Its behavior is only dependent on the `ITJSON` instance it uses.
  */
 export class PlainJsonEncoder implements Encoder {
-  readonly json: ITJSON;
-  readonly serializersModule: SerializersModule;
+  public readonly json: ITJSON;
+  public readonly serializersModule: SerializersModule;
 
   constructor(json: ITJSON) {
     this.json = json;

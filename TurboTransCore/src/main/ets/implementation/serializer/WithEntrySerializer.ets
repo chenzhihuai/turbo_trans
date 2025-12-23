@@ -23,8 +23,8 @@ import { SerializerEntry } from '../../interface/SerializerEntry';
  */
 export class WithEntrySerializer<T> extends Serializer<T> {
   private readonly actualSerializer: Serializer<T>;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(
     withEntry: SerializerEntry<T>,

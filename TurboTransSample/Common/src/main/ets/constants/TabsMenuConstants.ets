@@ -24,7 +24,7 @@ export interface TabBarConfig {
 }
 
 export class TabsMenuConstants {
-  static readonly MAIN_PAGE_TABS: Array<TabBarConfig> = [
+  public static readonly MAIN_PAGE_TABS: Array<TabBarConfig> = [
     {
       index: 0,
       title: $r('app.string.json_function_demo'),
@@ -33,7 +33,7 @@ export class TabsMenuConstants {
     }
   ];
   // ========== JSON功能演示 ==========
-  static JSON_FUNCTION_DEMO_PAGE_LIST: MainPageListItem[] = [
+  public static JSON_FUNCTION_DEMO_PAGE_LIST: MainPageListItem[] = [
     {
       title: $r('app.string.primitive_type_serialization'),
       pathInfo: { pageUrl: PageRouteConstants.PRIMITIVE_TYPE_PAGE }

@@ -23,19 +23,19 @@ export class CoerceInputValuesBaseModel {
   /**
    * The name.
    */
-  name: string = 'default value';
+  public name: string = 'default value';
   /**
    * The age.
    */
-  age: number;
+  public age: number;
   /**
    * The habit.
    */
-  habit: Habit = Habit.HAVE_FUN;
+  public habit: Habit = Habit.HAVE_FUN;
   /**
    * Is cool.
    */
-  cool: boolean | bigint = true;
+  public cool: boolean | bigint = true;
 
   constructor(age: number) {
     this.age = age;
