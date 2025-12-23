@@ -203,28 +203,8 @@ export class OriginalClassGenerator {
   // ============= toSendable方法生成 =============
 
   private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
-    const constructorProps: PropertyAnalysis[] = [];
-    // 遍历 constructorParams 按顺序处理
-    classAnalysis.constructorParams.forEach((cp) => {
-      // 查找 classAnalysis.properties 中是否存在该属性
-      const matchingProperty = classAnalysis.properties.find((p) => p.name === cp.name);
-
-      // 如果找到匹配的属性，按顺序添加到 constructorProps
-      if (matchingProperty) {
-        constructorProps.push({
-          ...matchingProperty,
-          type: {
-            ...matchingProperty.type,
-            // 使用 constructorParam 中的 isOptional
-            isOptional: cp.isOptional,
-          }
-        });
-      }
-    });
-
-    const assignmentProps = classAnalysis.properties.filter((p) => {
-      return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
-    });
+    const constructorProps = this.getConstructorProperties(classAnalysis);
+    const assignmentProps = this.getAssignmentProperties(classAnalysis);
     const statements: string[] = [];
 
     // 生成构造函数调用
@@ -245,6 +225,29 @@ export class OriginalClassGenerator {
     statements.push('return sendable;');
 
     return statements.join('\n');
+  }
+
+  private getConstructorProperties(classAnalysis: ClassAnalysis): PropertyAnalysis[] {
+    const constructorProps: PropertyAnalysis[] = [];
+    classAnalysis.constructorParams.forEach((cp) => {
+      const matchingProperty = classAnalysis.properties.find((p) => p.name === cp.name);
+      if (matchingProperty) {
+        constructorProps.push({
+          ...matchingProperty,
+          type: {
+            ...matchingProperty.type,
+            isOptional: cp.isOptional,
+          }
+        });
+      }
+    });
+    return constructorProps;
+  }
+
+  private getAssignmentProperties(classAnalysis: ClassAnalysis): PropertyAnalysis[] {
+    return classAnalysis.properties.filter((p) => {
+      return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
+    });
   }
 
   private generateConstructorCall(constructorProps: PropertyAnalysis[], returnType: string): string {
