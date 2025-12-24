@@ -187,7 +187,29 @@ export class SendableClassGenerator {
 
   private generatedToOriginMethodBody(result: ClassAnalysis, returnType: string): string {
     const statements: string[] = [];
-    let constructorCall;
+    const constructorCall = this.getConstructorCall(result, returnType);
+    statements.push(`const origin = ${constructorCall};`);
+
+    const assignmentProps = result.properties.filter((p) => {
+      return result.constructorParams.every((cp) => cp.name !== p.name);
+    });
+    // 生成属性赋值语句
+    if (assignmentProps.length > 0) {
+      statements.push('');
+      statements.push('// 非构造函数属性赋值');
+      assignmentProps.forEach((prop) => {
+        const assignment = this.generatePropertyConversion(prop, 'this.');
+        statements.push(`origin.${prop.name} = ${assignment};`);
+      });
+    }
+
+    statements.push('');
+    statements.push('return origin;');
+
+    return statements.join('\n');
+  }
+
+  private getConstructorCall(result: ClassAnalysis, returnType: string): string {
     if (result.constructorParams.length > 0) {
       const constructorProps: PropertyAnalysis[] = [];
       result.properties.forEach((p) => {
@@ -209,29 +231,10 @@ export class SendableClassGenerator {
         })
         .join(', ');
 
-      constructorCall = `new ${returnType}(${args})`;
+      return `new ${returnType}(${args})`;
     } else {
-      constructorCall = `new ${returnType}()`;
+      return `new ${returnType}()`;
     }
-    statements.push(`const origin = ${constructorCall};`);
-
-    const assignmentProps = result.properties.filter((p) => {
-      return result.constructorParams.every((cp) => cp.name !== p.name);
-    });
-    // 生成属性赋值语句
-    if (assignmentProps.length > 0) {
-      statements.push('');
-      statements.push('// 非构造函数属性赋值');
-      assignmentProps.forEach((prop) => {
-        const assignment = this.generatePropertyConversion(prop, 'this.');
-        statements.push(`origin.${prop.name} = ${assignment};`);
-      });
-    }
-
-    statements.push('');
-    statements.push('return origin;');
-
-    return statements.join('\n');
   }
 
   private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
@@ -387,9 +390,7 @@ export class SendableClassGenerator {
     }
 
     // 2. 处理集合类型构造函数（优先于对象类型）
-    convertedText = convertedText.replace(/new\s+Set\s*\(/g, 'new collections.Set(');
-    convertedText = convertedText.replace(/new\s+Map\s*\(/g, 'new collections.Map(');
-    convertedText = convertedText.replace(/new\s+Array\s*\(/g, 'new collections.Array(');
+    convertedText = this.replaceCollectionTypes(convertedText);
 
     // 3. 处理对象构造函数：new Person(...) -> new SendablePerson(...)
     const objectConstructorPattern = /new\s+(\w+)\s*\(/g;
@@ -406,6 +407,14 @@ export class SendableClassGenerator {
     });
 
     Logger.debug(`初始化器转换: ${initializerText} -> ${convertedText}`);
+    return convertedText;
+  }
+
+  private replaceCollectionTypes(text: string): string {
+    let convertedText = text;
+    convertedText = convertedText.replace(/new\s+Set\s*\(/g, 'new collections.Set(');
+    convertedText = convertedText.replace(/new\s+Map\s*\(/g, 'new collections.Map(');
+    convertedText = convertedText.replace(/new\s+Array\s*\(/g, 'new collections.Array(');
     return convertedText;
   }
 

@@ -51,7 +51,7 @@ class TurboTransJSONPluginManager {
     return TurboTransJSONPluginManager.instance;
   }
 
-  initialization(node: HvigorNode, options: TurboTransJsonPluginOptions) {
+  initialization(node: HvigorNode, options: TurboTransJsonPluginOptions): void {
     initializeTypeHandlers();
     node.subNodes(subNode => {
       const subNodeName = subNode.getNodeName();
