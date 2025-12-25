@@ -18,11 +18,12 @@
  */
 export class DecoratorConstants {
   // TSerialization装饰器
-  static readonly SERIALIZABLE = 'Serializable'
-  static readonly SERIAL_NAME = 'SerialName'
-  static readonly REQUIRED = 'Required'
-  static readonly TRANSIENT = 'Transient'
-  static readonly PLAIN_VALUE = 'PlainValue'
+  static readonly SERIALIZABLE = 'Serializable';
+  static readonly SERIAL_NAME = 'SerialName';
+  static readonly REQUIRED = 'Required';
+  static readonly TRANSIENT = 'Transient';
+  static readonly PLAIN_VALUE = 'PlainValue';
 
-  static readonly SERIAL_DECORATORS = [this.SERIALIZABLE, this.SERIAL_NAME, this.REQUIRED, this.TRANSIENT, this.PLAIN_VALUE];
+  static readonly SERIAL_DECORATORS = [this.SERIALIZABLE, this.SERIAL_NAME, this.REQUIRED, this.TRANSIENT,
+    this.PLAIN_VALUE];
 }

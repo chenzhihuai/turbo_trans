@@ -206,9 +206,9 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
    * 检查是否为Optional、Nullable或OptionalNullable模式
    */
   protected isOptionalOrNullablePattern(): boolean {
-    return this.supportedPattern === 'optional' || 
-           this.supportedPattern === 'nullable' || 
-           this.supportedPattern === 'optionalNullable';
+    return this.supportedPattern === 'optional' ||
+      this.supportedPattern === 'nullable' ||
+      this.supportedPattern === 'optionalNullable';
   }
 
   /**
@@ -221,7 +221,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
       case 'nullable':
         return structure.unionDetails?.find(m => m.kind !== PropertyKind.NULL);
       case 'optionalNullable':
-        return structure.unionDetails?.find(m => 
+        return structure.unionDetails?.find(m =>
           m.kind !== PropertyKind.NULL && m.kind !== PropertyKind.UNDEFINED
         );
       default:
@@ -236,7 +236,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
     if (this.supportedPattern === 'optionalNullable' && structure.unionDetails?.length !== 3) {
       throw new CustomError(`${this.name}: expected 3 union members`, ErrorCodes.UNION_EXPEDTED_THREE);
     }
-    
+
     if (this.supportedPattern !== 'optionalNullable' && structure.unionDetails?.length !== 2) {
       throw new CustomError(`${this.name}: expected 2 union members`, ErrorCodes.UNION_EXPEDTED_TWO);
     }
@@ -267,7 +267,7 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
     const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
     const innerHandler = TypeHandlerRegistry.getInstance().getHandlerForKind(innerMember.kind);
     const innerTypeKey = innerHandler.generateTypeKey(innerMember);
-    
+
     switch (this.supportedPattern) {
       case 'optional':
         return `[${innerTypeKey}, "'undefined'"]`;
@@ -303,7 +303,8 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
 
   generateSendableTypeDeclaration(structure: TypeStructure): string {
     if (!structure.unionDetails || structure.unionDetails.length === 0) {
-      throw new CustomError(`${this.name}: missing unionDetails for Sendable type declaration`, ErrorCodes.UNION_STRUCTURE_NOT_FOUND);
+      throw new CustomError(`${this.name}: missing unionDetails for Sendable type declaration`,
+        ErrorCodes.UNION_STRUCTURE_NOT_FOUND);
     }
 
     // 递归获取TypeHandlerRegistry

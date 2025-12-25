@@ -18,7 +18,10 @@ import { Logger } from '../logger/Logger';
 
 export class TsMorphUtil {
   public static project: Project | null = null;
-  private constructor() { }
+
+  private constructor() {
+  }
+
   public static getProject(options?: ProjectOptions): Project {
     if (!this.project) {
       Logger.info('创建ts-morph项目');

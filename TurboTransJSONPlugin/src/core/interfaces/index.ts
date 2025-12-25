@@ -13,5 +13,5 @@
  * limitations under the License.
  */
 
-export { ITask } from './ITask'
+export { ITask } from './ITask';
 export { ITaskContext } from './ITaskContext';

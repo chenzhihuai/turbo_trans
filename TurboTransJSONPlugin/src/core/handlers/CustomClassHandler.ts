@@ -99,9 +99,9 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     }
   }
 
-  private parseGenericArguments(typeArgs: TypeNode[], context: TypeContext): { 
-    dependencies: TypeDependency[]; 
-    parsedArgs: TypeStructure[] 
+  private parseGenericArguments(typeArgs: TypeNode[], context: TypeContext): {
+    dependencies: TypeDependency[];
+    parsedArgs: TypeStructure[]
   } {
     const dependencies: TypeDependency[] = [];
     const parsedArgs: TypeStructure[] = typeArgs.map(arg => {
@@ -113,7 +113,7 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
       dependencies.push(...argStructure.dependencies);
       return argStructure;
     });
-    
+
     return { dependencies, parsedArgs };
   }
 

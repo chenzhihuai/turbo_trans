@@ -63,7 +63,7 @@ export class ImportRewriteServiceImpl implements IImportRewriteService {
           options.preserveOriginalImports
         );
         successCount++;
-      } catch (error: any) {
+      } catch {
         errorCount++;
       }
     }

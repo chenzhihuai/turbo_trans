@@ -97,7 +97,8 @@ export class BuildProfileUpdaterImpl {
   /**
    * 写入 build-profile.json5 配置
    */
-  private writeBuildProfile(targetContext: ITargetContext, buildProfilePath: string, config: ModuleBuildProfile.ModuleBuildOpt): void {
+  private writeBuildProfile(targetContext: ITargetContext, buildProfilePath: string,
+    config: ModuleBuildProfile.ModuleBuildOpt): void {
     try {
       // 不需要修改源代码，仅重写构建过程中的buildProfile文件，修改源码方式SerializationPathUtil.writeFileSync(buildProfilePath, JSON.stringify(config, null, 2));
       targetContext.context.moduleContext.setBuildProfileOpt(config);

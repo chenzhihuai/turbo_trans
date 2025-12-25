@@ -59,7 +59,7 @@ export class ImportManager {
     // 智能去重：检查是否已有同名类型的更好路径
     if (this.typeToModulePath.has(importedName)) {
       const existingModulePath = this.typeToModulePath.get(importedName)!;
-      
+
       // 如果当前路径是模块化路径，而已存在的是相对路径，则替换
       if (this.isModularPath(modulePath) && this.isRelativePath(existingModulePath)) {
         // 移除旧的相对路径导入
@@ -106,10 +106,10 @@ export class ImportManager {
    * 判断是否为模块化路径（不以 . 或 / 开头，不是 @开头的包名）
    */
   private isModularPath(modulePath: string): boolean {
-    return !modulePath.startsWith('.') && 
-           !modulePath.startsWith('/') && 
-           !modulePath.startsWith('@') &&
-           modulePath.includes('/');
+    return !modulePath.startsWith('.') &&
+      !modulePath.startsWith('/') &&
+      !modulePath.startsWith('@') &&
+      modulePath.includes('/');
   }
 
   private isRelativePath(modulePath: string): boolean {
@@ -120,7 +120,7 @@ export class ImportManager {
     if (this.imports.has(modulePath)) {
       const existingInfo = this.imports.get(modulePath)!;
       const filteredNames = existingInfo.importedNames.filter(name => name !== importedName);
-      
+
       if (filteredNames.length === 0) {
         // 如果该模块没有其他导入，则删除整个模块
         this.imports.delete(modulePath);

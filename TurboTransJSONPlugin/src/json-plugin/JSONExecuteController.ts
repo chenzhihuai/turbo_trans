@@ -130,15 +130,18 @@ export class JSONExecuteController {
 
   private registerCleanTaskHook(targetContext: TargetContextImpl): void {
     const cleanTask = this.node.getTaskByName('clean');
-    if (cleanTask) {
-      cleanTask.beforeRun(() => {
-        const generatedRootDir = targetContext.getOutputRoot();
-
-        if (SerializationPathUtil.exist(generatedRootDir)) {
-          Logger.info(`Clean up the generated directory: ${generatedRootDir}`);
-          SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true });
-        }
-      });
+    if (!cleanTask) {
+      return;
     }
+    cleanTask.beforeRun(() => this.cleanGeneratedDirectory(targetContext));
+  }
+
+  private cleanGeneratedDirectory(targetContext: TargetContextImpl): void {
+    const generatedRootDir = targetContext.getOutputRoot();
+    if (!SerializationPathUtil.exist(generatedRootDir)) {
+      return;
+    }
+    Logger.info(`Clean up the generated directory: ${generatedRootDir}`);
+    SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true });
   }
 }

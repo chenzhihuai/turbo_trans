@@ -34,11 +34,11 @@ export default class SerializationPathUtil extends FileUtil {
   }
 
   static isAbsolute(p: string): boolean {
-    return path.isAbsolute(p)
+    return path.isAbsolute(p);
   }
 
   static normalize(p: string): string {
-    return path.normalize(p)
+    return path.normalize(p);
   }
 
   static relative(from: string, to: string): string {
@@ -119,7 +119,7 @@ export default class SerializationPathUtil extends FileUtil {
           etsFiles.push(resolvePath);
         }
       }
-    }
+    };
 
     deepScanEtsFiles(directory, '');
 
