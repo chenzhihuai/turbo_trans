@@ -19,7 +19,8 @@ import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
 
 export class CodeAnalysisService {
-  constructor() { }
+  constructor() {
+  }
 
   analyzeFile(filePath: string): ClassAnalysis[] {
     Logger.debug(`开始分析文件: ${filePath}`);

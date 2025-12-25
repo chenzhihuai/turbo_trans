@@ -55,45 +55,47 @@ export class WatchTask extends BaseTask {
   }
 
   private setupWatchEvents(context: ITargetContext): void {
-    if (!this.watcher) return
+    if (!this.watcher) {
+      return;
+    }
 
-    let debounceTimer: NodeJS.Timeout | null = null
+    let debounceTimer: NodeJS.Timeout | null = null;
 
     // 防抖处理，避免频繁触发
-    const debouncedGenerate = (filePath: string) => {
+    const debouncedGenerate: (filePath: string) => void = (filePath: string) => {
       if (debounceTimer) {
-        clearTimeout(debounceTimer)
+        clearTimeout(debounceTimer);
       }
       debounceTimer = setTimeout(() => {
-        this.generateCode(filePath, context)
-      }, 500) // 500ms 防抖
-    }
+        this.generateCode(filePath, context);
+      }, 500); // 500ms 防抖
+    };
 
     this.watcher
       .on('add', (filePath: string) => {
-        Logger.info(`New file detected: ${filePath}`)
-        debouncedGenerate(filePath)
+        Logger.info(`New file detected: ${filePath}`);
+        debouncedGenerate(filePath);
       })
       .on('change', (filePath: string) => {
-        Logger.info(`File change detected: ${filePath}`)
-        debouncedGenerate(filePath)
+        Logger.info(`File change detected: ${filePath}`);
+        debouncedGenerate(filePath);
       })
       .on('unlink', (filePath: string) => {
-        Logger.info(`File deletion detected: ${filePath}`)
-        debouncedGenerate(filePath)
+        Logger.info(`File deletion detected: ${filePath}`);
+        debouncedGenerate(filePath);
       })
       .on('error', (error: unknown) => {
-        Logger.error(`File monitoring error: ${error}`)
+        Logger.error(`File monitoring error: ${error}`);
       })
       .on('ready', () => {
-        Logger.info('The initial file scan is complete. Start listening for file changes...')
-      })
+        Logger.info('The initial file scan is complete. Start listening for file changes...');
+      });
   }
 
   private generateCode(scanFile: string, context: ITargetContext): void {
     // 统一处理：逐文件分析 → 直接生成
-    const processingResult = this.engine.processFileUnified(scanFile, context)
+    const processingResult = this.engine.processFileUnified(scanFile, context);
 
-    Logger.info(`The code generation is complete, and the output path is ${processingResult?.outputPath}`)
+    Logger.info(`The code generation is complete, and the output path is ${processingResult?.outputPath}`);
   }
 }

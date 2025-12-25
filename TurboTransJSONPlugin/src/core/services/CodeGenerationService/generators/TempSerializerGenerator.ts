@@ -38,7 +38,8 @@ export class TempSerializerGenerator {
   private context: ITaskContext | null = null;
   private serializerFiles: Map<string, SerializerFileInfo> = new Map();
 
-  private constructor() { }
+  private constructor() {
+  }
 
   static getInstance(): TempSerializerGenerator {
     return this.INSTANCE;
@@ -174,7 +175,8 @@ export class TempSerializerGenerator {
     // 检测类名冲突
     const classNameMap = new Map<string, SerializerFileInfo[]>();
     for (const [_, fileInfo] of this.serializerFiles) {
-      const serializerName = `${fileInfo.className}${fileInfo.isGeneric ? StringConstants.SERIALIZER_FACTORY : StringConstants.SERIALIZER}`;
+      const serializerName = `${fileInfo.className}${fileInfo.isGeneric ? StringConstants.SERIALIZER_FACTORY :
+        StringConstants.SERIALIZER}`;
       if (!classNameMap.has(serializerName)) {
         classNameMap.set(serializerName, []);
       }

@@ -40,7 +40,8 @@ export class CustomTypeAnalyzer {
   /** 类型查找缓存 <名称+路径，依赖地址> */
   private searchCache = new Map<string, TypeDependency | null>();
 
-  private constructor() { }
+  private constructor() {
+  }
 
   public static getInstance(): CustomTypeAnalyzer {
     return this.INSTANCE;
@@ -98,7 +99,8 @@ export class CustomTypeAnalyzer {
     return null;
   }
 
-  public findClassDeclFromClassName(className: string, sourceFile: SourceFile): ClassDeclaration | InterfaceDeclaration | null {
+  public findClassDeclFromClassName(className: string,
+    sourceFile: SourceFile): ClassDeclaration | InterfaceDeclaration | null {
     const res = this.findDefinition(className, sourceFile);
     if (res && res.typeKind === TypeKind.CLASS) {
       return (res.details as ClassDetails).classDecl;
@@ -295,7 +297,12 @@ export class CustomTypeAnalyzer {
 
     // 情况1：无初始化器，使用自增数字值（如 enum { A, B, C } 中的 A=0, B=1, C=2）
     if (!initializer) {
-      return { memberValue: numericValue, literalValue: numericValue.toString(), type: 'number', nextValue: numericValue + 1 };
+      return {
+        memberValue: numericValue,
+        literalValue: numericValue.toString(),
+        type: 'number',
+        nextValue: numericValue + 1
+      };
     }
 
     const initText = initializer.getText().trim();

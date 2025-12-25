@@ -21,7 +21,7 @@ export interface ITaskContext {
    * @example
    * 'module/src/main/ets/User.ets' -> '/module/src/generated/ets/User.ets'
    */
-  mapToOutputPath(absSourceFile: string): string
+  mapToOutputPath(absSourceFile: string): string;
 
   /**
    * 获取输出根目录
@@ -30,27 +30,27 @@ export interface ITaskContext {
    * @example
    * 'module/src/generated'
    */
-  getOutputRoot(): string
+  getOutputRoot(): string;
 
   /**
    * 获取模块名称
    * 返回当前模块module.json5中配置的name字段
    * @returns 输出当前模块module.json5中配置的name字段
    */
-  getModuleName(): string
+  getModuleName(): string;
 
   /**
    * 获取模块根路径
    * @returns 输出当前模块根路径
    */
-  getModulePath(): string
+  getModulePath(): string;
 
   /**
    * 获取package名称
    * 返回当前模块oh-package.json5中配置的name字段
    * @returns 输出当前模块oh-package.json5中配置的name字段
    */
-  getPackageName(): string
+  getPackageName(): string;
 
   /**
    * 获取文件的相对路径
@@ -61,7 +61,7 @@ export interface ITaskContext {
    * @example
    * 'module/src/main/ets/User.ets' -> 'src/main/ets/User.ets'
    */
-  getRelativePath(absolutePath: string): string
+  getRelativePath(absolutePath: string): string;
 
   /**
    * 检查输出路径是否有效
@@ -70,7 +70,7 @@ export interface ITaskContext {
    * @param outputPath 输出文件路径
    * @returns 路径是否有效
    */
-  isValidOutputPath(outputPath: string): boolean
+  isValidOutputPath(outputPath: string): boolean;
 
   /**
    * 确保输出目录存在
@@ -78,7 +78,7 @@ export interface ITaskContext {
    * @param outputPath 输出文件路径
    * @returns Promise<void>
    */
-  ensureOutputDirectory(outputPath: string): void
+  ensureOutputDirectory(outputPath: string): void;
 
 
   /**
@@ -90,5 +90,5 @@ export interface ITaskContext {
    * @example
    * 'module/src/main/ets/User.ets' -> '/ets/User.ets'
    */
-  calculateSourceRootToModuleRoot(absolutePath: string): string
+  calculateSourceRootToModuleRoot(absolutePath: string): string;
 }

@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-import { ITaskContext } from './ITaskContext'
+import { ITaskContext } from './ITaskContext';
 
 export interface ITask {
-  readonly taskName: string
-  readonly dependencies: string[]
-  readonly postDependencies: string[]
-  run(context: ITaskContext): void | Promise<void>
+  readonly taskName: string;
+  readonly dependencies: string[];
+  readonly postDependencies: string[];
+
+  run(context: ITaskContext): void | Promise<void>;
 }

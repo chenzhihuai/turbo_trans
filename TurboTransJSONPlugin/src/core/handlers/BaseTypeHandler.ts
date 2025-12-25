@@ -24,13 +24,21 @@ export abstract class BaseTypeHandler implements ITypeHandler {
 
   // 子类必须实现的所有核心方法
   abstract matches(typeNode: TypeNode, context: TypeContext): boolean;
+
   abstract parse(typeNode: TypeNode, context: TypeContext): TypeStructure;
+
   abstract getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata;
+
   abstract generateInstantiation(structure: TypeStructure): string;
+
   abstract generateTypeDeclaration(structure: TypeStructure): string;
+
   abstract generateTypeKey(structure: TypeStructure): string;
+
   abstract generateSendableTypeDeclaration(structure: TypeStructure): string;
-  abstract generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string;
+
+  abstract generatePropertyConversion(structure: TypeStructure, sourceValue: string,
+    direction: ConversionDirection): string;
 
   /** 获取序列化器名称（约定：TypeName + Serializer）*/
   protected getSerializerName(): string {
@@ -55,7 +63,8 @@ export abstract class BaseTypeHandler implements ITypeHandler {
    * @param defaultInstantiation 默认实例化代码
    * @param structure 类型结构
    */
-  protected applyWithParam(withParam: string | undefined, defaultInstantiation: string, structure: TypeStructure): string {
+  protected applyWithParam(withParam: string | undefined, defaultInstantiation: string,
+    structure: TypeStructure): string {
     if (!withParam) {
       return defaultInstantiation;
     }

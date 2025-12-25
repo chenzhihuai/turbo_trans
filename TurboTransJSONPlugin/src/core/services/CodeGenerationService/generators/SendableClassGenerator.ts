@@ -64,7 +64,8 @@ export class SendableClassGenerator {
 
   private getOriginClassDeclaration(result: ClassAnalysis): ClassDeclaration {
     const originalContent = result.originalClass?.getFullText();
-    const copiedSourceFile = TsMorphUtil.getProject().createSourceFile('copied-file.ts', originalContent, { overwrite: true });
+    const copiedSourceFile = TsMorphUtil.getProject()
+      .createSourceFile('copied-file.ts', originalContent, { overwrite: true });
     return copiedSourceFile.getClassOrThrow(result.className);
   }
 

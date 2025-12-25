@@ -19,7 +19,8 @@ export class ConfigManager {
   private static instance: ConfigManager;
   private config: TurboTransJsonPluginOptions | null = null;
 
-  private constructor() {}
+  private constructor() {
+  }
 
   public static getInstance(): ConfigManager {
     if (!ConfigManager.instance) {

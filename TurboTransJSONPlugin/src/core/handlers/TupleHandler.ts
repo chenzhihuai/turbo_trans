@@ -125,7 +125,8 @@ class TupleHandler extends BaseTypeHandler implements ITypeHandler {
     const sendableElementTypes = structure.args.map(element => {
       const handler = registry.getHandlerForKind(element.kind);
       if (!handler) {
-        throw new CustomError(`TupleHandler: no handler for element type: ${element.kind}`, ErrorCodes.HANDLER_NOT_FOUND);
+        throw new CustomError(`TupleHandler: no handler for element type: ${element.kind}`,
+          ErrorCodes.HANDLER_NOT_FOUND);
       }
       return handler.generateSendableTypeDeclaration(element);
     });

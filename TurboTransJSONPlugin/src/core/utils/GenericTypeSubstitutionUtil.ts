@@ -111,13 +111,6 @@ export class GenericTypeSubstitutionUtil {
     }
 
 
-
-
-
-
-
-
-
     // 重新计算依赖信息
     newStructure.dependencies = this.collectDependenciesFromChildren(newStructure);
 
@@ -131,7 +124,7 @@ export class GenericTypeSubstitutionUtil {
     return TypeHandlerRegistry.getInstance().parseType(typeNode, {
       depth: 0,
       genericParams: currentClassGenericParams // ✅ 传递当前类的泛型参数上下文
-    })
+    });
   }
 
   /**

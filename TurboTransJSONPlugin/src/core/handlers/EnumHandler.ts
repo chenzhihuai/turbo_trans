@@ -108,7 +108,8 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
 
   generateTypeDeclaration(structure: TypeStructure): string {
     if (!structure.enumDetails) {
-      throw new CustomError('EnumHandler: missing enumDetails for type declaration', ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
+      throw new CustomError('EnumHandler: missing enumDetails for type declaration',
+        ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
     }
 
     const valueType = structure.enumDetails.valueType;
