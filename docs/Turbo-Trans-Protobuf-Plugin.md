@@ -45,7 +45,7 @@ export default {
       ignoreModuleNames: ['TurboTransCore', 'PerformanceBaseline'], // 忽略模块
       sendable: false, // 是否开启sendable
       debug: false, // 是否debug模式
-      scanDir: ['protofile', 'src/main'], //
+      scanDir: ['protofile', 'src/main'], //扫描路径
     }),
   ]
 }
