@@ -21,9 +21,9 @@ import { ITaskContext, ImportRewriteOptions } from '../..';
  * 包含源文件到生成文件的完整映射关系
  */
 export interface GeneratedFileInfo {
-  sourceFilePath: string;         // 源文件绝对路径
-  generatedFilePath: string;      // 生成文件绝对路径
-  classNames: Set<string>;        // 该文件中包含的类名列表
+  sourceFilePath: string; // 源文件绝对路径
+  generatedFilePath: string; // 生成文件绝对路径
+  classNames: Set<string>; // 该文件中包含的类名列表
 }
 
 /**
