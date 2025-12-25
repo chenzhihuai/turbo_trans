@@ -175,7 +175,7 @@ export class DeepCopyUtil {
     if (typeof obj === 'object') {
       const copy: any = {};
       for (const key in obj) {
-        if (obj.hasOwnProperty(key)) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
           copy[key] = this.deepCopy((obj as any)[key]);
         }
       }

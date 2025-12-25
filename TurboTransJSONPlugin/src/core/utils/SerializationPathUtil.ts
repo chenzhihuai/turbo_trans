@@ -14,8 +14,8 @@
  */
 
 import { FileUtil } from '@ohos/hvigor';
-import * as path from "path";
-import * as fs from "fs";
+import * as path from 'path';
+import * as fs from 'fs';
 import { ITaskContext, PathConstants } from '..';
 
 export default class SerializationPathUtil extends FileUtil {
@@ -101,7 +101,8 @@ export default class SerializationPathUtil extends FileUtil {
   static scanEtsFiles(directory: string): string[] {
     const etsFiles: string[] = [];
 
-    const deepScanEtsFiles = (scanPath: string, relativePath: string) => {
+    const deepScanEtsFiles: (scanPath: string, relativePath: string) => void = (scanPath: string,
+      relativePath: string) => {
       let resolvePath = this.pathResolve(scanPath, relativePath);
 
       if (!this.exist(resolvePath)) {
