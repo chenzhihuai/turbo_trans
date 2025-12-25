@@ -115,7 +115,7 @@ export class BuildProfileUpdaterImpl {
    */
   private updateSourceRootsConfig(config: ModuleBuildProfile.ModuleBuildOpt): boolean {
     let updated = false;
-    const generatedSourceRoot = "./src/generated";
+    const generatedSourceRoot = './src/generated';
     Logger.info(`target.source.sourceRoots start`);
 
     // 更新 targets 中的 source.sourceRoots

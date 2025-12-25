@@ -65,7 +65,7 @@ export class JSONExecuteController {
     // 编译结束后的清理逻辑由clean任务处理
   }
 
-  private initTasks() {
+  private initTasks(): void {
     this.tasks.add(new CodeProcessingTask());
     this.tasks.add(new CleanTask());
     this.tasks.add(new SyncTask());

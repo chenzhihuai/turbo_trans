@@ -103,7 +103,7 @@ export class TempSerializerGenerator {
     });
   }
 
-  private registerImports(classAnalysis: ClassAnalysis | InterfaceAnalysis, importManager: ImportManager) {
+  private registerImports(classAnalysis: ClassAnalysis | InterfaceAnalysis, importManager: ImportManager): void {
     // 注册源文件导入
     importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
     // 拷贝源文件导入

@@ -47,7 +47,7 @@ export class ImportManager {
     }
   }
 
-  registerArkTSImports(names: string[]) {
+  registerArkTSImports(names: string[]): void {
     const arkTSModule = '@kit.ArkTS';
 
     for (const name of names) {
@@ -134,7 +134,7 @@ export class ImportManager {
     }
   }
 
-  getImportDeclarations() {
+  getImportDeclarations(): Array<{ specifier: string, names: string[] }> {
     const imports: Array<{ specifier: string, names: string[] }> = [];
     for (const [specifier, infos] of this.imports) {
       imports.push({ specifier: specifier, names: infos.importedNames });

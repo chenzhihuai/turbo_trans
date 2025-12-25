@@ -13,20 +13,20 @@
  * limitations under the License.
  */
 
-import { HvigorNode } from '@ohos/hvigor'
-import { IModuleContext } from '../IModuleContext'
+import { HvigorNode } from '@ohos/hvigor';
+import { IModuleContext } from '../IModuleContext';
 import SerializationPathUtil from '../../../core/utils/SerializationPathUtil';
 import { OhosHapContext } from '@ohos/hvigor-ohos-plugin';
 import { ModuleBuildProfile } from '@ohos/hvigor-ohos-plugin/src/options/build/module-build-profile';
 
 export class ModuleContextImpl implements IModuleContext {
-  readonly node: HvigorNode
-  readonly moduleContext: OhosHapContext
-  readonly scanFiles: string[] = []
+  readonly node: HvigorNode;
+  readonly moduleContext: OhosHapContext;
+  readonly scanFiles: string[] = [];
 
   constructor(node: HvigorNode, moduleContext: OhosHapContext) {
-    this.node = node
-    this.moduleContext = moduleContext
+    this.node = node;
+    this.moduleContext = moduleContext;
   }
 
   /**
@@ -38,8 +38,8 @@ export class ModuleContextImpl implements IModuleContext {
 
   initScanFiles(scanDir: string[]): void {
     scanDir.forEach(dir => {
-      const scanPath = SerializationPathUtil.pathResolve(this.moduleContext.getModulePath(), dir)
-      this.scanFiles.push(...SerializationPathUtil.scanEtsFiles(scanPath))
-    })
+      const scanPath = SerializationPathUtil.pathResolve(this.moduleContext.getModulePath(), dir);
+      this.scanFiles.push(...SerializationPathUtil.scanEtsFiles(scanPath));
+    });
   }
 }

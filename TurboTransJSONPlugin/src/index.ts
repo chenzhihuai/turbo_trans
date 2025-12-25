@@ -63,7 +63,7 @@ class TurboTransJSONPluginManager {
     });
   }
 
-  private setupHvigorHooks(hvigor: Hvigor) {
+  private setupHvigorHooks(hvigor: Hvigor): void {
     hvigor.nodesEvaluated(() => {
       this.moduleExecuteControllers.forEach(controller => {
         controller.execute();
