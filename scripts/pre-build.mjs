@@ -17,11 +17,13 @@
 
 import { resolve, join, delimiter } from 'node:path';
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync, existsSync, readFileSync, renameSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, readFileSync, renameSync, mkdirSync, writeFileSync, rmSync,
+    copyFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import os from 'os';
 import fs from 'fs/promises';
 import path from 'path';
+
 const protoFilesWithSendable=['all_types.proto','bigdata.proto',
     'enum_test_pb2.proto','keywords_test_pb3.proto','map_test_pb3.proto',
     'oneof_test_pb3.proto','optional_test_pb2.proto','optional_test_pb3.proto','person.proto','person2.proto',
@@ -105,6 +107,10 @@ function ensureDir(targetDir) {
   }
 }
 
+function npmInstallExec(pluginDir){
+  execCommand(`npm install --loglevel error`, pluginDir);
+}
+
 function buildPlugin(pluginDir) {
   console.log(`构建插件: ${pluginDir}`);
   if (!existsSync(join(pluginDir, 'package.json'))) {
@@ -119,35 +125,115 @@ function buildPlugin(pluginDir) {
     rmSync(distDir, { recursive: true, force: true });
   }
 
-  execCommand(`${getNpm()} install --loglevel error`, pluginDir);
+  npmInstallExec(pluginDir);
   execCommand(`npx tsc && npm pack`, pluginDir);
 }
 
-function buildProtoc(pluginDir) {
-  console.log(`构建插件: ${pluginDir}`);
-  if (!existsSync(join(pluginDir, 'package.json'))) {
-    console.log(`跳过 ${pluginDir}: 没有 package.json`);
-    return;
-  }
-
-  // 清理bin目录
-  const distDir = resolve(pluginDir, 'bin');
-  if (existsSync(distDir)) {
-    console.log(`清理 bin 目录: ${distDir}`);
-    rmSync(distDir, { recursive: true, force: true });
-  }
-
-  execCommand(`${getNpm()} install --loglevel error`, pluginDir);
+function getProtobufSubModulePath(pluginPBDir){
   const currentOS = getOS();
+  let platformDir = '';
   if (currentOS === 'windows') {
-    execCommand(`npm run build:build_protoc_windows`, pluginDir);
+    platformDir = resolve(pluginPBDir, '../windows');
   } else if (currentOS === 'macos') {
-    execCommand(`npm run build:build_protoc_mac`, pluginDir);
+    platformDir = arch === 'arm64'
+      ? resolve(pluginPBDir, '../mac-arm64')
+      : resolve(pluginPBDir, '../mac-x64');
+  } else if (currentOS === 'linux') {
+    platformDir = resolve(pluginPBDir, '../linux');
   } else {
-    console.log(`当前是其他系统：${os.platform()}`);
+    platformDir = '';
+    console.log('can not find sub module' , pluginPBDir);
+  }
+  return platformDir;
+}
+
+function getPluginName(){
+  const currentOS = getOS();
+  let res = '';
+  if (currentOS === 'windows') {
+    res = 'windows';
+  } else if (currentOS === 'macos') {
+    res = arch === 'arm64'
+      ? 'darwin-arm64'
+      : 'darwin-x64';
+  } else if (currentOS === 'linux') {
+    res = 'linux';
+  } else {
+    console.log('can not find sub module' , pluginPBDir);
+  }
+  return res;
+}
+
+function buildProtoc(rootDir) {
+  const currentOS = getOS();
+  const arch = process.arch;
+
+  let platformDir;
+  let buildDir = join(rootDir, '../build');;
+
+  if (currentOS === 'windows') {
+    platformDir = join(rootDir, '../windows');
+  } else if (currentOS === 'macos') {
+    platformDir = arch === 'arm64'
+      ? join(rootDir, '../mac-arm64')
+      : join(rootDir, '../mac-x64');
+  } else if (currentOS === 'linux') {
+    platformDir = join(rootDir, '../linux');
+  } else {
+    throw new Error(`不支持的平台: ${process.platform}`);
   }
 
+  // 检查子包是否存在
+  const pkgJson = join(platformDir, 'package.json');
+  if (!existsSync(pkgJson)) {
+    throw new Error(`平台子包不存在: ${platformDir}`);
+  }
+
+  console.log(`▶ 构建平台子包: ${platformDir}`);
+
+  mkdirSync(buildDir, { recursive: true });
+
+  // 执行 cmake + ninja 构建
+  npmInstallExec(platformDir);
+  execCommand(`npm run build:cmake_os`, platformDir);
+
+  // 清理 bin 目录并创建
+  const binDir = join(platformDir, 'bin');
+  if (existsSync(binDir)) {
+    console.log(`清理 bin 目录: ${binDir}`);
+    rmSync(binDir, { recursive: true, force: true });
+  }
+  mkdirSync(binDir, { recursive: true });
+
+  // 拷贝二进制文件
+  if (currentOS === 'windows') {
+    copyFileSync(join(buildDir, 'bin/protoc.exe'), join(binDir, 'protoc.exe'));
+    copyFileSync(join(buildDir, 'bin/protoc-gen-ArkTS.exe'), join(binDir, 'protoc-gen-ArkTS.exe'));
+  } else {
+    copyFileSync(join(buildDir, 'bin/protoc'), join(binDir, 'protoc'));
+    copyFileSync(join(buildDir, 'bin/protoc-gen-ArkTS'), join(binDir, 'protoc-gen-ArkTS'));
+  }
+
+  // 打包平台子包
+  console.log('▶ 打包平台子包...');
+  execCommand(`npm pack`, platformDir);
+  console.log('✅ 平台子包构建完成');
 }
+
+
+function replacePackageNameSync(filePath , osTag) {
+  let content = readFileSync(filePath, 'utf8');
+  const regex = /(\s*"@hadss\/turbo-trans-protobuf-plugin-)os("\s*:\s*"file:[^"]+")/;
+  const newContent = content.replace(
+    /(\s*"@hadss\/turbo-trans-protobuf-plugin-)os("\s*:\s*"file:)([^"]*?)(hadss-turbo-trans-protobuf-plugin-)os(-\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?\.tgz")/g,
+    `$1${osTag}$2$3$4${osTag}$5`
+  );
+
+  writeFileSync(filePath, newContent, 'utf8');
+
+  console.log(`✅ 已将 plugin-os 行完整替换为 ${osTag} 版本（包括 key 和 filename）`);
+}
+
 
 function getGenerateProtobufCmd(projectDir,protoc,protocGenArkTS,namePattern,sendable,outPath) {
   const includeDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin', 'include');
@@ -255,30 +341,51 @@ function exeGenerateProtobufFile(projectDir , protoc , protocGenArkTS){
       generatepbjs(projectDir);
 }
 
-function windowsGenerateProtobufFile(projectDir) {
-    const binDir = resolve(projectDir, 'TurboTransProtobufPlugin','PBPlugin','bin');
-    const protoc = resolve(binDir,"protoc.exe");
-    const protocGenArkTS = resolve(binDir,"protoc-gen-ArkTS.exe");
-    exeGenerateProtobufFile(projectDir,protoc,protocGenArkTS);
-}
+function getPlatformBinDir(rootDir) {
+  const currentOS = getOS();
+  const arch = process.arch;
 
-function macGenerateProtobufFile(projectDir) {
-    const binDir = resolve(projectDir,'TurboTransProtobufPlugin','PBPlugin','bin');
-    const protoc = resolve(binDir,"protoc");
-    const protocGenArkTS = resolve(binDir,"protoc-gen-ArkTS");
-    exeGenerateProtobufFile(projectDir,protoc,protocGenArkTS);
+  let platformDir;
+
+  if (currentOS === 'windows') {
+    platformDir = join(rootDir, 'windows');
+  } else if (currentOS === 'macos') {
+    platformDir = arch === 'arm64'
+      ? join(rootDir, 'mac-arm64')
+      : join(rootDir, 'mac-x64');
+  } else if (currentOS === 'linux') {
+    platformDir = join(rootDir, 'linux');
+  } else {
+    throw new Error(`不支持的平台: ${process.platform}`);
+  }
+
+  const binDir = join(platformDir, 'bin');
+  if (!existsSync(binDir)) {
+    throw new Error(`平台子包 bin 目录不存在: ${binDir}`);
+  }
+  return binDir;
 }
 
 function generateProtobufFile(projectDir) {
-   const currentOS = getOS();
-   if (currentOS === 'windows') {
-     windowsGenerateProtobufFile(projectDir);
-   } else if (currentOS === 'macos') {
-     macGenerateProtobufFile(projectDir);
-   } else {
-     console.log(`当前是其他系统：${os.platform()}`);
-   }
+  const rootDir = resolve(projectDir, 'TurboTransProtobufPlugin');
+
+  const binDir = getPlatformBinDir(rootDir);
+
+  const currentOS = getOS();
+  let protoc;
+  let protocGenArkTS;
+
+  if (currentOS === 'windows') {
+    protoc = join(binDir, 'protoc.exe');
+    protocGenArkTS = join(binDir, 'protoc-gen-ArkTS.exe');
+  } else {
+    protoc = join(binDir, 'protoc');
+    protocGenArkTS = join(binDir, 'protoc-gen-ArkTS');
+  }
+
+  exeGenerateProtobufFile(projectDir, protoc, protocGenArkTS);
 }
+
 
 async function replaceImportStatement(filePath, targetReg, newContent) {
   try {
@@ -383,6 +490,7 @@ function main() {
   const pluginDir = resolve(projectDir, 'TurboTransJSONPlugin');
   const pluginPBDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin');
   const outputDir = resolve('tpc', 'outputs', 'plugin');
+  const hvigorPath = resolve(projectDir, 'hvigor', 'hvigor-config.json5');
 
   if (!existsSync(pluginDir)) {
     console.log(`⚠️ 插件目录不存在: ${pluginDir}`);
@@ -400,6 +508,8 @@ function main() {
     generateProtobufFile(projectDir);
     buildPlugin(pluginPBDir);
     moveArtifact(pluginPBDir);
+//     replacePackageNameSync(hvigorPath,`${getPluginName()}`);
+    moveArtifact(getProtobufSubModulePath(pluginPBDir));
 
     signArtifacts();
 

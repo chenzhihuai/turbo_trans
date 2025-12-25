@@ -17,6 +17,7 @@
 
 ## 数据集性能测试
 
+
 ### 数据集1性能测试
 
 #### 数据集1：序列化性能
@@ -58,36 +59,36 @@
 ### 小数据集（数量10，种子1）
 
 | 操作            | 耗时(ms) | 内存占用 |
-|-----------------|----------|--------------|
-| turboTransEncode | 5        | 1.4MB        |
-| turboTransDecode | 8        | 0.1MB        |
-| protobufjsEncode | 19       | 4.1MB        |
-| protobufjsDecode | 10       | 4.1MB        |
+|-----------------|----------|------------------|
+| turboTransEncode |5        |1.4MB          |
+| turboTransDecode | 8       | 0.1MB         |
+| protobufjsEncode | 19       | 4.1MB           |
+| protobufjsDecode | 10       |4.1MB           |
 
 ### 中数据集（数量100，种子1）
 
 | 操作            | 耗时(ms) | 内存占用 |
-|-----------------|----------|--------------|
-| turboTransEncode | 30       | 11.2MB       |
-| turboTransDecode | 37       | 10MB         |
-| protobufjsEncode | 199      | 14MB         |
-| protobufjsDecode | 66       | 8.7MB        |
+|-----------------|----------|------------------|
+| turboTransEncode | 30       | 11.2MB           |
+| turboTransDecode | 37       | 10MB           |
+| protobufjsEncode | 199      | 14MB           |
+| protobufjsDecode | 66      | 8.7MB           |
 
 ### 大数据集（数量1000，种子1）
 
 | 操作            | 耗时(ms) | 内存占用 |
-|-----------------|----------|--------------|
-| turboTransEncode | 169      | 44MB         |
-| turboTransDecode | 317      | 70MB         |
-| protobufjsEncode | 559      | 50MB         |
-| protobufjsDecode | 590      | 60MB         |
+|-----------------|----------|------------------|
+| turboTransEncode | 169      | 44MB            |
+| turboTransDecode | 317      | 70MB            |
+| protobufjsEncode | 559      | 50MB            |
+| protobufjsDecode | 590      | 60MB            |
+
 
 ### 超大数据集（数量10000，种子1）
 
 | 操作            | 耗时(ms) | 内存占用 |
-|-----------------|----------|--------------|
-| turboTransEncode | 1640     | 480MB        |
-| turboTransDecode | 3653     | 825MB        |
-| protobufjsEncode | 无响应   | -            |
-| protobufjsDecode | 无响应   | -            |
-
+|-----------------|----------|----------|
+| turboTransEncode | 1640     | 480MB   |
+| turboTransDecode | 3653     | 825MB    |
+| protobufjsEncode | 无响应    |          |
+| protobufjsDecode | 无响应    |    |

@@ -6,7 +6,7 @@
 
 ## constructor
 
-### 标题介绍
+### 介绍
 构造一个新的 message 对象。
 
 ### 参数
@@ -48,7 +48,7 @@ const user2 = new user({
 
 ## create
 
-### 标题介绍
+### 介绍
 使用指定的属性创建一个新的 message 对象。
 
 ### 参数
@@ -91,7 +91,7 @@ const user2 = user.create({
 
 ## encode
 
-### 标题介绍
+### 介绍
 将指定的 message 消息或普通对象编码为 ArrayBuffer。
 
 ### 参数
@@ -135,7 +135,7 @@ const encodedData = user.encode(user);
 
 ## decode
 
-### 标题介绍
+### 介绍
 将 collections.ArrayBuffer 或 ArrayBuffer 格式的数据解码为 message 对象。
 
 ### 参数
@@ -181,7 +181,7 @@ const decodedUser = user.decode(encodedData);
 
 ## fromObject
 
-### 标题介绍
+### 介绍
 将通用对象转换为 message 对象，同时处理内部嵌套对象的类型转换。
 
 ### 参数
@@ -224,7 +224,7 @@ const userMessage = user.fromObject(plainUser);
 
 ## toObject
 
-### 标题介绍
+### 介绍
 将 message 类型的对象转换为普通对象。
 
 ### 参数
@@ -269,7 +269,7 @@ console.log(plainObject); // { id: 1, name: "John Doe" }
 
 ## verify
 
-### 标题介绍
+### 介绍
 验证输入的普通对象是否符合 message 的结构要求，返回验证结果。
 
 ### 参数
@@ -319,7 +319,7 @@ console.log(result2); // 错误信息字符串
 
 ## getTypeUrl
 
-### 标题介绍
+### 介绍
 获取 message 类型的默认类型 URL。如果未提供自定义前缀，则使用默认前缀。
 
 ### 参数
@@ -359,3 +359,56 @@ console.log(customUrl); // "custom.googleapis.com/user"
 
 ---
 
+## 错误码
+### TurboTransProtobuf框架核心库错误码
+| 错误码  | 枚举                                              | 英文描述                                                                 | 中文描述                            |
+|------|-------------------------------------------------|----------------------------------------------------------------------|---------------------------------|
+| 7001 | napi_invalid_arg                                | Invalid argument passed to function.                                 | 传递给函数的参数无效。                     |
+| 7002 | napi_object_expected                            | Expected object but got different type.                              | 预期对象类型，但实际类型不同。                  |
+| 7003 | napi_string_expected                            | Expected string but got different type.                              | 预期字符串类型，但实际类型不同。                 |
+| 7004 | napi_name_expected                              | Expected string or Symbol for property name.                         | 属性名预期字符串或Symbol类型。              |
+| 7005 | napi_function_expected                          | Expected function but got different type.                            | 预期函数类型，但实际类型不同。                 |
+| 7006 | napi_number_expected                            | Expected number but got different type.                              | 预期数字类型，但实际类型不同。                 |
+| 7007 | napi_boolean_expected                           | Expected boolean but got different type.                             | 预期布尔类型，但实际类型不同。                 |
+| 7008 | napi_array_expected                             | Expected array but got different type.                               | 预期数组类型，但实际类型不同。                 |
+| 7009 | napi_generic_failure                            | Unspecified generic failure.                                         | 未指定的通用错误。                      |
+| 7010 | napi_pending_exception                          | An exception is already pending.                                     | 已有异常待处理。                       |
+| 7011 | napi_cancelled                                  | Asynchronous operation was cancelled.                                | 异步操作已取消。                       |
+| 7012 | napi_escape_called_twice                        | Called napi_escape_handle twice on same handle.                      | 在同一handle上调用了两次napi_escape_handle。 |
+| 7013 | napi_handle_scope_mismatch                      | Handle scope mismatch detected.                                      | 检测到Handle作用域不匹配。               |
+| 7014 | napi_callback_scope_mismatch                    | Callback scope mismatch detected.                                    | 检测到回调作用域不匹配。                  |
+| 7015 | napi_queue_full                                 | Work queue is full.                                                  | 工作队列已满。                        |
+| 7016 | napi_closing                                    | Environment is closing and cannot complete operation.                | 环境正在关闭，无法完成操作。                |
+| 7017 | napi_bigint_expected                            | Expected BigInt but got different type.                              | 预期BigInt类型，但实际类型不同。              |
+| 7018 | napi_date_expected                              | Expected Date object but got different type.                         | 预期Date对象类型，但实际类型不同。             |
+| 7019 | napi_arraybuffer_expected                       | Expected ArrayBuffer but got different type.                        | 预期ArrayBuffer类型，但实际类型不同。           |
+| 7020 | napi_detachable_arraybuffer_expected            | Expected detachable ArrayBuffer.                                     | 预期可分离的ArrayBuffer。                |
+| 7021 | napi_would_deadlock                             | Operation would cause deadlock.                                     | 操作会导致死锁。                       |
+| 7022 | napi_create_ark_runtime_too_many_envs           | Exceeded maximum allowed environments.                               | 超出最大允许的环境数量。                   |
+| 7023 | napi_create_ark_runtime_only_one_env_per_thread | Only one environment per thread allowed.                             | 每个线程只允许一个环境。                   |
+| 7024 | napi_destroy_ark_runtime_env_not_exist          | Environment does not exist for destruction.                          | 要销毁的环境不存在。                     |
+| 7025 | NAPI_PARAM_NUMBER_ERROR                         | Native input param number error.                                     | 原生输入参数数量错误。                    |
+| 7026 | NAPI_PARAM_TYPE_ERROR                           | Expected param type error.                                           | 预期参数类型错误。                      |
+| 7027 | NAPI_INVALID_RAW_STR                            | The error occurs when parsing a raw string that represents a number. | 解析表示数字的原始字符串时发生错误。              |
+| 7028 | MEMCPY_S_ERROR                                  | Call memcpy_s failed.                                                | 调用memcpy_s失败。                     |
+| 7029 | SPRINTF_S_ERROR                                 | Call sprintf_s failed.                                               | 调用sprintf_s失败。                    |
+| 7030 | OUT_OF_MEMORY                                   | Out of memory.                                                       | 内存不足。                          |
+| 7031 | INVALID_NAMESPACE                               | Invalid namespace provided for message descriptor. %s.              | 为消息描述符提供的命名空间无效。                |
+| 7032 | MESSAGE_CREATION_FAILED                         | Failed to create message from MiniTable.                             | 从MiniTable创建消息失败。                |
+| 7033 | REQUIRED_FIELD_MISSING                          | Required field is missing, missing field: %s.                        | 必填字段缺失，缺失字段：%s。                |
+| 7034 | BIGINT_OUT_OF_RANGE                             | BigInt value out of int64/uint64 range. field: %s.                  | BigInt值超出int64/uint64范围。字段：%s。     |
+| 7035 | NUMBER_OUT_OF_RANGE                             | Number value out of int32/uint32 range. field: %s.                  | 数字值超出int32/uint32范围。字段：%s。       |
+| 7036 | DECODE_CREATE_OBJECT_ERROR                      | Create Object failed,error is %s, type url is %s.                   | 创建对象失败，错误：%s，类型URL：%s。           |
+| 7037 | ENCODE_ERROR                                    | upb encode error ,error code is %d,error message is %s, type url is %s. | upb编码错误，错误码：%d，错误消息：%s，类型URL：%s。 |
+| 7038 | DECODE_ERROR                                    | upb decode error ,error code is %d,error message is %s, type url is %s. | upb解码错误，错误码：%d，错误消息：%s，类型URL：%s。 |
+| 7039 | UPB_MESSAGE_NEW_ERROR                           | upb new message error , type url is %s.                             | upb创建新消息错误，类型URL：%s。               |
+
+### TurboTransProtobuf框架插件错误码
+| 错误码  | 枚举                      | 英文描述                                                               | 中文描述                            |
+|------|-------------------------|--------------------------------------------------------------------|---------------------------------|
+| 6000 | ERROR_STD_EXCEPTION     | Unexpected standard exception occurred.                            | 发生意外的标准异常。     
+| 6001 | ERROR_UNKNOWN           | Unknown exception occurred.                                        | 发生未知异常。                        |          |
+| 6002 | ERROR_SENDABLE_NESTED   | The 'Sendable' annotation cannot be applied to nested types.       | 'Sendable'注解不能应用于嵌套类型。         |
+| 6003 | ERROR_TREE_NODE_ADD     | Failed to add a node to the tree.                                  | 无法将节点添加到树中。                   |
+| 6004 | ERROR_UNKNOWN_FIELD     | Encountered an unknown field.                                      | 遇到未知字段。                        |
+| 6020 | PROTOC_ERROR     | Protoc error.                                    | Protoc错误。                        |

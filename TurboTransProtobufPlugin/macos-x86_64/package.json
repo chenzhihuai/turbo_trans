@@ -1,0 +1,33 @@
+{
+  "name": "@hadss/turbo-trans-protobuf-plugin-darwin-x64",
+  "version": "1.0.0-rc.0",
+  "description": "TurboTrans protobuf plugin (macOS x64)",
+  "main":"index.js",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "scripts": {
+    "build:cmake": "cd .. && mkdirp build && cd build && mkdirp macos-x86_64 && cd macos-x86_64 && cmake -G Ninja -DCMAKE_TOOLCHAIN_FILE=../../CI/toolchain-macos-x86_64.cmake ../../ && ninja",
+    "build:cmake_os": "cd .. && mkdirp build && cd build && cmake -G Ninja .. && ninja",
+    "build:copy": " mkdirp ./bin && cpy ../build/macos-x86_64/bin/protoc-3* ./bin --rename=\"protoc\" && cpy ../build/macos-x86_64/bin/protoc-gen-ArkTS ./bin",
+    "build:build_plugin": "npm run build:cmake && npm run build:copy"
+  },
+  "author": "DTSE",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "files": [
+    "bin/",
+    "index.js"
+  ],
+  "devDependencies": {
+    "cpy-cli": "^6.0.0",
+    "mkdirp": "^3.0.1",
+    "typescript": "^5.9.2"
+  }
+}
