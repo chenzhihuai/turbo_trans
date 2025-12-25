@@ -18,19 +18,6 @@ TurboTransJSON 作为高性能 JSON 序列化解决方案，为开发者提供�
 
 SDK: API 12 Release及以上
 
-## 项目运行
-
-### 1. 获取代码
-项目内包含yyjson子仓库内容，获取项目代码参考下述方式：
-```bash
-git clone --recursive https://gitcode.com/openharmony-sig/turbo_trans.git
-// 或者采用下述两步方式
-git clone https://gitcode.com/openharmony-sig/turbo_trans.git
-git submodule update --init
-```
-### 2. 编译运行
-连接设备之后，使用DevEco Studio 6.0 release及以上版本打开项目，选择SampleEntry模块编译安装。
-
 ## 快速开始
 
 ### 1. 安装依赖
@@ -52,7 +39,7 @@ ohpm install @hadss/turbo-trans-json
 {
   "modelVersion": "6.0.0",
   "dependencies": {
-    "@hadss/turbo-trans-json-plugin": "^1.0.0-rc.1"
+    "@hadss/turbo-trans-json-plugin": "latest"
     // 使用npm仓版本号
   }
   // ...其余配置
@@ -237,6 +224,28 @@ export class Person {
 ## Sample参考
 
 开发者可以参考使用 [TurboTransSample](https://gitcode.com/openharmony-sig/turbo_trans/tree/master/TurboTransSample) 的代码
+
+## 项目运行
+
+### 1. 获取代码
+> **项目内包含子仓库以及LFS大文件，请勿直接下载ZIP!**
+
+获取项目代码参考下述方式：
+1. 安装Git LFS：`git lfs install`
+2. 克隆仓库：
+```bash
+// 自动拉取LFS文件以及子仓库代码
+git clone --recursive https://gitcode.com/openharmony-sig/turbo_trans.git
+
+// 或者采用下述
+git clone https://gitcode.com/openharmony-sig/turbo_trans.git
+cd turbo_trans
+git submodule update --init
+```
+
+### 2. 编译运行
+连接设备之后，使用DevEco Studio 6.0 release及以上版本打开项目，选择SampleEntry模块编译安装。
+
 
 ## 贡献代码
 
