@@ -22,8 +22,12 @@
 
 constexpr size_t YYJSON_READ_INC_VALUE = 102400; // 100KB
 
-// 全局引用映射，用于存储每个 `napi_env` 对应的 `napi_ref`
-std::unordered_map<napi_env, napi_ref> g_refMap;
+struct EnvRefInfo {
+    napi_ref ref { nullptr };
+    bool cleanupHookRegistered { false };
+};
+// 全局引用映射，用于存储每个 `napi_env` 对应的 `EnvRefInfo`
+std::unordered_map<napi_env, EnvRefInfo> g_refMap;
 // 全局引用映射互斥锁
 std::mutex g_refMutex;
 
@@ -525,7 +529,7 @@ napi_status GetConstructor(napi_env env, napi_value* cons)
         if (it == g_refMap.end()) {
             return napi_invalid_arg;
         }
-        ref = it->second;
+        ref = it->second.ref;
     }
 
     if (ref == nullptr) {
@@ -1017,7 +1021,7 @@ void CleanupForEnv(void* data)
     std::lock_guard<std::mutex> lock(g_refMutex);
     auto it = g_refMap.find(env);
     if (it != g_refMap.end()) {
-        napi_ref ref = it->second;
+        napi_ref ref = it->second.ref;
         napi_status s = napi_delete_reference(env, ref);
         if (s != napi_ok) {
             OH_LOG_WARN(LOG_APP, "CleanupForEnv: napi_delete_reference failed (%d) for env=%p", s, (void*)env);
@@ -1044,17 +1048,17 @@ napi_status StoreConstructor(napi_env env, napi_value cons)
     OH_LOG_DEBUG(LOG_APP, "[napi_create_reference(env, cons, 1, &ref)], env: %{public}p, ref: %{public}p", env, ref);
     {
         std::lock_guard<std::mutex> lock(g_refMutex);
-        auto it = g_refMap.find(env);
-        if (it != g_refMap.end()) {
-            napi_delete_reference(env, it->second);
-            it->second = ref;
-        } else {
-            g_refMap.emplace(env, ref);
+        auto& info = g_refMap[env];
+        
+        info.ref = ref;
+        
+        // 只注册一次 cleanup hook
+        if (!info.cleanupHookRegistered) {
+            OH_LOG_DEBUG(LOG_APP, "[napi_add_env_cleanup_hook(env, &ref)], env: %{public}p, ref: %{public}p", env, ref);
+            napi_add_env_cleanup_hook(env, CleanupForEnv, env);
+            info.cleanupHookRegistered = true;
         }
     }
-    
-    // 注册清理钩子，确保在环境销毁时进行清理操作
-    napi_add_env_cleanup_hook(env, CleanupForEnv, env);
     return napi_ok;
 }
 
