@@ -1,6 +1,6 @@
 # TurboTransProtobuf
 
-TurboTrans 作为高性能序列化解决方案，为开发者提供了功能完备、性能高效的序列化框架。TurboTransProtobuf为TurboTrans的子模块，为开发者提供高性能、易用性强的Protobuf语法生成库，对标竞品平台，满足开发者对Protobuf解析的性能、功能、实现简便的诉求
+TurboTrans 作为高性能序列化解决方案，为开发者提供了功能完备、性能高效的序列化框架。TurboTransProtobuf为TurboTrans的子模块，为开发者提供高性能、易用性强的Protobuf语法生成库，满足开发者对Protobuf解析的性能、功能、实现简便的诉求
 
 ## 特性
 

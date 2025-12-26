@@ -1,10 +1,19 @@
 {
   "name": "@hadss/turbo-trans-protobuf",
-  "version": "1.0.0",
-  "description": "Please describe the basic information.",
+  "version": "1.0.0-rc.0",
+  "description": "TurboTransProtobuf为高性能序列化解决方案的Protocol Buffers实现，为开发者提供了功能完备、性能高效的Protocol Buffers序列化框架。",
   "main": "Index.ets",
-  "author": "",
+  "author": "DTSE",
   "license": "Apache-2.0",
+  "keywords": [
+    "protobuf",
+    "Protocol Buffers",
+    "序列化",
+    "反序列化",
+    "高性能",
+  ],
+  "homepage": "https://gitcode.com/openharmony-sig/turbo_trans",
+  "repository": "https://gitcode.com/openharmony-sig/turbo_trans.git",
   "dependencies": {
     "libturbotransprotobuf.so": "file:./src/main/cpp/types/libturbotransprotobuf"
   }

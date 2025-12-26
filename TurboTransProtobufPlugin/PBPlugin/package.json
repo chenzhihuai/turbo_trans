@@ -1,7 +1,7 @@
 {
   "name": "@hadss/turbo-trans-protobuf-plugin",
   "version": "1.0.0-rc.0",
-  "description": "TurboTrans Compiler pb Plugin",
+  "description": "TurboTrans Compiler protobuf Plugin",
   "main": "dist/index.js",
   "scripts": {
     "clean": "rm -rf dist",
@@ -25,6 +25,12 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
+  },
+  "homepage": "https://gitcode.com/openharmony-sig/turbo_trans",
+  "repository": {
+    "type": "git",
+    "url": "https://gitcode.com/openharmony-sig/turbo_trans.git",
+    "directory": "TurboTransProtobufPlugin"
   },
   "devDependencies": {
     "@ohos/hvigor": "^5.0.0",

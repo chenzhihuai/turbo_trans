@@ -10,7 +10,7 @@ export default {
   system: appTasks,
   plugins: [
     turboTransJsonPlugin(hvigor, {
-      ignoreModuleNames: ['TurboTransCore' , 'TurboTransJSON',  'PerformanceBaseline'],
+      ignoreModuleNames: ['TurboTransCore' , 'TurboTransJSON',  'PerformanceBaseline','TurboTransProtobuf'],
       scanDir: ['src/main/ets'],
       deserializationMode: 'performance',
       importRewrite: {

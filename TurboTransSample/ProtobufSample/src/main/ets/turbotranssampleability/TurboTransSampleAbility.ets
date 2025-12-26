@@ -23,11 +23,10 @@ const DOMAIN = 0x0000;
 export default class ProtobufSampleAbility extends UIAbility {
   async onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): Promise<void> {
     HMRouterMgr.openLog("INFO")
-    let context = await application.createModuleContext(this.context,"ProtobufSample")
     HMRouterMgr.init({
-      context: context
+      context: this.context
     })
-    context.getApplicationContext().setColorMode(
+    this.context.getApplicationContext().setColorMode(
       ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT
     );
   }
