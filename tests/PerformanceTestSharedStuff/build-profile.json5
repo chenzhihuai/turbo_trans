@@ -19,10 +19,20 @@
   ],
   "targets": [
     {
-      "name": "default"
+      "name": "default",
+      "source": {
+        "sourceRoots": [
+          './src/generated'
+        ]
+      }
     },
     {
-      "name": "ohosTest"
+      "name": "ohosTest",
+      "source": {
+        "sourceRoots": [
+          './src/generated'
+        ]
+      }
     }
   ]
 }
