@@ -119,6 +119,10 @@
     {
       "name": "state_demo",
       "value": "与状态管理协作"
+    },
+    {
+      "name": "cross_module_serialization",
+      "value": "跨模块序列化"
     }
   ]
 }

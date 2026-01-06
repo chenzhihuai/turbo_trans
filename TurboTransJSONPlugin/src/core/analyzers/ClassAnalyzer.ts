@@ -138,24 +138,41 @@ export class ClassAnalyzer {
       const className = typeNode.getExpression().getText();
       const args = typeNode.getTypeArguments();
       Logger.debug(`继承信息: text: ${className} getTypeArguments: ${args.map(type => type.getText()).join(', ')}`);
+
+      // 使用 findDefinition 获取完整的类型依赖信息（包含跨模块信息）
+      const typeDependency = CustomTypeAnalyzer.getInstance().findDefinition(className, cls.getSourceFile());
+      if (!typeDependency || !typeDependency.details) {
+        throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`,
+          ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
+      }
+
+      // 检查是否是跨模块
+      const isCrossModule = typeDependency.source.type === 'cross-module';
+      const crossModuleImportPath = isCrossModule ? typeDependency.importPath : undefined;
+
       const classDecl = CustomTypeAnalyzer.getInstance().findClassDeclFromClassName(className, cls.getSourceFile());
       if (!classDecl) {
         throw new CustomError(`class ${className} decl does not exist ${cls.getName} implement ${className}`,
           ErrorCodes.CLASS_DECLARATION_NOT_FOUND);
       }
+
       if (classDecl instanceof InterfaceDeclaration) {
         const baseClassAnalysis = this.analyzeInterface(classDecl);
         return {
           isInherited: true,
           baseClassAnalysis,
-          genericTypeArguments: args
+          genericTypeArguments: args,
+          isCrossModule,
+          crossModuleImportPath
         };
       } else {
         const baseClassAnalysis = this.analyzeClass(classDecl);
         return {
           isInherited: true,
           baseClassAnalysis,
-          genericTypeArguments: args
+          genericTypeArguments: args,
+          isCrossModule,
+          crossModuleImportPath
         };
       }
 

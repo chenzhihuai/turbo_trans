@@ -14,26 +14,16 @@
  */
 
 import {
-  ClassDeclaration,
-  EnumDeclaration,
-  EnumMember,
-  ImportDeclaration,
-  InterfaceDeclaration,
-  SourceFile,
-  TypeAliasDeclaration
+  ClassDeclaration, EnumDeclaration, InterfaceDeclaration, EnumMember,
+  ImportDeclaration, SourceFile, TypeAliasDeclaration
 } from 'ts-morph';
 import {
-  ClassDetails,
-  EnumDetails,
-  EnumMemberInfo,
-  InterfaceDetails,
-  TypeAliasDetails,
-  TypeDependency,
-  TypeDetails,
-  TypeKind
+  ClassDetails, EnumDetails, EnumMemberInfo, InterfaceDetails, TypeAliasDetails, TypeDependency, TypeDetails, TypeKind
 } from '..';
+import { ArkAnalyzerUtil, ClassInfo } from '../utils/ArkAnalyzerUtil';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
+import { Logger } from '../logger/Logger';
 
 export class CustomTypeAnalyzer {
   private static readonly INSTANCE: CustomTypeAnalyzer = new CustomTypeAnalyzer();
@@ -205,8 +195,133 @@ export class CustomTypeAnalyzer {
   }
 
   private findInCrossModule(targetName: string, sourceFile: SourceFile): TypeDependency | null {
-    // TODO: 跨模块暂未实现
+    const crossModuleImport = this.findCrossModuleImport(targetName, sourceFile);
+    if (!crossModuleImport) {
+      return null;
+    }
+
+    const classInfo = this.findClassByArkAnalyzer(targetName, crossModuleImport.moduleName);
+    if (!classInfo) {
+      Logger.warn(`[TurboTrans] Cross-module class not found: ${targetName} in ${crossModuleImport.moduleName}`);
+      return null;
+    }
+
+    return this.loadAndParseTypeFromPath(targetName, classInfo, crossModuleImport.importPath);
+  }
+
+  private findCrossModuleImport(targetName: string, sourceFile: SourceFile): {
+    moduleName: string;
+    importPath: string
+  } | null {
+    const imports = sourceFile.getImportDeclarations();
+
+    for (const importDecl of imports) {
+      const specifierValue = importDecl.getModuleSpecifierValue();
+
+      if (!this.isCrossModuleImport(specifierValue)) {
+        continue;
+      }
+
+      const namedImports = importDecl.getNamedImports();
+      const matchedImport = namedImports.find(ni => ni.getName() === targetName);
+
+      if (matchedImport) {
+        return {
+          moduleName: this.extractModuleName(specifierValue),
+          importPath: specifierValue
+        };
+      }
+    }
+
     return null;
+  }
+
+  /**
+   * 判断是否为跨模块导入
+   * 跨模块导入特征：
+   * 1. 非相对路径（不以 ./ 或 ../ 开头）
+   * 2. 非系统模块（@kit.*, @ohos.*, @arkts.*, @system.*）
+   * 3. 包括普通模块名（如 'common'）和组织模块（如 '@hadss/turbo-trans-core'）
+   */
+  private isCrossModuleImport(moduleSpecifier: string): boolean {
+    const isRelative = moduleSpecifier.startsWith('./') || moduleSpecifier.startsWith('../');
+    if (isRelative) {
+      return false;
+    }
+
+    if (moduleSpecifier.startsWith('@')) {
+      return !this.isSystemModule(moduleSpecifier);
+    }
+
+    return true;
+  }
+
+  /**
+   * 判断是否为系统模块
+   * 系统模块特征：@kit.*, @ohos.*, @arkts.*, @system.*
+   */
+  private isSystemModule(moduleSpecifier: string): boolean {
+    const systemPrefixes = ['@kit.', '@ohos.', '@arkts.', '@system.'];
+    return systemPrefixes.some(prefix => moduleSpecifier.startsWith(prefix));
+  }
+
+  /**
+   * 从模块路径中提取模块名
+   * 支持格式：
+   * - 'common' -> 'common'
+   * - 'common/models' -> 'common'
+   * - '@hadss/turbo-trans-core' -> '@hadss/turbo-trans-core'
+   * - '@org/module/path' -> '@org/module'
+   */
+  private extractModuleName(moduleSpecifier: string): string {
+    if (moduleSpecifier.startsWith('@')) {
+      const parts = moduleSpecifier.split('/');
+      if (parts.length >= 2) {
+        return `${parts[0]}/${parts[1]}`;
+      }
+      return moduleSpecifier;
+    }
+
+    const parts = moduleSpecifier.split('/');
+    return parts[0];
+  }
+
+  /**
+   * 使用ArkAnalyzer查找跨模块类
+   */
+  private findClassByArkAnalyzer(className: string, moduleName: string): ClassInfo | null {
+    const arkAnalyzer = ArkAnalyzerUtil.getInstance();
+    return arkAnalyzer.findClassInModule(className, moduleName);
+  }
+
+  /**
+   * 加载并解析类型信息
+   */
+  private loadAndParseTypeFromPath(targetName: string, classInfo: ClassInfo,
+    importPath: string): TypeDependency | null {
+    const externalSourceFile = this.getOrLoadSourceFile(classInfo.filePath);
+    if (!externalSourceFile) {
+      Logger.warn(`[TurboTrans] Failed to load source file: ${classInfo.filePath}`);
+      return null;
+    }
+
+    const typeDetail = this.searchInSourceFile(targetName, externalSourceFile);
+    if (!typeDetail) {
+      return null;
+    }
+
+    return {
+      typeName: targetName,
+      typeKind: typeDetail.kind,
+      importPath: importPath,
+      source: {
+        type: 'cross-module',
+        sourceFilePath: classInfo.filePath,
+        moduleName: classInfo.moduleName,
+        originalImport: importPath
+      },
+      details: typeDetail
+    };
   }
 
   private searchInSourceFile(targetName: string, sourceFile: SourceFile): TypeDetails | null {

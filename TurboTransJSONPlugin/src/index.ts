@@ -18,6 +18,7 @@ import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor';
 import { DeserializationMode, PathConstants, TurboTransJsonPluginOptions, StringConstants } from './core';
 import { initializeTypeHandlers } from './core/handlers/HandlerBootstrap';
 import { JSONExecuteController } from './json-plugin/JSONExecuteController';
+import { ArkAnalyzerUtil } from './core/utils/ArkAnalyzerUtil';
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID;
 const DEFAULT_OPTIONS: TurboTransJsonPluginOptions = {
@@ -53,6 +54,7 @@ class TurboTransJSONPluginManager {
 
   initialization(node: HvigorNode, options: TurboTransJsonPluginOptions): void {
     initializeTypeHandlers();
+    ArkAnalyzerUtil.getInstance().init(node.getNodePath());
     node.subNodes(subNode => {
       const subNodeName = subNode.getNodeName();
       if (options.ignoreModuleNames.includes(subNodeName)) {
@@ -71,6 +73,7 @@ class TurboTransJSONPluginManager {
     });
 
     hvigor.buildFinished(() => {
+      ArkAnalyzerUtil.getInstance().clearCache();
       this.moduleExecuteControllers.forEach(controller => {
         controller.compile();
       });

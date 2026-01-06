@@ -177,6 +177,15 @@ export class ImportManager {
   }
 
   /**
+   * 注册跨模块类型导入（直接使用原始导入路径）
+   * @param importPath 原始导入路径，如 'common' 或 '@hadss/turbo-trans-core'
+   * @param typeName 类型名称
+   */
+  registerCrossModuleImport(importPath: string, typeName: string): void {
+    this.registerCustomImport(importPath, typeName);
+  }
+
+  /**
    * 注册临时序列化器导入（从 tempSerializer/index.ets）
    * @param serializerName 序列化器名称（如 "PersonSerializer"）
    */

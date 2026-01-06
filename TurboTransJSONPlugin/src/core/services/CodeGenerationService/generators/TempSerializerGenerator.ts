@@ -63,8 +63,10 @@ export class TempSerializerGenerator {
 
   /**
    * 生成单个类的序列化器文件
+   * @param classAnalysis 类分析结果
+   * @param crossModuleImportPath 跨模块导入路径（如 'common'），用于跨模块类的导入
    */
-  generateSerializer(classAnalysis: ClassAnalysis | InterfaceAnalysis): void {
+  generateSerializer(classAnalysis: ClassAnalysis | InterfaceAnalysis, crossModuleImportPath?: string): void {
     const uniqueKey = this.getUniqueKey(classAnalysis);
 
     // 检查是否已生成，避免重复
@@ -73,7 +75,7 @@ export class TempSerializerGenerator {
     }
 
     // 生成唯一文件名
-    const uniqueFileName = this.generateUniqueFileName(classAnalysis);
+    const uniqueFileName = this.generateUniqueFileName(classAnalysis, crossModuleImportPath);
     const filePath = SerializationPathUtil.pathResolve(this.getTempSerializerDir(), uniqueFileName);
 
     // 创建独立的 SourceFile 和 ImportManager
@@ -82,7 +84,7 @@ export class TempSerializerGenerator {
     importManager.setContext(this.context!);
 
     // 注册导入
-    this.registerImports(classAnalysis, importManager);
+    this.registerImports(classAnalysis, importManager, crossModuleImportPath);
 
     // 生成序列化器代码
     const serializerGenerator = new SerializerGenerator(importManager);
@@ -90,7 +92,7 @@ export class TempSerializerGenerator {
     serializerGenerator.generateRegistration(sourceFile, serializableGeneratorContext);
 
     // 提取路径前缀用于别名生成
-    const pathPrefix = this.extractPathPrefix(classAnalysis.sourceFilePath);
+    const pathPrefix = this.extractPathPrefix(classAnalysis.sourceFilePath, crossModuleImportPath);
 
     // 保存文件信息
     this.serializerFiles.set(uniqueKey, {
@@ -103,9 +105,17 @@ export class TempSerializerGenerator {
     });
   }
 
-  private registerImports(classAnalysis: ClassAnalysis | InterfaceAnalysis, importManager: ImportManager): void {
-    // 注册源文件导入
-    importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
+  private registerImports(
+    classAnalysis: ClassAnalysis | InterfaceAnalysis,
+    importManager: ImportManager,
+    crossModuleImportPath?: string
+  ): void {
+    // 注册源文件导入：跨模块使用模块路径，同模块计算相对路径
+    if (crossModuleImportPath) {
+      importManager.registerCrossModuleImport(crossModuleImportPath, classAnalysis.className);
+    } else {
+      importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
+    }
     // 拷贝源文件导入
     let sourceFile: SourceFile;
     if ((classAnalysis as ClassAnalysis).originalClass) {
@@ -175,8 +185,7 @@ export class TempSerializerGenerator {
     // 检测类名冲突
     const classNameMap = new Map<string, SerializerFileInfo[]>();
     for (const [_, fileInfo] of this.serializerFiles) {
-      const serializerName = `${fileInfo.className}${fileInfo.isGeneric ? StringConstants.SERIALIZER_FACTORY :
-        StringConstants.SERIALIZER}`;
+      const serializerName = `${fileInfo.className}${fileInfo.isGeneric ? StringConstants.SERIALIZER_FACTORY : StringConstants.SERIALIZER}`;
       if (!classNameMap.has(serializerName)) {
         classNameMap.set(serializerName, []);
       }
@@ -228,9 +237,13 @@ export class TempSerializerGenerator {
   /**
    * 生成唯一的序列化器文件名
    * 示例：model/user/Person.ets → model_user_PersonSerializer.ets
+   * 跨模块示例：common模块的Address → common_models_AddressSerializer.ets
    */
-  private generateUniqueFileName(classAnalysis: ClassAnalysis | InterfaceAnalysis): string {
-    const prefix = this.extractPathPrefix(classAnalysis.sourceFilePath);
+  private generateUniqueFileName(
+    classAnalysis: ClassAnalysis | InterfaceAnalysis,
+    crossModuleImportPath?: string
+  ): string {
+    const prefix = this.extractPathPrefix(classAnalysis.sourceFilePath, crossModuleImportPath);
 
     if (prefix) {
       return `${prefix}_${classAnalysis.className}${StringConstants.SERIALIZER}.ets`;
@@ -243,9 +256,67 @@ export class TempSerializerGenerator {
    * 从源文件路径提取唯一前缀
    * 使用 context.calculateSourceRootToModuleRoot() 计算相对路径
    * @param sourceFilePath 源文件绝对路径
-   * @returns 相对路径的父目录名称（如 "model_user"）
+   * @param crossModuleImportPath 跨模块导入路径（如 'common'）
+   * @returns 相对路径的父目录名称（如 "model_user" 或 "common_models"）
    */
-  private extractPathPrefix(sourceFilePath: string): string {
+  private extractPathPrefix(sourceFilePath: string, crossModuleImportPath?: string): string {
+    // 跨模块场景：使用模块名 + 相对路径
+    if (crossModuleImportPath) {
+      return this.extractCrossModulePathPrefix(sourceFilePath, crossModuleImportPath);
+    }
+
+    // 同模块场景：使用 context 计算
+    return this.extractSameModulePathPrefix(sourceFilePath);
+  }
+
+  /**
+   * 提取跨模块类的路径前缀
+   * 例如：common模块的 ets/models/Address.ets → common_models
+   * 支持 src/main/ 和 src/generated/ 两种路径格式
+   */
+  private extractCrossModulePathPrefix(sourceFilePath: string, crossModuleImportPath: string): string {
+    // 统一路径分隔符
+    const normalizedPath = sourceFilePath.replace(/\\/g, '/');
+
+    // 从源文件路径中提取 src/main 或 src/generated 后的相对路径
+    let relativePath = '';
+    const srcMainIndex = normalizedPath.indexOf('src/main/');
+    if (srcMainIndex !== -1) {
+      relativePath = normalizedPath.substring(srcMainIndex + 'src/main/'.length);
+    } else {
+      // 后续编译可能找到 src/generated/
+      const srcGeneratedIndex = normalizedPath.indexOf('src/generated/');
+      if (srcGeneratedIndex !== -1) {
+        relativePath = normalizedPath.substring(srcGeneratedIndex + 'src/generated/'.length);
+      }
+    }
+
+    if (!relativePath) {
+      // 无法提取，使用模块名作为前缀
+      return crossModuleImportPath.replace(/[^a-zA-Z0-9]/g, '_');
+    }
+
+    const dirPath = SerializationPathUtil.dirname(relativePath);
+
+    // 去掉 ets/ 前缀
+    let cleanedDirPath = dirPath;
+    if (cleanedDirPath.startsWith('ets/') || cleanedDirPath.startsWith('ets\\')) {
+      cleanedDirPath = cleanedDirPath.substring(4);
+    }
+
+    // 构建前缀：模块名_目录路径
+    const modulePart = crossModuleImportPath.replace(/[^a-zA-Z0-9]/g, '_');
+    if (cleanedDirPath && cleanedDirPath !== '.' && cleanedDirPath !== '') {
+      const dirPart = cleanedDirPath.replace(/[\\/]/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
+      return `${modulePart}_${dirPart}`;
+    }
+    return modulePart;
+  }
+
+  /**
+   * 提取同模块类的路径前缀
+   */
+  private extractSameModulePathPrefix(sourceFilePath: string): string {
     // 使用 context 的方法计算相对路径（自动剔除 src/main 等前缀）
     // 例如：E:\project\module\src\main\ets\model\user\Person.ets → ets/model/user/Person.ets
     const relativePath = this.context!.calculateSourceRootToModuleRoot(sourceFilePath);

@@ -152,8 +152,12 @@ export class SerializerGenerator {
     const baseClass = result.inheritance.baseClassAnalysis;
     // 注册继承类导入
     if (baseClass && baseClass.sourceFilePath !== result.sourceFilePath) {
-      // 导入继承的类
-      this.importManager.registerCustomTypeImport(baseClass.sourceFilePath, baseClass.className);
+      // 导入继承的类：跨模块使用原始导入路径，同模块计算相对路径
+      if (result.inheritance.isCrossModule && result.inheritance.crossModuleImportPath) {
+        this.importManager.registerCrossModuleImport(result.inheritance.crossModuleImportPath, baseClass.className);
+      } else {
+        this.importManager.registerCustomTypeImport(baseClass.sourceFilePath, baseClass.className);
+      }
 
       // 导入继承类中属性需要的导入
       baseClass.ownProperties.forEach(property => {
@@ -165,6 +169,13 @@ export class SerializerGenerator {
   private execInheritancePropertyImports(dependencies: TypeDependency[]): void {
     dependencies.forEach((dependency: TypeDependency) => {
       const source = dependency.source;
+
+      // 处理跨模块导入
+      if (source.type === 'cross-module') {
+        this.importManager.registerCrossModuleImport(dependency.importPath, dependency.typeName);
+        return;
+      }
+
       if (source.type === 'local') {
         this.importManager.registerCustomTypeImport(source.sourceFilePath!, dependency.typeName);
 
@@ -217,6 +228,14 @@ export class SerializerGenerator {
   private processDependency(dependency: TypeDependency, hasWithParam: boolean): void {
     const source = dependency.source;
 
+    // 处理跨模块导入
+    if (source.type === 'cross-module') {
+      this.importManager.registerCrossModuleImport(dependency.importPath, dependency.typeName);
+      // 继续处理跨模块类的序列化器导入
+      this.processCrossModuleDependency(dependency, hasWithParam);
+      return;
+    }
+
     // 提前返回，减少嵌套
     if (source.type !== 'imported' && source.type !== 'local') {
       return;
@@ -236,6 +255,88 @@ export class SerializerGenerator {
         this.processInterfaceDependency(dependency, hasWithParam);
         break;
     }
+  }
+
+  /**
+   * 处理跨模块类的序列化器导入
+   * @param dependency 类型依赖
+   * @param hasWithParam 是否有自定义序列化器
+   */
+  private processCrossModuleDependency(dependency: TypeDependency, hasWithParam: boolean): void {
+    if (hasWithParam) {
+      return;
+    }
+
+    // 只处理类类型
+    if (dependency.typeKind !== TypeKind.CLASS) {
+      return;
+    }
+
+    const classDetails = dependency.details as ClassDetails;
+    if (!classDetails?.classDecl) {
+      return;
+    }
+
+    const tempClassAnalysis = ClassAnalyzer.analyzeClass(classDetails.classDecl);
+    const serializerName = classDetails.isGeneric
+      ? StringConstants.SERIALIZER_FACTORY
+      : StringConstants.SERIALIZER;
+
+    if (tempClassAnalysis.decorators.serializable) {
+      // 跨模块 + @Serializable: 从对方模块的 generated 目录导入
+      const crossModuleSerializerPath = this.buildCrossModuleSerializerPath(dependency);
+      this.importManager.registerCrossModuleImport(
+        crossModuleSerializerPath,
+        `${dependency.typeName}${serializerName}`
+      );
+    } else {
+      // 跨模块 + 非@Serializable: 生成到当前模块的 tempSerializer，传递跨模块导入路径
+      TempSerializerGenerator.getInstance().generateSerializer(tempClassAnalysis, dependency.importPath);
+      this.importManager.registerTempSerializerImport(`${dependency.typeName}${serializerName}`);
+    }
+  }
+
+  /**
+   * 构建跨模块序列化器导入路径
+   * 格式: 模块名/src/generated/相对路径(不含扩展名)
+   * 例如: common/src/generated/ets/models/Product
+   */
+  private buildCrossModuleSerializerPath(dependency: TypeDependency): string {
+    const moduleName = dependency.importPath; // 如 'common'
+    // 优先使用 dependency.source.sourceFilePath，这是从 ArkAnalyzer 获取的原始路径
+    const sourceFilePath = dependency.source.sourceFilePath || '';
+
+    Logger.debug(`[buildCrossModuleSerializerPath] moduleName: ${moduleName}, sourceFilePath: ${sourceFilePath}`);
+
+    // 统一路径分隔符为正斜杠
+    const normalizedPath = sourceFilePath.replace(/\\/g, '/');
+
+    // 尝试从 src/main/ 或 src/generated/ 中提取相对路径
+    // 第一次编译时 ArkAnalyzer 找到 src/main/，后续编译可能找到 src/generated/
+    let relativePath = '';
+
+    const srcMainIndex = normalizedPath.indexOf('src/main/');
+    if (srcMainIndex !== -1) {
+      relativePath = normalizedPath.substring(srcMainIndex + 'src/main/'.length);
+    } else {
+      // 可能是从 generated 目录找到的（后续编译场景）
+      const srcGeneratedIndex = normalizedPath.indexOf('src/generated/');
+      if (srcGeneratedIndex !== -1) {
+        relativePath = normalizedPath.substring(srcGeneratedIndex + 'src/generated/'.length);
+      }
+    }
+
+    if (!relativePath) {
+      Logger.warn(`Cannot find 'src/main/' or 'src/generated/' in path: ${sourceFilePath}, normalized: ${normalizedPath}`);
+      return `${moduleName}/src/generated/${dependency.typeName}`;
+    }
+
+    // 移除扩展名
+    const pathWithoutExtension = SerializationPathUtil.removeFileExtension(relativePath);
+
+    Logger.debug(`[buildCrossModuleSerializerPath] relativePath: ${relativePath}, result: ${moduleName}/src/generated/${pathWithoutExtension}`);
+
+    return `${moduleName}/src/generated/${pathWithoutExtension}`;
   }
 
   private processClassDependency(dependency: TypeDependency, source: DependencySource, hasWithParam: boolean): void {
@@ -391,9 +492,79 @@ export class SerializerGenerator {
   };
 
   private generateSerialNameConstant(result: ClassAnalysis | InterfaceAnalysis, context: ITaskContext): string {
-    const relativePath = context.calculateSourceRootToModuleRoot(result.sourceFilePath);
-    const serialName = SerializationPathUtil.join(context.getPackageName(), relativePath, result.className + '.class')
+    // 优先使用装饰器指定的 serialName
+    if (result.decorators?.serialName) {
+      return result.decorators.serialName;
+    }
+
+    // 检查是否是跨模块类（路径不在当前模块的 sourceRoot 下）
+    const relativePath = this.calculateRelativePath(result.sourceFilePath, context);
+    const packageName = this.extractPackageName(result.sourceFilePath, context);
+
+    const serialName = SerializationPathUtil.join(packageName, relativePath, result.className + '.class')
       .replaceAll(SerializationPathUtil.sep, '/');
-    return result.decorators?.serialName || serialName;
+    return serialName;
+  }
+
+  /**
+   * 计算相对路径，支持跨模块场景
+   */
+  private calculateRelativePath(sourceFilePath: string, context: ITaskContext): string {
+    // 尝试使用 context 计算（同模块场景）
+    try {
+      return context.calculateSourceRootToModuleRoot(sourceFilePath);
+    } catch {
+      // 跨模块场景：从 src/main/ 后提取相对路径
+      return this.extractRelativePathFromSourceFile(sourceFilePath);
+    }
+  }
+
+  /**
+   * 从源文件路径中提取相对路径（跨模块场景）
+   * 支持 src/main/ 和 src/generated/ 两种路径格式
+   */
+  private extractRelativePathFromSourceFile(sourceFilePath: string): string {
+    // 统一路径分隔符
+    const normalizedPath = sourceFilePath.replace(/\\/g, '/');
+
+    // 优先匹配 src/main/
+    const srcMainIndex = normalizedPath.indexOf('src/main/');
+    if (srcMainIndex !== -1) {
+      return normalizedPath.substring(srcMainIndex + 'src/main/'.length);
+    }
+
+    // 后续编译可能找到 src/generated/
+    const srcGeneratedIndex = normalizedPath.indexOf('src/generated/');
+    if (srcGeneratedIndex !== -1) {
+      return normalizedPath.substring(srcGeneratedIndex + 'src/generated/'.length);
+    }
+
+    // 回退：使用文件名
+    return SerializationPathUtil.basename(sourceFilePath);
+  }
+
+  /**
+   * 提取包名，支持跨模块场景
+   */
+  private extractPackageName(sourceFilePath: string, context: ITaskContext): string {
+    // 检查路径是否在当前模块下
+    const modulePath = context.getModulePath();
+    const isInCurrentModule = sourceFilePath.startsWith(modulePath);
+
+    if (isInCurrentModule) {
+      return context.getPackageName();
+    }
+
+    // 跨模块场景：从路径中提取模块名
+    // 路径格式: /xxx/TurboTransSample/Common/src/main/ets/models/Address.ets
+    // 提取 Common 作为模块名（转小写）
+    const srcIndex = sourceFilePath.indexOf('/src/');
+    if (srcIndex !== -1) {
+      const beforeSrc = sourceFilePath.substring(0, srcIndex);
+      const moduleName = SerializationPathUtil.basename(beforeSrc);
+      return moduleName.toLowerCase();
+    }
+
+    return context.getPackageName();
   }
 }

@@ -128,6 +128,8 @@ export interface InheritanceInfo {
   isInherited: boolean; // 是否继承其他类
   baseClassAnalysis?: ClassAnalysis | InterfaceAnalysis; // 直接父类的详细信息
   genericTypeArguments?: TypeNode[]; // 继承时传入的泛型参数
+  isCrossModule?: boolean; // 是否是跨模块继承
+  crossModuleImportPath?: string; // 跨模块导入路径（如 'common'）
 }
 
 /**
@@ -239,10 +241,11 @@ export interface TypeDependency {
  * 依赖来源信息（从TypeDependency.source跳转到这里）
  */
 export interface DependencySource {
-  type: 'local' | 'imported' | 'builtin'; // 本地定义/外部导入/内置类型
+  type: 'local' | 'imported' | 'builtin' | 'cross-module'; // 本地定义/外部导入/内置类型
   sourceFilePath?: string; // 源文件绝对路径（仅当 type='local'|'imported' 时）
   originalImport?: string; // 原始导入语句（仅当 type='imported' 时）
   packageName?: string; // 包名（如果是包导入）
+  moduleName?: string; // 模块名（仅当 type='cross-module' 时）
 }
 
 // ============= 第七层：类型详细信息 =============
