@@ -97,14 +97,22 @@ export class HandlebarsTemplateEngine {
     this.registerLogicHelpers();
   }
 
+  private isPrimitiveType(kind: string): boolean {
+    return ['string', 'number', 'boolean', 'bigint', 'undefined', 'null'].includes(kind);
+  }
+
+  private toUpperCase(name: string): string {
+    if (!name) return '';
+    return name.charAt(0).toUpperCase() + name.substring(1);
+  }
+
   private registerComparisonHelpers(): void {
     this.registerHelper('eq', (arg1: unknown, arg2: unknown) => {
       return (arg1 === arg2);
     });
 
     this.registerHelper('eqPrimitiveType', (kind: string) => {
-      const primitives = ['string', 'number', 'boolean', 'bigint', 'undefined', 'null'];
-      return primitives.includes(kind);
+      return this.isPrimitiveType(kind);
     });
 
     this.registerHelper('eqEmptyType', (kind: string) => {
@@ -221,6 +229,18 @@ export class HandlebarsTemplateEngine {
 
     this.registerHelper('toLowerCase', (str: string) => {
       return str.toLowerCase();
+    });
+
+    this.registerHelper('toUpperCase', (str: string) => {
+      return this.toUpperCase(str);
+    });
+
+    this.registerHelper('getSerializer', (analysis: PropertyAnalysis) => {
+      if (this.isPrimitiveType(analysis.type.kind)) {
+        return `${analysis.name}Serializer`;
+      } else {
+        return `get${this.toUpperCase(analysis.name)}Serializer()`;
+      }
     });
 
     this.registerHelper('genericParametersString', (parameters: string[]) => {

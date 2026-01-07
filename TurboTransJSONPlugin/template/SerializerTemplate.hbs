@@ -14,11 +14,15 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
   {{! 属性序列化器声明 }}
   {{#each properties}}
     {{#unless (eqPrimitiveType analysis.type.kind)}}
-    private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}};
+    private get{{toUpperCase analysis.name}}Serializer: () => {{serializer.typeDeclaration}};
     {{/unless}}
   {{/each}}
 
-  readonly serialDescriptor: SerialDescriptor;
+  private getSerialDescriptor: () => SerialDescriptor;
+
+  get serialDescriptor(): SerialDescriptor {
+    return this.getSerialDescriptor();
+  }
 
   constructor(
     {{#each class.generics.parameters}}
@@ -29,39 +33,37 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
     {{! 初始化属性序列化器 }}
     {{#each properties}}
       {{#unless (eqPrimitiveType analysis.type.kind)}}
-      this.{{analysis.name}}Serializer = {{serializer.instantiationTemplate}};
+      this.get{{toUpperCase analysis.name}}Serializer = () => {
+        const serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
+        this.get{{toUpperCase analysis.name}}Serializer = () => serializer;
+        return serializer;
+      };
       {{/unless}}
     {{/each}}
 
-    this.serialDescriptor = buildClassSerialDescriptor(
-      {{class.className}}_SERIAL_NAME,
-      builder => {
-        {{#each properties}}
-          {{! 处理数字属性名的特殊情况 }}
-          {{#if (isNumericPropertyName (formatPropertyName analysis))}}
-          builder.element({
-            elementName: '{{formatPropertyName analysis}}',
-            elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
-            descriptor:
-              {{#if (eqPrimitiveType analysis.type.kind)}}
-                {{serializer.name}}.INSTANCE.serialDescriptor
-              {{else}}
-                this.{{analysis.name}}Serializer.serialDescriptor
+    this.getSerialDescriptor = () => {
+      const descriptor: SerialDescriptor = buildClassSerialDescriptor(
+        {{class.className}}_SERIAL_NAME,
+        builder => {
+          {{#each properties}}
+            {{! 处理数字属性名的特殊情况 }}
+            builder.element({
+              elementName: '{{formatPropertyName analysis}}',
+              {{#if (isNumericPropertyName (formatPropertyName analysis))}}
+              elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
               {{/if}}
-          });
-          {{else}}
-          builder.element({
-            elementName: '{{formatPropertyName analysis}}',
-            descriptor:
-              {{#if (eqPrimitiveType analysis.type.kind)}}
-                {{serializer.name}}.INSTANCE.serialDescriptor
-              {{else}}
-                this.{{analysis.name}}Serializer.serialDescriptor
-              {{/if}}
-          });
-          {{/if}}
-        {{/each}}
-      });
+              descriptor:
+                {{#if (eqPrimitiveType analysis.type.kind)}}
+                  {{serializer.name}}.INSTANCE.serialDescriptor
+                {{else}}
+                  lazy(() => this.{{getSerializer analysis}}.serialDescriptor)
+                {{/if}}
+            });
+          {{/each}}
+        });
+      this.getSerialDescriptor = () => descriptor;
+      return descriptor;
+    }
   }
 {{else}}
 {{! 非泛型类：单例模式 }}
@@ -78,30 +80,45 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
 
   {{! 属性序列化器声明 }}
   {{#each properties}}
+    {{#if (eqPrimitiveType analysis.type.kind)}}
     private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
+    {{else}}
+    private get{{toUpperCase analysis.name}}Serializer: () => {{serializer.typeDeclaration}} = () => {
+      const serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
+      this.get{{toUpperCase analysis.name}}Serializer = () => serializer;
+      return serializer;
+    };
+    {{/if}}
   {{/each}}
 
   {{! 序列描述符构建 }}
-  readonly serialDescriptor: SerialDescriptor = buildClassSerialDescriptor(
+  private getSerialDescriptor: () => SerialDescriptor = () => {
+    const descriptor: SerialDescriptor = buildClassSerialDescriptor(
       {{class.className}}_SERIAL_NAME,
       builder => {
         {{#each properties}}
-          {{! 处理数字属性名的特殊情况 }}
-          {{#if (isNumericPropertyName (formatPropertyName analysis))}}
           builder.element({
             elementName: '{{formatPropertyName analysis}}',
+            {{! 处理数字属性名的特殊情况 }}
+            {{#if (isNumericPropertyName (formatPropertyName analysis))}}
             elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
+            {{/if}}
+            {{#if (eqPrimitiveType analysis.type.kind)}}
             descriptor: this.{{analysis.name}}Serializer.serialDescriptor
+            {{else}}
+            descriptor: lazy(() => this.{{getSerializer analysis}}.serialDescriptor)
+            {{/if}}
           });
-          {{else}}
-          builder.element({
-            elementName: '{{formatPropertyName analysis}}',
-            descriptor: this.{{analysis.name}}Serializer.serialDescriptor
-          });
-          {{/if}}
         {{/each}}
       }
     )
+    this.getSerialDescriptor = () => descriptor;
+    return descriptor;
+  }
+
+  get serialDescriptor(): SerialDescriptor {
+    return this.getSerialDescriptor();
+  }
 
   private constructor() {
     super();
@@ -130,13 +147,13 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
         {{#if (and (eqPrimitiveType analysis.type.kind) (not (hasDecoratorWith analysis.decorators)))}}
           encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], ObjectUtils.getProp(value, '{{analysis.name}}'));
         {{else}}
-          encoder.encodeSerializableElement(result, keys[{{@index}}], this.{{analysis.name}}Serializer, ObjectUtils.getProp(value, '{{analysis.name}}'));
+          encoder.encodeSerializableElement(result, keys[{{@index}}], this.{{getSerializer analysis}}, ObjectUtils.getProp(value, '{{analysis.name}}'));
         {{/if}}
       {{else}}
         {{#if (and (eqPrimitiveType analysis.type.kind) (not (hasDecoratorWith analysis.decorators)))}}
           encoder.{{serializer.encodeMethod}}(result, keys[{{@index}}], value.{{analysis.name}});
         {{else}}
-          encoder.encodeSerializableElement(result, keys[{{@index}}], this.{{analysis.name}}Serializer, value.{{analysis.name}});
+          encoder.encodeSerializableElement(result, keys[{{@index}}], this.{{getSerializer analysis}}, value.{{analysis.name}});
         {{/if}}
       {{/if}}
     {{/each}}
