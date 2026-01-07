@@ -133,7 +133,7 @@ export default class SerializationPathUtil extends FileUtil {
    * @param filePath 文件路径
    * @returns 无扩展名的路径
    */
-  private static removeFileExtension(filePath: string): string {
+  static removeFileExtension(filePath: string): string {
     const lastDotIndex = filePath.lastIndexOf('.');
     if (lastDotIndex > 0) {
       return filePath.substring(0, lastDotIndex);

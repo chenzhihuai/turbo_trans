@@ -40,3 +40,14 @@ export { MainPageListItem } from './src/main/ets/components/interface/Interface'
 export { BaseContainerStyles } from './src/main/ets/styles/BaseContentStyles';
 
 export { ButtonStyles } from './src/main/ets/styles/ButtonStyles';
+
+// 跨模块类型解析测试导出
+export { BaseEntity } from './src/main/ets/models/BaseEntity';
+
+export { UserStatus } from './src/main/ets/models/UserStatus';
+
+export { ISerializable } from './src/main/ets/models/ISerializable';
+
+export { Address } from './src/main/ets/models/Address';
+
+export { Product, ProductStatus } from 'common/ets/models/Product';

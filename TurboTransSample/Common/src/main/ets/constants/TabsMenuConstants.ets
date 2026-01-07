@@ -73,6 +73,10 @@ export class TabsMenuConstants {
     {
       title: $r('app.string.lazy_load_JsonNode'),
       pathInfo: { pageUrl: PageRouteConstants.LAZY_LOAD_JSONNODE_PAGE }
+    },
+    {
+      title: $r('app.string.cross_module_serialization'),
+      pathInfo: { pageUrl: PageRouteConstants.CROSS_MODULE_PAGE }
     }
   ];
 }
