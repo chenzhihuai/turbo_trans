@@ -127,4 +127,16 @@ export abstract class BaseTypeHandler implements ITypeHandler {
     }
     return '';
   }
+
+  protected applyTypeDeclaration(defaultTypeDeclaration: string, structure: TypeStructure, withParam?: string): string {
+    let typeDeclaration = defaultTypeDeclaration;
+    if (withParam) {
+      const baseType = structure.sourceText;
+      typeDeclaration = structure.isOptional
+        ? `Serializer<${baseType} | undefined>`
+        : `Serializer<${baseType}>`;
+    }
+
+    return typeDeclaration;
+  }
 }

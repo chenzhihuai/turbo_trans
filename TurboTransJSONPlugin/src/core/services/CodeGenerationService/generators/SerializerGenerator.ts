@@ -28,6 +28,7 @@ import {
   PropertyAnalysis,
   PropertyGenerationInfo,
   PropertyKind,
+  SerializerMetadata,
   StringConstants,
   TypeDependency,
   TypeKind,
@@ -410,6 +411,7 @@ export class SerializerGenerator {
       // 递归检查所有属性中需要的序列化器
       const nestedSerializers = this.analyzeNestedSerializers(property.type);
       nestedSerializers.forEach(serializer => requiredSerializers.add(serializer));
+
     });
 
     return Array.from(requiredSerializers);
@@ -487,6 +489,7 @@ export class SerializerGenerator {
       const handler = this.registry.getHandlerForKind(prop.type.kind);
       // ✅ 传递with参数给Handler，让Handler处理自定义序列化器
       const serializer = handler.getSerializerMetadata(prop.type, prop.decorators?.with);
+
       return { analysis: prop, serializer };
     });
   };

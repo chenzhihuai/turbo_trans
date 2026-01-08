@@ -43,10 +43,25 @@ class DecimalHandler extends BaseTypeHandler implements ITypeHandler {
   }
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
+    const defaultInstantiation = this.generateInstantiation(structure);
+
+    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
+    if (!withParam && structure.isOptional) {
+      return {
+        name: 'OptionalSerializer',
+        typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
+        instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
+        encodeMethod: 'encodeSerializableElement',
+        decodeMethod: `deserialize`,
+        decoderType: `${structure.sourceText} | undefined`,
+        needsTypeAssertion: false
+      };
+    }
+
     return {
       name: 'DecimalSerializer',
-      typeDeclaration: 'DecimalSerializer',
-      instantiationTemplate: 'DecimalSerializer.INSTANCE',
+      typeDeclaration: this.applyTypeDeclaration('DecimalSerializer', structure, withParam),
+      instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
       decoderType: 'Decimal | undefined',

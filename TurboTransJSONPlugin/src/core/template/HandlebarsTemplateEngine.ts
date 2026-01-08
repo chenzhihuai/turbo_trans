@@ -109,6 +109,14 @@ export class HandlebarsTemplateEngine {
     return ['string', 'number', 'boolean', 'bigint', 'undefined', 'null'].includes(kind);
   }
 
+  private isBuildInType(kind: PropertyKind): boolean {
+    return [
+      PropertyKind.Decimal, PropertyKind.Date, PropertyKind.STRING,
+      PropertyKind.NUMBER, PropertyKind.BOOLEAN, PropertyKind.BIGINT,
+      PropertyKind.NULL, PropertyKind.UNDEFINED
+    ].includes(kind);
+  }
+
   private toUpperCase(name: string): string {
     if (!name) {
       return '';
@@ -123,6 +131,10 @@ export class HandlebarsTemplateEngine {
 
     this.registerHelper('eqPrimitiveType', (kind: string) => {
       return this.isPrimitiveType(kind);
+    });
+
+    this.registerHelper('useInstanceSerializer', (prop: PropertyAnalysis) => {
+      return this.isBuildInType(prop.type.kind) && !prop.decorators?.with;
     });
 
     this.registerHelper('eqEmptyType', (kind: string) => {
@@ -243,7 +255,7 @@ export class HandlebarsTemplateEngine {
     });
 
     this.registerHelper('getSerializer', (analysis: PropertyAnalysis) => {
-      if (this.isPrimitiveType(analysis.type.kind)) {
+      if (this.isBuildInType(analysis.type.kind) && !analysis.decorators?.with) {
         return `${analysis.name}Serializer`;
       } else {
         return `get${this.toUpperCase(analysis.name)}Serializer()`;
