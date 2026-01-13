@@ -22,11 +22,11 @@ export class Message {
   /**
    * message code.
    */
-  what: number;
+  public what: number;
   /**
    * next message.
    */
-  next: Message | undefined;
+  public next: Message | undefined;
 
   constructor(what: number, next: Message | undefined) {
     this.what = what;
@@ -43,15 +43,15 @@ export class TreeNode<T> {
   /**
    * node id.
    */
-  id: number;
+  public id: number;
   /**
    * node value.
    */
-  value: T;
+  public value: T;
   /**
    * child nodes.
    */
-  child: TreeNode<T>[];
+  public child: TreeNode<T>[];
 
   constructor(id: number, value: T, child: TreeNode<T>[]) {
     this.id = id;
@@ -88,11 +88,11 @@ export class TypeCircularReferenceModelA {
   /**
    * name
    */
-  name: string;
+  public name: string;
   /**
    * @brief Property referencing `TypeCircularReferenceModelB`.
    */
-  b: TypeCircularReferenceModelB | undefined;
+  public b: TypeCircularReferenceModelB | undefined;
 
   constructor(name: string, b: TypeCircularReferenceModelB | undefined) {
     this.name = name;
@@ -108,11 +108,11 @@ export class TypeCircularReferenceModelB {
   /**
    * name
    */
-  name: string;
+  public name: string;
   /**
    * @brief Property referencing `TypeCircularReferenceModelA`.
    */
-  a: TypeCircularReferenceModelA | undefined;
+  public a: TypeCircularReferenceModelA | undefined;
 
   constructor(name: string, a: TypeCircularReferenceModelA | undefined) {
     this.name = name;

@@ -15,8 +15,16 @@
 
 import * as Handlebars from 'handlebars';
 import {
-  ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, InterfaceAnalysis,
-  PropertyAnalysis, PropertyDecorators, PropertyGenerationInfo, PropertyKind
+  ClassAnalysis,
+  ConstructorParam,
+  DecoratorConstants,
+  DeserializationMode,
+  GenerationContext,
+  InterfaceAnalysis,
+  PropertyAnalysis,
+  PropertyDecorators,
+  PropertyGenerationInfo,
+  PropertyKind
 } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
@@ -102,7 +110,9 @@ export class HandlebarsTemplateEngine {
   }
 
   private toUpperCase(name: string): string {
-    if (!name) return '';
+    if (!name) {
+      return '';
+    }
     return name.charAt(0).toUpperCase() + name.substring(1);
   }
 
@@ -157,9 +167,7 @@ export class HandlebarsTemplateEngine {
 
   private hasNonSerializableClassDecorator(classAnalysis: ClassAnalysis): boolean {
     const classDecorators = classAnalysis.originalClass?.getDecorators() || [];
-    return classDecorators.some(decorator =>
-      decorator.getName() !== 'Serializable'
-    );
+    return classDecorators.some(decorator => decorator.getName() !== 'Serializable');
   }
 
   private hasNonSerializablePropertyDecorators(classAnalysis: ClassAnalysis): boolean {
@@ -171,9 +179,8 @@ export class HandlebarsTemplateEngine {
     for (const prop of props) {
       const decorators = prop.getDecorators();
       if (decorators && Array.isArray(decorators)) {
-        const hasNonSerializableDecorator = decorators.some(decorator =>
-          !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())
-        );
+        const hasNonSerializableDecorator =
+          decorators.some(decorator => !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName()));
         if (hasNonSerializableDecorator) {
           return true;
         }
