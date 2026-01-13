@@ -50,6 +50,7 @@ import MultiThreadTest from './arkts/MultiThread.test';
 import InteractWithNonTurboTransClassModelTest from './arkts/InteractWithNonTurboTransClassModel.test';
 import ObjectReuseTest from './arkts/ObjectReuse.test';
 import PrivatePropertySerializationTest from './arkts/PrivatePropertySerialization.test';
+import TypeSelfReferenceTest from './arkts/TypeSelfReference.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -82,6 +83,7 @@ export default function testsuite() {
   MultiThreadTest();
   PrivatePropertySerializationTest();
   PlainValueTest();
+  TypeSelfReferenceTest();
 
   // ---- performance ----
   YYJSONPerformanceTest();

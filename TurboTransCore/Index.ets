@@ -140,8 +140,6 @@ export { TypeUtils } from './src/main/ets/util/TypeUtils';
 
 export { Lazy, lazy } from './src/main/ets/util/Lazy';
 
-export { defineObjectProperty } from './src/main/ets/util/DefineObjectProperty';
-
 export { InternalConstants } from './src/main/ets/InternalConstants';
 
 export { TurboTransLoggerLevel, ITurboTransLog, TurboTransLogger } from './src/main/ets/interface/TurboTransLogger';
