@@ -166,13 +166,24 @@ export class ArkAnalyzerUtil {
   }
 
   /**
+   * 判断文件路径是否为源文件（排除generated目录）
+   * @param filePath 文件路径
+   * @returns 如果是源文件返回true，如果是generated目录中的文件返回false
+   */
+  private isSourceFile(filePath: string): boolean {
+    const normalizedPath = filePath.replace(/\\/g, '/');
+    return !normalizedPath.includes('/generated/');
+  }
+
+  /**
    * 搜索指定名称的类
    */
   private searchClassByName(className: string): ClassInfo[] {
     const allClasses = this.scene!.getClasses();
     return allClasses
       .filter(arkClass => arkClass.getName() === className)
-      .map(arkClass => this.extractClassInfo(arkClass));
+      .map(arkClass => this.extractClassInfo(arkClass))
+      .filter(classInfo => this.isSourceFile(classInfo.filePath));
   }
 
   /**
@@ -180,7 +191,12 @@ export class ArkAnalyzerUtil {
    */
   private searchClassInModule(className: string, moduleName: string): ClassInfo | null {
     const allClasses = this.scene!.getClasses();
-    const matchingClasses = allClasses.filter(arkClass => arkClass.getName() === className);
+    const matchingClasses = allClasses
+      .filter(arkClass => arkClass.getName() === className)
+      .filter(arkClass => {
+        const filePath = arkClass.getDeclaringArkFile().getFilePath();
+        return this.isSourceFile(filePath);
+      });
 
     if (matchingClasses.length === 0) {
       return null;
