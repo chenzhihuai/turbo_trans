@@ -13,9 +13,11 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
 
   {{! 属性序列化器声明 }}
   {{#each properties}}
-    {{#unless (eqPrimitiveType analysis.type.kind)}}
+    {{#if (useInstanceSerializer analysis)}}
+    private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}};
+    {{else}}
     private get{{toUpperCase analysis.name}}Serializer: () => {{serializer.typeDeclaration}};
-    {{/unless}}
+    {{/if}}
   {{/each}}
 
   private getSerialDescriptor: () => SerialDescriptor;
@@ -32,13 +34,15 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
     super();
     {{! 初始化属性序列化器 }}
     {{#each properties}}
-      {{#unless (eqPrimitiveType analysis.type.kind)}}
+      {{#if (useInstanceSerializer analysis)}}
+        this.{{analysis.name}}Serializer = {{serializer.instantiationTemplate}};
+      {{else}}
       this.get{{toUpperCase analysis.name}}Serializer = () => {
         const serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
         this.get{{toUpperCase analysis.name}}Serializer = () => serializer;
         return serializer;
       };
-      {{/unless}}
+      {{/if}}
     {{/each}}
 
     this.getSerialDescriptor = () => {
@@ -53,8 +57,8 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
               elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
               {{/if}}
               descriptor:
-                {{#if (eqPrimitiveType analysis.type.kind)}}
-                  {{serializer.name}}.INSTANCE.serialDescriptor
+                {{#if (useInstanceSerializer analysis)}}
+                  this.{{analysis.name}}Serializer.serialDescriptor
                 {{else}}
                   lazy(() => this.{{getSerializer analysis}}.serialDescriptor)
                 {{/if}}
@@ -80,7 +84,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
 
   {{! 属性序列化器声明 }}
   {{#each properties}}
-    {{#if (eqPrimitiveType analysis.type.kind)}}
+    {{#if (useInstanceSerializer analysis)}}
     private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
     {{else}}
     private get{{toUpperCase analysis.name}}Serializer: () => {{serializer.typeDeclaration}} = () => {
@@ -103,7 +107,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
             {{#if (isNumericPropertyName (formatPropertyName analysis))}}
             elementDecodingName: this.fixNonNegativeIntegerElementName('{{formatPropertyName analysis}}'),
             {{/if}}
-            {{#if (eqPrimitiveType analysis.type.kind)}}
+            {{#if (useInstanceSerializer analysis)}}
             descriptor: this.{{analysis.name}}Serializer.serialDescriptor
             {{else}}
             descriptor: lazy(() => this.{{getSerializer analysis}}.serialDescriptor)

@@ -145,6 +145,19 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     const serializerName = `${structure.sourceText}Serializer`;
     const defaultInstantiation = this.generateInstantiation(structure);
 
+    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
+    if (!withParam && structure.isOptional) {
+      return {
+        name: 'OptionalSerializer',
+        typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
+        instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
+        encodeMethod: 'encodeSerializableElement',
+        decodeMethod: 'deserialize',
+        decoderType: `${structure.sourceText} | undefined`,
+        needsTypeAssertion: false
+      };
+    }
+
     return {
       name: serializerName,
       typeDeclaration: this.generateTypeDeclaration(structure, withParam),
@@ -177,13 +190,16 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
   }
 
   generateTypeDeclaration(structure: TypeStructure, withParam?: string): string {
-    // ✅ 泛型对象：Serializer<User<T>>
-    if (structure.args && structure.args.length > 0) {
-      return `Serializer<${structure.sourceText}>`;
+    if (withParam) {
+      // ✅ 有 with 参数：Serializer<T> 或 Serializer<T | undefined>
+      const baseType = structure.sourceText;
+      return structure.isOptional
+        ? `Serializer<${baseType} | undefined>`
+        : `Serializer<${baseType}>`;
     }
 
-    if (withParam) {
-      // ✅ 泛型对象：Serializer<User<T>>
+    // ✅ 泛型对象：Serializer<User<T>>
+    if (structure.args && structure.args.length > 0) {
       return `Serializer<${structure.sourceText}>`;
     }
 

@@ -120,10 +120,11 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
     const serializerName = this.getSerializerName();
     const defaultInstantiation = this.generateInstantiation(structure);
+    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
 
     return {
       name: serializerName,
-      typeDeclaration: this.generateTypeDeclaration(structure),
+      typeDeclaration: this.applyTypeDeclaration(defaultTypeDeclaration, structure, withParam),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
@@ -176,7 +177,12 @@ abstract class UnionTypeHandler extends BaseTypeHandler implements ITypeHandler 
     }
 
     // Union: 所有成员类型
-    const typeDeclaration = structure.unionDetails.map(member => member.sourceText).join(' | ');
+    let typeDeclaration: string = structure.unionDetails.map(member => member.sourceText).join(' | ');
+
+    if (structure.isOptional && !typeDeclaration.includes('undefined')) {
+      typeDeclaration += '| undefined';
+    }
+
     return `${serializerName}<${typeDeclaration}>`;
   }
 
