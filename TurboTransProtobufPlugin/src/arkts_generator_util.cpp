@@ -575,7 +575,7 @@ void AddMessageImports(PbFileNode* root, const FileDescriptor* dep, const std::s
     for (int j = 0; j < dep->message_type_count(); ++j) {
         const Descriptor* msg = dep->message_type(j);
         if (msg) {
-            msgNames.push_back(StringViewToString(msg->name()));
+            msgNames.push_back(StringViewToString(GetArkTSSafeIdentifier(msg->name())));
         }
     }
     if (!msgNames.empty() && imported.count(depFile) == 0) {

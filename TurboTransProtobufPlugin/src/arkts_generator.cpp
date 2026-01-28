@@ -468,7 +468,7 @@ void Generator::GenerateConstructorForMessage(PbClassNode* classNode, const Desc
     constructorBody << "if (" + param + " !== undefined) {\n";
     // 检查必填字段
     if (!requiredFields.empty()) {
-        constructorBody << "  " + StringViewToString(msg->name()) + ".checkRequiredFields(" + param + ");\n";
+        constructorBody << "  " + StringViewToString(GetArkTSSafeIdentifier(msg->name())) + ".checkRequiredFields(" + param + ");\n";
     }
 
     // 遍历所有字段
@@ -1935,7 +1935,7 @@ void Generator::AddNewImportToFile(PbFileNode* root,
         std::string importInterfaceStr = "";
         const std::vector<std::string> &importVec = importData.second;
         for (size_t i = 0; i < importVec.size(); i++) {
-            if (i % 2 == 0) { // 2表示下标为奇数时,需要增加链接符
+            if (i == 0) { // 2表示下标为奇数时,需要增加链接符
                 importInterfaceStr += importVec[i];
             } else {
                 importInterfaceStr += + ", " + importVec[i];
