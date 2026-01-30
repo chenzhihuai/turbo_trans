@@ -13,7 +13,7 @@ TurboTransProtobuf为高性能序列化解决方案的Protocol Buffers实现，�
 
 ## 依赖系统版本
 
-SDK: API 12 Release及以上
+SDK: API 20 Release及以上
 
 
 ## 快速开始
