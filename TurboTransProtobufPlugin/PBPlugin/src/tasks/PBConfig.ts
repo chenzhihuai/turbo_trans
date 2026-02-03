@@ -140,8 +140,23 @@ export class PBConfig {
     return protoFiles;
   }
 
+  private collectSubDirectories(dirPath: string): string[] {
+    const dirs: string[] = [];
+    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        const subDir = path.join(dirPath, entry.name);
+        dirs.push(subDir);
+        // 递归收集子目录
+        dirs.push(...this.collectSubDirectories(subDir));
+      }
+    }
+    return dirs;
+  }
+
   private getScanPath(subNodePath: string): string {
-    let scanPathStr = " -I=";
+    let scanPathStr = " ";
     const protoFiles: string[] = [];
     const rootNodePath = hvigor.getRootNode().getNodePath();
     const currentPath = path.relative(rootNodePath, subNodePath);
@@ -154,11 +169,20 @@ export class PBConfig {
         continue;
       }
 
-      // 递归扫描目录
+      // 递归收集所有子目录并按深度倒序排列
+      const subDirs = this.collectSubDirectories(fullPath).sort((a:string, b:string) =>
+        b.split(path.sep).length - a.split(path.sep).length
+      );
+
+      // 添加子目录的-I参数
+      subDirs.forEach((subDir: string) => {
+        scanPathStr += `-I=${subDir} `;
+      });
+      // 添加当前目录参数
+      scanPathStr += `-I=${fullPath} `;
+
+      // 递归扫描目录获取proto文件
       const scanResults = this._scanDirectory(fullPath, rootNodePath);
-      if (scanResults.length !== 0) {
-        scanPathStr += fullPath + ' ';
-      }
       protoFiles.push(...scanResults);
     }
 
