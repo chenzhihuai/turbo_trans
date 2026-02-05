@@ -190,6 +190,7 @@ protected:
 
 private:
     std::string fileName_;
+    std::vector<PbImportNode*> nodes_;
 };
 
 /* ============================================================
@@ -208,6 +209,12 @@ public:
     std::string GetNodeName() const override;
 
     std::string GetTreeNodeStr() override;
+
+    const std::string& GetSource() const;
+
+    const std::string& GetImportedSymbols() const;
+
+    void SetImportedSymbols(const std::string& symbols);
 
 private:
     std::string importedSymbols_;  // 存储导入的符号
