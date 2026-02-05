@@ -198,7 +198,23 @@ std::string PbFileNode::GetTreeNodeStr()
 
 PbImportNode* PbFileNode::AddImport(const std::string& importedSymbols, const std::string& source)
 {
-    return AddNode<PbImportNode>(importedSymbols, source);
+    // 遍历已有的 import 节点
+    for (auto* node : nodes_) {
+        if (node->GetSource() == source) {
+            std::string newSymbols = node->GetImportedSymbols();
+            if (!newSymbols.empty() && !importedSymbols.empty()) {
+                newSymbols += ", " + importedSymbols;
+            } else {
+                newSymbols = importedSymbols;
+            }
+            node->SetImportedSymbols(newSymbols);
+            return node;
+        }
+    }
+    // 如果没有找到相同 source, 创建新结点
+    PbImportNode* newNode = AddNode<PbImportNode>(importedSymbols, source);
+    nodes_.push_back(newNode);
+    return newNode;
 }
 
 PbNsNode* PbFileNode::AddNamespace(const std::string& name)
@@ -242,6 +258,18 @@ bool PbFileNode::AcceptsChild(PbNodeType t) const
     return t == PB_NODE_TYPE_IMPORT_E || t == PB_NODE_TYPE_NAMESPACE_E || t == PB_NODE_TYPE_INTERFACE_E ||
            t == PB_NODE_TYPE_CLASS_E || t == PB_NODE_TYPE_ENUM_E || t == PB_NODE_TYPE_PROPERTY_E ||
            t == PB_NODE_TYPE_FUN_E || t == PB_NODE_TYPE_TEXT_E;
+}
+
+const std::string& PbImportNode::GetSource() const {
+    return source_;
+}
+
+const std::string& PbImportNode::GetImportedSymbols() const {
+    return importedSymbols_;
+}
+
+void PbImportNode::SetImportedSymbols(const std::string& symbols) {
+    importedSymbols_ = symbols;
 }
 
 PbNodeType PbImportNode::GetNodeType() const
