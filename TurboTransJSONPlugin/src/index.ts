@@ -13,12 +13,13 @@
  * limitations under the License.
  */
 
-import { HvigorNode, HvigorPlugin } from '@ohos/hvigor';
-import { Hvigor } from '@ohos/hvigor/src/base/external/core/hvigor';
+import { HvigorNode, HvigorPlugin, hvigor as _hvigor } from '@ohos/hvigor';
 import { DeserializationMode, PathConstants, TurboTransJsonPluginOptions, StringConstants } from './core';
 import { initializeTypeHandlers } from './core/handlers/HandlerBootstrap';
 import { JSONExecuteController } from './json-plugin/JSONExecuteController';
 import { ArkAnalyzerUtil } from './core/utils/ArkAnalyzerUtil';
+
+type Hvigor = typeof _hvigor;
 
 const PLUGIN_ID = StringConstants.PLUGIN_ID;
 const DEFAULT_OPTIONS: TurboTransJsonPluginOptions = {
@@ -27,8 +28,10 @@ const DEFAULT_OPTIONS: TurboTransJsonPluginOptions = {
   deserializationMode: DeserializationMode.PERFORMANCE,
 };
 
-export function turboTransJsonPlugin(hvigor: Hvigor,
-  options: TurboTransJsonPluginOptions = DEFAULT_OPTIONS): HvigorPlugin {
+export function turboTransJsonPlugin(
+  hvigor: Hvigor,
+  options: TurboTransJsonPluginOptions = DEFAULT_OPTIONS
+): HvigorPlugin {
   return {
     pluginId: PLUGIN_ID,
     apply(node: HvigorNode): void {

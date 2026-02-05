@@ -60,10 +60,12 @@ export enum PropertyKind {
   UNKNOWN = 'unknown', // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
 }
 
-export enum DeserializationMode {
-  PERFORMANCE = 'performance', // 性能模式
-  STRICT = 'strict' // 严格模式
-}
+export const DeserializationMode = {
+  PERFORMANCE: 'performance', // 性能模式
+  STRICT: 'strict' // 严格模式
+} as const;
+
+export type DeserializationMode = (typeof DeserializationMode)[keyof typeof DeserializationMode]; 
 
 // ============= 第一层：类分析结果 =============
 
@@ -292,9 +294,9 @@ export interface NamedImport {
  */
 export type TypeDetails =
   | EnumDetails
-    | ClassDetails
-    | InterfaceDetails
-    | TypeAliasDetails;
+  | ClassDetails
+  | InterfaceDetails
+  | TypeAliasDetails;
 
 /**
  * 枚举详细信息
