@@ -19,7 +19,9 @@ import {
   ExpressionWithTypeArguments,
   ImportDeclaration,
   InterfaceDeclaration,
-  NewExpression, PropertyAccessExpression,
+  NewExpression,
+  Node,
+  PropertyAccessExpression,
   PropertyDeclaration,
   PropertySignature,
   SourceFile,
@@ -41,12 +43,12 @@ import {
   TypeStructure
 } from '../Types';
 import { DecoratorConstants } from '../constants';
-import { GenericTypeSubstitutionUtil } from '../utils/GenericTypeSubstitutionUtil';
 import { TypeHandlerRegistry } from '../handlers';
-import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
-import { CustomError, ErrorCodes } from '../utils/CustomError';
 import { Logger } from '../logger/Logger';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
+import { GenericTypeSubstitutionUtil } from '../utils/GenericTypeSubstitutionUtil';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
+import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 import { SerialDecoratorsAnalyzer, SerialDecoratorsAnalyzerFactory } from './decorators/SerialDecoratorsAnalyzer';
 
 export class ClassAnalyzer {
@@ -146,20 +148,31 @@ export class ClassAnalyzer {
   private static buildImportAliasToNameMap(sourceFile: SourceFile): Map<string, string> {
     const result = new Map<string, string>();
     sourceFile.getImportDeclarations().forEach(importDeclaration => {
-      importDeclaration.getImportClause()?.getChildren().forEach(importNode => {
-        if (!importNode.isKind(SyntaxKind.NamedImports)) {
-          // 这里忽略了命名空间导入(NamespaceImport, 形如 `* as xxx`, 无大括号 )
-          return;
-        }
-        importNode.getElements().forEach(element => {
-          const alias = element.getAliasNode()?.getText();
-          if (alias !== undefined) {
-            result.set(alias, element.getName());
-          }
-        });
-      });
+      this.fillImportAliasToNameMap(importDeclaration, result);
     });
     return result;
+  }
+
+  private static fillImportAliasToNameMap(importDeclaration: ImportDeclaration, result: Map<string, string>): void {
+    importDeclaration.getImportClause()?.getChildren().forEach(importNode => {
+      this.fillImportAliasToNameMapFromImportNode(importNode, result);
+    });
+  }
+
+  private static fillImportAliasToNameMapFromImportNode(
+    importNode: Node<ts.Node>,
+    result: Map<string, string>
+  ): void {
+    if (!importNode.isKind(SyntaxKind.NamedImports)) {
+      // 这里忽略了命名空间导入(NamespaceImport, 形如 `* as xxx`, 无大括号)
+      return;
+    }
+    importNode.getElements().forEach(element => {
+      const alias = element.getAliasNode()?.getText();
+      if (alias !== undefined) {
+        result.set(alias, element.getName());
+      }
+    });
   }
 
   private static buildISendableAccessPaths(sourceFile: SourceFile): string[][] {
@@ -181,35 +194,39 @@ export class ClassAnalyzer {
       return [];
     }
     return importClause.getChildren().flatMap<string[]>(importNode => {
-      if (importNode.isKind(SyntaxKind.Identifier)) {
-        // import lang from '@kit.ArkTS' => ['lang', 'ISendable']
-        return [[importNode.getText(), 'ISendable']];
-      }
-      if (importNode.isKind(SyntaxKind.NamespaceImport)) {
-        // import * as foo from '@kit.ArkTS' => ['foo', 'lang', 'ISendable']
-        return [[importNode.getName(), 'lang', 'ISendable']];
-      }
-      if (importNode.isKind(SyntaxKind.NamedImports)) {
-        // import { default as foo, lang, lang as bar } from '@kit.ArkTS' =>
-        // ['foo', 'lang', 'ISendable'] + ['lang', 'ISendable'] + ['bar', 'ISendable']
-        return importNode.getElements().flatMap<string[]>(namedImportNode => {
-          const name = namedImportNode.getName();
-          const alias = namedImportNode.getAliasNode()?.getText();
-          switch (name) {
-            case 'default':
-              // import { default } from '@kit.ArkTS' 是非法的导入, 必须要 default as foo, 所以这里alias可以使用非空断言
-              return [[alias!, 'lang', 'ISendable']];
-            case 'lang':
-              // import { lang, lang as bar } from '@kit.ArkTS' => ['lang', 'ISendable'] + ['bar', 'ISendable']
-              return [[alias ?? name, 'ISendable']];
-            default:
-            // 没有导入lang, 略过
-              return [];
-          }
-        });
-      }
-      return [];
+      return this.buildKitArkTsISendableAccessPathsFromImportNode(importNode);
     });
+  }
+
+  private static buildKitArkTsISendableAccessPathsFromImportNode(importNode: Node<ts.Node>): string[][] {
+    if (importNode.isKind(SyntaxKind.Identifier)) {
+      // import lang from '@kit.ArkTS' => ['lang', 'ISendable']
+      return [[importNode.getText(), 'ISendable']];
+    }
+    if (importNode.isKind(SyntaxKind.NamespaceImport)) {
+      // import * as foo from '@kit.ArkTS' => ['foo', 'lang', 'ISendable']
+      return [[importNode.getName(), 'lang', 'ISendable']];
+    }
+    if (importNode.isKind(SyntaxKind.NamedImports)) {
+      // import { default as foo, lang, lang as bar } from '@kit.ArkTS' =>
+      // ['foo', 'lang', 'ISendable'] + ['lang', 'ISendable'] + ['bar', 'ISendable']
+      return importNode.getElements().flatMap<string[]>(namedImportNode => {
+        const name = namedImportNode.getName();
+        const alias = namedImportNode.getAliasNode()?.getText();
+        switch (name) {
+          case 'default':
+            // import { default } from '@kit.ArkTS' 是非法的导入, 必须要 default as foo, 所以这里alias可以使用非空断言
+            return [[alias!, 'lang', 'ISendable']];
+          case 'lang':
+            // import { lang, lang as bar } from '@kit.ArkTS' => ['lang', 'ISendable'] + ['bar', 'ISendable']
+            return [[alias ?? name, 'ISendable']];
+          default:
+            // 没有导入lang, 略过
+            return [];
+        }
+      });
+    }
+    return [];
   }
 
   private static buildArkTsLangISendableAccessPaths(importDeclaration: ImportDeclaration): string[][] {
@@ -218,32 +235,36 @@ export class ClassAnalyzer {
       return [];
     }
     return importClause.getChildren().flatMap<string[]>(importNode => {
-      if (importNode.isKind(SyntaxKind.Identifier)) {
-        // import lang from '@arkts.lang' => ['lang', 'ISendable']
-        return [[importNode.getText(), 'ISendable']];
-      }
-      if (importNode.isKind(SyntaxKind.NamespaceImport)) {
-        // import * as foo from '@arkts.lang' => ['foo', 'default', 'ISendable']
-        // 需要格外注意, 这里第二项不是'lang', 而是'default', 和 `@kit.ArkTS` 不同
-        return [[importNode.getName(), 'default', 'ISendable']];
-      }
-      if (importNode.isKind(SyntaxKind.NamedImports)) {
-        // import { default as foo } from '@arkts.lang' => ['foo', 'ISendable']
-        return importNode.getElements().flatMap<string[]>(namedImportNode => {
-          const name = namedImportNode.getName();
-          const alias = namedImportNode.getAliasNode()?.getText();
-          if (name === 'default') {
-            // import { default } from '@arkts.lang' 是非法的导入, 必须要 default as foo, 所以这里alias可以使用非空断言
-            return [[alias!, 'ISendable']];
-          } else {
-            // 没有导入lang, 略过
-            // 注意, @arkts.lang 没有导出lang成员, 所以 import { lang, lang as bar } from '@arkts.lang' 是不用处理的
-            return [];
-          }
-        });
-      }
-      return [];
+      return this.buildArkTsLangISendableAccessPathsFromImportNode(importNode);
     });
+  }
+
+  private static buildArkTsLangISendableAccessPathsFromImportNode(importNode: Node<ts.Node>): string[][] {
+    if (importNode.isKind(SyntaxKind.Identifier)) {
+      // import lang from '@arkts.lang' => ['lang', 'ISendable']
+      return [[importNode.getText(), 'ISendable']];
+    }
+    if (importNode.isKind(SyntaxKind.NamespaceImport)) {
+      // import * as foo from '@arkts.lang' => ['foo', 'default', 'ISendable']
+      // 需要格外注意, 这里第二项不是'lang', 而是'default', 和 `@kit.ArkTS` 不同
+      return [[importNode.getName(), 'default', 'ISendable']];
+    }
+    if (importNode.isKind(SyntaxKind.NamedImports)) {
+      // import { default as foo } from '@arkts.lang' => ['foo', 'ISendable']
+      return importNode.getElements().flatMap<string[]>(namedImportNode => {
+        const name = namedImportNode.getName();
+        const alias = namedImportNode.getAliasNode()?.getText();
+        if (name === 'default') {
+          // import { default } from '@arkts.lang' 是非法的导入, 必须要 default as foo, 所以这里alias可以使用非空断言
+          return [[alias!, 'ISendable']];
+        } else {
+          // 没有导入lang, 略过
+          // 注意, @arkts.lang 没有导出lang成员, 所以 import { lang, lang as bar } from '@arkts.lang' 是不用处理的
+          return [];
+        }
+      });
+    }
+    return [];
   }
 
   private static matchISendableAccessPaths(
@@ -505,13 +526,13 @@ export class ClassAnalyzer {
       throw new CustomError(
         `不支持的类型 '${propertyAnalysis.type.sourceText}' 用于属性 '${propertyAnalysis.name
         }' (类: ${cls.getName()})。\n` +
-          `请选择以下任一解决方案：\n` +
-          `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
-          `     @Transient()\n` +
-          `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};\n\n` +
-          `  2. 添加 @Serializable({with: CustomSerializer}) 指定自定义序列化器：\n` +
-          `     @Serializable({with: DateSerializer.INSTANCE})\n` +
-          `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`,
+        `请选择以下任一解决方案：\n` +
+        `  1. 添加 @Transient() 跳过序列化（属性仍会参与 Sendable 转换和对象拷贝）：\n` +
+        `     @Transient()\n` +
+        `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};\n\n` +
+        `  2. 添加 @Serializable({with: CustomSerializer}) 指定自定义序列化器：\n` +
+        `     @Serializable({with: DateSerializer.INSTANCE})\n` +
+        `     ${propertyAnalysis.name}: ${propertyAnalysis.type.sourceText};`,
         ErrorCodes.TYPE_NOT_SUPPORT
       );
     } else {
@@ -780,7 +801,7 @@ export class ClassAnalyzer {
     if (constructorParam) {
       const isParamOptional = constructorParam.isOptional ||
         constructorParam.defaultValue !== undefined ||
-      this.hasUndefinedInUnion(constructorParam.type);
+        this.hasUndefinedInUnion(constructorParam.type);
       return !isParamOptional;
     }
     return decorators?.isRequired || !this.isOptional(prop, defaultValue, type);
@@ -789,15 +810,15 @@ export class ClassAnalyzer {
   private static validateTransientConstructorParam(name: string, constructorParam: ConstructorParam): void {
     const isParamOptional = constructorParam.isOptional ||
       constructorParam.defaultValue !== undefined ||
-    this.hasUndefinedInUnion(constructorParam.type);
+      this.hasUndefinedInUnion(constructorParam.type);
 
     if (!isParamOptional) {
       throw new CustomError(
         `@Transient 属性 '${name}' 的构造函数参数必须是可选的或有默认值。\n` +
-          `因为 @Transient 属性不参与序列化，反序列化时无法从外部数据获取值。\n` +
-          `请修改构造函数参数为以下任一形式：\n` +
-          `  1. 可选参数: constructor(..., ${name}?: ${constructorParam.type})\n` +
-          `  2. 带默认值: constructor(..., ${name}: ${constructorParam.type} = defaultValue)`,
+        `因为 @Transient 属性不参与序列化，反序列化时无法从外部数据获取值。\n` +
+        `请修改构造函数参数为以下任一形式：\n` +
+        `  1. 可选参数: constructor(..., ${name}?: ${constructorParam.type})\n` +
+        `  2. 带默认值: constructor(..., ${name}: ${constructorParam.type} = defaultValue)`,
         ErrorCodes.TRANSIENT_ATTR_OPTIONAL
       );
     }

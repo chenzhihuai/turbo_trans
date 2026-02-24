@@ -20,7 +20,7 @@ import { ClassAnalysis, InterfaceAnalysis } from '../../../Types';
 /**
  * 文件名后缀
  */
-export const FILE_NAME_SUFFIX = ".SendableSerialNames";
+export const FILE_NAME_SUFFIX = '.SendableSerialNames';
 
 /**
  * 获得文件名

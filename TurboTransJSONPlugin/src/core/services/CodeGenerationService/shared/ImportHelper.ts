@@ -31,7 +31,7 @@ export function registerSingleImportDeclaration(
 ): void {
     const specifier = importDeclaration.getModuleSpecifierValue();
     const namedImports = importDeclaration.getNamedImports().map(importSpecifier => {
-        return { name: importSpecifier.getName(), alias: importSpecifier.getAliasNode()?.getText() }
+        return { name: importSpecifier.getName(), alias: importSpecifier.getAliasNode()?.getText() };
     });
     const defaultImport = importDeclaration.getDefaultImport();
     const originalDir = SerializationPathUtil.dirname(sourceFilePath);

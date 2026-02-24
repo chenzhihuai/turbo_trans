@@ -16,7 +16,7 @@
 /**
  * 常量后缀
  */
-export const CONSTANT_SUFFIX = "_SERIAL_NAME";
+export const CONSTANT_SUFFIX = '_SERIAL_NAME';
 
 /**
  * 获得序列化名称常量名
