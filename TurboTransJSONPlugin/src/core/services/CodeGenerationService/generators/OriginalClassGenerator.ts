@@ -14,14 +14,14 @@
  */
 
 import { ClassDeclaration, SourceFile } from 'ts-morph';
-import { ClassAnalysis, PropertyAnalysis, Logger, PropertyKind } from '../../..';
+import { ClassAnalysis, Logger, PropertyAnalysis, PropertyKind } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
-import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
 import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
+import * as ImportHelper from '../shared/ImportHelper';
 
 export class OriginalClassGenerator {
   private readonly importManager: ImportManager;
@@ -65,7 +65,6 @@ export class OriginalClassGenerator {
 
   private copySourceFileContentWithoutImports(originalSourceFile: SourceFile): string {
     const originalFilePath = originalSourceFile.getFilePath();
-    const originalDir = SerializationPathUtil.dirname(originalFilePath);
 
     // 创建临时源文件用于AST操作
     const tempSourceFile = TsMorphUtil.getProject().createSourceFile(
@@ -79,29 +78,7 @@ export class OriginalClassGenerator {
     // 移除所有import声明
     const importDeclarations = tempSourceFile.getImportDeclarations();
     importDeclarations.forEach((importDecl) => {
-      const specifier = importDecl.getModuleSpecifierValue();
-      const names = importDecl.getNamedImports().map((names) => names.getName());
-      const defaultImport = importDecl.getDefaultImport();
-
-      const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
-      if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
-        // 路径存在，使用模块化路径计算
-        const importOriginAbsWithExt = importOriginAbs + '.ets';
-        names.forEach((name) => {
-          this.importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
-        });
-        if (defaultImport) {
-          this.importManager.registerDefaultImport(importOriginAbsWithExt, defaultImport.getText());
-        }
-      } else {
-        // 不存在该路径，说明可能为包名，暂时不动
-        names.forEach((name) => {
-          this.importManager.registerCustomImport(specifier, name);
-        });
-        if (defaultImport) {
-          this.importManager.registerDefaultImport(specifier, defaultImport.getText());
-        }
-      }
+      ImportHelper.registerSingleImportDeclaration(importDecl, originalFilePath, this.importManager);
       // 先删除源文件导入，统一注册到importManger中处理
       importDecl.remove();
     });
@@ -148,9 +125,9 @@ export class OriginalClassGenerator {
       return;
     }
 
-    const isSendable = result.decorators.serializable?.generateSendable;
+    const shouldGenerateSendable = result.decorators.serializable?.generateSendable;
 
-    if (!isSendable) {
+    if (!shouldGenerateSendable) {
       // 如果不需要生成Sendable类，返回undefined
       classDecl.addMethod({
         name: 'toSendable',

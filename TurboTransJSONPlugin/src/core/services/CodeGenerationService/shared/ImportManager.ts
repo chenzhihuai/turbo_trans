@@ -14,11 +14,11 @@
  */
 
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
-import { ITaskContext } from '../../..';
+import { ITaskContext, NamedImport } from '../../..';
 
 interface ImportInfo {
   modulePath: string;
-  importedNames: string[];
+  importedNames: NamedImport[];
   isDefaultImport: boolean;
   isNamespaceImport: boolean;
 }
@@ -55,7 +55,7 @@ export class ImportManager {
     }
   }
 
-  registerCustomImport(modulePath: string, importedName: string): void {
+  registerCustomImport(modulePath: string, importedName: string, aliasName?: string): void {
     // 智能去重：检查是否已有同名类型的更好路径
     if (this.typeToModulePath.has(importedName)) {
       const existingModulePath = this.typeToModulePath.get(importedName)!;
@@ -63,7 +63,7 @@ export class ImportManager {
       // 如果当前路径是模块化路径，而已存在的是相对路径，则替换
       if (this.isModularPath(modulePath) && this.isRelativePath(existingModulePath)) {
         // 移除旧的相对路径导入
-        this.removeImportFromModule(existingModulePath, importedName);
+        this.removeImportFromModule(existingModulePath, importedName, aliasName);
         // 更新映射
         this.typeToModulePath.set(importedName, modulePath);
       } else if (this.isRelativePath(modulePath) && this.isModularPath(existingModulePath)) {
@@ -75,23 +75,44 @@ export class ImportManager {
       this.typeToModulePath.set(importedName, modulePath);
     }
 
-    if (this.imports.has(modulePath)) {
-      const existingInfo = this.imports.get(modulePath)!;
-      const names = new Set(existingInfo.importedNames);
-      names.add(importedName);
+    this.appendNamedImportToModulePath(modulePath, importedName, aliasName);
+  }
 
-      this.imports.set(modulePath, {
-        ...existingInfo,
-        importedNames: Array.from(names)
-      });
-    } else {
+  private appendNamedImportToModulePath(
+    modulePath: string,
+    importedName: string,
+    aliasName: string | undefined
+  ): void {
+    const namedImport: NamedImport = { name: importedName, alias: aliasName };
+    if (!this.imports.has(modulePath)) {
       this.imports.set(modulePath, {
         modulePath,
-        importedNames: [importedName],
+        importedNames: [namedImport],
         isDefaultImport: false,
         isNamespaceImport: false
       });
+      return;
     }
+    const existingInfo = this.imports.get(modulePath)!;
+    this.imports.set(modulePath, {
+      ...existingInfo,
+      importedNames: this.distinct([...existingInfo.importedNames, namedImport])
+    });
+  }
+
+  private distinct(namedImports: readonly NamedImport[]): NamedImport[] {
+    const tokens = new Set<string>();
+    const result: NamedImport[] = [];
+    namedImports.forEach(ni => {
+      // 这里隐含了一个信息, name和alias中不会出现 # 和 : 字符
+      const token = ni.alias === undefined ? `#${ni.name}` : `${ni.name}:${ni.alias}`;
+      if (tokens.has(token)) {
+        return;
+      }
+      tokens.add(token);
+      result.push(ni);
+    });
+    return result;
   }
 
   registerDefaultImport(modulePath: string, importedName: string): void {
@@ -109,33 +130,35 @@ export class ImportManager {
     return !modulePath.startsWith('.') &&
       !modulePath.startsWith('/') &&
       !modulePath.startsWith('@') &&
-      modulePath.includes('/');
+    modulePath.includes('/');
   }
 
   private isRelativePath(modulePath: string): boolean {
     return modulePath.startsWith('./') || modulePath.startsWith('../');
   }
 
-  private removeImportFromModule(modulePath: string, importedName: string): void {
-    if (this.imports.has(modulePath)) {
-      const existingInfo = this.imports.get(modulePath)!;
-      const filteredNames = existingInfo.importedNames.filter(name => name !== importedName);
-
-      if (filteredNames.length === 0) {
-        // 如果该模块没有其他导入，则删除整个模块
-        this.imports.delete(modulePath);
-      } else {
-        // 否则只更新导入列表
-        this.imports.set(modulePath, {
-          ...existingInfo,
-          importedNames: filteredNames
-        });
-      }
+  private removeImportFromModule(modulePath: string, importedName: string, aliasName?: string): void {
+    if (!this.imports.has(modulePath)) {
+      return;
     }
+    const existingInfo = this.imports.get(modulePath)!;
+    const otherNames = existingInfo.importedNames.filter(namedImport => {
+      return !(namedImport.name === importedName && namedImport.alias === aliasName);
+    });
+    if (otherNames.length === 0) {
+      // 如果该模块没有其他导入，则删除整个模块
+      this.imports.delete(modulePath);
+      return;
+    }
+    // 否则只更新导入列表
+    this.imports.set(modulePath, {
+      ...existingInfo,
+      importedNames: otherNames
+    });
   }
 
-  getImportDeclarations(): Array<{ specifier: string, names: string[] }> {
-    const imports: Array<{ specifier: string, names: string[] }> = [];
+  getImportDeclarations(): Array<{ specifier: string, names: NamedImport[] }> {
+    const imports: Array<{ specifier: string, names: NamedImport[] }> = [];
     for (const [specifier, infos] of this.imports) {
       imports.push({ specifier: specifier, names: infos.importedNames });
     }
@@ -152,6 +175,7 @@ export class ImportManager {
 
   clear(): void {
     this.imports.clear();
+    this.defaultImports.clear();
     this.typeToModulePath.clear();
   }
 
@@ -169,11 +193,11 @@ export class ImportManager {
    * @param customTypeFilePath 自定义类型文件的绝对路径
    * @param typeName 类型名称
    */
-  registerCustomTypeImport(customTypeFilePath: string, typeName: string): void {
+  registerCustomTypeImport(customTypeFilePath: string, typeName: string, aliasName?: string): void {
     // 使用路径映射器计算模块化路径
     const modularImportPath = SerializationPathUtil.calculateModularImportPath(customTypeFilePath, this.context!);
 
-    this.registerCustomImport(modularImportPath, typeName);
+    this.registerCustomImport(modularImportPath, typeName, aliasName);
   }
 
   /**

@@ -1,0 +1,8 @@
+{{! ===================================================== }}
+{{! 在序列化器入口同文件中声明的序列化名称常量 }}
+{{! ===================================================== }}
+
+{{! 序列化名称常量 }}
+{{#unless (useStandaloneSerialNameDeclaration class)}}
+const {{getSerialNameConstantName class.className}} = '{{serialNameConstant}}';
+{{/unless}}

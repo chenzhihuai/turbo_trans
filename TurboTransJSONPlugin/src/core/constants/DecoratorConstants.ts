@@ -24,6 +24,14 @@ export class DecoratorConstants {
   static readonly TRANSIENT = 'Transient';
   static readonly PLAIN_VALUE = 'PlainValue';
 
-  static readonly SERIAL_DECORATORS = [this.SERIALIZABLE, this.SERIAL_NAME, this.REQUIRED, this.TRANSIENT,
-    this.PLAIN_VALUE];
+  // 系统提供的装饰器
+  static readonly SENDABLE = 'Sendable';
+
+  static readonly SERIAL_DECORATORS = [
+    this.SERIALIZABLE,
+    this.SERIAL_NAME,
+    this.REQUIRED,
+    this.TRANSIENT,
+    this.PLAIN_VALUE
+  ];
 }
