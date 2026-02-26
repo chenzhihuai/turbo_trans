@@ -28,12 +28,14 @@ const protoFilesWithSendable=['all_types.proto','bigdata.proto',
     'enum_test_pb2.proto','keywords_test_pb3.proto','map_test_pb3.proto',
     'oneof_test_pb3.proto','optional_test_pb2.proto','optional_test_pb3.proto','person.proto','person2.proto',
     'repeated_test_pb3.proto','required_test_pb2.proto','simple_test_pb2.proto','simple_test_pb3.proto',
-    'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto']
+    'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto',
+    'namespace_test_pb1.proto','namespace_test_pb2.proto','namespace_test_pb3.proto']
 const protoFilesWithoutKey=['addressbook.proto','all_types.proto','bigdata.proto','default_test_pb2.proto',
     'enum_test_pb2.proto','enum_test_pb3.proto','map_test_pb3.proto','nested_test_pb3.proto',
     'oneof_test_pb3.proto','optional_test_pb2.proto','optional_test_pb3.proto','person.proto','person2.proto',
     'repeated_test_pb3.proto','required_test_pb2.proto','simple_test_pb2.proto','simple_test_pb3.proto',
-    'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto']
+    'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto',
+    'namespace_test_pb1.proto','namespace_test_pb2.proto','namespace_test_pb3.proto']
 
 function execCommand(command, workdir) {
   console.log(`执行命令: ${command}, 工作目录: ${workdir}`);
@@ -235,7 +237,7 @@ function replacePackageNameSync(filePath , osTag) {
 }
 
 
-function getGenerateProtobufCmd(projectDir,protoc,protocGenArkTS,namePattern,sendable,outPath) {
+function getGenerateProtobufCmd(projectDir,protoc,protocGenArkTS,namePattern,sendable,outPath,packageOption) {
   const includeDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin', 'include');
   const protobufSrc = resolve(projectDir, 'third_party', 'protobuf', 'src');
   const protobufPath = resolve(projectDir, 'tests', 'TurboTransProtobufCommon', 'protobufs');
@@ -243,7 +245,7 @@ function getGenerateProtobufCmd(projectDir,protoc,protocGenArkTS,namePattern,sen
   const outputDir = resolve(protobufPath, 'ArkTS', outPath);
   ensureDir(outputDir);
 
-  const commonCmd = `${protoc} -I ${protobufSrc} -I ${protofileDir} --plugin protoc-gen-ArkTSPlugin=${protocGenArkTS} --ArkTSPlugin_out ${outputDir} --ArkTSPlugin_opt=namePattern=${namePattern},sendable=${sendable}`;
+  const commonCmd = `${protoc} -I ${protobufSrc} -I ${protofileDir} --plugin protoc-gen-ArkTSPlugin=${protocGenArkTS} --ArkTSPlugin_out ${outputDir} --ArkTSPlugin_opt="namePattern=${namePattern},sendable=${sendable},packageOption=${packageOption}"`;
 
   if (!sendable) {
     return `${commonCmd} ${protofileDir}/*.proto`;
@@ -317,16 +319,16 @@ async function generatepbjs(projectDir) {
 function exeGenerateProtobufFile(projectDir , protoc , protocGenArkTS){
      // generate ArkTS
       const defaultPatternAndNoSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
-          'DefaultPattern' , false , 'defaultPatternAndNoSendable');
+          'DefaultPattern' , false , 'defaultPatternAndNoSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
       execCommand(defaultPatternAndNoSendableCmd, projectDir);
       const defaultPatternAndSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
-          'DefaultPattern' , true , 'defaultPatternAndSendable');
+          'DefaultPattern' , true , 'defaultPatternAndSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
       execCommand(defaultPatternAndSendableCmd, projectDir);
       const camelCaseAndSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
-          'CamelCase' , true , 'camelCaseAndSendable');
+          'CamelCase' , true , 'camelCaseAndSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
       execCommand(camelCaseAndSendableCmd, projectDir);
       const camelCaseAndNoSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
-          'CamelCase' , false , 'camelCaseAndNoSendable');
+          'CamelCase' , false , 'camelCaseAndNoSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
       execCommand(camelCaseAndNoSendableCmd, projectDir);
 
       //generate cpp

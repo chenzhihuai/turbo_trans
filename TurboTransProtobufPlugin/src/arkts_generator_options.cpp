@@ -88,6 +88,47 @@ static const std::unordered_map<std::string,
                  return false;
              }
          }},
+        {"packageOption",
+         [](GeneratorOptions &opts, const std::string &value, std::string *error) -> bool {
+            std::string processedValue = value;
+            std::istringstream iss(processedValue);
+            std::string item;
+            std::vector<std::pair<std::string, std::string>> parsedPairs;
+            // 分隔符为分号';'
+            while (std::getline(iss, item, ';')) {
+                 // 去除项中的空格
+                item.erase(std::remove_if(item.begin(), item.end(), ::isspace), item.end());
+                if (item.empty()) {
+                    if (error) *error = "Empty item in packageOption";
+                    return false;
+                }
+                // 按冒号分割键值对
+                size_t colonPos = item.find(':');
+                if (colonPos == std::string::npos) {
+                    if (error) *error = "Invalid format in packageOption: missing colon";
+                    return false;
+                }
+                std::string protoFile = item.substr(0, colonPos);
+                std::string packageName = item.substr(colonPos + 1);
+                // 验证 protoFile 是否以 .proto 结尾
+                if (protoFile.size() < 6 || protoFile.substr(protoFile.size() - 6) != ".proto") {
+                    if (error) {
+                        *error = "Invalid protoFile format: " + protoFile;
+                    }
+                    return false;
+                }
+                // 验证 packageName 是否符合命名规则
+                if (!g_options.ValidatePackageName(packageName, error)) {
+                    return false;
+                }
+                parsedPairs.emplace_back(protoFile, packageName);
+            }
+            // 将解析结果存入 packageOption
+            for (const auto &pair : parsedPairs) {
+                opts.packageOption[pair.first] = pair.second;
+            }
+            return true;
+         }},
         {"enableFunctions", [](GeneratorOptions &opts, const std::string &value, std::string *error) -> bool {
              auto process = [&opts, &error](const std::string &sub) -> bool {
                  auto it = g_generate_function.find(sub);
@@ -134,6 +175,55 @@ bool GeneratorOptions::ParseFromOptions(const std::vector<std::pair<std::string,
             }
         } else {
             *error = "Unknown option: " + key;
+            return false;
+        }
+    }
+    return true;
+}
+
+bool GeneratorOptions::ValidatePackageName(const std::string &packageName, std::string *error) {
+    // 1. 检查是否为空
+    if (packageName.empty()) {
+        if (error) *error = "Empty package name";
+        return false;
+    }
+    // 2. 分隔点分隔的标识符
+    std::vector<std::string> parts;
+    std::istringstream iss(packageName);
+    std::string part;
+    while (std::getline(iss, part, '.')) {
+        if (part.empty()) {
+            if (error) *error = "Invalid package name: empty part";
+            return false;
+        }
+        parts.push_back(part);
+    }
+    // 3. 验证每个标识符
+    for (const auto &part : parts) {
+        // 检查是否以数字开头
+        if (std::isdigit(part[0])) {
+            if (error) *error = "Invalid package name: part starts with digit";
+            return false;
+        }
+        // 检查是否包含大写字母
+        if (std::any_of(part.begin(), part.end(), [](char c) {
+            return std::isupper(c);
+        })) {
+            if (error) *error = "Invalid package name: contains uppercase letter";
+            return false;
+        }
+        // 检查是否包含连字符
+        if (std::any_of(part.begin(), part.end(), [](char c) {
+            return c == '-';
+        })) {
+            if (error) *error = "Invalid package name: contains hyphen";
+            return false;
+        }
+        // 最后检查是否只包含小写字母、数字和下划线（覆盖所有非法字符）
+        if (!std::all_of(part.begin(), part.end(), [](char c) {
+            return std::islower(c) || std::isdigit(c) || c == '_';
+        })) {
+            if (error) *error = "Invalid package name: contains invalid characters";
             return false;
         }
     }

@@ -53,6 +53,14 @@ export * as defaultPatternAndNoSendable_simple_test_pb2
 export * as defaultPatternAndNoSendable_simple_test_pb3
   from './protobufs/ArkTS/defaultPatternAndNoSendable/simple_test_pb3';
 
+export * as defaultPatternAndNoSendable_namespace_test_pb1
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/namespace_test_pb1';
+
+export * as defaultPatternAndNoSendable_namespace_test_pb2
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/namespace_test_pb2';
+
+export * as defaultPatternAndNoSendable_namespace_test_pb3
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/namespace_test_pb3';
 export * as defaultPatternAndSendable_bigdata from './protobufs/ArkTS/defaultPatternAndSendable/bigdata';
 
 

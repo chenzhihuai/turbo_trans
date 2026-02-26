@@ -32,6 +32,7 @@ export class PBConfig {
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, any> = {};
   public protoFiles: string[] = [];
+  public packageOption: Record<string, string> = {};
 
   public setParas(paras: Record<string, any>) {
     this.paras = paras;
@@ -47,6 +48,7 @@ export class PBConfig {
     this.enableFunctions = PathConstants.enableFunctions;
     this.pluginPath = PathConstants.pluginPath;
     this.srcDir = PathConstants.srcDir;
+    this.packageOption = PathConstants.packageOption;
   }
 
   public parseParas() {
@@ -63,6 +65,8 @@ export class PBConfig {
         this.debug = value;
       } else if (key == "enableFunctions") {
         this.enableFunctions = value;
+      } else if (key == "packageOption") {
+        this.packageOption = value;
       } else if (key == "ignoreModuleNames") {
       } else {
         this.otheMap.set(key, value);
@@ -211,7 +215,7 @@ export class PBConfig {
   }
 
   private getOptInfo(): string {
-    let optInfoStr = ' --ArkTS_opt=';
+    let optInfoStr = ' --ArkTS_opt="';
     const transformedOptInfo: Record<string, string | boolean | string[]> = {};
     transformedOptInfo['logPattern'] = this.debug ? 'Debug' : 'DefaultLog';
     if (this.enableFunctions.length > 0) {
@@ -219,10 +223,20 @@ export class PBConfig {
     }
     transformedOptInfo['sendable'] = this.sendable;
     transformedOptInfo['namePattern'] = this.namePattern;
-
-    optInfoStr += Object.entries(transformedOptInfo)
-      .map(([key, val]) => `${key}=${val}`)
-      .join(',');
+    // 处理 packageOption 的格式
+    if (this.packageOption && Object.keys(this.packageOption).length > 0) {
+      const packageOptionItems = Object.entries(this.packageOption)
+          .map(([protoFile, packageName]) => `${protoFile}:${packageName}`)
+          .join(';');
+      transformedOptInfo['packageOption'] = packageOptionItems;
+    }
+    const entries = Object.entries(transformedOptInfo).map(([key, value]) => {
+      if (typeof value === 'boolean') {
+        return `${key}=${value ? 'true' : 'false'}`;
+      }
+      return `${key}=${value}`;
+    });
+    optInfoStr += entries.join(',') + '"';
     return optInfoStr;
   }
 }

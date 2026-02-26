@@ -97,6 +97,7 @@ export const PathConstants: Config = {
   scanDir: ['src/main'],
   srcDir: path.join(cacheDir, 'include'),
   ignoreModuleNames: [],
+  packageOption: {},
 };
 
 function getOptionalPkgRoot(pkgName:string) {
