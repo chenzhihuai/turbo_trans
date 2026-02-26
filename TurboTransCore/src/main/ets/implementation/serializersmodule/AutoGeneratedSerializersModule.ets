@@ -114,6 +114,17 @@ function extractSerialNameFromClassKey(classKey: ClassKey): string | undefined {
     case 'string':
       return classKey;
     case 'function':
+      const serialNameKey = 'SERIAL_NAME';
+      // Check if the target class's constructor has its OWN SERIAL_NAME property (not inherited from parent class)
+      // Reason:
+      // If a child class's constructor lacks a self-owned SERIAL_NAME property but
+      // its parent class's constructor has it,
+      // accessing childClass.constructor['SERIAL_NAME'] will return the parent class's SERIAL_NAME value.
+      // This causes unintended duplicate registration of the parent class's serializer,
+      // to avoid this issue, return undefined if the target class does not have its own SERIAL_NAME property.
+      if (!Object.getOwnPropertyNames(classKey).includes(serialNameKey)) {
+        return undefined;
+      }
       return (classKey as object)['SERIAL_NAME'];
     default:
       const exhaustiveCheck: never = classKey;

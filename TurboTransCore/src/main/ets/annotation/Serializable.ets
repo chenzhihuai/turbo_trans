@@ -64,6 +64,9 @@ export interface SerializableOptions {
    * (regardless of where they were applied: on the class itself, its properties, or its methods).
    * This behavior is a limitation imposed by the exclusive nature of the `@Sendable` decorator.
    *
+   * IMPORTANT NOTE: When the `Serializable` decorator is applied to a sendable class,
+   * this configuration is ALWAYS forced to `false` (regardless of its explicit value).
+   *
    * @default false
    * @see {@link ITSerializable}
    */

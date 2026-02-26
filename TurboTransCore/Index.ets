@@ -23,6 +23,10 @@ export { SerialName, SerialNameOptions } from './src/main/ets/annotation/SerialN
 
 export { Transient } from './src/main/ets/annotation/Transient';
 
+export { ITSendable } from './src/main/ets/interface/ITSEndable';
+
+export { SerializationConfig, ClassConfig, PropertyConfig } from './src/main/ets/interface/SerializationConfig';
+
 export { TypeKey,
   SingleTypeKey,
   FixedTypeKey,
@@ -145,3 +149,5 @@ export { InternalConstants } from './src/main/ets/InternalConstants';
 export { TurboTransLoggerLevel, ITurboTransLog, TurboTransLogger } from './src/main/ets/interface/TurboTransLogger';
 
 export { TurboTransError } from './src/main/ets/interface/TurboTransError';
+
+export { AllSendableTypes } from './src/main/ets/type/Sendable';
