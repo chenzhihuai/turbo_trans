@@ -27,5 +27,6 @@ export class PageRouteConstants {
   public static readonly UNION_TYPE_PAGE: string = 'unionTypePage';
   public static readonly BIG_JSONFILE_DECODE_PAGE: string = 'bigJsonFileDecodePage';
   public static readonly LAZY_LOAD_JSONNODE_PAGE: string = 'lazyLoadJsonnodePage';
+  public static readonly ITSENDABLE_PAGE: string = 'itSendablePage';
   public static readonly CROSS_MODULE_PAGE: string = 'crossModulePage';
 }

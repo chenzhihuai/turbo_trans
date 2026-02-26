@@ -69,6 +69,10 @@
       "value": "懒加载（JsonNode）"
     },
     {
+      "name": "itsendable_serialization",
+      "value": "ITSendable序列化"
+    },
+    {
       "name": "case_description",
       "value": "案例描述"
     },
