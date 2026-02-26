@@ -24,4 +24,5 @@ export interface Config {
   scanDir: string[];
   srcDir: string;
   ignoreModuleNames: string[];
+  packageOption: Record<string, string>;
 }

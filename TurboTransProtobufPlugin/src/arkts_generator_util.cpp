@@ -178,15 +178,15 @@ std::string GetMsgFullNameWithNs(T desc, bool isInterface, bool isAlias)
     if (!desc) {
         return "";
     }
-    
+
     if (StringViewToString(desc->name()) == "Any") {
         return g_options.sendable ? "SendableAny" : "Any";
     }
-    
+
     std::vector<std::string> parts;
     // 先存放当前消息/枚举的名称
     parts.push_back(isAlias ? GetArkTSSafeIdentifier(desc->name()) : StringViewToString(desc->name()));
-    
+
     const Descriptor* cur = desc->containing_type();
     while (cur) {
         std::string name = isAlias ? GetArkTSSafeIdentifier(cur->name()) : StringViewToString(cur->name());
@@ -209,7 +209,15 @@ std::string GetMsgFullNameWithNs(T desc, bool isInterface, bool isAlias)
 
     // 获取文件描述符及其 package 名称
     const FileDescriptor* fd = desc->file();
-    std::string package = StringViewToString(fd->package());  // 获取 package 名称
+    // 获取 package 名称，优先从 g_options.packageOption 中查找
+    std::string package;
+    auto it = g_options.packageOption.find(StringViewToString(fd->name()));
+    if (it != g_options.packageOption.end()) {
+        package = it->second;
+    } else {
+        package = StringViewToString(fd->package());
+    }
+
     if (package == "google.protobuf") {
         package = g_options.sendable ? "sendableGoogle.protobuf" : "google.protobuf";
     }
@@ -601,7 +609,15 @@ void AddDependencyImports(PbFileNode* root, const FileDescriptor* dep, std::set<
 {
     std::string depFile = StripProtoSuffix(dep->name());
     std::string alias = GetProtoModuleName(dep);
-    std::string package = StringViewToString(dep->package());
+    // 获取 package 名称，优先从 g_options.packageOption 中查找
+    std::string package;
+    auto it = g_options.packageOption.find(StringViewToString(dep->name()));
+    if (it != g_options.packageOption.end()) {
+        package = it->second;
+    } else {
+        package = StringViewToString(dep->package());
+    }
+
     // 如果有 package 名称，取 package 名的首部分作为 alias
     if (!package.empty()) {
         size_t dotPos = package.find('.');

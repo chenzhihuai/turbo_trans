@@ -340,7 +340,15 @@ std::vector<PbNsNode*> Generator::GeneratePackageNamespace(PbFileNode* root, con
         return created;
     }
 
-    const std::string packageName = StringViewToString(file->package());
+    // 优先从 g_options.packageOption 中查找
+    std::string packageName;
+    auto it = g_options.packageOption.find(StringViewToString(file->name()));
+    if (it != g_options.packageOption.end()) {
+        packageName = it->second;
+    } else {
+        packageName = StringViewToString(file->package());
+    }
+
     if (packageName.empty()) {
         return created;
     }

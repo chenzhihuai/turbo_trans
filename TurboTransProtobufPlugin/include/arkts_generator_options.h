@@ -55,12 +55,15 @@ struct GeneratorOptions {
 
     std::set<GenerateFunc> generateFuncSet;
 
+    std::map<std::string, std::string> packageOption;
+
     // 构造函数
     GeneratorOptions()
         : namePattern(NamingPattern::DefaultPattern),  // 默认为默认命名模式
           sendable(true),                              // 默认开启 sendable 注解
           logPattern(LogPattern::DefaultLog),          // 默认日志级别为默认
-          generateFuncSet({CREATE, ENCODE, DECODE, FROM_OBJECT, TO_OBJECT, VERIFY, GET_TYPE_URL})  // 默认所有的函数都会生成
+          generateFuncSet({CREATE, ENCODE, DECODE, FROM_OBJECT, TO_OBJECT, VERIFY, GET_TYPE_URL}),  // 默认所有的函数都会生成
+          packageOption()
     {}
 
     /**
@@ -70,6 +73,8 @@ struct GeneratorOptions {
      * @return
      */
     bool ParseFromOptions(const std::vector<std::pair<std::string, std::string>> &options, std::string *error);
+
+    bool ValidatePackageName(const std::string &packageName, std::string *error);
 };
 
 /**

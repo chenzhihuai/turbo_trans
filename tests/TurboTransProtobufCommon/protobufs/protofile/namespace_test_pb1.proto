@@ -1,0 +1,14 @@
+syntax = "proto3";
+import "namespace_test_pb2.proto";
+import "namespace_test_pb3.proto";
+
+message bullet {
+  string bullet_id = 1;
+  string room_id = 2;
+  string user_id = 3;
+  int64 send_time = 4;
+  string content = 5;
+
+  pk1.pk2.userInfo bullet_userInfo = 6;
+  pk3.bulletBatch bullet_Batch = 7;
+}
