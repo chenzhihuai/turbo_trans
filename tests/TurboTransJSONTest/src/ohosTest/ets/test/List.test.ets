@@ -51,6 +51,7 @@ import InteractWithNonTurboTransClassModelTest from './arkts/InteractWithNonTurb
 import ObjectReuseTest from './arkts/ObjectReuse.test';
 import PrivatePropertySerializationTest from './arkts/PrivatePropertySerialization.test';
 import TypeSelfReferenceTest from './arkts/TypeSelfReference.test';
+import ITSendableTest from './arkts/ITSendable.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -84,6 +85,7 @@ export default function testsuite() {
   PrivatePropertySerializationTest();
   PlainValueTest();
   TypeSelfReferenceTest();
+  ITSendableTest();
 
   // ---- performance ----
   YYJSONPerformanceTest();

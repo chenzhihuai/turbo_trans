@@ -60,10 +60,12 @@ export enum PropertyKind {
   UNKNOWN = 'unknown', // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
 }
 
-export enum DeserializationMode {
-  PERFORMANCE = 'performance', // 性能模式
-  STRICT = 'strict' // 严格模式
-}
+export const DeserializationMode = {
+  PERFORMANCE: 'performance', // 性能模式
+  STRICT: 'strict' // 严格模式
+} as const;
+
+export type DeserializationMode = (typeof DeserializationMode)[keyof typeof DeserializationMode]; 
 
 // ============= 第一层：类分析结果 =============
 
@@ -72,6 +74,8 @@ export enum DeserializationMode {
  * 阅读路径：ClassAnalysis → 基础信息 → 泛型 → 继承 → 装饰器 → 属性分组
  */
 export interface ClassAnalysis {
+  type: 'class';
+
   // 基础信息
   className: string; // 类名
   sourceFilePath: string; // 类在源码中的绝对路径
@@ -91,22 +95,29 @@ export interface ClassAnalysis {
   // 构造函数信息
   constructorParams: ConstructorParam[]; // 构造函数参数
 
+  // 是否直接实现 `ITSendable`
+  implementsITSendableDirectly: boolean;
+
+  // 是否为sendable类
+  isSendable: boolean;
+
   // Sendable合并性
   canMerge?: boolean;
 }
 
 export interface InterfaceAnalysis {
+  type: 'interface';
   className: string;
   sourceFilePath: string;
   originalInterface: InterfaceDeclaration;
   generics: GenericInfo;
   inheritance: InheritanceInfo;
   decorators?: ClassDecorators;
-
   ownProperties: PropertyAnalysis[]; // 当前接口自己定义的属性
   inheritedProperties: PropertyAnalysis[]; // 从父类继承且未重写的属性
   overriddenProperties: PropertyAnalysis[]; // 重写了父类的属性
   properties: PropertyAnalysis[]; // 所有属性的合并视图(重写后的属性会覆盖父类属性，只保留一个)
+  isSendable: boolean; // 是否为sendable接口
 }
 
 // ============= 第二层：类的核心特性 =============
@@ -118,6 +129,16 @@ export interface InterfaceAnalysis {
 export interface GenericInfo {
   isGeneric: boolean; // 是否为泛型类/方法
   parameters: string[]; // 泛型参数名列表 ['T', 'U']
+  // 泛型参数声明列表 ['T', 'U extends Object', 'V = object', 'W extends Object = object']
+  parameterDeclarations: string[];
+
+  // 泛型类的序列化器工厂中的类的泛型参数的定义
+  // 非sendable类 => 一律为ESObject
+  // sendable类:
+  //   无约束时 => AllSendableTypes (如 T => AllSendableTypes, T = string => AllSendableTypes)
+  //   有约束时 => 约束text (如 T extends string | number => string | number,
+  //              T extends lang.ISendable = lang.ISendable => lang.ISendable)
+  factoryParameters: string[];
 }
 
 /**
@@ -248,7 +269,24 @@ export interface DependencySource {
   moduleName?: string; // 模块名（仅当 type='cross-module' 时）
 }
 
-// ============= 第七层：类型详细信息 =============
+// ============= 第七层：文件信息 =============
+
+/**
+ * 具名导入信息
+ */
+export interface NamedImport {
+  /**
+   * 名称
+   */
+  name: string;
+
+  /**
+   * 别名
+   */
+  alias?: string;
+}
+
+// ============= 第八层：类型详细信息 =============
 
 /**
  * 类型详细信息（从TypeDependency.details跳转到这里）
@@ -313,8 +351,8 @@ export interface TypeAliasDetails {
  */
 export interface GenerationContext {
   class: ClassAnalysis | InterfaceAnalysis; // 类分析结果
-  properties: PropertyGenerationInfo[]; // 属性生成信息列表
   serialNameConstant: string;
+  properties: PropertyGenerationInfo[]; // 属性生成信息列表
 }
 
 /**

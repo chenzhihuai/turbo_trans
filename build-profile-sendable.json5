@@ -1,0 +1,81 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compileSdkVersion": "6.0.2(22)",
+        "targetSdkVersion": "6.0.2(22)",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true,
+            "disableSendableCheckRules": [
+              "arkts-sendable-class-decorator"
+            ]
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      },
+      {
+        // 设置test编译产物为不可调试模式
+        "name": "test",
+        "buildOption": {
+          "debuggable": false
+        }
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "SampleEntry",
+      "srcPath": "./TurboTransSample/SampleEntry"
+    },
+    {
+      "name": "Common",
+      "srcPath": "./TurboTransSample/Common"
+    },
+    {
+      "name": "BigJsonFileDecode",
+      "srcPath": "./TurboTransSample/BigJsonFileDecode"
+    },
+    {
+      "name": "TurboTransCore",
+      "srcPath": "./TurboTransCore"
+    },
+    {
+      "name": "TurboTransJSON",
+      "srcPath": "./TurboTransJSON"
+    },
+    {
+      "name": "PerformanceBaseline",
+      "srcPath": "./tests/PerformanceBaseline"
+    },
+    {
+      "name": "TurboTransJSONTest",
+      "srcPath": "./tests/TurboTransJSONTest"
+    },
+    {
+      "name": "TurboTransJSONSendableTest",
+      "srcPath": "./tests/TurboTransJSONSendableTest"
+    },
+    {
+      "name": "TurboTransMemoryTest",
+      "srcPath": "./tests/TurboTransMemoryTest"
+    },
+    {
+      "name": "PerformanceTestSharedStuff",
+      "srcPath": "./tests/PerformanceTestSharedStuff"
+    }
+  ]
+}

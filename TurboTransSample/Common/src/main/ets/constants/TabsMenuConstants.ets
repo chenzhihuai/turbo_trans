@@ -75,6 +75,10 @@ export class TabsMenuConstants {
       pathInfo: { pageUrl: PageRouteConstants.LAZY_LOAD_JSONNODE_PAGE }
     },
     {
+      title: $r('app.string.itsendable_serialization'),
+      pathInfo: { pageUrl: PageRouteConstants.ITSENDABLE_PAGE }
+    },
+    {
       title: $r('app.string.cross_module_serialization'),
       pathInfo: { pageUrl: PageRouteConstants.CROSS_MODULE_PAGE }
     }

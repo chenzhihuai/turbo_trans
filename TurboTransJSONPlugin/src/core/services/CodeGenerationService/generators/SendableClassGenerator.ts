@@ -14,18 +14,29 @@
  */
 
 import {
-  ClassDeclaration, ConstructorDeclaration, Decorator, Identifier, ImportDeclaration, ParameterDeclaration,
-  PropertyDeclaration, SourceFile
+  ClassDeclaration,
+  ConstructorDeclaration,
+  Decorator,
+  ParameterDeclaration,
+  PropertyDeclaration,
+  SourceFile
 } from 'ts-morph';
 import {
-  ClassAnalysis, ClassDetails, Logger, PropertyAnalysis, PropertyKind, TypeDependency, TypeKind, TypeStructure
+  ClassAnalysis,
+  ClassDetails,
+  Logger,
+  PropertyAnalysis,
+  PropertyKind,
+  TypeDependency,
+  TypeKind,
+  TypeStructure
 } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
-import SerializationPathUtil from '../../../utils/SerializationPathUtil';
+import * as ImportHelper from '../shared/ImportHelper';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
@@ -334,54 +345,8 @@ export class SendableClassGenerator {
       return;
     }
     importDeclarations.forEach((importDecl) => {
-      this.processSingleImportDeclaration(importDecl, result, importManager);
+      ImportHelper.registerSingleImportDeclaration(importDecl, result.sourceFilePath, importManager);
     });
-  }
-
-  private processSingleImportDeclaration(
-    importDecl: ImportDeclaration,
-    result: ClassAnalysis,
-    importManager: ImportManager
-  ): void {
-    const specifier = importDecl.getModuleSpecifierValue();
-    const names = importDecl.getNamedImports().map((n) => n.getName());
-    const defaultImport = importDecl.getDefaultImport();
-    const originalDir = SerializationPathUtil.dirname(result.sourceFilePath);
-    const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
-
-    if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
-      this.registerModuleImports(importOriginAbs + '.ets', names, defaultImport, importManager);
-    } else {
-      this.registerPackageImports(specifier, names, defaultImport, importManager);
-    }
-  }
-
-  private registerModuleImports(
-    absPath: string,
-    names: string[],
-    defaultImport: Identifier | undefined,
-    importManager: ImportManager
-  ): void {
-    names.forEach((name) => {
-      importManager.registerCustomTypeImport(absPath, name);
-    });
-    if (defaultImport) {
-      importManager.registerDefaultImport(absPath, defaultImport.getText());
-    }
-  }
-
-  private registerPackageImports(
-    specifier: string,
-    names: string[],
-    defaultImport: Identifier | undefined,
-    importManager: ImportManager
-  ): void {
-    names.forEach((name) => {
-      importManager.registerCustomImport(specifier, name);
-    });
-    if (defaultImport) {
-      importManager.registerDefaultImport(specifier, defaultImport.getText());
-    }
   }
 
   private convertConstructorParameterTypes(classDecl: ClassDeclaration, result: ClassAnalysis): void {

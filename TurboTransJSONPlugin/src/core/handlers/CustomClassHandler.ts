@@ -13,22 +13,22 @@
  * limitations under the License.
  */
 
-import { TypeNode, SyntaxKind, TypeReferenceNode } from 'ts-morph';
+import { SyntaxKind, TypeNode, TypeReferenceNode } from 'ts-morph';
 import { BaseTypeHandler } from './BaseTypeHandler';
-import { ITypeHandler, TypeContext, ConversionDirection } from './ITypeHandler';
+import { ConversionDirection, ITypeHandler, TypeContext } from './ITypeHandler';
 import {
+  ClassDetails, InterfaceDetails,
   PropertyKind,
-  TypeStructure,
   SerializerMetadata,
-  TypeDependency,
-  ClassDetails,
-  TypeKind,
   TypeAliasDetails,
-  InterfaceDetails
+  TypeDependency,
+  TypeKind,
+  TypeStructure
 } from '../Types';
 import { CustomTypeAnalyzer } from '../analyzers/CustomTypeAnalyzer';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
+import { TempSerializerGenerator } from '../services/CodeGenerationService/generators/TempSerializerGenerator';
 
 export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler {
   readonly name = 'CustomClassHandler';
@@ -172,21 +172,112 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
   // ==================== 阶段4: 代码生成 ====================
 
   generateInstantiation(structure: TypeStructure): string {
+    const tempSerializerEntryName = this.getTempSerializerEntryName(structure);
+    if (!structure.args || structure.args.length <= 0) {
+      // ✅ 非泛型对象：UserSerializer.INSTANCE
+      return this.generateSerializerInstanceText(tempSerializerEntryName, structure);
+    }
     // ✅ 泛型对象：new UserSerializerFactory().getSerializer(T1Serializer, T2Serializer)
-    if (structure.args && structure.args.length > 0) {
-      const typeName = structure.sourceText.slice(0, structure.sourceText.indexOf('<'));
-      const argsSerializers = structure.args.map(arg => {
+    const createSerializerClause = this.generateCreateSerializerText(tempSerializerEntryName, structure);
+    const typeAssertionClause = this.generateTypeAssertionText(structure);
+    return `${createSerializerClause}${typeAssertionClause}`;
+  }
+
+  private getTempSerializerEntryName(structure: TypeStructure): string | undefined {
+    let result: string | undefined;
+    switch (structure.kind) {
+      case PropertyKind.OBJECT:
+        // 这里可能令人费解, 为什么不在 PropertyKind.INTERFACE case 中处理接口逻辑呢?
+        // 因为目前接口在解析时, 也被归为了 PropertyKind.OBJECT, 因为接口也是被该Handler处理的
+        result = this.getTempClassOrInterfaceSerializerEntryName(structure);
+        break;
+      default:
+        result = undefined;
+        break;
+    }
+    return result;
+  }
+
+  private getTempClassOrInterfaceSerializerEntryName(structure: TypeStructure): string | undefined {
+    if (structure.classDetails?.classDecl) {
+      const classAnalysis = ClassAnalyzer.analyzeClass(structure.classDetails.classDecl);
+      if (classAnalysis.decorators.serializable !== undefined) {
+        return undefined;
+      }
+      return TempSerializerGenerator.getInstance().generateSerializer(
+        classAnalysis, this.optCrossModuleImportPath(structure));
+    }
+    if (structure.interfaceDetails?.interfaceDecl) {
+      const interfaceAnalysis = ClassAnalyzer.analyzeInterface(structure.interfaceDetails.interfaceDecl);
+      return TempSerializerGenerator.getInstance().generateSerializer(
+        interfaceAnalysis, this.optCrossModuleImportPath(structure));
+    }
+    return undefined;
+  }
+
+  private optCrossModuleImportPath(structure: TypeStructure): string | undefined {
+    const selfTypeDependency = structure.dependencies[0];
+    if (selfTypeDependency === undefined) {
+      return undefined;
+    }
+    if (selfTypeDependency.source.type !== 'cross-module') {
+      return undefined;
+    }
+    return selfTypeDependency.importPath;
+  }
+
+  private generateSerializerInstanceText(
+    tempSerializerEntryName: string | undefined,
+    structure: TypeStructure
+  ): string {
+    const serializerTypeText = this.generateSerializerTypeText(tempSerializerEntryName, structure);
+    return `${serializerTypeText}.INSTANCE`;
+  }
+
+  private generateSerializerTypeText(
+    tempSerializerEntryName: string | undefined,
+    structure: TypeStructure
+  ): string {
+    if (tempSerializerEntryName !== undefined) {
+      return tempSerializerEntryName;
+    }
+    const typeName = structure.sourceText;
+    return `${typeName}Serializer`;
+  }
+
+  private generateCreateSerializerText(
+    tempSerializerEntryName: string | undefined,
+    structure: TypeStructure
+  ): string {
+    const factoryClause = this.generateFactoryText(tempSerializerEntryName, structure);
+    const argsSerializersClause = this.generateArgsSerializersText(structure);
+    return `new ${factoryClause}().getSerializer(${argsSerializersClause})`;
+  }
+
+  private generateFactoryText(tempSerializerEntryName: string | undefined, structure: TypeStructure): string {
+    if (tempSerializerEntryName !== undefined) {
+      return tempSerializerEntryName;
+    }
+    const typeName = structure.sourceText.slice(0, structure.sourceText.indexOf('<'));
+    return `${typeName}SerializerFactory`;
+  }
+
+  private generateArgsSerializersText(structure: TypeStructure): string {
+    return structure.args
+      .map(arg => {
         const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
         const handler = TypeHandlerRegistry.getInstance().getHandlerForKind(arg.kind);
         return handler.generateInstantiation(arg);
-      });
+      })
+      .join(', ');
+  }
 
-      return `new ${typeName}SerializerFactory().getSerializer(${argsSerializers.join(', ')})`;
+  private generateTypeAssertionText(structure: TypeStructure): string {
+    const declaration = structure.classDetails?.classDecl ?? structure.interfaceDetails?.interfaceDecl;
+    if (!declaration || !ClassAnalyzer.isSendable(declaration)) {
+      return '';
     }
-
-    // ✅ 非泛型对象：UserSerializer.INSTANCE
-    const typeName = structure.sourceText;
-    return `${typeName}Serializer.INSTANCE`;
+    return ` as ${this.generateTypeDeclaration(structure)}`;
   }
 
   generateTypeDeclaration(structure: TypeStructure, withParam?: string): string {
@@ -204,7 +295,8 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     }
 
     // ✅ 非泛型对象：UserSerializer
-    return `${structure.sourceText}Serializer`;
+    const tempSerializerEntryName = this.getTempSerializerEntryName(structure);
+    return this.generateSerializerTypeText(tempSerializerEntryName, structure);
   }
 
   generateTypeKey(structure: TypeStructure): string {

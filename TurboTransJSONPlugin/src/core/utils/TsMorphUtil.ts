@@ -13,7 +13,17 @@
  * limitations under the License.
  */
 
-import { IndentationText, Project, ProjectOptions, QuoteKind, TypeChecker } from 'ts-morph';
+import {
+  Expression,
+  IndentationText,
+  Node,
+  Project,
+  ProjectOptions,
+  QuoteKind,
+  SyntaxKind,
+  ts,
+  TypeChecker
+} from 'ts-morph';
 import { Logger } from '../logger/Logger';
 
 export class TsMorphUtil {
@@ -53,5 +63,44 @@ export class TsMorphUtil {
       });
     }
     TsMorphUtil.project = null;
+  }
+
+  /**
+   * 获得入参表达式的核心表达式，剔除包裹其的装饰性编译期表达式
+   * @description 递归剥离 as/satisfies/括号/非空断言 等仅编译期生效的装饰性包裹，返回无额外包装的核心表达式
+   * @param expression 待处理的原始表达式（可能包含多层装饰性包裹）
+   * @returns 剥离所有装饰性包裹的核心表达式（如 ArrayLiteralExpression、ObjectLiteralExpression 等）
+   */
+  public static getCoreExpression(expression: Expression<ts.Expression>): Expression<ts.Expression> {
+    if (expression.isKind(SyntaxKind.AsExpression)) {
+      return this.getCoreExpression(expression.getExpression());
+    }
+    if (expression.isKind(SyntaxKind.SatisfiesExpression)) {
+      return this.getCoreExpression(expression.getExpression());
+    }
+    if (expression.isKind(SyntaxKind.ParenthesizedExpression)) {
+      return this.getCoreExpression(expression.getExpression());
+    }
+    if (expression.isKind(SyntaxKind.NonNullExpression)) {
+      return this.getCoreExpression(expression.getExpression());
+    }
+    if (expression.isKind(SyntaxKind.NewExpression)) {
+      const constructor = expression.getExpression().asKind(SyntaxKind.Identifier);
+      if (constructor === undefined) {
+        return expression;
+      }
+      const constructorName: string | undefined = constructor.getType().getSymbol()?.getFullyQualifiedName();
+      if (constructorName !== 'ObjectConstructor') {
+        // 不是new Object(), 无法剥离
+        return expression;
+      }
+      const firstConstructorArg: Node | undefined = expression.getArguments()[0];
+      if (!Node.isExpression(firstConstructorArg)) {
+        // new Object()无参, 也无法剥离
+        return expression;
+      }
+      return this.getCoreExpression(firstConstructorArg);
+    }
+    return expression;
   }
 }

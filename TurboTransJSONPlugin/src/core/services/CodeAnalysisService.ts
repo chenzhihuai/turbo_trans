@@ -17,6 +17,7 @@ import { ClassDeclaration } from 'ts-morph';
 import { ClassAnalysis, DecoratorConstants, Logger } from '..';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
+import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class CodeAnalysisService {
   constructor() {
@@ -44,17 +45,61 @@ export class CodeAnalysisService {
   }
 
   private analyzeClass(cls: ClassDeclaration): ClassAnalysis | null {
-    const decorators = cls.getDecorators();
-
-    for (const decorator of decorators) {
-      if (decorator.getName() === DecoratorConstants.SERIALIZABLE) {
-        // 找到@Serializable装饰器，开始分析
-        return ClassAnalyzer.analyzeClass(cls);
-      }
+    const hasSerializableDecorator = this.hasSerializableDecorator(cls);
+    const implementsITSendableDirectly = ClassAnalyzer.implementsITSendableDirectly(cls);
+    if (!hasSerializableDecorator && !implementsITSendableDirectly) {
+      // 没有 `@Serializable` 装饰器, 也没有直接实现 `ITSendable` 标记接口, 跳过
+      return null;
     }
+    if (implementsITSendableDirectly) {
+      // 找到ITSendable标记接口, 开始分析(含正确性检查, 可能抛出异常)
+      return this.analyzeITSendableMarkedClassWithCheck(cls, hasSerializableDecorator);
+    }
+    // 找到@Serializable装饰器，开始分析
+    return ClassAnalyzer.analyzeClass(cls);
+  }
 
-    // 没有@Serializable装饰器，跳过
-    return null;
+  private hasSerializableDecorator(classDeclaration: ClassDeclaration): boolean {
+    const decorators = classDeclaration.getDecorators();
+    return decorators.some(it => it.getName() === DecoratorConstants.SERIALIZABLE);
+  }
+
+  private analyzeITSendableMarkedClassWithCheck(
+    classDeclaration: ClassDeclaration,
+    hasSerializableDecorator: boolean
+  ): ClassAnalysis | never {
+    const hasSendableDecorator = ClassAnalyzer.hasSendableDecorator(classDeclaration);
+    if (!hasSendableDecorator || hasSerializableDecorator) {
+      return this.throwITSendableViolationError(classDeclaration, hasSendableDecorator, hasSerializableDecorator);
+    }
+    return ClassAnalyzer.analyzeClass(classDeclaration);
+  }
+
+  private throwITSendableViolationError(
+    classDeclaration: ClassDeclaration,
+    hasSendableDecorator: boolean,
+    hasSerializableDecorator: boolean
+  ): never {
+    const violations: string[] = [];
+    if (!hasSendableDecorator) {
+      violations.push('未被 @Sendable 装饰');
+    }
+    if (hasSerializableDecorator) {
+      violations.push('被 @Serializable 装饰');
+    }
+    const className = classDeclaration.getName() ?? this.getClassFullQualifiedName(classDeclaration);
+    throw new CustomError(
+      `\`ITSendable\` 接口标记的类必须被 @Sendable 装饰, 且不能被 @Serializable 装饰：\n` +
+        `\`${className}\` 类${violations.join('且')}，不符合要求。`,
+      ErrorCodes.ITSENEABLE_VIOLATION
+    );
+  }
+
+  private getClassFullQualifiedName(
+    classDeclaration: ClassDeclaration,
+    defaultValue: string = '匿名'
+  ): string {
+    return classDeclaration.getType().getSymbol()?.getFullyQualifiedName() ?? defaultValue;
   }
 
   dispose(): void {

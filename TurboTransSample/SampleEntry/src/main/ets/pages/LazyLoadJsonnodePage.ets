@@ -286,165 +286,63 @@ export default struct LazyLoadJsonnodePage {
 
     try {
       switch (this.selectedMethod) {
-        case 'at': {
-          const result = this.jsonNode.at(this.methodParam);
-          this.executionResult = this.formatResult(result);
+        case 'at':
+          this.executeAtMethod(this.jsonNode);
           break;
-        }
-        case 'exists': {
-          const result = this.jsonNode.exists();
-          this.executionResult = `${result}`;
+        case 'exists':
+          this.executeExistsMethod(this.jsonNode);
           break;
-        }
-        case 'jsonPrimitive': {
-          const result = this.jsonNode.jsonPrimitive();
-          this.executionResult = this.formatResult(result);
+        case 'jsonPrimitive':
+          this.executeJsonPrimitiveMethod(this.jsonNode);
           break;
-        }
-        case 'jsonObject': {
-          const result = this.jsonNode.jsonObject();
-          this.executionResult = this.formatResult(result);
+        case 'jsonObject':
+          this.executeJsonObjectMethod(this.jsonNode);
           break;
-        }
-        case 'jsonArray': {
-          const result = this.jsonNode.jsonArray();
-          this.executionResult = this.formatResult(result);
+        case 'jsonArray':
+          this.executeJsonArrayMethod(this.jsonNode);
           break;
-        }
-        case 'jsonNull': {
-          const result = this.jsonNode.jsonNull();
-          this.executionResult = this.formatResult(result);
+        case 'jsonNull':
+          this.executeJsonNullMethod(this.jsonNode);
           break;
-        }
-        case 'jsonType': {
-          const result = this.jsonNode.jsonType();
-          this.executionResult = `${this.getJsonNodeTypeName(result)}`;
+        case 'jsonType':
+          this.executeJsonTypeMethod(this.jsonNode);
           break;
-        }
-        case 'toString': {
-          const result = this.jsonNode.toString();
-          this.executionResult = `${result}`;
+        case 'toString':
+          this.executeToStringMethod(this.jsonNode);
           break;
-        }
-        case 'has': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
-            const obj = this.jsonNode.jsonObject();
-            const result = obj.has(this.methodParam);
-            this.executionResult = `has("${this.methodParam}"): ${result}`;
-          } else {
-            this.executionResult = 'has方法只能在JsonObject上使用';
-          }
+        case 'has':
+          this.executeHasMethod(this.jsonNode);
           break;
-        }
-        case 'getCapacity': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
-            const obj = this.jsonNode.jsonArray();
-            const result = obj.getCapacity();
-            this.executionResult = `${result}`;
-          } else {
-            this.executionResult = 'getCapacity方法只能在JsonArray上使用';
-          }
+        case 'getCapacity':
+          this.executeGetCapacityMethod(this.jsonNode);
           break;
-        }
-        case 'get': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
-            const obj = this.jsonNode.jsonObject();
-            const result = obj.get(this.methodParam);
-            this.executionResult = this.formatResult(result);
-          } else if (this.jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
-            const arr = this.jsonNode.jsonArray();
-            const index = parseInt(this.methodParam);
-            if (isNaN(index)) {
-              this.executionResult = '参数必须是数字索引';
-            } else {
-              const result = arr.get(index);
-              this.executionResult = this.formatResult(result);
-            }
-          } else {
-            this.executionResult = 'get方法只能在JsonObject或JsonArray上使用';
-          }
+        case 'get':
+          this.executeGetMethod(this.jsonNode);
           break;
-        }
-        case 'keys': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
-            const obj = this.jsonNode.jsonObject();
-            const result = obj.keys();
-            this.executionResult = `${Array.from(result).join('\n')}`;
-          } else {
-            this.executionResult = 'keys方法只能在JsonObject上使用';
-          }
+        case 'keys':
+          this.executeKeysMethod(this.jsonNode);
           break;
-        }
-        case 'values': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
-            const obj = this.jsonNode.jsonObject();
-            const result = obj.values();
-            this.executionResult = `${Array.from(result).map(v => this.formatResult(v)).join('\n')}`;
-          } else if (this.jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
-            const obj = this.jsonNode.jsonArray();
-            const result = obj.values();
-            this.executionResult = `${Array.from(result).map(v => this.formatResult(v)).join('\n')}`;
-          } else {
-            this.executionResult = 'values方法只能在JsonObject和JsonArray上使用';
-          }
+        case 'values':
+          this.executeValuesMethod(this.jsonNode);
           break;
-        }
-        case 'entries': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
-            const obj = this.jsonNode.jsonObject();
-            const result = Array.from(obj.entries());
-            this.executionResult = result.map((entry) => `${entry[0]}: ${this.formatResult(entry[1])}`).join('\n');
-          } else if (this.jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
-            const arr = this.jsonNode.jsonArray();
-            const result = Array.from(arr.entries());
-            this.executionResult = result.map((entry) => `${entry[0]}: ${this.formatResult(entry[1])}`).join('\n');
-          } else {
-            this.executionResult = 'entries方法只能在JsonObject和JsonArray上使用';
-          }
+        case 'entries':
+          this.executeEntriesMethod(this.jsonNode);
           break;
-        }
-        case 'boolean': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
-            const primitive = this.jsonNode.jsonPrimitive();
-            const result = primitive.booleanOrThrow();
-            this.executionResult = `${result}`;
-          } else {
-            this.executionResult = 'boolean方法只能在布尔类型的JsonPrimitive上使用';
-          }
+        case 'boolean':
+          this.executeBooleanMethod(this.jsonNode);
           break;
-        }
-        case 'number': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
-            const primitive = this.jsonNode.jsonPrimitive();
-            const result = primitive.numberOrThrow();
-            this.executionResult = `${result}`;
-          } else {
-            this.executionResult = 'number方法只能在数字类型的JsonPrimitive上使用';
-          }
+        case 'number':
+          this.executeNumberMethod(this.jsonNode);
           break;
-        }
-        case 'string': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
-            const primitive = this.jsonNode.jsonPrimitive();
-            const result = primitive.stringOrThrow();
-            this.executionResult = `${result}`;
-          } else {
-            this.executionResult = 'string方法只能在字符串类型的JsonPrimitive上使用';
-          }
+        case 'string':
+          this.executeStringMethod(this.jsonNode);
           break;
-        }
-        case 'bigint': {
-          if (this.jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
-            const primitive = this.jsonNode.jsonPrimitive();
-            const result = primitive.bigintOrThrow();
-            this.executionResult = `${result}`;
-          } else {
-            this.executionResult = 'bigint方法只能在字符串类型的JsonPrimitive上使用';
-          }
+        case 'bigint':
+          this.executeBigintMethod(this.jsonNode);
           break;
-        }
         default:
           this.executionResult = '未知方法';
+          break;
       }
 
       promptAction.showToast({
@@ -457,6 +355,163 @@ export default struct LazyLoadJsonnodePage {
         message: '方法执行失败',
         duration: 2000
       });
+    }
+  }
+
+  private executeAtMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.at(this.methodParam);
+    this.executionResult = this.formatResult(result);
+  }
+
+  private executeExistsMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.exists();
+    this.executionResult = `${result}`;
+  }
+
+  private executeJsonPrimitiveMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.jsonPrimitive();
+    this.executionResult = this.formatResult(result);
+  }
+
+  private executeJsonObjectMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.jsonObject();
+    this.executionResult = this.formatResult(result);
+  }
+
+  private executeJsonArrayMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.jsonArray();
+    this.executionResult = this.formatResult(result);
+  }
+
+  private executeJsonNullMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.jsonNull();
+    this.executionResult = this.formatResult(result);
+  }
+
+  private executeJsonTypeMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.jsonType();
+    this.executionResult = `${this.getJsonNodeTypeName(result)}`;
+  }
+
+  private executeToStringMethod(jsonNode: JsonNode): void {
+    const result = jsonNode.toString();
+    this.executionResult = `${result}`;
+  }
+
+  private executeHasMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
+      const obj = jsonNode.jsonObject();
+      const result = obj.has(this.methodParam);
+      this.executionResult = `has("${this.methodParam}"): ${result}`;
+    } else {
+      this.executionResult = 'has方法只能在JsonObject上使用';
+    }
+  }
+
+  private executeGetCapacityMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
+      const obj = jsonNode.jsonArray();
+      const result = obj.getCapacity();
+      this.executionResult = `${result}`;
+    } else {
+      this.executionResult = 'getCapacity方法只能在JsonArray上使用';
+    }
+  }
+
+  private executeGetMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
+      const obj = jsonNode.jsonObject();
+      const result = obj.get(this.methodParam);
+      this.executionResult = this.formatResult(result);
+    } else if (jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
+      const arr = jsonNode.jsonArray();
+      const index = parseInt(this.methodParam);
+      if (isNaN(index)) {
+        this.executionResult = '参数必须是数字索引';
+      } else {
+        const result = arr.get(index);
+        this.executionResult = this.formatResult(result);
+      }
+    } else {
+      this.executionResult = 'get方法只能在JsonObject或JsonArray上使用';
+    }
+  }
+
+  private executeKeysMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
+      const obj = jsonNode.jsonObject();
+      const result = obj.keys();
+      this.executionResult = `${Array.from(result).join('\n')}`;
+    } else {
+      this.executionResult = 'keys方法只能在JsonObject上使用';
+    }
+  }
+
+  private executeValuesMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
+      const obj = jsonNode.jsonObject();
+      const result = obj.values();
+      this.executionResult = `${Array.from(result).map(v => this.formatResult(v)).join('\n')}`;
+    } else if (jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
+      const obj = jsonNode.jsonArray();
+      const result = obj.values();
+      this.executionResult = `${Array.from(result).map(v => this.formatResult(v)).join('\n')}`;
+    } else {
+      this.executionResult = 'values方法只能在JsonObject和JsonArray上使用';
+    }
+  }
+
+  private executeEntriesMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_OBJECT) {
+      const obj = jsonNode.jsonObject();
+      const result = Array.from(obj.entries());
+      this.executionResult = result.map((entry) => `${entry[0]}: ${this.formatResult(entry[1])}`).join('\n');
+    } else if (jsonNode.jsonType() === JsonNodeType.JSON_ARRAY) {
+      const arr = jsonNode.jsonArray();
+      const result = Array.from(arr.entries());
+      this.executionResult = result.map((entry) => `${entry[0]}: ${this.formatResult(entry[1])}`).join('\n');
+    } else {
+      this.executionResult = 'entries方法只能在JsonObject和JsonArray上使用';
+    }
+  }
+
+  private executeBooleanMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
+      const primitive = jsonNode.jsonPrimitive();
+      const result = primitive.booleanOrThrow();
+      this.executionResult = `${result}`;
+    } else {
+      this.executionResult = 'boolean方法只能在布尔类型的JsonPrimitive上使用';
+    }
+  }
+
+  private executeNumberMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
+      const primitive = jsonNode.jsonPrimitive();
+      const result = primitive.numberOrThrow();
+      this.executionResult = `${result}`;
+    } else {
+      this.executionResult = 'number方法只能在数字类型的JsonPrimitive上使用';
+    }
+  }
+
+  private executeStringMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
+      const primitive = jsonNode.jsonPrimitive();
+      const result = primitive.stringOrThrow();
+      this.executionResult = `${result}`;
+    } else {
+      this.executionResult = 'string方法只能在字符串类型的JsonPrimitive上使用';
+    }
+  }
+
+  private executeBigintMethod(jsonNode: JsonNode): void {
+    if (jsonNode.jsonType() === JsonNodeType.JSON_PRIMITIVE) {
+      const primitive = jsonNode.jsonPrimitive();
+      const result = primitive.bigintOrThrow();
+      this.executionResult = `${result}`;
+    } else {
+      this.executionResult = 'bigint方法只能在字符串类型的JsonPrimitive上使用';
     }
   }
 

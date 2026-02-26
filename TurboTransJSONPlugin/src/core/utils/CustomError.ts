@@ -48,4 +48,5 @@ export enum ErrorCodes {
   UNION_EXPEDTED_THREE = 3065, // 当联合类型一部分undefined或者nul时，泛型长度为3，另一部分可以支持带泛型参数的自定义class
   REWRITE_IMPORT_FAIL = 3071, // 重写源文件import失败
   NOT_SENDABLE = 3072, // sendable类定义的属性费非sendable类型
+  ITSENEABLE_VIOLATION = 3073, // 违反 `ITSendable` 标记接口使用约束
 }

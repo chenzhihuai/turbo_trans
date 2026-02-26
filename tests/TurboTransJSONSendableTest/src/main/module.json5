@@ -1,0 +1,50 @@
+{
+  "module": {
+    "name": "TurboTransJSONSendableTest",
+    "type": "feature",
+    "description": "TurboTransJSON sendable test",
+    "mainElement": "MyAbility",
+    "deviceTypes": [
+      "default"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "MyAbility",
+        "srcEntry": "./ets/ability/MyAbility.ets",
+        "description": "ability",
+        "icon": "$media:layered_image",
+        "label": "$string:MyAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "ohos.want.action.home"
+            ]
+          }
+        ]
+      }
+    ],
+    "extensionAbilities": [
+      {
+        "name": "TurboTransJSONSendableTestBackupAbility",
+        "srcEntry": "./ets/turbotransjsonsendabletestbackupability/TurboTransJSONSendableTestBackupAbility.ets",
+        "type": "backup",
+        "exported": false,
+        "metadata": [
+          {
+            "name": "ohos.extension.backup",
+            "resource": "$profile:backup_config"
+          }
+        ]
+      }
+    ]
+  }
+}
