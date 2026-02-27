@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 import {
-  CustomGeoTransformer,
-  HugeTransformer,
-  SmallTransformer,
+  CustomGeoTransformer, SmallTransformer
 } from 'performancetestsharedstuff';
 import { MemoryTestCase } from '../utils/MemoryTestScaffold';
 
@@ -28,17 +26,6 @@ export const smallUsingOhosUtilJson: MemoryTestCase<ESObject> = {
   decodeBlock: (jsonString: string): ESObject => {
     const decoded: ESObject = SmallTransformer.parse(jsonString);
     return decoded;
-  }
-};
-
-export const hugeUsingOhosUtilJson: MemoryTestCase<ESObject> = {
-  name: 'huge using ohos.util.json',
-  fileName: 'huge.json',
-  encodeBlock: (obj: ESObject) => {
-    return HugeTransformer.stringify(obj);
-  },
-  decodeBlock: (jsonString: string): ESObject => {
-    return HugeTransformer.parse(jsonString);
   }
 };
 

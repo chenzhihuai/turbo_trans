@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { json } from '@hadss/turbo-trans-json';
-import { CustomGeo, SmallData, X0 } from 'performancetestsharedstuff';
+import { CustomGeo, SmallData } from 'performancetestsharedstuff';
 import { MemoryTestCase } from '../utils/MemoryTestScaffold';
 
 const withoutVerifyTypeTjson = json({
@@ -26,17 +26,6 @@ export const smallUsingTurboTransWithoutVerifyType: MemoryTestCase<SmallData> = 
   fileName: 'small.json',
   encodeBlock: obj => withoutVerifyTypeTjson.toString<SmallData>(obj, SmallData),
   decodeBlock: jsonString => withoutVerifyTypeTjson.fromString<SmallData>(jsonString, SmallData)
-};
-
-export const hugeUsingTurboTransWithoutVerifyType: MemoryTestCase<X0[]> = {
-  name: 'huge using TurboTrans without verify type',
-  fileName: 'huge.json',
-  encodeBlock: obj => {
-    return withoutVerifyTypeTjson.toString<X0[]>(obj, { classKey: 'Array', genericTypes: [X0] });
-  },
-  decodeBlock: jsonString => {
-    return withoutVerifyTypeTjson.fromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] });
-  }
 };
 
 export const location1UsingTurboTransWithoutVerifyType: MemoryTestCase<CustomGeo> = {

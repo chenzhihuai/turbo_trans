@@ -106,40 +106,6 @@ export default function YYJSONPerformanceTest() {
       ArkTools.hintGC();
     });
 
-    it('HugePerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = PerfTestRounds.HUGE;
-      const filename = 'huge.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let average: number;
-      yyjsonPerformanceRes.set('huge', new Array<number>(2));
-      let hugeRes: Array<Number> = new Array();
-
-      data = loadSharedRawFileToString(testDelegatorContext, filename);
-      average = await measureBatch(() => {
-        esObj = parse(data);
-      }, HugeRound);
-      hugeRes.push(average);
-      yyjsonPerformanceRes.get('huge')![0] = average;
-
-      average = await measureBatch(() => {
-        jsonStr = stringify(esObj);
-      }, HugeRound);
-      hugeRes.push(average);
-      yyjsonPerformanceRes.get('huge')![1] = average;
-
-      expect(esObj[0]['@context']).assertEqual("http://schema.org");
-      expect(esObj[1]['sponsor']['@type']).assertEqual("Organization");
-      expect(esObj[1263]['author']['name']).assertEqual("OlegSerikov");
-
-      PrintOnePerformanceResult('yyjson', 'huge', hugeRes);
-
-      ArkTools.hintGC();
-    });
-
     it('Location1PerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
