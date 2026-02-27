@@ -61,9 +61,10 @@ export default {
     turboTransProtobufPlugin({
       saveDir: 'src/generated/ArkTS', // 保存路径
       ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline'], // 忽略模块
-      sendable: false,// 是否开启sendable
-      debug:false,// 是否debug模式
-      scanDir: ['protofile', 'src/main'],//
+      sendable: false, // 是否开启sendable
+      debug:false, // 是否debug模式
+      scanDir: ['protofile', 'src/main'], // 扫描每个模块下的路径的proto文件
+      packageOption: {}, // 指定proto文件的package名称
     }),
   ]
 }
@@ -117,7 +118,7 @@ const arrayBuffer =optional_test_pb3.encode(obj);
 
 ```extendtypescript
 import { Ioptional_test_pb3, optional_test_pb3 } from '../../../generated/ArkTS/optional_test_pb3';
-let arrayBuffer:; // 从外部获取的二进制数据
+let arrayBuffer; // 从外部获取的二进制数据
 const obj: Ioptional_test_pb3 = optional_test_pb3.decode(arrayBuffer);
 ```
 
