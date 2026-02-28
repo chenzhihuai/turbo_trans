@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { Identifier, ImportDeclaration, SourceFile } from 'ts-morph';
+import { DefinitionInfo, Identifier, ImportDeclaration, SourceFile } from 'ts-morph';
 import { ImportManager } from './ImportManager';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { NamedImport } from '../../../Types';
@@ -36,38 +36,43 @@ export function registerSingleImportDeclaration(
     const defaultImport = importDeclaration.getDefaultImport();
     const originalDir = SerializationPathUtil.dirname(sourceFilePath);
     const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
-    if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
+    const absPath = importOriginAbs + '.ets';
+    if (SerializationPathUtil.exist(absPath)) {
         // 路径存在，使用模块化路径计算
-        registerModuleImports(importOriginAbs + '.ets', namedImports, defaultImport, importManager);
+        registerModuleImports(absPath, namedImports, importManager);
+        registerDefaultImports(absPath, defaultImport, importManager);
     } else {
         // 不存在该路径，说明可能为包名，暂时不动
-        registerPackageImports(specifier, namedImports, defaultImport, importManager);
+        registerPackageImports(specifier, namedImports, importManager);
+        registerDefaultImports(specifier, defaultImport, importManager);
     }
 }
 
 function registerModuleImports(
     absPath: string,
     namedImports: readonly NamedImport[],
-    defaultImport: Identifier | undefined,
     importManager: ImportManager
 ): void {
     namedImports.forEach((namedImport) => {
         importManager.registerCustomTypeImport(absPath, namedImport.name, namedImport.alias);
     });
-    if (defaultImport) {
-        importManager.registerDefaultImport(absPath, defaultImport.getText());
-    }
 }
 
 function registerPackageImports(
     specifier: string,
     namedImports: readonly NamedImport[],
-    defaultImport: Identifier | undefined,
     importManager: ImportManager
 ): void {
     namedImports.forEach((namedImport) => {
         importManager.registerCustomImport(specifier, namedImport.name, namedImport.alias);
     });
+}
+
+function registerDefaultImports(
+    specifier: string,
+    defaultImport: Identifier | undefined,
+    importManager: ImportManager
+): void {
     if (defaultImport) {
         importManager.registerDefaultImport(specifier, defaultImport.getText());
     }

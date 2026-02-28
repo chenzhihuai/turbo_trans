@@ -473,21 +473,51 @@ class LogResultSerialDecoratorsAnalyzer implements SerialDecoratorsAnalyzer {
   }
 
   analyzeClass(classDeclaration: ClassDeclaration): ClassDecorators {
-    const result = this.delegated.analyzeClass(classDeclaration);
-    Logger.debug(`分析类装饰器信息, 类: ${classDeclaration.getName()}, 途径: ${this.sourceTypeName}, 结果: ${result}`);
-    return result;
+    try {
+      const result = this.delegated.analyzeClass(classDeclaration);
+      Logger.debug(`分析类装饰器信息, 类: ${classDeclaration.getName()}, 途径: ${this.sourceTypeName}, 结果: ${result}`);
+      return result;
+    } catch (error) {
+      Logger.error(
+        `分析类装饰器信息失败, 
+        类: ${classDeclaration.getName()}, 
+        途径: ${this.sourceTypeName}, 
+        错误: ${this.optErrorMessage(error)}`,
+        error
+      );
+      throw error;
+    }
   }
 
   analyzeProperty(propertyDeclaration: PropertyDeclaration): PropertyDecorators {
-    const result = this.delegated.analyzeProperty(propertyDeclaration);
-    Logger.debug(
-      `分析属性装饰器信息,`,
-      `类: ${propertyDeclaration.getParent().getName()},`,
-      `属性: ${propertyDeclaration.getName()},`,
-      `途径: ${this.sourceTypeName},`,
-      `结果: ${result}`
-    );
-    return result;
+    try {
+      const result = this.delegated.analyzeProperty(propertyDeclaration);
+      Logger.debug(
+        `分析属性装饰器信息,`,
+        `类: ${propertyDeclaration.getParent().getName()},`,
+        `属性: ${propertyDeclaration.getName()},`,
+        `途径: ${this.sourceTypeName},`,
+        `结果: ${result}`
+      );
+      return result;
+    } catch (error) {
+      Logger.error(
+        `分析属性装饰器信息,`,
+        `类: ${propertyDeclaration.getParent().getName()},`,
+        `属性: ${propertyDeclaration.getName()},`,
+        `途径: ${this.sourceTypeName},`,
+        `错误: ${this.optErrorMessage(error)}`,
+        error
+      );
+      throw error;
+    }
+  }
+
+  private optErrorMessage(error: unknown): string {
+    if (error instanceof Error) {
+      return error.message;
+    }
+    return error?.toString() ?? '错误信息为空';
   }
 }
 
@@ -593,8 +623,8 @@ function checkTransientConflicts(
   if (conflictingDecorators.length > 0) {
     throw new CustomError(
       `属性 '${propName}' 的注解冲突：@Transient 与 ${conflictingDecorators.join(', ')} 不能同时使用。\n` +
-      `@Transient 表示跳过序列化，与其他序列化配置注解互斥。\n` +
-      `请移除 @Transient 或移除其他序列化注解。`,
+        `@Transient 表示跳过序列化，与其他序列化配置注解互斥。\n` +
+        `请移除 @Transient 或移除其他序列化注解。`,
       ErrorCodes.ANNOTATION_CONFLICT
     );
   }
@@ -604,8 +634,8 @@ function checkPlainValueConflicts(propName: string, isPlainValue: boolean, hasWi
   if (isPlainValue && hasWith) {
     throw new CustomError(
       `属性 '${propName}' 的注解冲突：@PlainValue 与 @Serializable(with:) 不能同时使用。\n` +
-      `@PlainValue 跳过类型转换直接使用原始值，与自定义序列化器冲突。\n` +
-      `请移除 @PlainValue 或移除自定义序列化器。`,
+        `@PlainValue 跳过类型转换直接使用原始值，与自定义序列化器冲突。\n` +
+        `请移除 @PlainValue 或移除自定义序列化器。`,
       ErrorCodes.ANNOTATION_CONFLICT
     );
   }

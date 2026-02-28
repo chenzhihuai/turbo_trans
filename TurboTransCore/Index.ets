@@ -23,7 +23,7 @@ export { SerialName, SerialNameOptions } from './src/main/ets/annotation/SerialN
 
 export { Transient } from './src/main/ets/annotation/Transient';
 
-export { ITSendable } from './src/main/ets/interface/ITSEndable';
+export { ITSendable } from './src/main/ets/interface/ITSendable';
 
 export { SerializationConfig, ClassConfig, PropertyConfig } from './src/main/ets/interface/SerializationConfig';
 
