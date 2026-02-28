@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { SerializerEntry } from './SerializerEntry';
-import type { ITSendable } from './ITSEndable';
+import type { ITSendable } from './ITSendable';
 import type { Serializable, SerializableOptions } from '../annotation/Serializable';
 import type { SerialName, SerialNameOptions } from '../annotation/SerialName';
 import type { Required } from '../annotation/Required';

@@ -47,6 +47,28 @@ import type { PropertyConfig } from './SerializationConfig';
  *     because `keyof T` excludes non-public properties by design.
  *     - Example: For a private property `private prop: SomeType`, configuration can be written as:
  *       `['prop', { /* Some config parameters *\/ }] as [ESObject, PropertyConfig]`
+ *
+ * @example
+ *
+ * ```typescript
+ * import { ITSendable, PropertyConfig, SerializationConfig } from '@hadss/turbo-trans-core';
+ *
+ * // 1. Define a Sendable class and implement ITSendable
+ * @Sendable
+ * export class User implements ITSendable {
+ *   public name: string = '';
+ *   private age: number = 0; // Non-public property
+ * }
+ *
+ * // 2. Define the configuration object (including type assertion for non-public properties)
+ * const UserSerializationConfig: SerializationConfig<User> = {
+ *   properties: [
+ *     ['name', { serialName: 'user_name' }],
+ *     ['age', { serialName: 'user_age' }] as [ESObject, PropertyConfig]
+ *   ]
+ * };
+ * ```
+ *
  * @see { SerializationConfig }
  * @see { PropertyConfig }
  */
