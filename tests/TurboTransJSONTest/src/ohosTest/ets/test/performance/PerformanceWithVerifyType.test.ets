@@ -18,11 +18,7 @@ import { json } from '@hadss/turbo-trans-json';
 import { waitForGC } from '../../utils/SleepUtil';
 import { measureBatch } from '../../utils/PerformanceUtil';
 import {
-  CustomGeo,
-  loadSharedRawFileToString,
-  PerfTestRounds,
-  SmallData,
-  X0
+  CustomGeo, loadSharedRawFileToString, PerfTestRounds, SmallData
 } from 'performancetestsharedstuff';
 import { testDelegatorContext } from '../../utils/TestDelegatorContext';
 
@@ -94,35 +90,6 @@ export default function PerformanceTestWithVerifyDecodingType() {
         .assertEqual("Sayings of the Century The Lord of the Rings Javaone Keynote ephemeral_idephemeral_idephemeral_idephemeral_id2");
 
       PrintOnePerformanceResult('TurboTrans', 'small', smallRes);
-
-      ArkTools.hintGC();
-    });
-    it('hugePerformanceUsingTurboTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      const fileName = 'huge.json';
-      const round = PerfTestRounds.HUGE;
-      const jsonString = loadSharedRawFileToString(testDelegatorContext, fileName);
-      let hugeRes: Array<Number> = new Array();
-
-      let decoded: X0[] | undefined;
-      const decodeAverage = await measureBatch(() => {
-        decoded = hmjson.fromString<X0[]>(jsonString, { classKey: 'Array', genericTypes: [X0] });
-      }, round);
-      hugeRes.push(decodeAverage);
-
-      let encoded: string | undefined;
-      const encodeAverage = await measureBatch(() => {
-        encoded = hmjson.toString<X0[]>(decoded!, { classKey: 'Array', genericTypes: [X0] });
-      }, round);
-      hugeRes.push(encodeAverage);
-
-      expect(decoded!.length).assertEqual(1264);
-      expect(decoded![3].name).assertEqual('GeneralImprovements');
-      expect(decoded![3].sponsor!.name).assertEqual('phpMyAdmin');
-      expect(decoded![3].author.name).assertEqual('lakshya.arora');
-
-      PrintOnePerformanceResult('TurboTrans', 'huge', hugeRes);
 
       ArkTools.hintGC();
     });

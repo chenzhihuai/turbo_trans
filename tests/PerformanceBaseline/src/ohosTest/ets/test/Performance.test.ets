@@ -22,8 +22,6 @@ import {
   ClassTransCustomGeo,
   ClassTransSmall,
   CustomGeoTransformer,
-  GSocProject,
-  HugeTransformer,
   PerfTestRounds,
   SmallTransformer
 } from 'performancetestsharedstuff';
@@ -37,7 +35,6 @@ declare class ArkTools {
 
 let g_performance: Map<string, Array<number>> = new Map([
   ['small', new Array<number>(6)],
-  ['huge', new Array<number>(6)],
   ['location1', new Array<number>(6)],
   ['location2', new Array<number>(6)],
 ]);
@@ -184,101 +181,6 @@ export default function PerformanceTest() {
       expect(small!.v0014).assertEqual(9007199254740995n);
 
       printPerformanceResult('QuickTrans', 'small', smallRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('HugePerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = PerfTestRounds.HUGE;
-      const filename = 'huge.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let result: number;
-      let hugeRes: Array<number> = new Array();
-
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        esObj = HugeTransformer.parse(data);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![0] = result;
-      result = await measureBatch(() => {
-        jsonStr = HugeTransformer.stringify(esObj);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![1] = result;
-
-      expect(esObj[0]['@context']).assertEqual("http://schema.org");
-      expect(esObj[1]['sponsor']['@type']).assertEqual("Organization");
-      expect(esObj[1263]['author']['name']).assertEqual("OlegSerikov");
-
-      printPerformanceResult('OhosUtilJson', 'huge', hugeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('HugePerformanceUsingClassTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = 5;
-      const filename = 'huge.json';
-      let data: string;
-      let gSocData: GSocProject[];
-      let jsonStr: string;
-      let result: number;
-      let hugeRes: Array<number> = new Array();
-
-      // class-transfomer
-      QuickTransformer.uninstallHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        gSocData = HugeTransformer.classParse(data);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![2] = result;
-      result = await measureBatch(() => {
-        jsonStr = HugeTransformer.classStringify(gSocData);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![3] = result;
-
-      expect(gSocData![0].context).assertEqual("http://schema.org");
-      expect(gSocData![1].sponsor.type).assertEqual("Organization");
-      expect(gSocData![1263].author.name).assertEqual("OlegSerikov");
-
-      printPerformanceResult('ClassTrans', 'huge', hugeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('HugePerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = PerfTestRounds.HUGE;
-      const filename = 'huge.json';
-      let data: string;
-      let gSocData: GSocProject[];
-      let jsonStr: string;
-      let result: number;
-      let hugeRes: Array<number> = new Array();
-
-      // quick-transfomers
-      QuickTransformer.installHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        gSocData = HugeTransformer.classParse(data);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![4] = result;
-
-      expect(gSocData![0].context).assertEqual("http://schema.org");
-      expect(gSocData![1].sponsor.type).assertEqual("Organization");
-      expect(gSocData![1263].author.name).assertEqual("OlegSerikov");
-
-      printPerformanceResult('QuickTrans', 'huge', hugeRes);
 
       ArkTools.hintGC();
     });

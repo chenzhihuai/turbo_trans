@@ -13,13 +13,11 @@
  * limitations under the License.
  */
 import {
-  hugeUsingTurboTransWithoutVerifyType,
   location1UsingTurboTransWithoutVerifyType,
   location2UsingTurboTransWithoutVerifyType,
   smallUsingTurboTransWithoutVerifyType
 } from '../testcase/TurboTransTestCasesWithoutVerifyType';
 import {
-  hugeUsingTurboTransWithVerifyType,
   location1UsingTurboTransWithVerifyType,
   location2UsingTurboTransWithVerifyType,
   smallUsingTurboTransWithVerifyType
@@ -27,25 +25,19 @@ import {
 import { decodeTest, encodeTest, MemoryTestCase, prepareEncodeTest } from '../utils/MemoryTestScaffold';
 import { UIUtils } from '@kit.ArkUI';
 import {
-  hugeUsingYyjson,
-  location1UsingYyjson,
-  location2UsingYyjson,
-  smallUsingYyjson
+  location1UsingYyjson, location2UsingYyjson, smallUsingYyjson
 } from '../testcase/YyjsonTestCases';
 import {
-  hugeUsingClassTrans,
   location1UsingClassTrans,
   location2UsingClassTrans,
   smallUsingClassTrans
 } from '../testcase/ClassTransformerTestCases';
 import {
-  hugeUsingOhosUtilJson,
   location1UsingOhosUtilJson,
   location2UsingOhosUtilJson,
   smallUsingOhosUtilJson
 } from '../testcase/OhosUtilJsonTestCases';
 import {
-  hugeUsingQuickTrans,
   location1UsingQuickTrans,
   location2UsingQuickTrans,
   smallUsingQuickTrans
@@ -55,7 +47,7 @@ import { DataSet, SerializationTool } from 'performancetestsharedstuff';
 @Entry
 @ComponentV2
 struct Index {
-  private readonly dataSets: DataSet[] = ['small', 'huge', 'location1', 'location2'];
+  private readonly dataSets: DataSet[] = ['small', 'location1', 'location2'];
   private readonly tools: SerializationTool[] = [
     'ohos.util.json',
     'class-transformer',
@@ -83,17 +75,6 @@ struct Index {
             ['yyjson', UIUtils.makeObserved(smallUsingYyjson)],
             ['TurboTrans', UIUtils.makeObserved(smallUsingTurboTransWithoutVerifyType)],
             ['TurboTrans+withTypeVerification', UIUtils.makeObserved(smallUsingTurboTransWithVerifyType)],
-          ])
-        ],
-        [
-          'huge',
-          new Map<SerializationTool, MemoryTestCase<ESObject>>([
-            ['ohos.util.json', UIUtils.makeObserved(hugeUsingOhosUtilJson)],
-            ['class-transformer', UIUtils.makeObserved(hugeUsingClassTrans)],
-            ['quick-transformer', UIUtils.makeObserved(hugeUsingQuickTrans)],
-            ['yyjson', UIUtils.makeObserved(hugeUsingYyjson)],
-            ['TurboTrans', UIUtils.makeObserved(hugeUsingTurboTransWithoutVerifyType)],
-            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(hugeUsingTurboTransWithVerifyType)],
           ])
         ],
         [

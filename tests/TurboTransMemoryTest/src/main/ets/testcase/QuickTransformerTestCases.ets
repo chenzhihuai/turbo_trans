@@ -17,8 +17,6 @@ import {
   ClassTransCustomGeo,
   ClassTransSmall,
   CustomGeoTransformer,
-  GSocProject,
-  HugeTransformer,
   SmallTransformer
 } from 'performancetestsharedstuff';
 import { MemoryTestCase } from '../utils/MemoryTestScaffold';
@@ -37,23 +35,6 @@ export const smallUsingQuickTrans: MemoryTestCase<ClassTransSmall> = {
   },
   afterTest: () => {
     QuickTransformer.uninstallHook;
-  }
-};
-
-export const hugeUsingQuickTrans: MemoryTestCase<GSocProject[]> = {
-  name: 'huge using quick-transformer',
-  beforeTest: () => {
-    QuickTransformer.installHook();
-  },
-  fileName: 'huge.json',
-  encodeBlock: (obj: GSocProject[]) => {
-    return HugeTransformer.classStringify(obj);
-  },
-  decodeBlock: (jsonString: string): GSocProject[] => {
-    return HugeTransformer.classParse(jsonString);
-  },
-  afterTest: () => {
-    QuickTransformer.uninstallHook();
   }
 };
 

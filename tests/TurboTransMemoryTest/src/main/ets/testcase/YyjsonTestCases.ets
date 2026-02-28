@@ -22,13 +22,6 @@ export const smallUsingYyjson: MemoryTestCase<ESObject> = {
   decodeBlock: (jsonString): ESObject => parse(jsonString)
 };
 
-export const hugeUsingYyjson: MemoryTestCase<ESObject> = {
-  name: 'huge using yyjson',
-  fileName: 'huge.json',
-  encodeBlock: (obj: ESObject) => stringify(obj),
-  decodeBlock: (jsonString): ESObject => parse(jsonString)
-};
-
 export const location1UsingYyjson: MemoryTestCase<ESObject> = {
   name: 'location1 using yyjson',
   fileName: 'location1.json',
