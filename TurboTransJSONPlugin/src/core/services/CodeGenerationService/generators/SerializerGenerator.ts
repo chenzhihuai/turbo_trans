@@ -105,7 +105,7 @@ export class SerializerGenerator {
         }
         // 容错机制：排除 UNKNOWN 类型（双保险，理论上分析阶段已强制要求有 @Transient）
         if (prop.type.kind === PropertyKind.UNKNOWN) {
-          Logger.warn(`属性 ${prop.name} 类型为 UNKNOWN，已自动跳过序列化生成`);
+          Logger.warn(`Property ${prop.name} is UNKNOWN type, skipped generation.`);
           return false;
         }
         return true;
@@ -230,7 +230,11 @@ export class SerializerGenerator {
     if (analysis.decorators?.serializable?.with) {
       return;
     }
-    Logger.debug('SerializerGenerator', 'registerSerializerEntryImports', `注册导入: ${analysis.className}`);
+    Logger.debug(
+      'SerializerGenerator',
+      'registerSerializerEntryImports',
+      `Registered import statements for ${analysis.className}.`
+    );
     this.registerSerializerEntryImportsForTypeItSelf(analysis);
     this.registerSerializerEntryImportsForProperties(analysis);
   }
@@ -513,14 +517,19 @@ export class SerializerGenerator {
     const normalizedPath = CrossModuleRules.normalizePath(sourceFilePath);
     const relativePath = CrossModuleRules.calcRelativePath(normalizedPath);
     if (!relativePath) {
-      Logger.warn(`Cannot find 'src/main/' or 'src/generated/' in path: ${sourceFilePath}, normalized: ${normalizedPath}`);
+      Logger.warn(
+        `Cannot find 'src/main/' or 'src/generated/' in path: ${sourceFilePath}, normalized: ${normalizedPath}`
+      );
       return `${moduleName}/src/generated/${dependency.typeName}`;
     }
 
     // 移除扩展名
     const pathWithoutExtension = SerializationPathUtil.removeFileExtension(relativePath);
 
-    Logger.debug(`[buildCrossModuleSerializerPath] relativePath: ${relativePath}, result: ${moduleName}/src/generated/${pathWithoutExtension}`);
+    Logger.debug(
+      `[buildCrossModuleSerializerPath] relativePath: ${relativePath},
+      result: ${moduleName}/src/generated/${pathWithoutExtension}`
+    );
 
     return `${moduleName}/src/generated/${pathWithoutExtension}`;
   }

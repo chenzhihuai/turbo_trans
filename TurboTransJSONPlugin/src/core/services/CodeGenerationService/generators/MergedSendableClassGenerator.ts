@@ -46,7 +46,7 @@ export class MergedSendableClassGenerator {
     this.generateToOriginMethod(classDecl, classAnalysis);
     AddMethodHelper.addToJsonMethod(classDecl, classAnalysis);
 
-    Logger.debug(`成功生成合并版Sendable类: ${classAnalysis.className}`);
+    Logger.debug(`Successfully generated merged Sendable class for ${classAnalysis.className}.`);
   }
 
   private removeTurboTransDecorators(classDecl: ClassDeclaration): void {
@@ -56,7 +56,7 @@ export class MergedSendableClassGenerator {
       const decoratorName = decorator.getName();
       if (MergedSendableClassGenerator.TURBO_TRANS_DECORATORS.has(decoratorName)) {
         decorator.remove();
-        Logger.debug(`移除类 ${classDecl.getName()} 的装饰器: @${decoratorName}`);
+        Logger.debug(`Removed decorator @${decoratorName} from class ${classDecl.getName()}.`);
       }
     });
 
@@ -68,7 +68,7 @@ export class MergedSendableClassGenerator {
         const decoratorName = decorator.getName();
         if (MergedSendableClassGenerator.TURBO_TRANS_DECORATORS.has(decoratorName)) {
           decorator.remove();
-          Logger.debug(`移除属性 ${property.getName()} 的装饰器: @${decoratorName}`);
+          Logger.debug(`Removed decorator @${decoratorName} from property ${property.getName()}.`);
         }
       });
     });
@@ -82,7 +82,7 @@ export class MergedSendableClassGenerator {
     // 检查是否已经实现了接口
     const existingImplements = classDecl.getImplements().map(impl => impl.getText());
     if (existingImplements.some(impl => impl.includes('ITSerializable'))) {
-      Logger.warn(`类 ${classDecl.getName()} 已经实现了ITSerializable接口, 跳过接口添加`);
+      Logger.warn(`Class ${classDecl.getName()} already implemented ITSerializable, skipped generation.`);
       return;
     }
 
@@ -97,7 +97,7 @@ export class MergedSendableClassGenerator {
   private generateConvertToSendableMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDecl.getMethod('toSendable')) {
-      Logger.warn(`类 ${classAnalysis.className} 已存在toSendable方法，跳过生成`);
+      Logger.warn(`Class ${classAnalysis.className} already has toSendable method, skipped generation.`);
       return;
     }
 
@@ -113,13 +113,13 @@ export class MergedSendableClassGenerator {
       statements: ['return this;'] // 直接返回自身
     });
 
-    Logger.debug(`为合并版Sendable类 ${classAnalysis.className} 生成toSendable方法（返回自身）`);
+    Logger.debug(`Generated toSendable method (returns self) for merged Sendable class ${classAnalysis.className}.`);
   }
 
   private generateToOriginMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDecl.getMethod('toOrigin')) {
-      Logger.warn(`类 ${classAnalysis.className} 已存在toOrigin方法，跳过生成`);
+      Logger.warn(`Class ${classAnalysis.className} already has toOrigin method, skipped generation.`);
       return;
     }
 
@@ -135,7 +135,7 @@ export class MergedSendableClassGenerator {
       statements: ['return this;'] // 直接返回自身
     });
 
-    Logger.debug(`为合并版Sendable类 ${classAnalysis.className} 生成toOrigin方法（返回自身）`);
+    Logger.debug(`Generated toOrigin method (returns self) for merged Sendable class ${classAnalysis.className}.`);
   }
 
 }

@@ -25,7 +25,7 @@ import { Logger } from '../../../../logger/Logger';
 export function addToJsonMethod(classDeclaration: ClassDeclaration, classAnalysis: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDeclaration.getMethod('toJson')) {
-        Logger.warn(`类 ${classAnalysis.className} 已存在toJson方法，跳过生成`);
+        Logger.warn(`Class ${classAnalysis.className} already has toJson method, skipped generation.`);
         return;
     }
     const methodBody = 'return TJSON.toString(this, typeKey)';
