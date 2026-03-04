@@ -233,6 +233,37 @@ napi_value JsonNode::DecodeFromArrayBufferAsync(napi_env env, napi_callback_info
     return promise;
 }
 
+yyjson_val *JsonNode::GetDataByType(JsonNode *obj, char *data, JsonDataType dataType)
+{
+    if ((obj == nullptr) || (data == nullptr)) {
+        return nullptr;
+    }
+    yyjson_val *res = nullptr;
+    if (dataType == JSON_DATA_TYPE_POINTER_OBJECT) {
+        res = yyjson_ptr_get(obj->root_, data);
+        if (res == nullptr) {
+            OH_LOG_WARN(LOG_APP, "Get data object, yyjson ptr get failed.");
+            return nullptr;
+        }
+    } else if (dataType == JSON_DATA_TYPE_BASIC_OBJECT) {
+        res = yyjson_obj_get(obj->root_, data);
+        if (!yyjson_is_obj(res)) {
+            OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not object.");
+            return nullptr;
+        }
+    } else if (dataType == JSON_DATA_TYPE_ARR_OBJECT) {
+        res = yyjson_obj_get(obj->root_, data);
+        if (!yyjson_is_arr(res)) {
+            OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not array.");
+            return nullptr;
+        }
+    } else {
+        OH_LOG_WARN(LOG_APP, "Get data object, data type(%{public}d) unknown.", dataType);
+        return nullptr;
+    }
+    return res;
+}
+
 napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDataType dataType)
 {
     napi_value jsThis;
@@ -243,14 +274,12 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
         OH_LOG_WARN(LOG_APP, "Get data object, para is null.");
         return nullptr;
     }
-
     size_t path_len = 0;
     napi_status status = napi_get_value_string_utf8(env, args[0], nullptr, 0, &path_len);
     if (status != napi_ok) {
         OH_LOG_WARN(LOG_APP, "Get data object, get pointer data len failed(%{public}d).", status);
         return nullptr;
     }
-
     OH_LOG_DEBUG(LOG_APP, "Get data object path_len：%{public}zu", path_len);
     char *data = new char[path_len + 1]();
     if (data == nullptr) {
@@ -266,39 +295,17 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
             break;
         }
         OH_LOG_DEBUG(LOG_APP, "Get data object key：%{public}s", data);
-
         JsonNode *obj = nullptr;
         status = napi_unwrap_sendable(env, jsThis, (void **)&obj);
         if ((status != napi_ok) || (obj == nullptr) || (obj->root_ == nullptr)) {
             OH_LOG_WARN(LOG_APP, "Get data object, napi unwrap failed(%{public}d)", status);
             break;
         }
-        yyjson_val *res = nullptr;
-        if (dataType == JSON_DATA_TYPE_POINTER_OBJECT) {
-            res = yyjson_ptr_get(obj->root_, data);
-            if (res == nullptr) {
-                OH_LOG_WARN(LOG_APP, "Get data object, yyjson ptr get failed.");
-                break;
-            }
-        } else if (dataType == JSON_DATA_TYPE_BASIC_OBJECT) {
-            res = yyjson_obj_get(obj->root_, data);
-            if (!yyjson_is_obj(res)) {
-                OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not object.");
-                break;
-            }
-        } else if (dataType == JSON_DATA_TYPE_ARR_OBJECT) {
-            res = yyjson_obj_get(obj->root_, data);
-            if (!yyjson_is_arr(res)) {
-                OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not array.");
-                break;
-            }
-        } else {
-            OH_LOG_WARN(LOG_APP, "Get data object, data type(%{public}d) unknown.", dataType);
+        yyjson_val *res = GetDataByType(obj, data, dataType);
+        if (res == nullptr) {
             break;
         }
-
         result = CreateNapiValueByJsonValue(env, res);
-
         OH_LOG_DEBUG(LOG_APP, "Get data object end");
     } while (0);
 
@@ -449,7 +456,7 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
         if (objValue == nullptr) {
             OH_LOG_WARN(LOG_APP, "Get data, get obj data failed.");
             break;
-        }    
+        }
         result = CreateNapiData(env, objValue, dataType);
     } while (0);
     delete[] keyData;
