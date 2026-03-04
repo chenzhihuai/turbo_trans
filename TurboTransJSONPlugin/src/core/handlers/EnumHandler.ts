@@ -74,25 +74,14 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
     if (!structure.enumDetails) {
       throw new CustomError('EnumHandler: missing enumDetails in structure', ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
     }
-
+    const defaultInstantiation = this.generateInstantiation(structure);
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
+    }
+    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
     const enumName = structure.sourceText;
     const valueType = structure.enumDetails.valueType;
-    const defaultInstantiation = this.generateInstantiation(structure);
-    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
-
-    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
-    if (!withParam && structure.isOptional) {
-      return {
-        name: 'OptionalSerializer',
-        typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
-        instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
-        encodeMethod: 'encodeSerializableElement',
-        decodeMethod: `deserialize`,
-        decoderType: `${structure.sourceText} | undefined`,
-        needsTypeAssertion: false
-      };
-    }
-
     return {
       name: 'EnumSerializer',
       typeDeclaration: this.applyTypeDeclaration(defaultTypeDeclaration, structure, withParam),

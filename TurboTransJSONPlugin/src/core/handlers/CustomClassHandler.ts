@@ -142,22 +142,12 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
   // ==================== 阶段3: 序列化器配置 ====================
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
-    const serializerName = `${structure.sourceText}Serializer`;
     const defaultInstantiation = this.generateInstantiation(structure);
-
-    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
-    if (!withParam && structure.isOptional) {
-      return {
-        name: 'OptionalSerializer',
-        typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
-        instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
-        encodeMethod: 'encodeSerializableElement',
-        decodeMethod: 'deserialize',
-        decoderType: `${structure.sourceText} | undefined`,
-        needsTypeAssertion: false
-      };
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
     }
-
+    const serializerName = `${structure.sourceText}Serializer`;
     return {
       name: serializerName,
       typeDeclaration: this.generateTypeDeclaration(structure, withParam),

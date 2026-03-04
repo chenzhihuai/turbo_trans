@@ -49,11 +49,18 @@ public:
     static void Destructor(napi_env env, void *nativeObject, void *finalize_hint);
     static napi_value Init(napi_env env, napi_value exports);
 
+public:
+    yyjson_doc *doc_;
+    yyjson_val *root_;
+    char *array_buffer_data_;
+    size_t array_buffer_length_;
+
 private:
     explicit JsonNode();
     ~JsonNode();
 
     static napi_value GetData(napi_env env, napi_callback_info info, JsonDataType dataType);
+    static yyjson_val *GetDataByType(JsonNode *obj, char *data, JsonDataType dataType);
     static napi_value GetDataObject(napi_env env, napi_callback_info info, JsonDataType dataType);
 
     static void InitObjJsonValue(napi_env env, napi_value *args, JsonNode *obj);
@@ -86,12 +93,6 @@ private:
     static yyjson_val *GetValueByKey(napi_env env, napi_callback_info info);
     static napi_value CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue);
     static napi_value CreateNapiData(napi_env env, yyjson_val *objValue, JsonDataType dataType);
-    
-public:
-    yyjson_doc *doc_;
-    yyjson_val *root_;
-    char *array_buffer_data_;
-    size_t array_buffer_length_;
 };
 
 #endif // HMSERIALIZATION_MASTER_JSON_NODE_H

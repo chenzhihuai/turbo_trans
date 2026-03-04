@@ -22,6 +22,7 @@ import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
 import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 import * as ImportHelper from '../shared/ImportHelper';
+import * as AddMethodHelper from './shared/AddMethodHelper';
 
 export class OriginalClassGenerator {
   private readonly importManager: ImportManager;
@@ -55,7 +56,7 @@ export class OriginalClassGenerator {
         this.addITSerializableInterface(targetClass);
         this.addStaticSerialName(targetClass, result);
         this.generateConvertToSendableMethod(targetClass, result);
-        this.generateToJsonMethod(targetClass, result);
+        AddMethodHelper.addToJsonMethod(targetClass, result);
       }
     }
 
@@ -89,7 +90,7 @@ export class OriginalClassGenerator {
       throw new CustomError(`Source file content is empty for ${originalFilePath}`, ErrorCodes.INVALID_FILE_CONTENT);
     }
 
-    Logger.debug(`成功拷贝 ${originalFilePath} 文件内容并替换import语句`);
+    Logger.debug(`Copied content of ${originalFilePath} and replaced import statements successfully.`);
     return contentWithoutImports;
   }
 
@@ -97,13 +98,13 @@ export class OriginalClassGenerator {
     // 检查是否已经实现了接口
     const existingImplements = classDecl.getImplements().map((impl) => impl.getText());
     if (existingImplements.some((impl) => impl.includes('ITSerializable'))) {
-      Logger.warn(`类 ${classDecl.getName()} 已经实现了ITSerializable接口, 跳过接口添加`);
+      Logger.warn(`Class ${classDecl.getName()} aleady implemented ITSerializable, skipped generation.`);
       return;
     }
 
     // 添加接口实现
     classDecl.addImplements('ITSerializable');
-    Logger.debug(`为类 ${classDecl.getName()} 添加ITSerializable接口实现`);
+    Logger.debug(`Generated ITSerializable implementation to class ${classDecl.getName()}.`);
   }
 
   private addStaticSerialName(classDecl: ClassDeclaration, result: ClassAnalysis): void {
@@ -115,13 +116,13 @@ export class OriginalClassGenerator {
       isStatic: true,
       isReadonly: true,
     });
-    Logger.debug(`为类 ${classDecl.getName()} 添加静态属性 serialName`);
+    Logger.debug(`Generated static property SERIAL_NAME to class ${classDecl.getName()}.`);
   }
 
   private generateConvertToSendableMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDecl.getMethod('toSendable')) {
-      Logger.warn(`类 ${result.className} 已存在toSendable方法，跳过生成`);
+      Logger.warn(`Class ${result.className} aleady has toSendable method, skipped generation.`);
       return;
     }
 
@@ -146,27 +147,6 @@ export class OriginalClassGenerator {
     classDecl.addMethod({
       name: 'toSendable',
       returnType: returnType,
-      statements: [methodBody]
-    });
-  }
-
-  private generateToJsonMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
-    // 检查是否已存在该方法
-    if (classDecl.getMethod('toJson')) {
-      Logger.warn(`类 ${result.className} 已存在toJson方法，跳过生成`);
-      return;
-    }
-
-    const methodBody = 'return TJSON.toString(this, typeKey)';
-
-    classDecl.addMethod({
-      name: 'toJson',
-      returnType: 'string',
-      parameters: [{
-        name: 'typeKey',
-        type: 'TypeKey',
-        hasQuestionToken: true
-      }],
       statements: [methodBody]
     });
   }

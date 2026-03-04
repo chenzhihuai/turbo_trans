@@ -27,7 +27,37 @@ export abstract class BaseTypeHandler implements ITypeHandler {
 
   abstract parse(typeNode: TypeNode, context: TypeContext): TypeStructure;
 
+  protected parsePlainTextTypeStructure(typeNode: TypeNode, kind: PropertyKind): TypeStructure {
+    return {
+      kind: kind,
+      depth: 0,
+      sourceText: typeNode.getText(),
+      args: [],
+      dependencies: []
+    };
+  }
+
   abstract getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata;
+
+  protected getOptionalSerializerMetadata(
+    structure: TypeStructure,
+    withParam: string | undefined,
+    defaultInstantiation: string
+  ): SerializerMetadata | undefined {
+    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
+    if (withParam || !structure.isOptional) {
+      return undefined;
+    }
+    return {
+      name: 'OptionalSerializer',
+      typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
+      instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
+      encodeMethod: 'encodeSerializableElement',
+      decodeMethod: 'deserialize',
+      decoderType: `${structure.sourceText} | undefined`,
+      needsTypeAssertion: false
+    };
+  }
 
   abstract generateInstantiation(structure: TypeStructure): string;
 

@@ -40,6 +40,7 @@ import { TypeHandlerRegistry } from '../../../handlers';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import * as StandaloneSerialNameRule from '../shared/StandaloneSerialNameRule';
 import * as SerialNameConstantNameRule from '../shared/SerialNameConstantNameRule';
+import * as CrossModuleRules from '../shared/CrossModuleRules';
 
 export class SerializerGenerator {
   private readonly importManager: ImportManager;
@@ -104,7 +105,7 @@ export class SerializerGenerator {
         }
         // 容错机制：排除 UNKNOWN 类型（双保险，理论上分析阶段已强制要求有 @Transient）
         if (prop.type.kind === PropertyKind.UNKNOWN) {
-          Logger.warn(`属性 ${prop.name} 类型为 UNKNOWN，已自动跳过序列化生成`);
+          Logger.warn(`Property ${prop.name} is UNKNOWN type, skipped generation.`);
           return false;
         }
         return true;
@@ -229,7 +230,11 @@ export class SerializerGenerator {
     if (analysis.decorators?.serializable?.with) {
       return;
     }
-    Logger.debug('SerializerGenerator', 'registerSerializerEntryImports', `注册导入: ${analysis.className}`);
+    Logger.debug(
+      'SerializerGenerator',
+      'registerSerializerEntryImports',
+      `Registered import statements for ${analysis.className}.`
+    );
     this.registerSerializerEntryImportsForTypeItSelf(analysis);
     this.registerSerializerEntryImportsForProperties(analysis);
   }
@@ -509,33 +514,22 @@ export class SerializerGenerator {
 
     Logger.debug(`[buildCrossModuleSerializerPath] moduleName: ${moduleName}, sourceFilePath: ${sourceFilePath}`);
 
-    // 统一路径分隔符为正斜杠
-    const normalizedPath = sourceFilePath.replace(/\\/g, '/');
-
-    // 尝试从 src/main/ 或 src/generated/ 中提取相对路径
-    // 第一次编译时 ArkAnalyzer 找到 src/main/，后续编译可能找到 src/generated/
-    let relativePath = '';
-
-    const srcMainIndex = normalizedPath.indexOf('src/main/');
-    if (srcMainIndex !== -1) {
-      relativePath = normalizedPath.substring(srcMainIndex + 'src/main/'.length);
-    } else {
-      // 可能是从 generated 目录找到的（后续编译场景）
-      const srcGeneratedIndex = normalizedPath.indexOf('src/generated/');
-      if (srcGeneratedIndex !== -1) {
-        relativePath = normalizedPath.substring(srcGeneratedIndex + 'src/generated/'.length);
-      }
-    }
-
+    const normalizedPath = CrossModuleRules.normalizePath(sourceFilePath);
+    const relativePath = CrossModuleRules.calcRelativePath(normalizedPath);
     if (!relativePath) {
-      Logger.warn(`Cannot find 'src/main/' or 'src/generated/' in path: ${sourceFilePath}, normalized: ${normalizedPath}`);
+      Logger.warn(
+        `Cannot find 'src/main/' or 'src/generated/' in path: ${sourceFilePath}, normalized: ${normalizedPath}`
+      );
       return `${moduleName}/src/generated/${dependency.typeName}`;
     }
 
     // 移除扩展名
     const pathWithoutExtension = SerializationPathUtil.removeFileExtension(relativePath);
 
-    Logger.debug(`[buildCrossModuleSerializerPath] relativePath: ${relativePath}, result: ${moduleName}/src/generated/${pathWithoutExtension}`);
+    Logger.debug(
+      `[buildCrossModuleSerializerPath] relativePath: ${relativePath},
+      result: ${moduleName}/src/generated/${pathWithoutExtension}`
+    );
 
     return `${moduleName}/src/generated/${pathWithoutExtension}`;
   }
