@@ -131,23 +131,13 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
   // ==================== 阶段3: 序列化器配置 ====================
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
-    const serializerName = this.getSerializerName();
     const defaultInstantiation = this.generateInstantiation(structure);
-    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
-
-    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
-    if (!withParam && structure.isOptional) {
-      return {
-        name: 'OptionalSerializer',
-        typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
-        instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
-        encodeMethod: 'encodeSerializableElement',
-        decodeMethod: `deserialize`,
-        decoderType: `${structure.sourceText} | undefined`,
-        needsTypeAssertion: false
-      };
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
     }
-
+    const serializerName = this.getSerializerName();
+    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
     return {
       name: serializerName,
       typeDeclaration: this.applyTypeDeclaration(defaultTypeDeclaration, structure, withParam),

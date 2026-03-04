@@ -22,6 +22,7 @@ import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
 import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 import * as ImportHelper from '../shared/ImportHelper';
+import * as AddMethodHelper from './shared/AddMethodHelper';
 
 export class OriginalClassGenerator {
   private readonly importManager: ImportManager;
@@ -55,7 +56,7 @@ export class OriginalClassGenerator {
         this.addITSerializableInterface(targetClass);
         this.addStaticSerialName(targetClass, result);
         this.generateConvertToSendableMethod(targetClass, result);
-        this.generateToJsonMethod(targetClass, result);
+        AddMethodHelper.addToJsonMethod(targetClass, result);
       }
     }
 
@@ -146,27 +147,6 @@ export class OriginalClassGenerator {
     classDecl.addMethod({
       name: 'toSendable',
       returnType: returnType,
-      statements: [methodBody]
-    });
-  }
-
-  private generateToJsonMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
-    // 检查是否已存在该方法
-    if (classDecl.getMethod('toJson')) {
-      Logger.warn(`类 ${result.className} 已存在toJson方法，跳过生成`);
-      return;
-    }
-
-    const methodBody = 'return TJSON.toString(this, typeKey)';
-
-    classDecl.addMethod({
-      name: 'toJson',
-      returnType: 'string',
-      parameters: [{
-        name: 'typeKey',
-        type: 'TypeKey',
-        hasQuestionToken: true
-      }],
       statements: [methodBody]
     });
   }

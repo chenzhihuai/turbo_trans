@@ -20,6 +20,7 @@ import { SerializerGenerator } from './SerializerGenerator';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 import * as ImportHelper from '../shared/ImportHelper';
+import * as CrossModuleRules from '../shared/CrossModuleRules';
 
 /**
  * 临时序列化器入口信息
@@ -272,22 +273,8 @@ export class TempSerializerGenerator {
    * 支持 src/main/ 和 src/generated/ 两种路径格式
    */
   private extractCrossModulePathPrefix(sourceFilePath: string, crossModuleImportPath: string): string {
-    // 统一路径分隔符
-    const normalizedPath = sourceFilePath.replace(/\\/g, '/');
-
-    // 从源文件路径中提取 src/main 或 src/generated 后的相对路径
-    let relativePath = '';
-    const srcMainIndex = normalizedPath.indexOf('src/main/');
-    if (srcMainIndex !== -1) {
-      relativePath = normalizedPath.substring(srcMainIndex + 'src/main/'.length);
-    } else {
-      // 后续编译可能找到 src/generated/
-      const srcGeneratedIndex = normalizedPath.indexOf('src/generated/');
-      if (srcGeneratedIndex !== -1) {
-        relativePath = normalizedPath.substring(srcGeneratedIndex + 'src/generated/'.length);
-      }
-    }
-
+    const normalizedPath = CrossModuleRules.normalizePath(sourceFilePath);
+    const relativePath = CrossModuleRules.calcRelativePath(normalizedPath);
     if (!relativePath) {
       // 无法提取，使用模块名作为前缀
       return crossModuleImportPath.replace(/[^a-zA-Z0-9]/g, '_');

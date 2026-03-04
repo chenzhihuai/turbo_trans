@@ -16,6 +16,7 @@
 import { ClassDeclaration } from 'ts-morph';
 import { ClassAnalysis, Logger } from '../../..';
 import { DecoratorConstants } from '../../../constants';
+import * as AddMethodHelper from './shared/AddMethodHelper';
 
 /**
  * 合并版Sendable类生成器
@@ -43,7 +44,7 @@ export class MergedSendableClassGenerator {
     // 4. 生成三个核心方法
     this.generateConvertToSendableMethod(classDecl, classAnalysis); // 返回自身
     this.generateToOriginMethod(classDecl, classAnalysis);
-    this.generateToJsonMethod(classDecl, classAnalysis);
+    AddMethodHelper.addToJsonMethod(classDecl, classAnalysis);
 
     Logger.debug(`成功生成合并版Sendable类: ${classAnalysis.className}`);
   }
@@ -137,24 +138,4 @@ export class MergedSendableClassGenerator {
     Logger.debug(`为合并版Sendable类 ${classAnalysis.className} 生成toOrigin方法（返回自身）`);
   }
 
-  private generateToJsonMethod(classDecl: ClassDeclaration, classAnalysis: ClassAnalysis): void {
-    // 检查是否已存在该方法
-    if (classDecl.getMethod('toJson')) {
-      Logger.warn(`类 ${classAnalysis.className} 已存在toJson方法，跳过生成`);
-      return;
-    }
-
-    const methodBody = 'return TJSON.toString(this, typeKey)';
-
-    classDecl.addMethod({
-      name: 'toJson',
-      returnType: 'string',
-      parameters: [{
-        name: 'typeKey',
-        type: 'TypeKey',
-        hasQuestionToken: true
-      }],
-      statements: [methodBody]
-    });
-  }
 }

@@ -32,32 +32,16 @@ class DateHandler extends BaseTypeHandler implements ITypeHandler {
     return false;
   }
 
-  parse(typeNode: TypeNode, context: TypeContext): TypeStructure {
-    return {
-      kind: PropertyKind.Date,
-      depth: 0,
-      sourceText: typeNode.getText(),
-      args: [],
-      dependencies: []
-    };
+  parse(typeNode: TypeNode, _context: TypeContext): TypeStructure {
+    return this.parsePlainTextTypeStructure(typeNode, PropertyKind.Date);
   }
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
     const defaultInstantiation = this.generateInstantiation(structure);
-
-    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
-    if (!withParam && structure.isOptional) {
-      return {
-        name: 'OptionalSerializer',
-        typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
-        instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
-        encodeMethod: 'encodeSerializableElement',
-        decodeMethod: `deserialize`,
-        decoderType: `${structure.sourceText} | undefined`,
-        needsTypeAssertion: false
-      };
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
     }
-
     return {
       name: 'DateSerializer',
       typeDeclaration: this.applyTypeDeclaration('DateSerializer', structure, withParam),
