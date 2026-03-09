@@ -205,25 +205,11 @@ bool GeneratorOptions::ValidatePackageName(const std::string &packageName, std::
             if (error) *error = "Invalid package name: part starts with digit";
             return false;
         }
-        // 检查是否包含大写字母
-        if (std::any_of(part.begin(), part.end(), [](char c) {
-            return std::isupper(c);
-        })) {
-            if (error) *error = "Invalid package name: contains uppercase letter";
-            return false;
-        }
         // 检查是否包含连字符
         if (std::any_of(part.begin(), part.end(), [](char c) {
             return c == '-';
         })) {
             if (error) *error = "Invalid package name: contains hyphen";
-            return false;
-        }
-        // 最后检查是否只包含小写字母、数字和下划线（覆盖所有非法字符）
-        if (!std::all_of(part.begin(), part.end(), [](char c) {
-            return std::islower(c) || std::isdigit(c) || c == '_';
-        })) {
-            if (error) *error = "Invalid package name: contains invalid characters";
             return false;
         }
     }

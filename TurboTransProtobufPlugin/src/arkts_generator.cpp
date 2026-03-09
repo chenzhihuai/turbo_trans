@@ -1917,16 +1917,14 @@ std::string Generator::GenerateSubMessageOptionCall(PbFileNode* root,
                 subFunCallStr += funCallStr;
             }
         } else if (field->type() == FieldDescriptor::TYPE_MESSAGE) {
+            funCallStr = GenerateFunCallStr(field->message_type(), msgVec);
+            if (funCallStr == "") {
+                continue;
+            }
             if (isAddImport) {
-                funCallStr = GenerateFunCallStr(field->message_type(), msgVec);
-                if (funCallStr == "") {
-                    continue;
-                }
                 subFunCallStr += funCallStr;
             }
-            subSubFunCallStr = GenerateSubMessageOptionCall(root, file, field->message_type(),
-                                                            msgVec, newImportInfo, false);
-            subFunCallStr += subSubFunCallStr;
+            GenerateSubMessageOptionCall(root, file, field->message_type(), msgVec, newImportInfo, false);
             AddSubMessageOptionImport(root, file, field->message_type(), newImportInfo, isAddImport);
         }
     }
@@ -1934,7 +1932,7 @@ std::string Generator::GenerateSubMessageOptionCall(PbFileNode* root,
 }
 
 /**
- * Add new inport data of option to file.
+ * Add new import data of option to file.
  * @param root
  * @param newImportInfo
  */

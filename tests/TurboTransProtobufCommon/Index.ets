@@ -61,6 +61,9 @@ export * as defaultPatternAndNoSendable_namespace_test_pb2
 
 export * as defaultPatternAndNoSendable_namespace_test_pb3
   from './protobufs/ArkTS/defaultPatternAndNoSendable/namespace_test_pb3';
+
+export * as defaultPatternAndNoSendable_stackoverflow_test
+  from './protobufs/ArkTS/defaultPatternAndNoSendable/stackoverflow_test';
 export * as defaultPatternAndSendable_bigdata from './protobufs/ArkTS/defaultPatternAndSendable/bigdata';
 
 

@@ -14,15 +14,15 @@
  */
 
 export interface Config {
-  exePath: string;
-  pluginPath: string;
-  saveDir: string;
-  namePattern: string;
-  sendable: boolean;
-  debug: boolean;
-  enableFunctions: string[];
-  scanDir: string[];
-  srcDir: string;
-  ignoreModuleNames: string[];
-  packageOption: Record<string, string>;
+  exePath?: string;
+  pluginPath?: string;
+  saveDir?: string;
+  namePattern?: string;
+  sendable?: boolean;
+  debug?: boolean;
+  enableFunctions?: string[];
+  scanDir?: string[];
+  srcDir?: string;
+  ignoreModuleNames?: string[];
+  packageOption?: Record<string, string>;
 }

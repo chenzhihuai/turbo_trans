@@ -54,6 +54,7 @@ import CppOneofTestPb3ProtobufTest from './cpptest/oneof_test_pb3.test';
 import CppSimpleTestPb3ProtobufTest from './cpptest/simple_test_pb3.test';
 import CppAnyTestProtobufTest from './cpptest/any.test';
 import NamespaceTestPb1ProtobufTest from './cpptest/namespace_test.test';
+import StackoverflowTestProtobufTest from './cpptest/stackoverflow_test.test';
 
 import javaEnumTestPb2ProtobufTest from './javatest/enum_test_pb2.test';
 import javaEnumTestPb3ProtobufTest from './javatest/enum_test_pb3.test';
@@ -91,10 +92,12 @@ export default function testsuite() {
   SimpleTestPb3Sendable();
   OneofTestPb3Sendable();
   MapTestPb3Sendable();
-  EnumTestPb2Sendable()
-  PersonTestProtobufTest()
+  EnumTestPb2Sendable();
+  PersonTestProtobufTest();
 
-  NamespaceTestPb1ProtobufTest()
+  NamespaceTestPb1ProtobufTest();
+  StackoverflowTestProtobufTest();
+
 
   CppEnumTestPb2ProtobufTest();
   CppSimpleTestPb2ProtobufTest();
