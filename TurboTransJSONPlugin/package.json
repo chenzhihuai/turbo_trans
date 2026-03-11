@@ -1,6 +1,6 @@
 {
   "name": "@hadss/turbo-trans-json-plugin",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "description": "TurboTransJSON Compiler Plugin for automatic serialization code generation",
   "main": "dist/index.js",
   "scripts": {
