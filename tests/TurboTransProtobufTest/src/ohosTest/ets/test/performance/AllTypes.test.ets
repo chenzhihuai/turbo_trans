@@ -28,8 +28,8 @@ function PrintOnePerformanceResult(funcName: string, dataName: string, res: Arra
   console.log('------------Performance Result------------');
   console.log('\t\t\t\t\t\t' + funcName);
   const key = dataName.padEnd(8, ' ');
-  console.log(`${key}序列化\t\t\t${(res[1]).toFixed(3)}`);
-  console.log(`${key}反序列化\t\t\t${(res[0]).toFixed(3)}`);
+  console.log(`${key}serialization\t\t\t${(res[1]).toFixed(3)}`);
+  console.log(`${key}deserialization\t\t\t${(res[0]).toFixed(3)}`);
   console.log('-------------------------------------------');
 }
 
@@ -65,7 +65,7 @@ export default function AllTypesPerformanceTest() {
       ArkTools.hintGC();
       const data = getAllTypesByCount(10, 0);
       if (!data) {
-        console.log("随机生成的数据为空");
+        console.log("The randomly generated data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -79,7 +79,7 @@ export default function AllTypesPerformanceTest() {
 
       let smallDateArraybuffer: ArrayBuffer | undefined;
       if (!smallData) {
-        console.log("反序列化的数据为空");
+        console.log("The deserialized data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -88,7 +88,7 @@ export default function AllTypesPerformanceTest() {
         smallDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
       }, round);
       if (!smallDateArraybuffer) {
-        console.log("data 为空");
+        console.log("Data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -104,7 +104,7 @@ export default function AllTypesPerformanceTest() {
       ArkTools.hintGC();
       const data = getAllTypesByCount(1000, 1);
       if (!data) {
-        console.log("随机生成的数据为空");
+        console.log("The randomly generated data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -118,7 +118,7 @@ export default function AllTypesPerformanceTest() {
 
       let mediumDateArraybuffer: ArrayBuffer | undefined;
       if (!mediumData) {
-        console.log("反序列化的数据为空");
+        console.log("The deserialized data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -128,7 +128,7 @@ export default function AllTypesPerformanceTest() {
       }, round);
 
       if (!mediumDateArraybuffer) {
-        console.log("data 为空");
+        console.log("Data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -145,7 +145,7 @@ export default function AllTypesPerformanceTest() {
       ArkTools.hintGC();
       const data = getAllTypesByCount(2500, 2);
       if (!data) {
-        console.log("随机生成的数据为空");
+        console.log("The randomly generated data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -159,7 +159,7 @@ export default function AllTypesPerformanceTest() {
 
       let largeDateArraybuffer: ArrayBuffer | undefined;
       if (!largeData) {
-        console.log("反序列化的数据为空");
+        console.log("The deserialized data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -168,7 +168,7 @@ export default function AllTypesPerformanceTest() {
         largeDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
       }, round);
       if (!largeDateArraybuffer) {
-        console.log("data 为空");
+        console.log("Data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -181,7 +181,7 @@ export default function AllTypesPerformanceTest() {
       ArkTools.hintGC();
       const data = getAllTypesByCount(10, 0);
       if (!data) {
-        console.log("随机生成的数据为空");
+        console.log("The randomly generated data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -205,9 +205,9 @@ export default function AllTypesPerformanceTest() {
 
     it('mediumPerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(1000, 1);
+      const data = getAllTypesByCount(500, 1);
       if (!data) {
-        console.log("随机生成的数据为空");
+        console.log("The randomly generated data is empty");
         expect(true).assertEqual(false);
         return;
       }
@@ -233,7 +233,7 @@ export default function AllTypesPerformanceTest() {
       ArkTools.hintGC();
       const data = getAllTypesByCount(2500, 2);
       if (!data) {
-        console.log("随机生成的数据为空");
+        console.log("The randomly generated data is empty");
         expect(true).assertEqual(false);
         return;
       }

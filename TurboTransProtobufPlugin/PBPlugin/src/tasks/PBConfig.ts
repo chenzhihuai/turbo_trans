@@ -23,7 +23,7 @@ export class PBConfig {
   exePath: string;
   pluginPath: string;
   scanDir: Array<string>;
-  public saveDir: string;
+  saveDir: string;
   namePattern: string;
   sendable: boolean;
   debug: boolean;
@@ -31,24 +31,24 @@ export class PBConfig {
   srcDir: string;
   otheMap: Map<string, string> = new Map<string, string>();
   paras: Record<string, any> = {};
-  public protoFiles: string[] = [];
-  public packageOption: Record<string, string> = {};
+  protoFiles: string[] = [];
+  packageOption: Record<string, string> = {};
 
   public setParas(paras: Record<string, any>) {
     this.paras = paras;
   }
 
   constructor() {
-    this.exePath = PathConstants.exePath;
-    this.scanDir = PathConstants.scanDir;
-    this.saveDir = PathConstants.saveDir;
-    this.namePattern = PathConstants.namePattern;
-    this.sendable = PathConstants.sendable;
-    this.debug = PathConstants.debug;
-    this.enableFunctions = PathConstants.enableFunctions;
-    this.pluginPath = PathConstants.pluginPath;
-    this.srcDir = PathConstants.srcDir;
-    this.packageOption = PathConstants.packageOption;
+    this.exePath = PathConstants.exePath ?? '';
+    this.scanDir = PathConstants.scanDir ?? [];
+    this.saveDir = PathConstants.saveDir ?? '';
+    this.namePattern = PathConstants.namePattern ?? '';
+    this.sendable = PathConstants.sendable ?? false;
+    this.debug = PathConstants.debug ?? false;
+    this.enableFunctions = PathConstants.enableFunctions ?? [];
+    this.pluginPath = PathConstants.pluginPath ?? '';
+    this.srcDir = PathConstants.srcDir ?? '';
+    this.packageOption = PathConstants.packageOption ?? {};
   }
 
   public parseParas() {
@@ -103,7 +103,7 @@ export class PBConfig {
   private getDefaultExePath(): string {
     const rootNode = hvigor.getRootNode();
     const moduleFile = rootNode.nodeDir;
-    let exePath = path.join(moduleFile.getPath(), PathConstants.exePath);
+    let exePath = path.join(moduleFile.getPath(), PathConstants.exePath ?? '');
     return exePath;
   }
 

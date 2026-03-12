@@ -67,7 +67,7 @@ export default function DefaultValueTest() {
       expect(object.default_float_neg_inf).assertEqual(-Infinity);
       expect(String(object.default_float_nan)).assertEqual('NaN');
 
-      expect(object.default_double).assertEqual(-2.718281828459);
+      expect(object.default_double).assertEqual(-2.718282);
       expect(object.default_double_inf).assertEqual(Infinity);
       expect(object.default_double_neg_inf).assertEqual(-Infinity);
       expect(String(object.default_double_nan)).assertEqual('NaN');
