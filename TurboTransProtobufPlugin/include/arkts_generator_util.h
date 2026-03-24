@@ -253,7 +253,7 @@ void AddCollectionsAndLangImports(PbFileNode* root, const FileDescriptor* file);
 void AddAnyImports(PbFileNode* root);
 
 /**
- * 添加 message 类型的 imports
+ * 添加 message 类型和 enum 类型的 imports
  * @param root
  * @param dep
  * @param depFile
