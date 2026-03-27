@@ -579,21 +579,32 @@ void AddAnyImports(PbFileNode* root)
 void AddMessageImports(PbFileNode* root, const FileDescriptor* dep, const std::string& depFile,
                        std::set<std::string>& imported)
 {
-    std::vector<std::string> msgNames;
+    std::vector<std::string> typeNames;
+    // 收集 Message
     for (int j = 0; j < dep->message_type_count(); ++j) {
         const Descriptor* msg = dep->message_type(j);
         if (msg) {
-            msgNames.push_back(StringViewToString(GetArkTSSafeIdentifier(msg->name())));
+            std::string safeName = StringViewToString(GetArkTSSafeIdentifier(msg->name()));
+            typeNames.push_back(safeName);
+            typeNames.push_back(std::string(INTERFACE_PREFIX) + safeName);
         }
     }
-    if (!msgNames.empty() && imported.count(depFile) == 0) {
+    // 收集 Enum
+    for (int j = 0; j < dep->enum_type_count(); ++j) {
+        const EnumDescriptor* em = dep->enum_type(j);
+        if (em) {
+            std::string safeName = StringViewToString(GetArkTSSafeIdentifier(em->name()));
+            typeNames.push_back(safeName);
+        }
+    }
+    // 判断是否需要导入
+    if (!typeNames.empty() && imported.count(depFile) == 0) {
         std::string joined;
-        for (size_t k = 0; k < msgNames.size(); ++k) {
+        for (size_t k = 0; k < typeNames.size(); ++k) {
             if (k) {
                 joined += ", ";
             }
-            joined += msgNames[k];
-            joined += ", " + std::string(INTERFACE_PREFIX) + msgNames[k];
+            joined += typeNames[k];
         }
         std::string importDataStr = "./";
         if (depFile == "any") {
