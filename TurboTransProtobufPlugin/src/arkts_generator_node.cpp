@@ -217,6 +217,12 @@ PbImportNode* PbFileNode::AddImport(const std::string& importedSymbols, const st
     return newNode;
 }
 
+PbImportSpNode* PbFileNode::AddImportSp(const std::string& source)
+{
+    PbImportSpNode* newNode = AddNode<PbImportSpNode>(source);
+    return newNode;
+}
+
 PbNsNode* PbFileNode::AddNamespace(const std::string& name)
 {
     return AddNode<PbNsNode>(name);
@@ -287,6 +293,24 @@ std::string PbImportNode::GetTreeNodeStr()
 {
     std::ostringstream ss;
     ss << GetSpaceStr() << "import { " << importedSymbols_ << " } from '" << source_ << "';\n";
+    return ss.str();
+}
+
+PbNodeType PbImportSpNode::GetNodeType() const
+{
+    return PB_NODE_TYPE_IMPORT_E;
+}
+
+// 实现 GetNodeName 方法，返回节点的名称
+std::string PbImportSpNode::GetNodeName() const
+{
+    return source_;
+}
+
+std::string PbImportSpNode::GetTreeNodeStr()
+{
+    std::ostringstream ss;
+    ss << GetSpaceStr() << "import '" << source_ << "';\n";
     return ss.str();
 }
 

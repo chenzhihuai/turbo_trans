@@ -88,7 +88,7 @@ const char* GetErrorMsg(size_t errorCode)
 void PBErrorHandleByFormat(napi_env env, size_t errorCode, ...)
 {
     char errorCodeStr[PB_ERROR_CODE_STR_LEN] = {'\0'};
-    if (sprintf_s(errorCodeStr, PB_ERROR_CODE_STR_LEN - 1, "%d", errorCode + PB_NAPI_ERROR_CODE_OFFSET -1)) {
+    if (sprintf_s(errorCodeStr, PB_ERROR_CODE_STR_LEN - 1, "%d", errorCode + PB_NAPI_ERROR_CODE_OFFSET -1) == -1) {
         napi_throw_error(env, PB_SPRINTF_S_ERROR_STR_SEPARATOR, g_pbErrorMessages.find(SPRINTF_S_ERROR)->second);
     } else {
         auto messageIter = g_pbErrorMessages.find(errorCode);

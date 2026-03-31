@@ -611,6 +611,9 @@ void AddMessageImports(PbFileNode* root, const FileDescriptor* dep, const std::s
             importDataStr += "google/protobuf/";
         }
         importDataStr += depFile;
+        if (dep->enum_type_count()) {
+            root->AddImportSp(importDataStr);
+        }
         root->AddImport(joined, importDataStr);
         imported.insert(depFile);
     }
@@ -643,6 +646,9 @@ void AddDependencyImports(PbFileNode* root, const FileDescriptor* dep, std::set<
                 importDataStr += "google/protobuf/";
             }
             importDataStr += depFile;
+            if (dep->enum_type_count()) {
+                root->AddImportSp(importDataStr);
+            }
             root->AddImport(alias, importDataStr);
             imported.insert(alias);
         }

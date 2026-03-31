@@ -44,7 +44,7 @@ import SimpleTestPb3Sendable from './defaultPatternAndSendable/simple_test_pb3.t
 import OneofTestPb3Sendable from './defaultPatternAndSendable/oneof_test_pb3.test';
 import MapTestPb3Sendable from './defaultPatternAndSendable/map_test_pb3.test';
 import EnumTestPb2Sendable from './defaultPatternAndSendable/enum_test_pb2.test';
-
+import EnumNewImportTestProtobufTest from './defaultPatternAndSendable/enum_new_import.test';
 
 import CppMapTestPb3ProtobufTest from './cpptest/map_test_pb3.test';
 import CppEnumTestPb2ProtobufTest from './cpptest/enum_test_pb2.test';
@@ -55,6 +55,7 @@ import CppSimpleTestPb3ProtobufTest from './cpptest/simple_test_pb3.test';
 import CppAnyTestProtobufTest from './cpptest/any.test';
 import NamespaceTestPb1ProtobufTest from './cpptest/namespace_test.test';
 import StackoverflowTestProtobufTest from './cpptest/stackoverflow_test.test';
+import EnumImportTestProtobufTest from './cpptest/enum_import_test.test';
 
 import javaEnumTestPb2ProtobufTest from './javatest/enum_test_pb2.test';
 import javaEnumTestPb3ProtobufTest from './javatest/enum_test_pb3.test';
@@ -97,6 +98,8 @@ export default function testsuite() {
 
   NamespaceTestPb1ProtobufTest();
   StackoverflowTestProtobufTest();
+  EnumImportTestProtobufTest();
+  EnumNewImportTestProtobufTest();
 
 
   CppEnumTestPb2ProtobufTest();
