@@ -73,6 +73,12 @@ export * as defaultPatternAndNoSendable_enum_import_test2
 
 export * as defaultPatternAndSendable_bigdata from './protobufs/ArkTS/defaultPatternAndSendable/bigdata';
 
+export * as defaultPatternAndSendable_enum_new_import1
+  from './protobufs/ArkTS/defaultPatternAndSendable/enum_new_import1';
+
+export * as defaultPatternAndSendable_enum_new_import2
+  from './protobufs/ArkTS/defaultPatternAndSendable/enum_new_import2';
+
 
 export * as pbjs from './protobufs/pbjs/pbjs';
 

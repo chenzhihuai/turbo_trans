@@ -30,14 +30,16 @@ const protoFilesWithSendable=['all_types.proto','bigdata.proto',
     'repeated_test_pb3.proto','required_test_pb2.proto','simple_test_pb2.proto','simple_test_pb3.proto',
     'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto',
     'namespace_test_pb1.proto','namespace_test_pb2.proto','namespace_test_pb3.proto',
-    'stackoverflow_test.proto','enum_import_test1.proto','enum_import_test2.proto']
+    'stackoverflow_test.proto','enum_import_test1.proto','enum_import_test2.proto',
+    'enum_new_import1.proto','enum_new_import2.proto']
 const protoFilesWithoutKey=['addressbook.proto','all_types.proto','bigdata.proto','default_test_pb2.proto',
     'enum_test_pb2.proto','enum_test_pb3.proto','map_test_pb3.proto','nested_test_pb3.proto',
     'oneof_test_pb3.proto','optional_test_pb2.proto','optional_test_pb3.proto','person.proto','person2.proto',
     'repeated_test_pb3.proto','required_test_pb2.proto','simple_test_pb2.proto','simple_test_pb3.proto',
     'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto',
     'namespace_test_pb1.proto','namespace_test_pb2.proto','namespace_test_pb3.proto',
-    'stackoverflow_test.proto','enum_import_test1.proto','enum_import_test2.proto']
+    'stackoverflow_test.proto','enum_import_test1.proto','enum_import_test2.proto',
+    'enum_new_import1.proto','enum_new_import2.proto']
 
 function execCommand(command, workdir) {
   console.log(`execute command: ${command}, working directory: ${workdir}`);

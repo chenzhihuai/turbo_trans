@@ -39,6 +39,7 @@ namespace arkts {
  *    PbBaseNodeTree    -> 所有节点的基类
  *    PbFileNode        -> 整个 ArkTS 文件
  *    PbImportNode      -> import 语句
+ *    PbImportSpNode    -> 特殊 import 语句
  *    PbNsNode          -> export namespace
  *    PbEnumNode        -> export enum
  *    PbInterfaceNode   -> export interface
@@ -69,6 +70,7 @@ enum PbNodeType {
 class PbBaseNodeTree;
 class PbFileNode;
 class PbImportNode;
+class PbImportSpNode;
 class PbNsNode;
 class PbEnumNode;
 class PbInterfaceNode;
@@ -169,6 +171,8 @@ public:
 
     PbImportNode* AddImport(const std::string& importedSymbols, const std::string& source);
 
+    PbImportSpNode* AddImportSp(const std::string& source);
+
     PbNsNode* AddNamespace(const std::string& name);
 
     PbInterfaceNode* AddInterface(const std::string& name, const bool sendable);
@@ -218,6 +222,27 @@ public:
 
 private:
     std::string importedSymbols_;  // 存储导入的符号
+    std::string source_;           // 存储源模块
+};
+
+/* ============================================================
+ *               特殊 Import 节点：PbImportSpNode
+ * ============================================================
+ */
+class PbImportSpNode : public PbBaseNodeTree {
+public:
+    PbImportSpNode(std::string source)
+        : source_(std::move(source))
+    {}
+
+    PbNodeType GetNodeType() const override;
+
+    // 实现 GetNodeName 方法，返回节点的名称
+    std::string GetNodeName() const override;
+
+    std::string GetTreeNodeStr() override;
+
+private:
     std::string source_;           // 存储源模块
 };
 
