@@ -1949,13 +1949,34 @@ void Generator::AddNewImportToFile(PbFileNode* root,
                 importInterfaceStr += + ", " + importVec[i];
             }
         }
-        std::string importDataStr = "./";
+        std::string importDataStr;
         if (importData.first == "google/protobuf/any") {
             continue;
         }
-        importDataStr += importData.first;
+        std::string prefix = GetRelativePrefix(root->GetNodeName());
+        importDataStr = prefix + importDataStr + importData.first;
         root->AddImport(importInterfaceStr, importDataStr);
     }
+}
+
+/**
+* Calculate the relative path prefix.
+* @param rootName
+*/
+std::string Generator::GetRelativePrefix(const std::string& rootName) const
+{
+    int level = 0;
+    for (char c : rootName) {
+        if (c == '/') level++;
+    }
+    std::string prefix;
+    for (int i = 0; i < level; ++i) {
+        prefix += "../";
+    }
+    if (prefix.empty()) {
+        prefix = "./";
+    }
+    return prefix;
 }
 
 /**

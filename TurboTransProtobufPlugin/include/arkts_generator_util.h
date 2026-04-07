@@ -268,6 +268,11 @@ void AddMessageImports(PbFileNode* root, const FileDescriptor* dep, const std::s
 void AddDependencyImports(PbFileNode* root, const FileDescriptor* dep, std::set<std::string>& imported);
 
 /**
+ * 计算相对路径前缀
+ */
+std::string GetRelativePrefix(const std::string& rootName);
+
+/**
  * 判断字段是否需要有前缀
  * @param field
  * @return

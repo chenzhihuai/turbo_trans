@@ -79,6 +79,15 @@ export * as defaultPatternAndSendable_enum_new_import1
 export * as defaultPatternAndSendable_enum_new_import2
   from './protobufs/ArkTS/defaultPatternAndSendable/enum_new_import2';
 
+export * as defaultPatternAndSendable_dir_test1
+  from './protobufs/ArkTS/defaultPatternAndSendable/dir_outer/dir_inner/dir_test1';
+
+export * as defaultPatternAndSendable_dir_test2
+  from './protobufs/ArkTS/defaultPatternAndSendable/dir_outer/dir_test2';
+
+export * as defaultPatternAndSendable_dir_test3
+  from './protobufs/ArkTS/defaultPatternAndSendable/dir_test3';
+
 
 export * as pbjs from './protobufs/pbjs/pbjs';
 

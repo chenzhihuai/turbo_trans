@@ -38,6 +38,22 @@ std::string StripProtoSuffix(std::string_view name)
     return std::string(name);
 }
 
+std::string GetRelativePrefix(const std::string& rootName)
+{
+    int level = 0;
+    for (char c : rootName) {
+        if (c == '/') level++;
+    }
+    std::string prefix;
+    for (int i = 0; i < level; ++i) {
+        prefix += "../";
+    }
+    if (prefix.empty()) {
+        prefix = "./";
+    }
+    return prefix;
+}
+
 std::string GetArkTSOutputFileName(std::string_view protoFileName)
 {
     return StripProtoSuffix(protoFileName) + ".ets";
@@ -606,11 +622,12 @@ void AddMessageImports(PbFileNode* root, const FileDescriptor* dep, const std::s
             }
             joined += typeNames[k];
         }
-        std::string importDataStr = "./";
+        std::string importDataStr;
         if (depFile == "any") {
             importDataStr += "google/protobuf/";
         }
-        importDataStr += depFile;
+        std::string prefix = GetRelativePrefix(root->GetNodeName());
+        importDataStr = prefix + importDataStr + depFile;
         if (dep->enum_type_count()) {
             root->AddImportSp(importDataStr);
         }
@@ -640,12 +657,13 @@ void AddDependencyImports(PbFileNode* root, const FileDescriptor* dep, std::set<
         }
         alias = package;
         // 如果没有导入过这个依赖，添加 import
-        if (imported.count(alias) == 0) {
-            std::string importDataStr = "./";
+            if (imported.count(alias) == 0) {
+            std::string importDataStr;
             if (depFile == "any") {
                 importDataStr += "google/protobuf/";
             }
-            importDataStr += depFile;
+            std::string prefix = GetRelativePrefix(root->GetNodeName());
+            importDataStr = prefix + importDataStr + depFile;
             if (dep->enum_type_count()) {
                 root->AddImportSp(importDataStr);
             }

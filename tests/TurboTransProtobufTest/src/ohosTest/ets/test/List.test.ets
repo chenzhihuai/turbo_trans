@@ -45,6 +45,7 @@ import OneofTestPb3Sendable from './defaultPatternAndSendable/oneof_test_pb3.tes
 import MapTestPb3Sendable from './defaultPatternAndSendable/map_test_pb3.test';
 import EnumTestPb2Sendable from './defaultPatternAndSendable/enum_test_pb2.test';
 import EnumNewImportTestProtobufTest from './defaultPatternAndSendable/enum_new_import.test';
+import DirTestProtobufTest from './defaultPatternAndSendable/dir_test.test';
 
 import CppMapTestPb3ProtobufTest from './cpptest/map_test_pb3.test';
 import CppEnumTestPb2ProtobufTest from './cpptest/enum_test_pb2.test';
@@ -100,6 +101,7 @@ export default function testsuite() {
   StackoverflowTestProtobufTest();
   EnumImportTestProtobufTest();
   EnumNewImportTestProtobufTest();
+  DirTestProtobufTest();
 
 
   CppEnumTestPb2ProtobufTest();
