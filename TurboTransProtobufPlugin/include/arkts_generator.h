@@ -268,12 +268,18 @@ private:
     void AddImportOptionPath(PbFileNode* root, const FileDescriptor* file) const;
 
     /**
-     * Add new inport data of option to file.
+     * Add new import data of option to file.
      * @param root
      * @param newImportInfo
      */
     void AddNewImportToFile(PbFileNode* root,
                                    std::map<std::string, std::vector<std::string>>& newImportInfo) const;
+    
+    /**
+     * Calculate the relative path prefix.
+     * @param rootName
+    */
+    std::string GetRelativePrefix(const std::string& rootName) const;
 
     /**
      * Insert import data of option
