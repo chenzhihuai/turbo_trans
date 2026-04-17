@@ -43,6 +43,10 @@ export class TabsMenuConstants {
       pathInfo: { pageUrl: PageRouteConstants.ENTITY_CLASS_PAGE }
     },
     {
+      title: $r('app.string.self_reference_type_serialization'),
+      pathInfo: { pageUrl: PageRouteConstants.SELF_REFERENCE_TYPE_PAGE }
+    },
+    {
       title: $r('app.string.use_annotation_serialization'),
       pathInfo: { pageUrl: PageRouteConstants.USE_ANNOTATION_PAGE }
     },

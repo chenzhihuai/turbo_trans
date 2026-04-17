@@ -29,4 +29,5 @@ export class PageRouteConstants {
   public static readonly LAZY_LOAD_JSONNODE_PAGE: string = 'lazyLoadJsonnodePage';
   public static readonly ITSENDABLE_PAGE: string = 'itSendablePage';
   public static readonly CROSS_MODULE_PAGE: string = 'crossModulePage';
+  public static readonly SELF_REFERENCE_TYPE_PAGE: string = 'selfReferenceTypePage';
 }

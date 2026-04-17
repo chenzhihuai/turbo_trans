@@ -41,6 +41,10 @@
       "value": "实体类序列化"
     },
     {
+      "name": "self_reference_type_serialization",
+      "value": "自引用类型序列化"
+    },
+    {
       "name": "nested_type_serialization",
       "value": "嵌套类型序列化"
     },
