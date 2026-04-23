@@ -692,6 +692,17 @@ export class Person {
 [查看详情](TurboTransJSONPlugin/README.md)
 
 ## FAQ
+**问题1：TurboTransJSON使用自定义序列化器使用如下方式声明中含有`?`的属性报错：**
+```
+sampleChild?: Decimal = undefined; 
+```
+**插件生成的序列化类型和赋值报错提示不正确，应该如何处理？**
+
+解决方式：声明含`?`属性的问题正在处理中，当前可参考如下联合类型定义：
+
+```
+sampleChild : Decimal | undefined;  
+```
 
 ## Sample参考
 
