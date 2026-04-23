@@ -115,19 +115,19 @@ const ValidITSendableModel2SerializationConfig: SerializationConfig<ValidITSenda
  *   whether it is defined before or after the class.
  * @see { ValidITSendableModel3 }
  */
-export const foo = 3,
-  ValidITSendableModel3SerializationConfig = new Object({
-    cls: new Object({
-      serialName: 'Hello World 3', deserializationMode: 'strict'
-    }),
-    properties: [
-      ['name', new Object({ serialName: 'prop_name' })],
-      ['age', new Object({ serialName: 'prop_age', isRequired: true, isPlainValue: true })],
-      // This configuration is ineffective due to a property name mismatch.
-      ['sex', new Object({ serialName: 'prop_sex' })]
-    ]
+export const foo = 3;
+export const ValidITSendableModel3SerializationConfig = new Object({
+  cls: new Object({
+    serialName: 'Hello World 3', deserializationMode: 'strict'
   }),
-  bar = 4;
+  properties: [
+    ['name', new Object({ serialName: 'prop_name' })],
+    ['age', new Object({ serialName: 'prop_age', isRequired: true, isPlainValue: true })],
+    // This configuration is ineffective due to a property name mismatch.
+    ['sex', new Object({ serialName: 'prop_sex' })]
+  ]
+});
+export const bar = 4;
 
 /**
  * @brief Valid `ITSendable` model #3.
