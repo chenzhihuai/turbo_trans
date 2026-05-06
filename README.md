@@ -727,7 +727,7 @@ git submodule update --init
 ```
 
 ### 2. 编译运行
-连接设备之后，使用DevEco Studio 6.0 release及以上版本打开项目，选择SampleEntry模块编译安装。
+连接设备之后，使用DevEco Studio 6.1 release及以上版本打开项目，选择SampleEntry模块编译安装。
 
 
 ## 贡献代码
