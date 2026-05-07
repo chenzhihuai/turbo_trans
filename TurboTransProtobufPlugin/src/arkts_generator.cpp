@@ -476,7 +476,8 @@ void Generator::GenerateConstructorForMessage(PbClassNode* classNode, const Desc
     constructorBody << "if (" + param + " !== undefined) {\n";
     // 检查必填字段
     if (!requiredFields.empty()) {
-        constructorBody << "  " + StringViewToString(GetArkTSSafeIdentifier(msg->name())) + ".checkRequiredFields(" + param + ");\n";
+        constructorBody << "  " + StringViewToString(GetArkTSSafeIdentifier(msg->name())) + ".checkRequiredFields(" +
+                               param + ");\n";
     }
 
     // 遍历所有字段

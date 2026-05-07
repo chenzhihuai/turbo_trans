@@ -16,4 +16,4 @@
 /**
  * @brief Data set.
  */
-export type DataSet = 'small' | 'medium' | 'large' | 'huge' | 'china' | 'russia';
+export type DataSet = 'small' | 'huge' | 'location1' | 'location2';

@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
-import { ITask, Logger, ImportRewriteServiceImpl, ConfigManager, CodeGenerationEngine } from '../../core';
+import {
+  ITask, Logger, ImportRewriteServiceImpl, ConfigManager, CodeGenerationEngine, IGenerationResult
+} from '../../core';
 import { BuildProfileUpdaterImpl } from '../../core/import-rewrite/services/BuildProfileUpdater';
 import { ITargetContext } from '../interfaces/ITargetContext';
-import {TaskConstants} from '../constants/TaskConstants';
+import { TaskConstants } from '../constants/TaskConstants';
 import SerializationPathUtil from '../../core/utils/SerializationPathUtil';
 
 export abstract class BaseTask implements ITask {
@@ -38,7 +40,7 @@ export abstract class BaseTask implements ITask {
     return scanFiles;
   }
 
-  protected processWithLogging(scanFiles: string[], context: ITargetContext, taskName: string) {
+  protected processWithLogging(scanFiles: string[], context: ITargetContext, taskName: string): IGenerationResult {
     Logger.debug(`Start executing ${taskName} and process ${scanFiles.length} files`);
 
     this.buildProfileUpdater.updateSourceRoots(context); // 更新builde-profile.json5中的sourceRoot

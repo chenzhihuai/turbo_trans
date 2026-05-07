@@ -21,6 +21,10 @@ import { TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstan
 export default struct JsonFunctionDemo {
   private serializationPageList: MainPageListItem[] = TabsMenuConstants.JSON_FUNCTION_DEMO_PAGE_LIST;
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   build() {
     Column() {
       CellGroup({ title: $r('app.string.json_usage_case_title') }) {

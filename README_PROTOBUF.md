@@ -18,7 +18,7 @@ SDK: API 20 Release及以上
 
 ## TurboTransProtobufPlugin手动编译
 
-`TurboTransProtobufPlugin`插件是基于`protoc`插件封装，基于C++编写的，如果你需要运行项目，请参考[手动构建指南](docs/TurboTransProtobufPluginBuild.md)
+`TurboTransProtobufPlugin`插件是基于`protoc`插件封装，基于C++编写的，需要运行项目请参考[手动构建指南](docs/TurboTransProtobufPluginBuild.md)
 
 ## 快速开始
 

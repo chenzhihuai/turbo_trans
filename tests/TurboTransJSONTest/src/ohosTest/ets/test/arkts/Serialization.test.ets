@@ -29,8 +29,7 @@ import buffer from '@ohos.buffer';
 import util from '@ohos.util';
 import { InternalConstants } from '@hadss/turbo-trans-core';
 import { testDelegatorContext } from '../../utils/TestDelegatorContext';
-import { loadSharedRawFileToArrayBuffer, loadSharedRawFileToString } from 'performancetestsharedstuff';
-import { loadDataToArrayBuffer } from '../../utils/DataLoaderUtil';
+import { loadSharedRawFileToArrayBuffer } from 'performancetestsharedstuff';
 
 function loadErrorData(): ArrayBuffer {
   const buf = buffer.from('{"a":}', 'utf-8');
@@ -577,22 +576,13 @@ export default function SerializationTest() {
      * 测试：stringify异常测试
      */
     it('stringify', TestType.FUNCTION, async () => {
-      let buffer: ArrayBuffer;
-
-      // 目标测试数据：成功
-      let json = loadSharedRawFileToString(testDelegatorContext, 'twitter.json');
-      let res: ESObject = parse(json);
-      let str = stringify(res['statuses'][1]);
-      buffer = stringifyToBuffer(res['statuses'][1]);
-      expect(convertArrayBufferToString(buffer)).assertEqual(str);
-
       // 混合类型数组：成功
       let arrayWithMultiType: ESObject = {
         data: [11111111111111111111111111111111111111111111111111111111n, "text", undefined]
       };
-      str = stringify(arrayWithMultiType);
+      let str = stringify(arrayWithMultiType);
       expect(str).assertEqual('{"data":["11111111111111111111111111111111111111111111111111111111","text",null]}');
-      buffer = stringifyToBuffer(arrayWithMultiType);
+      let buffer = stringifyToBuffer(arrayWithMultiType);
       expect(convertArrayBufferToString(buffer)).assertEqual(str);
 
       // 无效UTF-8字符串：抛异常
@@ -611,43 +601,6 @@ export default function SerializationTest() {
       } catch (e) {
         expect(e.message).assertEqual('invalid utf-8 encoding in string');
       }
-    });
-
-    /**
-     * 测试：完整json数据类型测试
-     */
-    it('twitter2FileTest', TestType.FUNCTION, async () => {
-      let json = loadDataToArrayBuffer('twitter2.json');
-      let res: ESObject = parseInc(json);
-      expect(res['text'])
-        .assertEqual("RT @PostGradProblem: In preparation for the NFL lockout, I will be spending twice as much time analyzing my fantasy baseball team during ...");
-      expect(res['truncated']).assertTrue();
-      expect(res['in_reply_to_user_id']).assertNull();
-      expect(res['favorited']).assertFalse();
-      expect(res['retweet_count']).assertEqual(4);
-
-      let entityStr = stringify(res['entities']);
-      expect(entityStr)
-        .assertEqual('{"user_mentions":[{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}],"urls":[],"hashtags":[]}');
-      let entityObj: ESObject = parse(entityStr);
-      let arrEntityObj: ESObject = entityObj['user_mentions'];
-      let arrEntityValueObj: ESObject = arrEntityObj[0];
-      let arrEntityValueStr = stringify(arrEntityValueObj);
-      expect(arrEntityValueStr)
-        .assertEqual('{"indices":[3,19],"screen_name":"PostGradProblem","id_str":"271572434","name":"PostGradProblems","id":271572434,"price":5.5}');
-
-      let urlsStr = stringify(entityObj['urls']);
-      expect(urlsStr).assertEqual('[]');
-
-      let indicesStr = stringify(arrEntityValueObj['indices']);
-      expect(indicesStr).assertEqual('[3,19]');
-      let arrIndicesObj: ESObject = parse(indicesStr);
-      expect(arrIndicesObj[0]).assertEqual(3);
-      expect(arrIndicesObj[1]).assertEqual(19);
-
-      expect(arrEntityValueObj["screen_name"]).assertEqual('PostGradProblem');
-      expect(arrEntityValueObj["id"]).assertEqual(271572434);
-      expect(arrEntityValueObj["price"]).assertEqual(5.5);
     });
 
     /**

@@ -30,11 +30,10 @@ export class PBConfig {
   enableFunctions: string[];
   srcDir: string;
   otheMap: Map<string, string> = new Map<string, string>();
-  paras: Record<string, any> = {};
+  paras: object = {};
   protoFiles: string[] = [];
   packageOption: Record<string, string> = {};
-
-  public setParas(paras: Record<string, any>) {
+  public setParas(paras: object) {
     this.paras = paras;
   }
 
@@ -52,30 +51,31 @@ export class PBConfig {
   }
 
   public parseParas() {
+    const parasRecord = this.paras as Record<string, unknown>;
     Object.entries(this.paras).forEach(([key, value]) => {
-      if (key == "scanDir") {
-        this.scanDir = value;
-      } else if (key == "saveDir") {
-        this.saveDir = value;
-      } else if (key == "namePattern") {
-        this.namePattern = value;
-      } else if (key == "sendable") {
-        this.sendable = value;
-      } else if (key == "debug") {
-        this.debug = value;
-      } else if (key == "enableFunctions") {
-        this.enableFunctions = value;
-      } else if (key == "packageOption") {
-        this.packageOption = value;
-      } else if (key == "ignoreModuleNames") {
+      if (key === "scanDir") {
+        this.scanDir = value as string[];
+      } else if (key === "saveDir") {
+        this.saveDir = value as string;
+      } else if (key === "namePattern") {
+        this.namePattern = value as string;
+      } else if (key === "sendable") {
+        this.sendable = value as boolean;
+      } else if (key === "debug") {
+        this.debug = value as boolean;
+      } else if (key === "enableFunctions") {
+        this.enableFunctions = value as string[];
+      } else if (key === "packageOption") {
+        this.packageOption = value as Record<string, string>;
+      } else if (key === "ignoreModuleNames") {
       } else {
-        this.otheMap.set(key, value);
+        this.otheMap.set(key, String(value));
       }
     });
   }
 
   public getExeParaStr(subNode: HvigorNode): string {
-    if (this.exePath == "") {
+    if (this.exePath === "") {
       this.exePath = this.getDefaultExePath();
     }
     const subNodeName = subNode.getNodeName();
@@ -83,7 +83,7 @@ export class PBConfig {
     const subNodePath = subNode.getNodePath();
     const scanPath = this.getScanPath(subNodePath);
     if (scanPath === '') {
-      return ''; // 立即返回
+      return '';
     }
     str += this.getSrcPath();
     str += this.getPluginPath();
@@ -93,7 +93,7 @@ export class PBConfig {
 
     this.otheMap.forEach((value, key) => {
       str += " " + key;
-      if ((value != null) && (value != "")) {
+      if ((value !== null) && (value !== "")) {
         str += "=" + value;
       }
     });
@@ -109,7 +109,7 @@ export class PBConfig {
 
   private getSrcPath(): string {
     let pluginPathStr = " -I=";
-    return pluginPathStr += this.srcDir;
+    return pluginPathStr + this.srcDir;
   }
 
   private getPluginPath(): string {
@@ -145,7 +145,7 @@ export class PBConfig {
   }
 
   private getScanPath(subNodePath: string): string {
-    let scanPathStr = " -I=";
+    let scanPathStr = ' -I=';
     const protoFiles: string[] = [];
     const rootNodePath = hvigor.getRootNode().getNodePath();
     const currentPath = path.relative(rootNodePath, subNodePath);
@@ -178,31 +178,30 @@ export class PBConfig {
           fs.mkdirSync(saveDir, { recursive: true });
           Logger.info(`Directory created successfully: ${saveDir}`);
         }
-      } catch (error: any) {
-        Logger.error(`Failed to create directory: ${error}`);
+      } catch (error: unknown) {
+        Logger.error(`Failed to create directory: ${String(error)}`);
       }
     }
     this.protoFiles = protoFiles;
 
-    // 用空格拼接所有文件的路径
     return scanPathStr + protoFiles.join(' ');
   }
 
   private getOptInfo(): string {
     let optInfoStr = ' --ArkTS_opt="';
     const transformedOptInfo: Record<string, string | boolean | string[]> = {};
-    transformedOptInfo['logPattern'] = this.debug ? 'Debug' : 'DefaultLog';
+    transformedOptInfo.logPattern = this.debug ? 'Debug' : 'DefaultLog';
     if (this.enableFunctions.length > 0) {
-      transformedOptInfo['enableFunctions'] = `"${this.enableFunctions.join('&')}"`;
+      transformedOptInfo.enableFunctions = `"${this.enableFunctions.join('&')}"`;
     }
-    transformedOptInfo['sendable'] = this.sendable;
-    transformedOptInfo['namePattern'] = this.namePattern;
+    transformedOptInfo.sendable = this.sendable;
+    transformedOptInfo.namePattern = this.namePattern;
     // 处理 packageOption 的格式
     if (this.packageOption && Object.keys(this.packageOption).length > 0) {
       const packageOptionItems = Object.entries(this.packageOption)
-          .map(([protoFile, packageName]) => `${protoFile}:${packageName}`)
-          .join(';');
-      transformedOptInfo['packageOption'] = packageOptionItems;
+        .map(([protoFile, packageName]) => `${protoFile}:${packageName}`)
+        .join(';');
+      transformedOptInfo.packageOption = packageOptionItems;
     }
     const entries = Object.entries(transformedOptInfo).map(([key, value]) => {
       if (typeof value === 'boolean') {

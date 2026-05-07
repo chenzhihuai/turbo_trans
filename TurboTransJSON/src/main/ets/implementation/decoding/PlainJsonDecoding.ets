@@ -36,8 +36,8 @@ import { ITJSON } from '../../interface/TJSON';
  * Its behavior is only dependent on the `ITJSON` instance it uses.
  */
 export class PlainJsonDecoder implements Decoder {
-  readonly json: ITJSON;
-  readonly serializersModule: SerializersModule;
+  public readonly json: ITJSON;
+  public readonly serializersModule: SerializersModule;
   private readonly undefinedOrNullType: readonly TypeUtils.JsType[] = ['undefined', 'null'];
   private readonly numberOrBigintOrStringType: readonly TypeUtils.JsType[] = ['number', 'bigint', 'string'];
   private readonly primitiveKindMapKeyRetrieveFnMap: ReadonlyMap<PrimitiveKind, (key: string) => ESObject>;

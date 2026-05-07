@@ -14,31 +14,43 @@
  */
 
 import { SourceFile } from 'ts-morph';
-import { ITaskContext, ClassAnalysis, StringConstants, InterfaceAnalysis } from '../../..';
+import { ClassAnalysis, InterfaceAnalysis, ITaskContext, StringConstants } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { SerializerGenerator } from './SerializerGenerator';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
+import * as ImportHelper from '../shared/ImportHelper';
+import * as CrossModuleRules from '../shared/CrossModuleRules';
 
 /**
- * 序列化器文件信息
+ * 临时序列化器入口信息
  */
-interface SerializerFileInfo {
+interface TempSerializerEntryInfo {
   className: string; // 类名（如 "Person"）
   isGeneric: boolean;
   sourceFile: SourceFile; // ts-morph SourceFile
   importManager: ImportManager; // 独立的导入管理器
   uniqueFileName: string; // 唯一文件名（如 "model_user_PersonSerializer.ets"）
-  pathPrefix: string; // 路径前缀（如 "model_user"）
+  serializerEntryName: string; // 序列化器入口名称
+  serializerEntryExportAlias: string | undefined; // 序列化器入口在index.ets中导出时使用的别名
 }
 
 export class TempSerializerGenerator {
   private static INSTANCE: TempSerializerGenerator = new TempSerializerGenerator();
   private readonly TEMP_SERIALIZER_DIR_NAME: string = 'tempSerializer';
   private context: ITaskContext | null = null;
-  private serializerFiles: Map<string, SerializerFileInfo> = new Map();
+  private readonly classUniqueKeyToSerializerEntryImportNameMap: Map<string, string> = new Map();
+  private readonly seenSerializerEntryImportNames: Set<string> = new Set();
+  /**
+   * 注意 classUniqueKeyToSerializerEntryImportNameMap seenSerializerEntryNames classUniqueKeyToSerializerEntryInfoMap
+   * 的更新时机是不一样的, classUniqueKeyToSerializerEntryImportNameMap 和 seenSerializerEntryNames 更新更早,
+   * 而 classUniqueKeyToSerializerEntryInfoMap 则因为需要递归生成属性的临时序列化器入口, 而更新较晚,
+   * 所以判断是否已经处理过 classUniqueKey 时, 不应该使用 classUniqueKeyToSerializerEntryInfoMap
+   */
+  private readonly classUniqueKeyToSerializerEntryInfoMap: Map<string, TempSerializerEntryInfo> = new Map();
 
-  private constructor() { }
+  private constructor() {
+  }
 
   static getInstance(): TempSerializerGenerator {
     return this.INSTANCE;
@@ -53,26 +65,39 @@ export class TempSerializerGenerator {
     }
 
     // 清空文件映射（支持多次调用init）
-    this.serializerFiles.clear();
+    this.classUniqueKeyToSerializerEntryImportNameMap.clear();
+    this.seenSerializerEntryImportNames.clear();
+    this.classUniqueKeyToSerializerEntryInfoMap.clear();
   }
 
-  getTempSerializerDir(): string {
+  private getTempSerializerDir(): string {
     return SerializationPathUtil.pathResolve(this.context!.getOutputRoot(), this.TEMP_SERIALIZER_DIR_NAME);
   }
 
   /**
    * 生成单个类的序列化器文件
+   * @param classAnalysis 类分析结果
+   * @param crossModuleImportPath 跨模块导入路径（如 'common'），用于跨模块类的导入
+   * @return 为该类生成的临时序列化器入口的导入名称
    */
-  generateSerializer(classAnalysis: ClassAnalysis | InterfaceAnalysis): void {
-    const uniqueKey = this.getUniqueKey(classAnalysis);
-
+  generateSerializer(classAnalysis: ClassAnalysis | InterfaceAnalysis, crossModuleImportPath?: string): string {
+    const classUniqueKey = this.getUniqueKey(classAnalysis);
     // 检查是否已生成，避免重复
-    if (this.serializerFiles.has(uniqueKey)) {
-      return;
+    if (this.classUniqueKeyToSerializerEntryImportNameMap.has(classUniqueKey)) {
+      return this.classUniqueKeyToSerializerEntryImportNameMap.get(classUniqueKey)!;
     }
 
+    const serializerEntryName = this.generateSerializerEntryName(classAnalysis);
+    const serializerEntryExportAlias =
+      this.generateSerializerEntryExportAlias(serializerEntryName, classAnalysis, crossModuleImportPath);
+    const serializerEntryImportName = serializerEntryExportAlias ?? serializerEntryName;
+    // 先更新 classUniqueKeyToSerializerEntryImportNameMap 和 seenSerializerEntryImportNames,
+    // 避免在递归处理属性临时序列化器入口时, 陷入死循环
+    this.classUniqueKeyToSerializerEntryImportNameMap.set(classUniqueKey, serializerEntryImportName);
+    this.seenSerializerEntryImportNames.add(serializerEntryImportName);
+
     // 生成唯一文件名
-    const uniqueFileName = this.generateUniqueFileName(classAnalysis);
+    const uniqueFileName = this.generateUniqueFileName(classAnalysis, crossModuleImportPath);
     const filePath = SerializationPathUtil.pathResolve(this.getTempSerializerDir(), uniqueFileName);
 
     // 创建独立的 SourceFile 和 ImportManager
@@ -81,30 +106,109 @@ export class TempSerializerGenerator {
     importManager.setContext(this.context!);
 
     // 注册导入
-    this.registerImports(classAnalysis, importManager);
+    this.registerImports(classAnalysis, importManager, crossModuleImportPath);
 
     // 生成序列化器代码
     const serializerGenerator = new SerializerGenerator(importManager);
     const serializableGeneratorContext = serializerGenerator.generate(sourceFile, classAnalysis, this.context!);
     serializerGenerator.generateRegistration(sourceFile, serializableGeneratorContext);
 
-    // 提取路径前缀用于别名生成
-    const pathPrefix = this.extractPathPrefix(classAnalysis.sourceFilePath);
-
-    // 保存文件信息
-    this.serializerFiles.set(uniqueKey, {
+    const info: TempSerializerEntryInfo = {
       className: classAnalysis.className,
       isGeneric: classAnalysis.generics.isGeneric,
       sourceFile,
       importManager,
       uniqueFileName,
-      pathPrefix
-    });
+      serializerEntryName,
+      serializerEntryExportAlias
+    };
+    // 最后更新序列化器入口信息
+    this.classUniqueKeyToSerializerEntryInfoMap.set(classUniqueKey, info);
+    return serializerEntryImportName;
   }
 
-  private registerImports(classAnalysis: ClassAnalysis | InterfaceAnalysis, importManager: ImportManager) {
-    // 注册源文件导入
-    importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
+  private getUniqueKey(classAnalysis: ClassAnalysis | InterfaceAnalysis): string {
+    return `${classAnalysis.sourceFilePath}#${classAnalysis.className}`;
+  }
+
+  private generateSerializerEntryName(analysis: ClassAnalysis | InterfaceAnalysis): string {
+    const entryName = analysis.generics.isGeneric ? StringConstants.SERIALIZER_FACTORY : StringConstants.SERIALIZER;
+    return `${analysis.className}${entryName}`;
+  }
+
+  /**
+   * 生成序列化器入口的导出别名（用于冲突情况）
+   * 示例：
+   * model_user_PersonSerializer → ModelUserPersonSerializer
+   * model_user_PersonSerializerFactory → ModelUserPersonSerializerFactory
+   */
+  private generateSerializerEntryExportAlias(
+    serializerEntryName: string,
+    analysis: ClassAnalysis | InterfaceAnalysis,
+    crossModuleImportPath: string | undefined
+  ): string | undefined {
+    if (!this.seenSerializerEntryImportNames.has(serializerEntryName)) {
+      return undefined;
+    }
+    const pathPrefix = this.extractPathPrefix(analysis.sourceFilePath, crossModuleImportPath);
+    if (!pathPrefix) {
+      return serializerEntryName;
+    }
+    // 将路径前缀转换为 PascalCase
+    const pascalPrefix = pathPrefix
+      .split('_')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join('');
+    return `${pascalPrefix}${serializerEntryName}`;
+  }
+
+  /**
+   * 从源文件路径提取唯一前缀
+   * 使用 context.calculateSourceRootToModuleRoot() 计算相对路径
+   * @param sourceFilePath 源文件绝对路径
+   * @param crossModuleImportPath 跨模块导入路径（如 'common'）
+   * @returns 相对路径的父目录名称（如 "model_user" 或 "common_models"）
+   */
+  private extractPathPrefix(sourceFilePath: string, crossModuleImportPath?: string): string {
+    // 跨模块场景：使用模块名 + 相对路径
+    if (crossModuleImportPath) {
+      return this.extractCrossModulePathPrefix(sourceFilePath, crossModuleImportPath);
+    }
+
+    // 同模块场景：使用 context 计算
+    return this.extractSameModulePathPrefix(sourceFilePath);
+  }
+
+
+  /**
+   * 生成唯一的序列化器文件名
+   * 示例：model/user/Person.ets → model_user_PersonSerializer.ets
+   * 跨模块示例：common模块的Address → common_models_AddressSerializer.ets
+   */
+  private generateUniqueFileName(
+    classAnalysis: ClassAnalysis | InterfaceAnalysis,
+    crossModuleImportPath?: string
+  ): string {
+    const prefix = this.extractPathPrefix(classAnalysis.sourceFilePath, crossModuleImportPath);
+
+    if (prefix) {
+      return `${prefix}_${classAnalysis.className}${StringConstants.SERIALIZER}.ets`;
+    } else {
+      return `${classAnalysis.className}${StringConstants.SERIALIZER}.ets`;
+    }
+  }
+
+  private registerImports(
+    classAnalysis: ClassAnalysis | InterfaceAnalysis,
+    importManager: ImportManager,
+    crossModuleImportPath?: string
+  ): void {
+    // 注册源文件导入：跨模块使用模块路径，同模块计算相对路径
+    if (crossModuleImportPath) {
+      importManager.registerCrossModuleImport(crossModuleImportPath, classAnalysis.className);
+    } else {
+      importManager.registerCustomTypeImport(classAnalysis.sourceFilePath, classAnalysis.className);
+    }
     // 拷贝源文件导入
     let sourceFile: SourceFile;
     if ((classAnalysis as ClassAnalysis).originalClass) {
@@ -114,49 +218,16 @@ export class TempSerializerGenerator {
     }
 
     sourceFile.getSourceFile().getImportDeclarations().forEach(importDecl => {
-      const specifier = importDecl.getModuleSpecifierValue();
-      const names = importDecl.getNamedImports().map((names) => names.getName());
-      const defaultImport = importDecl.getDefaultImport();
-      const originalDir = SerializationPathUtil.dirname(classAnalysis.sourceFilePath);
-
-      const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
-      if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
-        // 路径存在，使用模块化路径计算
-        const importOriginAbsWithExt = importOriginAbs + '.ets';
-        names.forEach((name) => {
-          importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
-        });
-        if (defaultImport) {
-          importManager.registerDefaultImport(importOriginAbsWithExt, defaultImport.getText());
-        }
-      } else {
-        // 不存在该路径，说明可能为包名，暂时不动
-        names.forEach((name) => {
-          importManager.registerCustomImport(specifier, name);
-        });
-        if (defaultImport) {
-          importManager.registerDefaultImport(specifier, defaultImport.getText());
-        }
-      }
+      ImportHelper.registerSingleImportDeclaration(importDecl, classAnalysis.sourceFilePath, importManager);
     });
   }
 
   saveFile(): void {
     // 1. 保存所有序列化器文件
-    for (const [_, fileInfo] of this.serializerFiles) {
+    for (const [_, fileInfo] of this.classUniqueKeyToSerializerEntryInfoMap) {
       // 添加导入语句
-      fileInfo.importManager.getImportDeclarations().forEach((importDeclaration) => {
-        fileInfo.sourceFile.addImportDeclaration({
-          moduleSpecifier: importDeclaration.specifier,
-          namedImports: [...new Set(importDeclaration.names)]
-        });
-      });
-      fileInfo.importManager.getDefaultImport().forEach((importDeclaration) => {
-        fileInfo.sourceFile.addImportDeclaration({
-          moduleSpecifier: importDeclaration.specifier,
-          defaultImport: importDeclaration.name
-        });
-      });
+      ImportHelper.applyImportDeclarations(fileInfo.importManager, fileInfo.sourceFile);
+
       // 格式化代码
       fileInfo.sourceFile.formatText();
       // 保存文件
@@ -168,82 +239,68 @@ export class TempSerializerGenerator {
   }
 
   private generateIndexFile(): void {
-    const indexFilePath = SerializationPathUtil.pathResolve(this.getTempSerializerDir(), 'index.ets');
-    const indexSourceFile = TsMorphUtil.getProject().createSourceFile(indexFilePath, '', { overwrite: true });
-
-    // 检测类名冲突
-    const classNameMap = new Map<string, SerializerFileInfo[]>();
-    for (const [_, fileInfo] of this.serializerFiles) {
-      const serializerName = `${fileInfo.className}${fileInfo.isGeneric ? StringConstants.SERIALIZER_FACTORY : StringConstants.SERIALIZER}`;
-      if (!classNameMap.has(serializerName)) {
-        classNameMap.set(serializerName, []);
-      }
-      classNameMap.get(serializerName)!.push(fileInfo);
-    }
-
-    // 生成导出语句
-    const exportStatements: string[] = [];
-    for (const [serializerName, fileInfos] of classNameMap) {
-      if (fileInfos.length === 1) {
-        // 无冲突：直接导出
-        const fileInfo = fileInfos[0];
-        const importPath = `./${fileInfo.uniqueFileName.replace('.ets', '')}`;
-        exportStatements.push(`export { ${serializerName} } from '${importPath}';`);
-      } else {
-        // 有冲突：使用别名导出
-        for (const fileInfo of fileInfos) {
-          const alias = this.generateExportAlias(fileInfo);
-          const importPath = `./${fileInfo.uniqueFileName.replace('.ets', '')}`;
-          exportStatements.push(`export { ${serializerName} as ${alias} } from '${importPath}';`);
-        }
-      }
-    }
-
+    const indexSourceFile = this.createIndexSourceFile();
+    const exportStatements = this.generateExportStatements();
     // 添加导出语句到 index.ets
     indexSourceFile.addStatements(exportStatements.join('\n'));
     indexSourceFile.formatText();
     indexSourceFile.saveSync();
   }
 
-  /**
-   * 生成导出别名（用于冲突情况）
-   * 示例：model_user_PersonSerializer → ModelUserPersonSerializer
-   */
-  private generateExportAlias(fileInfo: SerializerFileInfo): string {
-    if (!fileInfo.pathPrefix) {
-      return `${fileInfo.className}${StringConstants.SERIALIZER}`;
-    }
-
-    // 将路径前缀转换为 PascalCase
-    const pascalPrefix = fileInfo.pathPrefix
-      .split('_')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join('');
-
-    return `${pascalPrefix}${fileInfo.className}${StringConstants.SERIALIZER}`;
+  private createIndexSourceFile(): SourceFile {
+    const indexFilePath = SerializationPathUtil.pathResolve(this.getTempSerializerDir(), 'index.ets');
+    return TsMorphUtil.getProject().createSourceFile(indexFilePath, '', { overwrite: true });
   }
 
-  /**
-   * 生成唯一的序列化器文件名
-   * 示例：model/user/Person.ets → model_user_PersonSerializer.ets
-   */
-  private generateUniqueFileName(classAnalysis: ClassAnalysis | InterfaceAnalysis): string {
-    const prefix = this.extractPathPrefix(classAnalysis.sourceFilePath);
+  private generateExportStatements(): string[] {
+    return [...this.classUniqueKeyToSerializerEntryInfoMap.values()].map(this.generateSerializerEntryExportStatement);
+  }
 
-    if (prefix) {
-      return `${prefix}_${classAnalysis.className}${StringConstants.SERIALIZER}.ets`;
+  private generateSerializerEntryExportStatement(info: TempSerializerEntryInfo): string {
+    const moduleSpecifier = `./${info.uniqueFileName.replace('.ets', '')}`;
+    let namedExport: string;
+    if (info.serializerEntryExportAlias === undefined) {
+      namedExport = info.serializerEntryName;
     } else {
-      return `${classAnalysis.className}${StringConstants.SERIALIZER}.ets`;
+      namedExport = `${info.serializerEntryName} as ${info.serializerEntryExportAlias}`;
     }
+    return `export { ${namedExport} } from '${moduleSpecifier}';`;
   }
 
   /**
-   * 从源文件路径提取唯一前缀
-   * 使用 context.calculateSourceRootToModuleRoot() 计算相对路径
-   * @param sourceFilePath 源文件绝对路径
-   * @returns 相对路径的父目录名称（如 "model_user"）
+   * 提取跨模块类的路径前缀
+   * 例如：common模块的 ets/models/Address.ets → common_models
+   * 支持 src/main/ 和 src/generated/ 两种路径格式
    */
-  private extractPathPrefix(sourceFilePath: string): string {
+  private extractCrossModulePathPrefix(sourceFilePath: string, crossModuleImportPath: string): string {
+    const normalizedPath = CrossModuleRules.normalizePath(sourceFilePath);
+    const relativePath = CrossModuleRules.calcRelativePath(normalizedPath);
+    if (!relativePath) {
+      // 无法提取，使用模块名作为前缀
+      return crossModuleImportPath.replace(/[^a-zA-Z0-9]/g, '_');
+    }
+
+    const dirPath = SerializationPathUtil.dirname(relativePath);
+
+    // 去掉 ets/ 前缀
+    let cleanedDirPath = dirPath;
+    if (cleanedDirPath.startsWith('ets/') || cleanedDirPath.startsWith('ets\\')) {
+      cleanedDirPath = cleanedDirPath.substring(4);
+    }
+
+    // 构建前缀：模块名_目录路径
+    const modulePart = crossModuleImportPath.replace(/[^a-zA-Z0-9]/g, '_');
+    if (cleanedDirPath && cleanedDirPath !== '.' && cleanedDirPath !== '') {
+      const dirPart = cleanedDirPath.replace(/[\\/]/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
+      return `${modulePart}_${dirPart}`;
+    }
+    return modulePart;
+  }
+
+  /**
+   * 提取同模块类的路径前缀
+   */
+  private extractSameModulePathPrefix(sourceFilePath: string): string {
     // 使用 context 的方法计算相对路径（自动剔除 src/main 等前缀）
     // 例如：E:\project\module\src\main\ets\model\user\Person.ets → ets/model/user/Person.ets
     const relativePath = this.context!.calculateSourceRootToModuleRoot(sourceFilePath);
@@ -269,9 +326,5 @@ export class TempSerializerGenerator {
 
     // 转换路径分隔符为下划线，仅保留字母数字和下划线
     return cleanedDirPath.replace(/[\\/]/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
-  }
-
-  private getUniqueKey(classAnalysis: ClassAnalysis | InterfaceAnalysis): string {
-    return `${classAnalysis.sourceFilePath}#${classAnalysis.className}`;
   }
 }

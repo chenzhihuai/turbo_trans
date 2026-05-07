@@ -17,10 +17,14 @@ import { OriginalClassGenerator } from './generators/OriginalClassGenerator';
 import { SendableClassGenerator } from './generators/SendableClassGenerator';
 import { SerializerGenerator } from './generators/SerializerGenerator';
 import { ImportManager } from './shared/ImportManager';
-import { ClassAnalysis, IGeneratedFile, Logger, ITaskContext, GenerationContext } from '../..';
+import { ClassAnalysis, GenerationContext, IGeneratedFile, ITaskContext, Logger } from '../..';
 import SerializationPathUtil from '../../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
 import { TsMorphUtil } from '../../utils/TsMorphUtil';
+import * as StandaloneSerialNameRule from './shared/StandaloneSerialNameRule';
+import { ClassDeclaration, SourceFile } from 'ts-morph';
+import { ClassAnalyzer } from '../../analyzers/ClassAnalyzer';
+import * as ImportHelper from './shared/ImportHelper';
 
 export class CodeGenerationService {
   private readonly importManger: ImportManager;
@@ -61,32 +65,27 @@ export class CodeGenerationService {
     }
     // 创建输出文件
     const outputSourceFile = TsMorphUtil.getProject().createSourceFile(outputPath, '', { overwrite: true });
+    const standaloneSerialNamesSourceFile = this.createStandaloneSerialNamesSourceFile(outputSourceFile);
 
-    const serializableGeneratorContext: (GenerationContext | string)[] = [];
-    for (const classAnalysis of results) {
-      serializableGeneratorContext.push(this.serializerGenerator.generate(outputSourceFile, classAnalysis, context));
-    }
+    const generatorContexts = results.map(classAnalysis => {
+      this.serializerGenerator.generateStandaloneSerialNames(standaloneSerialNamesSourceFile, classAnalysis, context);
+      return this.serializerGenerator.generate(outputSourceFile, classAnalysis, context);
+    });
 
     // 生成原始类结构
     this.originalClassGenerator.generate(outputSourceFile, originalSourceFile, results);
 
-    for (const content of serializableGeneratorContext) {
-      this.serializerGenerator.generateRegistration(outputSourceFile, content);
+    for (const context of generatorContexts) {
+      this.serializerGenerator.generateRegistration(outputSourceFile, context);
     }
 
     // 添加导入语句
-    this.importManger.getImportDeclarations().forEach((importDeclaration) => {
-      outputSourceFile.addImportDeclaration({
-        moduleSpecifier: importDeclaration.specifier,
-        namedImports: [...new Set(importDeclaration.names)]
-      });
-    });
-    this.importManger.getDefaultImport().forEach((importDeclaration) => {
-      outputSourceFile.addImportDeclaration({
-        moduleSpecifier: importDeclaration.specifier,
-        defaultImport: importDeclaration.name
-      });
-    });
+    ImportHelper.applyImportDeclarations(this.importManger, outputSourceFile);
+
+    if (standaloneSerialNamesSourceFile.getText().length > 0) {
+      standaloneSerialNamesSourceFile.formatText();
+      standaloneSerialNamesSourceFile.saveSync();
+    } 
     // 格式化代码
     outputSourceFile.formatText();
     // 保存文件
@@ -100,6 +99,11 @@ export class CodeGenerationService {
       serializerCount: results.length,
       generatedAt: Date.now()
     };
+  }
+
+  private createStandaloneSerialNamesSourceFile(outputSourceFile: SourceFile): SourceFile {
+    const sendableSerialNamesFilePath = StandaloneSerialNameRule.getFilePath(outputSourceFile);
+    return TsMorphUtil.getProject().createSourceFile(sendableSerialNamesFilePath, '', { overwrite: true });
   }
 
   private generateSendableModelFiles(results: ClassAnalysis[], context: ITaskContext): void {
@@ -130,18 +134,7 @@ export class CodeGenerationService {
       this.importManger.registerArkTSImports(['collections']);
     }
     this.importManger.registerCustomTypeImport(sendableOutputPath, `Sendable${result.className}`);
-    sendableImportManager.getImportDeclarations().forEach((importDeclaration) => {
-      sendableSourceFile.addImportDeclaration({
-        moduleSpecifier: importDeclaration.specifier,
-        namedImports: [...new Set(importDeclaration.names)]
-      });
-    });
-    sendableImportManager.getDefaultImport().forEach((importDeclaration) => {
-      sendableSourceFile.addImportDeclaration({
-        moduleSpecifier: importDeclaration.specifier,
-        defaultImport: importDeclaration.name
-      });
-    });
+    ImportHelper.applyImportDeclarations(sendableImportManager, sendableSourceFile);
     sendableSourceFile.formatText();
     sendableSourceFile.saveSync();
   }

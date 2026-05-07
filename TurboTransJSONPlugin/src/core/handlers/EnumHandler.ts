@@ -74,14 +74,17 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
     if (!structure.enumDetails) {
       throw new CustomError('EnumHandler: missing enumDetails in structure', ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
     }
-
+    const defaultInstantiation = this.generateInstantiation(structure);
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
+    }
+    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
     const enumName = structure.sourceText;
     const valueType = structure.enumDetails.valueType;
-    const defaultInstantiation = this.generateInstantiation(structure);
-
     return {
       name: 'EnumSerializer',
-      typeDeclaration: this.generateTypeDeclaration(structure),
+      typeDeclaration: this.applyTypeDeclaration(defaultTypeDeclaration, structure, withParam),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
@@ -108,7 +111,8 @@ class EnumHandler extends BaseTypeHandler implements ITypeHandler {
 
   generateTypeDeclaration(structure: TypeStructure): string {
     if (!structure.enumDetails) {
-      throw new CustomError('EnumHandler: missing enumDetails for type declaration', ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
+      throw new CustomError('EnumHandler: missing enumDetails for type declaration',
+        ErrorCodes.ENUM_STRUCTURE_NOT_FOUND);
     }
 
     const valueType = structure.enumDetails.valueType;

@@ -33,8 +33,8 @@ import {
   CustomPropertySerializerFactoryDemoModel
 } from 'turbotransjsontest/ets/model/customserializer/CustomPropertySerializerFactoryDemoModel';
 import { GenericParameterHolder } from 'turbotransjsontest/ets/model/customserializer/GenericParameterHolder';
-import { Trophy } from '../../../../generated/ets/model/Trophy';
 import { Place } from 'turbotransjsontest/ets/model/Place';
+import { Trophy } from 'turbotransjsontest/ets/model/Trophy';
 
 export default function CustomSerializerTest() {
   describe('CustomSerializerTest', () => {

@@ -24,13 +24,51 @@ export abstract class BaseTypeHandler implements ITypeHandler {
 
   // 子类必须实现的所有核心方法
   abstract matches(typeNode: TypeNode, context: TypeContext): boolean;
+
   abstract parse(typeNode: TypeNode, context: TypeContext): TypeStructure;
+
+  protected parsePlainTextTypeStructure(typeNode: TypeNode, kind: PropertyKind): TypeStructure {
+    return {
+      kind: kind,
+      depth: 0,
+      sourceText: typeNode.getText(),
+      args: [],
+      dependencies: []
+    };
+  }
+
   abstract getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata;
+
+  protected getOptionalSerializerMetadata(
+    structure: TypeStructure,
+    withParam: string | undefined,
+    defaultInstantiation: string
+  ): SerializerMetadata | undefined {
+    // 如果没有自定义序列化器但属性是可选的，使用 OptionalSerializer
+    if (withParam || !structure.isOptional) {
+      return undefined;
+    }
+    return {
+      name: 'OptionalSerializer',
+      typeDeclaration: `OptionalSerializer<${structure.sourceText}>`,
+      instantiationTemplate: `new OptionalSerializer<${structure.sourceText}>(${defaultInstantiation})`,
+      encodeMethod: 'encodeSerializableElement',
+      decodeMethod: 'deserialize',
+      decoderType: `${structure.sourceText} | undefined`,
+      needsTypeAssertion: false
+    };
+  }
+
   abstract generateInstantiation(structure: TypeStructure): string;
+
   abstract generateTypeDeclaration(structure: TypeStructure): string;
+
   abstract generateTypeKey(structure: TypeStructure): string;
+
   abstract generateSendableTypeDeclaration(structure: TypeStructure): string;
-  abstract generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string;
+
+  abstract generatePropertyConversion(structure: TypeStructure, sourceValue: string,
+    direction: ConversionDirection): string;
 
   /** 获取序列化器名称（约定：TypeName + Serializer）*/
   protected getSerializerName(): string {
@@ -55,7 +93,8 @@ export abstract class BaseTypeHandler implements ITypeHandler {
    * @param defaultInstantiation 默认实例化代码
    * @param structure 类型结构
    */
-  protected applyWithParam(withParam: string | undefined, defaultInstantiation: string, structure: TypeStructure): string {
+  protected applyWithParam(withParam: string | undefined, defaultInstantiation: string,
+    structure: TypeStructure): string {
     if (!withParam) {
       return defaultInstantiation;
     }
@@ -117,5 +156,17 @@ export abstract class BaseTypeHandler implements ITypeHandler {
       }).join(', ');
     }
     return '';
+  }
+
+  protected applyTypeDeclaration(defaultTypeDeclaration: string, structure: TypeStructure, withParam?: string): string {
+    let typeDeclaration = defaultTypeDeclaration;
+    if (withParam) {
+      const baseType = structure.sourceText;
+      typeDeclaration = structure.isOptional
+        ? `Serializer<${baseType} | undefined>`
+        : `Serializer<${baseType}>`;
+    }
+
+    return typeDeclaration;
   }
 }

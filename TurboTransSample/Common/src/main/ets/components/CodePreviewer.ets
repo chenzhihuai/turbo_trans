@@ -20,6 +20,10 @@ export struct CodePreviewer {
   @Require code: ResourceStr = '';
   private controller: TextAreaController = new TextAreaController();
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   build() {
     Column({ space: PageConstants.CODE_PREVIEWER_SPACE }) {
       Text(this.title)

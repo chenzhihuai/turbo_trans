@@ -14,8 +14,8 @@
  */
 
 import { FileUtil } from '@ohos/hvigor';
-import * as path from "path";
-import * as fs from "fs";
+import * as path from 'path';
+import * as fs from 'fs';
 import { ITaskContext, PathConstants } from '..';
 
 export default class SerializationPathUtil extends FileUtil {
@@ -34,11 +34,11 @@ export default class SerializationPathUtil extends FileUtil {
   }
 
   static isAbsolute(p: string): boolean {
-    return path.isAbsolute(p)
+    return path.isAbsolute(p);
   }
 
   static normalize(p: string): string {
-    return path.normalize(p)
+    return path.normalize(p);
   }
 
   static relative(from: string, to: string): string {
@@ -101,7 +101,8 @@ export default class SerializationPathUtil extends FileUtil {
   static scanEtsFiles(directory: string): string[] {
     const etsFiles: string[] = [];
 
-    const deepScanEtsFiles = (scanPath: string, relativePath: string) => {
+    const deepScanEtsFiles: (scanPath: string, relativePath: string) => void = (scanPath: string,
+      relativePath: string) => {
       let resolvePath = this.pathResolve(scanPath, relativePath);
 
       if (!this.exist(resolvePath)) {
@@ -119,7 +120,7 @@ export default class SerializationPathUtil extends FileUtil {
           etsFiles.push(resolvePath);
         }
       }
-    }
+    };
 
     deepScanEtsFiles(directory, '');
 
@@ -132,7 +133,7 @@ export default class SerializationPathUtil extends FileUtil {
    * @param filePath 文件路径
    * @returns 无扩展名的路径
    */
-  private static removeFileExtension(filePath: string): string {
+  static removeFileExtension(filePath: string): string {
     const lastDotIndex = filePath.lastIndexOf('.');
     if (lastDotIndex > 0) {
       return filePath.substring(0, lastDotIndex);

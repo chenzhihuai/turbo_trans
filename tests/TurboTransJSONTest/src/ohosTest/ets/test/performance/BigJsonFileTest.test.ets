@@ -47,8 +47,8 @@ export default function BigJsonFileTest() {
       // This API supports only one parameter: clear action function.
     });
 
-    it('CityLotsTest', TestType.PERFORMANCE, async () => {
-      const filename = 'citylots.json';
+    it('Location3Test', TestType.PERFORMANCE, async () => {
+      const filename = 'location3.json';
       let esObj: ESObject;
       let average: number;
       let len = 0;
@@ -65,7 +65,7 @@ export default function BigJsonFileTest() {
       expect(esObj['features'][esObj['features'].length - 1]['geometry']['coordinates'][len - 1][0][1])
         .assertEqual(37.782909438426415);
 
-      console.log('CityLots反序列化\t\t\t' + (average).toFixed(3));
+      console.log('Location3反序列化\t\t\t' + (average).toFixed(3));
 
       ArkTools.hintGC();
     });

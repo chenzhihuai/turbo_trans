@@ -54,7 +54,6 @@ switch (os.platform()) {
 }
 
 // 定位子包真实路径（包含 @hadss 层级）
-// const platformPkgRoot = path.dirname(require.resolve(`${platformPkgName}`));
 let protocPath = '';
 let pluginPath = '';
 try {

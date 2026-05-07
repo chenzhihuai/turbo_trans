@@ -35,7 +35,7 @@ export async function measureBatch(fn: () => void, rounds: number): Promise<numb
     }
   }
 
-  let metrics: Array<PerfMetric> = [PerfMetric.DURATION];
+  let metrics: PerfMetric[] = [PerfMetric.DURATION];
 
   let actionCode = async (finish: Callback<boolean>) => {
     // 正式测试阶段
@@ -68,7 +68,7 @@ export async function measureBatch(fn: () => void, rounds: number): Promise<numb
  * @returns
  */
 export async function measureBigFile(fn: () => void): Promise<number> {
-  let metrics: Array<PerfMetric> = [PerfMetric.DURATION];
+  let metrics: PerfMetric[] = [PerfMetric.DURATION];
 
   let actionCode = async (finish: Callback<boolean>) => {
     try {
@@ -98,7 +98,7 @@ export async function measureBigFile(fn: () => void): Promise<number> {
  * @returns
  */
 export async function measureMem(fn: () => void): Promise<number> {
-  let metrics: Array<PerfMetric> = [PerfMetric.MEMORY_PSS];
+  let metrics: PerfMetric[] = [PerfMetric.MEMORY_PSS];
 
   let actionCode = async (finish: Callback<boolean>) => {
     try {

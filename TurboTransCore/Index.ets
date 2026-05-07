@@ -15,13 +15,17 @@
 
 export { Required } from './src/main/ets/annotation/Required';
 
-export { PlainValue } from './src/main/ets/annotation/PlainValue'
+export { PlainValue } from './src/main/ets/annotation/PlainValue';
 
 export { Serializable, SerializableOptions } from './src/main/ets/annotation/Serializable';
 
 export { SerialName, SerialNameOptions } from './src/main/ets/annotation/SerialName';
 
 export { Transient } from './src/main/ets/annotation/Transient';
+
+export { ITSendable } from './src/main/ets/interface/ITSendable';
+
+export { SerializationConfig, ClassConfig, PropertyConfig } from './src/main/ets/interface/SerializationConfig';
 
 export { TypeKey,
   SingleTypeKey,
@@ -138,8 +142,12 @@ export { ObjectUtils } from './src/main/ets/util/ObjectUtils';
 
 export { TypeUtils } from './src/main/ets/util/TypeUtils';
 
+export { Lazy, lazy } from './src/main/ets/util/Lazy';
+
 export { InternalConstants } from './src/main/ets/InternalConstants';
 
 export { TurboTransLoggerLevel, ITurboTransLog, TurboTransLogger } from './src/main/ets/interface/TurboTransLogger';
 
 export { TurboTransError } from './src/main/ets/interface/TurboTransError';
+
+export { AllSendableTypes } from './src/main/ets/type/Sendable';

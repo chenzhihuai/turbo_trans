@@ -24,16 +24,16 @@ export class StrictModeChampion {
   /**
    * The winner.
    */
-  winner: Person;
+  public winner: Person;
   /**
    * The cash prize for the winner, maybe 0.
    */
   @Required()
-  cashPrize: bigint = 0n;
+  public cashPrize: bigint = 0n;
   /**
    * The trophy for the winner, maybe no trophy.
    */
-  trophy: Trophy = new Trophy('No trophy');
+  public trophy: Trophy = new Trophy('No trophy');
 
   constructor(winner: Person) {
     this.winner = winner;

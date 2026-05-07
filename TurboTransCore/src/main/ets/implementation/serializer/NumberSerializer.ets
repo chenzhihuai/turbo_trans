@@ -31,9 +31,9 @@ export class NumberSerializer extends Serializer<number> {
   /**
    * The single instance.
    */
-  static readonly INSTANCE = new NumberSerializer();
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
+  public static readonly INSTANCE = new NumberSerializer();
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor = new PrimitiveSerialDescriptor(
     SERIAL_NAME,
     PrimitiveKind.NUMBER
   );

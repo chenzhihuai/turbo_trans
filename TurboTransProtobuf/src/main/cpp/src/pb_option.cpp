@@ -252,7 +252,7 @@ void PBOption::SetMainThreadId(pthread_t mainThreadId)
  */
 void freeModuleMetadata(OH_NativeBundle_ModuleMetadata *moduleMetaData, size_t size)
 {
-	for (size_t i = 0; i < size; i++) {
+    for (size_t i = 0; i < size; i++) {
         free(moduleMetaData[i].moduleName);
         for (size_t j = 0; j < moduleMetaData[i].metadataArraySize; j++) {
             free(moduleMetaData[i].metadataArray[j].name);

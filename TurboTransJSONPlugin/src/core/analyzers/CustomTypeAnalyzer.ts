@@ -14,31 +14,24 @@
  */
 
 import {
-  ClassDeclaration,
-  EnumDeclaration,
-  InterfaceDeclaration,
-  SourceFile,
-  TypeAliasDeclaration
+  ClassDeclaration, EnumDeclaration, InterfaceDeclaration, EnumMember,
+  ImportDeclaration, SourceFile, TypeAliasDeclaration
 } from 'ts-morph';
 import {
-  ClassDetails,
-  EnumDetails,
-  EnumMemberInfo,
-  InterfaceDetails,
-  TypeAliasDetails,
-  TypeDependency,
-  TypeDetails,
-  TypeKind
+  ClassDetails, EnumDetails, EnumMemberInfo, InterfaceDetails, TypeAliasDetails, TypeDependency, TypeDetails, TypeKind
 } from '..';
+import { ArkAnalyzerUtil, ClassInfo } from '../utils/ArkAnalyzerUtil';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
+import { Logger } from '../logger/Logger';
 
 export class CustomTypeAnalyzer {
   private static readonly INSTANCE: CustomTypeAnalyzer = new CustomTypeAnalyzer();
   /** 类型查找缓存 <名称+路径，依赖地址> */
   private searchCache = new Map<string, TypeDependency | null>();
 
-  private constructor() { }
+  private constructor() {
+  }
 
   public static getInstance(): CustomTypeAnalyzer {
     return this.INSTANCE;
@@ -96,7 +89,8 @@ export class CustomTypeAnalyzer {
     return null;
   }
 
-  public findClassDeclFromClassName(className: string, sourceFile: SourceFile): ClassDeclaration | InterfaceDeclaration | null {
+  public findClassDeclFromClassName(className: string,
+    sourceFile: SourceFile): ClassDeclaration | InterfaceDeclaration | null {
     const res = this.findDefinition(className, sourceFile);
     if (res && res.typeKind === TypeKind.CLASS) {
       return (res.details as ClassDetails).classDecl;
@@ -134,46 +128,200 @@ export class CustomTypeAnalyzer {
     for (const importDecl of imports) {
       // TODO:当前实现只处理命名导入，default导入和命名空间导入暂未支持
       const namedImports = importDecl.getNamedImports();
+      const matchedImport = namedImports.find(ni => ni.getName() === targetName);
+
+      if (!matchedImport) {
+        continue;
+      }
+
       const specifierValue = importDecl.getModuleSpecifierValue();
+      const result = this.processImportMatch(importDecl, targetName, sourceFile, specifierValue);
 
-      // 检查是否在命名导入中找到了目标类型
-      for (const namedImport of namedImports) {
-        const importName = namedImport.getName();
-        if (importName === targetName) {
-          // 找到了导入的类型，现在需要解析文件路径
-          const moduleSpecifier = importDecl.getModuleSpecifierValue();
-          const resolvedPath = this.resolveImportPath(moduleSpecifier, sourceFile);
-
-          if (resolvedPath && SerializationPathUtil.exist(resolvedPath)) {
-            // 加载外部文件并查找类型定义
-            const externalSourceFile = this.getOrLoadSourceFile(resolvedPath);
-            if (externalSourceFile) {
-              const typeDetail = this.searchInSourceFile(targetName, externalSourceFile);
-              if (typeDetail) {
-                return {
-                  typeName: targetName,
-                  typeKind: typeDetail.kind,
-                  importPath: specifierValue,
-                  source: {
-                    type: 'imported',
-                    sourceFilePath: externalSourceFile.getFilePath(),
-                    originalImport: specifierValue
-                  },
-                  details: typeDetail
-                };
-              }
-            }
-          }
-        }
+      if (result) {
+        return result;
       }
     }
 
     return null;
   }
 
+  /**
+   * 处理导入匹配，解析外部文件中的类型定义
+   *
+   * 处理流程：
+   * 1. 解析模块路径 → 路径无效则返回 null
+   * 2. 加载外部源文件 → 加载失败则返回 null
+   * 3. 在外部文件中查找类型 → 未找到则返回 null
+   * 4. 构建并返回类型依赖信息
+   */
+  private processImportMatch(
+    importDecl: ImportDeclaration,
+    targetName: string,
+    sourceFile: SourceFile,
+    specifierValue: string
+  ): TypeDependency | null {
+    const moduleSpecifier = importDecl.getModuleSpecifierValue();
+    const resolvedPath = this.resolveImportPath(moduleSpecifier, sourceFile);
+
+    // 条件1：路径解析失败或文件不存在，无法继续处理
+    if (!resolvedPath || !SerializationPathUtil.exist(resolvedPath)) {
+      return null;
+    }
+
+    // 条件2：无法加载外部源文件（文件损坏或格式不支持）
+    const externalSourceFile = this.getOrLoadSourceFile(resolvedPath);
+    if (!externalSourceFile) {
+      return null;
+    }
+
+    // 条件3：在外部文件中未找到目标类型定义
+    const typeDetail = this.searchInSourceFile(targetName, externalSourceFile);
+    if (!typeDetail) {
+      return null;
+    }
+
+    // 所有条件通过，构建类型依赖结果
+    return {
+      typeName: targetName,
+      typeKind: typeDetail.kind,
+      importPath: specifierValue,
+      source: {
+        type: 'imported',
+        sourceFilePath: externalSourceFile.getFilePath(),
+        originalImport: specifierValue
+      },
+      details: typeDetail
+    };
+  }
+
   private findInCrossModule(targetName: string, sourceFile: SourceFile): TypeDependency | null {
-    // TODO: 跨模块暂未实现
+    const crossModuleImport = this.findCrossModuleImport(targetName, sourceFile);
+    if (!crossModuleImport) {
+      return null;
+    }
+
+    const classInfo = this.findClassByArkAnalyzer(targetName, crossModuleImport.moduleName);
+    if (!classInfo) {
+      Logger.warn(`[TurboTrans] Cross-module class not found: ${targetName} in ${crossModuleImport.moduleName}`);
+      return null;
+    }
+
+    return this.loadAndParseTypeFromPath(targetName, classInfo, crossModuleImport.importPath);
+  }
+
+  private findCrossModuleImport(targetName: string, sourceFile: SourceFile): {
+    moduleName: string;
+    importPath: string
+  } | null {
+    const imports = sourceFile.getImportDeclarations();
+
+    for (const importDecl of imports) {
+      const specifierValue = importDecl.getModuleSpecifierValue();
+
+      if (!this.isCrossModuleImport(specifierValue)) {
+        continue;
+      }
+
+      const namedImports = importDecl.getNamedImports();
+      const matchedImport = namedImports.find(ni => ni.getName() === targetName);
+
+      if (matchedImport) {
+        return {
+          moduleName: this.extractModuleName(specifierValue),
+          importPath: specifierValue
+        };
+      }
+    }
+
     return null;
+  }
+
+  /**
+   * 判断是否为跨模块导入
+   * 跨模块导入特征：
+   * 1. 非相对路径（不以 ./ 或 ../ 开头）
+   * 2. 非系统模块（@kit.*, @ohos.*, @arkts.*, @system.*）
+   * 3. 包括普通模块名（如 'common'）和组织模块（如 '@hadss/turbo-trans-core'）
+   */
+  private isCrossModuleImport(moduleSpecifier: string): boolean {
+    const isRelative = moduleSpecifier.startsWith('./') || moduleSpecifier.startsWith('../');
+    if (isRelative) {
+      return false;
+    }
+
+    if (moduleSpecifier.startsWith('@')) {
+      return !this.isSystemModule(moduleSpecifier);
+    }
+
+    return true;
+  }
+
+  /**
+   * 判断是否为系统模块
+   * 系统模块特征：@kit.*, @ohos.*, @arkts.*, @system.*
+   */
+  private isSystemModule(moduleSpecifier: string): boolean {
+    const systemPrefixes = ['@kit.', '@ohos.', '@arkts.', '@system.'];
+    return systemPrefixes.some(prefix => moduleSpecifier.startsWith(prefix));
+  }
+
+  /**
+   * 从模块路径中提取模块名
+   * 支持格式：
+   * - 'common' -> 'common'
+   * - 'common/models' -> 'common'
+   * - '@hadss/turbo-trans-core' -> '@hadss/turbo-trans-core'
+   * - '@org/module/path' -> '@org/module'
+   */
+  private extractModuleName(moduleSpecifier: string): string {
+    if (moduleSpecifier.startsWith('@')) {
+      const parts = moduleSpecifier.split('/');
+      if (parts.length >= 2) {
+        return `${parts[0]}/${parts[1]}`;
+      }
+      return moduleSpecifier;
+    }
+
+    const parts = moduleSpecifier.split('/');
+    return parts[0];
+  }
+
+  /**
+   * 使用ArkAnalyzer查找跨模块类
+   */
+  private findClassByArkAnalyzer(className: string, moduleName: string): ClassInfo | null {
+    const arkAnalyzer = ArkAnalyzerUtil.getInstance();
+    return arkAnalyzer.findClassInModule(className, moduleName);
+  }
+
+  /**
+   * 加载并解析类型信息
+   */
+  private loadAndParseTypeFromPath(targetName: string, classInfo: ClassInfo,
+    importPath: string): TypeDependency | null {
+    const externalSourceFile = this.getOrLoadSourceFile(classInfo.filePath);
+    if (!externalSourceFile) {
+      Logger.warn(`[TurboTrans] Failed to load source file: ${classInfo.filePath}`);
+      return null;
+    }
+
+    const typeDetail = this.searchInSourceFile(targetName, externalSourceFile);
+    if (!typeDetail) {
+      return null;
+    }
+
+    return {
+      typeName: targetName,
+      typeKind: typeDetail.kind,
+      importPath: importPath,
+      source: {
+        type: 'cross-module',
+        sourceFilePath: classInfo.filePath,
+        moduleName: classInfo.moduleName,
+        originalImport: importPath
+      },
+      details: typeDetail
+    };
   }
 
   private searchInSourceFile(targetName: string, sourceFile: SourceFile): TypeDetails | null {
@@ -214,58 +362,97 @@ export class CustomTypeAnalyzer {
 
   private parseEnumDetails(enumDecl: EnumDeclaration): EnumDetails {
     const members: EnumMemberInfo[] = [];
-    let valueType: 'string' | 'number' = 'number'; // 默认为数值类型
-    let numericValue = 0; // 用于自动递增的数值
+    let valueType: 'string' | 'number' = 'number';
+    let numericValue = 0;
 
     const enumMembers = enumDecl.getMembers();
     for (const member of enumMembers) {
-      const memberName = member.getName();
-      let memberValue: string | number;
-      let literalValue: string;
+      const {
+        memberValue,
+        literalValue,
+        type,
+        nextValue
+      } = this.parseEnumMember(member, numericValue);
+      numericValue = nextValue;
 
-      const initializer = member.getInitializer();
-      if (initializer) {
-        // 有显式初始值
-        const initText = initializer.getText().trim();
-
-        // 判断是字符串还是数值
-        if (initText.startsWith('"') && initText.endsWith('"')) {
-          // 字符串枚举
-          memberValue = initText.slice(1, -1); // 去掉引号
-          literalValue = initText; // 保留引号
-          valueType = 'string';
-        } else if (initText.startsWith("'") && initText.endsWith("'")) {
-          // 字符串枚举（单引号）
-          memberValue = initText.slice(1, -1); // 去掉引号
-          literalValue = `"${memberValue}"`; // 统一使用双引号
-          valueType = 'string';
-        } else {
-          // 数值枚举
-          const numValue = parseInt(initText, 10);
-          if (!isNaN(numValue)) {
-            memberValue = numValue;
-            literalValue = numValue.toString();
-            numericValue = numValue + 1; // 更新下一个自动值
-          } else {
-            // 复杂表达式，暂时当作字符串处理
-            memberValue = initText;
-            literalValue = `"${initText}"`;
-            valueType = 'string';
-          }
-        }
-      } else {
-        // 没有显式初始值，使用自动递增的数值
-        memberValue = numericValue;
-        literalValue = numericValue.toString();
-        numericValue++;
+      if (type === 'string') {
+        valueType = 'string';
       }
+
       members.push({
-        name: memberName,
+        name: member.getName(),
         value: memberValue,
         literalValue
       });
     }
     return { kind: TypeKind.ENUM, valueType, members };
+  }
+
+  /**
+   * 解析枚举成员的值信息
+   *
+   * 处理四种情况（互斥，按优先级顺序判断）：
+   * 1. 无初始化器 → 使用自增数字值
+   * 2. 双引号字符串 "value" → 字符串类型
+   * 3. 单引号字符串 'value' → 字符串类型（转换为双引号）
+   * 4. 数字字面量 → 数字类型，后续成员从此值+1继续自增
+   * 5. 其他表达式 → 作为字符串处理（兜底情况）
+   *
+   * @param member 枚举成员节点
+   * @param numericValue 当前自增数字值
+   * @returns 成员值信息，包含实际值、字面量表示、类型和下一个自增值
+   */
+  private parseEnumMember(member: EnumMember, numericValue: number): {
+    memberValue: string | number;
+    literalValue: string;
+    type: 'string' | 'number';
+    nextValue: number
+  } {
+    const initializer = member.getInitializer();
+
+    // 情况1：无初始化器，使用自增数字值（如 enum { A, B, C } 中的 A=0, B=1, C=2）
+    if (!initializer) {
+      return {
+        memberValue: numericValue,
+        literalValue: numericValue.toString(),
+        type: 'number',
+        nextValue: numericValue + 1
+      };
+    }
+
+    const initText = initializer.getText().trim();
+
+    // 情况2：双引号字符串（如 enum { A = "hello" }）
+    if (initText.startsWith('"') && initText.endsWith('"')) {
+      return this.createStringEnumResult(initText.slice(1, -1), initText, numericValue);
+    }
+
+    // 情况3：单引号字符串（如 enum { A = 'hello' }），转换为双引号格式
+    if (initText.startsWith("'") && initText.endsWith("'")) {
+      const val = initText.slice(1, -1);
+      return this.createStringEnumResult(val, `"${val}"`, numericValue);
+    }
+
+    // 情况4：数字字面量（如 enum { A = 10 }），后续成员从 11 开始自增
+    const numValue = parseInt(initText, 10);
+    if (!isNaN(numValue)) {
+      return { memberValue: numValue, literalValue: numValue.toString(), type: 'number', nextValue: numValue + 1 };
+    }
+
+    // 情况5：其他表达式（如常量引用），作为字符串处理
+    return this.createStringEnumResult(initText, `"${initText}"`, numericValue);
+  }
+
+  /**
+   * 创建字符串类型枚举成员结果
+   * 注意：字符串枚举不影响自增值，nextValue 保持不变
+   */
+  private createStringEnumResult(
+    memberValue: string,
+    literalValue: string,
+    numericValue: number
+  ): { memberValue: string; literalValue: string; type: 'string'; nextValue: number } {
+    return { memberValue, literalValue, type: 'string', nextValue: numericValue };
   }
 
   private parseClassDetails(classDecl: ClassDeclaration): ClassDetails {

@@ -142,7 +142,7 @@ static uint8_t MultiplyWordsBy10(uint64_t** words, size_t* wordCount, size_t* ca
         (*words)[i] = static_cast<uint64_t>(prod);
         carry = prod >> BITS_PER_WORD;
     }
-    while (carry) {
+    while (carry != 0) {
         if (*wordCount + 1 > *cap && EnsureCapacity(words, cap, *wordCount + 1) != 0) {
             return napi_generic_failure;
         }
@@ -158,7 +158,7 @@ static uint8_t AddDigitToWords(uint64_t** words, size_t* wordCount, size_t* cap,
     (*words)[0] = static_cast<uint64_t>(sum);
     __uint128_t carry = sum >> BITS_PER_WORD;
     size_t i = 1;
-    while (carry) {
+    while (carry != 0) {
         if (i >= *wordCount) {
             if (EnsureCapacity(words, cap, *wordCount + 1) != 0) {
                 return napi_generic_failure;
@@ -209,7 +209,7 @@ static uint8_t ConvertDecimalToWords(const char* s, size_t len, uint64_t** words
  * @param wordCount
  * @return
  */
-static uint8_t NormalizeWords(uint64_t* words, size_t& wordCount)
+static uint8_t NormalizeWords(const uint64_t* words, size_t& wordCount)
 {
     while (wordCount > 1 && words[wordCount - 1] == 0) {
         wordCount--;
@@ -387,11 +387,14 @@ napi_value yyjson_util::YYJSONToNapi(napi_env env, yyjson_val *val, size_t mode)
     } else if (yyjson_is_num(val)) {
         HANDLE_NAPI_ERROR(env, napi_create_double(env, unsafe_yyjson_get_num(val), &result));
     } else if (yyjson_is_bool(val)) {
-        return unsafe_yyjson_get_bool(val) ? g_napiTrue : g_napiFalse;
+        HANDLE_NAPI_ERROR(env, napi_get_boolean(env, unsafe_yyjson_get_bool(val), &result));
     } else if (yyjson_is_raw(val)) {
         HANDLE_NAPI_ERROR(env, CreateBigintFromRawStr(env, unsafe_yyjson_get_raw(val), &result));
     } else if (yyjson_is_null(val)) {
         HANDLE_NAPI_ERROR(env, napi_get_null(env, &result));
+    }
+    if (UNLIKELY(result == nullptr)) {
+        napi_get_undefined(env, &result);
     }
     return result;
 }

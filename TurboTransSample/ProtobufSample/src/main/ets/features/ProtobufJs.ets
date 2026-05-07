@@ -24,7 +24,7 @@ import { com } from '../protobuf/order_data';
 export default struct protobufJs {
   private title: string = 'pbjs序列化交互';
   private messageSimple: com.hadss.OrderQueryResponse | undefined = undefined;
-  private res_simple: ArrayBuffer | undefined = undefined;
+  private resSimple: ArrayBuffer | undefined = undefined;
   private bin: Uint8Array | undefined = undefined;
   @State logString: string = '';
 
@@ -38,7 +38,7 @@ export default struct protobufJs {
   }
 
   aboutToDisappear(): void {
-    this.res_simple = undefined;
+    this.resSimple = undefined;
     this.messageSimple = undefined;
   }
 
@@ -80,23 +80,23 @@ export default struct protobufJs {
             return;
           }
           try {
-            this.res_simple = com.hadss.OrderQueryResponse.encode(this.messageSimple);
+            this.resSimple = com.hadss.OrderQueryResponse.encode(this.messageSimple);
           } catch (error) {
             this.printLog('序列化失败');
             return;
           }
-          if (!this.res_simple) {
+          if (!this.resSimple) {
             this.printLog('序列化失败');
             return;
           }
-          this.printLog(`序列化成功\n数据长度:${this.res_simple?.byteLength}\n原始数据checksum:${getUint8ArrayChecksum(this.bin)}\n` +
-            `序列化数据checksum:${getUint8ArrayChecksum(new Uint8Array(this.res_simple))}`);
+          this.printLog(`序列化成功\n数据长度:${this.resSimple?.byteLength}\n原始数据checksum:${getUint8ArrayChecksum(this.bin)}\n` +
+            `序列化数据checksum:${getUint8ArrayChecksum(new Uint8Array(this.resSimple))}`);
         }).height($r('app.float.vp_40'));
         Button('ProtoBuf反序列化').onClick(() => {
-          if (this.res_simple) {
+          if (this.resSimple) {
             try {
               let ret_simple =
-                com.hadss.OrderQueryResponse.decode(this.res_simple) as com.hadss.OrderQueryResponse;
+                com.hadss.OrderQueryResponse.decode(this.resSimple) as com.hadss.OrderQueryResponse;
               this.printLog(this.messageToString(ret_simple));
               return;
             } catch (error) {

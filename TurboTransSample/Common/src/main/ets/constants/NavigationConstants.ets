@@ -15,5 +15,5 @@
 
 export class NavigationConstants {
   // ========== 主导航ID ==========
-  static readonly MAIN_NAVIGATION_ID: string = 'MAIN_NAVIGATION_ID';
+  public static readonly MAIN_NAVIGATION_ID: string = 'MAIN_NAVIGATION_ID';
 } 

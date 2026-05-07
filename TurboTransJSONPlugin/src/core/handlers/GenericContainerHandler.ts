@@ -72,7 +72,8 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
   private parseArrayLiteral(typeNode: ArrayTypeNode, context: TypeContext): TypeStructure {
     const elementTypeNode = typeNode.getElementTypeNode();
 
-    Logger.debug('GenericHandler.parseArrayLiteral', typeNode.getText(), elementTypeNode.getText(), elementTypeNode.getKind());
+    Logger.debug('GenericHandler.parseArrayLiteral', typeNode.getText(), elementTypeNode.getText(),
+      elementTypeNode.getKind());
 
     // 递归解析元素类型
     const { TypeHandlerRegistry } = require('./TypeHandlerRegistry');
@@ -130,12 +131,16 @@ abstract class GenericContainerHandler extends BaseTypeHandler implements ITypeH
   // ==================== 阶段3: 序列化器配置 ====================
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
-    const serializerName = this.getSerializerName();
     const defaultInstantiation = this.generateInstantiation(structure);
-
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
+    }
+    const serializerName = this.getSerializerName();
+    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
     return {
       name: serializerName,
-      typeDeclaration: this.generateTypeDeclaration(structure),
+      typeDeclaration: this.applyTypeDeclaration(defaultTypeDeclaration, structure, withParam),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
@@ -572,6 +577,7 @@ class HashSetHandler extends GenericContainerHandler {
   protected getSendableContainerName(): string {
     throw new CustomError('toSendable HashSet type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
   }
+
   protected getOriginContainerName(): string {
     throw new CustomError('toOrgin HashSet type is not supported.', ErrorCodes.TYPE_NOT_SUPPORT);
   }

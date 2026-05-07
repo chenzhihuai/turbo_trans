@@ -30,8 +30,8 @@ const SERIAL_NAME = 'Record';
 export class RecordSerializer<K extends number | string, V> extends Serializer<Record<K, V>> {
   private readonly keySerializer: Serializer<K>;
   private readonly valueSerializer: Serializer<V>;
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(keySerializer: Serializer<K>, valueSerializer: Serializer<V>) {
     super();

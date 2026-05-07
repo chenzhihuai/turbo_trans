@@ -21,7 +21,7 @@
  */
 @Sendable
 export class Tier2 {
-  name: string;
+  public name: string;
 
   constructor(name: string) {
     this.name = name;

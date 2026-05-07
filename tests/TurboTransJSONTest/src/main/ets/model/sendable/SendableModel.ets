@@ -19,13 +19,13 @@ import { collections } from '@kit.ArkTS';
  */
 @Sendable
 export class SendableModel {
-  p0: undefined;
-  p1: null;
-  p2: boolean;
-  p3: number;
-  p4: string;
-  p5: bigint;
-  p6: collections.Array<string>;
+  public p0: undefined;
+  public p1: null;
+  public p2: boolean;
+  public p3: number;
+  public p4: string;
+  public p5: bigint;
+  public p6: collections.Array<string>;
 
   constructor(
     p0: undefined,

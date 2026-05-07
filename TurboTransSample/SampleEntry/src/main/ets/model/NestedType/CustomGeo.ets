@@ -18,8 +18,8 @@ import { CustomGeoFeature } from './CustomGeoFeature';
 
 @Serializable()
 export class CustomGeo {
-  type: string = 'FeatureCollection';
-  features: Array<CustomGeoFeature>;
+  public type: string = 'FeatureCollection';
+  public features: Array<CustomGeoFeature>;
 
   constructor(type: string, features: Array<CustomGeoFeature>) {
     this.type = type;

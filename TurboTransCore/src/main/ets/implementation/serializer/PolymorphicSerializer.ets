@@ -32,12 +32,12 @@ import { buildSerialDescriptor } from '../descriptor/UniversalSerialDescriptor';
  * @brief The serializer for polymorphic serialization and deserialization.
  */
 export class PolymorphicSerializer<T> extends Serializer<T> {
-  readonly baseClassKey: ClassKey;
-  readonly genericTypes: readonly TypeKey[];
+  public readonly baseClassKey: ClassKey;
+  public readonly genericTypes: readonly TypeKey[];
   private readonly typeKey: TypeKey;
   private readonly displayName: string;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(
     serializersModule: SerializersModule,

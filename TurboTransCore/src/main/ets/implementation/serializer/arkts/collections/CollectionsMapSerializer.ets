@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-import { collections, lang } from '@kit.ArkTS';
+import { collections } from '@kit.ArkTS';
 import { Decoder } from '../../../../interface/Decoding';
 import { Encoder } from '../../../../interface/Encoding';
 import { SerialDescriptor } from '../../../../interface/SerialDescriptor';
 import { Serializer } from '../../../../interface/Serializer';
+import { AllSendableTypes } from '../../../../type/Sendable';
 import { MapSerialDescriptor } from '../../../descriptor/CollectionDescriptors';
 import { BaseSerializerFactory } from '../../BaseSerializerFactory';
 
@@ -29,11 +30,12 @@ const SERIAL_NAME = '@kit.ArkTS.collections.Map';
 /**
  * @brief The serializer for collections.Map type.
  */
-export class CollectionsMapSerializer<K extends lang.ISendable, V extends lang.ISendable> extends Serializer<collections.Map<K, V>> {
+export class CollectionsMapSerializer<K, V>
+  extends Serializer<collections.Map<K, V>> {
   private readonly keySerializer: Serializer<K>;
   private readonly valueSerializer: Serializer<V>;
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(keySerializer: Serializer<K>, valueSerializer: Serializer<V>) {
     super();
@@ -60,7 +62,8 @@ export class CollectionsMapSerializer<K extends lang.ISendable, V extends lang.I
 /**
  * @brief The serializer factory for collections.Map type.
  */
-export class CollectionsMapSerializerFactory extends BaseSerializerFactory<collections.Map<lang.ISendable, lang.ISendable>> {
+export class CollectionsMapSerializerFactory
+  extends BaseSerializerFactory<collections.Map<AllSendableTypes, AllSendableTypes>> {
   protected getSerialName(): string {
     return SERIAL_NAME;
   }
@@ -71,7 +74,7 @@ export class CollectionsMapSerializerFactory extends BaseSerializerFactory<colle
 
   protected newSerializer(
     genericArgumentsSerializers: Serializer<ESObject>[]
-  ): Serializer<collections.Map<lang.ISendable, lang.ISendable>> {
+  ): Serializer<collections.Map<AllSendableTypes, AllSendableTypes>> {
     return new CollectionsMapSerializer(genericArgumentsSerializers[0], genericArgumentsSerializers[1]);
   }
 

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { collections } from "@kit.ArkTS";
+import { collections } from '@kit.ArkTS';
 
 const epsilonFloat = 0.0001;
 

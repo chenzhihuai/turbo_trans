@@ -25,7 +25,7 @@ export abstract class SerializerFactory<T> {
   /**
    * Identifies this as a factory entry type, used for type discrimination.
    */
-  readonly entryType = 'factory';
+  public readonly entryType = 'factory';
   /**
    * The canonical name used to identify this factory and its associated type.
    */

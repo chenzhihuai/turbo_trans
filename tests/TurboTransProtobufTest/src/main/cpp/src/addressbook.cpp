@@ -69,11 +69,10 @@ std::string GenerateRandomTime(std::mt19937 &rng)
 
     const int tw4 = 4;
     const int tw2 = 2;
-    
+
     std::stringstream ss;
-    ss << std::setfill('0') << std::setw(tw4) << year << "-" << std::setw(tw2)
-       << month << "-" << std::setw(tw2) << day << " "
-       << std::setw(tw2) << hour << ":" << std::setw(tw2) << minute << ":" << std::setw(tw2) << second;
+    ss << std::setfill('0') << std::setw(tw4) << year << "-" << std::setw(tw2) << month << "-" << std::setw(tw2) << day
+       << " " << std::setw(tw2) << hour << ":" << std::setw(tw2) << minute << ":" << std::setw(tw2) << second;
     return ss.str();
 }
 

@@ -27,24 +27,24 @@ export class GroupOwner<T, U> {
   /**
    * The owner of the group.
    */
-  owner: T;
+  public owner: T;
   /**
    * The group elements.
    */
-  group: Array<U>;
+  public group: Array<U>;
   /**
    * The group elements too, but in another array type form.
    * This property is designed only for demonstration purpose.
    */
-  group2: U[];
+  public group2: U[];
   /**
    * Some property for demonstration purpose, has no real meaning.
    */
-  bar: Set<Person>;
+  public bar: Set<Person>;
   /**
    * Some property for demonstration purpose, has no real meaning.
    */
-  foo: Map<string, Place>;
+  public foo: Map<string, Place>;
 
   constructor(owner: T, group: Array<U>, group2: U[], bar: Set<Person>, foo: Map<string, Place>) {
     this.owner = owner;

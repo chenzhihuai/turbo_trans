@@ -1,4 +1,4 @@
-import { collections } from "@kit.ArkTS";
+import { collections } from '@kit.ArkTS';
 
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.

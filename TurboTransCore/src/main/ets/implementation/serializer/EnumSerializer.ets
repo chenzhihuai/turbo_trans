@@ -28,9 +28,9 @@ import { buildEnumSerialDescriptor } from '../descriptor/EnumSerialDescriptor';
  * @brief A universal serializer for enum.
  */
 export class EnumSerializer<T extends string | number> extends Serializer<T> {
-  readonly serialName: string;
+  public readonly serialName: string;
   private readonly enumMembers: readonly (readonly [string, T])[];
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(serialName: string, enumMembers: readonly (readonly [string, T])[]) {
     super();

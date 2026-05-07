@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Tier2 } from "./Tier2";
+import { Tier2 } from './Tier2';
 
 /**
  * @brief A set of combo classes demonstrating behavior of @Serializable root class owns multi-layered @Sendable type:
@@ -22,8 +22,8 @@ import { Tier2 } from "./Tier2";
  */
 @Sendable
 export class Tier1 {
-  name: string;
-  tier2: Tier2;
+  public name: string;
+  public tier2: Tier2;
 
   constructor(name: string, tier2: Tier2) {
     this.name = name;

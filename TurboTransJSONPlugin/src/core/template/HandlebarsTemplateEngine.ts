@@ -15,32 +15,71 @@
 
 import * as Handlebars from 'handlebars';
 import {
-  ClassAnalysis, ConstructorParam, DecoratorConstants, DeserializationMode, GenerationContext, InterfaceAnalysis,
-  PropertyAnalysis, PropertyDecorators, PropertyGenerationInfo, PropertyKind
+  ClassAnalysis,
+  ConstructorParam,
+  DecoratorConstants,
+  DeserializationMode,
+  GenerationContext,
+  InterfaceAnalysis,
+  PropertyAnalysis,
+  PropertyDecorators,
+  PropertyGenerationInfo,
+  PropertyKind
 } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
+import * as SerialNameConstantNameRule from '../services/CodeGenerationService/shared/SerialNameConstantNameRule';
+import * as SendableSerialNameRule from '../services/CodeGenerationService/shared/StandaloneSerialNameRule';
 
 export class HandlebarsTemplateEngine {
-  private serializationTemplate?: HandlebarsTemplateDelegate;
-  private serializationRegisterTemplate?: HandlebarsTemplateDelegate;
-  private readonly registerTemplatePath: string =
-    SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerRegisterTemplate.hbs');
+  private standaloneSerialNameTemplate?: HandlebarsTemplateDelegate;
+  private serialNameTemplate?: HandlebarsTemplateDelegate;
+  private serializerTemplate?: HandlebarsTemplateDelegate;
+  private supplementarySerializerRegisterTemplate?: HandlebarsTemplateDelegate;
+  private serializerRegisterTemplate?: HandlebarsTemplateDelegate;
 
+  private readonly standaloneSerialNameTemplatePath: string =
+    SerializationPathUtil.pathResolve(__dirname, '../../../template/StandaloneSerialNameTemplate.hbs');
+  private readonly serialNameTemplatePath: string =
+    SerializationPathUtil.pathResolve(__dirname, '../../../template/SerialNameTemplate.hbs');
   private readonly performanceTemplatePath: string =
     SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerPerformanceTemplate.hbs');
   private readonly strictTemplatePath: string =
     SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerStrictTemplate.hbs');
-  private readonly commonTemplatePath: string =
+  private readonly serializerTemplatePath: string =
     SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerTemplate.hbs');
+  private readonly supplementarySerializerRegisterTemplatePath: string =
+    SerializationPathUtil.pathResolve(__dirname, '../../../template/SupplementarySerializerRegisterTemplate.hbs');
+  private readonly registerTemplatePath: string =
+    SerializationPathUtil.pathResolve(__dirname, '../../../template/SerializerRegisterTemplate.hbs');
 
   constructor() {
     this.registerBuiltinHelpers();
-    this.registerTemplate();
+    this.registerTemplates();
   }
 
-  render(templateName: string, context: GenerationContext): string {
-    const template = this.serializationTemplate;
+  renderStandaloneSerialName(context: GenerationContext): string {
+    const template = this.standaloneSerialNameTemplate;
+
+    if (!template) {
+      throw new CustomError(`Template 'StandaloneSerialName' not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
+    }
+
+    return template({ ...context });
+  }
+
+  renderSerialName(context: GenerationContext): string {
+    const template = this.serialNameTemplate;
+
+    if (!template) {
+      throw new CustomError(`Template 'SerialName' not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
+    }
+
+    return template({ ...context });
+  }
+
+  renderSerializer(templateName: string, context: GenerationContext): string {
+    const template = this.serializerTemplate;
 
     if (!template) {
       throw new CustomError(`Template '${templateName}' not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
@@ -49,43 +88,58 @@ export class HandlebarsTemplateEngine {
     return template({ deserializeTemplate: templateName, ...context });
   }
 
-  renderRegister(context: GenerationContext): string {
-    const template = this.serializationRegisterTemplate;
+  renderSupplementarySerializerRegister(context: GenerationContext): string {
+    const template = this.supplementarySerializerRegisterTemplate;
 
     if (!template) {
-      throw new CustomError(`Template not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
+      throw new CustomError(`Template 'SupplementarySerializerRegister' not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
     }
 
     return template(context);
   }
 
-  registerTemplate(): void {
+  renderSerializerRegister(context: GenerationContext): string {
+    const template = this.serializerRegisterTemplate;
+
+    if (!template) {
+      throw new CustomError(`Template 'Serializer' not found.`, ErrorCodes.TEMPLATE_NOT_FOUND);
+    }
+
+    return template(context);
+  }
+
+  private registerTemplates(): void {
     try {
+      this.standaloneSerialNameTemplate = this.loadTemplateByPath(this.standaloneSerialNameTemplatePath);
+      this.serialNameTemplate = this.loadTemplateByPath(this.serialNameTemplatePath);
       // 性能模式反序列化模板
-      const performanceTemplateContent = SerializationPathUtil.readFileSync(this.performanceTemplatePath).toString();
-      Handlebars.registerPartial(DeserializationMode.PERFORMANCE, performanceTemplateContent);
-
+      this.registerPartialTemplateByPath(DeserializationMode.PERFORMANCE, this.performanceTemplatePath);
       // 严格模式反序列化模板
-      const strictTemplateContent = SerializationPathUtil.readFileSync(this.strictTemplatePath).toString();
-      Handlebars.registerPartial(DeserializationMode.STRICT, strictTemplateContent);
-
-      const commonTemplateContent = SerializationPathUtil.readFileSync(this.commonTemplatePath).toString();
-      this.serializationTemplate = this.loadTemplateFromString(commonTemplateContent);
-
-      const registerTemplateContent = SerializationPathUtil.readFileSync(this.registerTemplatePath).toString();
-      this.serializationRegisterTemplate = this.loadTemplateFromString(registerTemplateContent);
+      this.registerPartialTemplateByPath(DeserializationMode.STRICT, this.strictTemplatePath);
+      this.serializerTemplate = this.loadTemplateByPath(this.serializerTemplatePath);
+      this.supplementarySerializerRegisterTemplate =
+        this.loadTemplateByPath(this.supplementarySerializerRegisterTemplatePath);
+      this.serializerRegisterTemplate = this.loadTemplateByPath(this.registerTemplatePath);
     } catch (error) {
-      throw new CustomError(`Failed to register template ${error instanceof Error ? error.message : String(error)}`,
-        ErrorCodes.TEMPLATE_REGISTER_FAIL);
+      throw new CustomError(
+        `Failed to register template ${error instanceof Error ? error.message : String(error)}`,
+        ErrorCodes.TEMPLATE_REGISTER_FAIL
+      );
     }
   }
 
-  registerHelper(name: string, helper: Handlebars.HelperDelegate): void {
-    Handlebars.registerHelper(name, helper);
+  private loadTemplateByPath(path: string): HandlebarsTemplateDelegate {
+    const content = SerializationPathUtil.readFileSync(path).toString();
+    return this.loadTemplateFromString(content);
   }
 
-  loadTemplateFromString(template: string): HandlebarsTemplateDelegate {
-    return Handlebars.compile(template, { noEscape: true });
+  private loadTemplateFromString(templateContent: string): HandlebarsTemplateDelegate {
+    return Handlebars.compile(templateContent, { noEscape: true });
+  }
+
+  private registerPartialTemplateByPath(name: string, path: string): void {
+    const content = SerializationPathUtil.readFileSync(path).toString();
+    Handlebars.registerPartial(name, content);
   }
 
   private registerBuiltinHelpers(): void {
@@ -95,6 +149,7 @@ export class HandlebarsTemplateEngine {
     this.registerPropertyAnalysisHelpers();
     this.registerConstructorHelpers();
     this.registerLogicHelpers();
+    this.registerRuleHelpers();
   }
 
   private registerComparisonHelpers(): void {
@@ -103,13 +158,28 @@ export class HandlebarsTemplateEngine {
     });
 
     this.registerHelper('eqPrimitiveType', (kind: string) => {
-      const primitives = ['string', 'number', 'boolean', 'bigint', 'undefined', 'null'];
-      return primitives.includes(kind);
+      return this.isPrimitiveType(kind);
+    });
+
+    this.registerHelper('useInstanceSerializer', (prop: PropertyAnalysis) => {
+      return this.isBuildInType(prop.type.kind) && !prop.decorators?.with;
     });
 
     this.registerHelper('eqEmptyType', (kind: string) => {
       return ['null', 'undefined'].includes(kind);
     });
+  }
+
+  private isPrimitiveType(kind: string): boolean {
+    return ['string', 'number', 'boolean', 'bigint', 'undefined', 'null'].includes(kind);
+  }
+
+  private isBuildInType(kind: PropertyKind): boolean {
+    return [
+      PropertyKind.Decimal, PropertyKind.Date, PropertyKind.STRING,
+      PropertyKind.NUMBER, PropertyKind.BOOLEAN, PropertyKind.BIGINT,
+      PropertyKind.NULL, PropertyKind.UNDEFINED
+    ].includes(kind);
   }
 
   private registerTypeCheckHelpers(): void {
@@ -149,9 +219,7 @@ export class HandlebarsTemplateEngine {
 
   private hasNonSerializableClassDecorator(classAnalysis: ClassAnalysis): boolean {
     const classDecorators = classAnalysis.originalClass?.getDecorators() || [];
-    return classDecorators.some(decorator =>
-      decorator.getName() !== 'Serializable'
-    );
+    return classDecorators.some(decorator => decorator.getName() !== 'Serializable');
   }
 
   private hasNonSerializablePropertyDecorators(classAnalysis: ClassAnalysis): boolean {
@@ -163,9 +231,8 @@ export class HandlebarsTemplateEngine {
     for (const prop of props) {
       const decorators = prop.getDecorators();
       if (decorators && Array.isArray(decorators)) {
-        const hasNonSerializableDecorator = decorators.some(decorator =>
-          !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName())
-        );
+        const hasNonSerializableDecorator =
+          decorators.some(decorator => !DecoratorConstants.SERIAL_DECORATORS.includes(decorator.getName()));
         if (hasNonSerializableDecorator) {
           return true;
         }
@@ -223,18 +290,38 @@ export class HandlebarsTemplateEngine {
       return str.toLowerCase();
     });
 
+    this.registerHelper('toUpperCase', (str: string) => {
+      return this.toUpperCase(str);
+    });
+
+    this.registerHelper('getSerializer', (analysis: PropertyAnalysis) => {
+      if (this.isBuildInType(analysis.type.kind) && !analysis.decorators?.with) {
+        return `${analysis.name}Serializer`;
+      } else {
+        return `get${this.toUpperCase(analysis.name)}Serializer()`;
+      }
+    });
+
     this.registerHelper('genericParametersString', (parameters: string[]) => {
       return parameters.join(', ');
     });
 
-    this.registerHelper('genericParametersESObjString', (parameters: string[]) => {
-      return parameters.map(() => 'ESObject').join(', ');
+    this.registerHelper('factoryGenericDeclaration', (factoryParameters: string[]) => {
+      return factoryParameters.join(', ');
     });
 
     // 过滤出泛型类型的属性(用于生成静态方法的泛型序列化器参数)
     this.registerHelper('filterGenericProperties', (properties: PropertyGenerationInfo[]) => {
-      return properties.filter(p => p.analysis.type.kind === PropertyKind.GENERIC && !p.analysis.decorators?.isTransient);
+      return properties.filter(
+        p => p.analysis.type.kind === PropertyKind.GENERIC && !p.analysis.decorators?.isTransient);
     });
+  }
+
+   private toUpperCase(name: string): string {
+    if (!name) {
+      return '';
+    }
+    return name.charAt(0).toUpperCase() + name.substring(1);
   }
 
   private registerPropertyAnalysisHelpers(): void {
@@ -284,4 +371,20 @@ export class HandlebarsTemplateEngine {
       return !!(decorators?.with);
     });
   }
+
+  private registerRuleHelpers(): void {
+    // 获得序列化名称常量名
+    this.registerHelper('getSerialNameConstantName', SerialNameConstantNameRule.getSerialNameConstantName);
+
+    // 是否应该在单独文件中定义序列化名称声明
+    this.registerHelper(
+      'useStandaloneSerialNameDeclaration',
+      SendableSerialNameRule.useStandaloneSerialNameDeclaration
+    );
+  }
+
+  private registerHelper(name: string, helper: Handlebars.HelperDelegate): void {
+    Handlebars.registerHelper(name, helper);
+  }
+
 }

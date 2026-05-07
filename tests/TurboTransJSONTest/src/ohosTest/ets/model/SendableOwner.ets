@@ -18,8 +18,8 @@ import { ASendable } from './ASendable';
  * @brief A class that owns property of sendable classes, though the class itself is not sendable.
  */
 export class SendableOwner {
-  name: string;
-  aSendable: ASendable;
+  public name: string;
+  public aSendable: ASendable;
 
   constructor(name: string, aSendable: ASendable) {
     this.name = name;

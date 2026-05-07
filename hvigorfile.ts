@@ -1,16 +1,14 @@
 import { hvigor } from "@ohos/hvigor";
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { turboTransJsonPlugin } from "@hadss/turbo-trans-json-plugin";
-import { appPlugin } from "@hadss/hmrouter-plugin";
-import { turboTransProtobufPlugin } from "@hadss/turbo-trans-protobuf-plugin";
-
-// import { ClassTransformerCodeGenPlugin } from 'quick-transformer-codegen-plugin';
+import { turboTransJsonPlugin } from '@hadss/turbo-trans-json-plugin';
+import { appPlugin } from '@hadss/hmrouter-plugin';
+import { turboTransProtobufPlugin } from '@hadss/turbo-trans-protobuf-plugin';
 
 export default {
   system: appTasks,
   plugins: [
     turboTransJsonPlugin(hvigor, {
-      ignoreModuleNames: ['TurboTransCore' , 'TurboTransJSON',  'PerformanceBaseline','TurboTransProtobuf'],
+      ignoreModuleNames: ['TurboTransCore', 'TurboTransJSON', 'PerformanceBaseline', 'TurboTransProtobuf'],
       scanDir: ['src/main/ets'],
       deserializationMode: 'performance',
       importRewrite: {
@@ -20,7 +18,7 @@ export default {
     }),
     turboTransProtobufPlugin({
       saveDir: 'src/main/ets/protobuf',
-      ignoreModuleNames: ['TurboTransCore' , 'PerformanceBaseline' , 'TurboTransProtobufCommon'],
+      ignoreModuleNames: ['TurboTransCore', 'PerformanceBaseline', 'TurboTransProtobufCommon'],
       sendable: true,
       debug: false,
       scanDir: ['protofile'],

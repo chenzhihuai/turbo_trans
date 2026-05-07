@@ -19,7 +19,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
  */
 @Serializable({ deserializationMode: 'performance' })
 export class UndefinedPropertyOwner {
-  p0: undefined;
+  public p0: undefined;
 
   constructor(p0: undefined) {
     this.p0 = p0;

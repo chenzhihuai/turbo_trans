@@ -15,6 +15,10 @@
 
 @Component
 export struct Title {
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   build() {
     Text($r('app.string.developer_scenario_case'))
       .fontSize($r('app.float.developer_scenario_case_font_size'))

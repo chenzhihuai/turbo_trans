@@ -19,6 +19,7 @@ import { SerializationErrorCodes } from '../../interface/SerializationErrorCodes
 import { SerialKind } from '../../interface/SerialKind';
 import { TurboTransError } from '../../interface/TurboTransError';
 import { TurboTransLogger } from '../../interface/TurboTransLogger';
+import { Lazy } from '../../util/Lazy';
 
 /**
  * Builds a universal serial descriptor.
@@ -104,8 +105,11 @@ export interface ClassElement {
    * The serial descriptor for the element's type.
    *
    * Describes the structure of this element, allowing nested serialization.
+   *
+   * This property may be either a direct `SerialDescriptor` instance or
+   * a lazy-initialized `Lazy<SerialDescriptor>` instance.
    */
-  readonly descriptor: SerialDescriptor;
+  readonly descriptor: SerialDescriptor | Lazy<SerialDescriptor>;
 }
 
 export class SerialDescriptorBuilderImpl implements SerialDescriptorBuilder {
@@ -145,14 +149,15 @@ export class SerialDescriptorBuilderImpl implements SerialDescriptorBuilder {
 }
 
 class UniversalSerialDescriptor implements SerialDescriptor {
-  readonly serialName: string;
-  readonly kind: SerialKind;
+  public readonly serialName: string;
+  public readonly kind: SerialKind;
   private readonly elements: readonly Required<ClassElement>[];
-  readonly elementsCount: number;
+  public readonly elementsCount: number;
   private readonly name2Index: ReadonlyMap<string, number>;
   private readonly _elementNames: readonly string[];
   private readonly _elementDecodingNames: readonly string[];
-  private readonly _elementDescriptors: readonly SerialDescriptor[];
+  private readonly _singleElementDescriptors: (SerialDescriptor | undefined)[];
+  private _allElementDescriptors: readonly SerialDescriptor[] | undefined;
 
   constructor(
     serialName: string,
@@ -166,7 +171,8 @@ class UniversalSerialDescriptor implements SerialDescriptor {
     this.name2Index = this.buildName2Index(this.elements);
     this._elementNames = this.elements.map(element => element.elementName);
     this._elementDecodingNames = this.elements.map(element => element.elementDecodingName);
-    this._elementDescriptors = this.elements.map(element => element.descriptor);
+    this._singleElementDescriptors = new Array(this.elementsCount);
+    this._allElementDescriptors = undefined;
   }
 
   private buildName2Index(elements: readonly Required<ClassElement>[]): ReadonlyMap<string, number> {
@@ -190,7 +196,17 @@ class UniversalSerialDescriptor implements SerialDescriptor {
   }
 
   getElementDescriptor(index: number): SerialDescriptor {
-    return this.elements[index].descriptor;
+    this.inflateElementDescriptor(index);
+    return this._singleElementDescriptors[index]!;
+  }
+
+  private inflateElementDescriptor(index: number): void {
+    if (this._singleElementDescriptors[index] !== undefined) {
+      return;
+    }
+    const descriptor: SerialDescriptor | Lazy<SerialDescriptor> = this.elements[index].descriptor;
+    this._singleElementDescriptors[index] = (descriptor as object)['serialName'] === undefined ?
+      (descriptor as Lazy<SerialDescriptor>).getValue() : descriptor as SerialDescriptor;
   }
 
   decodeElementIndex(name: string): number {
@@ -206,6 +222,13 @@ class UniversalSerialDescriptor implements SerialDescriptor {
   }
 
   get elementDescriptors(): readonly SerialDescriptor[] {
-    return this._elementDescriptors;
+    if (this._allElementDescriptors === undefined) {
+      const result = new Array<SerialDescriptor>(this.elementsCount);
+      for (let i = 0; i < this.elementsCount; i++) {
+        result[i] = this.getElementDescriptor(i);
+      }
+      this._allElementDescriptors = result;
+    }
+    return this._allElementDescriptors;
   }
 }

@@ -18,8 +18,8 @@ import { SendableOwner } from './SendableOwner';
  * @brief A class that owns property of SendableOwner.
  */
 export class SendableOwnerOwner {
-  name: string;
-  sendableOwner: SendableOwner;
+  public name: string;
+  public sendableOwner: SendableOwner;
 
   constructor(name: string, sendableOwner: SendableOwner) {
     this.name = name;

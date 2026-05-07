@@ -930,7 +930,8 @@ bool MessageToJsBytes(const napi_env env, const google::protobuf::Message *msg,
         CHECK_COND(napi_create_arraybuffer(env, bufferSize, &data, &arrayBuffer) == napi_ok, false,
                    "Failed to create arraybuffer");
     }
-    memcpy_s(data, bufferSize, val.data(), bufferSize);
+    int result = memcpy_s(data, bufferSize, val.data(), bufferSize);
+    CHECK_COND(result == 0, false, "memcpy_s failed with error code %d", result);
     size_t byteOffset = 0;
     if (sendableFlag) {
         CHECK_COND(napi_create_sendable_typedarray(env, napi_uint8_array, bufferSize, arrayBuffer, byteOffset,

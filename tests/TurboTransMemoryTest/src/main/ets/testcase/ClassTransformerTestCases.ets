@@ -12,14 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ClassTransCustomGeo,
+import {
+  ClassTransCustomGeo,
   ClassTransSmall,
-  CustomGeoTransformer, GitHubEvent, GitHubTransformer,
-  GSocProject,
-  HugeTransformer,
-  SmallTransformer,
-  TwitterData,
-  TwitterTransformer} from 'performancetestsharedstuff';
+  CustomGeoTransformer,
+  SmallTransformer
+} from 'performancetestsharedstuff';
 import { MemoryTestCase } from '../utils/MemoryTestScaffold';
 
 export const smallUsingClassTrans: MemoryTestCase<ClassTransSmall> = {
@@ -33,42 +31,9 @@ export const smallUsingClassTrans: MemoryTestCase<ClassTransSmall> = {
   }
 };
 
-export const mediumUsingClassTrans: MemoryTestCase<GitHubEvent[]> = {
-  name: 'medium using class-transformer',
-  fileName: 'github_events.json',
-  encodeBlock: (obj: GitHubEvent[]) => {
-    return GitHubTransformer.classStringify(obj);
-  },
-  decodeBlock: (jsonString: string): GitHubEvent[] => {
-    return GitHubTransformer.classParse(jsonString);
-  }
-};
-
-export const largeUsingClassTrans: MemoryTestCase<TwitterData> = {
-  name: 'large using class-transformer',
-  fileName: 'twitter.json',
-  encodeBlock: (obj: TwitterData) => {
-    return TwitterTransformer.classStringify(obj);
-  },
-  decodeBlock: (jsonString: string): TwitterData => {
-    return TwitterTransformer.classParse(jsonString);
-  }
-};
-
-export const hugeUsingClassTrans: MemoryTestCase<GSocProject[]> = {
-  name: 'huge using class-transformer',
-  fileName: 'huge.json',
-  encodeBlock: (obj: GSocProject[]) => {
-    return HugeTransformer.classStringify(obj);
-  },
-  decodeBlock: (jsonString: string): GSocProject[] => {
-    return HugeTransformer.classParse(jsonString);
-  }
-};
-
-export const chinaUsingClassTrans: MemoryTestCase<ClassTransCustomGeo> = {
-  name: 'china using class-transformer',
-  fileName: 'china.json',
+export const location1UsingClassTrans: MemoryTestCase<ClassTransCustomGeo> = {
+  name: 'location1 using class-transformer',
+  fileName: 'location1.json',
   encodeBlock: (obj: ClassTransCustomGeo) => {
     return CustomGeoTransformer.classStringify(obj);
   },
@@ -77,9 +42,9 @@ export const chinaUsingClassTrans: MemoryTestCase<ClassTransCustomGeo> = {
   }
 };
 
-export const russiaUsingClassTrans: MemoryTestCase<ClassTransCustomGeo> = {
-  name: 'russia using class-transformer',
-  fileName: 'russia.json',
+export const location2UsingClassTrans: MemoryTestCase<ClassTransCustomGeo> = {
+  name: 'location2 using class-transformer',
+  fileName: 'location2.json',
   encodeBlock: (obj: ClassTransCustomGeo) => {
     return CustomGeoTransformer.classStringify(obj);
   },

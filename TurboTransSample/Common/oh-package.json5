@@ -6,6 +6,8 @@
   "author": "",
   "license": "Apache-2.0",
   "dependencies": {
-    "@hadss/hmrouter": "^1.2.0-beta.1",
+    "@hadss/hmrouter": "^1.2.2",
+    "@hadss/turbo-trans-core": "file:../../TurboTransCore",
+    "@hadss/turbo-trans-json": "file:../../TurboTransJSON"
   }
 }

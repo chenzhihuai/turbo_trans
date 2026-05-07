@@ -17,12 +17,12 @@ import { Serializable, SerialName } from '@hadss/turbo-trans-core';
 @Serializable()
 export class Sponsor {
   @SerialName({ name: '@type' })
-  _type: string | null;
-  description: string | null;
-  disambiguatingDescription: string | null;
-  logo: string | null;
-  name: string;
-  url: string | null;
+  public _type: string | null;
+  public description: string | null;
+  public disambiguatingDescription: string | null;
+  public logo: string | null;
+  public name: string;
+  public url: string | null;
 
   constructor(
     _type: string | null,

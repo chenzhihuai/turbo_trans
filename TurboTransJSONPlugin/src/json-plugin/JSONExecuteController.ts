@@ -65,7 +65,7 @@ export class JSONExecuteController {
     // 编译结束后的清理逻辑由clean任务处理
   }
 
-  private initTasks() {
+  private initTasks(): void {
     this.tasks.add(new CodeProcessingTask());
     this.tasks.add(new CleanTask());
     this.tasks.add(new SyncTask());
@@ -82,53 +82,66 @@ export class JSONExecuteController {
     SendableMergeabilityRegistry.clear();
   }
 
-  private registerHvigorTasks(target: Target, context: IModuleContext) {
+  private registerHvigorTasks(target: Target, context: IModuleContext): void {
     const targetContext = new TargetContextImpl(target, context);
     this.tasks.forEach((task) => {
       this.node.registerTask({
         name: task.taskName,
-        run: async () => {
-          try {
-            Logger.info(`${task.taskName} run`);
-            TempSerializerGenerator.getInstance().init(targetContext);
-            const result = task.run(targetContext);
-            // clean任务不需要生成序列化器
-            if (task.taskName !== TaskConstants.CLEAN_TASK) {
-              TempSerializerGenerator.getInstance().saveFile();
-            }
-            if (result instanceof Promise) {
-              await result;
-            }
-            if (task.taskName === TaskConstants.SYNC_TASK || task.taskName === TaskConstants.CODE_PROCESSING_TASK) {
-              this.taskCleanUp();
-            }
-            Logger.info(`${task.taskName} end`);
-          } catch (error) {
-            if (error instanceof CustomError) {
-              Logger.error(`Error: ${error.constructor.name}: ${error.code} ${error.message}\n${error.stack}`);
-            } else {
-              const err = error as Error;
-              Logger.error(`Error: ${err.constructor.name}: ${ErrorCodes.INTERNAL_ERROR} ${err.message}\n${err.stack}`);
-            }
-            this.taskCleanUp();
-            throw new Error('serialization execute failed');
-          }
-        },
+        run: async () => this.runTask(task, targetContext),
         dependencies: task.dependencies.map((dep) => `${target.getTargetName()}@${dep}`),
         postDependencies: task.postDependencies.map((dep) => `${target.getTargetName()}@${dep}`)
       });
     });
 
-    const cleanTask = this.node.getTaskByName('clean');
-    if (cleanTask) {
-      cleanTask.beforeRun(() => {
-        const generatedRootDir = targetContext.getOutputRoot();
+    this.registerCleanTaskHook(targetContext);
+  }
 
-        if (SerializationPathUtil.exist(generatedRootDir)) {
-          Logger.info(`Clean up the generated directory: ${generatedRootDir}`);
-          SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true });
-        }
-      });
+  private async runTask(task: ITask, targetContext: TargetContextImpl): Promise<void> {
+    try {
+      Logger.info(`${task.taskName} run`);
+      TempSerializerGenerator.getInstance().init(targetContext);
+      const result = task.run(targetContext);
+      // clean任务不需要生成序列化器
+      if (task.taskName !== TaskConstants.CLEAN_TASK) {
+        TempSerializerGenerator.getInstance().saveFile();
+      }
+      if (result instanceof Promise) {
+        await result;
+      }
+      if (task.taskName === TaskConstants.SYNC_TASK || task.taskName === TaskConstants.CODE_PROCESSING_TASK) {
+        this.taskCleanUp();
+      }
+      Logger.info(`${task.taskName} end`);
+    } catch (error) {
+      this.handleTaskError(error);
     }
+  }
+
+  private handleTaskError(error: unknown): void {
+    if (error instanceof CustomError) {
+      Logger.error(`Error: ${error.constructor.name}: ${error.code} ${error.message}\n${error.stack}`);
+    } else {
+      const err = error as Error;
+      Logger.error(`Error: ${err.constructor.name}: ${ErrorCodes.INTERNAL_ERROR} ${err.message}\n${err.stack}`);
+    }
+    this.taskCleanUp();
+    throw new Error('serialization execute failed');
+  }
+
+  private registerCleanTaskHook(targetContext: TargetContextImpl): void {
+    const cleanTask = this.node.getTaskByName('clean');
+    if (!cleanTask) {
+      return;
+    }
+    cleanTask.beforeRun(() => this.cleanGeneratedDirectory(targetContext));
+  }
+
+  private cleanGeneratedDirectory(targetContext: TargetContextImpl): void {
+    const generatedRootDir = targetContext.getOutputRoot();
+    if (!SerializationPathUtil.exist(generatedRootDir)) {
+      return;
+    }
+    Logger.info(`Clean up the generated directory: ${generatedRootDir}`);
+    SerializationPathUtil.rmSync(generatedRootDir, { recursive: true, force: true });
   }
 }

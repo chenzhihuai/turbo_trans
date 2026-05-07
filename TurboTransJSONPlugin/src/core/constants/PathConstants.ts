@@ -18,14 +18,14 @@
  */
 export class PathConstants {
   /** 默认源代码根目录 */
-  static readonly DEFAULT_SOURCE_ROOT = './src/main'
-  
+  static readonly DEFAULT_SOURCE_ROOT = './src/main';
+
   /** 生成代码根目录 */
-  static readonly GENERATED_ROOT = './src/generated'
-  
+  static readonly GENERATED_ROOT = './src/generated';
+
   /** 支持的文件扩展名 */
-  static readonly ETS_EXTENSIONS = '.ets'
-  
+  static readonly ETS_EXTENSIONS = '.ets';
+
   /** 默认扫描目录 */
-  static readonly DEFAULT_SCAN_DIRS = ['src/main/ets']
+  static readonly DEFAULT_SCAN_DIRS = ['src/main/ets'];
 }

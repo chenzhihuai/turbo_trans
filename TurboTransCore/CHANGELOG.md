@@ -1,5 +1,20 @@
 # 更新记录
 
+## 1.0.0-rc.3 (2026.03.10)
+
+### Features
+- 新增[ITSendable接口](https://gitcode.com/openharmony-sig/turbo_trans/blob/master/README.md#72-%E6%96%B9%E5%BC%8F2)
+- 支持序列化类中跨模块引用类型（如父类类型、属性类型）的解析与处理
+
+### Bug Fixes
+- 修复对 `Date`、`Decimal` 类型的属性使用 `@Serializable` 的 `with` 参数配置自定义序列化器无效的问题
+- 修复 DevEco Studio 新版本中 `hvigorfile.ts` 文件中配置 `turboTransJsonPlugin` 时，存在编译报错的问题
+
+## 1.0.0-rc.2 (2026.01.15)
+
+### Bug Fixes
+- 修复类型自引用导致的运行时栈溢出崩溃问题
+
 ## 1.0.0-rc.1 (2025.11.21)
 
 ### Features

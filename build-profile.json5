@@ -36,7 +36,7 @@
   "modules": [
     {
       "name": "SampleEntry",
-      "srcPath": "./TurboTransSample/SampleEntry",
+      "srcPath": "./TurboTransSample/SampleEntry"
     },
     {
       "name": "Common",
@@ -44,7 +44,7 @@
     },
     {
       "name": "BigJsonFileDecode",
-      "srcPath": "./TurboTransSample/BigJsonFileDecode",
+      "srcPath": "./TurboTransSample/BigJsonFileDecode"
     },
     {
       "name": "TurboTransCore",
@@ -63,20 +63,24 @@
       "srcPath": "./tests/TurboTransJSONTest"
     },
     {
+      "name": "TurboTransJSONSendableTest",
+      "srcPath": "./tests/TurboTransJSONSendableTest"
+    },
+    {
       "name": "TurboTransMemoryTest",
-      "srcPath": "./tests/TurboTransMemoryTest",
+      "srcPath": "./tests/TurboTransMemoryTest"
     },
     {
       "name": "PerformanceTestSharedStuff",
-      "srcPath": "./tests/PerformanceTestSharedStuff",
+      "srcPath": "./tests/PerformanceTestSharedStuff"
     },
     {
       "name": "TurboTransProtobuf",
-      "srcPath": "./TurboTransProtobuf",
+      "srcPath": "./TurboTransProtobuf"
     },
     {
       "name": "TurboTransProtobufTest",
-      "srcPath": "./tests/TurboTransProtobufTest",
+      "srcPath": "./tests/TurboTransProtobufTest"
     },
     {
       "name": "ProtobufSample",

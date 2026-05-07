@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <mutex>
 #include "hilog/log.h"
 #include "json_error.h"
 #include "yyjson_util.h"
@@ -21,7 +22,14 @@
 
 constexpr size_t YYJSON_READ_INC_VALUE = 102400; // 100KB
 
-static napi_ref g_ref = nullptr;
+struct EnvRefInfo {
+    napi_ref ref { nullptr };
+    bool cleanupHookRegistered { false };
+};
+// 全局引用映射，用于存储每个 `napi_env` 对应的 `EnvRefInfo`
+std::unordered_map<napi_env, EnvRefInfo> g_refMap;
+// 全局引用映射互斥锁
+std::mutex g_refMutex;
 
 using namespace json_error;
 using namespace yyjson_util;
@@ -121,7 +129,11 @@ napi_value JsonNode::New(napi_env env, napi_callback_info info)
     }
 
     // 通过napi_wrap_sendable将ArkTS对象jsThis与C++对象obj绑定
-    napi_status status = napi_wrap_sendable(env, jsThis, reinterpret_cast<void *>(obj), JsonNode::Destructor, nullptr);
+    // 同样大小不同形式的json数据，yyjson内部分配的内存大小不一致，且此时暂未开始解析，无法获取yyjson实际长度。因此设定预设大小为1.2倍。
+    constexpr double_t kSendableSizeFactor = 1.2;
+    size_t bingingSize = static_cast<size_t>(kSendableSizeFactor * obj->array_buffer_length_ + YYJSON_PADDING_SIZE);
+    napi_status status = napi_wrap_sendable_with_size(env, jsThis, reinterpret_cast<void *>(obj), JsonNode::Destructor,
+                                                      nullptr, bingingSize);
     if (status != napi_ok) {
         OH_LOG_WARN(LOG_APP,
                     "Failed to bind native object to js object"
@@ -138,14 +150,15 @@ napi_value JsonNode::New(napi_env env, napi_callback_info info)
 
 napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info)
 {
-    OH_LOG_DEBUG(LOG_APP, "Decode json str start.");
-
     napi_value jsThis;
     napi_get_cb_info(env, info, nullptr, nullptr, &jsThis, nullptr);
 
     JsonNode *obj;
     napi_unwrap_sendable(env, jsThis, reinterpret_cast<void **>(&obj));
-    if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
+    if (obj->root_) {
+        OH_LOG_WARN(LOG_APP, "JSON has already been parsed, skip duplicate parsing.");
+        return nullptr;
+    } else if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
         OH_LOG_WARN(LOG_APP, "Decode json str, array buffer data is null");
         JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Array buffer data is null");
         return nullptr;
@@ -173,10 +186,9 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
 
     OH_LOG_DEBUG(LOG_APP, "ByteLength:%{public}zu, read length:%{public}zu, count:%{public}d",
                  obj->array_buffer_length_, read_so_far, count);
-
-    napi_value result = nullptr;
     if (doc != nullptr) {
         obj->root_ = yyjson_doc_get_root(doc);
+        obj->doc_ = doc;
         OH_LOG_DEBUG(LOG_APP, "Decode json str, yyjson doc get root end.");
     } else {
         OH_LOG_WARN(LOG_APP, "Decode json str, read error:%{public}s, code:%{public}u at byte position:%{public}lu",
@@ -184,9 +196,6 @@ napi_value JsonNode::DecodeFromArrayBuffer(napi_env env, napi_callback_info info
         json_error::JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_JSON_STR_INVALID, obj->array_buffer_data_,
                                     obj->array_buffer_length_, err);
     }
-    obj->doc_ = doc;
-
-    OH_LOG_DEBUG(LOG_APP, "Decode json str end.");
     return nullptr;
 }
 
@@ -197,14 +206,21 @@ napi_value JsonNode::DecodeFromArrayBufferAsync(napi_env env, napi_callback_info
 
     JsonNode *obj;
     napi_unwrap_sendable(env, jsThis, reinterpret_cast<void **>(&obj));
-    if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
+    
+    napi_deferred deferred;
+    napi_value promise;
+    HANDLE_NAPI_ERROR(env, napi_create_promise(env, &deferred, &promise));
+    if (obj->root_) {
+        OH_LOG_WARN(LOG_APP, "JSON has already been parsed, skip duplicate parsing.");
+        napi_value undefinedValue;
+        napi_get_undefined(env, &undefinedValue);
+        napi_resolve_deferred(env, deferred, undefinedValue);
+        return promise;
+    } else if ((obj->array_buffer_data_ == nullptr) || (obj->array_buffer_length_ == 0)) {
         OH_LOG_WARN(LOG_APP, "Decode json str, array buffer data is null");
         JsonThrowHandle(env, json_error::NO_YYJSON_ERROR_PARAM_INVALID, "Array buffer data is null");
         return nullptr;
     }
-    napi_deferred deferred;
-    napi_value promise;
-    HANDLE_NAPI_ERROR(env, napi_create_promise(env, &deferred, &promise));
     
     napi_value resource_name;
     HANDLE_NAPI_ERROR(env, napi_create_string_utf8(env, "ParseIncAsync", NAPI_AUTO_LENGTH, &resource_name));
@@ -217,6 +233,37 @@ napi_value JsonNode::DecodeFromArrayBufferAsync(napi_env env, napi_callback_info
     return promise;
 }
 
+yyjson_val *JsonNode::GetDataByType(JsonNode *obj, char *data, JsonDataType dataType)
+{
+    if ((obj == nullptr) || (data == nullptr)) {
+        return nullptr;
+    }
+    yyjson_val *res = nullptr;
+    if (dataType == JSON_DATA_TYPE_POINTER_OBJECT) {
+        res = yyjson_ptr_get(obj->root_, data);
+        if (res == nullptr) {
+            OH_LOG_WARN(LOG_APP, "Get data object, yyjson ptr get failed.");
+            return nullptr;
+        }
+    } else if (dataType == JSON_DATA_TYPE_BASIC_OBJECT) {
+        res = yyjson_obj_get(obj->root_, data);
+        if (!yyjson_is_obj(res)) {
+            OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not object.");
+            return nullptr;
+        }
+    } else if (dataType == JSON_DATA_TYPE_ARR_OBJECT) {
+        res = yyjson_obj_get(obj->root_, data);
+        if (!yyjson_is_arr(res)) {
+            OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not array.");
+            return nullptr;
+        }
+    } else {
+        OH_LOG_WARN(LOG_APP, "Get data object, data type(%{public}d) unknown.", dataType);
+        return nullptr;
+    }
+    return res;
+}
+
 napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDataType dataType)
 {
     napi_value jsThis;
@@ -227,14 +274,12 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
         OH_LOG_WARN(LOG_APP, "Get data object, para is null.");
         return nullptr;
     }
-
     size_t path_len = 0;
     napi_status status = napi_get_value_string_utf8(env, args[0], nullptr, 0, &path_len);
     if (status != napi_ok) {
         OH_LOG_WARN(LOG_APP, "Get data object, get pointer data len failed(%{public}d).", status);
         return nullptr;
     }
-
     OH_LOG_DEBUG(LOG_APP, "Get data object path_len：%{public}zu", path_len);
     char *data = new char[path_len + 1]();
     if (data == nullptr) {
@@ -250,39 +295,17 @@ napi_value JsonNode::GetDataObject(napi_env env, napi_callback_info info, JsonDa
             break;
         }
         OH_LOG_DEBUG(LOG_APP, "Get data object key：%{public}s", data);
-
         JsonNode *obj = nullptr;
         status = napi_unwrap_sendable(env, jsThis, (void **)&obj);
         if ((status != napi_ok) || (obj == nullptr) || (obj->root_ == nullptr)) {
             OH_LOG_WARN(LOG_APP, "Get data object, napi unwrap failed(%{public}d)", status);
             break;
         }
-        yyjson_val *res = nullptr;
-        if (dataType == JSON_DATA_TYPE_POINTER_OBJECT) {
-            res = yyjson_ptr_get(obj->root_, data);
-            if (res == nullptr) {
-                OH_LOG_WARN(LOG_APP, "Get data object, yyjson ptr get failed.");
-                break;
-            }
-        } else if (dataType == JSON_DATA_TYPE_BASIC_OBJECT) {
-            res = yyjson_obj_get(obj->root_, data);
-            if (!yyjson_is_obj(res)) {
-                OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not object.");
-                break;
-            }
-        } else if (dataType == JSON_DATA_TYPE_ARR_OBJECT) {
-            res = yyjson_obj_get(obj->root_, data);
-            if (!yyjson_is_arr(res)) {
-                OH_LOG_WARN(LOG_APP, "Get data object, yyjson is not array.");
-                break;
-            }
-        } else {
-            OH_LOG_WARN(LOG_APP, "Get data object, data type(%{public}d) unknown.", dataType);
+        yyjson_val *res = GetDataByType(obj, data, dataType);
+        if (res == nullptr) {
             break;
         }
-
         result = CreateNapiValueByJsonValue(env, res);
-
         OH_LOG_DEBUG(LOG_APP, "Get data object end");
     } while (0);
 
@@ -433,7 +456,7 @@ napi_value JsonNode::GetData(napi_env env, napi_callback_info info, JsonDataType
         if (objValue == nullptr) {
             OH_LOG_WARN(LOG_APP, "Get data, get obj data failed.");
             break;
-        }    
+        }
         result = CreateNapiData(env, objValue, dataType);
     } while (0);
     delete[] keyData;
@@ -494,6 +517,37 @@ static napi_status CreateNapiValueFromSInt(napi_env env, int64_t sintVal, napi_v
     return napi_create_bigint_int64(env, sintVal, result);
 }
 
+/**
+ * 获取与给定 `napi_env` 关联的构造函数引用，并将其存储在 `cons` 中。
+ * @param env 表示当前的执行环境。
+ * @param cons 构造函数引用
+ * @return
+ */
+napi_status GetConstructor(napi_env env, napi_value* cons)
+{
+    if (env == nullptr || cons == nullptr) {
+        return napi_invalid_arg;
+    }
+
+    napi_ref ref = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_refMutex);
+        auto it = g_refMap.find(env);
+        if (it == g_refMap.end()) {
+            return napi_invalid_arg;
+        }
+        ref = it->second.ref;
+    }
+
+    if (ref == nullptr) {
+        return napi_generic_failure;
+    }
+
+    napi_status status = napi_get_reference_value(env, ref, cons);
+    OH_LOG_DEBUG(LOG_APP, "[napi_get_reference_value(env, ref, &cons)], env: %{public}p, ref: %{public}p", env, ref);
+    return status;
+}
+
 napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objValue)
 {
     if (objValue == nullptr) {
@@ -514,7 +568,7 @@ napi_value JsonNode::CreateNapiValueByJsonValue(napi_env env, yyjson_val *objVal
         napi_get_boolean(env, yyjson_get_bool(objValue), &result);
     } else if (yyjson_is_arr(objValue) || yyjson_is_obj(objValue)) {
         napi_value cons;
-        napi_status status = napi_get_reference_value(env, g_ref, &cons);
+        napi_status status = GetConstructor(env, &cons);
         if (status != napi_ok) {
             OH_LOG_WARN(LOG_APP, "Get napi value, napi get reference value failed(%{public}d).", status);
             return nullptr;
@@ -960,6 +1014,61 @@ napi_value JsonNode::GetValues(napi_env env, napi_callback_info info)
     return arrKeys;
 }
 
+/**
+ * 清理指定 N-API 环境的构造函数引用。
+ * @param data
+ */
+void CleanupForEnv(void* data)
+{
+    napi_env env = reinterpret_cast<napi_env>(data);
+    if (env == nullptr) {
+        return;
+    }
+
+    std::lock_guard<std::mutex> lock(g_refMutex);
+    auto it = g_refMap.find(env);
+    if (it != g_refMap.end()) {
+        napi_ref ref = it->second.ref;
+        napi_status s = napi_delete_reference(env, ref);
+        if (s != napi_ok) {
+            OH_LOG_WARN(LOG_APP, "CleanupForEnv: napi_delete_reference failed (%d) for env=%p", s, (void*)env);
+        }
+        g_refMap.erase(it);
+        OH_LOG_DEBUG(LOG_APP, "[napi_delete_reference(env, ref)], env: %{public}p, ref: %{public}p", env, ref);
+    }
+}
+
+/**
+ * 存储构造函数引用，并在 N-API 环境中注册清理钩子。
+ * @param env
+ * @param cons
+ * @return
+ */
+napi_status StoreConstructor(napi_env env, napi_value cons)
+{
+    if (env == nullptr || cons == nullptr) {
+        return napi_invalid_arg;
+    }
+
+    napi_ref ref = nullptr;
+    napi_create_reference(env, cons, 1, &ref);
+    OH_LOG_DEBUG(LOG_APP, "[napi_create_reference(env, cons, 1, &ref)], env: %{public}p, ref: %{public}p", env, ref);
+    {
+        std::lock_guard<std::mutex> lock(g_refMutex);
+        auto& info = g_refMap[env];
+        
+        info.ref = ref;
+        
+        // 只注册一次 cleanup hook
+        if (!info.cleanupHookRegistered) {
+            OH_LOG_DEBUG(LOG_APP, "[napi_add_env_cleanup_hook(env, &ref)], env: %{public}p, ref: %{public}p", env, ref);
+            napi_add_env_cleanup_hook(env, CleanupForEnv, env);
+            info.cleanupHookRegistered = true;
+        }
+    }
+    return napi_ok;
+}
+
 napi_value JsonNode::Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor properties[] = {
@@ -990,7 +1099,8 @@ napi_value JsonNode::Init(napi_env env, napi_value exports)
     napi_value cons;
     napi_define_sendable_class(env, "RawJsonNode", NAPI_AUTO_LENGTH, New, nullptr,
                                sizeof(properties) / sizeof(properties[0]), properties, nullptr, &cons);
-    napi_create_reference(env, cons, 1, &g_ref);
+    // 保存构造函数引用
+    StoreConstructor(env, cons);
     napi_set_named_property(env, exports, "RawJsonNode", cons);
 
     return exports;

@@ -22,9 +22,9 @@ import { Person } from './Person';
 @SerialName({ name: 'SerialNameModel' })
 export class SerialNameModel extends Person {
   @SerialName({ name: 'reserved_prop_1' })
-  award: string;
+  public award: string;
   @SerialName({ name: 'reserved_prop_2' })
-  punish: string;
+  public punish: string;
 
   constructor(gender: boolean, age: number, name: string, money: bigint, award: string, punish: string) {
     super(gender, age, name, money);

@@ -1245,7 +1245,7 @@ service 是用于定义 RPC（Remote Procedure Call）接口的机制，它描�
 
 1. service 生成对应 interface，属性包含所有 rpc 方法。
 2. 每个 rpc 方法生成回调版本和 promise 版本。
-3. 我们仅仅支持接口，GRPC 的完整功能不支持。
+3. 仅支持接口，GRPC 的完整功能不支持。
 
 **示例：**
 

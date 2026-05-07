@@ -19,9 +19,9 @@ import { PrimitiveKind, SerialKind } from '../../interface/SerialKind';
  * @brief Serial descriptor for primitive types.
  */
 export class PrimitiveSerialDescriptor implements SerialDescriptor {
-  readonly serialName: string;
-  readonly kind: SerialKind;
-  readonly elementsCount: number;
+  public readonly serialName: string;
+  public readonly kind: SerialKind;
+  public readonly elementsCount: number;
 
   constructor(serialName: string, kind: PrimitiveKind) {
     this.serialName = serialName;

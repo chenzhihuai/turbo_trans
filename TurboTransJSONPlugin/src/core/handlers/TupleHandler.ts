@@ -67,12 +67,16 @@ class TupleHandler extends BaseTypeHandler implements ITypeHandler {
   // ==================== 阶段3: 序列化器配置 ====================
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
-    const serializerName = this.getSerializerName();
     const defaultInstantiation = this.generateInstantiation(structure);
-
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
+    }
+    const serializerName = this.getSerializerName();
+    const defaultTypeDeclaration = this.generateTypeDeclaration(structure);
     return {
       name: serializerName,
-      typeDeclaration: this.generateTypeDeclaration(structure),
+      typeDeclaration: this.applyTypeDeclaration(defaultTypeDeclaration, structure, withParam),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: 'encodeSerializableElement',
       decodeMethod: 'deserialize',
@@ -125,7 +129,8 @@ class TupleHandler extends BaseTypeHandler implements ITypeHandler {
     const sendableElementTypes = structure.args.map(element => {
       const handler = registry.getHandlerForKind(element.kind);
       if (!handler) {
-        throw new CustomError(`TupleHandler: no handler for element type: ${element.kind}`, ErrorCodes.HANDLER_NOT_FOUND);
+        throw new CustomError(`TupleHandler: no handler for element type: ${element.kind}`,
+          ErrorCodes.HANDLER_NOT_FOUND);
       }
       return handler.generateSendableTypeDeclaration(element);
     });

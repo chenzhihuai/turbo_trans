@@ -20,6 +20,10 @@ export struct LogContainer {
   @Prop logString: ResourceStr;
   private controller: TextAreaController = new TextAreaController();
 
+  aboutToAppear(): void {
+    // no-op for now.
+  }
+
   build() {
     Column({ space: PageConstants.LOG_DISPLAY_AREA_COLUMN_SPACE }) {
       Text($r('app.string.log_display_area'))

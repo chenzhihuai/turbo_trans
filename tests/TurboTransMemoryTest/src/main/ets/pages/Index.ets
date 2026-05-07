@@ -13,53 +13,33 @@
  * limitations under the License.
  */
 import {
-  chinaUsingTurboTransWithoutVerifyType,
-  hugeUsingTurboTransWithoutVerifyType,
-  largeUsingTurboTransWithoutVerifyType,
-  mediumUsingTurboTransWithoutVerifyType,
-  russiaUsingTurboTransWithoutVerifyType,
+  location1UsingTurboTransWithoutVerifyType,
+  location2UsingTurboTransWithoutVerifyType,
   smallUsingTurboTransWithoutVerifyType
 } from '../testcase/TurboTransTestCasesWithoutVerifyType';
 import {
-  chinaUsingTurboTransWithVerifyType,
-  hugeUsingTurboTransWithVerifyType,
-  largeUsingTurboTransWithVerifyType,
-  mediumUsingTurboTransWithVerifyType,
-  russiaUsingTurboTransWithVerifyType,
+  location1UsingTurboTransWithVerifyType,
+  location2UsingTurboTransWithVerifyType,
   smallUsingTurboTransWithVerifyType
 } from '../testcase/TurboTransTestCasesWithVerifyType';
 import { decodeTest, encodeTest, MemoryTestCase, prepareEncodeTest } from '../utils/MemoryTestScaffold';
 import { UIUtils } from '@kit.ArkUI';
 import {
-  chinaUsingYyjson,
-  hugeUsingYyjson,
-  largeUsingYyjson,
-  mediumUsingYyjson,
-  russiaUsingYyjson,
-  smallUsingYyjson
+  location1UsingYyjson, location2UsingYyjson, smallUsingYyjson
 } from '../testcase/YyjsonTestCases';
 import {
-  chinaUsingClassTrans,
-  hugeUsingClassTrans,
-  largeUsingClassTrans,
-  mediumUsingClassTrans,
-  russiaUsingClassTrans,
+  location1UsingClassTrans,
+  location2UsingClassTrans,
   smallUsingClassTrans
 } from '../testcase/ClassTransformerTestCases';
 import {
-  chinaUsingOhosUtilJson,
-  hugeUsingOhosUtilJson,
-  largeUsingOhosUtilJson,
-  mediumUsingOhosUtilJson,
-  russiaUsingOhosUtilJson,
+  location1UsingOhosUtilJson,
+  location2UsingOhosUtilJson,
   smallUsingOhosUtilJson
 } from '../testcase/OhosUtilJsonTestCases';
 import {
-  chinaUsingQuickTrans,
-  hugeUsingQuickTrans,
-  largeUsingQuickTrans,
-  mediumUsingQuickTrans,
-  russiaUsingQuickTrans,
+  location1UsingQuickTrans,
+  location2UsingQuickTrans,
   smallUsingQuickTrans
 } from '../testcase/QuickTransformerTestCases';
 import { DataSet, SerializationTool } from 'performancetestsharedstuff';
@@ -67,7 +47,7 @@ import { DataSet, SerializationTool } from 'performancetestsharedstuff';
 @Entry
 @ComponentV2
 struct Index {
-  private readonly dataSets: DataSet[] = ['small', 'medium', 'large', 'huge', 'china', 'russia'];
+  private readonly dataSets: DataSet[] = ['small', 'location1', 'location2'];
   private readonly tools: SerializationTool[] = [
     'ohos.util.json',
     'class-transformer',
@@ -98,58 +78,25 @@ struct Index {
           ])
         ],
         [
-          'medium',
+          'location1',
           new Map<SerializationTool, MemoryTestCase<ESObject>>([
-            ['ohos.util.json', UIUtils.makeObserved(mediumUsingOhosUtilJson)],
-            ['class-transformer', UIUtils.makeObserved(mediumUsingClassTrans)],
-            ['quick-transformer', UIUtils.makeObserved(mediumUsingQuickTrans)],
-            ['yyjson', UIUtils.makeObserved(mediumUsingYyjson)],
-            ['TurboTrans', UIUtils.makeObserved(mediumUsingTurboTransWithoutVerifyType)],
-            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(mediumUsingTurboTransWithVerifyType)],
+            ['ohos.util.json', UIUtils.makeObserved(location1UsingOhosUtilJson)],
+            ['class-transformer', UIUtils.makeObserved(location1UsingClassTrans)],
+            ['quick-transformer', UIUtils.makeObserved(location1UsingQuickTrans)],
+            ['yyjson', UIUtils.makeObserved(location1UsingYyjson)],
+            ['TurboTrans', UIUtils.makeObserved(location1UsingTurboTransWithoutVerifyType)],
+            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(location1UsingTurboTransWithVerifyType)],
           ])
         ],
         [
-          'large',
+          'location2',
           new Map<SerializationTool, MemoryTestCase<ESObject>>([
-            ['ohos.util.json', UIUtils.makeObserved(largeUsingOhosUtilJson)],
-            ['class-transformer', UIUtils.makeObserved(largeUsingClassTrans)],
-            ['quick-transformer', UIUtils.makeObserved(largeUsingQuickTrans)],
-            ['yyjson', UIUtils.makeObserved(largeUsingYyjson)],
-            ['TurboTrans', UIUtils.makeObserved(largeUsingTurboTransWithoutVerifyType)],
-            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(largeUsingTurboTransWithVerifyType)],
-          ])
-        ],
-        [
-          'huge',
-          new Map<SerializationTool, MemoryTestCase<ESObject>>([
-            ['ohos.util.json', UIUtils.makeObserved(hugeUsingOhosUtilJson)],
-            ['class-transformer', UIUtils.makeObserved(hugeUsingClassTrans)],
-            ['quick-transformer', UIUtils.makeObserved(hugeUsingQuickTrans)],
-            ['yyjson', UIUtils.makeObserved(hugeUsingYyjson)],
-            ['TurboTrans', UIUtils.makeObserved(hugeUsingTurboTransWithoutVerifyType)],
-            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(hugeUsingTurboTransWithVerifyType)],
-          ])
-        ],
-        [
-          'china',
-          new Map<SerializationTool, MemoryTestCase<ESObject>>([
-            ['ohos.util.json', UIUtils.makeObserved(chinaUsingOhosUtilJson)],
-            ['class-transformer', UIUtils.makeObserved(chinaUsingClassTrans)],
-            ['quick-transformer', UIUtils.makeObserved(chinaUsingQuickTrans)],
-            ['yyjson', UIUtils.makeObserved(chinaUsingYyjson)],
-            ['TurboTrans', UIUtils.makeObserved(chinaUsingTurboTransWithoutVerifyType)],
-            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(chinaUsingTurboTransWithVerifyType)],
-          ])
-        ],
-        [
-          'russia',
-          new Map<SerializationTool, MemoryTestCase<ESObject>>([
-            ['ohos.util.json', UIUtils.makeObserved(russiaUsingOhosUtilJson)],
-            ['class-transformer', UIUtils.makeObserved(russiaUsingClassTrans)],
-            ['quick-transformer', UIUtils.makeObserved(russiaUsingQuickTrans)],
-            ['yyjson', UIUtils.makeObserved(russiaUsingYyjson)],
-            ['TurboTrans', UIUtils.makeObserved(russiaUsingTurboTransWithoutVerifyType)],
-            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(russiaUsingTurboTransWithVerifyType)],
+            ['ohos.util.json', UIUtils.makeObserved(location2UsingOhosUtilJson)],
+            ['class-transformer', UIUtils.makeObserved(location2UsingClassTrans)],
+            ['quick-transformer', UIUtils.makeObserved(location2UsingQuickTrans)],
+            ['yyjson', UIUtils.makeObserved(location2UsingYyjson)],
+            ['TurboTrans', UIUtils.makeObserved(location2UsingTurboTransWithoutVerifyType)],
+            ['TurboTrans+withTypeVerification', UIUtils.makeObserved(location2UsingTurboTransWithVerifyType)],
           ])
         ],
       ]

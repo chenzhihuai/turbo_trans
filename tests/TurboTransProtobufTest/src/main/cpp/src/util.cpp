@@ -37,7 +37,10 @@ napi_value turbo_trans::util::GetCollectionsArraybuffer(napi_env env, napi_callb
         return nullptr;
 
     if (originalData != nullptr && sendable_data != nullptr) {
-        memcpy_s(sendable_data, byteLength, originalData, byteLength);
+        int res = memcpy_s(sendable_data, byteLength, originalData, byteLength);
+        if (res != 0) {
+            return nullptr;
+        }
     }
 
     return arraybuffer;
@@ -62,7 +65,10 @@ napi_value turbo_trans::util::GetArraybuffer(napi_env env, napi_callback_info in
         return nullptr;
 
     if (originalData != nullptr && sendable_data != nullptr) {
-        memcpy_s(sendable_data, byteLength, originalData, byteLength);
+        int res = memcpy_s(sendable_data, byteLength, originalData, byteLength);
+        if (res != 0) {
+            return nullptr;
+        }
     }
 
     return arraybuffer;

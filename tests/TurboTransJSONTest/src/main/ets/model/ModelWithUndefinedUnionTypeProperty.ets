@@ -19,5 +19,5 @@ import { Serializable } from '@hadss/turbo-trans-core';
  */
 @Serializable({ deserializationMode: 'performance' })
 export class ModelWithUndefinedUnionTypeProperty {
-  property: string | undefined = 'Hello world';
+  public property: string | undefined = 'Hello world';
 }

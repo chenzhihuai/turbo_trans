@@ -1,0 +1,8 @@
+{{! ===================================================== }}
+{{! 在单独文件中声明的序列化名称常量 }}
+{{! ===================================================== }}
+
+{{! 序列化名称常量 }}
+{{#if (useStandaloneSerialNameDeclaration class)}}
+export const {{getSerialNameConstantName class.className}} = '{{serialNameConstant}}';
+{{/if}}

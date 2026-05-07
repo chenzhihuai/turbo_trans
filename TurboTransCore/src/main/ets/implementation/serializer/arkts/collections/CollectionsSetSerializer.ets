@@ -18,7 +18,8 @@ import { SerialDescriptor } from '../../../../interface/SerialDescriptor';
 import { Serializer } from '../../../../interface/Serializer';
 import { SetSerialDescriptor } from '../../../descriptor/CollectionDescriptors';
 import { BaseSerializerFactory } from '../../BaseSerializerFactory';
-import { collections, lang } from '@kit.ArkTS';
+import { collections } from '@kit.ArkTS';
+import { AllSendableTypes } from '../../../../type/Sendable';
 
 /**
  * The serial name for collections.Set type.
@@ -28,10 +29,10 @@ const SERIAL_NAME = '@kit.ArkTS.collections.Set';
 /**
  * @brief The serializer for collections.set type.
  */
-export class CollectionsSetSerializer<T extends lang.ISendable> extends Serializer<collections.Set<T>> {
+export class CollectionsSetSerializer<T> extends Serializer<collections.Set<T>> {
   private readonly elementSerializer: Serializer<T>;
-  readonly serialName: string = SERIAL_NAME;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string = SERIAL_NAME;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(elementSerializer: Serializer<T>) {
     super();
@@ -52,7 +53,7 @@ export class CollectionsSetSerializer<T extends lang.ISendable> extends Serializ
 /**
  * @brief The factory for collections.Set serializer.
  */
-export class CollectionsSetSerializerFactory extends BaseSerializerFactory<collections.Set<lang.ISendable>> {
+export class CollectionsSetSerializerFactory extends BaseSerializerFactory<collections.Set<AllSendableTypes>> {
   protected getSerialName(): string {
     return SERIAL_NAME;
   }
@@ -63,7 +64,7 @@ export class CollectionsSetSerializerFactory extends BaseSerializerFactory<colle
 
   protected newSerializer(
     genericArgumentsSerializers: Serializer<ESObject>[]
-  ): Serializer<collections.Set<lang.ISendable>> {
+  ): Serializer<collections.Set<AllSendableTypes>> {
     return new CollectionsSetSerializer(genericArgumentsSerializers[0]);
   }
 

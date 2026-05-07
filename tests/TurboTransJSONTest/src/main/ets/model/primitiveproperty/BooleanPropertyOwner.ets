@@ -19,7 +19,7 @@ import { Serializable } from '@hadss/turbo-trans-core';
  */
 @Serializable({ deserializationMode: 'performance' })
 export class BooleanPropertyOwner {
-  p0: boolean;
+  public p0: boolean;
 
   constructor(p0: boolean) {
     this.p0 = p0;

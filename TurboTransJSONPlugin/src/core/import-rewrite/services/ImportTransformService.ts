@@ -162,7 +162,7 @@ export class ImportTransformServiceImpl implements ImportTransformService {
   }
 
   private replaceWithCommentedOriginal(
-    importDecl: any,
+    importDecl: ImportDeclaration | ExportDeclaration,
     originalModuleSpecifier: string,
     newModuleSpecifier: string
   ): void {
@@ -176,7 +176,7 @@ export class ImportTransformServiceImpl implements ImportTransformService {
     importDecl.replaceWithText(`${commentedOriginal}\n${newImportText.trim()}`);
   }
 
-  private handleRewriteResult(sourceFile: any, filePath: string, rewriteCount: number): void {
+  private handleRewriteResult(sourceFile: SourceFile, filePath: string, rewriteCount: number): void {
     if (rewriteCount > 0) {
       sourceFile.saveSync();
       Logger.info(`文件 ${filePath} 重写了 ${rewriteCount} 个导入语句`);

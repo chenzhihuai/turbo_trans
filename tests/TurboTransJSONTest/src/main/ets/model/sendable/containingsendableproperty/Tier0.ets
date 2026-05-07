@@ -23,8 +23,8 @@ import { Tier1 } from './Tier1';
  */
 @Serializable({ generateSendable: true })
 export class Tier0 {
-  name: string;
-  tier1: Tier1;
+  public name: string;
+  public tier1: Tier1;
 
   constructor(name: string, tier1: Tier1) {
     this.name = name;

@@ -61,7 +61,10 @@ export class GenericHandler extends BaseTypeHandler implements ITypeHandler {
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
     const defaultInstantiation = this.generateInstantiation(structure);
-
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
+    }
     return {
       name: 'Serializer',
       typeDeclaration: this.generateTypeDeclaration(structure),

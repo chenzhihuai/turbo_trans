@@ -44,12 +44,15 @@ abstract class PrimitiveHandler extends BaseTypeHandler implements ITypeHandler 
   }
 
   getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
-    const serializerName = this.getSerializerName();
     const defaultInstantiation = this.generateInstantiation(); // 基础类型使用单例
-
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
+    }
+    const serializerName = this.getSerializerName();
     return {
       name: serializerName,
-      typeDeclaration: serializerName,
+      typeDeclaration: this.applyTypeDeclaration(serializerName, structure, withParam),
       instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
       encodeMethod: `encode${this.getTypeName()}Element`,
       decodeMethod: `decode${this.getTypeName()}`,

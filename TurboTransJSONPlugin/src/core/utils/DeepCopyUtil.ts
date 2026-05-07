@@ -77,7 +77,7 @@ export class DeepCopyUtil {
     return copy;
   }
 
-  static copyTypeDependencies(original: TypeDependency[]): TypeDependency[] {
+  static copyTypeDependencies(original: readonly TypeDependency[]): TypeDependency[] {
     return original.map(dependency => this.copyTypeDependency(dependency));
   }
 
@@ -123,7 +123,7 @@ export class DeepCopyUtil {
     }
   }
 
-  private static copyEnumDetails(original: EnumDetails): EnumDetails {
+  public static copyEnumDetails(original: EnumDetails): EnumDetails {
     return {
       kind: original.kind,
       members: original.members ? original.members.map((member: EnumMemberInfo) => ({
@@ -135,7 +135,7 @@ export class DeepCopyUtil {
     };
   }
 
-  private static copyClassDetails(original: ClassDetails): ClassDetails {
+  public static copyClassDetails(original: ClassDetails): ClassDetails {
     return {
       kind: original.kind,
       classDecl: original.classDecl,
@@ -143,7 +143,7 @@ export class DeepCopyUtil {
     };
   }
 
-  private static copyInterfaceDetails(original: InterfaceDetails): InterfaceDetails {
+  public static copyInterfaceDetails(original: InterfaceDetails): InterfaceDetails {
     return {
       kind: original.kind,
       interfaceDecl: original.interfaceDecl,
@@ -175,7 +175,7 @@ export class DeepCopyUtil {
     if (typeof obj === 'object') {
       const copy: any = {};
       for (const key in obj) {
-        if (obj.hasOwnProperty(key)) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
           copy[key] = this.deepCopy((obj as any)[key]);
         }
       }

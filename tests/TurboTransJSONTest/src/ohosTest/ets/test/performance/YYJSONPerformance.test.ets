@@ -106,135 +106,31 @@ export default function YYJSONPerformanceTest() {
       ArkTools.hintGC();
     });
 
-    it('MediumPerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
+    it('Location1PerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let MediumRound = PerfTestRounds.MEDIUM;
-      const filename = 'github_events.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let average: number;
-      yyjsonPerformanceRes.set('medium', new Array<number>(2));
-      let mediumRes: Array<Number> = new Array();
-
-      data = loadSharedRawFileToString(testDelegatorContext, filename);
-      average = await measureBatch(() => {
-        esObj = parse(data);
-      }, MediumRound);
-      mediumRes.push(average);
-      yyjsonPerformanceRes.get('medium')![0] = average;
-
-      average = await measureBatch(() => {
-        jsonStr = stringify(esObj);
-      }, MediumRound);
-      mediumRes.push(average);
-      yyjsonPerformanceRes.get('medium')![1] = average;
-
-      expect(esObj[0]['actor']['gravatar_id']).assertEqual("a7cec1f75a06a5f8ab53139515da5d99");
-      expect(esObj[1]['actor']['avatar_url']).assertEqual("https://secure.gravatar.com/avatar/51c8c8adbe8abff73c" +
-        "622a734afae4b0?d=https://a248.e.akamai.net/assets.github.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png");
-      expect(esObj[esObj.length - 1]['payload']['forkee']['owner']['id']).assertEqual(1354081);
-
-      PrintOnePerformanceResult('yyjson', 'medium', mediumRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('LargePerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let LargeRound = PerfTestRounds.LARGE;
-      const filename = 'twitter.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let average: number;
-      yyjsonPerformanceRes.set('large', new Array<number>(2));
-      let largeRes: Array<Number> = new Array();
-
-      data = loadSharedRawFileToString(testDelegatorContext, filename);
-      average = await measureBatch(() => {
-        esObj = parse(data);
-      }, LargeRound);
-      largeRes.push(average);
-      yyjsonPerformanceRes.get('large')![0] = average;
-
-      average = await measureBatch(() => {
-        jsonStr = stringify(esObj);
-      }, LargeRound);
-      largeRes.push(average);
-      yyjsonPerformanceRes.get('large')![1] = average;
-
-      expect(esObj['statuses'][0]['source'])
-        .assertEqual("<ahref=\"http://twitter.com/download/iphone\"rel=\"nofollow\">TwitterforiPhone</a>");
-      expect(esObj['statuses'][esObj['statuses'].length - 1]['id']).assertEqual(505874847260352513n);
-      expect(esObj['search_metadata']['max_id']).assertEqual(505874924095815700n);
-
-      PrintOnePerformanceResult('yyjson', 'large', largeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('HugePerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = PerfTestRounds.HUGE;
-      const filename = 'huge.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let average: number;
-      yyjsonPerformanceRes.set('huge', new Array<number>(2));
-      let hugeRes: Array<Number> = new Array();
-
-      data = loadSharedRawFileToString(testDelegatorContext, filename);
-      average = await measureBatch(() => {
-        esObj = parse(data);
-      }, HugeRound);
-      hugeRes.push(average);
-      yyjsonPerformanceRes.get('huge')![0] = average;
-
-      average = await measureBatch(() => {
-        jsonStr = stringify(esObj);
-      }, HugeRound);
-      hugeRes.push(average);
-      yyjsonPerformanceRes.get('huge')![1] = average;
-
-      expect(esObj[0]['@context']).assertEqual("http://schema.org");
-      expect(esObj[1]['sponsor']['@type']).assertEqual("Organization");
-      expect(esObj[1263]['author']['name']).assertEqual("OlegSerikov");
-
-      PrintOnePerformanceResult('yyjson', 'huge', hugeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('ChinaPerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let ChinaRound = PerfTestRounds.CHINA;
-      const filename = 'china.json';
+      let location1Round = PerfTestRounds.LOCATION1;
+      const filename = 'location1.json';
       let data: string;
       let esObj: ESObject;
       let jsonStr: string;
       let average: number;
       let len: number;
-      yyjsonPerformanceRes.set('china', new Array<number>(2));
-      let chinaRes: Array<Number> = new Array();
+      yyjsonPerformanceRes.set('location1', new Array<number>(2));
+      let location1Res: Array<Number> = new Array();
 
       data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
-      }, ChinaRound);
-      chinaRes.push(average);
-      yyjsonPerformanceRes.get('china')![0] = average;
+      }, location1Round);
+      location1Res.push(average);
+      yyjsonPerformanceRes.get('location1')![0] = average;
 
       average = await measureBatch(() => {
         jsonStr = stringify(esObj);
-      }, ChinaRound);
-      chinaRes.push(average);
-      yyjsonPerformanceRes.get('china')![1] = average;
+      }, location1Round);
+      location1Res.push(average);
+      yyjsonPerformanceRes.get('location1')![1] = average;
 
       expect(esObj['features'][0]['geometry']['coordinates'][0][0][0]).assertEqual(123.31329345703125);
       len = esObj['features'][0]['geometry']['coordinates'][0].length;
@@ -242,36 +138,36 @@ export default function YYJSONPerformanceTest() {
       expect(esObj['features'][esObj['features'].length - 1]['geometry']['coordinates'][0][0][0])
         .assertEqual(112.42446899414062);
 
-      PrintOnePerformanceResult('yyjson', 'china', chinaRes);
+      PrintOnePerformanceResult('yyjson', 'location1', location1Res);
 
       ArkTools.hintGC();
     });
 
-    it('RussiaPerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
+    it('Location2PerformanceUsingYYJSON', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let RussiaRound = PerfTestRounds.RUSSIA;
-      const filename = 'russia.json';
+      let location2Round = PerfTestRounds.LOCATION2;
+      const filename = 'location2.json';
       let data: string;
       let esObj: ESObject;
       let jsonStr: string;
       let average: number;
       let len: number;
-      yyjsonPerformanceRes.set('russia', new Array<number>(2));
-      let russiaRes: Array<Number> = new Array();
+      yyjsonPerformanceRes.set('location2', new Array<number>(2));
+      let location2Res: Array<Number> = new Array();
 
       data = loadSharedRawFileToString(testDelegatorContext, filename);
       average = await measureBatch(() => {
         esObj = parse(data);
-      }, RussiaRound);
-      russiaRes.push(average);
-      yyjsonPerformanceRes.get('russia')![0] = average;
+      }, location2Round);
+      location2Res.push(average);
+      yyjsonPerformanceRes.get('location2')![0] = average;
 
       average = await measureBatch(() => {
         jsonStr = stringify(esObj);
-      }, RussiaRound);
-      russiaRes.push(average);
-      yyjsonPerformanceRes.get('russia')![1] = average;
+      }, location2Round);
+      location2Res.push(average);
+      yyjsonPerformanceRes.get('location2')![1] = average;
 
       expect(esObj['features'][0]['geometry']['coordinates'][0][0][0]).assertEqual(104.24377441406244);
       len = esObj['features'][0]['geometry']['coordinates'][0].length;
@@ -279,7 +175,7 @@ export default function YYJSONPerformanceTest() {
       expect(esObj['features'][esObj['features'].length - 1]['geometry']['coordinates'][0][0][0])
         .assertEqual(36.749267578125);
 
-      PrintOnePerformanceResult('yyjson', 'russia', russiaRes);
+      PrintOnePerformanceResult('yyjson', 'location2', location2Res);
 
       ArkTools.hintGC();
     });

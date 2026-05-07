@@ -26,7 +26,7 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
     AppStorage.setOrCreate('context', this.context);
     // 日志开启需在init之前调用，否则会丢失初始化日志
-    HMRouterMgr.openLog("INFO")
+    HMRouterMgr.openLog('INFO')
     HMRouterMgr.init({
       context: this.context
     })

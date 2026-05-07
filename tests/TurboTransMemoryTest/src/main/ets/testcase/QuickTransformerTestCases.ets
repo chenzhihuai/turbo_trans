@@ -17,13 +17,7 @@ import {
   ClassTransCustomGeo,
   ClassTransSmall,
   CustomGeoTransformer,
-  GitHubEvent,
-  GitHubTransformer,
-  GSocProject,
-  HugeTransformer,
-  SmallTransformer,
-  TwitterData,
-  TwitterTransformer
+  SmallTransformer
 } from 'performancetestsharedstuff';
 import { MemoryTestCase } from '../utils/MemoryTestScaffold';
 
@@ -44,63 +38,12 @@ export const smallUsingQuickTrans: MemoryTestCase<ClassTransSmall> = {
   }
 };
 
-export const mediumUsingQuickTrans: MemoryTestCase<GitHubEvent[]> = {
-  name: 'medium using quick-transformer',
+export const location1UsingQuickTrans: MemoryTestCase<ClassTransCustomGeo> = {
+  name: 'location1 using quick-transformer',
   beforeTest: () => {
     QuickTransformer.installHook();
   },
-  fileName: 'github_events.json',
-  encodeBlock: (obj: GitHubEvent[]) => {
-    return GitHubTransformer.classStringify(obj);
-  },
-  decodeBlock: (jsonString: string): GitHubEvent[] => {
-    return GitHubTransformer.classParse(jsonString);
-  },
-  afterTest: () => {
-    QuickTransformer.uninstallHook();
-  },
-};
-
-export const largeUsingQuickTrans: MemoryTestCase<TwitterData> = {
-  name: 'large using quick-transformer',
-  beforeTest: () => {
-    QuickTransformer.installHook();
-  },
-  fileName: 'twitter.json',
-  encodeBlock: (obj: TwitterData) => {
-    return TwitterTransformer.classStringify(obj);
-  },
-  decodeBlock: (jsonString: string): TwitterData => {
-    return TwitterTransformer.classParse(jsonString);
-  },
-  afterTest: () => {
-    QuickTransformer.uninstallHook();
-  }
-};
-
-export const hugeUsingQuickTrans: MemoryTestCase<GSocProject[]> = {
-  name: 'huge using quick-transformer',
-  beforeTest: () => {
-    QuickTransformer.installHook();
-  },
-  fileName: 'huge.json',
-  encodeBlock: (obj: GSocProject[]) => {
-    return HugeTransformer.classStringify(obj);
-  },
-  decodeBlock: (jsonString: string): GSocProject[] => {
-    return HugeTransformer.classParse(jsonString);
-  },
-  afterTest: () => {
-    QuickTransformer.uninstallHook();
-  }
-};
-
-export const chinaUsingQuickTrans: MemoryTestCase<ClassTransCustomGeo> = {
-  name: 'china using quick-transformer',
-  beforeTest: () => {
-    QuickTransformer.installHook();
-  },
-  fileName: 'china.json',
+  fileName: 'location1.json',
   encodeBlock: (obj: ClassTransCustomGeo) => {
     return CustomGeoTransformer.classStringify(obj);
   },
@@ -112,12 +55,12 @@ export const chinaUsingQuickTrans: MemoryTestCase<ClassTransCustomGeo> = {
   }
 };
 
-export const russiaUsingQuickTrans: MemoryTestCase<ClassTransCustomGeo> = {
-  name: 'russia using quick-transformer',
+export const location2UsingQuickTrans: MemoryTestCase<ClassTransCustomGeo> = {
+  name: 'location2 using quick-transformer',
   beforeTest: () => {
     QuickTransformer.installHook();
   },
-  fileName: 'russia.json',
+  fileName: 'location2.json',
   encodeBlock: (obj: ClassTransCustomGeo) => {
     return CustomGeoTransformer.classStringify(obj);
   },

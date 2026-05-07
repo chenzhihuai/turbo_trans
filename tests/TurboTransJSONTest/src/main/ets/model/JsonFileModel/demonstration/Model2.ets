@@ -26,36 +26,36 @@ import { Person } from '../../Person';
  */
 @Serializable()
 export class Model2 {
-  p0: undefined;
-  p1: undefined = undefined;
-  p2: null;
-  p3: null = null;
-  p4: boolean;
-  p5: boolean = true;
-  p6: number;
-  p7: number = 666;
-  p8: string;
-  p9: string = '恭喜发财';
-  p10: bigint;
-  p11: bigint = 999n;
-  p12: Person;
-  p13: Person = new Person(true, 18, 'good', 1000n);
-  p14: Person[];
-  p15: Person[] = [];
-  p16: Set<Person>;
-  p17: Set<Person> = new Set();
-  p18: Map<string, Person>;
-  p19: Map<string, Person> = new Map();
-  p20: string | undefined;
-  p21: string | undefined = 'ok';
-  p22: string | null;
-  p23: string | null = 'amazing';
-  p24: null | undefined;
-  p25: null | undefined = null;
-  p26: undefined | null | boolean | number | string | bigint | Person;
-  p27: undefined | null | boolean | number | string | bigint | Person = 3000n;
+  public p0: undefined;
+  public p1: undefined = undefined;
+  public p2: null;
+  public p3: null = null;
+  public p4: boolean;
+  public p5: boolean = true;
+  public p6: number;
+  public p7: number = 666;
+  public p8: string;
+  public p9: string = '恭喜发财';
+  public p10: bigint;
+  public p11: bigint = 999n;
+  public p12: Person;
+  public p13: Person = new Person(true, 18, 'good', 1000n);
+  public p14: Person[];
+  public p15: Person[] = [];
+  public p16: Set<Person>;
+  public p17: Set<Person> = new Set();
+  public p18: Map<string, Person>;
+  public p19: Map<string, Person> = new Map();
+  public p20: string | undefined;
+  public p21: string | undefined = 'ok';
+  public p22: string | null;
+  public p23: string | null = 'amazing';
+  public p24: null | undefined;
+  public p25: null | undefined = null;
+  public p26: undefined | null | boolean | number | string | bigint | Person;
+  public p27: undefined | null | boolean | number | string | bigint | Person = 3000n;
   @SerialName({ name: '28' })
-  p28: string;
+  public p28: string;
 
   constructor(
     p2: null,

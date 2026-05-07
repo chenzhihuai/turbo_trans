@@ -8,7 +8,6 @@
   "dependencies": {
     "@hadss/turbo-trans-core": "file:../../TurboTransCore",
     "@hadss/turbo-trans-json": "file:../../TurboTransJSON",
-    "@ohos/retrofit": "^2.0.2",
     "performancetestsharedstuff": "file:../PerformanceTestSharedStuff"
   }
 }

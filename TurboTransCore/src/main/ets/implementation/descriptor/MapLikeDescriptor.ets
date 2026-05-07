@@ -19,11 +19,11 @@ import { SerialKind, StructureKind } from '../../interface/SerialKind';
  * @brief Base Serial descriptor for map like types.
  */
 export abstract class MapLikeSerialDescriptor implements SerialDescriptor {
-  readonly serialName: string;
-  readonly kind: SerialKind;
-  readonly elementsCount: number;
-  readonly keyDescriptor: SerialDescriptor;
-  readonly valueDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly kind: SerialKind;
+  public readonly elementsCount: number;
+  public readonly keyDescriptor: SerialDescriptor;
+  public readonly valueDescriptor: SerialDescriptor;
 
   constructor(serialName: string, keyDescriptor: SerialDescriptor, valueDescriptor: SerialDescriptor) {
     this.serialName = serialName;

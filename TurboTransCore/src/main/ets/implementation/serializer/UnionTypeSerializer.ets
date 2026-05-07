@@ -37,10 +37,10 @@ import { UndefinedSerializer } from './UndefinedSerializer';
  * @brief The serializer for union type serialization and deserialization.
  */
 export class UnionTypeSerializer<T> extends Serializer<T> {
-  readonly unionTypeKey: UnionTypeKey;
+  public readonly unionTypeKey: UnionTypeKey;
   private readonly displayName: string;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(unionTypeKey: UnionTypeKey) {
     super();

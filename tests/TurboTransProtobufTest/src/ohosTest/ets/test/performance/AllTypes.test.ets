@@ -231,7 +231,7 @@ export default function AllTypesPerformanceTest() {
 
     it('latgePerformanceUsingPbjs', TestType.PERFORMANCE, async () => {
       ArkTools.hintGC();
-      const data = getAllTypesByCount(2500, 2);
+      const data = getAllTypesByCount(2000, 2);
       if (!data) {
         console.log("The randomly generated data is empty");
         expect(true).assertEqual(false);

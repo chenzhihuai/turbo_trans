@@ -15,27 +15,27 @@
 import { Required, Serializable, Transient } from '@hadss/turbo-trans-core';
 
 /**
- * @brief A complex class intent to demonstrate explictNulls and ignoreUnknownKeys.
+ * @brief A complex class designed to demonstrate explictNulls and ignoreUnknownKeys.
  */
 @Serializable({ deserializationMode: 'strict' })
 export class StrictModeComplexModel {
-  name: string;
-  age: number;
-  optionalProperty1: string = 'default value';
-  optionalProperty2: string | undefined;
-  optionalProperty3: string | null = null;
+  public name: string;
+  public age: number;
+  public optionalProperty1: string = 'default value';
+  public optionalProperty2: string | undefined;
+  public optionalProperty3: string | null = null;
   @Transient()
-  transientProperty1: string = 'default value';
+  public transientProperty1: string = 'default value';
   @Transient()
-  transientProperty2: string | undefined;
+  public transientProperty2: string | undefined;
   @Transient()
-  transientProperty3: string | null = null;
+  public transientProperty3: string | null = null;
   @Required()
-  requiredProperty1: string = 'default value';
+  public requiredProperty1: string = 'default value';
   @Required()
-  requiredProperty2: string | undefined;
+  public requiredProperty2: string | undefined;
   @Required()
-  requiredProperty3: string | null = null;
+  public requiredProperty3: string | null = null;
 
   constructor(name: string, age: number) {
     this.name = name;

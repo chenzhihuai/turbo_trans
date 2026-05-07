@@ -19,57 +19,64 @@ import { BaseTypeHandler } from './BaseTypeHandler';
 import { TypeContext, ConversionDirection, ITypeHandler } from './ITypeHandler';
 
 class DateHandler extends BaseTypeHandler implements ITypeHandler {
-    readonly name: string = 'DateHandler';
-    kind: PropertyKind = PropertyKind.Date;
-    priority: number = 95;
-    matches(typeNode: TypeNode, context: TypeContext): boolean {
-        if (typeNode.getKind() === SyntaxKind.TypeReference) {
-            const typeRef = typeNode as TypeReferenceNode;
-            const refName = typeRef.getTypeName().getText();
-            return refName === 'Date';
-        }
-        return false;
+  readonly name: string = 'DateHandler';
+  kind: PropertyKind = PropertyKind.Date;
+  priority: number = 95;
+
+  matches(typeNode: TypeNode, context: TypeContext): boolean {
+    if (typeNode.getKind() === SyntaxKind.TypeReference) {
+      const typeRef = typeNode as TypeReferenceNode;
+      const refName = typeRef.getTypeName().getText();
+      return refName === 'Date';
     }
-    parse(typeNode: TypeNode, context: TypeContext): TypeStructure {
-        return {
-            kind: PropertyKind.Date,
-            depth: 0,
-            sourceText: typeNode.getText(),
-            args: [],
-            dependencies: []
-        };
+    return false;
+  }
+
+  parse(typeNode: TypeNode, _context: TypeContext): TypeStructure {
+    return this.parsePlainTextTypeStructure(typeNode, PropertyKind.Date);
+  }
+
+  getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
+    const defaultInstantiation = this.generateInstantiation(structure);
+    const optionalSerializer = this.getOptionalSerializerMetadata(structure, withParam, defaultInstantiation);
+    if (optionalSerializer) {
+      return optionalSerializer;
     }
-    getSerializerMetadata(structure: TypeStructure, withParam?: string): SerializerMetadata {
-        return {
-            name: 'DateSerializer',
-            typeDeclaration: 'DateSerializer',
-            instantiationTemplate: 'DateSerializer.INSTANCE',
-            encodeMethod: 'encodeSerializableElement',
-            decodeMethod: 'deserialize',
-            decoderType: 'Date | undefined',
-            needsTypeAssertion: false
-        };
-    }
-    generateInstantiation(structure: TypeStructure): string {
-        return 'DateSerializer.INSTANCE';
-    }
-    generateTypeDeclaration(structure: TypeStructure): string {
-        return 'DateSerializer';
-    }
-    generateTypeKey(structure: TypeStructure): string {
-        return structure.sourceText;
-    }
-    generateSendableTypeDeclaration(structure: TypeStructure): string {
-        return structure.sourceText;
-    }
-    generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string {
-        return sourceValue;
-    }
+    return {
+      name: 'DateSerializer',
+      typeDeclaration: this.applyTypeDeclaration('DateSerializer', structure, withParam),
+      instantiationTemplate: this.applyWithParam(withParam, defaultInstantiation, structure),
+      encodeMethod: 'encodeSerializableElement',
+      decodeMethod: 'deserialize',
+      decoderType: 'Date | undefined',
+      needsTypeAssertion: false
+    };
+  }
+
+  generateInstantiation(structure: TypeStructure): string {
+    return 'DateSerializer.INSTANCE';
+  }
+
+  generateTypeDeclaration(structure: TypeStructure): string {
+    return 'DateSerializer';
+  }
+
+  generateTypeKey(structure: TypeStructure): string {
+    return structure.sourceText;
+  }
+
+  generateSendableTypeDeclaration(structure: TypeStructure): string {
+    return structure.sourceText;
+  }
+
+  generatePropertyConversion(structure: TypeStructure, sourceValue: string, direction: ConversionDirection): string {
+    return sourceValue;
+  }
 }
 
 /**
  * 工厂函数
  */
 export function createDateHandler(): ITypeHandler {
-    return new DateHandler();
+  return new DateHandler();
 }

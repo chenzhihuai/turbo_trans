@@ -14,14 +14,15 @@
  */
 
 import { ClassDeclaration, SourceFile } from 'ts-morph';
-import { ClassAnalysis, PropertyAnalysis, Logger, PropertyKind } from '../../..';
+import { ClassAnalysis, Logger, PropertyAnalysis, PropertyKind } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
-import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TypeHandlerRegistry } from '../../../handlers';
 import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
 import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
+import * as ImportHelper from '../shared/ImportHelper';
+import * as AddMethodHelper from './shared/AddMethodHelper';
 
 export class OriginalClassGenerator {
   private readonly importManager: ImportManager;
@@ -55,7 +56,7 @@ export class OriginalClassGenerator {
         this.addITSerializableInterface(targetClass);
         this.addStaticSerialName(targetClass, result);
         this.generateConvertToSendableMethod(targetClass, result);
-        this.generateToJsonMethod(targetClass, result);
+        AddMethodHelper.addToJsonMethod(targetClass, result);
       }
     }
 
@@ -65,7 +66,6 @@ export class OriginalClassGenerator {
 
   private copySourceFileContentWithoutImports(originalSourceFile: SourceFile): string {
     const originalFilePath = originalSourceFile.getFilePath();
-    const originalDir = SerializationPathUtil.dirname(originalFilePath);
 
     // 创建临时源文件用于AST操作
     const tempSourceFile = TsMorphUtil.getProject().createSourceFile(
@@ -79,29 +79,7 @@ export class OriginalClassGenerator {
     // 移除所有import声明
     const importDeclarations = tempSourceFile.getImportDeclarations();
     importDeclarations.forEach((importDecl) => {
-      const specifier = importDecl.getModuleSpecifierValue();
-      const names = importDecl.getNamedImports().map((names) => names.getName());
-      const defaultImport = importDecl.getDefaultImport();
-
-      const importOriginAbs = SerializationPathUtil.pathResolve(originalDir, specifier);
-      if (SerializationPathUtil.exist(importOriginAbs + '.ets')) {
-        // 路径存在，使用模块化路径计算
-        const importOriginAbsWithExt = importOriginAbs + '.ets';
-        names.forEach((name) => {
-          this.importManager.registerCustomTypeImport(importOriginAbsWithExt, name);
-        });
-        if (defaultImport) {
-          this.importManager.registerDefaultImport(importOriginAbsWithExt, defaultImport.getText());
-        }
-      } else {
-        // 不存在该路径，说明可能为包名，暂时不动
-        names.forEach((name) => {
-          this.importManager.registerCustomImport(specifier, name);
-        });
-        if (defaultImport) {
-          this.importManager.registerDefaultImport(specifier, defaultImport.getText());
-        }
-      }
+      ImportHelper.registerSingleImportDeclaration(importDecl, originalFilePath, this.importManager);
       // 先删除源文件导入，统一注册到importManger中处理
       importDecl.remove();
     });
@@ -112,7 +90,7 @@ export class OriginalClassGenerator {
       throw new CustomError(`Source file content is empty for ${originalFilePath}`, ErrorCodes.INVALID_FILE_CONTENT);
     }
 
-    Logger.debug(`成功拷贝 ${originalFilePath} 文件内容并替换import语句`);
+    Logger.debug(`Copied content of ${originalFilePath} and replaced import statements successfully.`);
     return contentWithoutImports;
   }
 
@@ -120,13 +98,13 @@ export class OriginalClassGenerator {
     // 检查是否已经实现了接口
     const existingImplements = classDecl.getImplements().map((impl) => impl.getText());
     if (existingImplements.some((impl) => impl.includes('ITSerializable'))) {
-      Logger.warn(`类 ${classDecl.getName()} 已经实现了ITSerializable接口, 跳过接口添加`);
+      Logger.warn(`Class ${classDecl.getName()} aleady implemented ITSerializable, skipped generation.`);
       return;
     }
 
     // 添加接口实现
     classDecl.addImplements('ITSerializable');
-    Logger.debug(`为类 ${classDecl.getName()} 添加ITSerializable接口实现`);
+    Logger.debug(`Generated ITSerializable implementation to class ${classDecl.getName()}.`);
   }
 
   private addStaticSerialName(classDecl: ClassDeclaration, result: ClassAnalysis): void {
@@ -138,19 +116,19 @@ export class OriginalClassGenerator {
       isStatic: true,
       isReadonly: true,
     });
-    Logger.debug(`为类 ${classDecl.getName()} 添加静态属性 serialName`);
+    Logger.debug(`Generated static property SERIAL_NAME to class ${classDecl.getName()}.`);
   }
 
   private generateConvertToSendableMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
     // 检查是否已存在该方法
     if (classDecl.getMethod('toSendable')) {
-      Logger.warn(`类 ${result.className} 已存在toSendable方法，跳过生成`);
+      Logger.warn(`Class ${result.className} aleady has toSendable method, skipped generation.`);
       return;
     }
 
-    const isSendable = result.decorators.serializable?.generateSendable;
+    const shouldGenerateSendable = result.decorators.serializable?.generateSendable;
 
-    if (!isSendable) {
+    if (!shouldGenerateSendable) {
       // 如果不需要生成Sendable类，返回undefined
       classDecl.addMethod({
         name: 'toSendable',
@@ -173,27 +151,6 @@ export class OriginalClassGenerator {
     });
   }
 
-  private generateToJsonMethod(classDecl: ClassDeclaration, result: ClassAnalysis): void {
-    // 检查是否已存在该方法
-    if (classDecl.getMethod('toJson')) {
-      Logger.warn(`类 ${result.className} 已存在toJson方法，跳过生成`);
-      return;
-    }
-
-    const methodBody = 'return TJSON.toString(this, typeKey)';
-
-    classDecl.addMethod({
-      name: 'toJson',
-      returnType: 'string',
-      parameters: [{
-        name: 'typeKey',
-        type: 'TypeKey',
-        hasQuestionToken: true
-      }],
-      statements: [methodBody]
-    });
-  }
-
   private registerImports(): void {
     this.importManager.registerJsonImports(['ITSerializable', 'TJSON']);
 
@@ -203,28 +160,8 @@ export class OriginalClassGenerator {
   // ============= toSendable方法生成 =============
 
   private generateConvertToSendableMethodBody(classAnalysis: ClassAnalysis, returnType: string): string {
-    const constructorProps: PropertyAnalysis[] = [];
-    // 遍历 constructorParams 按顺序处理
-    classAnalysis.constructorParams.forEach((cp) => {
-      // 查找 classAnalysis.properties 中是否存在该属性
-      const matchingProperty = classAnalysis.properties.find((p) => p.name === cp.name);
-
-      // 如果找到匹配的属性，按顺序添加到 constructorProps
-      if (matchingProperty) {
-        constructorProps.push({
-          ...matchingProperty,
-          type: {
-            ...matchingProperty.type,
-            // 使用 constructorParam 中的 isOptional
-            isOptional: cp.isOptional,
-          }
-        });
-      }
-    });
-
-    const assignmentProps = classAnalysis.properties.filter((p) => {
-      return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
-    });
+    const constructorProps = this.getConstructorProperties(classAnalysis);
+    const assignmentProps = this.getAssignmentProperties(classAnalysis);
     const statements: string[] = [];
 
     // 生成构造函数调用
@@ -245,6 +182,29 @@ export class OriginalClassGenerator {
     statements.push('return sendable;');
 
     return statements.join('\n');
+  }
+
+  private getConstructorProperties(classAnalysis: ClassAnalysis): PropertyAnalysis[] {
+    const constructorProps: PropertyAnalysis[] = [];
+    classAnalysis.constructorParams.forEach((cp) => {
+      const matchingProperty = classAnalysis.properties.find((p) => p.name === cp.name);
+      if (matchingProperty) {
+        constructorProps.push({
+          ...matchingProperty,
+          type: {
+            ...matchingProperty.type,
+            isOptional: cp.isOptional,
+          }
+        });
+      }
+    });
+    return constructorProps;
+  }
+
+  private getAssignmentProperties(classAnalysis: ClassAnalysis): PropertyAnalysis[] {
+    return classAnalysis.properties.filter((p) => {
+      return classAnalysis.constructorParams.every((cp) => cp.name !== p.name);
+    });
   }
 
   private generateConstructorCall(constructorProps: PropertyAnalysis[], returnType: string): string {

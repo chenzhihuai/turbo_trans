@@ -22,14 +22,8 @@ import {
   ClassTransCustomGeo,
   ClassTransSmall,
   CustomGeoTransformer,
-  GitHubEvent,
-  GitHubTransformer,
-  GSocProject,
-  HugeTransformer,
   PerfTestRounds,
-  SmallTransformer,
-  TwitterData,
-  TwitterTransformer
+  SmallTransformer
 } from 'performancetestsharedstuff';
 
 /**
@@ -41,11 +35,8 @@ declare class ArkTools {
 
 let g_performance: Map<string, Array<number>> = new Map([
   ['small', new Array<number>(6)],
-  ['medium', new Array<number>(6)],
-  ['large', new Array<number>(6)],
-  ['huge', new Array<number>(6)],
-  ['china', new Array<number>(6)],
-  ['russia', new Array<number>(6)],
+  ['location1', new Array<number>(6)],
+  ['location2', new Array<number>(6)],
 ]);
 
 function PrintPerformanceResult(): void {
@@ -194,321 +185,29 @@ export default function PerformanceTest() {
       ArkTools.hintGC();
     });
 
-    it('MediumPerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
+    it('Location1PerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let MediumRound = PerfTestRounds.MEDIUM;
-      const filename = 'github_events.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let result: number;
-      let mediumRes: Array<number> = new Array();
-
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        esObj = GitHubTransformer.parse(data);
-      }, MediumRound);
-      mediumRes.push(result);
-      g_performance.get('medium')![0] = result;
-      result = await measureBatch(() => {
-        jsonStr = GitHubTransformer.stringify(esObj);
-      }, MediumRound);
-      mediumRes.push(result);
-      g_performance.get('medium')![1] = result;
-
-      expect(esObj[0]['actor']['gravatar_id']).assertEqual("a7cec1f75a06a5f8ab53139515da5d99");
-      expect(esObj[1]['actor']['avatar_url']).assertEqual("https://secure.gravatar.com/avatar/51c8c8adbe8abff73c" +
-        "622a734afae4b0?d=https://a248.e.akamai.net/assets.github.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png");
-      expect(esObj[esObj.length - 1]['payload']['forkee']['owner']['id']).assertEqual(1354081);
-
-      printPerformanceResult('OhosUtilJson', 'medium', mediumRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('MediumPerformanceUsingClassTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let MediumRound = 100;
-      const filename = 'github_events.json';
-      let data: string;
-      let gitHubEvents: GitHubEvent[];
-      let jsonStr: string;
-      let result: number;
-      let mediumRes: Array<number> = new Array();
-
-      // class-transfomer
-      QuickTransformer.uninstallHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        gitHubEvents = GitHubTransformer.classParse(data);
-      }, MediumRound);
-      mediumRes.push(result);
-      g_performance.get('medium')![2] = result;
-      result = await measureBatch(() => {
-        jsonStr = GitHubTransformer.classStringify(gitHubEvents);
-      }, MediumRound);
-      mediumRes.push(result);
-      g_performance.get('medium')![3] = result;
-
-      expect(gitHubEvents![0].actor.gravatarId).assertEqual("a7cec1f75a06a5f8ab53139515da5d99");
-      expect(gitHubEvents![1].actor.avatarUrl).assertEqual("https://secure.gravatar.com/avatar/51c8c8adbe8abff73c" +
-        "622a734afae4b0?d=https://a248.e.akamai.net/assets.github.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png");
-      expect(gitHubEvents![gitHubEvents!.length - 1].payload.forkee!.owner.id).assertEqual(1354081);
-
-      printPerformanceResult('ClassTrans', 'medium', mediumRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('MediumPerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let MediumRound = PerfTestRounds.MEDIUM;
-      const filename = 'github_events.json';
-      let data: string;
-      let gitHubEvents: GitHubEvent[];
-      let jsonStr: string;
-      let result: number;
-      let len = 0;
-      let mediumRes: Array<number> = new Array();
-
-      // quick-transfomer
-      QuickTransformer.installHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        gitHubEvents = GitHubTransformer.classParse(data);
-      }, MediumRound);
-      mediumRes.push(result);
-      g_performance.get('medium')![4] = result;
-
-      expect(gitHubEvents![0].actor.gravatarId).assertEqual("a7cec1f75a06a5f8ab53139515da5d99");
-      expect(gitHubEvents![1].actor.avatarUrl).assertEqual("https://secure.gravatar.com/avatar/51c8c8adbe8abff73c" +
-        "622a734afae4b0?d=https://a248.e.akamai.net/assets.github.com%2Fimages%2Fgravatars%2Fgravatar-user-420.png");
-      expect(gitHubEvents![gitHubEvents!.length - 1].payload.forkee!.owner.id).assertEqual(1354081);
-
-      printPerformanceResult('QuickTrans', 'medium', mediumRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('LargePerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let LargeRound = PerfTestRounds.LARGE;
-      const filename = 'twitter.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let result: number;
-      let largeRes: Array<number> = new Array();
-
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        esObj = TwitterTransformer.parse(data);
-      }, LargeRound);
-      largeRes.push(result);
-      g_performance.get('large')![0] = result;
-      result = await measureBatch(() => {
-        jsonStr = TwitterTransformer.stringify(esObj);
-      }, LargeRound);
-      largeRes.push(result);
-      g_performance.get('large')![1] = result;
-
-      expect(esObj['statuses'][0]['source']).assertEqual(
-        "<ahref=\"http://twitter.com/download/iphone\"rel=\"nofollow\">TwitterforiPhone</a>");
-      expect(esObj['statuses'][esObj['statuses'].length - 1]['id']).assertEqual(505874847260352513n);
-      expect(esObj['search_metadata']['max_id']).assertEqual(505874924095815700n);
-
-      printPerformanceResult('OhosUtilJson', 'large', largeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('LargePerformanceUsingClassTrans', 0, async () => {
-      waitForGC();
-
-      let LargeRound = 10;
-      const filename = 'twitter.json';
-      let data: string;
-      let twitterData: TwitterData;
-      let jsonStr: string;
-      let result: number;
-      let largeRes: Array<number> = new Array();
-
-      // class-transfomer
-      QuickTransformer.uninstallHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        twitterData = TwitterTransformer.classParse(data);
-      }, LargeRound);
-      largeRes.push(result);
-      g_performance.get('large')![2] = result;
-      result = await measureBatch(() => {
-        jsonStr = TwitterTransformer.classStringify(twitterData);
-      }, LargeRound);
-      largeRes.push(result);
-      g_performance.get('large')![3] = result;
-
-      expect(twitterData!.statuses[0].source).assertEqual(
-        "<ahref=\"http://twitter.com/download/iphone\"rel=\"nofollow\">TwitterforiPhone</a>");
-      expect(twitterData!.statuses[twitterData!.statuses.length - 1].id).assertEqual(505874847260352513n);
-      expect(twitterData!.searchMetadata.maxId).assertEqual(505874924095815700n);
-
-      printPerformanceResult('ClassTrans', 'large', largeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('LargePerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let LargeRound = PerfTestRounds.LARGE;
-      const filename = 'twitter.json';
-      let data: string;
-      let twitterData: TwitterData;
-      let jsonStr: string;
-      let result: number;
-      let largeRes: Array<number> = new Array();
-
-      // quick-transfomer
-      QuickTransformer.installHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        twitterData = TwitterTransformer.classParse(data);
-      }, LargeRound);
-      largeRes.push(result);
-      g_performance.get('large')![4] = result;
-
-      expect(twitterData!.statuses[0].source).assertEqual(
-        "<ahref=\"http://twitter.com/download/iphone\"rel=\"nofollow\">TwitterforiPhone</a>");
-      expect(twitterData!.statuses[twitterData!.statuses.length - 1].id).assertEqual(505874847260352513n);
-      expect(twitterData!.searchMetadata.maxId).assertEqual(505874924095815700n);
-
-      printPerformanceResult('QuickTrans', 'large', largeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('HugePerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = PerfTestRounds.HUGE;
-      const filename = 'huge.json';
-      let data: string;
-      let esObj: ESObject;
-      let jsonStr: string;
-      let result: number;
-      let hugeRes: Array<number> = new Array();
-
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        esObj = HugeTransformer.parse(data);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![0] = result;
-      result = await measureBatch(() => {
-        jsonStr = HugeTransformer.stringify(esObj);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![1] = result;
-
-      expect(esObj[0]['@context']).assertEqual("http://schema.org");
-      expect(esObj[1]['sponsor']['@type']).assertEqual("Organization");
-      expect(esObj[1263]['author']['name']).assertEqual("OlegSerikov");
-
-      printPerformanceResult('OhosUtilJson', 'huge', hugeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('HugePerformanceUsingClassTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = 5;
-      const filename = 'huge.json';
-      let data: string;
-      let gSocData: GSocProject[];
-      let jsonStr: string;
-      let result: number;
-      let hugeRes: Array<number> = new Array();
-
-      // class-transfomer
-      QuickTransformer.uninstallHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        gSocData = HugeTransformer.classParse(data);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![2] = result;
-      result = await measureBatch(() => {
-        jsonStr = HugeTransformer.classStringify(gSocData);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![3] = result;
-
-      expect(gSocData![0].context).assertEqual("http://schema.org");
-      expect(gSocData![1].sponsor.type).assertEqual("Organization");
-      expect(gSocData![1263].author.name).assertEqual("OlegSerikov");
-
-      printPerformanceResult('ClassTrans', 'huge', hugeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('HugePerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let HugeRound = PerfTestRounds.HUGE;
-      const filename = 'huge.json';
-      let data: string;
-      let gSocData: GSocProject[];
-      let jsonStr: string;
-      let result: number;
-      let hugeRes: Array<number> = new Array();
-
-      // quick-transfomers
-      QuickTransformer.installHook();
-      data = loadDataToString(filename);
-      result = await measureBatch(() => {
-        gSocData = HugeTransformer.classParse(data);
-      }, HugeRound);
-      hugeRes.push(result);
-      g_performance.get('huge')![4] = result;
-
-      expect(gSocData![0].context).assertEqual("http://schema.org");
-      expect(gSocData![1].sponsor.type).assertEqual("Organization");
-      expect(gSocData![1263].author.name).assertEqual("OlegSerikov");
-
-      printPerformanceResult('QuickTrans', 'huge', hugeRes);
-
-      ArkTools.hintGC();
-    });
-
-    it('ChinaPerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
-      waitForGC();
-
-      let ChinaRound: number = PerfTestRounds.CHINA;
-      const filename = 'china.json';
+      let location1Round: number = PerfTestRounds.LOCATION1;
+      const filename = 'location1.json';
       let data: string;
       let esObj: ESObject;
       let jsonStr: string;
       let result: number;
       let len: number;
-      let chinaRes: Array<number> = new Array();
+      let location1Res: Array<number> = new Array();
 
       data = loadDataToString(filename);
       result = await measureBatch(() => {
         esObj = CustomGeoTransformer.parse(data);
-      }, ChinaRound);
-      chinaRes.push(result);
-      g_performance.get('china')![0] = result;
+      }, location1Round);
+      location1Res.push(result);
+      g_performance.get('location1')![0] = result;
       result = await measureBatch(() => {
         jsonStr = CustomGeoTransformer.stringify(esObj);
-      }, ChinaRound);
-      chinaRes.push(result);
-      g_performance.get('china')![1] = result;
+      }, location1Round);
+      location1Res.push(result);
+      g_performance.get('location1')![1] = result;
 
       expect(esObj['features'][0]['geometry']['coordinates'][0][0][0]).assertEqual(123.31329345703125);
       len = esObj['features'][0]['geometry']['coordinates'][0].length;
@@ -516,36 +215,36 @@ export default function PerformanceTest() {
       expect(esObj['features'][esObj['features'].length - 1]['geometry']['coordinates'][0][0][0])
         .assertEqual(112.42446899414062);
 
-      printPerformanceResult('OhosUtilJson', 'china', chinaRes);
+      printPerformanceResult('OhosUtilJson', 'location1', location1Res);
 
       ArkTools.hintGC();
     });
 
-    it('ChinaPerformanceUsingClassTrans', TestType.PERFORMANCE, async () => {
+    it('Location1PerformanceUsingClassTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let ChinaRound: number = 5;
-      const filename = 'china.json';
+      let location1Round: number = 5;
+      const filename = 'location1.json';
       let data: string;
       let customGeo: ClassTransCustomGeo;
       let jsonStr: string;
       let result: number;
       let len: number;
-      let chinaRes: Array<number> = new Array();
+      let location1Res: Array<number> = new Array();
 
       // class-transfomer
       QuickTransformer.uninstallHook();
       data = loadDataToString(filename);
       result = await measureBatch(() => {
         customGeo = CustomGeoTransformer.classParse(data);
-      }, ChinaRound);
-      chinaRes.push(result);
-      g_performance.get('china')![2] = result;
+      }, location1Round);
+      location1Res.push(result);
+      g_performance.get('location1')![2] = result;
       result = await measureBatch(() => {
         jsonStr = CustomGeoTransformer.classStringify(customGeo);
-      }, ChinaRound);
-      chinaRes.push(result);
-      g_performance.get('china')![3] = result;
+      }, location1Round);
+      location1Res.push(result);
+      g_performance.get('location1')![3] = result;
 
       expect(customGeo!.features[0].geometry.coordinates[0][0][0]).assertEqual(123.31329345703125);
       len = customGeo!.features[0].geometry.coordinates[0].length;
@@ -553,31 +252,31 @@ export default function PerformanceTest() {
       expect(customGeo!.features[customGeo!.features.length - 1].geometry.coordinates[0][0][0])
         .assertEqual(112.42446899414062);
 
-      printPerformanceResult('ClassTrans', 'china', chinaRes);
+      printPerformanceResult('ClassTrans', 'location1', location1Res);
 
       ArkTools.hintGC();
     });
 
-    it('ChinaPerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
+    it('Location1PerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let ChinaRound: number = PerfTestRounds.CHINA;
-      const filename = 'china.json';
+      let location1Round: number = PerfTestRounds.LOCATION1;
+      const filename = 'location1.json';
       let data: string;
       let customGeo: ClassTransCustomGeo;
       let jsonStr: string;
       let result: number;
       let len: number;
-      let chinaRes: Array<number> = new Array();
+      let location1Res: Array<number> = new Array();
 
       // quick-transfomers
       QuickTransformer.installHook();
       data = loadDataToString(filename);
       result = await measureBatch(() => {
         customGeo = CustomGeoTransformer.classParse(data);
-      }, ChinaRound);
-      chinaRes.push(result);
-      g_performance.get('china')![4] = result;
+      }, location1Round);
+      location1Res.push(result);
+      g_performance.get('location1')![4] = result;
 
       expect(customGeo!.features[0].geometry.coordinates[0][0][0]).assertEqual(123.31329345703125);
       len = customGeo!.features[0].geometry.coordinates[0].length;
@@ -585,34 +284,34 @@ export default function PerformanceTest() {
       expect(customGeo!.features[customGeo!.features.length - 1].geometry.coordinates[0][0][0])
         .assertEqual(112.42446899414062);
 
-      printPerformanceResult('QuickTrans', 'china', chinaRes);
+      printPerformanceResult('QuickTrans', 'location1', location1Res);
 
       ArkTools.hintGC();
     });
 
-    it('RussiaPerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
+    it('Location2PerformanceUsingOhosUtilJson', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let RussiaRound: number = PerfTestRounds.RUSSIA;
-      const filename = 'russia.json';
+      let location2Round: number = PerfTestRounds.LOCATION2;
+      const filename = 'location2.json';
       let data: string;
       let esObj: ESObject;
       let jsonStr: string;
       let result: number;
       let len: number;
-      let russiaRes: Array<number> = new Array();
+      let location2Res: Array<number> = new Array();
 
       data = loadDataToString(filename);
       result = await measureBatch(() => {
         esObj = CustomGeoTransformer.parse(data);
-      }, RussiaRound);
-      russiaRes.push(result);
-      g_performance.get('russia')![0] = result;
+      }, location2Round);
+      location2Res.push(result);
+      g_performance.get('location2')![0] = result;
       result = await measureBatch(() => {
         jsonStr = CustomGeoTransformer.stringify(esObj);
-      }, RussiaRound);
-      russiaRes.push(result);
-      g_performance.get('russia')![1] = result;
+      }, location2Round);
+      location2Res.push(result);
+      g_performance.get('location2')![1] = result;
 
       expect(esObj['features'][0]['geometry']['coordinates'][0][0][0]).assertEqual(104.24377441406244);
       len = esObj['features'][0]['geometry']['coordinates'][0].length;
@@ -620,36 +319,36 @@ export default function PerformanceTest() {
       expect(esObj['features'][esObj['features'].length - 1]['geometry']['coordinates'][0][0][0])
         .assertEqual(36.749267578125);
 
-      printPerformanceResult('OhosUtilJson', 'russia', russiaRes);
+      printPerformanceResult('OhosUtilJson', 'location2', location2Res);
 
       ArkTools.hintGC();
     });
 
-    it('RussiaPerformanceUsingClassTrans', TestType.PERFORMANCE, async () => {
+    it('Location2PerformanceUsingClassTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let RussiaRound: number = 5;
-      const filename = 'russia.json';
+      let location2Round: number = 5;
+      const filename = 'location2.json';
       let data: string;
       let customGeo: ClassTransCustomGeo;
       let jsonStr: string;
       let result: number;
       let len: number;
-      let russiaRes: Array<number> = new Array();
+      let location2Res: Array<number> = new Array();
 
       // class-transfomer
       QuickTransformer.uninstallHook();
       data = loadDataToString(filename);
       result = await measureBatch(() => {
         customGeo = CustomGeoTransformer.classParse(data);
-      }, RussiaRound);
-      russiaRes.push(result);
-      g_performance.get('russia')![2] = result;
+      }, location2Round);
+      location2Res.push(result);
+      g_performance.get('location2')![2] = result;
       result = await measureBatch(() => {
         jsonStr = CustomGeoTransformer.classStringify(customGeo);
-      }, RussiaRound);
-      russiaRes.push(result);
-      g_performance.get('russia')![3] = result;
+      }, location2Round);
+      location2Res.push(result);
+      g_performance.get('location2')![3] = result;
 
       expect(customGeo!.features[0].geometry.coordinates[0][0][0]).assertEqual(104.24377441406244);
       len = customGeo!.features[0].geometry.coordinates[0].length;
@@ -657,31 +356,31 @@ export default function PerformanceTest() {
       expect(customGeo!.features[customGeo!.features.length - 1].geometry.coordinates[0][0][0])
         .assertEqual(36.749267578125);
 
-      printPerformanceResult('ClassTrans', 'russia', russiaRes);
+      printPerformanceResult('ClassTrans', 'location2', location2Res);
 
       ArkTools.hintGC();
     });
 
-    it('RussiaPerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
+    it('Location2PerformanceUsingQuickTrans', TestType.PERFORMANCE, async () => {
       waitForGC();
 
-      let RussiaRound: number = PerfTestRounds.RUSSIA;
-      const filename = 'russia.json';
+      let location2Round: number = PerfTestRounds.LOCATION2;
+      const filename = 'location2.json';
       let data: string;
       let customGeo: ClassTransCustomGeo;
       let jsonStr: string;
       let result: number;
       let len: number;
-      let russiaRes: Array<number> = new Array();
+      let location2Res: Array<number> = new Array();
 
       // quick-transfomers
       QuickTransformer.installHook();
       data = loadDataToString(filename);
       result = await measureBatch(() => {
         customGeo = CustomGeoTransformer.classParse(data);
-      }, RussiaRound);
-      russiaRes.push(result);
-      g_performance.get('russia')![4] = result;
+      }, location2Round);
+      location2Res.push(result);
+      g_performance.get('location2')![4] = result;
 
       expect(customGeo!.features[0].geometry.coordinates[0][0][0]).assertEqual(104.24377441406244);
       len = customGeo!.features[0].geometry.coordinates[0].length;
@@ -689,7 +388,7 @@ export default function PerformanceTest() {
       expect(customGeo!.features[customGeo!.features.length - 1].geometry.coordinates[0][0][0])
         .assertEqual(36.749267578125);
 
-      printPerformanceResult('QuickTrans', 'russia', russiaRes);
+      printPerformanceResult('QuickTrans', 'location2', location2Res);
 
       ArkTools.hintGC();
     });

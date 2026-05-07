@@ -29,16 +29,17 @@ import { NullSerializer } from './NullSerializer';
  *
  * Advantages:
  * - Reduces type checking overhead compared to serializers handling multi-element union types.
- * - Optimized for "nullable value" scenarios with clearer logic, aligning with the semantics of nullable types in languages like Kotlin (T?).
+ * - Optimized for "nullable value" scenarios with clearer logic.
  *
  * Notes:
- * - Does not support unions containing undefined or more types (e.g., string | number | null、undefined | null is not applicable).
+ * - Does not support unions containing undefined or more types
+ * (e.g., string | number | null、undefined | null is not applicable).
  */
 export class NullableSerializer<T extends Object> extends Serializer<T | null> {
   private readonly primarySerializer: Serializer<T>;
   private readonly nullSerializer: Serializer<null>;
-  readonly serialName: string;
-  readonly serialDescriptor: SerialDescriptor;
+  public readonly serialName: string;
+  public readonly serialDescriptor: SerialDescriptor;
 
   constructor(primarySerializer: Serializer<T>) {
     super();

@@ -51,18 +51,18 @@ export default struct protobufSendable {
       this.printLog('序列化失败');
       return;
     }
-    let ret_simple: simple_test_pb2 | undefined;
+    let retSimple: simple_test_pb2 | undefined;
     try {
-      ret_simple = await taskpool.execute(decode, encodeRes) as simple_test_pb2 | undefined;
+      retSimple = await taskpool.execute(decode, encodeRes) as simple_test_pb2 | undefined;
     } catch (error) {
       this.printLog('反序列化失败');
     }
-    if (!ret_simple) {
+    if (!retSimple) {
       this.printLog('反序列化失败');
       return;
     }
-    const hash = util.getHash(ret_simple);
-    const taskPoolHash = await taskpool.execute(getHash, ret_simple);
+    const hash = util.getHash(retSimple);
+    const taskPoolHash = await taskpool.execute(getHash, retSimple);
     if (hash === taskPoolHash) {
       console.log('[Thread] Same execution');
     } else {
