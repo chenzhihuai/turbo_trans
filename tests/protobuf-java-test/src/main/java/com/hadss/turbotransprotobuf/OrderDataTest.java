@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package com.hadss.turboTransProtobuf;
+package com.hadss.turbotransprotobuf;
 
 /**
  * OrderDataTest

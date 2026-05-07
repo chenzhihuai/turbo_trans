@@ -9,7 +9,7 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.hadss.turboTransProtobuf;
+package com.hadss.turbotransprotobuf;
 
 /**
  * MapTestPb3Test
@@ -69,7 +69,7 @@ public class MapTestPb3Test {
         builder.putMapStringDouble("double_key2", 22.22);
 
         builder.putMapStringBytes("bytes_key1", com.google.protobuf.ByteString.copyFrom(new byte[] {0x01, 0x0, 0x03}));
-        builder.putMapStringBytes("bytes_key2", com.google.protobuf.ByteString.copyFrom(new byte[] {0x04, 0x05,0x06}));
+        builder.putMapStringBytes("bytes_key2", com.google.protobuf.ByteString.copyFrom(new byte[] {0x04, 0x05, 0x06}));
 
         builder.putMapStringEnum("enum_key1", MapTestPb3.map_test_pb3_enum.ACTIVE);
         builder.putMapStringEnum("enum_key2", MapTestPb3.map_test_pb3_enum.INACTIVE);

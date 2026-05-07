@@ -142,9 +142,9 @@ napi_status GetUInt64(napi_env env, napi_value arg, uint64_t *value)
                "Type is not as expected number");
 
     if (value_type == napi_number) {
-        int64_t temp_int64;
-        CHECK_NAPI_STATUS(napi_get_value_int64(env, arg, &temp_int64), "Failed to get int64 value");
-        *value = temp_int64;
+        int64_t tempInt64;
+        CHECK_NAPI_STATUS(napi_get_value_int64(env, arg, &tempInt64), "Failed to get int64 value");
+        *value = tempInt64;
         return napi_ok;
     }
 

@@ -192,84 +192,84 @@ export function simpleTestPb2ToString(message: Isimple_test_pb2): string {
 }
 
 export function genSimpleTestPb2Data() {
-  let message_simple = new simple_test_pb2();
-  message_simple.singular_int32 = 100;
-  message_simple.optional_int32 = 200;
-  message_simple.repeated_int32 = new collections.Array(1, 2, 3, 4, 5);
+  let messageSimple = new simple_test_pb2();
+  messageSimple.singular_int32 = 100;
+  messageSimple.optional_int32 = 200;
+  messageSimple.repeated_int32 = new collections.Array(1, 2, 3, 4, 5);
 
   // 64位有符号整数 (支持 number 和 bigint)
-  message_simple.singular_int64 = 1000;
-  message_simple.optional_int64 = 2000n;
-  message_simple.repeated_int64 = new collections.Array(1000n, 2000n, 3000n);
+  messageSimple.singular_int64 = 1000;
+  messageSimple.optional_int64 = 2000n;
+  messageSimple.repeated_int64 = new collections.Array(1000n, 2000n, 3000n);
 
 
   // 32位无符号整数
-  message_simple.singular_uint32 = 300;
-  message_simple.optional_uint32 = 400;
-  message_simple.repeated_uint32 = new collections.Array(10, 20, 30);
+  messageSimple.singular_uint32 = 300;
+  messageSimple.optional_uint32 = 400;
+  messageSimple.repeated_uint32 = new collections.Array(10, 20, 30);
 
   // 64位无符号整数 (支持 number 和 bigint)
-  message_simple.singular_uint64 = 5000n;
-  message_simple.optional_uint64 = 6000n;
-  message_simple.repeated_uint64 = new collections.Array(5000n, 6000n, 7000n);
+  messageSimple.singular_uint64 = 5000n;
+  messageSimple.optional_uint64 = 6000n;
+  messageSimple.repeated_uint64 = new collections.Array(5000n, 6000n, 7000n);
 
   // 有符号整数 (变长编码)
-  message_simple.singular_sint32 = -100;
-  message_simple.optional_sint32 = -200;
-  message_simple.repeated_sint32 = new collections.Array(-1, -2, -3);
+  messageSimple.singular_sint32 = -100;
+  messageSimple.optional_sint32 = -200;
+  messageSimple.repeated_sint32 = new collections.Array(-1, -2, -3);
 
   // 64位有符号整数 (变长编码)
-  message_simple.singular_sint64 = -1000n;
-  message_simple.optional_sint64 = -2000n;
-  message_simple.repeated_sint64 = new collections.Array(1000n, -2000n, -3000n);
+  messageSimple.singular_sint64 = -1000n;
+  messageSimple.optional_sint64 = -2000n;
+  messageSimple.repeated_sint64 = new collections.Array(1000n, -2000n, -3000n);
 
   // 32位固定长度整数
-  message_simple.singular_fixed32 = 123456;
-  message_simple.optional_fixed32 = 654321;
-  message_simple.repeated_fixed32 = new collections.Array(111, 222, 333);
+  messageSimple.singular_fixed32 = 123456;
+  messageSimple.optional_fixed32 = 654321;
+  messageSimple.repeated_fixed32 = new collections.Array(111, 222, 333);
 
   // 64位有符号整数 (变长编码)
-  message_simple.singular_fixed64 = 1234567890n;
-  message_simple.optional_fixed64 = 9876543210n;
-  message_simple.repeated_fixed64 = new collections.Array(111111n, 222222n, 333333n);
+  messageSimple.singular_fixed64 = 1234567890n;
+  messageSimple.optional_fixed64 = 9876543210n;
+  messageSimple.repeated_fixed64 = new collections.Array(111111n, 222222n, 333333n);
 
   // 32位固定长度整数
-  message_simple.singular_sfixed32 = -123456;
-  message_simple.optional_sfixed32 = 654321;
-  message_simple.repeated_sfixed32 = new collections.Array(-111, -222, -333);
+  messageSimple.singular_sfixed32 = -123456;
+  messageSimple.optional_sfixed32 = 654321;
+  messageSimple.repeated_sfixed32 = new collections.Array(-111, -222, -333);
 
   // 64位有符号整数 (变长编码)
-  message_simple.singular_sfixed64 = -1234567890n;
-  message_simple.optional_sfixed64 = -9876543210n;
-  message_simple.repeated_sfixed64 = new collections.Array(-111111n, -222222n, -333333n);
+  messageSimple.singular_sfixed64 = -1234567890n;
+  messageSimple.optional_sfixed64 = -9876543210n;
+  messageSimple.repeated_sfixed64 = new collections.Array(-111111n, -222222n, -333333n);
 
   //浮点数
-  message_simple.singular_float = -3.14;
-  message_simple.optional_float = 2.718;
-  message_simple.repeated_float = new collections.Array(1.1, 2.2, 3.3);
+  messageSimple.singular_float = -3.14;
+  messageSimple.optional_float = 2.718;
+  messageSimple.repeated_float = new collections.Array(1.1, 2.2, 3.3);
 
   //双精度浮点数
-  message_simple.singular_double = 3.14159265359;
-  message_simple.optional_double = 2.71828182846;
-  message_simple.repeated_double = new collections.Array(1.111, 2.222, 3.333);
+  messageSimple.singular_double = 3.14159265359;
+  messageSimple.optional_double = 2.71828182846;
+  messageSimple.repeated_double = new collections.Array(1.111, 2.222, 3.333);
 
   //布尔值
-  message_simple.singular_bool = true;
-  message_simple.optional_bool = false;
-  message_simple.repeated_bool = new collections.Array(true, false, true);
+  messageSimple.singular_bool = true;
+  messageSimple.optional_bool = false;
+  messageSimple.repeated_bool = new collections.Array(true, false, true);
 
   //字符串
-  message_simple.singular_string = 'Hello, World!';
-  message_simple.optional_string = 'Optional String';
-  message_simple.repeated_string = new collections.Array('apple', 'banana', 'cherry');
+  messageSimple.singular_string = 'Hello, World!';
+  messageSimple.optional_string = 'Optional String';
+  messageSimple.repeated_string = new collections.Array('apple', 'banana', 'cherry');
 
   //字节数组
-  message_simple.singular_bytes = new collections.Uint8Array([0x48, 0x65, 0x6c, 0x6c, 0x6f]);
-  message_simple.optional_bytes = new collections.Uint8Array([12, 45, 67, 89, 123, 255, 0, 42]);
-  message_simple.repeated_bytes =
+  messageSimple.singular_bytes = new collections.Uint8Array([0x48, 0x65, 0x6c, 0x6c, 0x6f]);
+  messageSimple.optional_bytes = new collections.Uint8Array([12, 45, 67, 89, 123, 255, 0, 42]);
+  messageSimple.repeated_bytes =
     new collections.Array(new collections.Uint8Array([0x61, 0x62, 0x63]),
       new collections.Uint8Array([0x64, 0x65, 0x66]),
       new collections.Uint8Array([0x67, 0x68, 0x69]));
-  return message_simple;
+  return messageSimple;
 
 }

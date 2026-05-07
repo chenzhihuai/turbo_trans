@@ -17,7 +17,7 @@ import { HvigorNode, HvigorPlugin, hvigor } from '@ohos/hvigor';
 import PBExecuteController from './src/tasks/PBExecuteController';
 import { Config } from './src/constants/TypesConfig';
 
-const PLUGIN_ID = "PBPlugin";
+const PLUGIN_ID = 'PBPlugin';
 
 export function turboTransProtobufPlugin(options: Config): HvigorPlugin {
   const handleSubNode = (subNode: HvigorNode) => {

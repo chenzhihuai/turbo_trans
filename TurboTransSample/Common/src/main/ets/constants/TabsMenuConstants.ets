@@ -94,7 +94,7 @@ export class TabsMenuConstants {
     }
   ];
   // ========== protobuf基本用法使用 ==========
-  static PROTOBUF_BASE_USE: MainPageListItem[] = [
+  public static PROTOBUF_BASE_USE: MainPageListItem[] = [
     {
       title: $r('app.string.protobuf_encode'),
       pathInfo: { pageUrl: PageRouteConstants.PROTOBUF_BASIC_TYPE }

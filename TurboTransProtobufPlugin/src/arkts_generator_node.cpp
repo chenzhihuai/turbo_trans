@@ -266,17 +266,17 @@ bool PbFileNode::AcceptsChild(PbNodeType t) const
            t == PB_NODE_TYPE_FUN_E || t == PB_NODE_TYPE_TEXT_E;
 }
 
-const std::string& PbImportNode::GetSource() const 
+const std::string& PbImportNode::GetSource() const
 {
     return source_;
 }
 
-const std::string& PbImportNode::GetImportedSymbols() const 
+const std::string& PbImportNode::GetImportedSymbols() const
 {
     return importedSymbols_;
 }
 
-void PbImportNode::SetImportedSymbols(const std::string& symbols) 
+void PbImportNode::SetImportedSymbols(const std::string& symbols)
 {
     importedSymbols_ = symbols;
 }

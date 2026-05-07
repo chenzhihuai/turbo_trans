@@ -9,7 +9,7 @@
  * specific language governing permissions and limitations under the License.
  */
 
-package com.hadss.turboTransProtobuf;
+package com.hadss.turbotransprotobuf;
 
 import com.google.protobuf.ByteString;
 

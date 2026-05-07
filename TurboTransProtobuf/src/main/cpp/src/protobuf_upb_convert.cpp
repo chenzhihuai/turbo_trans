@@ -460,8 +460,8 @@ bool GetFieldDefInfoByMsgDef(const upb_MessageDef* msgDef, const size_t index, M
     if (fieldInfo.miniTableField == nullptr) {
         return false;
     }
-    uint32_t field_number = upb_MiniTableField_Number(fieldInfo.miniTableField);
-    fieldInfo.fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, field_number);
+    uint32_t fieldNumber = upb_MiniTableField_Number(fieldInfo.miniTableField);
+    fieldInfo.fieldDef = upb_MessageDef_FindFieldByNumber(msgDef, fieldNumber);
     if (fieldInfo.fieldDef == nullptr) {
         return false;
     }

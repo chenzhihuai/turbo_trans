@@ -16,6 +16,6 @@ import { defaultPatternAndSendable_bigdata } from '@hadss/turbotransprotobufcomm
 
 @Sendable
 export class SendableFunctionExecuteInfo {
-  result: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
-  taskPoolExecuteTime: number = 0;
+  public result: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
+  public taskPoolExecuteTime: number = 0;
 }

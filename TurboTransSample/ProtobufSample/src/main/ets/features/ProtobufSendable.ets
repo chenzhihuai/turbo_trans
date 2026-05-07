@@ -23,7 +23,7 @@ import { genSimpleTestPb2Data, simpleTestPb2ToString } from '../utils/Util';
 @Component
 export default struct protobufSendable {
   private title: string = '基础类型Sendable序列化';
-  private message_simple: Isimple_test_pb2 | undefined = undefined;
+  private messageSimple: Isimple_test_pb2 | undefined = undefined;
   @State logString: string = '';
 
   private messageToString(message: Isimple_test_pb2): string {
@@ -31,7 +31,7 @@ export default struct protobufSendable {
   }
 
   aboutToDisappear(): void {
-    this.message_simple = undefined;
+    this.messageSimple = undefined;
   }
 
   printLog(newMsg: string) {
@@ -41,9 +41,9 @@ export default struct protobufSendable {
   }
 
   async aboutToAppear(): Promise<void> {
-    this.message_simple = genSimpleTestPb2Data();
+    this.messageSimple = genSimpleTestPb2Data();
 
-    let simpleCls = simple_test_pb2.create(this.message_simple);
+    let simpleCls = simple_test_pb2.create(this.messageSimple);
     let encodeRes: ArrayBuffer | undefined;
     try {
       encodeRes = await taskpool.execute(encode, simpleCls) as ArrayBuffer | undefined;
@@ -70,7 +70,7 @@ export default struct protobufSendable {
       this.printLog('反序列化失败');
       return;
     }
-    this.logString = this.messageToString(this.message_simple);
+    this.logString = this.messageToString(this.messageSimple);
   }
 
   build() {

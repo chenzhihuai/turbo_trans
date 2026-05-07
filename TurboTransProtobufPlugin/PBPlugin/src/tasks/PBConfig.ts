@@ -53,21 +53,21 @@ export class PBConfig {
   public parseParas() {
     const parasRecord = this.paras as Record<string, unknown>;
     Object.entries(this.paras).forEach(([key, value]) => {
-      if (key === "scanDir") {
+      if (key === 'scanDir') {
         this.scanDir = value as string[];
-      } else if (key === "saveDir") {
+      } else if (key === 'saveDir') {
         this.saveDir = value as string;
-      } else if (key === "namePattern") {
+      } else if (key === 'namePattern') {
         this.namePattern = value as string;
-      } else if (key === "sendable") {
+      } else if (key === 'sendable') {
         this.sendable = value as boolean;
-      } else if (key === "debug") {
+      } else if (key === 'debug') {
         this.debug = value as boolean;
-      } else if (key === "enableFunctions") {
+      } else if (key === 'enableFunctions') {
         this.enableFunctions = value as string[];
-      } else if (key === "packageOption") {
+      } else if (key === 'packageOption') {
         this.packageOption = value as Record<string, string>;
-      } else if (key === "ignoreModuleNames") {
+      } else if (key === 'ignoreModuleNames') {
       } else {
         this.otheMap.set(key, String(value));
       }
@@ -75,7 +75,7 @@ export class PBConfig {
   }
 
   public getExeParaStr(subNode: HvigorNode): string {
-    if (this.exePath === "") {
+    if (this.exePath === '') {
       this.exePath = this.getDefaultExePath();
     }
     const subNodeName = subNode.getNodeName();
@@ -92,9 +92,9 @@ export class PBConfig {
     str += scanPath;
 
     this.otheMap.forEach((value, key) => {
-      str += " " + key;
-      if ((value !== null) && (value !== "")) {
-        str += "=" + value;
+      str += ' ' + key;
+      if ((value !== null) && (value !== '')) {
+        str += '=' + value;
       }
     });
     return str;
@@ -108,17 +108,17 @@ export class PBConfig {
   }
 
   private getSrcPath(): string {
-    let pluginPathStr = " -I=";
+    let pluginPathStr = ' -I=';
     return pluginPathStr + this.srcDir;
   }
 
   private getPluginPath(): string {
-    let pluginPathStr = " --plugin=protoc-gen-ArkTS=";
+    let pluginPathStr = ' --plugin=protoc-gen-ArkTS=';
     return pluginPathStr += this.pluginPath;
   }
 
   private getSavePath(subNodePath: string): string {
-    let savePathStr = " --ArkTS_out=";
+    let savePathStr = ' --ArkTS_out=';
     const saveDir = path.join(subNodePath, this.saveDir);
     return savePathStr += saveDir;
   }

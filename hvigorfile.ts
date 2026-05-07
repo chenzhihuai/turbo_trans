@@ -1,4 +1,4 @@
-import { hvigor } from "@ohos/hvigor";
+import { hvigor } from '@ohos/hvigor';
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
 import { turboTransJsonPlugin } from '@hadss/turbo-trans-json-plugin';
 import { appPlugin } from '@hadss/hmrouter-plugin';

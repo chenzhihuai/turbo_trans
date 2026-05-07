@@ -8,32 +8,21 @@
  * an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations under the License.
  */
-
-package com.hadss.turboTransProtobuf;
+package com.hadss.turbotransprotobuf;
 
 /**
- * SimpleTestPb3Test
+ * SimpleTestPb2Test
  *
- * @Description SimpleTestPb3Test
+ * @Description SimpleTestPb2Test
  * @since 2025-11-29
  */
-public class SimpleTestPb3Test {
+public class SimpleTestPb2Test {
     /**
      * addBuild
      *
      * @param builder builder
      */
-    private static void addBuild(SimpleTestPb3.simple_test_pb3.Builder builder) {
-        builder.setSingularSint64(-1000L);
-        builder.setOptionalSint64(-2000L);
-        builder.addRepeatedSint64(-3000L);
-        builder.addRepeatedSint64(-4000L);
-
-        builder.setSingularFixed32(10000);
-        builder.setOptionalFixed32(20000);
-        builder.addRepeatedFixed32(30000);
-        builder.addRepeatedFixed32(40000);
-
+    private static void addBuild(SimpleTestPb2.simple_test_pb2.Builder builder) {
         builder.setSingularFixed64(100000L);
         builder.setOptionalFixed64(200000L);
         builder.addRepeatedFixed64(300000L);
@@ -81,7 +70,7 @@ public class SimpleTestPb3Test {
      * @return byte[]
      */
     public static byte[] serializeProtobuf() {
-        SimpleTestPb3.simple_test_pb3.Builder builder = SimpleTestPb3.simple_test_pb3.newBuilder();
+        SimpleTestPb2.simple_test_pb2.Builder builder = SimpleTestPb2.simple_test_pb2.newBuilder();
 
         builder.setSingularInt32(100);
         builder.setOptionalInt32(200);
@@ -108,8 +97,19 @@ public class SimpleTestPb3Test {
         builder.addRepeatedSint32(-300);
         builder.addRepeatedSint32(-400);
 
+        builder.setSingularSint64(-1000L);
+        builder.setOptionalSint64(-2000L);
+        builder.addRepeatedSint64(-3000L);
+        builder.addRepeatedSint64(-4000L);
+
+        builder.setSingularFixed32(10000);
+        builder.setOptionalFixed32(20000);
+        builder.addRepeatedFixed32(30000);
+        builder.addRepeatedFixed32(40000);
+
         addBuild(builder);
-        SimpleTestPb3.simple_test_pb3 message = builder.build();
+
+        SimpleTestPb2.simple_test_pb2 message = builder.build();
         return message.toByteArray();
     }
 }

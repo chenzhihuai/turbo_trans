@@ -181,7 +181,7 @@ bool GeneratorOptions::ParseFromOptions(const std::vector<std::pair<std::string,
     return true;
 }
 
-bool GeneratorOptions::ValidatePackageName(const std::string &packageName, std::string *error) 
+bool GeneratorOptions::ValidatePackageName(const std::string &packageName, std::string *error)
 {
     // 1. 检查是否为空
     if (packageName.empty()) {

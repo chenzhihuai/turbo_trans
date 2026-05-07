@@ -14,7 +14,7 @@
  */
 
 /** Save map load modulue data. */
-const g_mapLoadData: Map<string, () => Object> = new Map();
+const gMapLoadData: Map<string, () => Object> = new Map();
 
 /**
  * Add map load modulue data.
@@ -22,10 +22,10 @@ const g_mapLoadData: Map<string, () => Object> = new Map();
  * @param [createInstanceFunc] createInstanceFunc to set
  */
 export function addMapData(typeUrl: string, createInstanceFunc: () => ESObject) {
-  if (g_mapLoadData.has(typeUrl)) {
+  if (gMapLoadData.has(typeUrl)) {
     return;
   }
-  g_mapLoadData.set(typeUrl, createInstanceFunc);
+  gMapLoadData.set(typeUrl, createInstanceFunc);
 }
 
 /**
@@ -34,7 +34,7 @@ export function addMapData(typeUrl: string, createInstanceFunc: () => ESObject) 
  * @return instance object
  */
 export function createInstance(typeUrl: string) {
-  const func = g_mapLoadData.get(typeUrl);
+  const func = gMapLoadData.get(typeUrl);
   if (func) {
     return func();
   }

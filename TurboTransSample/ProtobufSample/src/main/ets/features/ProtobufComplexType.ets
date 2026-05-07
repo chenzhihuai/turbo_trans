@@ -23,25 +23,25 @@ import { Imap_test_pb3_inner, map_test_pb3, map_test_pb3_inner } from '../protob
 @Component
 export default struct protobufComplexType {
   private title: string = '复杂数据类型';
-  private message_oneof: oneof_test_pb3 = new oneof_test_pb3();
-  private message_map: map_test_pb3 = new map_test_pb3();
-  private res_oneof: ArrayBuffer | undefined = undefined;
-  private res_map: ArrayBuffer | undefined = undefined;
+  private messageOneof: oneof_test_pb3 = new oneof_test_pb3();
+  private messageMap: map_test_pb3 = new map_test_pb3();
+  private resOneof: ArrayBuffer | undefined = undefined;
+  private resMap: ArrayBuffer | undefined = undefined;
   @State logString: string = '';
 
-  private messageToString(message_oneof: oneof_test_pb3, message_map: map_test_pb3): string {
+  private messageToString(messageOneof: oneof_test_pb3, messageMap: map_test_pb3): string {
     let result = '{\n=== oneof_test_pb3 ===\n';
     // oneof字段格式化
-    result += '  string_int32_1: ' + (message_oneof.string_int32_1) + ',\n';
-    result += '  string_enum_1: ' + (message_oneof.string_enum_1) + ',\n';
-    result += '  string_message_1: { content: "' + (message_oneof.string_message_1?.content) + '" },\n';
-    result += '  onlyone_0: "' + (message_oneof.onlyone_0) + '",\n';
+    result += '  string_int32_1: ' + (messageOneof.string_int32_1) + ',\n';
+    result += '  string_enum_1: ' + (messageOneof.string_enum_1) + ',\n';
+    result += '  string_message_1: { content: "' + (messageOneof.string_message_1?.content) + '" },\n';
+    result += '  onlyone_0: "' + (messageOneof.onlyone_0) + '",\n';
 
     result += '=== map_test_pb3 ===\n{\n';
     // 32位整数类型 - 直接遍历
     result += '  map_int32_int32: new collections.Map([\n';
     let isFirst = true;
-    for (const entry of message_map.map_int32_int32.entries()) {
+    for (const entry of messageMap.map_int32_int32.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -55,7 +55,7 @@ export default struct protobufComplexType {
     // 64位整数类型 - 直接遍历
     result += '  map_int64_int64: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_int64_int64.entries()) {
+    for (const entry of messageMap.map_int64_int64.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -69,7 +69,7 @@ export default struct protobufComplexType {
     // uint32类型
     result += '  map_uint32_uint32: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_uint32_uint32.entries()) {
+    for (const entry of messageMap.map_uint32_uint32.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -83,7 +83,7 @@ export default struct protobufComplexType {
     // uint64类型
     result += '  map_uint64_uint64: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_uint64_uint64.entries()) {
+    for (const entry of messageMap.map_uint64_uint64.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -97,7 +97,7 @@ export default struct protobufComplexType {
     // sint32类型
     result += '  map_sint32_sint32: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_sint32_sint32.entries()) {
+    for (const entry of messageMap.map_sint32_sint32.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -111,7 +111,7 @@ export default struct protobufComplexType {
     // sint64类型
     result += '  map_sint64_sint64: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_sint64_sint64.entries()) {
+    for (const entry of messageMap.map_sint64_sint64.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -125,7 +125,7 @@ export default struct protobufComplexType {
     // fixed32类型
     result += '  map_fixed32_fixed32: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_fixed32_fixed32.entries()) {
+    for (const entry of messageMap.map_fixed32_fixed32.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -139,7 +139,7 @@ export default struct protobufComplexType {
     // fixed64类型
     result += '  map_fixed64_fixed64: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_fixed64_fixed64.entries()) {
+    for (const entry of messageMap.map_fixed64_fixed64.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -153,7 +153,7 @@ export default struct protobufComplexType {
     // sfixed32类型
     result += '  map_sfixed32_sfixed32: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_sfixed32_sfixed32.entries()) {
+    for (const entry of messageMap.map_sfixed32_sfixed32.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -167,7 +167,7 @@ export default struct protobufComplexType {
     // sfixed64类型
     result += '  map_sfixed64_sfixed64: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_sfixed64_sfixed64.entries()) {
+    for (const entry of messageMap.map_sfixed64_sfixed64.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -182,7 +182,7 @@ export default struct protobufComplexType {
     // bool类型
     result += '  map_bool_bool: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_bool_bool.entries()) {
+    for (const entry of messageMap.map_bool_bool.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -196,7 +196,7 @@ export default struct protobufComplexType {
     // string-string类型
     result += '  map_string_string: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_string_string.entries()) {
+    for (const entry of messageMap.map_string_string.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -210,7 +210,7 @@ export default struct protobufComplexType {
     // string-float类型
     result += '  map_string_float: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_string_float.entries()) {
+    for (const entry of messageMap.map_string_float.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -224,7 +224,7 @@ export default struct protobufComplexType {
     // string-double类型
     result += '  map_string_double: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_string_double.entries()) {
+    for (const entry of messageMap.map_string_double.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -239,7 +239,7 @@ export default struct protobufComplexType {
     // string-bytes类型
     result += '  map_string_bytes: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_string_bytes.entries()) {
+    for (const entry of messageMap.map_string_bytes.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -254,7 +254,7 @@ export default struct protobufComplexType {
     // string-enum类型
     result += '  map_string_enum: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_string_enum.entries()) {
+    for (const entry of messageMap.map_string_enum.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -268,7 +268,7 @@ export default struct protobufComplexType {
     // string-message类型
     result += '  map_string_message: new collections.Map([\n';
     isFirst = true;
-    for (const entry of message_map.map_string_message.entries()) {
+    for (const entry of messageMap.map_string_message.entries()) {
       if (!isFirst) {
         result += ',\n';
       }
@@ -291,67 +291,67 @@ export default struct protobufComplexType {
   }
 
   aboutToAppear(): void {
-    this.message_oneof.string_int32_0 = 'hello';
-    this.message_oneof.string_int32_1 = 123;
-    this.message_oneof.string_enum_0 = 'abc';
-    this.message_oneof.string_enum_1 = oneof_test_pb3_enum.ONEOF_TEST_PB3_INACTIVE;
-    this.message_oneof.string_message_0 = 'boss';
+    this.messageOneof.string_int32_0 = 'hello';
+    this.messageOneof.string_int32_1 = 123;
+    this.messageOneof.string_enum_0 = 'abc';
+    this.messageOneof.string_enum_1 = oneof_test_pb3_enum.ONEOF_TEST_PB3_INACTIVE;
+    this.messageOneof.string_message_0 = 'boss';
     let message = new oneof_test_pb3_message();
     message.content = '嵌套消息内容';
-    this.message_oneof.string_message_1 = message;
-    this.message_oneof.onlyone_0 = '唯一字段值';
+    this.messageOneof.string_message_1 = message;
+    this.messageOneof.onlyone_0 = '唯一字段值';
 
-    this.message_map.map_int32_int32 = new collections.Map<number, number>([[1, 100], [2, 200]]);
-    this.message_map.map_int64_int64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
-    this.message_map.map_uint32_uint32 = new collections.Map<number, number>([[1, 100]]);
-    this.message_map.map_uint64_uint64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
-    this.message_map.map_sint32_sint32 = new collections.Map<number, number>([[1, 100], [3, 200]]);
-    this.message_map.map_sint64_sint64 =
+    this.messageMap.map_int32_int32 = new collections.Map<number, number>([[1, 100], [2, 200]]);
+    this.messageMap.map_int64_int64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
+    this.messageMap.map_uint32_uint32 = new collections.Map<number, number>([[1, 100]]);
+    this.messageMap.map_uint64_uint64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
+    this.messageMap.map_sint32_sint32 = new collections.Map<number, number>([[1, 100], [3, 200]]);
+    this.messageMap.map_sint64_sint64 =
       new collections.Map<number | bigint, number | bigint>([[1000n, 10000n], [10, 100]]);
-    this.message_map.map_fixed32_fixed32 = new collections.Map<number, number>([[1, 100]]);
-    this.message_map.map_fixed64_fixed64 =
+    this.messageMap.map_fixed32_fixed32 = new collections.Map<number, number>([[1, 100]]);
+    this.messageMap.map_fixed64_fixed64 =
       new collections.Map<number | bigint, number | bigint>([[1, 100], [1000n, 10000n]]);
-    this.message_map.map_sfixed32_sfixed32 = new collections.Map<number, number>([[1, 100]]);
-    this.message_map.map_sfixed64_sfixed64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
-    this.message_map.map_bool_bool = new collections.Map<boolean, boolean>([[true, true]]);
-    this.message_map.map_string_string = new collections.Map<string, string>([['abc', 'value']]);
-    this.message_map.map_string_float = new collections.Map<string, number>([['abc', 3.14]]);
-    this.message_map.map_string_double = new collections.Map<string, number>([['key', 2.71828]]);
-    this.message_map.map_string_bytes =
+    this.messageMap.map_sfixed32_sfixed32 = new collections.Map<number, number>([[1, 100]]);
+    this.messageMap.map_sfixed64_sfixed64 = new collections.Map<bigint, bigint>([[1000n, 10000n]]);
+    this.messageMap.map_bool_bool = new collections.Map<boolean, boolean>([[true, true]]);
+    this.messageMap.map_string_string = new collections.Map<string, string>([['abc', 'value']]);
+    this.messageMap.map_string_float = new collections.Map<string, number>([['abc', 3.14]]);
+    this.messageMap.map_string_double = new collections.Map<string, number>([['key', 2.71828]]);
+    this.messageMap.map_string_bytes =
       new collections.Map<string, collections.Uint8Array>([['key', new collections.Uint8Array([65, 66, 67])]]);
-    this.message_map.map_string_enum = new collections.Map<string, number>([['key', 1]]);
+    this.messageMap.map_string_enum = new collections.Map<string, number>([['key', 1]]);
     const inner = new map_test_pb3_inner();
     inner.content = '消息内容';
-    this.message_map.map_string_message = new collections.Map<string, Imap_test_pb3_inner>([['msg1', inner]]);
+    this.messageMap.map_string_message = new collections.Map<string, Imap_test_pb3_inner>([['msg1', inner]]);
 
 
     try {
-      this.res_oneof = oneof_test_pb3.encode(this.message_oneof) as ArrayBuffer;
+      this.resOneof = oneof_test_pb3.encode(this.messageOneof) as ArrayBuffer;
     } catch (error) {
       this.printLog('序列化失败');
       return;
     }
     try {
-      this.res_map = map_test_pb3.encode(this.message_map) as ArrayBuffer;
+      this.resMap = map_test_pb3.encode(this.messageMap) as ArrayBuffer;
     } catch (error) {
       this.printLog('序列化失败');
       return;
     }
-    let ret_simple: oneof_test_pb3;
-    let ret_map: map_test_pb3;
+    let retSimple: oneof_test_pb3;
+    let retMap: map_test_pb3;
     try {
-      ret_simple = oneof_test_pb3.decode(this.res_oneof as ArrayBuffer) as oneof_test_pb3;
+      retSimple = oneof_test_pb3.decode(this.resOneof as ArrayBuffer) as oneof_test_pb3;
     } catch (error) {
       this.printLog('反序列化失败');
       return;
     }
     try {
-      ret_map = map_test_pb3.decode(this.res_map as ArrayBuffer) as map_test_pb3;
+      retMap = map_test_pb3.decode(this.resMap as ArrayBuffer) as map_test_pb3;
     } catch (error) {
       this.printLog('反序列化失败');
       return;
     }
-    this.printLog(this.messageToString(ret_simple, ret_map));
+    this.printLog(this.messageToString(retSimple, retMap));
   }
 
   build() {

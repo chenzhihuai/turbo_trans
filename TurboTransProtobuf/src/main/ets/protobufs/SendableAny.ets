@@ -67,9 +67,9 @@ export interface IAny extends ISendable {
 @Sendable
 export class Any implements IAny {
   /** Any type_url. */
-  type_url?: string = '';
+  public type_url?: string = '';
   /** Any value. */
-  value?: collections.Uint8Array = new collections.Uint8Array();
+  public value?: collections.Uint8Array = new collections.Uint8Array();
 
   /**
    * Constructs a new Any.
@@ -132,7 +132,7 @@ export class Any implements IAny {
     }
     if (plainObject['value'] !== undefined) {
       if (!(plainObject['value'] instanceof
-      collections.Uint8Array)) {
+        collections.Uint8Array)) {
         throw new Error('Any.value: collections.Uint8Array expected');
       }
       res.value = plainObject['value'];
@@ -165,7 +165,7 @@ export class Any implements IAny {
     }
     if (plainObject['value'] !== undefined) {
       if (!(plainObject['value'] instanceof
-      collections.Uint8Array)) {
+        collections.Uint8Array)) {
         return 'Any.value: collections.Uint8Array expected';
       }
     }

@@ -474,9 +474,9 @@ function main() {
     return;
   }
 
-  // === JSON 插件（master 原有逻辑）===
+  // === JSON 插件 ===
   const pluginDir = resolve(projectDir, 'TurboTransJSONPlugin');
-  // === Protobuf 插件（你的分支逻辑）===
+  // === Protobuf 插件 ===
   const pluginPBDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin');
   const outputDir = resolve('tpc', 'outputs', 'plugin');
   const hvigorPath = resolve(projectDir, 'hvigor', 'hvigor-config.json5');
@@ -495,6 +495,8 @@ function main() {
     buildPlugin(pluginPBDir);
     moveArtifact(pluginPBDir);
     moveArtifact(getProtobufSubModulePath(pluginPBDir));
+
+    replacePackageNameSync(hvigorPath, getPluginName());
 
     signArtifacts();
     generateBuildLock(hash);

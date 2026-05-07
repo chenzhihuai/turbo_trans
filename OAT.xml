@@ -55,6 +55,7 @@
         <filteritem type="filename" name="*.jpeg" desc="jpeg图片格式文件,用于展示示例"/>
         <filteritem type="filename" name="*.mp4" desc="mp4视频格式文件,用于展示示例"/>
         <filteritem type="filename" name="*.json5" desc="hvigor配置文件"/>
+        <filteritem type="filename" name="*.bin" desc="自定义二进制文件，业务必需"/>
       </filefilter>
     </filefilterlist>
   </oatconfig>

@@ -11,14 +11,14 @@
 
 package com.hadss;
 
-import com.hadss.turboTransProtobuf.EnumTestPb2Test;
-import com.hadss.turboTransProtobuf.EnumTestPb3Test;
-import com.hadss.turboTransProtobuf.MapTestPb3Test;
-import com.hadss.turboTransProtobuf.SimpleTestPb2Test;
-import com.hadss.turboTransProtobuf.OneofTestPb3Test;
-import com.hadss.turboTransProtobuf.SimpleTestPb3Test;
-import com.hadss.turboTransProtobuf.BigDataTest;
-import com.hadss.turboTransProtobuf.OrderDataTest;
+import com.hadss.turbotransprotobuf.EnumTestPb2Test;
+import com.hadss.turbotransprotobuf.EnumTestPb3Test;
+import com.hadss.turbotransprotobuf.MapTestPb3Test;
+import com.hadss.turbotransprotobuf.SimpleTestPb2Test;
+import com.hadss.turbotransprotobuf.OneofTestPb3Test;
+import com.hadss.turbotransprotobuf.SimpleTestPb3Test;
+import com.hadss.turbotransprotobuf.BigDataTest;
+import com.hadss.turbotransprotobuf.OrderDataTest;
 import com.hadss.util.BinaryFileUtils;
 
 import java.io.IOException;

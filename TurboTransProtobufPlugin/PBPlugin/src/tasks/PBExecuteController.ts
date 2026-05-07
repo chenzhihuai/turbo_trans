@@ -91,7 +91,7 @@ class PBExecuteController {
           const formattedError = this.formatCommandError(stderr);
           return reject(new Error(formattedError));
         }
-        resolve(stderr);
+        return resolve(stderr);
       });
     });
   }

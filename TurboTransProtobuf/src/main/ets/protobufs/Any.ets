@@ -64,9 +64,9 @@ export interface IAny {
 /** Represents a Any. */
 export class Any implements IAny {
   /** Any type_url. */
-  type_url?: string = '';
+  public type_url?: string = '';
   /** Any value. */
-  value?: Uint8Array = new Uint8Array();
+  public value?: Uint8Array = new Uint8Array();
 
   /**
    * Constructs a new Any.

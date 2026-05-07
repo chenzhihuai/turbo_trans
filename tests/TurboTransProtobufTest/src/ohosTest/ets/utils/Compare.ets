@@ -44,7 +44,7 @@ export function getHexString(data: Uint8Array|collections.Uint8Array): string {
 }
 
 export function getDecimalString(data: Uint8Array): string {
-  return "" + Array.from(data).join;
+  return '' + Array.from(data).join;
 }
 
 export function validateUint8Array(data: Uint8Array): number {

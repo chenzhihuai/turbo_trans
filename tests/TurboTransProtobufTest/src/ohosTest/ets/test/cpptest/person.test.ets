@@ -64,7 +64,7 @@ export default function CppAnyTestProtobufTest() {
         console.error('Protobuf 反序列化失败:', error);
         expect(true).assertEqual(false);
       }
-      expect(deserializedAny.type_url).assertEqual("type.googleapis.com/tutorial.AddressBook");
+      expect(deserializedAny.typeUrl).assertEqual("type.googleapis.com/tutorial.AddressBook");
       if (!deserializedAny.value) {
         console.error('Protobuf 反序列化失败:');
         expect(true).assertEqual(false);
@@ -116,7 +116,7 @@ export default function CppAnyTestProtobufTest() {
 
       let arktsData = new Any();
 
-      arktsData.type_url = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.getTypeUrl();
+      arktsData.typeUrl = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.getTypeUrl();
       arktsData.value = new Uint8Array(data);
       console.log("测试数据构造完成");
       const encodeRes = Any.encode(arktsData);

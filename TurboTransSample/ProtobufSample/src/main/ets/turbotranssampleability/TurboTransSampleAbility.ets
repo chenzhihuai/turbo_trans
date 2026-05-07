@@ -22,7 +22,7 @@ const DOMAIN = 0x0000;
 
 export default class ProtobufSampleAbility extends UIAbility {
   async onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): Promise<void> {
-    HMRouterMgr.openLog("INFO")
+    HMRouterMgr.openLog('INFO')
     HMRouterMgr.init({
       context: this.context
     })

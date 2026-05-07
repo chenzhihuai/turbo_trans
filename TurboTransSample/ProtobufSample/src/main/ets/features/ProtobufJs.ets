@@ -95,9 +95,9 @@ export default struct protobufJs {
         Button('ProtoBuf反序列化').onClick(() => {
           if (this.resSimple) {
             try {
-              let ret_simple =
+              let retSimple =
                 com.hadss.OrderQueryResponse.decode(this.resSimple) as com.hadss.OrderQueryResponse;
-              this.printLog(this.messageToString(ret_simple));
+              this.printLog(this.messageToString(retSimple));
               return;
             } catch (error) {
               console.log('begin decode native', error);
