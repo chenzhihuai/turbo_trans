@@ -16,7 +16,8 @@ TurboTransJSON 作为高性能 JSON 序列化解决方案，为开发者提供�
 
 ## 依赖系统版本
 
-SDK: API 12 Release及以上
+- 编译工程要求的SDK版本: Ohos_sdk_public 6.1.0 (API 23 Release)及以上
+- 应用运行要求的SDK版本: Ohos_sdk_public 5.0.0 (API 12 Release)及以上
 
 ## 快速开始
 
@@ -727,7 +728,7 @@ git submodule update --init
 ```
 
 ### 2. 编译运行
-连接设备之后，使用DevEco Studio 6.0 release及以上版本打开项目，选择SampleEntry模块编译安装。
+连接设备之后，使用DevEco Studio 6.1 release及以上版本打开项目，选择SampleEntry模块编译安装。
 
 
 ## 贡献代码

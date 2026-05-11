@@ -5,14 +5,15 @@
       {
         "name": "default",
         "signingConfig": "default",
-        "compileSdkVersion": 20,
-        "targetSdkVersion": 20,
+        "compileSdkVersion": 23,
+        "targetSdkVersion": 23,
         "compatibleSdkVersion": 12,
         "runtimeOS": "OpenHarmony",
         "buildOption": {
           "strictMode": {
             "caseSensitiveCheck": true,
-            "useNormalizedOHMUrl": true
+            "useNormalizedOHMUrl": true,
+            "disableSendableCheckRules": ["arkts-sendable-class-decorator"]
           }
         }
       }
