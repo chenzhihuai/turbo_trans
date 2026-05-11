@@ -16,7 +16,8 @@ TurboTransJSON 作为高性能 JSON 序列化解决方案，为开发者提供�
 
 ## 依赖系统版本
 
-SDK: API 12 Release及以上
+- 编译工程要求的SDK版本: Ohos_sdk_public 6.1.0 (API 23 Release)及以上
+- 应用运行要求的SDK版本: Ohos_sdk_public 5.0.0 (API 12 Release)及以上
 
 ## 快速开始
 
