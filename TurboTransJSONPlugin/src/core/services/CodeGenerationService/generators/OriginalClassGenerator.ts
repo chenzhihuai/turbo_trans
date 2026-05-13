@@ -14,16 +14,15 @@
  */
 
 import { ClassDeclaration, SourceFile } from 'ts-morph';
-import { ClassAnalysis, Logger, PropertyAnalysis, NewPropertyKind } from '../../..';
+import { ClassAnalysis, Logger, PropertyAnalysis, PropertyKind } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
-import { TypeHandlerRegistry } from '../../../handlers';
 import { MergedSendableClassGenerator } from './MergedSendableClassGenerator';
 import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 import * as ImportHelper from '../shared/ImportHelper';
 import * as AddMethodHelper from './shared/AddMethodHelper';
-import { NewTypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
 
 export class OriginalClassGenerator {
   private readonly importManager: ImportManager;
@@ -220,11 +219,11 @@ export class OriginalClassGenerator {
 
   private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
     const sourceValue = `${prefix}${prop.name}`;
-    if (prop.type.kind === NewPropertyKind.UNKNOWN) {
+    if (prop.type.kind === PropertyKind.UNKNOWN) {
       // UNKNOWN只接跳过
       return sourceValue;
     }
-    const registry = NewTypeHandlerRegistry.getInstance();
+    const registry = TypeHandlerRegistry.getInstance();
     const generator = registry.getGeneratorForKind(prop.type.kind);
 
     // TO_SENDABLE: 普通对象 -> Sendable对象

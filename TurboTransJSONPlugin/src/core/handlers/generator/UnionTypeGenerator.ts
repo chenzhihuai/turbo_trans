@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-import { NewPropertyKind, NewTypeStructure, UnionTypeStructure } from '../../Types';
+import { PropertyKind, TypeStructure, UnionTypeStructure } from '../../Types';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 import * as GeneratorUtil from './GeneratorUtil';
 
 /**
@@ -31,7 +31,7 @@ import * as GeneratorUtil from './GeneratorUtil';
 class UnionTypeGenerator extends BaseTypeGenerator<UnionTypeStructure> {
 
   public readonly name = 'UnionTypeGenerator';
-  public readonly kind = NewPropertyKind.UNION;
+  public readonly kind = PropertyKind.UNION;
   private readonly variationAdapter: UnionTypeVariationAdapter;
 
   constructor() {
@@ -56,14 +56,14 @@ class UnionTypeGenerator extends BaseTypeGenerator<UnionTypeStructure> {
 
   private classifyUnionMembers(
     structure: UnionTypeStructure
-  ): { hasUndefinedMember: boolean, hasNullMember: boolean, otherMembers: NewTypeStructure[] } {
+  ): { hasUndefinedMember: boolean, hasNullMember: boolean, otherMembers: TypeStructure[] } {
     let hasUndefinedMember = false;
     let hasNullMember = false;
-    const otherMembers: NewTypeStructure[] = [];
+    const otherMembers: TypeStructure[] = [];
     structure.flattenUnionMembers().forEach(member => {
-      if (member.kind === NewPropertyKind.UNDEFINED) {
+      if (member.kind === PropertyKind.UNDEFINED) {
         hasUndefinedMember = true;
-      } else if (member.kind === NewPropertyKind.NULL) {
+      } else if (member.kind === PropertyKind.NULL) {
         hasNullMember = true;
       } else {
         otherMembers.push(member);
@@ -132,13 +132,13 @@ interface UnionTypeVariationAdapter {
   calcBuiltInSerializerImports(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[]
+    otherMembers: readonly TypeStructure[]
   ): HandleResult<string[]>;
 
   generateInstantiation(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[],
+    otherMembers: readonly TypeStructure[],
     typeDeclaration: string,
     typeKey: string
   ): HandleResult<string>;
@@ -157,7 +157,7 @@ class ResponsibilityChainUnionTypeVariationAdapter implements UnionTypeVariation
   calcBuiltInSerializerImports(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[]
+    otherMembers: readonly TypeStructure[]
   ): HandleResult<string[]> {
     for (const chainNode of this.chain) {
       const nodeHandleResult = chainNode.calcBuiltInSerializerImports(hasUndefinedMember, hasNullMember, otherMembers);
@@ -171,7 +171,7 @@ class ResponsibilityChainUnionTypeVariationAdapter implements UnionTypeVariation
   generateInstantiation(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[],
+    otherMembers: readonly TypeStructure[],
     typeDeclaration: string,
     typeKey: string
   ): HandleResult<string> {
@@ -191,7 +191,7 @@ abstract class BaseSpecialUnionTypeAdapter implements UnionTypeVariationAdapter 
   calcBuiltInSerializerImports(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[]
+    otherMembers: readonly TypeStructure[]
   ): HandleResult<string[]> {
     if (!this.canHandle(hasUndefinedMember, hasNullMember, otherMembers)) {
       return { handled: false, reason: 'Cannot handle this union type.' };
@@ -205,14 +205,14 @@ abstract class BaseSpecialUnionTypeAdapter implements UnionTypeVariationAdapter 
   generateInstantiation(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[],
+    otherMembers: readonly TypeStructure[],
     _typeDeclaration: string,
     _typeKey: string
   ): HandleResult<string> {
     if (!this.canHandle(hasUndefinedMember, hasNullMember, otherMembers)) {
       return { handled: false, reason: 'Cannot handle this union type.' };
     }
-    const registry = NewTypeHandlerRegistry.getInstance();
+    const registry = TypeHandlerRegistry.getInstance();
     const serializerGenericParameter = registry.generateTypeDeclaration(otherMembers[0]);
     const primarySerializer = registry.generateInstantiation(otherMembers[0]);
     return {
@@ -224,7 +224,7 @@ abstract class BaseSpecialUnionTypeAdapter implements UnionTypeVariationAdapter 
   abstract canHandle(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[]
+    otherMembers: readonly TypeStructure[]
   ): boolean;
 
   abstract getSerializerName(): string;
@@ -234,7 +234,7 @@ class OptionalAdapter extends BaseSpecialUnionTypeAdapter {
   canHandle(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[]
+    otherMembers: readonly TypeStructure[]
   ): boolean {
     return hasUndefinedMember && !hasNullMember && otherMembers.length === 1;
   }
@@ -248,7 +248,7 @@ class NullableAdapter extends BaseSpecialUnionTypeAdapter {
   canHandle(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[]
+    otherMembers: readonly TypeStructure[]
   ): boolean {
     return !hasUndefinedMember && hasNullMember && otherMembers.length === 1;
   }
@@ -262,7 +262,7 @@ class OptionalNullableAdapter extends BaseSpecialUnionTypeAdapter {
   canHandle(
     hasUndefinedMember: boolean,
     hasNullMember: boolean,
-    otherMembers: readonly NewTypeStructure[]
+    otherMembers: readonly TypeStructure[]
   ): boolean {
     return hasUndefinedMember && hasNullMember && otherMembers.length === 1;
   }
@@ -277,7 +277,7 @@ class PlainUnionTypeAdapter implements UnionTypeVariationAdapter {
   calcBuiltInSerializerImports(
     _hasUndefinedMember: boolean,
     _hasNullMember: boolean,
-    _otherMembers: readonly NewTypeStructure[]
+    _otherMembers: readonly TypeStructure[]
   ): HandleResult<string[]> {
     // 普通的联合类型, 是使用 TypeKey 进行实例化的, 所以把联合类型序列化器导入就行了
     return { handled: true, result: ['UnionTypeSerializer'] };
@@ -286,7 +286,7 @@ class PlainUnionTypeAdapter implements UnionTypeVariationAdapter {
   generateInstantiation(
     _hasUndefinedMember: boolean,
     _hasNullMember: boolean,
-    _otherMembers: readonly NewTypeStructure[],
+    _otherMembers: readonly TypeStructure[],
     typeDeclaration: string,
     typeKey: string
   ): HandleResult<string> {

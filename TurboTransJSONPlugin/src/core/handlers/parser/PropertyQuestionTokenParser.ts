@@ -14,9 +14,9 @@
  */
 
 import { TypeNode } from 'ts-morph';
-import { PrimitiveTypeStructure, NewPropertyKind, NewTypeStructure, UnionTypeStructure } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { PrimitiveTypeStructure, PropertyKind, TypeStructure, UnionTypeStructure } from '../../Types';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 
 /**
  * 属性问号解析器
@@ -24,18 +24,18 @@ import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
 class PropertyQuestionTokenParser implements ITypeParser {
   public readonly name = 'PropertyQuestionTokenParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): NewTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): TypeStructure | undefined {
     if (!context.propertyHasQuestionToken) {
       return undefined;
     }
-    const propertyDeclaredTypeStructure = NewTypeHandlerRegistry.getInstance().parseType(typeNode, {
+    const propertyDeclaredTypeStructure = TypeHandlerRegistry.getInstance().parseType(typeNode, {
       ...context,
       propertyHasQuestionToken: false
     });
     return this.appendUndefinedMemberIfNeeded(propertyDeclaredTypeStructure);
   }
 
-  private appendUndefinedMemberIfNeeded(structure: NewTypeStructure): NewTypeStructure {
+  private appendUndefinedMemberIfNeeded(structure: TypeStructure): TypeStructure {
     if (this.hasUndefinedMember(structure)) {
       return structure;
     }
@@ -43,11 +43,11 @@ class PropertyQuestionTokenParser implements ITypeParser {
   }
 
   private createUndefinedStructure(): PrimitiveTypeStructure {
-    return new PrimitiveTypeStructure(NewPropertyKind.UNDEFINED, 'undefined');
+    return new PrimitiveTypeStructure(PropertyKind.UNDEFINED, 'undefined');
   }
 
-  private hasUndefinedMember(structure: NewTypeStructure): boolean {
-    return structure.flattenUnionMembers().some(it => it.kind === NewPropertyKind.UNDEFINED);
+  private hasUndefinedMember(structure: TypeStructure): boolean {
+    return structure.flattenUnionMembers().some(it => it.kind === PropertyKind.UNDEFINED);
   }
 
 }

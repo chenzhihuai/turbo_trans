@@ -14,28 +14,28 @@
  */
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
-import { PrimitivePropertyKind, PrimitiveTypeStructure, NewPropertyKind } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { PrimitivePropertyKind, PrimitiveTypeStructure, PropertyKind } from '../../Types';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 
 abstract class BasePrimitiveTypeParser implements ITypeParser {
   public abstract readonly name: string;
   public abstract readonly kind: PrimitivePropertyKind;
 
-  parse(typeNode: TypeNode, context: NewTypeContext): PrimitiveTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): PrimitiveTypeStructure | undefined {
     if (!this.matches(typeNode, context)) {
       return undefined;
     }
     return new PrimitiveTypeStructure(this.kind, typeNode.getText());
   }
 
-  protected abstract matches(typeNode: TypeNode, context: NewTypeContext): boolean;
+  protected abstract matches(typeNode: TypeNode, context: TypeContext): boolean;
 }
 
 class UndefinedTypeParser extends BasePrimitiveTypeParser {
   public readonly name = 'UndefinedTypeParser';
-  public readonly kind = NewPropertyKind.UNDEFINED;
+  public readonly kind = PropertyKind.UNDEFINED;
 
-  protected matches(typeNode: TypeNode, _context: NewTypeContext): boolean {
+  protected matches(typeNode: TypeNode, _context: TypeContext): boolean {
     const syntaxKind = SyntaxKind.UndefinedKeyword;
     return typeNode.isKind(syntaxKind) || isLiteralTypeKind(typeNode, syntaxKind);
   }
@@ -43,9 +43,9 @@ class UndefinedTypeParser extends BasePrimitiveTypeParser {
 
 class NullTypeParser extends BasePrimitiveTypeParser {
   public readonly name = 'NullTypeParser';
-  public readonly kind = NewPropertyKind.NULL;
+  public readonly kind = PropertyKind.NULL;
 
-  protected matches(typeNode: TypeNode, _context: NewTypeContext): boolean {
+  protected matches(typeNode: TypeNode, _context: TypeContext): boolean {
     const syntaxKind = SyntaxKind.NullKeyword;
     return typeNode.isKind(syntaxKind) || isLiteralTypeKind(typeNode, syntaxKind);
   }
@@ -53,36 +53,36 @@ class NullTypeParser extends BasePrimitiveTypeParser {
 
 class BooleanTypeParser extends BasePrimitiveTypeParser {
   public readonly name = 'BooleanTypeParser';
-  public readonly kind = NewPropertyKind.BOOLEAN;
+  public readonly kind = PropertyKind.BOOLEAN;
 
-  protected matches(typeNode: TypeNode, _context: NewTypeContext): boolean {
+  protected matches(typeNode: TypeNode, _context: TypeContext): boolean {
     return typeNode.isKind(SyntaxKind.BooleanKeyword);
   }
 }
 
 class NumberTypeParser extends BasePrimitiveTypeParser {
   public readonly name = 'NumberTypeParser';
-  public readonly kind = NewPropertyKind.NUMBER;
+  public readonly kind = PropertyKind.NUMBER;
 
-  protected matches(typeNode: TypeNode, _context: NewTypeContext): boolean {
+  protected matches(typeNode: TypeNode, _context: TypeContext): boolean {
     return typeNode.isKind(SyntaxKind.NumberKeyword);
   }
 }
 
 class StringTypeParser extends BasePrimitiveTypeParser {
   public readonly name = 'StringTypeParser';
-  public readonly kind = NewPropertyKind.STRING;
+  public readonly kind = PropertyKind.STRING;
 
-  protected matches(typeNode: TypeNode, _context: NewTypeContext): boolean {
+  protected matches(typeNode: TypeNode, _context: TypeContext): boolean {
     return typeNode.isKind(SyntaxKind.StringKeyword);
   }
 }
 
 class BigintTypeParser extends BasePrimitiveTypeParser {
   public readonly name = 'BigintTypeParser';
-  public readonly kind = NewPropertyKind.BIGINT;
+  public readonly kind = PropertyKind.BIGINT;
 
-  protected matches(typeNode: TypeNode, _context: NewTypeContext): boolean {
+  protected matches(typeNode: TypeNode, _context: TypeContext): boolean {
     return typeNode.isKind(SyntaxKind.BigIntKeyword);
   }
 }

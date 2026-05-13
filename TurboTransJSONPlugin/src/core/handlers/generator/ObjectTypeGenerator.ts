@@ -17,18 +17,18 @@ import { ClassDeclaration, InterfaceDeclaration } from 'ts-morph';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 import {
-  ClassDetails, InterfaceDetails, ObjectTypeStructure, NewPropertyKind, TypeKind
+  ClassDetails, InterfaceDetails, ObjectTypeStructure, PropertyKind, TypeKind
 } from '../../Types';
 import { ClassAnalyzer } from '../../analyzers/ClassAnalyzer';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
 import { TempSerializerGenerator } from '../../services/CodeGenerationService/generators/TempSerializerGenerator';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 import * as GeneratorUtil from './GeneratorUtil';
 
 export class ObjectTypeGenerator extends BaseTypeGenerator<ObjectTypeStructure> {
 
   public readonly name = 'ObjectTypeGenerator';
-  public readonly kind = NewPropertyKind.OBJECT;
+  public readonly kind = PropertyKind.OBJECT;
 
   getBuiltInSerializerImports(structure: ObjectTypeStructure): string[] {
     return GeneratorUtil.collectBuiltInSerializerImports(...structure.typeArguments);
@@ -120,7 +120,7 @@ export class ObjectTypeGenerator extends BaseTypeGenerator<ObjectTypeStructure> 
 
   private generateArgsSerializersText(structure: ObjectTypeStructure): string {
     return structure.typeArguments
-      .map(typeArgument => NewTypeHandlerRegistry.getInstance().generateInstantiation(typeArgument))
+      .map(typeArgument => TypeHandlerRegistry.getInstance().generateInstantiation(typeArgument))
       .join(', ');
   }
 

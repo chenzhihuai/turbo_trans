@@ -13,6 +13,6 @@
  * limitations under the License.
  */
 
-export type { ITypeHandler, TypeContext } from './ITypeHandler';
+export type { ITypeParser, ITypeGenerator, TypeContext } from './ITypeHandler';
 
 export { TypeHandlerRegistry } from './TypeHandlerRegistry';

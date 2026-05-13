@@ -15,9 +15,9 @@
 
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 import {
-  NewPropertyKind, NewSerializerMetadata, TypeAliasStructure
+  PropertyKind, SerializerMetadata, TypeAliasStructure
 } from '../../Types';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import * as GeneratorUtil from './GeneratorUtil';
 
@@ -27,7 +27,7 @@ import * as GeneratorUtil from './GeneratorUtil';
 class TypeAliasGenerator extends BaseTypeGenerator<TypeAliasStructure> {
 
   public readonly name = 'TypeAliasGenerator';
-  public readonly kind = NewPropertyKind.TYPE_ALIAS;
+  public readonly kind = PropertyKind.TYPE_ALIAS;
 
   getBuiltInSerializerImports(structure: TypeAliasStructure): string[] {
     return GeneratorUtil.collectBuiltInSerializerImports(structure.sourceTypeStructure);
@@ -38,15 +38,15 @@ class TypeAliasGenerator extends BaseTypeGenerator<TypeAliasStructure> {
   }
 
   generateInstantiation(structure: TypeAliasStructure): string {
-    return NewTypeHandlerRegistry.getInstance().generateInstantiation(structure.sourceTypeStructure);
+    return TypeHandlerRegistry.getInstance().generateInstantiation(structure.sourceTypeStructure);
   }
 
   getEncodeMethod(structure: TypeAliasStructure): string {
-    return NewTypeHandlerRegistry.getInstance().getEncodeMethod(structure);
+    return TypeHandlerRegistry.getInstance().getEncodeMethod(structure);
   }
 
   getDecodeMethod(structure: TypeAliasStructure): string {
-    return NewTypeHandlerRegistry.getInstance().getDecodeMethod(structure);
+    return TypeHandlerRegistry.getInstance().getDecodeMethod(structure);
   }
 
   generateComposableTypeDeclaration(structure: TypeAliasStructure): string {
@@ -54,15 +54,15 @@ class TypeAliasGenerator extends BaseTypeGenerator<TypeAliasStructure> {
   }
 
   getNeedsTypeAssertion(structure: TypeAliasStructure): boolean {
-    return NewTypeHandlerRegistry.getInstance().getNeedsTypeAssertion(structure);
+    return TypeHandlerRegistry.getInstance().getNeedsTypeAssertion(structure);
   }
 
   generateTypeKey(structure: TypeAliasStructure): string {
-    return NewTypeHandlerRegistry.getInstance().generateTypeKey(structure.sourceTypeStructure);
+    return TypeHandlerRegistry.getInstance().generateTypeKey(structure.sourceTypeStructure);
   }
 
   generateSendableTypeDeclaration(structure: TypeAliasStructure): string {
-    return NewTypeHandlerRegistry.getInstance().generateSendableTypeDeclaration(structure.sourceTypeStructure);
+    return TypeHandlerRegistry.getInstance().generateSendableTypeDeclaration(structure.sourceTypeStructure);
   }
 
   generatePropertyConversion(
@@ -70,7 +70,7 @@ class TypeAliasGenerator extends BaseTypeGenerator<TypeAliasStructure> {
     sourceValue: string,
     direction: ConversionDirection
   ): string {
-    return NewTypeHandlerRegistry.getInstance().generatePropertyConversion(
+    return TypeHandlerRegistry.getInstance().generatePropertyConversion(
       structure.sourceTypeStructure, sourceValue, direction);
   }
 

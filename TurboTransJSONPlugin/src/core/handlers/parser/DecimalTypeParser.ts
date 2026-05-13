@@ -15,7 +15,7 @@
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
 import { DecimalTypeStructure } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 
 /**
  * Decimal 类型解析器
@@ -23,7 +23,7 @@ import { ITypeParser, NewTypeContext } from '../ITypeHandler';
 class DecimalTypeParser implements ITypeParser {
   public readonly name: string = 'DecimalTypeParser';
 
-  parse(typeNode: TypeNode, _context: NewTypeContext): DecimalTypeStructure | undefined {
+  parse(typeNode: TypeNode, _context: TypeContext): DecimalTypeStructure | undefined {
     if (!typeNode.isKind(SyntaxKind.TypeReference)) {
       return undefined;
     }

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { NewPropertyKind, DateTypeStructure } from '../../Types';
+import { PropertyKind, DateTypeStructure } from '../../Types';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 
@@ -22,7 +22,7 @@ import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
  */
 class DateTypeGenerator extends BaseTypeGenerator<DateTypeStructure> {
   public readonly name = 'DateTypeGenerator';
-  public readonly kind = NewPropertyKind.Date;
+  public readonly kind = PropertyKind.Date;
 
   getBuiltInSerializerImports(_structure: DateTypeStructure): string[] {
     return ['DateSerializer'];

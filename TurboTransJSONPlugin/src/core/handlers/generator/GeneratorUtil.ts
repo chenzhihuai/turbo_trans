@@ -13,17 +13,17 @@
  * limitations under the License.
  */
 
-import { NewTypeStructure } from '../../Types';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeStructure } from '../../Types';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 
 /**
  * 收集需要导入的内置序列化器明数组
  * @param structures 类型结构数据
  * @return 需要导入的内置序列化器明数组
- * @see NewTypeHandlerRegistry.getBuiltInSerializerImports
+ * @see TypeHandlerRegistry.getBuiltInSerializerImports
  */
-export function collectBuiltInSerializerImports(...structures: readonly NewTypeStructure[]): string[] {
-    const registry = NewTypeHandlerRegistry.getInstance();
+export function collectBuiltInSerializerImports(...structures: readonly TypeStructure[]): string[] {
+    const registry = TypeHandlerRegistry.getInstance();
     return structures.flatMap(it => registry.getBuiltInSerializerImports(it));
 }
 
@@ -31,10 +31,10 @@ export function collectBuiltInSerializerImports(...structures: readonly NewTypeS
  * 生成类型声明数组
  * @param structures 类型结构数据
  * @return 类型声明数组
- * @see NewTypeHandlerRegistry.generateTypeDeclaration
+ * @see TypeHandlerRegistry.generateTypeDeclaration
  */
-export function generateTypeDeclarations(structures: readonly NewTypeStructure[]): string[] {
-    const registry = NewTypeHandlerRegistry.getInstance();
+export function generateTypeDeclarations(structures: readonly TypeStructure[]): string[] {
+    const registry = TypeHandlerRegistry.getInstance();
     return structures.map(it => registry.generateTypeDeclaration(it));
 }
 
@@ -42,10 +42,10 @@ export function generateTypeDeclarations(structures: readonly NewTypeStructure[]
  * 生成可用于组成复合类型的类型声明数组
  * @param structures 类型结构数据
  * @return 可用于组成复合类型的类型声明数组
- * @see NewTypeHandlerRegistry.generateComposableTypeDeclaration
+ * @see TypeHandlerRegistry.generateComposableTypeDeclaration
  */
-export function generateComposableTypeDeclarations(structures: readonly NewTypeStructure[]): string[] {
-    const registry = NewTypeHandlerRegistry.getInstance();
+export function generateComposableTypeDeclarations(structures: readonly TypeStructure[]): string[] {
+    const registry = TypeHandlerRegistry.getInstance();
     return structures.map(it => registry.generateComposableTypeDeclaration(it));
 }
 
@@ -53,10 +53,10 @@ export function generateComposableTypeDeclarations(structures: readonly NewTypeS
  * 生成类型键数组
  * @param structures 类型结构数据
  * @return 类型键数组
- * @see NewTypeHandlerRegistry.generateTypeKey
+ * @see TypeHandlerRegistry.generateTypeKey
  */
-export function generateTypeKeys(structures: readonly NewTypeStructure[]): string[] {
-    const registry = NewTypeHandlerRegistry.getInstance();
+export function generateTypeKeys(structures: readonly TypeStructure[]): string[] {
+    const registry = TypeHandlerRegistry.getInstance();
     return structures.map(it => registry.generateTypeKey(it));
 }
 
@@ -65,9 +65,9 @@ export function generateTypeKeys(structures: readonly NewTypeStructure[]): strin
  * @param structures 类型结构数据
  * @returns Sendable类型声明数组
  *
- * @see NewTypeHandlerRegistry.generateSendableTypeDeclaration
+ * @see TypeHandlerRegistry.generateSendableTypeDeclaration
  */
-export function generateSendableTypeDeclarations(structures: readonly NewTypeStructure[]): string[] {
-    const registry = NewTypeHandlerRegistry.getInstance();
+export function generateSendableTypeDeclarations(structures: readonly TypeStructure[]): string[] {
+    const registry = TypeHandlerRegistry.getInstance();
     return structures.map(it => registry.generateSendableTypeDeclaration(it));
 }

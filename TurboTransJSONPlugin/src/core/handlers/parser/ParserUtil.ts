@@ -14,7 +14,7 @@
  */
 
 import { Node, TypeNode } from 'ts-morph';
-import { TypeDependency, NewTypeStructure } from '../../Types';
+import { TypeDependency, TypeStructure } from '../../Types';
 import { CustomTypeAnalyzer } from '../../analyzers/CustomTypeAnalyzer';
 
 /**

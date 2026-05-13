@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-import { NewPropertyKind, NewSerializerMetadata, CustomSerializerEntryStructure } from '../../Types';
+import { PropertyKind, SerializerMetadata, CustomSerializerEntryStructure } from '../../Types';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 import * as GeneratorUtil from './GeneratorUtil';
 
 /**
@@ -25,7 +25,7 @@ import * as GeneratorUtil from './GeneratorUtil';
 class CustomSerializerEntryGenerator extends BaseTypeGenerator<CustomSerializerEntryStructure> {
 
   public readonly name = 'CustomSerializerEntryGenerator';
-  public readonly kind = NewPropertyKind.CUSTOM_SERIALIZER_ENTRY;
+  public readonly kind = PropertyKind.CUSTOM_SERIALIZER_ENTRY;
 
   getBuiltInSerializerImports(structure: CustomSerializerEntryStructure): string[] {
     return [
@@ -43,12 +43,12 @@ class CustomSerializerEntryGenerator extends BaseTypeGenerator<CustomSerializerE
   }
 
   generateTypeDeclaration(structure: CustomSerializerEntryStructure): string {
-    return NewTypeHandlerRegistry.getInstance().generateTypeDeclaration(structure.typeStructureWithoutWithParam);
+    return TypeHandlerRegistry.getInstance().generateTypeDeclaration(structure.typeStructureWithoutWithParam);
   }
 
   generateInstantiation(structure: CustomSerializerEntryStructure): string {
     const typeArgumentStructures = structure.getTypeArgumentStructures();
-    const registry = NewTypeHandlerRegistry.getInstance();
+    const registry = TypeHandlerRegistry.getInstance();
     if (structure.usesClassGenericParameters()) {
       const typeArgumentSerializerInstantiationsString =
         typeArgumentStructures.map(it => registry.generateInstantiation(it)).join(',\n');
@@ -68,7 +68,7 @@ class CustomSerializerEntryGenerator extends BaseTypeGenerator<CustomSerializerE
   }
 
   generateComposableTypeDeclaration(structure: CustomSerializerEntryStructure): string {
-    return NewTypeHandlerRegistry.getInstance().generateComposableTypeDeclaration(structure.typeStructureWithoutWithParam);
+    return TypeHandlerRegistry.getInstance().generateComposableTypeDeclaration(structure.typeStructureWithoutWithParam);
   }
 
   getNeedsTypeAssertion(_structure: CustomSerializerEntryStructure): boolean {
@@ -76,11 +76,11 @@ class CustomSerializerEntryGenerator extends BaseTypeGenerator<CustomSerializerE
   }
 
   generateTypeKey(structure: CustomSerializerEntryStructure): string {
-    return NewTypeHandlerRegistry.getInstance().generateTypeKey(structure.typeStructureWithoutWithParam);
+    return TypeHandlerRegistry.getInstance().generateTypeKey(structure.typeStructureWithoutWithParam);
   }
 
   generateSendableTypeDeclaration(structure: CustomSerializerEntryStructure): string {
-    return NewTypeHandlerRegistry.getInstance().generateSendableTypeDeclaration(structure.typeStructureWithoutWithParam);
+    return TypeHandlerRegistry.getInstance().generateSendableTypeDeclaration(structure.typeStructureWithoutWithParam);
   }
 
   generatePropertyConversion(
@@ -88,7 +88,7 @@ class CustomSerializerEntryGenerator extends BaseTypeGenerator<CustomSerializerE
     sourceValue: string,
     direction: ConversionDirection
   ): string {
-    return NewTypeHandlerRegistry.getInstance().generatePropertyConversion(
+    return TypeHandlerRegistry.getInstance().generatePropertyConversion(
       structure.typeStructureWithoutWithParam, sourceValue, direction);
   }
 }

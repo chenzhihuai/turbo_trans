@@ -24,6 +24,7 @@ import { ArkAnalyzerUtil, ClassInfo } from '../utils/ArkAnalyzerUtil';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
 import { Logger } from '../logger/Logger';
+import { TypeHandlerRegistry } from '../handlers';
 
 export class CustomTypeAnalyzer {
   private static readonly INSTANCE: CustomTypeAnalyzer = new CustomTypeAnalyzer();
@@ -476,12 +477,13 @@ export class CustomTypeAnalyzer {
 
     // 解析实际类型节点，填充 resolvedType
     const actualTypeNode = typeAliasDecl.getTypeNodeOrThrow();
-    const { TypeHandlerRegistry } = require('../handlers/TypeHandlerRegistry');
 
     // 递归解析实际类型结构
     const resolvedType = TypeHandlerRegistry.getInstance().parseType(actualTypeNode, {
-      depth: 0,
-      genericParams: []
+      withParam: undefined,
+      genericParams: [],
+      propertyHasQuestionToken: false,
+      isSerializableWithLenientMode: false
     });
 
     return { kind: TypeKind.TYPE, aliasedType, resolvedType };

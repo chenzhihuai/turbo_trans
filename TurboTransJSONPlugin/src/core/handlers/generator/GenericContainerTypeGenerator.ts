@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-import { GenericContainerPropertyKind, GenericContainerTypeStructure, NewPropertyKind } from '../../Types';
+import { GenericContainerPropertyKind, GenericContainerTypeStructure, PropertyKind } from '../../Types';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 import * as GeneratorUtil from './GeneratorUtil';
 
 abstract class BaseGenericContainerTypeGenerator extends BaseTypeGenerator<GenericContainerTypeStructure> {
@@ -58,7 +58,7 @@ abstract class BaseGenericContainerTypeGenerator extends BaseTypeGenerator<Gener
 
   generateInstantiation(structure: GenericContainerTypeStructure): string {
     this.checkGenericParameterCount(structure);
-    const registry = NewTypeHandlerRegistry.getInstance();
+    const registry = TypeHandlerRegistry.getInstance();
     const serializerName = this.getSerializerName(structure);
     const serializerTypeArgument = GeneratorUtil.generateTypeDeclarations(structure.typeArguments).join(', ');
     const genericSerializers = structure.typeArguments.map(it => {
@@ -161,7 +161,7 @@ abstract class BaseGenericContainerTypeGenerator extends BaseTypeGenerator<Gener
 
 class ArrayTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'ArrayTypeGenerator';
-  public readonly kind = NewPropertyKind.ARRAY;
+  public readonly kind = PropertyKind.ARRAY;
   public readonly argsCount = 1;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -187,7 +187,7 @@ class ArrayTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class MapTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'MapTypeGenerator';
-  public readonly kind = NewPropertyKind.MAP;
+  public readonly kind = PropertyKind.MAP;
   public readonly argsCount = 2;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -213,7 +213,7 @@ class MapTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class SetTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'SetTypeGenerator';
-  public readonly kind = NewPropertyKind.SET;
+  public readonly kind = PropertyKind.SET;
   public readonly argsCount = 1;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -239,7 +239,7 @@ class SetTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class RecordTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'RecordTypeGenerator';
-  public readonly kind = NewPropertyKind.RECORD;
+  public readonly kind = PropertyKind.RECORD;
   public readonly argsCount = 2;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -265,7 +265,7 @@ class RecordTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class CollectionsArrayTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'CollectionsArrayTypeGenerator';
-  public readonly kind = NewPropertyKind.COLLECTIONS_ARRAY;
+  public readonly kind = PropertyKind.COLLECTIONS_ARRAY;
   public readonly argsCount = 1;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -291,7 +291,7 @@ class CollectionsArrayTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class CollectionsSetTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'CollectionsSetTypeGenerator';
-  public readonly kind = NewPropertyKind.COLLECTIONS_SET;
+  public readonly kind = PropertyKind.COLLECTIONS_SET;
   public readonly argsCount = 1;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -317,7 +317,7 @@ class CollectionsSetTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class CollectionsMapTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'CollectionsMapTypeGenerator';
-  public readonly kind = NewPropertyKind.COLLECTIONS_MAP;
+  public readonly kind = PropertyKind.COLLECTIONS_MAP;
   public readonly argsCount = 2;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -343,7 +343,7 @@ class CollectionsMapTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class ArrayListTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'ArrayListTypeGenerator';
-  public readonly kind = NewPropertyKind.ARRAY_LIST;
+  public readonly kind = PropertyKind.ARRAY_LIST;
   public readonly argsCount = 1;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -369,7 +369,7 @@ class ArrayListTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class HashMapTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'HashMapTypeGenerator';
-  public readonly kind = NewPropertyKind.HASH_MAP;
+  public readonly kind = PropertyKind.HASH_MAP;
   public readonly argsCount = 2;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -395,7 +395,7 @@ class HashMapTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class HashSetTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'HashSetTypeGenerator';
-  public readonly kind = NewPropertyKind.HASH_SET;
+  public readonly kind = PropertyKind.HASH_SET;
   public readonly argsCount = 1;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
@@ -421,7 +421,7 @@ class HashSetTypeGenerator extends BaseGenericContainerTypeGenerator {
 
 class ListTypeGenerator extends BaseGenericContainerTypeGenerator {
   public readonly name = 'ListTypeGenerator';
-  public readonly kind = NewPropertyKind.LIST;
+  public readonly kind = PropertyKind.LIST;
   public readonly argsCount = 1;
 
   protected getSerializerName(_structure: GenericContainerTypeStructure): string {
