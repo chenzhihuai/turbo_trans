@@ -295,7 +295,16 @@ export type NewTypeStructure = PrimitiveTypeStructure |
   GenericContainerTypeStructure |
   ObjectTypeStructure |
   GenericParameterTypeStructure |
-  UnionTypeStructure;
+  UnionTypeStructure |
+  EnumTypeStructure |
+  TupleTypeStructure |
+  DateTypeStructure |
+  DecimalTypeStructure |
+  CustomSerializerEntryStructure |
+  TypeAliasStructure |
+  SerializableWithLenientFallbackTypeStructure |
+  UnknownTypeStructure;
+
 /**
  * 类型结构基类
  */
@@ -718,6 +727,404 @@ export class UnionTypeStructure extends BaseTypeStructure {
   }
 }
 
+/**
+ * 枚举类型结构
+ */
+export class EnumTypeStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.ENUM;
+  /**
+   * 枚举类型名称
+   */
+  public readonly enumName: string;
+  /**
+   * 枚举类型详情
+   */
+  public readonly enumDetails: EnumDetails;
+
+  constructor(
+    enumName: string,
+    enumDetails: EnumDetails,
+    dependencies: readonly TypeDependency[],
+    sourceText: string
+  ) {
+    super(dependencies, sourceText);
+    this.enumName = enumName;
+    this.enumDetails = enumDetails;
+  }
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    return [];
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return [this];
+  }
+
+  usesClassGenericParameters(): boolean {
+    return false;
+  }
+
+  isSendableType(): boolean {
+    return false;
+  }
+
+  substituteGenericParameters(
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): EnumTypeStructure {
+    return this;
+  }
+
+  deepCopy(): EnumTypeStructure {
+    return new EnumTypeStructure(
+      this.enumName,
+      DeepCopyUtil.copyEnumDetails(this.enumDetails),
+      DeepCopyUtil.copyTypeDependencies(this.dependencies),
+      this.sourceText
+    );
+  }
+}
+
+/**
+ * 元祖类型结构
+ */
+export class TupleTypeStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.TUPLE;
+  /**
+   * 元祖的各元素类型结构数组
+   */
+  public readonly elements: readonly NewTypeStructure[];
+
+  constructor(elements: readonly NewTypeStructure[], sourceText: string) {
+    super(elements.flatMap(it => it.dependencies), sourceText);
+    this.elements = [...elements];
+  }
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    // 元祖的元素类型, 就相当于是泛型参数
+    return [...this.elements];
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return [this];
+  }
+
+  usesClassGenericParameters(): boolean {
+    return this.elements.some(it => it.usesClassGenericParameters());
+  }
+
+  isSendableType(): boolean {
+    return false;
+  }
+
+  substituteGenericParameters(
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): TupleTypeStructure {
+    return new TupleTypeStructure(
+      this.elements.map(it => it.substituteGenericParameters(classGenericParamToActualTypeStructureMap)),
+      this.sourceText // 替换前后无变化
+    );
+  }
+
+  deepCopy(): TupleTypeStructure {
+    return new TupleTypeStructure(this.elements.map(it => it.deepCopy()), this.sourceText);
+  }
+}
+
+/**
+ * 日期类型结构
+ */
+export class DateTypeStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.Date;
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    return [];
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return [this];
+  }
+
+  usesClassGenericParameters(): boolean {
+    return false;
+  }
+
+  isSendableType(): boolean {
+    return false;
+  }
+
+  substituteGenericParameters(
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): DateTypeStructure {
+    return this;
+  }
+
+  deepCopy(): DateTypeStructure {
+    return new DateTypeStructure(
+      DeepCopyUtil.copyTypeDependencies(this.dependencies),
+      this.sourceText
+    );
+  }
+}
+
+/**
+ * Decimal 类型结构
+ */
+export class DecimalTypeStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.Decimal;
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    return [];
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return [this];
+  }
+
+  usesClassGenericParameters(): boolean {
+    return false;
+  }
+
+  isSendableType(): boolean {
+    return false;
+  }
+
+  substituteGenericParameters(
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): DecimalTypeStructure {
+    return this;
+  }
+
+  deepCopy(): DecimalTypeStructure {
+    return new DecimalTypeStructure(
+      DeepCopyUtil.copyTypeDependencies(this.dependencies),
+      this.sourceText
+    );
+  }
+}
+
+/**
+ * 自定义序列化器入口类型结构
+ */
+export class CustomSerializerEntryStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.CUSTOM_SERIALIZER_ENTRY;
+  /**
+   * `@Serializable.with` 的参数值
+   */
+  public readonly withParam: string;
+  /**
+   * 剔除 `@Serializable.with` 选项后的原始类型
+   */
+  public readonly typeStructureWithoutWithParam: NewTypeStructure;
+
+  constructor(
+    withParam: string,
+    typeStructureWithoutWithParam: NewTypeStructure,
+    sourceText: string
+  ) {
+    super(typeStructureWithoutWithParam.dependencies, sourceText);
+    this.withParam = withParam;
+    this.typeStructureWithoutWithParam = typeStructureWithoutWithParam;
+  }
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    return this.typeStructureWithoutWithParam.getTypeArgumentStructures();
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return this.typeStructureWithoutWithParam.flattenUnionMembers();
+  }
+
+  usesClassGenericParameters(): boolean {
+    return this.typeStructureWithoutWithParam.usesClassGenericParameters();
+  }
+
+  isSendableType(): boolean {
+    return this.typeStructureWithoutWithParam.isSendableType();
+  }
+
+  substituteGenericParameters(
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): CustomSerializerEntryStructure {
+    return new CustomSerializerEntryStructure(
+      this.withParam,
+      this.typeStructureWithoutWithParam.substituteGenericParameters(classGenericParamToActualTypeStructureMap),
+      this.sourceText
+    );
+  }
+
+  deepCopy(): CustomSerializerEntryStructure {
+    return new CustomSerializerEntryStructure(
+      this.withParam,
+      this.typeStructureWithoutWithParam.deepCopy(),
+      this.sourceText
+    );
+  }
+}
+
+/**
+ * 类型别名类型结构
+ */
+export class TypeAliasStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.TYPE_ALIAS;
+  /**
+   * 类型别名
+   */
+  public readonly typeAlias: string;
+  /**
+   * 直接依赖数组
+   */
+  public readonly directDependencies: readonly TypeDependency[];
+  /**
+   * 源类型结构
+   */
+  public readonly sourceTypeStructure: NewTypeStructure;
+
+  constructor(
+    typeAlias: string,
+    directDependencies: readonly TypeDependency[],
+    sourceTypeStructure: NewTypeStructure,
+    sourceText: string
+  ) {
+    super([...directDependencies, ...sourceTypeStructure.dependencies], sourceText);
+    this.typeAlias = typeAlias;
+    this.directDependencies = [...directDependencies];
+    this.sourceTypeStructure = sourceTypeStructure;
+  }
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    return this.sourceTypeStructure.getTypeArgumentStructures();
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return this.sourceTypeStructure.flattenUnionMembers();
+  }
+
+  usesClassGenericParameters(): boolean {
+    return this.sourceTypeStructure.usesClassGenericParameters();
+  }
+
+  isSendableType(): boolean {
+    return this.sourceTypeStructure.isSendableType();
+  }
+
+  substituteGenericParameters(
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): TypeAliasStructure {
+    return new TypeAliasStructure(
+      this.typeAlias,
+      this.directDependencies,
+      this.sourceTypeStructure.substituteGenericParameters(classGenericParamToActualTypeStructureMap),
+      this.sourceText
+    );
+  }
+
+  deepCopy(): TypeAliasStructure {
+    return new TypeAliasStructure(
+      this.typeAlias,
+      DeepCopyUtil.copyTypeDependencies(this.directDependencies),
+      this.sourceTypeStructure.deepCopy(),
+      this.sourceText
+    );
+  }
+}
+
+/**
+ * `@Serializable.with` 选项的宽容回降类型结构
+ */
+export class SerializableWithLenientFallbackTypeStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.SERIALIZABLE_WITH_LENIENT_FALLBACK;
+   /**
+   * 是否为方法类型(如 `() => void`, 不包含 `Function`)
+   */
+  public readonly isFunctionType: boolean;
+
+   constructor(
+    isFunctionType: boolean,
+    dependencies: readonly TypeDependency[],
+    sourceText: string
+  ) {
+    super(dependencies, sourceText);
+    this.isFunctionType = isFunctionType;
+  }
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    return [];
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return [this];
+  }
+
+  usesClassGenericParameters(): boolean {
+    return false;
+  }
+
+  isSendableType(): boolean {
+    return false;
+  }
+
+  substituteGenericParameters(
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): SerializableWithLenientFallbackTypeStructure {
+    return this;
+  }
+
+  deepCopy(): SerializableWithLenientFallbackTypeStructure {
+    return new SerializableWithLenientFallbackTypeStructure(
+      this.isFunctionType,
+      DeepCopyUtil.copyTypeDependencies(this.dependencies),
+      this.sourceText
+    );
+  }
+}
+
+/**
+ * 未知类型结构
+ */
+export class UnknownTypeStructure extends BaseTypeStructure {
+  public readonly kind = NewPropertyKind.UNKNOWN;
+  public readonly error: CustomError | undefined;
+
+  constructor(
+    dependencies: readonly TypeDependency[],
+    sourceText: string,
+    error: CustomError | undefined = undefined,
+  ) {
+    super(dependencies, sourceText);
+    this.error = error;
+  }
+
+  getTypeArgumentStructures(): NewTypeStructure[] {
+    return [];
+  }
+
+  flattenUnionMembers(): NewTypeStructure[] {
+    return [this];
+  }
+
+  usesClassGenericParameters(): boolean {
+    return false;
+  }
+
+  isSendableType(): boolean {
+    return false;
+  }
+
+  substituteGenericParameters(
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+  ): UnknownTypeStructure {
+    return this;
+  }
+
+  deepCopy(): UnknownTypeStructure {
+    return new UnknownTypeStructure(
+      DeepCopyUtil.copyTypeDependencies(this.dependencies),
+      this.sourceText,
+      this.error
+    );
+  }
+}
+
 // ============= 第六层：类型依赖信息 =============
 
 export enum TypeKind {
@@ -852,6 +1259,19 @@ export interface PropertyGenerationInfo {
 export interface SerializerMetadata {
   name: string; // 序列化器名称（如 "ArraySerializer"）
   typeDeclaration: string; // 类型声明（如 "ArraySerializer<User>"）
+  instantiationTemplate: string; // 实例化模板（如 "new ArraySerializer<User>(UserSerializer.INSTANCE)"）
+  encodeMethod: string; // 编码方法名（如 "encodeSerializableElement"）
+  decodeMethod: string; // 解码方法名（如 "decodeSerializableElement"）
+  decoderType: string; // 解码器类型（如 "string | undefined"）
+  needsTypeAssertion?: boolean; // 是否需要类型断言（字符串枚举等情况）
+}
+
+/**
+ * 序列化器元数据（从PropertyGenerationInfo.serializer跳转到这里）
+ */
+export interface NewSerializerMetadata {
+  builtInSerializerImports: string[]; // 需要导入的内置序列化器名称(如 ['ArraySerializer', 'DateSerializer'])
+  typeDeclaration: string; // 序列化器类型声明（如 'Serializer<Array<User>>'）
   instantiationTemplate: string; // 实例化模板（如 "new ArraySerializer<User>(UserSerializer.INSTANCE)"）
   encodeMethod: string; // 编码方法名（如 "encodeSerializableElement"）
   decodeMethod: string; // 解码方法名（如 "decodeSerializableElement"）
