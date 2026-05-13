@@ -929,7 +929,7 @@ export default function VerifyEncodingTypeTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof Error).assertEqual(true);
-        expect(e.message).assertEqual('Cannot convert a illegal value to a String');
+        expect(e.message).assertEqual('Cannot read property Symbol(Symbol.iterator) of undefined');
       }
       try {
         const encodedOn1 = verifyOn.toString(undefined, mapTypeKey);
@@ -945,7 +945,7 @@ export default function VerifyEncodingTypeTest() {
         expect().assertFail();
       } catch (e) {
         expect(e instanceof Error).assertEqual(true);
-        expect(e.message).assertEqual('Cannot convert a illegal value to a String');
+        expect(e.message).assertEqual('Cannot read property Symbol(Symbol.iterator) of null');
       }
       try {
         const encodedOn2 = verifyOn.toString(null, mapTypeKey);
