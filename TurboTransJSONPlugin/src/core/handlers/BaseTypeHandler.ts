@@ -14,8 +14,15 @@
  */
 
 import { TypeNode } from 'ts-morph';
-import { ITypeHandler, TypeContext, ConversionDirection } from './ITypeHandler';
-import { PropertyKind, SerializerMetadata, TypeStructure } from '../Types';
+import { ConversionDirection, ITypeGenerator, ITypeHandler, TypeContext } from './ITypeHandler';
+import {
+  NewPropertyKind,
+  NewSerializerMetadata,
+  NewTypeStructure,
+  PropertyKind,
+  SerializerMetadata,
+  TypeStructure
+} from '../Types';
 
 export abstract class BaseTypeHandler implements ITypeHandler {
   abstract readonly name: string;
@@ -169,4 +176,49 @@ export abstract class BaseTypeHandler implements ITypeHandler {
 
     return typeDeclaration;
   }
+}
+
+export abstract class BaseTypeGenerator<T extends NewTypeStructure> implements ITypeGenerator<T> {
+  abstract readonly name: string;
+  abstract readonly kind: NewPropertyKind;
+
+  getSerializerMetadata(structure: T): NewSerializerMetadata {
+    return {
+      builtInSerializerImports: this.getBuiltInSerializerImports(structure),
+      typeDeclaration: this.generateSerializerTypeDeclaration(structure),
+      instantiationTemplate: this.generateInstantiation(structure),
+      encodeMethod: this.getEncodeMethod(structure),
+      decodeMethod: this.getDecodeMethod(structure),
+      decoderType: `${this.generateComposableTypeDeclaration(structure)} | undefined`,
+      needsTypeAssertion: this.getNeedsTypeAssertion(structure)
+    };
+  }
+
+  abstract getBuiltInSerializerImports(structure: T): string[];
+
+  generateSerializerTypeDeclaration(structure: T): string {
+    return `Serializer<${this.generateSerializerParameter(structure)}>`;
+  }
+
+  protected generateSerializerParameter(structure: T): string {
+    return this.generateTypeDeclaration(structure);
+  }
+
+  abstract generateTypeDeclaration(structure: T): string;
+
+  abstract generateInstantiation(structure: T): string;
+
+  abstract getEncodeMethod(structure: T): string;
+
+  abstract getDecodeMethod(structure: T): string;
+
+  abstract generateComposableTypeDeclaration(structure: T): string;
+
+  abstract getNeedsTypeAssertion(structure: T): boolean;
+
+  abstract generateTypeKey(structure: T): string;
+
+  abstract generateSendableTypeDeclaration(structure: T): string;
+
+  abstract generatePropertyConversion(structure: T, sourceValue: string, direction: ConversionDirection): string;
 }
