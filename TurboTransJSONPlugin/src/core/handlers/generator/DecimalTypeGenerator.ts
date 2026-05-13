@@ -25,7 +25,7 @@ class DecimalTypeGenerator extends BaseTypeGenerator<DecimalTypeStructure> {
   public readonly kind = NewPropertyKind.Decimal;
 
   getBuiltInSerializerImports(_structure: DecimalTypeStructure): string[] {
-    return ['DecimalSerializer']
+    return ['DecimalSerializer'];
   }
 
   generateTypeDeclaration(_structure: DecimalTypeStructure): string {

@@ -26,7 +26,7 @@ export function collectTypeDependencies(typeNode: TypeNode): TypeDependency[] {
     const allTypeNodesInclusive = [typeNode, ...typeNode.getDescendants().filter(it => Node.isThisTypeNode(it))];
     const customTypeAnalyzer = CustomTypeAnalyzer.getInstance();
     return allTypeNodesInclusive.flatMap(typeNode => {
-        const typeName = typeNode.getType().getText()
+        const typeName = typeNode.getType().getText();
         const dependency = customTypeAnalyzer.findDefinition(typeName, typeNode.getSourceFile());
         return dependency === null ? [] : [dependency];
     });
