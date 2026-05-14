@@ -14,18 +14,27 @@
  */
 
 import {
-  PropertyAnalysis, TypeStructure, TypeDependency, PropertyDecorators, DependencySource,
-  TypeDetails, EnumDetails, EnumMemberInfo, ClassDetails, InterfaceDetails, TypeAliasDetails
+  ClassDetails,
+  DependencySource,
+  EnumDetails,
+  EnumMemberInfo,
+  InterfaceDetails,
+  PropertyAnalysis,
+  PropertyDecorators,
+  TypeAliasDetails,
+  TypeDependency,
+  TypeDetails,
+  TypeStructure
 } from '..';
 
 export class DeepCopyUtil {
-  static copyPropertyAnalysis(original: PropertyAnalysis): PropertyAnalysis {
+  public static copyPropertyAnalysis(original: PropertyAnalysis): PropertyAnalysis {
     return {
       name: original.name,
       defaultValue: original.defaultValue,
       decorators: this.copyPropertyDecorators(original.decorators),
       isMust: original.isMust,
-      type: this.copyTypeStructure(original.type),
+      type: original.type.deepCopy(),
       visibility: original.visibility
     };
   }
@@ -81,7 +90,7 @@ export class DeepCopyUtil {
     return original.map(dependency => this.copyTypeDependency(dependency));
   }
 
-  private static copyTypeDependency(original: TypeDependency): TypeDependency {
+  public static copyTypeDependency(original: TypeDependency): TypeDependency {
     const copy: TypeDependency = {
       typeName: original.typeName,
       typeKind: original.typeKind,
@@ -151,11 +160,11 @@ export class DeepCopyUtil {
     };
   }
 
-  private static copyTypeAliasDetails(original: TypeAliasDetails): TypeAliasDetails {
+  public static copyTypeAliasDetails(original: TypeAliasDetails): TypeAliasDetails {
     return {
       kind: original.kind,
       aliasedType: original.aliasedType,
-      resolvedType: this.copyTypeStructure(original.resolvedType!)
+      resolvedType: original.resolvedType.deepCopy()
     };
   }
 

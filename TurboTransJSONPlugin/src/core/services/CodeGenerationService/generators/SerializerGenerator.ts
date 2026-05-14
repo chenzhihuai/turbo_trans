@@ -26,26 +26,28 @@ import {
   Logger,
   PropertyAnalysis,
   PropertyGenerationInfo,
-  PropertyKind,
+  NewPropertyKind,
   StringConstants,
   TypeDependency,
   TypeKind,
-  TypeStructure
+  NewTypeStructure,
+  TypeStructure,
+  PropertyKind
 } from '../../..';
 import { HandlebarsTemplateEngine } from '../../../template/HandlebarsTemplateEngine';
 import { ConfigManager } from '../../../utils/ConfigManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
 import { TempSerializerGenerator } from './TempSerializerGenerator';
-import { TypeHandlerRegistry } from '../../../handlers';
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import * as StandaloneSerialNameRule from '../shared/StandaloneSerialNameRule';
 import * as SerialNameConstantNameRule from '../shared/SerialNameConstantNameRule';
 import * as CrossModuleRules from '../shared/CrossModuleRules';
+import { NewTypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
 
 export class SerializerGenerator {
   private readonly importManager: ImportManager;
   private readonly templateEngine: HandlebarsTemplateEngine;
-  private readonly registry = TypeHandlerRegistry.getInstance();
+  private readonly registry = NewTypeHandlerRegistry.getInstance();
 
   constructor(importManager: ImportManager) {
     this.importManager = importManager;
@@ -104,16 +106,15 @@ export class SerializerGenerator {
           return false;
         }
         // 容错机制：排除 UNKNOWN 类型（双保险，理论上分析阶段已强制要求有 @Transient）
-        if (prop.type.kind === PropertyKind.UNKNOWN) {
+        if (prop.type.kind === NewPropertyKind.UNKNOWN) {
           Logger.warn(`Property ${prop.name} is UNKNOWN type, skipped generation.`);
           return false;
         }
         return true;
       })
       .map((prop) => {
-        const handler = this.registry.getHandlerForKind(prop.type.kind);
-        // ✅ 传递with参数给Handler，让Handler处理自定义序列化器
-        const serializer = handler.getSerializerMetadata(prop.type, prop.decorators?.with);
+        const generator = this.registry.getGeneratorForKind(prop.type.kind);
+        const serializer = generator.getSerializerMetadata(prop.type);
         return { analysis: prop, serializer };
       });
   };
@@ -300,41 +301,15 @@ export class SerializerGenerator {
     this.importManager.registerCoreImports(Array.from(builtInSerializers));
   }
 
-  private collectBuiltInSerializers(structure: TypeStructure): string[] {
+  private collectBuiltInSerializers(structure: NewTypeStructure): string[] {
     // 容错机制：跳过 UNKNOWN 类型
-    if (structure.kind === PropertyKind.UNKNOWN) {
+    if (structure.kind === NewPropertyKind.UNKNOWN) {
       return [];
     }
-    if (structure.kind === PropertyKind.GENERIC) {
-      return []; // 跳过类和泛型，这俩没有内置序列化器
-    }
-    const result = new Set<string>();
-    // 获取当前类型的序列化器名称
-    if (structure.kind !== PropertyKind.OBJECT) { // Object类型需要判断泛型类型对应序列化器
-      const handler = this.registry.getHandlerForKind(structure.kind);
-      const metadata = handler.getSerializerMetadata(structure);
-      Logger.debug(`Analyzing type ${structure.sourceText}, metadata ${metadata.name}`);
-      result.add(metadata.name);
-    }
-    // 递归分析泛型参数
-    this.collectGenericArgsBuiltInSerializers(structure).forEach(it => result.add(it));
-    // 递归分析联合类型成员
-    this.collectUnionMemberBuiltInSerializers(structure).forEach(it => result.add(it));
-    return Array.from(result);
-  }
-
-  private collectGenericArgsBuiltInSerializers(structure: TypeStructure): string[] {
-    if (!structure.args || structure.args.length <= 0) {
-      return [];
-    }
-    return structure.args.flatMap(argStructure => this.collectBuiltInSerializers(argStructure));
-  }
-
-  private collectUnionMemberBuiltInSerializers(structure: TypeStructure): string[] {
-    if (!structure.unionDetails || structure.unionDetails.length <= 0) {
-      return [];
-    }
-    return structure.unionDetails.flatMap(memberStructure => this.collectBuiltInSerializers(memberStructure));
+    const imports = this.registry.getBuiltInSerializerImports(structure);
+    Logger.info(`Analyzing type ${structure.kind}, metadata ${imports.join(',')}`);
+    const set = new Set<string>(imports);
+    return Array.from(set);
   }
 
   private registerTypeOwnPropertyImports(result: ClassAnalysis | InterfaceAnalysis): void {
@@ -345,7 +320,7 @@ export class SerializerGenerator {
       }
 
       if (property.decorators?.with) {
-        if (this.containsGenericType(property.type)) {
+        if (property.type.usesClassGenericParameters()) {
           this.importManager.registerCoreImports(['WithEntrySerializer']);
         } else {
           this.importManager.registerCoreImports(['WithEntryContextualSerializer']);
@@ -394,7 +369,7 @@ export class SerializerGenerator {
     }
   }
 
-  private execInheritancePropertyImports(dependencies: TypeDependency[]): void {
+  private execInheritancePropertyImports(dependencies: readonly TypeDependency[]): void {
     dependencies.forEach((dependency: TypeDependency) => {
       const source = dependency.source;
 

@@ -14,7 +14,7 @@
  */
 
 import { ClassDeclaration, SourceFile } from 'ts-morph';
-import { ClassAnalysis, Logger, PropertyAnalysis, PropertyKind } from '../../..';
+import { ClassAnalysis, Logger, PropertyAnalysis, NewPropertyKind } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TypeHandlerRegistry } from '../../../handlers';
@@ -23,6 +23,7 @@ import { CustomError, ErrorCodes } from '../../../utils/CustomError';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 import * as ImportHelper from '../shared/ImportHelper';
 import * as AddMethodHelper from './shared/AddMethodHelper';
+import { NewTypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
 
 export class OriginalClassGenerator {
   private readonly importManager: ImportManager;
@@ -189,13 +190,7 @@ export class OriginalClassGenerator {
     classAnalysis.constructorParams.forEach((cp) => {
       const matchingProperty = classAnalysis.properties.find((p) => p.name === cp.name);
       if (matchingProperty) {
-        constructorProps.push({
-          ...matchingProperty,
-          type: {
-            ...matchingProperty.type,
-            isOptional: cp.isOptional,
-          }
-        });
+        constructorProps.push(matchingProperty);
       }
     });
     return constructorProps;
@@ -225,14 +220,14 @@ export class OriginalClassGenerator {
 
   private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
     const sourceValue = `${prefix}${prop.name}`;
-    if (prop.type.kind === PropertyKind.UNKNOWN) {
+    if (prop.type.kind === NewPropertyKind.UNKNOWN) {
       // UNKNOWN只接跳过
       return sourceValue;
     }
-    const registry = TypeHandlerRegistry.getInstance();
-    const handler = registry.getHandlerForKind(prop.type.kind);
+    const registry = NewTypeHandlerRegistry.getInstance();
+    const generator = registry.getGeneratorForKind(prop.type.kind);
 
     // TO_SENDABLE: 普通对象 -> Sendable对象
-    return handler.generatePropertyConversion(prop.type, sourceValue, ConversionDirection.TO_SENDABLE);
+    return generator.generatePropertyConversion(prop.type, sourceValue, ConversionDirection.TO_SENDABLE);
   }
 }

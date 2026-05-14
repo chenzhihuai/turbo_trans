@@ -14,7 +14,7 @@
  */
 
 import { Decorator } from 'ts-morph';
-import { ClassAnalysis, PropertyKind, TypeStructure } from '../Types';
+import { ClassAnalysis, NewPropertyKind, NewTypeStructure, PropertyKind, TypeStructure } from '../Types';
 import { DecoratorConstants } from '../constants';
 import { Logger } from '../logger/Logger';
 import { SendableMergeabilityRegistry } from './SendableMergeabilityRegistry';
@@ -96,7 +96,7 @@ export class SendableMergeChecker {
       }
 
       // 条件4: 检查属性类型是否为Sendable允许类型
-      if (!this.isSendableType(property.type, classAnalysis)) {
+      if (!property.type.isSendableType()) {
         // TODO: 完善debug日志
         invalidProperties.push(`${property.name} (类型: ${property.type.sourceText})`);
       }

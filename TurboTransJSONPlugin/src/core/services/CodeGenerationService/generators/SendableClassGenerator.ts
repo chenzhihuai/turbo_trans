@@ -19,17 +19,18 @@ import {
   Decorator,
   ParameterDeclaration,
   PropertyDeclaration,
-  SourceFile
+  SourceFile,
+  Structure
 } from 'ts-morph';
 import {
   ClassAnalysis,
   ClassDetails,
   Logger,
   PropertyAnalysis,
-  PropertyKind,
+  NewPropertyKind,
   TypeDependency,
   TypeKind,
-  TypeStructure
+  NewTypeStructure
 } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
@@ -37,6 +38,7 @@ import { TypeHandlerRegistry } from '../../../handlers';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 import * as ImportHelper from '../shared/ImportHelper';
+import { NewTypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
@@ -169,12 +171,13 @@ export class SendableClassGenerator {
     property: PropertyDeclaration,
     propertyAnalysis: PropertyAnalysis
   ): void {
+    const typeDeclaration = NewTypeHandlerRegistry.getInstance().generateTypeDeclaration(propertyAnalysis.type);
     const sendableType = this.convertToSendableType(propertyAnalysis.type);
-    Logger.debug(`Converted type ${propertyAnalysis.type.sourceText} to ${sendableType}`);
+    Logger.debug(`Converted type ${typeDeclaration} to ${sendableType}`);
 
-    if (sendableType !== propertyAnalysis.type.sourceText) {
+    if (sendableType !== typeDeclaration) {
       property.setType(sendableType);
-      Logger.debug(`属性 ${propertyAnalysis.name} 类型从 ${propertyAnalysis.type.sourceText} 转换为 ${sendableType}`);
+      Logger.debug(`属性 ${propertyAnalysis.name} 类型从 ${typeDeclaration} 转换为 ${sendableType}`);
     }
   }
 
@@ -248,16 +251,9 @@ export class SendableClassGenerator {
       result.properties.forEach((p) => {
         const isConstructorProp = result.constructorParams.find((cp) => cp.name === p.name);
         if (isConstructorProp) {
-          constructorProps.push({
-            ...p,
-            type: {
-              ...p.type,
-              isOptional: isConstructorProp.isOptional
-            }
-          });
+          constructorProps.push(p);
         }
       });
-
       const args = constructorProps
         .map((prop) => {
           return this.generatePropertyConversion(prop, 'this.');
@@ -272,16 +268,16 @@ export class SendableClassGenerator {
 
   private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
     const sourceValue = `${prefix}${prop.name}`;
-    if (prop.type.kind === PropertyKind.UNKNOWN) {
+    if (prop.type.kind === NewPropertyKind.UNKNOWN) {
       // UNKNOWN只接跳过
       return sourceValue;
     }
-    const registry = TypeHandlerRegistry.getInstance();
-    const handler = registry.getHandlerForKind(prop.type.kind);
+    const registry = NewTypeHandlerRegistry.getInstance();
+    const generator = registry.getGeneratorForKind(prop.type.kind);
 
     try {
       // TO_ORIGIN: Sendable对象 -> 普通对象
-      return handler.generatePropertyConversion(prop.type, sourceValue, ConversionDirection.TO_ORIGIN);
+      return generator.generatePropertyConversion(prop.type, sourceValue, ConversionDirection.TO_ORIGIN);
     } catch (error) {
       Logger.error(`生成属性转换代码失败: ${error}`);
       return sourceValue;
@@ -377,10 +373,11 @@ export class SendableClassGenerator {
       return;
     }
 
+    const typeDeclaration = NewTypeHandlerRegistry.getInstance().generateTypeDeclaration(propertyAnalysis.type);
     const sendableType = this.convertToSendableType(propertyAnalysis.type);
-    if (sendableType !== propertyAnalysis.type.sourceText) {
+    if (sendableType !== typeDeclaration) {
       parameter.setType(sendableType);
-      Logger.debug(`构造函数参数 ${paramName} 类型从 ${propertyAnalysis.type.sourceText} 转换为 ${sendableType}`);
+      Logger.debug(`构造函数参数 ${paramName} 类型从 ${typeDeclaration} 转换为 ${sendableType}`);
     }
   }
 
@@ -465,13 +462,11 @@ export class SendableClassGenerator {
     return convertedText;
   }
 
-  private convertToSendableType(structure: TypeStructure): string {
-    if (structure.kind === PropertyKind.UNKNOWN) {
+  private convertToSendableType(structure: NewTypeStructure): string {
+    if (structure.kind === NewPropertyKind.UNKNOWN) {
       // UNKNOWN只接跳过
       return structure.sourceText;
     }
-    const registry = TypeHandlerRegistry.getInstance();
-    const handler = registry.getHandlerForKind(structure.kind);
-    return handler.generateSendableTypeDeclaration(structure);
+    return NewTypeHandlerRegistry.getInstance().generateSendableTypeDeclaration(structure);
   }
 }
