@@ -246,7 +246,7 @@ export interface PropertyAnalysis {
   defaultValue?: string; // 默认值表达式字符串
   decorators?: PropertyDecorators; // 装饰器信息
   isMust: boolean; // 精确模式下反序列化时的必要性
-  type: TypeStructure; // 完整的类型分析结果（详细类型信息）
+  type: NewTypeStructure; // 完整的类型分析结果（详细类型信息）
   visibility: PropertyVisibility; // 属性可见性修饰符
 }
 
@@ -1229,7 +1229,7 @@ export interface InterfaceDetails {
 export interface TypeAliasDetails {
   kind: TypeKind.TYPE;
   aliasedType: string; // 别名指向的类型字符串（如 "User | Admin"）
-  resolvedType: TypeStructure; // 解析后的实际类型（递归分析结果）
+  resolvedType: NewTypeStructure; // 解析后的实际类型（递归分析结果）
 }
 
 // ============= 代码生成阶段 =============
@@ -1250,7 +1250,7 @@ export interface GenerationContext {
  */
 export interface PropertyGenerationInfo {
   analysis: PropertyAnalysis; // 引用分析结果（不重复存储）
-  serializer: SerializerMetadata; // 序列化器生成元数据
+  serializer: NewSerializerMetadata; // 序列化器生成元数据
 }
 
 /**

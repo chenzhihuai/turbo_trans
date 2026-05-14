@@ -133,7 +133,9 @@ export class CustomClassHandler extends BaseTypeHandler implements ITypeHandler 
     const typeAliasDetails = typeDependency.details as TypeAliasDetails;
 
     return {
-      ...typeAliasDetails.resolvedType,
+      kind: PropertyKind.UNKNOWN,
+      depth: 0,
+      args: [],
       sourceText: typeNode.getText(), // 保留类型别名名称用于生成代码
       dependencies: [typeDependency, ...typeAliasDetails.resolvedType.dependencies]
     };

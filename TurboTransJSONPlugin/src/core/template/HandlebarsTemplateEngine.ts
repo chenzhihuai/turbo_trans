@@ -24,7 +24,7 @@ import {
   PropertyAnalysis,
   PropertyDecorators,
   PropertyGenerationInfo,
-  PropertyKind
+  NewPropertyKind
 } from '..';
 import SerializationPathUtil from '../utils/SerializationPathUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
@@ -174,11 +174,11 @@ export class HandlebarsTemplateEngine {
     return ['string', 'number', 'boolean', 'bigint', 'undefined', 'null'].includes(kind);
   }
 
-  private isBuildInType(kind: PropertyKind): boolean {
+  private isBuildInType(kind: NewPropertyKind): boolean {
     return [
-      PropertyKind.Decimal, PropertyKind.Date, PropertyKind.STRING,
-      PropertyKind.NUMBER, PropertyKind.BOOLEAN, PropertyKind.BIGINT,
-      PropertyKind.NULL, PropertyKind.UNDEFINED
+      NewPropertyKind.Decimal, NewPropertyKind.Date, NewPropertyKind.STRING,
+      NewPropertyKind.NUMBER, NewPropertyKind.BOOLEAN, NewPropertyKind.BIGINT,
+      NewPropertyKind.NULL, NewPropertyKind.UNDEFINED
     ].includes(kind);
   }
 
@@ -270,7 +270,7 @@ export class HandlebarsTemplateEngine {
     }
 
     // 条件3: No union type property - 检查是否为联合类型
-    if (kind === PropertyKind.UNION) {
+    if (kind === NewPropertyKind.UNION) {
       return false;
     }
 
@@ -313,7 +313,7 @@ export class HandlebarsTemplateEngine {
     // 过滤出泛型类型的属性(用于生成静态方法的泛型序列化器参数)
     this.registerHelper('filterGenericProperties', (properties: PropertyGenerationInfo[]) => {
       return properties.filter(
-        p => p.analysis.type.kind === PropertyKind.GENERIC && !p.analysis.decorators?.isTransient);
+        p => p.analysis.type.kind === NewPropertyKind.GENERIC_PARAMETER && !p.analysis.decorators?.isTransient);
     });
   }
 

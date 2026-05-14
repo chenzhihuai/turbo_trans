@@ -33,14 +33,16 @@ import {
 import {
   ClassAnalysis,
   ClassDecorators,
-  ConstructorParam, GenericInfo,
+  ConstructorParam,
+  GenericInfo,
   InheritanceInfo,
   InterfaceAnalysis,
   PropertyAnalysis,
   PropertyDecorators,
-  PropertyKind,
-  PropertyVisibility, TypeKind,
-  TypeStructure
+  NewPropertyKind,
+  PropertyVisibility,
+  TypeKind,
+  NewTypeStructure
 } from '../Types';
 import { DecoratorConstants } from '../constants';
 import { TypeHandlerRegistry } from '../handlers';
@@ -50,6 +52,7 @@ import { GenericTypeSubstitutionUtil } from '../utils/GenericTypeSubstitutionUti
 import { TsMorphUtil } from '../utils/TsMorphUtil';
 import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 import { SerialDecoratorsAnalyzer, SerialDecoratorsAnalyzerFactory } from './decorators/SerialDecoratorsAnalyzer';
+import { NewTypeHandlerRegistry } from '../handlers/TypeHandlerRegistry';
 
 export class ClassAnalyzer {
   /**
@@ -82,7 +85,7 @@ export class ClassAnalyzer {
       this.analyzeOwnProperties(classDecl, constructorParams, generics.parameters, decoratorsAnalyzer);
 
     // 属性分类
-    const propertyClassification = this.classifyProperties(ownProperties, inheritance, generics.parameters);
+    const propertyClassification = this.classifyProperties(generics.parameters, ownProperties, inheritance);
 
     return {
       type: 'class',
@@ -347,7 +350,7 @@ export class ClassAnalyzer {
     const ownProperties = this.analyzeOwnProperties(interfaceDecl, [], generics.parameters, decoratorsAnalyzer);
 
     // 属性分类
-    const propertyClassification = this.classifyProperties(ownProperties, inheritance, generics.parameters);
+    const propertyClassification = this.classifyProperties(generics.parameters, ownProperties, inheritance);
 
     return {
       type: 'interface',
@@ -510,7 +513,7 @@ export class ClassAnalyzer {
     prop: PropertyDeclaration | PropertySignature,
     propertyAnalysis: PropertyAnalysis
   ): void {
-    if (propertyAnalysis.type.kind !== PropertyKind.UNKNOWN) {
+    if (propertyAnalysis.type.kind !== NewPropertyKind.UNKNOWN) {
       return;
     }
 
@@ -546,37 +549,65 @@ export class ClassAnalyzer {
 
   /**
    * 对属性进行分类，区分继承属性、重写属性和自有属性
+   * @param 类的泛型参数数组
    * @param ownProperties 自有属性数组
    * @param inheritance 继承信息
-   * @param currentClassGenericParams 当前类的泛型参数列表
    * @returns 分类后的属性对象
    */
   private static classifyProperties(
-    ownProperties: PropertyAnalysis[],
-    inheritance: InheritanceInfo,
-    currentClassGenericParams: string[] = []
+    classGenericParams: readonly string[],
+    ownProperties: readonly PropertyAnalysis[],
+    inheritance: InheritanceInfo
   ): {
     inheritedProperties: PropertyAnalysis[];
     overriddenProperties: PropertyAnalysis[];
     properties: PropertyAnalysis[];
   } {
-    // early return: 没有继承，所有属性都是自有属性
-    if (!inheritance.isInherited || !inheritance.baseClassAnalysis) {
-      return {
-        inheritedProperties: [],
-        overriddenProperties: [],
-        properties: [...ownProperties]
-      };
-    }
-
     // 递归收集所有祖先属性 - 传递泛型参数进行替换
-    const allAncestorProperties = this.collectAllAncestorProperties(
-      inheritance.baseClassAnalysis,
-      inheritance.genericTypeArguments || [],
-      currentClassGenericParams
+    const allAncestorProperties = this.collectAncestorProperties(
+      classGenericParams,
+      inheritance,
+      new Map(),
     );
 
     return this.buildPropertyClassification(ownProperties, allAncestorProperties);
+  }
+
+  /**
+   * 递归收集所有祖先类的属性，并进行泛型替换
+   * @param leafClassGenericParams 叶子节点类的泛型参数数组
+   * @param currentClassInheritance 当前处理的类的继承信息
+   * @param currentClassGenericParamMapping 当前处理的类的泛型参数映射表
+   * @returns 所有祖先属性数组
+   */
+  private static collectAncestorProperties(
+    leafClassGenericParams: readonly string[],
+    currentClassInheritance: InheritanceInfo,
+    currentClassGenericParamMapping: ReadonlyMap<string, NewTypeStructure>
+  ): PropertyAnalysis[] {
+    if (!currentClassInheritance.isInherited || !currentClassInheritance.baseClassAnalysis) {
+      return [];
+    }
+
+    // 1. 构建泛型替换映射
+    const parentClassAnalysis = currentClassInheritance.baseClassAnalysis;
+    const parentClassGenericParams = parentClassAnalysis.generics.parameters;
+    const parentClassTypeArguments = currentClassInheritance.genericTypeArguments ?? [];
+    const parentGenericParamMapping = GenericTypeSubstitutionUtil.buildParentClassGenericParamMapping(
+      leafClassGenericParams, parentClassGenericParams, parentClassTypeArguments, currentClassGenericParamMapping);
+
+    // 2. 对父类自有属性进行泛型替换
+    const parentProperties: PropertyAnalysis[] = [];
+    const substitutedProperties = parentClassAnalysis.ownProperties.map((property) => {
+      return GenericTypeSubstitutionUtil.substitutePropertyType(property, parentGenericParamMapping);
+    });
+    parentProperties.push(...substitutedProperties);
+
+    // 3. 递归处理更上层祖先
+    const ancestorPropertiesOfParent = this.collectAncestorProperties(
+      leafClassGenericParams, parentClassAnalysis.inheritance, parentGenericParamMapping);
+
+    return [...parentProperties, ...ancestorPropertiesOfParent];
   }
 
   /**
@@ -586,8 +617,8 @@ export class ClassAnalyzer {
    * @returns 分类后的属性对象
    */
   private static buildPropertyClassification(
-    ownProperties: PropertyAnalysis[],
-    allAncestorProperties: PropertyAnalysis[]
+    ownProperties: readonly PropertyAnalysis[],
+    allAncestorProperties: readonly PropertyAnalysis[]
   ): {
     inheritedProperties: PropertyAnalysis[];
     overriddenProperties: PropertyAnalysis[];
@@ -610,104 +641,6 @@ export class ClassAnalyzer {
     const properties = [...inheritedProperties, ...ownProperties];
 
     return { inheritedProperties, overriddenProperties, properties };
-  }
-
-  /**
-   * 递归收集所有祖先类的属性，并进行泛型替换
-   * @param classAnalysis 类分析结果
-   * @param childGenericArguments 子类泛型参数
-   * @param currentClassGenericParams 当前类的泛型参数列表
-   * @returns 所有祖先属性数组
-   */
-  private static collectAllAncestorProperties(
-    classAnalysis: ClassAnalysis | InterfaceAnalysis,
-    childGenericArguments: TypeNode[] = [],
-    currentClassGenericParams: string[] = []
-  ): PropertyAnalysis[] {
-    const allProperties: PropertyAnalysis[] = [];
-
-    // 1. 构建泛型替换映射
-    const parentGenericParams = classAnalysis.generics.parameters || [];
-    const genericMapping = GenericTypeSubstitutionUtil.buildGenericMapping(parentGenericParams, childGenericArguments);
-
-    // 2. 对父类自有属性进行泛型替换
-    const substitutedProperties = classAnalysis.ownProperties.map((property) => {
-      return GenericTypeSubstitutionUtil.substitutePropertyType(property, genericMapping, currentClassGenericParams);
-    });
-    allProperties.push(...substitutedProperties);
-
-    // 3. 递归处理更上层祖先
-    this.collectAncestorPropertiesRecursively(
-      classAnalysis, parentGenericParams, genericMapping, currentClassGenericParams, allProperties
-    );
-
-    return allProperties;
-  }
-
-  /**
-   * 递归收集更上层祖先的属性
-   * @param classAnalysis 当前类分析结果
-   * @param parentGenericParams 父类泛型参数
-   * @param genericMapping 泛型映射
-   * @param currentClassGenericParams 当前类泛型参数列表
-   * @param allProperties 属性收集数组
-   */
-  private static collectAncestorPropertiesRecursively(
-    classAnalysis: ClassAnalysis | InterfaceAnalysis,
-    parentGenericParams: string[],
-    genericMapping: Map<string, TypeNode>,
-    currentClassGenericParams: string[],
-    allProperties: PropertyAnalysis[]
-  ): void {
-    // early return: 没有继承关系
-    if (!classAnalysis.inheritance.isInherited || !classAnalysis.inheritance.baseClassAnalysis) {
-      return;
-    }
-
-    // 解析父类的泛型参数，将泛型引用替换为具体类型
-    const parentGenericTypeArgs = classAnalysis.inheritance.genericTypeArguments || [];
-    const resolvedParentGenericArgs = this.resolveGenericTypeArgs(
-      parentGenericTypeArgs, parentGenericParams, genericMapping
-    );
-
-    Logger.debug(
-      `[CollectAncestors] Resolved parent generic args: ${resolvedParentGenericArgs.map(a => a.getText()).join(', ')}`);
-
-    const ancestorProperties = this.collectAllAncestorProperties(
-      classAnalysis.inheritance.baseClassAnalysis,
-      resolvedParentGenericArgs,
-      currentClassGenericParams
-    );
-    allProperties.push(...ancestorProperties);
-  }
-
-  /**
-   * 解析泛型类型参数，将泛型引用替换为具体类型
-   * @param typeArgs 类型参数数组
-   * @param parentGenericParams 父类泛型参数
-   * @param genericMapping 泛型映射
-   * @returns 解析后的类型参数数组
-   */
-  private static resolveGenericTypeArgs(
-    typeArgs: TypeNode[],
-    parentGenericParams: string[],
-    genericMapping: Map<string, TypeNode>
-  ): TypeNode[] {
-    return typeArgs.map(typeArg => {
-      // 解析类型参数为 TypeStructure
-      const typeStructure = TypeHandlerRegistry.getInstance().parseType(typeArg, {
-        depth: 0,
-        genericParams: parentGenericParams
-      });
-
-      // 如果是泛型引用，进行替换
-      if (typeStructure.kind === PropertyKind.GENERIC && genericMapping.has(typeStructure.sourceText)) {
-        return genericMapping.get(typeStructure.sourceText)!;
-      }
-
-      // 否则保持原样
-      return typeArg;
-    });
   }
 
   /**
@@ -745,12 +678,19 @@ export class ClassAnalyzer {
   ): PropertyAnalysis {
     const name = prop.getName();
     const typeNode = this.getTypeNode(prop);
-    const type = TypeHandlerRegistry.getInstance().parseType(typeNode, { genericParams: genericParameters, depth: 0 });
-    type.isOptional = prop.hasQuestionToken();
+    const decorators = prop instanceof PropertyDeclaration ? decoratorsAnalyzer.analyzeProperty(prop) : undefined;
+    const type = NewTypeHandlerRegistry.getInstance().parseType(
+      typeNode,
+      {
+        withParam: decorators?.with,
+        genericParams: genericParameters,
+        propertyHasQuestionToken: prop.hasQuestionToken(),
+        isSerializableWithLenientMode: false
+      }
+    );
 
     const defaultValue = prop instanceof PropertyDeclaration ?
       this.analyzeDefaultValue(prop, constructorParams) : undefined;
-    const decorators = prop instanceof PropertyDeclaration ? decoratorsAnalyzer.analyzeProperty(prop) : undefined;
     const visibility = this.getPropertyVisibility(prop);
 
     const constructorParam = constructorParams.find((param) => param.name === name);
@@ -793,7 +733,7 @@ export class ClassAnalyzer {
 
   private static calculateIsMust(
     prop: PropertyDeclaration | PropertySignature,
-    type: TypeStructure,
+    type: NewTypeStructure,
     constructorParam: ConstructorParam | undefined,
     decorators: PropertyDecorators | undefined,
     defaultValue: string | undefined
@@ -935,7 +875,7 @@ export class ClassAnalyzer {
    * @returns 是否为可选属性
    */
   private static isOptional(node: PropertyDeclaration | PropertySignature, defaultValue: string | undefined,
-    type: TypeStructure): boolean {
+    type: NewTypeStructure): boolean {
     // 1. 语法上带 ?（prop?: T, param?: T）
     if (node.hasQuestionToken()) {
       return true;
@@ -946,21 +886,8 @@ export class ClassAnalyzer {
       return true;
     }
 
-    // 3. 类型是undefined或者是 T | undefined
-    if (type.kind === PropertyKind.UNDEFINED || type.kind === PropertyKind.OPTIONAL) {
-      return true;
-    }
-
-    // 4. 联合类型判断
-    if (
-      type.kind === PropertyKind.UNION &&
-      type.unionDetails &&
-      type.unionDetails.some((member) => member.kind === PropertyKind.UNDEFINED)
-    ) {
-      return true;
-    }
-
-    return false;
+    // 3. 联合类型成员中包含 undefined
+    return type.flattenUnionMembers().some((member) => member.kind === NewPropertyKind.UNDEFINED);
   }
 
   /**
