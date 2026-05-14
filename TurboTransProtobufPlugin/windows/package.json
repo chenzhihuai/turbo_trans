@@ -1,0 +1,34 @@
+{
+  "name": "@hadss/turbo-trans-protobuf-plugin-windows",
+  "version": "1.0.0-rc.0",
+  "description": "TurboTrans protobuf plugin (Windows)",
+  "main":"index.js",
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x32",
+    "x64"
+  ],
+  "scripts": {
+    "build:cmake": "cd .. && mkdirp build && cd build && mkdirp windows && cd windows && cmake -G Ninja -DCMAKE_TOOLCHAIN_FILE=../../CI/toolchain-win64.cmake ../../ && ninja",
+    "build:cmake_os": "cd .. && mkdirp build && cd build && cmake -G Ninja .. && ninja",
+    "build:copy": " mkdirp ./bin && cpy ../build/windows/bin/protoc.exe-33.1.0 ./bin --rename=\"protoc.exe\" && cpy ../build/windows/bin/protoc-gen-ArkTS.exe ./bin",
+    "build:build_plugin": "npm run build:cmake && npm run build:copy"
+  },
+  "author": "DTSE",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "files": [
+    "bin/",
+    "index.js"
+  ],
+  "devDependencies": {
+    "cpy-cli": "^6.0.0",
+    "mkdirp": "^3.0.1",
+    "typescript": "^5.9.2"
+  }
+}

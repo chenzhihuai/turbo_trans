@@ -1,0 +1,38 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto2";
+option java_package = "com.hadss.turboTransProtobuf";
+enum required_test_pb2_enum {
+  REQUIRED_TEST_PB2_UNKNOWN = 0;
+  REQUIRED_TEST_PB2_ACTIVE = 1;
+  REQUIRED_TEST_PB2_INACTIVE = 2;
+}
+
+message required_test_pb2_message {
+    required string content = 1;
+}
+
+message required_test_pb2 {
+  required string required_string_no_default = 1;
+  required string required_string_has_default = 2 [default = "default_string"];
+  required bytes required_bytes_no_default = 3;
+  required bytes required_bytes_has_default = 4 [default = "default_string"];
+  required required_test_pb2_enum required_enum_no_default = 5;
+  required required_test_pb2_enum required_enum_has_default = 6 [default = REQUIRED_TEST_PB2_ACTIVE];
+  required required_test_pb2_message required_message = 7;
+  required int64 required_int64_no_default = 8;
+  required int64 required_int64_has_default = 9 [default = 9223372036854775807];
+}

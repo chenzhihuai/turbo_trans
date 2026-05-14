@@ -1,0 +1,15 @@
+{
+  "name": "protobufsample",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "common": "file:../Common",
+    "long": "^5.2.1",
+    "@hadss/hmrouter": "^1.2.0-beta.1",
+    "@ohos/protobufjs": "^3.0.0",
+    "@hadss/turbo-trans-protobuf": "file:../../TurboTransProtobuf"
+  }
+}

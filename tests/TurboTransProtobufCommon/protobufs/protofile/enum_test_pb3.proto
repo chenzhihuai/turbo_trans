@@ -1,0 +1,35 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+option java_package = "com.hadss.turboTransProtobuf";
+enum enum_test_pb3_enum {
+  ENUM_TEST_PB3_UNKNOWN = 0;
+  ENUM_TEST_PB3_ACTIVE = 1;
+  ENUM_TEST_PB3_INACTIVE = 2;
+}
+
+message enum_test_pb3 {
+  enum_test_pb3_enum singular_integer_enum = 1;
+  optional enum_test_pb3_enum optional_integer_enum = 2;
+  repeated enum_test_pb3_enum repeated_integer_enum = 3;
+  enum inner_enum {
+    inner_enum_UNKNOWN = 0;
+    inner_enum_ACTIVE = 1;
+    inner_enum_INACTIVE = 2;
+    inner_enum_INACTIVE2 = 3;
+  }
+  inner_enum inner_enum_ = 4;
+}

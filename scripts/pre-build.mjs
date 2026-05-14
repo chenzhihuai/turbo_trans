@@ -17,12 +17,48 @@
 
 import { resolve, join, delimiter } from 'node:path';
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync, existsSync, readFileSync, renameSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, readFileSync, renameSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import os from 'os';
+import fs from 'fs/promises';
+import path from 'path';
+
+const protoFilesWithSendable=['all_types.proto','bigdata.proto',
+    'enum_test_pb2.proto','keywords_test_pb3.proto','map_test_pb3.proto',
+    'oneof_test_pb3.proto','optional_test_pb2.proto','optional_test_pb3.proto','person.proto','person2.proto',
+    'repeated_test_pb3.proto','required_test_pb2.proto','simple_test_pb2.proto','simple_test_pb3.proto',
+    'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto',
+    'namespace_test_pb1.proto','namespace_test_pb2.proto','namespace_test_pb3.proto',
+    'stackoverflow_test.proto','enum_import_test1.proto','enum_import_test2.proto',
+    'enum_new_import1.proto','enum_new_import2.proto','dir_outer/dir_inner/dir_test1.proto',
+    'dir_outer/dir_test2.proto','dir_test3.proto']
+const protoFilesWithoutKey=['addressbook.proto','all_types.proto','bigdata.proto','default_test_pb2.proto',
+    'enum_test_pb2.proto','enum_test_pb3.proto','map_test_pb3.proto','nested_test_pb3.proto',
+    'oneof_test_pb3.proto','optional_test_pb2.proto','optional_test_pb3.proto','person.proto','person2.proto',
+    'repeated_test_pb3.proto','required_test_pb2.proto','simple_test_pb2.proto','simple_test_pb3.proto',
+    'singular_test_pb3.proto','user.proto','user2.proto','order_data.proto',
+    'namespace_test_pb1.proto','namespace_test_pb2.proto','namespace_test_pb3.proto',
+    'stackoverflow_test.proto','enum_import_test1.proto','enum_import_test2.proto',
+    'enum_new_import1.proto','enum_new_import2.proto','dir_outer/dir_inner/dir_test1.proto',
+    'dir_outer/dir_test2.proto','dir_test3.proto']
 
 function execCommand(command, workdir) {
   console.log(`执行命令: ${command}, 工作目录: ${workdir}`);
   return execSync(command, { cwd: workdir, stdio: 'inherit' });
+}
+
+function getOS() {
+  const platform = os.platform();
+  switch (platform) {
+    case 'win32':
+      return 'windows';
+    case 'darwin':
+      return 'macos';
+    case 'linux':
+      return 'linux';
+    default:
+      return 'other';
+  }
 }
 
 function getNpm() {
@@ -78,6 +114,10 @@ function ensureDir(targetDir) {
   }
 }
 
+function npmInstallExec(pluginDir){
+  execCommand(`npm install --loglevel error`, pluginDir);
+}
+
 function buildPlugin(pluginDir) {
   console.log(`构建插件: ${pluginDir}`);
   if (!existsSync(join(pluginDir, 'package.json'))) {
@@ -85,15 +125,299 @@ function buildPlugin(pluginDir) {
     return;
   }
 
-  // 清理dist目录，避免ts文件删除后js文件残留
   const distDir = resolve(pluginDir, 'dist');
   if (existsSync(distDir)) {
     console.log(`清理 dist 目录: ${distDir}`);
     rmSync(distDir, { recursive: true, force: true });
   }
 
+  npmInstallExec(pluginDir);
   execCommand(`${getNpm()} install --loglevel error`, pluginDir);
   execCommand(`npx tsc && npm pack`, pluginDir);
+}
+
+function getProtobufSubModulePath(pluginPBDir){
+  const currentOS = getOS();
+  let platformDir = '';
+  if (currentOS === 'windows') {
+    platformDir = resolve(pluginPBDir, '../windows');
+  } else if (currentOS === 'macos') {
+    platformDir = arch === 'arm64'
+      ? resolve(pluginPBDir, '../mac-arm64')
+      : resolve(pluginPBDir, '../mac-x64');
+  } else if (currentOS === 'linux') {
+    platformDir = resolve(pluginPBDir, '../linux');
+  } else {
+    platformDir = '';
+    console.log('can not find sub module' , pluginPBDir);
+  }
+  return platformDir;
+}
+
+function getPluginName(){
+  const currentOS = getOS();
+  let res = '';
+  if (currentOS === 'windows') {
+    res = 'windows';
+  } else if (currentOS === 'macos') {
+    res = arch === 'arm64'
+      ? 'darwin-arm64'
+      : 'darwin-x64';
+  } else if (currentOS === 'linux') {
+    res = 'linux';
+  } else {
+    console.log('can not find sub module' , pluginPBDir);
+  }
+  return res;
+}
+
+function buildProtoc(rootDir) {
+  const currentOS = getOS();
+  const arch = process.arch;
+
+  let platformDir;
+  let buildDir = join(rootDir, '../build');;
+
+  if (currentOS === 'windows') {
+    platformDir = join(rootDir, '../windows');
+  } else if (currentOS === 'macos') {
+    platformDir = arch === 'arm64'
+      ? join(rootDir, '../mac-arm64')
+      : join(rootDir, '../mac-x64');
+  } else if (currentOS === 'linux') {
+    platformDir = join(rootDir, '../linux');
+  } else {
+    throw new Error(`不支持的平台: ${process.platform}`);
+  }
+
+  const pkgJson = join(platformDir, 'package.json');
+  if (!existsSync(pkgJson)) {
+    throw new Error(`平台子包不存在: ${platformDir}`);
+  }
+
+  console.log(`▶ 构建平台子包: ${platformDir}`);
+
+  mkdirSync(buildDir, { recursive: true });
+
+  npmInstallExec(platformDir);
+  execCommand(`npm run build:cmake_os`, platformDir);
+
+  const binDir = join(platformDir, 'bin');
+  if (existsSync(binDir)) {
+    console.log(`清理 bin 目录: ${binDir}`);
+    rmSync(binDir, { recursive: true, force: true });
+  }
+  mkdirSync(binDir, { recursive: true });
+
+  if (currentOS === 'windows') {
+    copyFileSync(join(buildDir, 'bin/protoc.exe'), join(binDir, 'protoc.exe'));
+    copyFileSync(join(buildDir, 'bin/protoc-gen-ArkTS.exe'), join(binDir, 'protoc-gen-ArkTS.exe'));
+  } else {
+    copyFileSync(join(buildDir, 'bin/protoc'), join(binDir, 'protoc'));
+    copyFileSync(join(buildDir, 'bin/protoc-gen-ArkTS'), join(binDir, 'protoc-gen-ArkTS'));
+  }
+
+  console.log('▶ 打包平台子包...');
+  execCommand(`npm pack`, platformDir);
+  console.log('✅ 平台子包构建完成');
+}
+
+function replacePackageNameSync(filePath , osTag) {
+  let content = readFileSync(filePath, 'utf8');
+  const regex = /(\s*"@hadss\/turbo-trans-protobuf-plugin-)os("\s*:\s*"file:[^"]+")/;
+  const newContent = content.replace(
+    /(\s*"@hadss\/turbo-trans-protobuf-plugin-)os("\s*:\s*"file:)([^"]*?)(hadss-turbo-trans-protobuf-plugin-)os(-\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?\.tgz")/g,
+    `$1${osTag}$2$3$4${osTag}$5`
+  );
+
+  writeFileSync(filePath, newContent, 'utf8');
+  console.log(`✅ 已将 plugin-os 行完整替换为 ${osTag} 版本（包括 key 和 filename）`);
+}
+
+function getGenerateProtobufCmd(projectDir,protoc,protocGenArkTS,namePattern,sendable,outPath,packageOption) {
+  const includeDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin', 'include');
+  const protobufSrc = resolve(projectDir, 'third_party', 'protobuf', 'src');
+  const protobufPath = resolve(projectDir, 'tests', 'TurboTransProtobufCommon', 'protobufs');
+  const protofileDir = resolve(protobufPath, 'protofile');
+  const outputDir = resolve(protobufPath, 'ArkTS', outPath);
+  ensureDir(outputDir);
+
+  const commonCmd = `${protoc} -I ${protobufSrc} -I ${protofileDir} --plugin protoc-gen-ArkTSPlugin=${protocGenArkTS} --ArkTSPlugin_out ${outputDir} --ArkTSPlugin_opt="namePattern=${namePattern},sendable=${sendable},packageOption=${packageOption}"`;
+
+  if (!sendable) {
+    return `${commonCmd} ${protofileDir}/*.proto`;
+  } else {
+    const targetProtoFiles = protoFilesWithSendable
+      .map(file => resolve(protofileDir, file))
+      .join(' ');
+
+    return `${commonCmd} ${targetProtoFiles}`;
+  }
+}
+
+function getGenerateProtobufCppCmd(projectDir,protoc) {
+  const protobufSrc = resolve(projectDir, 'third_party', 'protobuf', 'src');
+  const protobufPath = resolve(projectDir, 'tests', 'TurboTransProtobufCommon', 'protobufs');
+  const protofileDir = resolve(protobufPath, 'protofile');
+  const outputDir = resolve(protobufPath, 'cpp');
+  ensureDir(outputDir);
+
+  const commonCmd = `${protoc} -I ${protobufSrc} -I ${protofileDir} --cpp_out ${outputDir}`;
+  const targetProtoFiles = protoFilesWithoutKey
+      .map(file => resolve(protofileDir, file))
+      .join(' ');
+   return `${commonCmd} ${targetProtoFiles}`;
+}
+
+function getGenerateProtobufJavaCmd(projectDir,protoc) {
+  const protobufSrc = resolve(projectDir, 'third_party', 'protobuf', 'src');
+  const protobufPath = resolve(projectDir, 'tests', 'TurboTransProtobufCommon', 'protobufs');
+  const protofileDir = resolve(protobufPath, 'protofile');
+  const outputDir = resolve(protobufPath, 'java');
+  ensureDir(outputDir);
+
+  const commonCmd = `${protoc} -I ${protobufSrc} -I ${protofileDir} --java_out ${outputDir}`;
+  const targetProtoFiles = protoFilesWithoutKey
+      .map(file => resolve(protofileDir, file))
+      .join(' ');
+   return `${commonCmd} ${targetProtoFiles}`;
+}
+
+function toPosixPath(path){
+    return path.replace(/\\/g, '/');
+}
+
+async function generatepbjs(projectDir) {
+    const pluginPBPluginDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin');
+    const pbjsCliBinPath = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin', 'node_modules','protobufjs-cli','bin');
+    const js = resolve(pbjsCliBinPath, 'pbjs');
+    const ts = resolve(pbjsCliBinPath, 'pbts');
+    const protobufsPath = resolve(projectDir, 'tests', 'TurboTransProtobufCommon', 'protobufs');
+    const pbjsOut = resolve(protobufsPath,'pbjs');
+    ensureDir(pbjsOut);
+    const jsOut = resolve(pbjsOut,'pbjs.js');
+    const tsOut = resolve(pbjsOut,'pbjs.d.ts');
+    const protobufPath = resolve(protobufsPath, 'protofile','*.proto');
+    execCommand(`npm install --save-dev protobufjs-cli`, pluginPBPluginDir);
+    const pbjsCmd = toPosixPath(`node "${js}" -t static-module -w es6 -o "${jsOut}" "${protobufPath}"`);
+    const pbtsCmd = toPosixPath(`node "${ts}" "${jsOut}" -o "${tsOut}"`);
+    execCommand(pbjsCmd, pluginPBPluginDir);
+    execCommand(pbtsCmd, pluginPBPluginDir);
+    const targetJSReg = /^\s*import \* as \$protobuf from ["']protobufjs\/minimal["'];\s*/m;
+    const newJSImportContent = `import $protobuf from "@ohos/protobufjs";\nimport Long from 'long';\n$protobuf.util.Long=Long\n$protobuf.configure()\n`;
+    await replaceImportStatement(jsOut,targetJSReg,newJSImportContent);
+    const targetTSReg = /^\s*import \* as \$protobuf from ["']protobufjs["'];\s*/m;
+    const newTsImportContent = `import \$protobuf from "@ohos/protobufjs";\n`;
+    await replaceImportStatement(tsOut,targetTSReg,newTsImportContent);
+}
+
+function exeGenerateProtobufFile(projectDir , protoc , protocGenArkTS){
+      const defaultPatternAndNoSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
+          'DefaultPattern' , false , 'defaultPatternAndNoSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
+      execCommand(defaultPatternAndNoSendableCmd, projectDir);
+      const defaultPatternAndSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
+          'DefaultPattern' , true , 'defaultPatternAndSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
+      execCommand(defaultPatternAndSendableCmd, projectDir);
+      const camelCaseAndSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
+          'CamelCase' , true , 'camelCaseAndSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
+      execCommand(camelCaseAndSendableCmd, projectDir);
+      const camelCaseAndNoSendableCmd = getGenerateProtobufCmd(projectDir , protoc , protocGenArkTS,
+          'CamelCase' , false , 'camelCaseAndNoSendable', 'namespace_test_pb1.proto:outermost_layer;namespace_test_pb2.proto:test1.test2;namespace_test_pb3.proto:test3');
+      execCommand(camelCaseAndNoSendableCmd, projectDir);
+
+      const cppCmd = getGenerateProtobufCppCmd(projectDir , protoc);
+      execCommand(cppCmd, projectDir);
+
+      const javaCmd = getGenerateProtobufJavaCmd(projectDir , protoc);
+      execCommand(javaCmd, projectDir);
+
+      generatepbjs(projectDir);
+}
+
+function getPlatformBinDir(rootDir) {
+  const currentOS = getOS();
+  const arch = process.arch;
+
+  let platformDir;
+
+  if (currentOS === 'windows') {
+    platformDir = join(rootDir, 'windows');
+  } else if (currentOS === 'macos') {
+    platformDir = arch === 'arm64'
+      ? join(rootDir, 'mac-arm64')
+      : join(rootDir, 'mac-x64');
+  } else if (currentOS === 'linux') {
+    platformDir = join(rootDir, 'linux');
+  } else {
+    throw new Error(`不支持的平台: ${process.platform}`);
+  }
+
+  const binDir = join(platformDir, 'bin');
+  if (!existsSync(binDir)) {
+    throw new Error(`平台子包 bin 目录不存在: ${binDir}`);
+  }
+  return binDir;
+}
+
+function generateProtobufFile(projectDir) {
+  const rootDir = resolve(projectDir, 'TurboTransProtobufPlugin');
+
+  const binDir = getPlatformBinDir(rootDir);
+
+  const currentOS = getOS();
+  let protoc;
+  let protocGenArkTS;
+
+  if (currentOS === 'windows') {
+    protoc = join(binDir, 'protoc.exe');
+    protocGenArkTS = join(binDir, 'protoc-gen-ArkTS.exe');
+  } else {
+    protoc = join(binDir, 'protoc');
+    protocGenArkTS = join(binDir, 'protoc-gen-ArkTS');
+  }
+
+  exeGenerateProtobufFile(projectDir, protoc, protocGenArkTS);
+}
+
+async function replaceImportStatement(filePath, targetReg, newContent) {
+  try {
+    let content = await fs.readFile(filePath, 'utf8');
+    if (targetReg.test(content)) {
+      content = content.replace(targetReg, newContent);
+      await fs.writeFile(filePath, content, 'utf8');
+      console.log(`文件 ${filePath} 替换成功`);
+    } else {
+      console.log(`文件 ${filePath} 中未找到目标语句`);
+    }
+  } catch (err) {
+    console.error('操作失败：', err);
+  }
+}
+
+async function copyFolderRecursive(source, target) {
+  try {
+    await fs.access(source);
+
+    await fs.mkdir(target, { recursive: true });
+
+    const entries = await fs.readdir(source, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const sourcePath = path.join(source, entry.name);
+      const targetPath = path.join(target, entry.name);
+
+      if (entry.isDirectory()) {
+        await copyFolderRecursive(sourcePath, targetPath);
+      } else {
+        await fs.copyFile(sourcePath, targetPath);
+        console.log(`已复制文件：${sourcePath} -> ${targetPath}`);
+      }
+    }
+
+    console.log(`\n文件夹拷贝完成：${source} -> ${target}`);
+  } catch (err) {
+    console.error('拷贝失败：', err.message);
+  }
 }
 
 function moveArtifact(pluginDir) {
@@ -127,16 +451,12 @@ function signArtifacts() {
       const content = readFileSync(fullPath);
       const hash = createHash('sha256').update(content).digest('hex');
 
-      // 生成单独的 .sha256 文件
       writeFileSync(resolve(artifactsDir, `${file}.sha256`), `${hash}  ${file}\n`, { encoding: 'utf-8' });
-
-      // 添加到清单
       manifestLines.push(`${hash}  ${file}`);
       console.log(`✅ SHA256: ${file} (${hash.substring(0, 16)}...)`);
     }
   }
 
-  // 生成 SHA256SUMS 清单文件
   if (manifestLines.length > 0) {
     writeFileSync(resolve(artifactsDir, 'SHA256SUMS'), manifestLines.join('\n') + '\n', { encoding: 'utf-8' });
     console.log(`✅ 清单文件: SHA256SUMS`);
@@ -151,31 +471,40 @@ function main() {
 
   const hash = getConfigHash();
   if (checkLock(hash)) {
-    return; // 跳过构建
-  }
-
-  const pluginDir = resolve(projectDir, 'TurboTransJSONPlugin');
-  const outputDir = resolve('tpc', 'outputs', 'plugin');
-
-  if (!existsSync(pluginDir)) {
-    console.log(`⚠️ 插件目录不存在: ${pluginDir}`);
     return;
   }
+
+  // === JSON 插件 ===
+  const pluginDir = resolve(projectDir, 'TurboTransJSONPlugin');
+  // === Protobuf 插件 ===
+  const pluginPBDir = resolve(projectDir, 'TurboTransProtobufPlugin', 'PBPlugin');
+  const outputDir = resolve('tpc', 'outputs', 'plugin');
+  const hvigorPath = resolve(projectDir, 'hvigor', 'hvigor-config.json5');
 
   try {
     clearDir(outputDir);
     ensureDir(outputDir);
 
+    // 构建 JSON
     buildPlugin(pluginDir);
     moveArtifact(pluginDir);
-    signArtifacts();
 
+    // 构建 Protobuf
+    buildProtoc(pluginPBDir);
+    generateProtobufFile(projectDir);
+    buildPlugin(pluginPBDir);
+    moveArtifact(pluginPBDir);
+    moveArtifact(getProtobufSubModulePath(pluginPBDir));
+
+    replacePackageNameSync(hvigorPath, getPluginName());
+
+    signArtifacts();
     generateBuildLock(hash);
+
     console.log('🎉 构建完成！');
 
   } catch (error) {
     console.error('💥 构建失败:', error.message);
-    // 清理锁文件，允许重试
     if (existsSync(resolve('.plugin-build.lock'))) {
       rmSync(resolve('.plugin-build.lock'), { force: true });
     }

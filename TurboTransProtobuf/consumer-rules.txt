@@ -1,0 +1,5 @@
+-keep-property-name
+addFileDescriptor
+encode
+decode
+addFileOption

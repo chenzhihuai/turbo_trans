@@ -1,0 +1,80 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+option java_package = "com.hadss.turboTransProtobuf";
+package proto_perf_test;
+
+enum DataType {
+  DATA_UNKNOWN = 0;
+  DATA_USER = 1;
+  DATA_ORDER = 2;
+  DATA_PRODUCT = 3;
+}
+
+message NestedInfo {
+  int32 nested_int32 = 1;
+  int64 nested_int64 = 2;
+  uint32 nested_uint32 = 3;
+  uint64 nested_uint64 = 4;
+  sint32 nested_sint32 = 5;
+  sint64 nested_sint64 = 6;
+  fixed32 nested_fixed32 = 7;
+  fixed64 nested_fixed64 = 8;
+  sfixed32 nested_sfixed32 = 9;
+  sfixed64 nested_sfixed64 = 10;
+  float nested_float = 11;
+  double nested_double = 12;
+  bool nested_bool = 13;
+  string nested_string = 14;
+  bytes nested_bytes = 15;
+  DataType nested_enum = 16;
+
+  repeated int32 nested_repeated_int32 = 17;
+}
+
+message TopLevelMessage {
+  // 基础类型
+  int32 int32_val = 1;
+  int64 int64_val = 2;
+  uint32 uint32_val = 3;
+  uint64 uint64_val = 4;
+  sint32 sint32_val = 5;
+  sint64 sint64_val = 6;
+  fixed32 fixed32_val = 7;
+  fixed64 fixed64_val = 8;
+  sfixed32 sfixed32_val = 9;
+  sfixed64 sfixed64_val = 10;
+  float float_val = 11;
+  double double_val = 12;
+  bool bool_val = 13;
+  string string_val = 14;
+  bytes bytes_val = 15;
+  DataType enum_val = 16;
+
+  NestedInfo nested_info = 17;
+
+  repeated string repeated_string = 18;
+  repeated double repeated_double = 19;
+
+  repeated NestedInfo repeated_nested = 20;
+
+  map<int32, string> map_int_str = 21;
+  map<string, NestedInfo> map_str_nested = 22;
+}
+
+message DataSet {
+  repeated TopLevelMessage items = 1;
+}

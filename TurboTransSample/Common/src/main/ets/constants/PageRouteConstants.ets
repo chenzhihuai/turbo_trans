@@ -30,4 +30,12 @@ export class PageRouteConstants {
   public static readonly ITSENDABLE_PAGE: string = 'itSendablePage';
   public static readonly CROSS_MODULE_PAGE: string = 'crossModulePage';
   public static readonly SELF_REFERENCE_TYPE_PAGE: string = 'selfReferenceTypePage';
+  // ========== Protobuf基本类型路由 ==========
+  public static readonly PROTOBUF_BASIC_TYPE: string = 'protobufBasicType';
+  public static readonly PROTOBUF_COMPLEX_TYPE: string = 'protobufComplexType';
+  public static readonly PROTOBUF_SENDABLE: string = 'protobufSendable';
+  // ========== Protobuf高阶用法路由 ==========
+  public static readonly PROTOBUF_CPP: string = 'protobufCpp';
+  public static readonly PROTOBUF_JS: string = 'protobufJs';
+  public static readonly PROTOBUF_JAVA: string = 'protobufJava';
 }

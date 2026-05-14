@@ -1,0 +1,79 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+option java_package = "com.hadss.turboTransProtobuf";
+package hmprotobuf;
+
+import "user.proto";
+
+import "google/protobuf/any.proto";
+
+enum Status {
+  UNKNOWN = 0;
+  ACTIVE = 1;
+  INACTIVE = 2;
+}
+
+message other_person {
+    string content = 1;
+}
+
+message person {
+  int32 singular_int32_no_default = 1;
+  int64 singular_int64_no_default = 2;
+  sint32 singular_sint32_no_default = 3;
+  sint64 singular_sint64_no_default = 4;
+  uint32 singular_uint32_no_default = 5;
+  uint64 singular_uint64_no_default = 6;
+  fixed32 singular_fixed32_no_default = 7;
+  fixed64 singular_fixed64_no_default = 8;
+  sfixed32 singular_sfixed32_no_default = 9;
+  sfixed64 singular_sfixed64_no_default = 10;
+  float singular_float_no_default = 11;
+  double singular_double_no_default = 12;
+  bool singular_bool_no_default = 13;
+  string singular_string_no_default = 14;
+  bytes singular_bytes_no_default = 15;
+  Status singular_enum = 16;
+  pkg1.pkg2.user singular_message = 17;
+  map<string, int32> singular_map_no_default = 18;
+  google.protobuf.Any singular_any = 19;
+  oneof result {
+        string singular_oneof0_1 = 20;
+        int32 singular_oneof0_2 = 21;
+  }
+  oneof pagination {
+        int32 singular_oneof1_1 = 22;
+        int32 singular_oneof1_2 = 23;
+        int32 singular_oneof1_3 = 24;
+  }
+  /*message inner_person {
+   string content = 1;
+   message inner_inner_person {
+    string content = 1;
+   }
+   inner_inner_person inner_inner_person_ = 2;
+  }
+  inner_person inner_person_ = 25;*/
+  other_person other_person_ = 26;
+  optional string optional_string_no_default = 27;
+  //optional string optional_string_default = 27 [default = "default_string"];
+  optional Status optional_enum = 28;
+  optional pkg1.pkg2.user optional_message = 29;
+  repeated string repeated_string_no_default = 30;
+  repeated Status repeated_enum = 31;
+  repeated pkg1.pkg2.user repeated_message = 32;
+}

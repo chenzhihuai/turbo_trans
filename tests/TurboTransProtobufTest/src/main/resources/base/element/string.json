@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "ProtobufAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "ProtobufAbility_label",
+      "value": "label"
+    }
+  ]
+}

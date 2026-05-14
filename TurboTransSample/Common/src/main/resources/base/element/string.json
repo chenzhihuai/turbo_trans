@@ -131,6 +131,42 @@
     {
       "name": "cross_module_serialization",
       "value": "跨模块序列化"
+    },
+    {
+      "name": "protobuf_base",
+      "value": "protobuf功能演示"
+    },
+    {
+      "name": "protobuf_third",
+      "value": "protobuf其他语言交互"
+    },
+    {
+      "name": "protobuf_encode",
+      "value": "protobuf基本数据类型"
+    },
+    {
+      "name": "protobuf_decode",
+      "value": "protobuf复杂数据类型"
+    },
+    {
+      "name": "protobuf_sendable",
+      "value": "protobuf sendable基本类型"
+    },
+    {
+      "name": "protobuf_cpp",
+      "value": "protobuf cpp序列化交互"
+    },
+    {
+      "name": "protobuf_js",
+      "value": "protobuf js序列化交互"
+    },
+    {
+      "name": "protobuf_java",
+      "value": "protobuf java序列化交互"
+    },
+    {
+      "name": "protobuf_performance",
+      "value": "protobuf 性能对比"
     }
   ]
 }

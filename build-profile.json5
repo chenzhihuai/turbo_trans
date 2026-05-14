@@ -74,6 +74,42 @@
     {
       "name": "PerformanceTestSharedStuff",
       "srcPath": "./tests/PerformanceTestSharedStuff"
+    },
+    {
+      "name": "TurboTransProtobuf",
+      "srcPath": "./TurboTransProtobuf"
+    },
+    {
+      "name": "TurboTransProtobufTest",
+      "srcPath": "./tests/TurboTransProtobufTest"
+    },
+    {
+      "name": "ProtobufSample",
+      "srcPath": "./TurboTransSample/ProtobufSample",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TurboTransProtobufCommon",
+      "srcPath": "./tests/TurboTransProtobufCommon"
+    },
+    {
+      "name": "TurboTransProtobufMemoryTest",
+      "srcPath": "./tests/TurboTransProtobufMemoryTest",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
     }
   ]
 }
