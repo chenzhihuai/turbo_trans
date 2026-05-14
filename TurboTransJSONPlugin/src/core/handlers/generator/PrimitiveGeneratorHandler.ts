@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-import { PrimitiveTypeStructure, NewPropertyKind } from '../../Types';
+import { PrimitiveTypeStructure, PropertyKind } from '../../Types';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { ITypeGenerator } from '../ITypeHandler';
 
 abstract class BasePrimitiveTypeGenerator extends BaseTypeGenerator<PrimitiveTypeStructure> {
   public abstract readonly name: string;
-  public abstract readonly kind: NewPropertyKind;
+  public abstract readonly kind: PropertyKind;
 
   getBuiltInSerializerImports(structure: PrimitiveTypeStructure): string[] {
     return [this.getSerializerName(structure)];
@@ -94,32 +94,32 @@ abstract class BasePrimitiveTypeGenerator extends BaseTypeGenerator<PrimitiveTyp
 
 class UndefinedTypeGenerator extends BasePrimitiveTypeGenerator {
   public readonly name = 'UndefinedTypeGenerator';
-  public readonly kind = NewPropertyKind.UNDEFINED;
+  public readonly kind = PropertyKind.UNDEFINED;
 }
 
 class NullTypeGenerator extends BasePrimitiveTypeGenerator {
   public readonly name = 'NullTypeGenerator';
-  public readonly kind = NewPropertyKind.NULL;
+  public readonly kind = PropertyKind.NULL;
 }
 
 class BooleanTypeGenerator extends BasePrimitiveTypeGenerator {
   public readonly name = 'BooleanTypeGenerator';
-  public readonly kind = NewPropertyKind.BOOLEAN;
+  public readonly kind = PropertyKind.BOOLEAN;
 }
 
 class NumberTypeGenerator extends BasePrimitiveTypeGenerator {
   public readonly name = 'NumberTypeGenerator';
-  public readonly kind = NewPropertyKind.NUMBER;
+  public readonly kind = PropertyKind.NUMBER;
 }
 
 class StringTypeGenerator extends BasePrimitiveTypeGenerator {
   public readonly name = 'StringTypeGenerator';
-  public readonly kind = NewPropertyKind.STRING;
+  public readonly kind = PropertyKind.STRING;
 }
 
 class BigintTypeGenerator extends BasePrimitiveTypeGenerator {
   public readonly name = 'BigintTypeGenerator';
-  public readonly kind = NewPropertyKind.BIGINT;
+  public readonly kind = PropertyKind.BIGINT;
 }
 
 /**

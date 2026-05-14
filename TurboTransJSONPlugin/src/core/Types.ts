@@ -21,53 +21,10 @@ import { SendableMergeabilityRegistry } from './analyzers/SendableMergeabilityRe
 
 // ============= 基础枚举类型 =============
 
-export enum PropertyKind {
-  // ===== 基础类型（对应PrimitiveKind） =====
-  STRING = 'string', // StringSerializer.INSTANCE
-  NUMBER = 'number', // NumberSerializer.INSTANCE
-  BOOLEAN = 'boolean', // BooleanSerializer.INSTANCE
-  BIGINT = 'bigint', // BigintSerializer.INSTANCE
-
-  // ===== 特殊原始类型 =====
-  NULL = 'null', // NullSerializer.INSTANCE
-  UNDEFINED = 'undefined', // UndefinedSerializer.INSTANCE
-
-  // ===== 集合类型（泛型构造器） =====
-  ARRAY = 'array', // new ArraySerializer<T>(elementSerializer)
-  MAP = 'map', // new MapSerializer<K,V>(keySerializer, valueSerializer)
-  SET = 'set', // new SetSerializer<T>(elementSerializer)
-  RECORD = 'record', // new RecordSerializer<K,V>(keySerializer, valueSerializer)
-  COLLECTIONS_ARRAY = 'collections.Array', // new CollectionsArraySerializer<T>(elementSerializer)
-  COLLECTIONS_SET = 'collections.Set', // new CollectionsSetSerializer<T>(elementSerializer)
-  COLLECTIONS_MAP = 'collections.Map', // new CollectionsMapSerializer<K,V>(keySerializer, valueSerializer)
-
-  // ===== 复杂对象类型 =====
-  OBJECT = 'object', // ObjectSerializer.INSTANCE
-  GENERIC = 'generic', // Serializer<T>
-
-  // ===== 高级类型 =====
-  UNION = 'union', // new UnionTypeSerializer<string | number>([string, number])
-  OPTIONAL = 'optional', // new OptionalSerializer<T>(serializer) - for T | undefined
-  NULLABLE = 'nullable', // new NullableSerializer<T>(serializer) - for T | null
-  OPTIONAL_NULLABLE = 'optionalNullable', // new OptionalNullableSerializer<T>(serializer) - for T | null | undefined
-  ENUM = 'enum', // new EnumSerializer<number>('Habit', [['HAVE_FUN', 0], ['READING', 1], ['SPORT', 2]])
-  TUPLE = 'tuple', // new TupleSerializer<[string, number]>([string, number])
-  ARRAY_LIST = 'arrayList', // new ArrayListSerializer<T>(elementSerializer)
-  HASH_MAP = 'hashMap', // new HashMapSerializer<K,V>(keySerializer, valueSerializer)
-  HASH_SET = 'hashSet', // new HashSetSerializer<T>(elementSerializer)
-  LIST = 'list', // new ListSerializer<T>(elementSerializer)
-  Date = 'date', // new DateSerializer()
-  Decimal = 'decimal', // new DecimalSerializer()
-  INTERFACE = 'interface', // new AnySerializer<T>(interfaceDeclaration)
-
-  // ===== 未知类型（需要 @Transient） =====
-  UNKNOWN = 'unknown', // 暂不支持的类型（如 Date, Function, Symbol 等），必须标记 @Transient
-}
-
 /**
  * 属性类别
  */
-export enum NewPropertyKind {
+export enum PropertyKind {
   // ===== 基础类型（对应PrimitiveKind） =====
   STRING = 'string', // StringSerializer.INSTANCE
   NUMBER = 'number', // NumberSerializer.INSTANCE
@@ -246,7 +203,7 @@ export interface PropertyAnalysis {
   defaultValue?: string; // 默认值表达式字符串
   decorators?: PropertyDecorators; // 装饰器信息
   isMust: boolean; // 精确模式下反序列化时的必要性
-  type: NewTypeStructure; // 完整的类型分析结果（详细类型信息）
+  type: TypeStructure; // 完整的类型分析结果（详细类型信息）
   visibility: PropertyVisibility; // 属性可见性修饰符
 }
 
@@ -271,27 +228,9 @@ export interface PropertyDecorators {
 // ============= 第五层：类型结构详情 =============
 
 /**
- * 类型结构（从TypeAnalysisResult.structure跳转到这里）
- * 阅读路径：TypeStructure → 基础信息 → 子结构 → 特殊类型信息
- */
-export interface TypeStructure {
-  kind: PropertyKind; // 类型种类（STRING, ARRAY, MAP等）
-  depth: number; // 嵌套深度（用于复杂度控制）
-  sourceText: string; // 原始类型文本（如 "Array<Map<string, User>>"）
-  args: TypeStructure[]; // 泛型参数的类型
-  // 类型依赖和特殊信息
-  dependencies: TypeDependency[]; // 依赖信息列表（包含完整导入信息）
-  enumDetails?: EnumDetails; // 枚举类型详细信息（仅当kind=ENUM时）
-  classDetails?: ClassDetails; // 枚举类型详细信息（仅当kind=OBJECT时）
-  interfaceDetails?: InterfaceDetails; // （仅当kind=INTERFACE时）
-  unionDetails?: TypeStructure[]; // Union types 的成员类型
-  isOptional?: boolean; // 是否可选
-}
-
-/**
  * 类型结构
  */
-export type NewTypeStructure = PrimitiveTypeStructure |
+export type TypeStructure = PrimitiveTypeStructure |
   GenericContainerTypeStructure |
   ObjectTypeStructure |
   GenericParameterTypeStructure |
@@ -337,7 +276,7 @@ export abstract class BaseTypeStructure {
   /**
    * 获得泛型参数的类型结构数组
    */
-  abstract getTypeArgumentStructures(): NewTypeStructure[];
+  abstract getTypeArgumentStructures(): TypeStructure[];
 
   /**
    * 递归扁平化类型结构
@@ -345,7 +284,7 @@ export abstract class BaseTypeStructure {
    * 使用场景:
    * - 用于判断类型中是否包含某种类型的联合类型成员
    */
-  abstract flattenUnionMembers(): NewTypeStructure[];
+  abstract flattenUnionMembers(): TypeStructure[];
 
   /**
    * 判断是否使用了**当前类定义的泛型参数**
@@ -371,20 +310,20 @@ export abstract class BaseTypeStructure {
    * @returns 替换后的类型结构
    */
   abstract substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
-  ): NewTypeStructure;
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
+  ): TypeStructure;
 
   /**
    * 获得一份自身的深拷贝
    */
-  abstract deepCopy(): NewTypeStructure;
+  abstract deepCopy(): TypeStructure;
 }
 
 /**
  * 原始属性类别
  */
-export type PrimitivePropertyKind = NewPropertyKind.UNDEFINED | NewPropertyKind.NULL | NewPropertyKind.BOOLEAN |
-  NewPropertyKind.NUMBER | NewPropertyKind.STRING | NewPropertyKind.BIGINT;
+export type PrimitivePropertyKind = PropertyKind.UNDEFINED | PropertyKind.NULL | PropertyKind.BOOLEAN |
+  PropertyKind.NUMBER | PropertyKind.STRING | PropertyKind.BIGINT;
 
 /**
  * 原始类型结构
@@ -397,7 +336,7 @@ export class PrimitiveTypeStructure extends BaseTypeStructure {
     this.kind = kind;
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
@@ -405,7 +344,7 @@ export class PrimitiveTypeStructure extends BaseTypeStructure {
     return false;
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -414,7 +353,7 @@ export class PrimitiveTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): PrimitiveTypeStructure {
     return this;
   }
@@ -427,9 +366,9 @@ export class PrimitiveTypeStructure extends BaseTypeStructure {
 /**
  * 泛型容器属性类别
  */
-export type GenericContainerPropertyKind = NewPropertyKind.ARRAY | NewPropertyKind.MAP | NewPropertyKind.SET |
-  NewPropertyKind.RECORD | NewPropertyKind.COLLECTIONS_ARRAY | NewPropertyKind.COLLECTIONS_SET | NewPropertyKind.COLLECTIONS_MAP |
-  NewPropertyKind.ARRAY_LIST | NewPropertyKind.HASH_MAP | NewPropertyKind.HASH_SET | NewPropertyKind.LIST;
+export type GenericContainerPropertyKind = PropertyKind.ARRAY | PropertyKind.MAP | PropertyKind.SET |
+  PropertyKind.RECORD | PropertyKind.COLLECTIONS_ARRAY | PropertyKind.COLLECTIONS_SET | PropertyKind.COLLECTIONS_MAP |
+  PropertyKind.ARRAY_LIST | PropertyKind.HASH_MAP | PropertyKind.HASH_SET | PropertyKind.LIST;
 
 /**
  * 泛型容器类型结构
@@ -440,9 +379,9 @@ export class GenericContainerTypeStructure extends BaseTypeStructure {
    * Sendable允许的类型
    */
   private static readonly SENDABLE_KINDS: ReadonlySet<GenericContainerPropertyKind> = new Set([
-    NewPropertyKind.COLLECTIONS_ARRAY,
-    NewPropertyKind.COLLECTIONS_SET,
-    NewPropertyKind.COLLECTIONS_MAP,
+    PropertyKind.COLLECTIONS_ARRAY,
+    PropertyKind.COLLECTIONS_SET,
+    PropertyKind.COLLECTIONS_MAP,
   ]);
 
   public readonly kind: GenericContainerPropertyKind;
@@ -453,12 +392,12 @@ export class GenericContainerTypeStructure extends BaseTypeStructure {
   /**
    * 泛型参数的类型
    */
-  public readonly typeArguments: readonly NewTypeStructure[];
+  public readonly typeArguments: readonly TypeStructure[];
 
   constructor(
     kind: GenericContainerPropertyKind,
     directDependencies: readonly TypeDependency[],
-    typeArguments: readonly NewTypeStructure[],
+    typeArguments: readonly TypeStructure[],
     sourceText: string
   ) {
     super([...directDependencies, ...typeArguments.flatMap(it => it.dependencies)], sourceText);
@@ -467,11 +406,11 @@ export class GenericContainerTypeStructure extends BaseTypeStructure {
     this.typeArguments = [...typeArguments];
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [...this.typeArguments];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -489,7 +428,7 @@ export class GenericContainerTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): GenericContainerTypeStructure {
     const typeArgumentsAfter = this.typeArguments.map(it =>
       it.substituteGenericParameters(classGenericParamToActualTypeStructureMap));
@@ -515,7 +454,7 @@ export class GenericContainerTypeStructure extends BaseTypeStructure {
  * 对象类型结构
  */
 export class ObjectTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.OBJECT;
+  public readonly kind = PropertyKind.OBJECT;
   /**
    * 类型名称(类名/接口名), 不包含泛型参数部分
    */
@@ -532,13 +471,13 @@ export class ObjectTypeStructure extends BaseTypeStructure {
   /**
    * 泛型参数的类型数组
    */
-  public readonly typeArguments: readonly NewTypeStructure[];
+  public readonly typeArguments: readonly TypeStructure[];
 
   constructor(
     typeName: string,
     directDependencies: readonly TypeDependency[],
     typeDetails: ObjectTypeStructure['typeDetails'],
-    typeArguments: readonly NewTypeStructure[],
+    typeArguments: readonly TypeStructure[],
     sourceText: string
   ) {
     super([...directDependencies, ...typeArguments.flatMap(it => it.dependencies)], sourceText);
@@ -548,11 +487,11 @@ export class ObjectTypeStructure extends BaseTypeStructure {
     this.typeArguments = [...typeArguments];
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [...this.typeArguments];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -586,8 +525,8 @@ export class ObjectTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
-  ): NewTypeStructure {
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
+  ): TypeStructure {
     const typeArgumentsAfter = this.typeArguments.map(it =>
       it.substituteGenericParameters(classGenericParamToActualTypeStructureMap));
     return new ObjectTypeStructure(
@@ -626,7 +565,7 @@ export class GenericParameterTypeStructure extends BaseTypeStructure {
   /**
    * 类别
    */
-  public readonly kind = NewPropertyKind.GENERIC_PARAMETER;
+  public readonly kind = PropertyKind.GENERIC_PARAMETER;
   /**
    * 泛型参数名称, 如 'T'
    */
@@ -637,11 +576,11 @@ export class GenericParameterTypeStructure extends BaseTypeStructure {
     this.genericParameterName = genericParameterName;
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -654,8 +593,8 @@ export class GenericParameterTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
-  ): NewTypeStructure {
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
+  ): TypeStructure {
     const genericParameterName = this.genericParameterName;
     const mapping = classGenericParamToActualTypeStructureMap;
 
@@ -685,22 +624,22 @@ export class GenericParameterTypeStructure extends BaseTypeStructure {
  * 联合类型结构
  */
 export class UnionTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.UNION;
+  public readonly kind = PropertyKind.UNION;
   /**
    * 联合类型成员类型结构数组
    */
-  public readonly members: readonly NewTypeStructure[];
+  public readonly members: readonly TypeStructure[];
 
-  constructor(members: readonly NewTypeStructure[], sourceText: string) {
+  constructor(members: readonly TypeStructure[], sourceText: string) {
     super(members.flatMap(it => it.dependencies), sourceText);
     this.members = [...members];
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return this.members.flatMap(it => it.flattenUnionMembers());
   }
 
@@ -714,8 +653,8 @@ export class UnionTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
-  ): NewTypeStructure {
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
+  ): TypeStructure {
     return new UnionTypeStructure(
       this.members.map(it => it.substituteGenericParameters(classGenericParamToActualTypeStructureMap)),
       this.sourceText // 替换前后无变化
@@ -731,7 +670,7 @@ export class UnionTypeStructure extends BaseTypeStructure {
  * 枚举类型结构
  */
 export class EnumTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.ENUM;
+  public readonly kind = PropertyKind.ENUM;
   /**
    * 枚举类型名称
    */
@@ -752,11 +691,11 @@ export class EnumTypeStructure extends BaseTypeStructure {
     this.enumDetails = enumDetails;
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -769,7 +708,7 @@ export class EnumTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): EnumTypeStructure {
     return this;
   }
@@ -788,23 +727,23 @@ export class EnumTypeStructure extends BaseTypeStructure {
  * 元祖类型结构
  */
 export class TupleTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.TUPLE;
+  public readonly kind = PropertyKind.TUPLE;
   /**
    * 元祖的各元素类型结构数组
    */
-  public readonly elements: readonly NewTypeStructure[];
+  public readonly elements: readonly TypeStructure[];
 
-  constructor(elements: readonly NewTypeStructure[], sourceText: string) {
+  constructor(elements: readonly TypeStructure[], sourceText: string) {
     super(elements.flatMap(it => it.dependencies), sourceText);
     this.elements = [...elements];
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     // 元祖的元素类型, 就相当于是泛型参数
     return [...this.elements];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -817,7 +756,7 @@ export class TupleTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): TupleTypeStructure {
     return new TupleTypeStructure(
       this.elements.map(it => it.substituteGenericParameters(classGenericParamToActualTypeStructureMap)),
@@ -834,13 +773,13 @@ export class TupleTypeStructure extends BaseTypeStructure {
  * 日期类型结构
  */
 export class DateTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.Date;
+  public readonly kind = PropertyKind.Date;
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -853,7 +792,7 @@ export class DateTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): DateTypeStructure {
     return this;
   }
@@ -870,13 +809,13 @@ export class DateTypeStructure extends BaseTypeStructure {
  * Decimal 类型结构
  */
 export class DecimalTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.Decimal;
+  public readonly kind = PropertyKind.Decimal;
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -889,7 +828,7 @@ export class DecimalTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): DecimalTypeStructure {
     return this;
   }
@@ -906,7 +845,7 @@ export class DecimalTypeStructure extends BaseTypeStructure {
  * 自定义序列化器入口类型结构
  */
 export class CustomSerializerEntryStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.CUSTOM_SERIALIZER_ENTRY;
+  public readonly kind = PropertyKind.CUSTOM_SERIALIZER_ENTRY;
   /**
    * `@Serializable.with` 的参数值
    */
@@ -914,11 +853,11 @@ export class CustomSerializerEntryStructure extends BaseTypeStructure {
   /**
    * 剔除 `@Serializable.with` 选项后的原始类型
    */
-  public readonly typeStructureWithoutWithParam: NewTypeStructure;
+  public readonly typeStructureWithoutWithParam: TypeStructure;
 
   constructor(
     withParam: string,
-    typeStructureWithoutWithParam: NewTypeStructure,
+    typeStructureWithoutWithParam: TypeStructure,
     sourceText: string
   ) {
     super(typeStructureWithoutWithParam.dependencies, sourceText);
@@ -926,11 +865,11 @@ export class CustomSerializerEntryStructure extends BaseTypeStructure {
     this.typeStructureWithoutWithParam = typeStructureWithoutWithParam;
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return this.typeStructureWithoutWithParam.getTypeArgumentStructures();
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return this.typeStructureWithoutWithParam.flattenUnionMembers();
   }
 
@@ -943,7 +882,7 @@ export class CustomSerializerEntryStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): CustomSerializerEntryStructure {
     return new CustomSerializerEntryStructure(
       this.withParam,
@@ -965,7 +904,7 @@ export class CustomSerializerEntryStructure extends BaseTypeStructure {
  * 类型别名类型结构
  */
 export class TypeAliasStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.TYPE_ALIAS;
+  public readonly kind = PropertyKind.TYPE_ALIAS;
   /**
    * 类型别名
    */
@@ -977,12 +916,12 @@ export class TypeAliasStructure extends BaseTypeStructure {
   /**
    * 源类型结构
    */
-  public readonly sourceTypeStructure: NewTypeStructure;
+  public readonly sourceTypeStructure: TypeStructure;
 
   constructor(
     typeAlias: string,
     directDependencies: readonly TypeDependency[],
-    sourceTypeStructure: NewTypeStructure,
+    sourceTypeStructure: TypeStructure,
     sourceText: string
   ) {
     super([...directDependencies, ...sourceTypeStructure.dependencies], sourceText);
@@ -991,11 +930,11 @@ export class TypeAliasStructure extends BaseTypeStructure {
     this.sourceTypeStructure = sourceTypeStructure;
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return this.sourceTypeStructure.getTypeArgumentStructures();
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return this.sourceTypeStructure.flattenUnionMembers();
   }
 
@@ -1008,7 +947,7 @@ export class TypeAliasStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): TypeAliasStructure {
     return new TypeAliasStructure(
       this.typeAlias,
@@ -1032,7 +971,7 @@ export class TypeAliasStructure extends BaseTypeStructure {
  * `@Serializable.with` 选项的宽容回降类型结构
  */
 export class SerializableWithLenientFallbackTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.SERIALIZABLE_WITH_LENIENT_FALLBACK;
+  public readonly kind = PropertyKind.SERIALIZABLE_WITH_LENIENT_FALLBACK;
    /**
    * 是否为方法类型(如 `() => void`, 不包含 `Function`)
    */
@@ -1047,11 +986,11 @@ export class SerializableWithLenientFallbackTypeStructure extends BaseTypeStruct
     this.isFunctionType = isFunctionType;
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -1064,7 +1003,7 @@ export class SerializableWithLenientFallbackTypeStructure extends BaseTypeStruct
   }
 
   substituteGenericParameters(
-    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): SerializableWithLenientFallbackTypeStructure {
     return this;
   }
@@ -1082,7 +1021,7 @@ export class SerializableWithLenientFallbackTypeStructure extends BaseTypeStruct
  * 未知类型结构
  */
 export class UnknownTypeStructure extends BaseTypeStructure {
-  public readonly kind = NewPropertyKind.UNKNOWN;
+  public readonly kind = PropertyKind.UNKNOWN;
   public readonly error: CustomError | undefined;
 
   constructor(
@@ -1094,11 +1033,11 @@ export class UnknownTypeStructure extends BaseTypeStructure {
     this.error = error;
   }
 
-  getTypeArgumentStructures(): NewTypeStructure[] {
+  getTypeArgumentStructures(): TypeStructure[] {
     return [];
   }
 
-  flattenUnionMembers(): NewTypeStructure[] {
+  flattenUnionMembers(): TypeStructure[] {
     return [this];
   }
 
@@ -1111,7 +1050,7 @@ export class UnknownTypeStructure extends BaseTypeStructure {
   }
 
   substituteGenericParameters(
-    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, NewTypeStructure>
+    _classGenericParamToActualTypeStructureMap: ReadonlyMap<string, TypeStructure>
   ): UnknownTypeStructure {
     return this;
   }
@@ -1229,7 +1168,7 @@ export interface InterfaceDetails {
 export interface TypeAliasDetails {
   kind: TypeKind.TYPE;
   aliasedType: string; // 别名指向的类型字符串（如 "User | Admin"）
-  resolvedType: NewTypeStructure; // 解析后的实际类型（递归分析结果）
+  resolvedType: TypeStructure; // 解析后的实际类型（递归分析结果）
 }
 
 // ============= 代码生成阶段 =============
@@ -1250,26 +1189,13 @@ export interface GenerationContext {
  */
 export interface PropertyGenerationInfo {
   analysis: PropertyAnalysis; // 引用分析结果（不重复存储）
-  serializer: NewSerializerMetadata; // 序列化器生成元数据
+  serializer: SerializerMetadata; // 序列化器生成元数据
 }
 
 /**
  * 序列化器元数据（从PropertyGenerationInfo.serializer跳转到这里）
  */
 export interface SerializerMetadata {
-  name: string; // 序列化器名称（如 "ArraySerializer"）
-  typeDeclaration: string; // 类型声明（如 "ArraySerializer<User>"）
-  instantiationTemplate: string; // 实例化模板（如 "new ArraySerializer<User>(UserSerializer.INSTANCE)"）
-  encodeMethod: string; // 编码方法名（如 "encodeSerializableElement"）
-  decodeMethod: string; // 解码方法名（如 "decodeSerializableElement"）
-  decoderType: string; // 解码器类型（如 "string | undefined"）
-  needsTypeAssertion?: boolean; // 是否需要类型断言（字符串枚举等情况）
-}
-
-/**
- * 序列化器元数据（从PropertyGenerationInfo.serializer跳转到这里）
- */
-export interface NewSerializerMetadata {
   builtInSerializerImports: string[]; // 需要导入的内置序列化器名称(如 ['ArraySerializer', 'DateSerializer'])
   typeDeclaration: string; // 序列化器类型声明（如 'Serializer<Array<User>>'）
   instantiationTemplate: string; // 实例化模板（如 "new ArraySerializer<User>(UserSerializer.INSTANCE)"）

@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-import { NewPropertyKind, TupleTypeStructure } from '../../Types';
+import { PropertyKind, TupleTypeStructure } from '../../Types';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 import * as GeneratorUtil from './GeneratorUtil';
 
 /**
@@ -25,7 +25,7 @@ import * as GeneratorUtil from './GeneratorUtil';
 class TupleTypeGenerator extends BaseTypeGenerator<TupleTypeStructure> {
 
   public readonly name = 'TupleHandler';
-  public readonly kind = NewPropertyKind.TUPLE;
+  public readonly kind = PropertyKind.TUPLE;
 
   getBuiltInSerializerImports(structure: TupleTypeStructure): string[] {
     return [
@@ -46,7 +46,7 @@ class TupleTypeGenerator extends BaseTypeGenerator<TupleTypeStructure> {
   generateInstantiation(structure: TupleTypeStructure): string {
     const serializerName = this.getSerializerName();
     const elementSerializers = structure.elements.map(element => {
-      return NewTypeHandlerRegistry.getInstance().generateInstantiation(element);
+      return TypeHandlerRegistry.getInstance().generateInstantiation(element);
     });
     return `new ${serializerName}([${elementSerializers.join(', ')}])`;
   }
@@ -73,7 +73,7 @@ class TupleTypeGenerator extends BaseTypeGenerator<TupleTypeStructure> {
   }
 
   generateSendableTypeDeclaration(structure: TupleTypeStructure): string {
-    const registry = NewTypeHandlerRegistry.getInstance();
+    const registry = TypeHandlerRegistry.getInstance();
     const elementSendableTypeDeclarations = structure.elements.map(element => {
       return registry.generateSendableTypeDeclaration(element);
     });

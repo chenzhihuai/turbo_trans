@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { EnumTypeStructure, NewPropertyKind } from '../../Types';
+import { EnumTypeStructure, PropertyKind } from '../../Types';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { ITypeGenerator } from '../ITypeHandler';
 
@@ -22,7 +22,7 @@ import { ITypeGenerator } from '../ITypeHandler';
  */
 export class EnumTypeGenerator extends BaseTypeGenerator<EnumTypeStructure> {
   public readonly name = 'EnumTypeGenerator';
-  public readonly kind = NewPropertyKind.ENUM;
+  public readonly kind = PropertyKind.ENUM;
 
   getBuiltInSerializerImports(_structure: EnumTypeStructure): string[] {
     return ['EnumSerializer'];

@@ -15,7 +15,7 @@
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
 import { GenericParameterTypeStructure } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 
 /**
  * 泛型参数解析器
@@ -24,7 +24,7 @@ import { ITypeParser, NewTypeContext } from '../ITypeHandler';
 class GenericParameterParser implements ITypeParser {
   public readonly name = 'GenericParameterParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): GenericParameterTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): GenericParameterTypeStructure | undefined {
     // 必须是TypeReference且不能有泛型参数
     if (!typeNode.isKind(SyntaxKind.TypeReference)) {
       return undefined;

@@ -99,6 +99,8 @@ export { SetSerializer } from './src/main/ets/implementation/serializer/SetSeria
 
 export { MapSerializer } from './src/main/ets/implementation/serializer/MapSerializer';
 
+export { RecordSerializer } from './src/main/ets/implementation/serializer/RecordSerializer';
+
 export { CollectionsArraySerializer
 } from './src/main/ets/implementation/serializer/arkts/collections/CollectionsArraySerializer';
 

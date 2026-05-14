@@ -14,7 +14,7 @@
  */
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 import {
   ClassDetails,
   InterfaceDetails,
@@ -23,12 +23,12 @@ import {
   TypeAliasStructure,
   TypeDependency,
   TypeKind,
-  NewTypeStructure,
+  TypeStructure,
   UnknownTypeStructure
 } from '../../Types';
 import { CustomTypeAnalyzer } from '../../analyzers/CustomTypeAnalyzer';
 import { Logger } from '../../logger/Logger';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 
 /**
  * 自定义类类型解析器
@@ -36,7 +36,7 @@ import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
 class CustomClassTypeParser implements ITypeParser {
   public readonly name = 'CustomClassTypeParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): NewTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): TypeStructure | undefined {
     if (!typeNode.isKind(SyntaxKind.TypeReference)) {
       return undefined;
     }
@@ -73,8 +73,8 @@ class CustomClassTypeParser implements ITypeParser {
     }
   }
 
-  private parseTypeArgs(typeArgNodes: readonly TypeNode[], context: NewTypeContext): NewTypeStructure[] {
-    const registry = NewTypeHandlerRegistry.getInstance();
+  private parseTypeArgs(typeArgNodes: readonly TypeNode[], context: TypeContext): TypeStructure[] {
+    const registry = TypeHandlerRegistry.getInstance();
     const typeArgStructures = typeArgNodes.map(typeArgNode => registry.parseType(typeArgNode, context));
     return typeArgStructures;
   }
@@ -84,7 +84,7 @@ class CustomClassTypeParser implements ITypeParser {
     return new TypeAliasStructure(
       typeNode.getText(), // 保留类型别名名称用于生成代码
       [typeDependency],
-      new UnknownTypeStructure([], ''),
+      typeAliasDetails.resolvedType,
       typeNode.getText()
     );
   }

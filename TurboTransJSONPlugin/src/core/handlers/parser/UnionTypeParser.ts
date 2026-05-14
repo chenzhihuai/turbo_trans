@@ -14,9 +14,9 @@
  */
 
 import { SyntaxKind, TypeNode, UnionTypeNode } from 'ts-morph';
-import { NewTypeStructure, UnionTypeStructure } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeStructure, UnionTypeStructure } from '../../Types';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 
 /**
  * 联合类型解析器
@@ -24,7 +24,7 @@ import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
 class UnionTypeParser implements ITypeParser {
   public readonly name = 'UnionTypeParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): NewTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): TypeStructure | undefined {
     if (!typeNode.isKind(SyntaxKind.UnionType)) {
       return undefined;
     }
@@ -32,9 +32,9 @@ class UnionTypeParser implements ITypeParser {
     return new UnionTypeStructure(memberStructures, typeNode.getText());
   }
 
-  private parseMembers(typeNode: UnionTypeNode, context: NewTypeContext): NewTypeStructure[] {
+  private parseMembers(typeNode: UnionTypeNode, context: TypeContext): TypeStructure[] {
     const memberTypeNodes = typeNode.getTypeNodes();
-    const registry = NewTypeHandlerRegistry.getInstance();
+    const registry = TypeHandlerRegistry.getInstance();
     return memberTypeNodes.map(memberTypeNode => registry.parseType(memberTypeNode, context));
   }
 }

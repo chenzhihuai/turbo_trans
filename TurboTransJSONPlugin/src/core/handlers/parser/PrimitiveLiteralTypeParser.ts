@@ -14,8 +14,8 @@
  */
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
-import { NewTypeStructure, UnknownTypeStructure } from '../../Types';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
+import { TypeStructure, UnknownTypeStructure } from '../../Types';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
 
 /**
@@ -24,7 +24,7 @@ import { CustomError, ErrorCodes } from '../../utils/CustomError';
 class PrimitiveLiteralTypeParser implements ITypeParser {
   public readonly name = 'PrimitiveLiteralTypeParser';
 
-  parse(typeNode: TypeNode, _context: NewTypeContext): NewTypeStructure | undefined {
+  parse(typeNode: TypeNode, _context: TypeContext): TypeStructure | undefined {
     // 除了 `undefined` 和 `null`，其他字面量类型都不支持
     if (!typeNode.isKind(SyntaxKind.LiteralType)) {
       return undefined;

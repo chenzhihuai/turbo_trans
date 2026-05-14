@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { DecimalTypeStructure, NewPropertyKind } from '../../Types';
+import { DecimalTypeStructure, PropertyKind } from '../../Types';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 
@@ -22,7 +22,7 @@ import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
  */
 class DecimalTypeGenerator extends BaseTypeGenerator<DecimalTypeStructure> {
   public readonly name = 'DecimalTypeGenerator';
-  public readonly kind = NewPropertyKind.Decimal;
+  public readonly kind = PropertyKind.Decimal;
 
   getBuiltInSerializerImports(_structure: DecimalTypeStructure): string[] {
     return ['DecimalSerializer'];

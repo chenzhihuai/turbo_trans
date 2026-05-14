@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-import { GenericParameterTypeStructure, NewPropertyKind } from '../../Types';
+import { GenericParameterTypeStructure, PropertyKind } from '../../Types';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 
 export class GenericParameterGenerator extends BaseTypeGenerator<GenericParameterTypeStructure> {
 
   public readonly name = 'GenericHandler';
-  public readonly kind = NewPropertyKind.GENERIC_PARAMETER;
+  public readonly kind = PropertyKind.GENERIC_PARAMETER;
 
   getBuiltInSerializerImports(_structure: GenericParameterTypeStructure): string[] {
     return [];

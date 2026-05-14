@@ -39,20 +39,19 @@ import {
   InterfaceAnalysis,
   PropertyAnalysis,
   PropertyDecorators,
-  NewPropertyKind,
+  PropertyKind,
   PropertyVisibility,
   TypeKind,
-  NewTypeStructure
+  TypeStructure
 } from '../Types';
 import { DecoratorConstants } from '../constants';
-import { TypeHandlerRegistry } from '../handlers';
 import { Logger } from '../logger/Logger';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 import { GenericTypeSubstitutionUtil } from '../utils/GenericTypeSubstitutionUtil';
 import { TsMorphUtil } from '../utils/TsMorphUtil';
 import { CustomTypeAnalyzer } from './CustomTypeAnalyzer';
 import { SerialDecoratorsAnalyzer, SerialDecoratorsAnalyzerFactory } from './decorators/SerialDecoratorsAnalyzer';
-import { NewTypeHandlerRegistry } from '../handlers/TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../handlers/TypeHandlerRegistry';
 
 export class ClassAnalyzer {
   /**
@@ -513,7 +512,7 @@ export class ClassAnalyzer {
     prop: PropertyDeclaration | PropertySignature,
     propertyAnalysis: PropertyAnalysis
   ): void {
-    if (propertyAnalysis.type.kind !== NewPropertyKind.UNKNOWN) {
+    if (propertyAnalysis.type.kind !== PropertyKind.UNKNOWN) {
       return;
     }
 
@@ -583,7 +582,7 @@ export class ClassAnalyzer {
   private static collectAncestorProperties(
     leafClassGenericParams: readonly string[],
     currentClassInheritance: InheritanceInfo,
-    currentClassGenericParamMapping: ReadonlyMap<string, NewTypeStructure>
+    currentClassGenericParamMapping: ReadonlyMap<string, TypeStructure>
   ): PropertyAnalysis[] {
     if (!currentClassInheritance.isInherited || !currentClassInheritance.baseClassAnalysis) {
       return [];
@@ -679,7 +678,7 @@ export class ClassAnalyzer {
     const name = prop.getName();
     const typeNode = this.getTypeNode(prop);
     const decorators = prop instanceof PropertyDeclaration ? decoratorsAnalyzer.analyzeProperty(prop) : undefined;
-    const type = NewTypeHandlerRegistry.getInstance().parseType(
+    const type = TypeHandlerRegistry.getInstance().parseType(
       typeNode,
       {
         withParam: decorators?.with,
@@ -733,7 +732,7 @@ export class ClassAnalyzer {
 
   private static calculateIsMust(
     prop: PropertyDeclaration | PropertySignature,
-    type: NewTypeStructure,
+    type: TypeStructure,
     constructorParam: ConstructorParam | undefined,
     decorators: PropertyDecorators | undefined,
     defaultValue: string | undefined
@@ -875,7 +874,7 @@ export class ClassAnalyzer {
    * @returns 是否为可选属性
    */
   private static isOptional(node: PropertyDeclaration | PropertySignature, defaultValue: string | undefined,
-    type: NewTypeStructure): boolean {
+    type: TypeStructure): boolean {
     // 1. 语法上带 ?（prop?: T, param?: T）
     if (node.hasQuestionToken()) {
       return true;
@@ -887,7 +886,7 @@ export class ClassAnalyzer {
     }
 
     // 3. 联合类型成员中包含 undefined
-    return type.flattenUnionMembers().some((member) => member.kind === NewPropertyKind.UNDEFINED);
+    return type.flattenUnionMembers().some((member) => member.kind === PropertyKind.UNDEFINED);
   }
 
   /**

@@ -23,9 +23,7 @@ import {
   PropertyDecorators,
   TypeAliasDetails,
   TypeDependency,
-  TypeDetails,
-  TypeStructure
-} from '..';
+  TypeDetails} from '..';
 
 export class DeepCopyUtil {
   public static copyPropertyAnalysis(original: PropertyAnalysis): PropertyAnalysis {
@@ -52,41 +50,7 @@ export class DeepCopyUtil {
     };
   }
 
-  static copyTypeStructure(original: TypeStructure): TypeStructure {
-    const copy: TypeStructure = {
-      kind: original.kind,
-      depth: original.depth,
-      sourceText: original.sourceText,
-      args: [], // 初始化为空数组，后面会根据原始值拷贝
-      dependencies: this.copyTypeDependencies(original.dependencies)
-    };
-
-    // 深拷贝枚举详细信息
-    if (original.enumDetails) {
-      copy.enumDetails = this.copyEnumDetails(original.enumDetails);
-    }
-
-    // 深拷贝类详细信息
-    if (original.classDetails) {
-      copy.classDetails = this.copyClassDetails(original.classDetails);
-    }
-
-    if (original.unionDetails) {
-      copy.unionDetails = original.unionDetails.map(
-        member => this.copyTypeStructure(member)
-      );
-    }
-
-    if (original.args && original.args.length > 0) {
-      copy.args = original.args.map(
-        arg => this.copyTypeStructure(arg)
-      );
-    }
-
-    return copy;
-  }
-
-  static copyTypeDependencies(original: readonly TypeDependency[]): TypeDependency[] {
+  public static copyTypeDependencies(original: readonly TypeDependency[]): TypeDependency[] {
     return original.map(dependency => this.copyTypeDependency(dependency));
   }
 

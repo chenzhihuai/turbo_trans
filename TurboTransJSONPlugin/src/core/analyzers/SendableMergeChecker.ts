@@ -14,10 +14,9 @@
  */
 
 import { Decorator } from 'ts-morph';
-import { ClassAnalysis, NewPropertyKind, NewTypeStructure, PropertyKind, TypeStructure } from '../Types';
+import { ClassAnalysis, TypeStructure } from '../Types';
 import { DecoratorConstants } from '../constants';
 import { Logger } from '../logger/Logger';
-import { SendableMergeabilityRegistry } from './SendableMergeabilityRegistry';
 
 /**
  * Sendable类合并性检查器
@@ -39,24 +38,6 @@ import { SendableMergeabilityRegistry } from './SendableMergeabilityRegistry';
 export class SendableMergeChecker {
   // TurboTrans装饰器集合（用于快速查找）
   private static readonly TURBO_TRANS_DECORATORS = new Set(DecoratorConstants.SERIAL_DECORATORS);
-
-  // Sendable允许的基础类型（根据官方文档）
-  private static readonly SENDABLE_PRIMITIVE_KINDS = new Set<PropertyKind>([
-    PropertyKind.STRING,
-    PropertyKind.NUMBER,
-    PropertyKind.BOOLEAN,
-    PropertyKind.BIGINT,
-    PropertyKind.NULL,
-    PropertyKind.UNDEFINED,
-  ]);
-
-  // TODO: 这里的白名单暂时还没写全
-  // Sendable允许的Collections容器类型
-  private static readonly SENDABLE_COLLECTION_KINDS = new Set<PropertyKind>([
-    PropertyKind.COLLECTIONS_ARRAY,
-    PropertyKind.COLLECTIONS_SET,
-    PropertyKind.COLLECTIONS_MAP,
-  ]);
 
   /**
    * 检查类的Sendable合并性
@@ -147,49 +128,7 @@ export class SendableMergeChecker {
    * @param contextClass 当前类分析上下文（用于查找自定义类型）
    * @returns 是否为Sendable允许类型
    */
-  private static isSendableType(typeStructure: TypeStructure, contextClass: ClassAnalysis): boolean {
-    const { kind } = typeStructure;
-
-    // 基础类型
-    if (this.SENDABLE_PRIMITIVE_KINDS.has(kind)) {
-      return true;
-    }
-
-    // Collections容器类型
-    if (this.SENDABLE_COLLECTION_KINDS.has(kind)) {
-      // 递归检查泛型参数类型
-      return typeStructure.args.every(arg => this.isSendableType(arg, contextClass));
-    }
-
-    // 自定义类类型（OBJECT类型）
-    if (kind === PropertyKind.OBJECT && typeStructure.classDetails) {
-      // 检查是否为可合并的@Serializable类
-      const classDetails = typeStructure.classDetails;
-      if (classDetails.classDecl.getDecorator('Sendable')) {
-        return true;
-      }
-
-      const className = classDetails.classDecl.getNameOrThrow();
-      // 从全局注册表查询合并性
-      const canMerge = SendableMergeabilityRegistry.canMerge(className);
-
-      if (canMerge === undefined) {
-        // 类还未分析（可能在其他文件中，或循环引用）
-        // 保守处理：假设不可合并
-        // 注意：在双阶段分析架构下，这种情况应该很少发生
-        return false;
-      }
-
-      return canMerge;
-    }
-
-    // Optional/Nullable/Union类型：所有成员都必须是Sendable类型
-    if ((kind === PropertyKind.UNION || kind === PropertyKind.OPTIONAL || kind === PropertyKind.NULLABLE) &&
-      typeStructure.unionDetails) {
-      return typeStructure.unionDetails.every(member => this.isSendableType(member, contextClass));
-    }
-
-    // 其他类型（Array, Set, Map, Record等）不是Sendable类型
-    return false;
+  private static isSendableType(typeStructure: TypeStructure): boolean {
+    return typeStructure.isSendableType();
   }
 }

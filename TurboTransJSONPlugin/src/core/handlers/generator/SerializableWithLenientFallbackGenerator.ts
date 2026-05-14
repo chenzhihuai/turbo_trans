@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { NewPropertyKind, SerializableWithLenientFallbackTypeStructure } from '../../Types';
+import { PropertyKind, SerializableWithLenientFallbackTypeStructure } from '../../Types';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
 import { BaseTypeGenerator } from '../BaseTypeHandler';
 import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
@@ -23,7 +23,7 @@ import { ConversionDirection, ITypeGenerator } from '../ITypeHandler';
  */
 class SerializableWithLenientFallbackGenerator extends BaseTypeGenerator<SerializableWithLenientFallbackTypeStructure> {
   public readonly name = 'SerializableWithLenientFallbackGenerator';
-  public readonly kind = NewPropertyKind.SERIALIZABLE_WITH_LENIENT_FALLBACK;
+  public readonly kind = PropertyKind.SERIALIZABLE_WITH_LENIENT_FALLBACK;
 
   getBuiltInSerializerImports(_structure: SerializableWithLenientFallbackTypeStructure): string[] {
     return [];

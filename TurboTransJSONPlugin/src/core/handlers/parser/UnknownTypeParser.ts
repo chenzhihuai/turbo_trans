@@ -15,7 +15,7 @@
 
 import { TypeNode } from 'ts-morph';
 import { UnknownTypeStructure } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 
 /**
  * 未知类型解析器
@@ -23,7 +23,7 @@ import { ITypeParser, NewTypeContext } from '../ITypeHandler';
 class UnknownTypeParser implements ITypeParser {
   public readonly name = 'UnknownTypeParser';
 
-  parse(typeNode: TypeNode, _context: NewTypeContext): UnknownTypeStructure {
+  parse(typeNode: TypeNode, _context: TypeContext): UnknownTypeStructure {
     return new UnknownTypeStructure(
       [],
       typeNode.getType().getText()

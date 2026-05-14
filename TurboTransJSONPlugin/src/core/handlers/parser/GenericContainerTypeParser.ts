@@ -17,14 +17,14 @@ import { ArrayTypeNode, SyntaxKind, TypeNode, TypeReferenceNode } from 'ts-morph
 import {
   GenericContainerPropertyKind,
   GenericContainerTypeStructure,
-  NewPropertyKind,
+  PropertyKind,
   TypeDependency,
-  NewTypeStructure
+  TypeStructure
 } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
 import { Logger } from '../../logger/Logger';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 import { CustomTypeAnalyzer } from '../../analyzers/CustomTypeAnalyzer';
 
 /**
@@ -33,7 +33,7 @@ import { CustomTypeAnalyzer } from '../../analyzers/CustomTypeAnalyzer';
 class ArrayTypeShorthandParser implements ITypeParser {
   public readonly name = 'ArrayTypeShorthandParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): GenericContainerTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): GenericContainerTypeStructure | undefined {
     if (!typeNode.isKind(SyntaxKind.ArrayType)) {
       return undefined;
     }
@@ -41,11 +41,11 @@ class ArrayTypeShorthandParser implements ITypeParser {
     return this.parseArrayTypeShorthand(typeNode, context);
   }
 
-  private parseArrayTypeShorthand(typeNode: ArrayTypeNode, context: NewTypeContext): GenericContainerTypeStructure {
+  private parseArrayTypeShorthand(typeNode: ArrayTypeNode, context: TypeContext): GenericContainerTypeStructure {
     const elementTypeNode = typeNode.getElementTypeNode();
-    const elementStructure = NewTypeHandlerRegistry.getInstance().parseType(elementTypeNode, context);
+    const elementStructure = TypeHandlerRegistry.getInstance().parseType(elementTypeNode, context);
     return new GenericContainerTypeStructure(
-      NewPropertyKind.ARRAY,
+      PropertyKind.ARRAY,
       [],
       [elementStructure],
       typeNode.getText()
@@ -68,7 +68,7 @@ abstract class BaseTypeReferenceGenericContainerTypeParser implements ITypeParse
    */
   abstract readonly kind: GenericContainerPropertyKind;
 
-  parse(typeNode: TypeNode, context: NewTypeContext): GenericContainerTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): GenericContainerTypeStructure | undefined {
     // 支持泛型语法: Array<T>, Map<K,V>, collections.Array<T>
     if (!typeNode.isKind(SyntaxKind.TypeReference)) {
       return undefined;
@@ -83,7 +83,7 @@ abstract class BaseTypeReferenceGenericContainerTypeParser implements ITypeParse
 
   private parseTypeStructure(
     typeNode: TypeReferenceNode,
-    context: NewTypeContext,
+    context: TypeContext,
     nodeTypeName: string
   ): GenericContainerTypeStructure {
     const typeArgNodes = typeNode.getTypeArguments();
@@ -94,8 +94,8 @@ abstract class BaseTypeReferenceGenericContainerTypeParser implements ITypeParse
       );
     }
 
-    const registry = NewTypeHandlerRegistry.getInstance();
-    const typeArgumentStructures: readonly NewTypeStructure[] = typeArgNodes.map((typeArgNode) => {
+    const registry = TypeHandlerRegistry.getInstance();
+    const typeArgumentStructures: readonly TypeStructure[] = typeArgNodes.map((typeArgNode) => {
       Logger.debug(`${this.name} parse: ${typeNode.getText()} -> ${typeNode.getKind()}`);
       return registry.parseType(typeArgNode, context);
     });
@@ -121,77 +121,77 @@ class ArrayTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'ArrayTypeParser';
   public readonly typeNames = ['Array'];
   public readonly argsCount = 1;
-  public readonly kind = NewPropertyKind.ARRAY;
+  public readonly kind = PropertyKind.ARRAY;
 }
 
 class MapTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'MapTypeParser';
   public readonly typeNames = ['Map'];
   public readonly argsCount = 2;
-  public readonly kind = NewPropertyKind.MAP;
+  public readonly kind = PropertyKind.MAP;
 }
 
 class SetTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'SetTypeParser';
   public readonly typeNames = ['Set'];
   public readonly argsCount = 1;
-  public readonly kind = NewPropertyKind.SET;
+  public readonly kind = PropertyKind.SET;
 }
 
 class RecordTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'RecordTypeParser';
   public readonly typeNames = ['Record'];
   public readonly argsCount = 2;
-  public readonly kind = NewPropertyKind.RECORD;
+  public readonly kind = PropertyKind.RECORD;
 }
 
 class CollectionsArrayTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'CollectionsArrayTypeParser';
   public readonly typeNames = ['collections.Array'];
   public readonly argsCount = 1;
-  public readonly kind = NewPropertyKind.COLLECTIONS_ARRAY;
+  public readonly kind = PropertyKind.COLLECTIONS_ARRAY;
 }
 
 class CollectionsSetTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'CollectionsSetTypeParser';
   public readonly typeNames = ['collections.Set'];
   public readonly argsCount = 1;
-  public readonly kind = NewPropertyKind.COLLECTIONS_SET;
+  public readonly kind = PropertyKind.COLLECTIONS_SET;
 }
 
 class CollectionsMapTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'CollectionsMapTypeParser';
   public readonly typeNames = ['collections.Map'];
   public readonly argsCount = 2;
-  public readonly kind = NewPropertyKind.COLLECTIONS_MAP;
+  public readonly kind = PropertyKind.COLLECTIONS_MAP;
 }
 
 class ArrayListTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'ArrayListTypeParser';
   public readonly typeNames = ['ArrayList'];
   public readonly argsCount = 1;
-  public readonly kind = NewPropertyKind.ARRAY_LIST;
+  public readonly kind = PropertyKind.ARRAY_LIST;
 }
 
 class HashMapTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'HashMapTypeParser';
   public readonly typeNames = ['HashMap'];
   public readonly argsCount = 2;
-  public readonly kind = NewPropertyKind.HASH_MAP;
+  public readonly kind = PropertyKind.HASH_MAP;
 }
 
 class HashSetTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'HashSetTypeParser';
   public readonly typeNames = ['HashSet'];
   public readonly argsCount = 1;
-  public readonly kind = NewPropertyKind.HASH_SET;
+  public readonly kind = PropertyKind.HASH_SET;
 }
 
 class ListTypeParser extends BaseTypeReferenceGenericContainerTypeParser {
   public readonly name = 'ListTypeParser';
   public readonly typeNames = ['List'];
   public readonly argsCount = 1;
-  public readonly kind = NewPropertyKind.LIST;
+  public readonly kind = PropertyKind.LIST;
 }
 
 /**

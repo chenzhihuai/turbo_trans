@@ -14,8 +14,8 @@
  */
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
-import { SerializableWithLenientFallbackTypeStructure, NewTypeStructure } from '../../Types';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
+import { SerializableWithLenientFallbackTypeStructure, TypeStructure } from '../../Types';
 import * as ParserUtil from './ParserUtil';
 
 /**
@@ -25,7 +25,7 @@ import * as ParserUtil from './ParserUtil';
 class SerializableWithLenientFallbackParser implements ITypeParser {
   public readonly name = 'SerializableWithLenientFallbackParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): NewTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): TypeStructure | undefined {
     if (!context.isSerializableWithLenientMode) {
       // 非宽容模式, 不处理
       return undefined;

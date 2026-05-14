@@ -14,9 +14,9 @@
  */
 
 import { TypeNode } from 'ts-morph';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
-import { CustomSerializerEntryStructure, NewTypeStructure } from '../../Types';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
+import { CustomSerializerEntryStructure, TypeStructure } from '../../Types';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 
 /**
  * `@Serializable.with` 选项解析器
@@ -24,11 +24,11 @@ import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
 export class SerializableWithParser implements ITypeParser {
   public readonly name = 'SerializableWithHandler';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): NewTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): TypeStructure | undefined {
     if (!context.withParam) {
       return undefined;
     }
-    const typeStructureWithoutWithParam = NewTypeHandlerRegistry.getInstance().parseType(typeNode, {
+    const typeStructureWithoutWithParam = TypeHandlerRegistry.getInstance().parseType(typeNode, {
       ...context,
       withParam: undefined,
       isSerializableWithLenientMode: true

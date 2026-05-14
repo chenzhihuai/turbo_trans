@@ -13,16 +13,7 @@
  * limitations under the License.
  */
 
-import { NewTypeHandlerRegistry, PriorityItem, TypeHandlerRegistry } from './TypeHandlerRegistry';
-import { createPrimitiveHandlers } from './PrimitiveHandler';
-import { createGenericContainerHandlers } from './GenericContainerHandler';
-import { createUnionTypeHandlers } from './UnionTypeHandler';
-import { createEnumHandler } from './EnumHandler';
-import { createGenericHandler } from './GenericHandler';
-import { createCustomClassHandler } from './CustomClassHandler';
-import { createTupleTypeHandlers } from './TupleHandler';
-import { createDateHandler } from './DateHandler';
-import { createDecimalHandler } from './DecimalHandler';
+import { TypeHandlerRegistry, PriorityItem } from './TypeHandlerRegistry';
 import { ITypeParser } from './ITypeHandler';
 import { createPropertyQuestionTokenParser } from './parser/PropertyQuestionTokenParser';
 import { createUnionTypeParser } from './parser/UnionTypeParser';
@@ -57,51 +48,12 @@ import { createUnknownTypeParser } from './parser/UnknownTypeParser';
  */
 export function initializeTypeHandlers(): TypeHandlerRegistry {
   const registry = TypeHandlerRegistry.getInstance();
-
-  // 1. 注册基础类型处理器（6个Handler）
-  registry.registerAll(createPrimitiveHandlers());
-
-  // 2. 注册泛型容器处理器（7个Handler）
-  registry.registerAll(createGenericContainerHandlers());
-
-  // 3. 注册联合类型处理器（3个Handler）
-  registry.registerAll(createUnionTypeHandlers());
-
-  // 4. 注册枚举类型处理器（1个Handler）
-  registry.register(createEnumHandler());
-
-  // 5. 注册泛型参数处理器（1个Handler，优先级95，高于CustomClass）
-  registry.register(createGenericHandler());
-
-  // 6. 注册自定义类处理器（1个Handler，fallback，优先级最低）
-  registry.register(createCustomClassHandler());
-
-  // 7. 注册元组处理器（1个Handler）
-  registry.register(createTupleTypeHandlers());
-
-  // 8. 注册日期处理器（1个Handler）
-  registry.register(createDateHandler());
-
-  // 9. 注册其他处理器（如DecimalHandler）
-  registry.registerAll([
-    createDecimalHandler()
-  ]);
-
-  return registry;
-}
-
-/**
- * 初始化类型处理器注册表
- * 注册所有内置的类型处理器
- */
-export function initializeNewTypeHandlers(): NewTypeHandlerRegistry {
-  const registry = NewTypeHandlerRegistry.getInstance();
   registerParsers(registry);
   registerGenerators(registry);
   return registry;
 }
 
-function registerParsers(registry: NewTypeHandlerRegistry): void {
+function registerParsers(registry: TypeHandlerRegistry): void {
 
   // 注册 `@Serializable.with` 选项解析器
   registry.registerParser({ item: createSerializableWithParser(), priority: 110 });
@@ -153,7 +105,7 @@ function registerParsers(registry: NewTypeHandlerRegistry): void {
   registry.registerParser({ item: createUnknownTypeParser(), priority: 1 });
 }
 
-function registerGenerators(registry: NewTypeHandlerRegistry): void {
+function registerGenerators(registry: TypeHandlerRegistry): void {
   registry.registerAllGenerators(createPrimitiveTypeGenerators());
   registry.registerGenerator(createObjectTypeGenerator());
   registry.registerGenerator(createGenericParameterGenerator());

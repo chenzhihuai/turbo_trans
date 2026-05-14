@@ -14,11 +14,10 @@
  */
 
 import { TypeNode } from 'ts-morph';
-import { PropertyAnalysis, NewTypeStructure, TypeStructure, PropertyKind, TypeDependency } from '..';
-import { TypeHandlerRegistry } from '../handlers';
+import { PropertyAnalysis, TypeStructure } from '..';
 import { DeepCopyUtil } from './DeepCopyUtil';
 import { Logger } from '../logger/Logger';
-import { NewTypeHandlerRegistry } from '../handlers/TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../handlers/TypeHandlerRegistry';
 
 export class GenericTypeSubstitutionUtil {
   /**
@@ -33,9 +32,9 @@ export class GenericTypeSubstitutionUtil {
     leafClassGenericParams: readonly string[],
     parentClassGenericParams: readonly string[],
     parentClassTypeArguments: readonly TypeNode[],
-    childClassGenericParamMapping: ReadonlyMap<string, NewTypeStructure>
-  ): Map<string, NewTypeStructure> {
-    const mapping = new Map<string, NewTypeStructure>();
+    childClassGenericParamMapping: ReadonlyMap<string, TypeStructure>
+  ): Map<string, TypeStructure> {
+    const mapping = new Map<string, TypeStructure>();
     const length = Math.min(parentClassGenericParams.length, parentClassTypeArguments.length);
     Logger.debug(`[GenericMapping] Building mapping with ${length} parameters.`);
     for (let i = 0; i < length; i++) {
@@ -60,8 +59,8 @@ export class GenericTypeSubstitutionUtil {
   private static parseTypeArgumentStructure(
     typeNode: TypeNode,
     classGenericParams: readonly string[]
-  ): NewTypeStructure {
-    return NewTypeHandlerRegistry.getInstance().parseType(typeNode, {
+  ): TypeStructure {
+    return TypeHandlerRegistry.getInstance().parseType(typeNode, {
       withParam: undefined,
       genericParams: classGenericParams, // ✅ 传递当前正在分析的类的泛型参数数组
       propertyHasQuestionToken: false,
@@ -77,7 +76,7 @@ export class GenericTypeSubstitutionUtil {
    */
   public static substitutePropertyType(
     property: PropertyAnalysis,
-    mapping: ReadonlyMap<string, NewTypeStructure>,
+    mapping: ReadonlyMap<string, TypeStructure>,
   ): PropertyAnalysis {
     if (mapping.size === 0) {
       return property; // 没有泛型替换，直接返回
@@ -89,115 +88,4 @@ export class GenericTypeSubstitutionUtil {
     return newProperty;
   }
 
-  private static substituteTypeStructure(
-    typeStructure: TypeStructure,
-    mapping: Map<string, TypeNode>,
-    currentClassGenericParams: string[] = []
-  ): TypeStructure {
-    // 1. 处理泛型类型替换（核心逻辑）
-    if (typeStructure.kind === PropertyKind.GENERIC) {
-      // 对于泛型类型，sourceText 就是泛型参数名（如 "T", "U", "TData"）
-      const genericTypeName = typeStructure.sourceText;
-      Logger.debug(`[GenericSubstitution] Processing generic type: ${genericTypeName}`);
-      Logger.debug(`[GenericSubstitution] Available mappings: ${Array.from(mapping.keys()).join(', ')}`);
-      Logger.debug(`[GenericSubstitution] Current class generic params: ${currentClassGenericParams.join(', ')}`);
-
-      if (mapping.has(genericTypeName)) {
-        const substitutedTypeNode = mapping.get(genericTypeName)!;
-        Logger.debug(`[GenericSubstitution] Found mapping for ${genericTypeName} -> ${substitutedTypeNode.getText()}`);
-
-        const result = this.constructTypeStructureFromTypeName(substitutedTypeNode, currentClassGenericParams);
-        Logger.debug(`[GenericSubstitution] Result kind: ${result.kind}, sourceText: ${result.sourceText}`);
-        return result;
-      }
-      // 如果没有找到对应的映射，保持原样
-      Logger.warn(`[GenericSubstitution] No mapping found for generic type: ${genericTypeName}, keeping as-is`);
-      return typeStructure;
-    }
-
-    // 2. 递归处理非泛型类型的子结构
-    // 使用深拷贝避免修改原始对象
-    const newStructure: TypeStructure = DeepCopyUtil.copyTypeStructure(typeStructure);
-
-    // 递归替换所有子结构中的泛型类型
-    if (newStructure.unionDetails) {
-      newStructure.unionDetails = newStructure.unionDetails.map(
-        member => this.substituteTypeStructure(member, mapping, currentClassGenericParams)
-      );
-    }
-
-    if (newStructure.args) {
-      newStructure.args = newStructure.args.map(
-        arg => this.substituteTypeStructure(arg, mapping, currentClassGenericParams)
-      );
-      // 重新生成 sourceText 以反映泛型参数替换
-      newStructure.sourceText = this.regenerateSourceText(newStructure);
-    }
-
-
-    // 重新计算依赖信息
-    newStructure.dependencies = this.collectDependenciesFromChildren(newStructure);
-
-    return newStructure;
-  }
-
-  private static constructTypeStructureFromTypeName(
-    typeNode: TypeNode,
-    currentClassGenericParams: string[] = []
-  ): TypeStructure {
-    return TypeHandlerRegistry.getInstance().parseType(typeNode, {
-      depth: 0,
-      genericParams: currentClassGenericParams // ✅ 传递当前类的泛型参数上下文
-    });
-  }
-
-  /**
-   * 根据替换后的 args 重新生成 sourceText
-   * 保持原始格式（数组字面量 T[] 或泛型形式 Container<T>）
-   * @param structure 类型结构
-   * @returns 重新生成的 sourceText
-   */
-  private static regenerateSourceText(structure: TypeStructure): string {
-    if (!structure.args || structure.args.length === 0) {
-      return structure.sourceText;
-    }
-
-    // 处理数组字面量形式: T[] -> NewT[]
-    if (structure.sourceText.endsWith('[]')) {
-      return `${structure.args[0].sourceText}[]`;
-    }
-
-    // 处理泛型形式: Container<T> 或 Container<K, V>
-    // 提取容器名称（在 < 之前的部分）
-    const genericStart = structure.sourceText.indexOf('<');
-    if (genericStart > 0) {
-      const containerName = structure.sourceText.substring(0, genericStart);
-      const argsText = structure.args.map(arg => arg.sourceText).join(', ');
-      return `${containerName}<${argsText}>`;
-    }
-
-    // 其他情况保持原样
-    return structure.sourceText;
-  }
-
-  private static collectDependenciesFromChildren(children: TypeStructure): TypeDependency[] {
-    const allDependencies: TypeDependency[] = [];
-
-    if (children.unionDetails) {
-      for (const member of children.unionDetails) {
-        if (member.dependencies) {
-          allDependencies.push(...member.dependencies);
-        }
-      }
-    }
-    if (children.args) {
-      for (const arg of children.args) {
-        if (arg.dependencies) {
-          allDependencies.push(...arg.dependencies);
-        }
-      }
-    }
-
-    return allDependencies;
-  }
 }

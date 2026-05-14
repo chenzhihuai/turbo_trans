@@ -35,9 +35,9 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
       {{#if (useInstanceSerializer analysis)}}
         this.{{analysis.name}}Serializer = {{serializer.instantiationTemplate}};
       {{else}}
-      this.get{{toUpperCase analysis.name}}Serializer = () => {
+      this.get{{toUpperCase analysis.name}}Serializer = (): {{serializer.typeDeclaration}} => {
         const serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
-        this.get{{toUpperCase analysis.name}}Serializer = () => serializer;
+        this.get{{toUpperCase analysis.name}}Serializer = (): {{serializer.typeDeclaration}} => serializer;
         return serializer;
       };
       {{/if}}
@@ -58,7 +58,7 @@ export class {{class.className}}Serializer<{{genericParametersString class.gener
                 {{#if (useInstanceSerializer analysis)}}
                   this.{{analysis.name}}Serializer.serialDescriptor
                 {{else}}
-                  lazy(() => this.{{getSerializer analysis}}.serialDescriptor)
+                  lazy((): SerialDescriptor => this.{{getSerializer analysis}}.serialDescriptor)
                 {{/if}}
             });
           {{/each}}
@@ -85,9 +85,9 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
     {{#if (useInstanceSerializer analysis)}}
     private readonly {{analysis.name}}Serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
     {{else}}
-    private get{{toUpperCase analysis.name}}Serializer: () => {{serializer.typeDeclaration}} = () => {
+    private get{{toUpperCase analysis.name}}Serializer: () => {{serializer.typeDeclaration}} = (): {{serializer.typeDeclaration}} => {
       const serializer: {{serializer.typeDeclaration}} = {{serializer.instantiationTemplate}};
-      this.get{{toUpperCase analysis.name}}Serializer = () => serializer;
+      this.get{{toUpperCase analysis.name}}Serializer = (): {{serializer.typeDeclaration}} => serializer;
       return serializer;
     };
     {{/if}}
@@ -108,7 +108,7 @@ export class {{class.className}}Serializer extends Serializer<{{class.className}
             {{#if (useInstanceSerializer analysis)}}
             descriptor: this.{{analysis.name}}Serializer.serialDescriptor
             {{else}}
-            descriptor: lazy(() => this.{{getSerializer analysis}}.serialDescriptor)
+            descriptor: lazy((): SerialDescriptor => this.{{getSerializer analysis}}.serialDescriptor)
             {{/if}}
           });
         {{/each}}

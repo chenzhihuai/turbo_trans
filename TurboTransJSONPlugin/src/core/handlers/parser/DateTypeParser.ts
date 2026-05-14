@@ -15,7 +15,7 @@
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
 import { DateTypeStructure } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 
 /**
  * 日期类型解析器
@@ -23,7 +23,7 @@ import { ITypeParser, NewTypeContext } from '../ITypeHandler';
 class DateTypeParser implements ITypeParser {
   public readonly name = 'DateTypeParser';
 
-  parse(typeNode: TypeNode, _context: NewTypeContext): DateTypeStructure | undefined {
+  parse(typeNode: TypeNode, _context: TypeContext): DateTypeStructure | undefined {
     if (!typeNode.isKind(SyntaxKind.TypeReference)) {
       return undefined;
     };

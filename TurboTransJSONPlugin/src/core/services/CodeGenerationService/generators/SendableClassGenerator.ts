@@ -27,18 +27,17 @@ import {
   ClassDetails,
   Logger,
   PropertyAnalysis,
-  NewPropertyKind,
+  PropertyKind,
   TypeDependency,
   TypeKind,
-  NewTypeStructure
+  TypeStructure
 } from '../../..';
 import { ImportManager } from '../shared/ImportManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
-import { TypeHandlerRegistry } from '../../../handlers';
 import { ConversionDirection } from '../../../handlers/ITypeHandler';
 import { TsMorphUtil } from '../../../utils/TsMorphUtil';
 import * as ImportHelper from '../shared/ImportHelper';
-import { NewTypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
 
 export class SendableClassGenerator {
   canHandle(result: ClassAnalysis): boolean {
@@ -171,7 +170,7 @@ export class SendableClassGenerator {
     property: PropertyDeclaration,
     propertyAnalysis: PropertyAnalysis
   ): void {
-    const typeDeclaration = NewTypeHandlerRegistry.getInstance().generateTypeDeclaration(propertyAnalysis.type);
+    const typeDeclaration = TypeHandlerRegistry.getInstance().generateTypeDeclaration(propertyAnalysis.type);
     const sendableType = this.convertToSendableType(propertyAnalysis.type);
     Logger.debug(`Converted type ${typeDeclaration} to ${sendableType}`);
 
@@ -268,11 +267,11 @@ export class SendableClassGenerator {
 
   private generatePropertyConversion(prop: PropertyAnalysis, prefix: string): string {
     const sourceValue = `${prefix}${prop.name}`;
-    if (prop.type.kind === NewPropertyKind.UNKNOWN) {
+    if (prop.type.kind === PropertyKind.UNKNOWN) {
       // UNKNOWN只接跳过
       return sourceValue;
     }
-    const registry = NewTypeHandlerRegistry.getInstance();
+    const registry = TypeHandlerRegistry.getInstance();
     const generator = registry.getGeneratorForKind(prop.type.kind);
 
     try {
@@ -373,7 +372,7 @@ export class SendableClassGenerator {
       return;
     }
 
-    const typeDeclaration = NewTypeHandlerRegistry.getInstance().generateTypeDeclaration(propertyAnalysis.type);
+    const typeDeclaration = TypeHandlerRegistry.getInstance().generateTypeDeclaration(propertyAnalysis.type);
     const sendableType = this.convertToSendableType(propertyAnalysis.type);
     if (sendableType !== typeDeclaration) {
       parameter.setType(sendableType);
@@ -462,11 +461,11 @@ export class SendableClassGenerator {
     return convertedText;
   }
 
-  private convertToSendableType(structure: NewTypeStructure): string {
-    if (structure.kind === NewPropertyKind.UNKNOWN) {
+  private convertToSendableType(structure: TypeStructure): string {
+    if (structure.kind === PropertyKind.UNKNOWN) {
       // UNKNOWN只接跳过
       return structure.sourceText;
     }
-    return NewTypeHandlerRegistry.getInstance().generateSendableTypeDeclaration(structure);
+    return TypeHandlerRegistry.getInstance().generateSendableTypeDeclaration(structure);
   }
 }

@@ -14,10 +14,10 @@
  */
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
-import { TupleTypeStructure, NewTypeStructure } from '../../Types';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
+import { TupleTypeStructure, TypeStructure } from '../../Types';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
 import { Logger } from '../../logger/Logger';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 
 /**
  * 元组类型解析器
@@ -25,13 +25,13 @@ import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
 class TupleTypeParser implements ITypeParser {
   public readonly name = 'TupleTypeParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): TupleTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): TupleTypeStructure | undefined {
     if (!typeNode.isKind(SyntaxKind.TupleType)) {
       return undefined;
     }
     const elementNodes = typeNode.getElements();
-    const registry = NewTypeHandlerRegistry.getInstance();
-    const elementStructures: readonly NewTypeStructure[] = elementNodes.map(elementNode => {
+    const registry = TypeHandlerRegistry.getInstance();
+    const elementStructures: readonly TypeStructure[] = elementNodes.map(elementNode => {
       const elementStructure = registry.parseType(elementNode, context);
       Logger.info(`${this.name} tuple element type: ${elementNode.getText()}, kind: ${elementStructure.kind}`);
       return elementStructure;

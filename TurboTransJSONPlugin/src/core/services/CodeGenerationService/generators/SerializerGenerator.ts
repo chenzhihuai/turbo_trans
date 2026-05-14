@@ -26,14 +26,11 @@ import {
   Logger,
   PropertyAnalysis,
   PropertyGenerationInfo,
-  NewPropertyKind,
+  PropertyKind,
   StringConstants,
   TypeDependency,
   TypeKind,
-  NewTypeStructure,
-  TypeStructure,
-  PropertyKind
-} from '../../..';
+  TypeStructure} from '../../..';
 import { HandlebarsTemplateEngine } from '../../../template/HandlebarsTemplateEngine';
 import { ConfigManager } from '../../../utils/ConfigManager';
 import { ClassAnalyzer } from '../../../analyzers/ClassAnalyzer';
@@ -42,12 +39,12 @@ import SerializationPathUtil from '../../../utils/SerializationPathUtil';
 import * as StandaloneSerialNameRule from '../shared/StandaloneSerialNameRule';
 import * as SerialNameConstantNameRule from '../shared/SerialNameConstantNameRule';
 import * as CrossModuleRules from '../shared/CrossModuleRules';
-import { NewTypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
+import { TypeHandlerRegistry } from '../../../handlers/TypeHandlerRegistry';
 
 export class SerializerGenerator {
   private readonly importManager: ImportManager;
   private readonly templateEngine: HandlebarsTemplateEngine;
-  private readonly registry = NewTypeHandlerRegistry.getInstance();
+  private readonly registry = TypeHandlerRegistry.getInstance();
 
   constructor(importManager: ImportManager) {
     this.importManager = importManager;
@@ -106,7 +103,7 @@ export class SerializerGenerator {
           return false;
         }
         // 容错机制：排除 UNKNOWN 类型（双保险，理论上分析阶段已强制要求有 @Transient）
-        if (prop.type.kind === NewPropertyKind.UNKNOWN) {
+        if (prop.type.kind === PropertyKind.UNKNOWN) {
           Logger.warn(`Property ${prop.name} is UNKNOWN type, skipped generation.`);
           return false;
         }
@@ -301,9 +298,9 @@ export class SerializerGenerator {
     this.importManager.registerCoreImports(Array.from(builtInSerializers));
   }
 
-  private collectBuiltInSerializers(structure: NewTypeStructure): string[] {
+  private collectBuiltInSerializers(structure: TypeStructure): string[] {
     // 容错机制：跳过 UNKNOWN 类型
-    if (structure.kind === NewPropertyKind.UNKNOWN) {
+    if (structure.kind === PropertyKind.UNKNOWN) {
       return [];
     }
     const imports = this.registry.getBuiltInSerializerImports(structure);
@@ -330,25 +327,6 @@ export class SerializerGenerator {
       // 注册属性相关的序列化器导入
       this.execPropertyImports(property.type.dependencies, !!property.decorators?.with);
     }
-  }
-
-  private containsGenericType(structure: TypeStructure): boolean {
-    // 检查当前节点是否为泛型
-    if (structure.kind === PropertyKind.GENERIC) {
-      return true;
-    }
-
-    // 递归检查泛型参数（如 Array<T>, Map<K,V>）
-    if (structure.args) {
-      return structure.args.some(arg => this.containsGenericType(arg));
-    }
-
-    // 递归检查联合类型的成员（如 T | string | number）
-    if (structure.unionDetails) {
-      return structure.unionDetails.some(member => this.containsGenericType(member));
-    }
-
-    return false;
   }
 
   private registerInheritancePropertyImports(result: ClassAnalysis | InterfaceAnalysis): void {

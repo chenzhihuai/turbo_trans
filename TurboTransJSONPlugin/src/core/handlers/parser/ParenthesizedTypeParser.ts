@@ -14,9 +14,9 @@
  */
 
 import { SyntaxKind, TypeNode } from 'ts-morph';
-import { ITypeParser, NewTypeContext } from '../ITypeHandler';
-import { NewTypeStructure } from '../../Types';
-import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
+import { ITypeParser, TypeContext } from '../ITypeHandler';
+import { TypeStructure } from '../../Types';
+import { TypeHandlerRegistry } from '../TypeHandlerRegistry';
 
 /**
  * 小括号包裹的类型的解析器
@@ -24,14 +24,14 @@ import { NewTypeHandlerRegistry } from '../TypeHandlerRegistry';
 class ParenthesizedTypeParser implements ITypeParser {
   public readonly name = 'ParenthesizedTypeParser';
 
-  parse(typeNode: TypeNode, context: NewTypeContext): NewTypeStructure | undefined {
+  parse(typeNode: TypeNode, context: TypeContext): TypeStructure | undefined {
     if (!typeNode.isKind(SyntaxKind.ParenthesizedType)) {
       return undefined;
     }
     // 处理括号类型, 如 `(string | number)`
     // 对于括号类型，我们解析其内部的类型
     const innerTypeNode = typeNode.getTypeNode();
-    return NewTypeHandlerRegistry.getInstance().parseType(innerTypeNode, context);
+    return TypeHandlerRegistry.getInstance().parseType(innerTypeNode, context);
   }
 }
 
