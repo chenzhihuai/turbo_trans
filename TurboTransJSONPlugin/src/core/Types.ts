@@ -407,7 +407,7 @@ export class GenericContainerTypeStructure extends BaseTypeStructure {
   }
 
   getTypeArgumentStructures(): TypeStructure[] {
-    return [...this.typeArguments];
+    return this.typeArguments.flatMap(it => it.getTypeArgumentStructures());
   }
 
   flattenUnionMembers(): TypeStructure[] {
@@ -739,8 +739,7 @@ export class TupleTypeStructure extends BaseTypeStructure {
   }
 
   getTypeArgumentStructures(): TypeStructure[] {
-    // 元祖的元素类型, 就相当于是泛型参数
-    return [...this.elements];
+    return this.elements.flatMap(it => it.getTypeArgumentStructures());
   }
 
   flattenUnionMembers(): TypeStructure[] {
