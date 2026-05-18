@@ -12,9 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { TJSON } from "@hadss/turbo-trans-json";
-import { describe, expect, it } from "@ohos/hypium";
-import { MissingStringArray } from "tubotransjsontest/ets/model/StringArrayNokey";
+import { TJSON } from '@hadss/turbo-trans-json';
+import { describe, expect, it } from '@ohos/hypium';
+import { MissingStringArray } from 'turbotransjsontest/ets/model/StringArrayNoKey';
 
 
 export default function NoKeyTest() {

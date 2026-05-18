@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-import { Serializable } from "@hadss/turbo-trans-core"
+import { Serializable } from '@hadss/turbo-trans-core'
 
 @Serializable()
 export class MissingStringArray {
-  key: number
-  user: string
-  users: string[] = []
+  public key: number
+  public user: string
+  public users: string[] = []
 
   constructor(key: number, user: string = '', users: string[] = []) {
     this.key = key
