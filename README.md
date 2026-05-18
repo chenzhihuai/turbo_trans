@@ -692,18 +692,20 @@ export class Person {
 
 [查看详情](TurboTransJSONPlugin/README.md)
 
-## FAQ
+## FAQ 常见问题
+
 **问题1：TurboTransJSON使用自定义序列化器使用如下方式声明中含有`?`的属性报错：**
-```
+```typescript
 sampleChild?: Decimal = undefined; 
 ```
 **插件生成的序列化类型和赋值报错提示不正确，应该如何处理？**
 
-解决方式：声明含`?`属性的问题正在处理中，当前可参考如下联合类型定义：
-
-```
+解决方式：声明含 `?` 属性的问题正在处理中，当前可参考如下联合类型定义：
+```typescript
 sampleChild : Decimal | undefined;  
 ```
+
+[更多FAQ](docs/FAQ)
 
 ## Sample参考
 
@@ -729,7 +731,6 @@ git submodule update --init
 
 ### 2. 编译运行
 连接设备之后，使用DevEco Studio 6.1 release及以上版本打开项目，选择SampleEntry模块编译安装。
-
 
 ## 贡献代码
 
