@@ -39,6 +39,7 @@ import LoggableTest from './logger/Loggable.test';
 import CustomLogTest from './logger/CustomLog.test';
 import DefinedErrorTest from './logger/DefinedError.test';
 import ITJSONTest from './arkts/IHMJSONTest.test';
+import NoKeyTest from './arkts/StringArrayNoKey.test'
 import MapClassDifferencesTest from './other/MapClassDifferences.test';
 import PerformanceTestWithoutVerifyDecodingType from './performance/PerformanceWithoutVerifyType.test';
 import PerformanceTestWithVerifyDecodingType from './performance/PerformanceWithVerifyType.test';
@@ -86,6 +87,7 @@ export default function testsuite() {
   PlainValueTest();
   TypeSelfReferenceTest();
   ITSendableTest();
+  NoKeyTest();
 
   // ---- performance ----
   YYJSONPerformanceTest();
