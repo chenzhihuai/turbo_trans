@@ -21,6 +21,10 @@ import { TabsMenuConstants } from 'common/src/main/ets/constants/TabsMenuConstan
 export default struct ProtobufBase {
   private protobufBaseList: MainPageListItem[] = TabsMenuConstants.PROTOBUF_BASE_USE;
 
+  aboutToAppear(): void {
+    // no-op for now
+  }
+
   build() {
     Column() {
       CellGroup({ title: $r('app.string.protobuf_base') }) {
