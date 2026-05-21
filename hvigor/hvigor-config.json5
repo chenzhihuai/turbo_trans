@@ -3,8 +3,8 @@
   "dependencies": {
     "@hadss/hmrouter-plugin": "^1.2.2",
     "@hadss/turbo-trans-json-plugin": "file:../tpc/outputs/plugin/hadss-turbo-trans-json-plugin-1.0.0-rc.3.tgz",
-    "@hadss/turbo-trans-protobuf-plugin": "file:../tpc/outputs/plugin/hadss-turbo-trans-protobuf-plugin-1.0.0-rc.0.tgz",
-    "@hadss/turbo-trans-protobuf-plugin-windows": "file:../tpc/outputs/plugin/hadss-turbo-trans-protobuf-plugin-windows-1.0.0-rc.0.tgz"
+    "@hadss/turbo-trans-protobuf-plugin": "file:../tpc/outputs/plugin/hadss-turbo-trans-protobuf-plugin-1.0.0-rc.3.tgz",
+    "@hadss/turbo-trans-protobuf-plugin-windows": "file:../tpc/outputs/plugin/hadss-turbo-trans-protobuf-plugin-windows-1.0.0-rc.3.tgz"
     //    "quick-transformer-codegen-plugin": "1.1.1"
   },
   "execution": {

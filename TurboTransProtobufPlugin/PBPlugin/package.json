@@ -1,6 +1,6 @@
 {
   "name": "@hadss/turbo-trans-protobuf-plugin",
-  "version": "1.0.0-rc.0",
+  "version": "1.0.0-rc.3",
   "description": "TurboTrans Compiler protobuf Plugin",
   "main": "dist/index.js",
   "scripts": {
@@ -15,10 +15,10 @@
     "build:build_plugin_mac": "npm run build:build_protoc_mac && npm run build:pack"
   },
   "optionalDependencies": {
-    "@hadss/turbo-trans-protobuf-plugin-darwin-arm64": "1.0.0-rc.0",
-    "@hadss/turbo-trans-protobuf-plugin-darwin-x64": "1.0.0-rc.0",
-    "@hadss/turbo-trans-protobuf-plugin-linux": "1.0.0-rc.0",
-    "@hadss/turbo-trans-protobuf-plugin-windows": "1.0.0-rc.0"
+    "@hadss/turbo-trans-protobuf-plugin-darwin-arm64": "1.0.0-rc.3",
+    "@hadss/turbo-trans-protobuf-plugin-darwin-x64": "1.0.0-rc.3",
+    "@hadss/turbo-trans-protobuf-plugin-linux": "1.0.0-rc.3",
+    "@hadss/turbo-trans-protobuf-plugin-windows": "1.0.0-rc.3"
   },
   "author": "DTSE",
   "license": "Apache-2.0",
@@ -37,7 +37,7 @@
     "@ohos/hvigor-ohos-plugin": "^5.0.0",
     "cpy-cli": "^6.0.0",
     "mkdirp": "^3.0.1",
-    "protobufjs-cli": "^1.2.2",
+    "protobufjs-cli": "^1.3.0",
     "typescript": "^5.9.2"
   }
 }

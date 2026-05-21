@@ -140,6 +140,13 @@ const obj: Ioptional_test_pb3 = optional_test_pb3.decode(arrayBuffer);
 
 开发者可以参考使用[Sample参考](./TurboTransSample/ProtobufSample)
 
+## 兼容性矩阵
+
+| turbo_trans_protobuf运行库<br/>[查看日志](TurboTransProtobuf/CHANGELOG.md) | 映射 | turbo_trans_protobuf插件<br/>[查看日志](TurboTransProtobufPlugin/CHANGELOG.md) |
+| :----------------------------------------------------------: | :--: | :----------------------------------------------------------: |
+|                     1.0.0-rc.3(推荐版本)                     |  →   |                     1.0.0-rc.3(推荐版本)                     |
+|                          1.0.0-rc.0                          |  →   |                          1.0.0-rc.0                          |
+
 ## 贡献代码
 
 使用过程中发现任何问题都可以提 [Issue]，当然，也非常欢迎发 [PullRequest] 共建。
