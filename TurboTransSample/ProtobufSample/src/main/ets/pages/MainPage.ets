@@ -19,7 +19,7 @@ import { TabBarConfig, TabsMenuConstants } from 'common/src/main/ets/constants/T
 import { BaseContainerStyles, PageRouteConstants } from 'common';
 import ProtobufBase from './ProtobufBase';
 
-@HMRouter({ pageUrl: PageRouteConstants.MAIN_PAGE })
+@HMRouter({ pageUrl: PageRouteConstants.MAIN_PAGE_PB })
 @Component
 export default struct MainPage {
   @State currentTabIndex: number = 0;

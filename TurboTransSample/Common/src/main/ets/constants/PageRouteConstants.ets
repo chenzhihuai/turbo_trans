@@ -16,6 +16,7 @@
 export class PageRouteConstants {
   // ========== 主页面路由 ==========
   public static readonly MAIN_PAGE: string = 'MainPage';
+  public static readonly MAIN_PAGE_PB: string = 'MainPage_Pb';
   // ========== JSON功能演示页面路由 ==========
   public static readonly PRIMITIVE_TYPE_PAGE: string = 'primitiveTypePage';
   public static readonly ENTITY_CLASS_PAGE: string = 'entityClassPage';

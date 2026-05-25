@@ -32,7 +32,7 @@ struct Index {
     Column() {
       HMNavigation({
         navigationId: NavigationConstants.MAIN_NAVIGATION_ID,
-        homePageUrl: PageRouteConstants.MAIN_PAGE,
+        homePageUrl: PageRouteConstants.MAIN_PAGE_PB,
         options: {
           modifier: this.modifier,
           standardAnimator: HMDefaultGlobalAnimator.STANDARD_ANIMATOR
