@@ -16,12 +16,22 @@
       {
         "name": "TurboTransProtobufSampleAbility",
         "srcEntry": "./ets/turbotranssampleability/TurboTransSampleAbility.ets",
-        "description": "$string:TurboTransMemoryTestAbility_desc",
+        "description": "$string:TurboTransProtobufSample_desc",
         "icon": "$media:layered_image",
-        "label": "$string:TurboTransMemoryTestAbility_label",
+        "label": "$string:TurboTransProtobufSample_label",
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
-        "exported": true
+        "exported": true,
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ]
       }
     ]
   }

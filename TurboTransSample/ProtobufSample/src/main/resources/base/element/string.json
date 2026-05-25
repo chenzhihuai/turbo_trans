@@ -3,13 +3,22 @@
     {
       "name": "shared_desc",
       "value": "description"
-    }, {
+    },
+    {
       "name": "TurboTransMemoryTestAbility_desc",
       "value": "TurboTransMemoryTestAbility_desc"
     },
     {
       "name": "TurboTransMemoryTestAbility_label",
       "value": "TurboTransMemoryTestAbility_label"
+    },
+    {
+      "name": "TurboTransProtobufSample_desc",
+      "value": "TurboTransProtobufSample_desc"
+    },
+    {
+      "name": "TurboTransProtobufSample_label",
+      "value": "TurboTransProtobufSample_label"
     }
   ]
 }
