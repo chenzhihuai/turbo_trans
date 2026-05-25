@@ -1,6 +1,6 @@
 {
   "name": "@hadss/turbo-trans-protobuf-plugin-windows",
-  "version": "1.0.0-rc.0",
+  "version": "1.0.0-rc.3",
   "description": "TurboTrans protobuf plugin (Windows)",
   "main":"index.js",
   "os": [

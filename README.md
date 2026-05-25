@@ -732,6 +732,16 @@ git submodule update --init
 ### 2. 编译运行
 连接设备之后，使用DevEco Studio 6.1 release及以上版本打开项目，选择SampleEntry模块编译安装。
 
+## 兼容性矩阵
+
+| turbo_trans_json运行库<br/>[查看日志](TurboTransJSON/CHANGELOG.md) | 映射 | turbo_trans_json插件<br/>[查看日志](TurboTransJSONPlugin/CHANGELOG.md) | 映射 | turbo_trans_core核心库<br/>[查看日志](TurboTransCore/CHANGELOG.md) |
+| :----------------------------------------------------------: | :--: | :----------------------------------------------------------: | :--: | :----------------------------------------------------------: |
+|                     1.0.0-rc.3(推荐版本)                     |  →   |                     1.0.0-rc.3(推荐版本)                     |  →   |                     1.0.0-rc.3(推荐版本)                     |
+|                          1.0.0-rc.2                          |  →   |                          1.0.0-rc.2                          |  →   |                          1.0.0-rc.2                          |
+|                          1.0.0-rc.1                          |  →   |                          1.0.0-rc.1                          |  →   |                          1.0.0-rc.1                          |
+|                          1.0.0-rc.0                          |  →   |                          1.0.0-rc.0                          |  →   |                          1.0.0-rc.0                          |
+
+
 ## 贡献代码
 
 使用过程中发现任何问题都可以提 [Issue](https://gitcode.com/openharmony-sig/turbo_trans/issues)

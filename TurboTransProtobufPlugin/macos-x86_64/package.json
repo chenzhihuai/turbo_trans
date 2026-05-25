@@ -1,6 +1,6 @@
 {
   "name": "@hadss/turbo-trans-protobuf-plugin-darwin-x64",
-  "version": "1.0.0-rc.0",
+  "version": "1.0.0-rc.3",
   "description": "TurboTrans protobuf plugin (macOS x64)",
   "main":"index.js",
   "os": [
