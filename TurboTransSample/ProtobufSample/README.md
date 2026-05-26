@@ -43,6 +43,17 @@ TurboTransSample\ProtobufSample\src\main\ets // 代码区
     └── Util.ets                             // 通用工具函数
 ```
 
+## 使用说明
+
+1. 使用`DevEco Studio`打开本项目，在根目录执行`git submodule update --init`初始化并下载项目依赖；
+2. 选择产品为`ProtobufSample`,并点击应用；  
+   <img src="./screenshots/device/product.png" width="320">
+3. 打开项目结构的签名配置部分，将包名改为`com.hadss.protobuf`，再勾选自动生成签名文件，最后点击应用；  
+   <img src="./screenshots/device/sign.png" width="320">
+4. 启动`ProtobufSample`模块；
+5. 进入主页面，会有六个演示场景；
+6. 在主页面选择一种演示场景，进入子页面后根据案例描述操作查看效果。
+
 ## 参考资料
 [TurboTransProtobuf](https://gitcode.com/openharmony-sig/turbo_trans/wiki/protobuf%2FHome.md)
 
