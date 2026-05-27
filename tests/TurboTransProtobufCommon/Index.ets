@@ -13,112 +13,125 @@
  * limitations under the License.
  */
 
-export * as camelCaseAndNoSendable_all_types from './protobufs/ArkTS/camelCaseAndNoSendable/all_types';
+export { proto_perf_test } from './protobufs/ArkTS/camelCaseAndNoSendable/all_types';
 
-export * as camelCaseAndNoSendable_repeated_test_pb3 from './protobufs/ArkTS/camelCaseAndNoSendable/repeated_test_pb3';
-
-export * as defaultPatternAndNoSendable_repeated_test_pb3
+export { repeated_test_pb3, repeated_test_pb3_enum, repeated_test_pb3_message }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/repeated_test_pb3';
 
-export * as defaultPatternAndNoSendable_singular_test_pb3
+export { singular_test_pb3, singular_test_pb3_enum, singular_test_pb3_message }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/singular_test_pb3';
 
-export * as defaultPatternAndNoSendable_optional_test_pb2
+export { optional_test_pb2, optional_test_pb2_enum, optional_test_pb2_message }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/optional_test_pb2';
 
-export * as defaultPatternAndNoSendable_keywords_test_pb3
+export { string }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/keywords_test_pb3';
 
-export * as defaultPatternAndNoSendable_default_test_pb2
+export { DefaultValuesExample }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/default_test_pb2';
 
-export * as defaultPatternAndNoSendable_required_test_pb2
+export { required_test_pb2, required_test_pb2_enum, required_test_pb2_message }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/required_test_pb2';
 
-export * as defaultPatternAndNoSendable_enum_test_pb2
+export { enum_test_pb2, enum_test_pb2_enum }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/enum_test_pb2';
 
-export * as defaultPatternAndNoSendable_enum_test_pb3
+export { enum_test_pb3, enum_test_pb3_enum }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/enum_test_pb3';
 
-export * as defaultPatternAndNoSendable_map_test_pb3
+export { map_test_pb3_inner, map_test_pb3, map_test_pb3_enum }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/map_test_pb3';
 
-export * as defaultPatternAndNoSendable_oneof_test_pb3
+export { oneof_test_pb3, oneof_test_pb3_message, oneof_test_pb3_enum, Ioneof_test_pb3_message }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/oneof_test_pb3';
 
-export * as defaultPatternAndNoSendable_simple_test_pb2
+export { simple_test_pb2 }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/simple_test_pb2';
 
-export * as defaultPatternAndNoSendable_simple_test_pb3
+export { simple_test_pb3 }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/simple_test_pb3';
 
-export * as defaultPatternAndNoSendable_namespace_test_pb1
+export { outermost_layer }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/namespace_test_pb1';
 
-export * as defaultPatternAndNoSendable_namespace_test_pb2
+export { test1 }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/namespace_test_pb2';
 
-export * as defaultPatternAndNoSendable_namespace_test_pb3
+export { test3 }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/namespace_test_pb3';
 
-export * as defaultPatternAndNoSendable_stackoverflow_test
+export { location }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/stackoverflow_test';
 
-export * as defaultPatternAndNoSendable_enum_import_test1
+export { playUser }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/enum_import_test1';
 
-export * as defaultPatternAndNoSendable_enum_import_test2
+export { Gender, GenderMessage }
   from './protobufs/ArkTS/defaultPatternAndNoSendable/enum_import_test2';
 
-export * as defaultPatternAndSendable_bigdata from './protobufs/ArkTS/defaultPatternAndSendable/bigdata';
+export { com as defaultPatternAndSendable_bigdata } from './protobufs/ArkTS/defaultPatternAndSendable/bigdata';
 
-export * as defaultPatternAndSendable_enum_new_import1
+export { player }
   from './protobufs/ArkTS/defaultPatternAndSendable/enum_new_import1';
 
-export * as defaultPatternAndSendable_enum_new_import2
+export { Color, Age }
   from './protobufs/ArkTS/defaultPatternAndSendable/enum_new_import2';
 
-export * as defaultPatternAndSendable_dir_test1
+export { playerProfile }
   from './protobufs/ArkTS/defaultPatternAndSendable/dir_outer/dir_inner/dir_test1';
 
-export * as defaultPatternAndSendable_dir_test2
+export { GameRole }
   from './protobufs/ArkTS/defaultPatternAndSendable/dir_outer/dir_test2';
 
-export * as defaultPatternAndSendable_dir_test3
+export { ItemInfo }
   from './protobufs/ArkTS/defaultPatternAndSendable/dir_test3';
 
 
-export * as pbjs from './protobufs/pbjs/pbjs';
+export {
+  enum_test_pb2 as pbjs_enum_test_pb2, enum_test_pb2_enum as pbjs_enum_test_pb2_enum,
+  google as pbjs_google, simple_test_pb3 as pbjs_simple_test_pb3,
+  oneof_test_pb3 as pbjs_oneof_test_pb3, oneof_test_pb3_enum as pbjs_oneof_test_pb3_enum,
+  oneof_test_pb3_message as pbjs_oneof_test_pb3_message, com as protobufjs_com,
+  map_test_pb3 as pbjs_map_test_pb3, map_test_pb3_inner as pbjs_map_test_pb3_inner,
+  map_test_pb3_enum as pbjs_map_test_pb3_enum, proto_perf_test as pbjs_proto_perf_test,
+  simple_test_pb2 as pbjs_simple_test_pb2, enum_test_pb3 as pbjs_enum_test_pb3,
+  enum_test_pb3_enum as pbjs_enum_test_pb3_enum, hmprotobuf as pbjs_hmprotobuf,
+  person2 as pbjs_person2, tutorial as pbjs_tutorial
+} from './protobufs/pbjs/pbjs';
 
-
-export * as camelCaseAndNoSendable_addressbook from './protobufs/ArkTS/camelCaseAndNoSendable/addressbook';
+export { tutorial as camelCaseAndNoSendable_addressbook_tutorial } from './protobufs/ArkTS/camelCaseAndNoSendable/addressbook';
 
 // sendable
 
 
-export * as defaultPatternAndSendable_simple_test_pb3
+export { simple_test_pb3 as defaultPatternAndSendable_simple_test_pb3 }
   from './protobufs/ArkTS/defaultPatternAndSendable/simple_test_pb3';
 
-export * as defaultPatternAndSendable_oneof_test_pb3
-  from './protobufs/ArkTS/defaultPatternAndSendable/oneof_test_pb3';
+export { oneof_test_pb3 as defaultPatternAndSendable_oneof_test_pb3,
+  oneof_test_pb3_enum as defaultPatternAndSendable_oneof_test_pb3_enum,
+  oneof_test_pb3_message as defaultPatternAndSendable_oneof_test_pb3_message
+} from './protobufs/ArkTS/defaultPatternAndSendable/oneof_test_pb3';
 
-export * as defaultPatternAndSendable_map_test_pb3 from './protobufs/ArkTS/defaultPatternAndSendable/map_test_pb3';
+export {
+  map_test_pb3 as defaultPatternAndSendable_map_test_pb3,
+  map_test_pb3_inner as defaultPatternAndSendable_map_test_pb3_inner,
+  map_test_pb3_enum as defaultPatternAndSendable_map_test_pb3_enum
+} from './protobufs/ArkTS/defaultPatternAndSendable/map_test_pb3';
 
-export * as defaultPatternAndSendable_enum_test_pb2 from './protobufs/ArkTS/defaultPatternAndSendable/enum_test_pb2';
+export {
+  enum_test_pb2 as defaultPatternAndSendable_enum_test_pb2,
+  enum_test_pb2_enum as defaultPatternAndSendable_enum_test_pb2_enum
+} from './protobufs/ArkTS/defaultPatternAndSendable/enum_test_pb2';
 
 // camelCase
-export * as camelCaseAndNoSendable_simple_test_pb2 from './protobufs/ArkTS/camelCaseAndNoSendable/simple_test_pb2';
+export { simple_test_pb2 as camelCaseAndNoSendable_simple_test_pb2 } from './protobufs/ArkTS/camelCaseAndNoSendable/simple_test_pb2';
 
-export * as camelCaseAndSendable_simple_test_pb2 from './protobufs/ArkTS/camelCaseAndSendable/simple_test_pb2';
+export { simple_test_pb2 as camelCaseAndSendable_simple_test_pb2 } from './protobufs/ArkTS/camelCaseAndSendable/simple_test_pb2';
 
-export * as defaultPatternAndSendable_simple_test_pb2
-  from './protobufs/ArkTS/defaultPatternAndSendable/simple_test_pb2';
+export { simple_test_pb2 as defaultPatternAndSendable_simple_test_pb2 } from './protobufs/ArkTS/defaultPatternAndSendable/simple_test_pb2';
 
-export * as defaultPatternAndSendable_person from './protobufs/ArkTS/defaultPatternAndSendable/person';
+export { hmprotobuf as defaultPatternAndSendable_person_hmprotobuf } from './protobufs/ArkTS/defaultPatternAndSendable/person';
 
-export * as defaultPatternAndSendable_person2 from './protobufs/ArkTS/defaultPatternAndSendable/person2';
+export { person2 as defaultPatternAndSendable_person2 } from './protobufs/ArkTS/defaultPatternAndSendable/person2';
 
-export * as defaultPatternAndSendable_user2 from './protobufs/ArkTS/defaultPatternAndSendable/user2';
-
-export * as defaultPatternAndSendable_user from './protobufs/ArkTS/defaultPatternAndSendable/user';
+export { pkg1 as defaultPatternAndSendable_user_pkg1 } from './protobufs/ArkTS/defaultPatternAndSendable/user';

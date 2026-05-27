@@ -14,16 +14,16 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_default_test_pb2 } from '@hadss/turbotransprotobufcommon';
+import { DefaultValuesExample } from '@hadss/turbotransprotobufcommon';
 import { IsDoubleEqual, IsFloatEqual } from '../../utils/Compare';
 import { Uint8ArrayToString } from '../../utils/convert';
 
-const BLUE = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.Color.BLUE;
-const MAGENTA = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.Color.MAGENTA;
+const BLUE = DefaultValuesExample.Color.BLUE;
+const MAGENTA = DefaultValuesExample.Color.MAGENTA;
 
 export default function DefaultValueTest() {
-  let object: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample =
-    new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+  let object: DefaultValuesExample =
+    new DefaultValuesExample();
   describe('DefaultValueTest', () => {
     // Defines a test suite. Two parameters are supported: test suite name and test suite function.
     beforeAll(() => {
@@ -102,13 +102,13 @@ export default function DefaultValueTest() {
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
-      let defaultObject: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample =
-        new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      let defaultObject: DefaultValuesExample =
+        new DefaultValuesExample();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample;
+      let res: DefaultValuesExample;
 
-      buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
-      res = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.decode(buffer)!;
+      buffer = DefaultValuesExample.encode(defaultObject)!;
+      res = DefaultValuesExample.decode(buffer)!;
 
       expect(res.default_int32).assertEqual(defaultObject.default_int32);
       expect(res.default_sint32).assertEqual(defaultObject.default_sint32);
@@ -153,10 +153,10 @@ export default function DefaultValueTest() {
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
-      let defaultObject: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample =
-        new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      let defaultObject: DefaultValuesExample =
+        new DefaultValuesExample();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample;
+      let res: DefaultValuesExample;
 
       defaultObject.default_int32 = -2147483648;
       defaultObject.default_sint32 = -2147483648;
@@ -191,13 +191,13 @@ export default function DefaultValueTest() {
       defaultObject.default_enum_explicit = BLUE;
       defaultObject.default_enum_implicit = MAGENTA;
 
-      let inner = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.Inner();
+      let inner = new DefaultValuesExample.Inner();
       inner.note = 'note';
       inner.value = 123;
       defaultObject.default_message = inner;
 
-      buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
-      res = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.decode(buffer)!;
+      buffer = DefaultValuesExample.encode(defaultObject)!;
+      res = DefaultValuesExample.decode(buffer)!;
 
       expect(res.default_int32).assertEqual(defaultObject.default_int32);
       expect(res.default_sint32).assertEqual(defaultObject.default_sint32);
@@ -242,77 +242,77 @@ export default function DefaultValueTest() {
     });
 
     it('NumberOrBigintOutOfRangeTest', 0, () => {
-      let defaultObject: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample =
-        new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      let defaultObject: DefaultValuesExample =
+        new DefaultValuesExample();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample;
+      let res: DefaultValuesExample;
 
       defaultObject.default_int32 = 2147483647 + 1;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码
       }
 
-      defaultObject = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      defaultObject = new DefaultValuesExample();
       defaultObject.default_uint32 = -2147483648 - 1;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码
       }
 
-      defaultObject = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      defaultObject = new DefaultValuesExample();
       defaultObject.default_uint32 = 4294967295 + 1;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码
       }
 
-      defaultObject = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      defaultObject = new DefaultValuesExample();
       defaultObject.default_uint32 = 0 - 1;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码
       }
 
-      defaultObject = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      defaultObject = new DefaultValuesExample();
       defaultObject.default_int64 = 9223372036854775807n + 1n;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码
       }
 
-      defaultObject = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      defaultObject = new DefaultValuesExample();
       defaultObject.default_int64 = -9223372036854775808n - 1n;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码
       }
 
-      defaultObject = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      defaultObject = new DefaultValuesExample();
       defaultObject.default_uint64 = 18446744073709551615n + 1n;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码
       }
 
-      defaultObject = new defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample();
+      defaultObject = new DefaultValuesExample();
       defaultObject.default_uint64 = 0n - 1n;
       try {
-        buffer = defaultPatternAndNoSendable_default_test_pb2.DefaultValuesExample.encode(defaultObject)!;
+        buffer = DefaultValuesExample.encode(defaultObject)!;
         expect(1).assertEqual(0);
       } catch (e) {
         // TODO：补充真正的错误码

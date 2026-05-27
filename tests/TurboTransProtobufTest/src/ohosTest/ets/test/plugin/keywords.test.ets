@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_keywords_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { string } from '@hadss/turbotransprotobufcommon';
 
 
 export default function KeyWordsTest() {
@@ -40,31 +40,31 @@ export default function KeyWordsTest() {
     });
 
     it('NamespaceNameTest', 0, () => {
-      let nsObject: defaultPatternAndNoSendable_keywords_test_pb3.string.Ikeywords_test_pb3_outer_message =
-        new defaultPatternAndNoSendable_keywords_test_pb3.string.keywords_test_pb3_outer_message();
+      let nsObject: string.Ikeywords_test_pb3_outer_message =
+        new string.keywords_test_pb3_outer_message();
       expect(nsObject.content).assertEqual('');
     });
 
     it('ClassAndFieldNameTest', 0, () => {
-      let classObject: defaultPatternAndNoSendable_keywords_test_pb3.string.IPB_string =
-        new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string();
+      let classObject: string.IPB_string =
+        new string.PB_string();
       expect(classObject.string).assertEqual('');
       expect(classObject.inner_message).assertEqual(undefined);
       expect(classObject.outer_message).assertEqual(undefined);
 
-      let classObject1: defaultPatternAndNoSendable_keywords_test_pb3.string.PB_PB_string =
-        new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_PB_string();
+      let classObject1: string.PB_PB_string =
+        new string.PB_PB_string();
       expect(classObject1.string).assertEqual('');
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
-      let classObject: defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string =
-        new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string();
+      let classObject: string.PB_string =
+        new string.PB_string();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string;
+      let res: string.PB_string;
 
-      buffer = defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string.encode(classObject)!;
-      res = defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string.decode(buffer)!;
+      buffer = string.PB_string.encode(classObject)!;
+      res = string.PB_string.decode(buffer)!;
 
       expect(res.string).assertEqual(classObject.string);
       expect(res.outer_message).assertEqual(classObject.outer_message);
@@ -72,22 +72,22 @@ export default function KeyWordsTest() {
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
-      let classObject: defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string =
-        new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string();
+      let classObject: string.PB_string =
+        new string.PB_string();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string;
+      let res: string.PB_string;
 
       classObject.string = 'abc';
-      let outer_message = new defaultPatternAndNoSendable_keywords_test_pb3.string.keywords_test_pb3_outer_message();
+      let outer_message = new string.keywords_test_pb3_outer_message();
       outer_message.content = 'outer';
       classObject.outer_message = outer_message;
       let inner_message =
-        new defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string.keywords_test_pb3_inner_message();
+        new string.PB_string.keywords_test_pb3_inner_message();
       inner_message.content = 'inner';
       classObject.inner_message = inner_message;
 
-      buffer = defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string.encode(classObject)!;
-      res = defaultPatternAndNoSendable_keywords_test_pb3.string.PB_string.decode(buffer)!;
+      buffer = string.PB_string.encode(classObject)!;
+      res = string.PB_string.decode(buffer)!;
 
       expect(res.string).assertEqual(classObject.string);
       expect(res.outer_message?.content).assertEqual(classObject.outer_message.content);

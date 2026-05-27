@@ -14,9 +14,9 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_oneof_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { oneof_test_pb3, oneof_test_pb3_message, oneof_test_pb3_enum, Ioneof_test_pb3_message } from '@hadss/turbotransprotobufcommon';
 
-const ONEOF_TEST_PB3_ACTIVE = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
+const ONEOF_TEST_PB3_ACTIVE = oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
 
 export default function OneOfTest() {
   describe('OneOfTest', () => {
@@ -41,8 +41,8 @@ export default function OneOfTest() {
     });
 
     it('ConstructorAndCreateTest', 0, () => {
-      let oneofObject: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3();
+      let oneofObject: oneof_test_pb3 =
+        new oneof_test_pb3();
       expect(oneofObject.string_int32).assertEqual(undefined);
       expect(oneofObject.string_int32_0).assertEqual(undefined);
       expect(oneofObject.string_int32_1).assertEqual(undefined);
@@ -60,8 +60,8 @@ export default function OneOfTest() {
       expect(oneofObject.hasStringMessage_0()).assertEqual(false);
       expect(oneofObject.hasStringMessage_1()).assertEqual(false);
 
-      let oneofObject1: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.create();
+      let oneofObject1: oneof_test_pb3 =
+        oneof_test_pb3.create();
       expect(oneofObject1.string_int32).assertEqual(undefined);
       expect(oneofObject1.string_int32_0).assertEqual(undefined);
       expect(oneofObject1.string_int32_1).assertEqual(undefined);
@@ -81,10 +81,10 @@ export default function OneOfTest() {
 
       let string_int32_0 = 'abc';
       let string_enum_1 = ONEOF_TEST_PB3_ACTIVE;
-      let message = new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();
+      let message = new oneof_test_pb3_message();
       message.content = 'test';
       let string_message_1 = message;
-      let oneofObjectCreateWithValue = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.create({
+      let oneofObjectCreateWithValue = oneof_test_pb3.create({
         string_int32_0: string_int32_0,
         string_enum_1: string_enum_1,
         string_message_1: string_message_1
@@ -100,13 +100,13 @@ export default function OneOfTest() {
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
-      let oneofObject: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3();
+      let oneofObject: oneof_test_pb3 =
+        new oneof_test_pb3();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3;
+      let res: oneof_test_pb3;
 
-      buffer = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.encode(oneofObject)!;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.decode(buffer)!;
+      buffer = oneof_test_pb3.encode(oneofObject)!;
+      res = oneof_test_pb3.decode(buffer)!;
 
       expect(res.string_int32_0).assertEqual(oneofObject.string_int32_0);
       expect(res.string_int32_1).assertEqual(oneofObject.string_int32_1);
@@ -126,20 +126,20 @@ export default function OneOfTest() {
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
-      let oneofObject: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3();
+      let oneofObject: oneof_test_pb3 =
+        new oneof_test_pb3();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3;
+      let res: oneof_test_pb3;
 
       oneofObject.string_int32_1 = 123;
       oneofObject.string_enum_1 = 2;
-      let string_message_1 = new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();
+      let string_message_1 = new oneof_test_pb3_message();
       string_message_1.content = 'content';
       oneofObject.string_message_1 = string_message_1;
       oneofObject.onlyone_0 = 'abc';
 
-      buffer = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.encode(oneofObject)!;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.decode(buffer)!;
+      buffer = oneof_test_pb3.encode(oneofObject)!;
+      res = oneof_test_pb3.decode(buffer)!;
 
       expect(res.string_int32_0).assertEqual(oneofObject.string_int32_0);
       expect(res.string_int32_1).assertEqual(oneofObject.string_int32_1);
@@ -151,8 +151,8 @@ export default function OneOfTest() {
     });
 
     it('GetterAndSetterTest', 0, () => {
-      let oneofObject: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3();
+      let oneofObject: oneof_test_pb3 =
+        new oneof_test_pb3();
 
       let str = 'abc';
       oneofObject.string_int32_0 = str;
@@ -189,8 +189,8 @@ export default function OneOfTest() {
       expect(oneofObject.string_message).assertEqual(str);
       expect(oneofObject.hasStringMessage_0()).assertEqual(true);
       expect(oneofObject.hasStringMessage_1()).assertEqual(false);
-      let message: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();
+      let message: oneof_test_pb3_message =
+        new oneof_test_pb3_message();
       oneofObject.string_message_1 = message;
       expect(oneofObject.string_message_0).assertEqual(undefined);
       expect(oneofObject.string_message_1).assertEqual(message);
@@ -200,10 +200,10 @@ export default function OneOfTest() {
     });
 
     it('toObjectTest', 0, () => {
-      let oneofObject: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3();
+      let oneofObject: oneof_test_pb3 =
+        new oneof_test_pb3();
       let object: Record<string, ESObject> =
-        defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.toObject(oneofObject);
+        oneof_test_pb3.toObject(oneofObject);
       expect(object['string_int32']).assertEqual(undefined);
       expect(object['string_int32_0']).assertEqual(undefined);
       expect(object['string_int32_1']).assertEqual(undefined);
@@ -218,13 +218,13 @@ export default function OneOfTest() {
       oneofObject.string_int32_0 = str;
       let enumValue = ONEOF_TEST_PB3_ACTIVE;
       oneofObject.string_enum_1 = enumValue;
-      let message: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();
+      let message: oneof_test_pb3_message =
+        new oneof_test_pb3_message();
       let messageContent = 'key';
       message.content = messageContent;
       oneofObject.string_message_1 = message;
 
-      object = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.toObject(oneofObject);
+      object = oneof_test_pb3.toObject(oneofObject);
       expect(object['string_int32_0']).assertEqual(str);
       expect(object['string_int32_1']).assertEqual(undefined);
       expect(object['string_int32']).assertEqual(undefined);
@@ -237,13 +237,13 @@ export default function OneOfTest() {
     });
 
     it('fromObjectTest', 0, () => {
-      let oneofObject: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3();
+      let oneofObject: oneof_test_pb3 =
+        new oneof_test_pb3();
       let object: Record<string, ESObject> =
-        defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.toObject(oneofObject);
+        oneof_test_pb3.toObject(oneofObject);
 
-      let oneofObject1: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(object);
+      let oneofObject1: oneof_test_pb3 =
+        oneof_test_pb3.fromObject(object);
       expect(oneofObject1.string_int32).assertEqual(undefined);
       expect(oneofObject1.string_int32_0).assertEqual(undefined);
       expect(oneofObject1.string_int32_1).assertEqual(undefined);
@@ -265,13 +265,13 @@ export default function OneOfTest() {
       object['string_int32_0'] = str;
       let enumValue = ONEOF_TEST_PB3_ACTIVE;
       object['string_enum_1'] = enumValue;
-      let message: defaultPatternAndNoSendable_oneof_test_pb3.Ioneof_test_pb3_message =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message();
+      let message: Ioneof_test_pb3_message =
+        new oneof_test_pb3_message();
       let messageContent = 'key';
       message.content = messageContent;
       object['string_message_1'] = message;
 
-      oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(object);
+      oneofObject1 = oneof_test_pb3.fromObject(object);
       expect(oneofObject1.string_int32).assertEqual(str);
       expect(oneofObject1.string_int32_0).assertEqual(str);
       expect(oneofObject1.string_int32_1).assertEqual(undefined);
@@ -297,7 +297,7 @@ export default function OneOfTest() {
       fieldName = 'string_int32_0';
       errObject[fieldName] = 123;
       try {
-        oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(errObject);
+        oneofObject1 = oneof_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('oneof_test_pb3.' + fieldName + ': string expected');
@@ -307,7 +307,7 @@ export default function OneOfTest() {
       fieldName = 'string_int32_1';
       errObject[fieldName] = '123';
       try {
-        oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(errObject);
+        oneofObject1 = oneof_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('oneof_test_pb3.' + fieldName + ': number expected');
@@ -317,7 +317,7 @@ export default function OneOfTest() {
       fieldName = 'string_enum_0';
       errObject[fieldName] = 123;
       try {
-        oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(errObject);
+        oneofObject1 = oneof_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('oneof_test_pb3.' + fieldName + ': string expected');
@@ -327,7 +327,7 @@ export default function OneOfTest() {
       fieldName = 'string_enum_1';
       errObject[fieldName] = 3;
       try {
-        oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(errObject);
+        oneofObject1 = oneof_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('oneof_test_pb3.' + fieldName + ': valid enum code expected');
@@ -337,7 +337,7 @@ export default function OneOfTest() {
       fieldName = 'string_message_0';
       errObject[fieldName] = 123;
       try {
-        oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(errObject);
+        oneofObject1 = oneof_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('oneof_test_pb3.' + fieldName + ': string expected');
@@ -347,7 +347,7 @@ export default function OneOfTest() {
       fieldName = 'string_message_1';
       errObject[fieldName] = 123;
       try {
-        oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(errObject);
+        oneofObject1 = oneof_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('oneof_test_pb3.' + fieldName + ': object expected');
@@ -363,7 +363,7 @@ export default function OneOfTest() {
       fieldName = 'string_message_1';
       errObject[fieldName] = nestedObject;
       try {
-        oneofObject1 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.fromObject(errObject);
+        oneofObject1 = oneof_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('oneof_test_pb3_message.' + nestedObjectFieldName + ': string expected');
@@ -371,13 +371,13 @@ export default function OneOfTest() {
     });
 
     it('verifyTest', 0, () => {
-      let oneofObject: defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3 =
-        new defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3();
-      let res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(oneofObject);
+      let oneofObject: oneof_test_pb3 =
+        new oneof_test_pb3();
+      let res = oneof_test_pb3.verify(oneofObject);
       expect(res).assertEqual(null);
 
-      let plainObject = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.toObject(oneofObject);
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      let plainObject = oneof_test_pb3.toObject(oneofObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual(null);
 
       let fieldName: string = '';
@@ -387,37 +387,37 @@ export default function OneOfTest() {
       plainObject = {};
       fieldName = 'string_int32_0';
       plainObject[fieldName] = 123;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual('oneof_test_pb3.' + fieldName + ': string expected');
 
       plainObject = {};
       fieldName = 'string_int32_1';
       plainObject[fieldName] = '123';
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual('oneof_test_pb3.' + fieldName + ': number expected');
 
       plainObject = {};
       fieldName = 'string_enum_0';
       plainObject[fieldName] = 123;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual('oneof_test_pb3.' + fieldName + ': string expected');
 
       plainObject = {};
       fieldName = 'string_enum_1';
       plainObject[fieldName] = 3;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual('oneof_test_pb3.' + fieldName + ': valid enum code expected');
 
       plainObject = {};
       fieldName = 'string_message_0';
       plainObject[fieldName] = 123;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual('oneof_test_pb3.' + fieldName + ': string expected');
 
       plainObject = {};
       fieldName = 'string_message_1';
       plainObject[fieldName] = 123;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual('oneof_test_pb3.' + fieldName + ': object expected');
 
       nestedObject = {};
@@ -426,7 +426,7 @@ export default function OneOfTest() {
       plainObject = {};
       fieldName = 'string_message_1';
       plainObject[fieldName] = nestedObject;
-      res = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3.verify(plainObject);
+      res = oneof_test_pb3.verify(plainObject);
       expect(res).assertEqual('oneof_test_pb3.oneof_test_pb3_message.' + nestedObjectFieldName + ': string expected');
     });
   });

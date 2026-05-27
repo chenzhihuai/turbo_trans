@@ -15,15 +15,14 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import {
-  defaultPatternAndNoSendable_enum_test_pb3,
-  defaultPatternAndNoSendable_map_test_pb3
+  map_test_pb3_inner, map_test_pb3, map_test_pb3_enum
 } from '@hadss/turbotransprotobufcommon';
 import { GetMapTestPb3EncodeRes, GetMapTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 import { loadData } from '../../utils/convert';
 import { getUint8ArrayChecksum, IsDoubleEqual, IsFloatEqual } from '../../utils/Compare';
 import { common } from '@kit.AbilityKit';
 
-const arkts_map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
+const arkts_map_test_pb3 = map_test_pb3;
 
 
 export default function javaMapTestPb3ProtobufTest() {

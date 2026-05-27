@@ -15,17 +15,17 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import {
-  defaultPatternAndSendable_person,
+  defaultPatternAndSendable_person_hmprotobuf,
   defaultPatternAndSendable_person2,
-  defaultPatternAndSendable_user,
-  pbjs
+  defaultPatternAndSendable_user_pkg1,
+  pbjs_person2, pbjs_hmprotobuf
 } from '@hadss/turbotransprotobufcommon';
 import { SendableAny } from '@hadss/turbo-trans-protobuf';
 import { collections } from '@kit.ArkTS';
 import { getCollectionsArraybuffer } from 'libturbotransprotobuftest.so';
 
-const TurboTransPerson = defaultPatternAndSendable_person.hmprotobuf.person;
-const TurboTransPerson2 = defaultPatternAndSendable_person2.person2;
+const TurboTransPerson = defaultPatternAndSendable_person_hmprotobuf.person;
+const TurboTransPerson2 = defaultPatternAndSendable_person2;
 
 
 export default function PersonTestProtobufTest() {
@@ -53,17 +53,17 @@ export default function PersonTestProtobufTest() {
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('AnyReadBinaryAndDeserializeTest', 0, () => {
 
-      const person2 = new pbjs.person2();
+      const person2 = new pbjs_person2();
       person2.user_ = { optionalStringNoDefault: 'abc', requiredStringNoDefault: '123', requiredStringDefault: '456' };
-      const person2EncodeRes = pbjs.person2.encode(person2).finish();
-      let person = new pbjs.hmprotobuf.person();
+      const person2EncodeRes = pbjs_person2.encode(person2).finish();
+      let person = new pbjs_hmprotobuf.person();
       person.singularInt32NoDefault = 12;
       person.singularUint32NoDefault = 34;
       person.singularUint64NoDefault = 56;
-      person.singularAny = { type_url: pbjs.person2.getTypeUrl(), value: person2EncodeRes };
+      person.singularAny = { type_url: pbjs_person2.getTypeUrl(), value: person2EncodeRes };
 
 
-      let fileData: Uint8Array = pbjs.hmprotobuf.person.encode(person).finish();
+      let fileData: Uint8Array = pbjs_hmprotobuf.person.encode(person).finish();
 
       let turboTransPerson = new TurboTransPerson();
 
@@ -88,7 +88,7 @@ export default function PersonTestProtobufTest() {
       expect(turboTransPerson.singular_uint64_no_default).assertEqual(person.singularUint64NoDefault);
 
       console.log('开始比较 any 类型字段...');
-      let turboTransPerson2: defaultPatternAndSendable_person2.person2 | undefined;
+      let turboTransPerson2: defaultPatternAndSendable_person2 | undefined;
       if (!turboTransPerson.singular_any || !turboTransPerson.singular_any.value) {
         console.log("decode any error");
         expect(true).assertEqual(false);
@@ -97,7 +97,7 @@ export default function PersonTestProtobufTest() {
       try {
         const arrayBuffer = turboTransPerson.singular_any.value;
         const uint8Array: Uint8Array = new Uint8Array(arrayBuffer);
-        turboTransPerson2 = defaultPatternAndSendable_person2.person2.decode(uint8Array.buffer as ArrayBuffer);
+        turboTransPerson2 = defaultPatternAndSendable_person2.decode(uint8Array.buffer as ArrayBuffer);
       } catch (error) {
         console.log("decode any error", error);
         expect(true).assertEqual(false);
@@ -116,24 +116,24 @@ export default function PersonTestProtobufTest() {
 
     // 功能2：根据给定数据进行序列化到二进制文件
     it('AnySerializeToBinaryTest', 0, () => {
-      const person2 = new defaultPatternAndSendable_person2.person2();
-      person2.user_ = new defaultPatternAndSendable_user.pkg1.pkg2.user();
+      const person2 = new defaultPatternAndSendable_person2();
+      person2.user_ = new defaultPatternAndSendable_user_pkg1.pkg2.user();
       person2.user_.required_string_no_default = "123";
       person2.user_.required_string_default = "456";
       person2.user_.optional_string_no_default = "123";
 
-      const person2EncodeRes = defaultPatternAndSendable_person2.person2.encode(person2);
+      const person2EncodeRes = defaultPatternAndSendable_person2.encode(person2);
       if (!person2EncodeRes) {
         console.error('Protobuf 序列化失败:');
         expect(true).assertEqual(false);
         return;
       }
 
-      let person = new defaultPatternAndSendable_person.hmprotobuf.person();
+      let person = new defaultPatternAndSendable_person_hmprotobuf.person();
       person.singular_int32_no_default = 12;
       person.singular_sint64_no_default = 34;
       person.singular_any = new SendableAny();
-      person.singular_any.type_url = defaultPatternAndSendable_person2.person2.getTypeUrl();
+      person.singular_any.type_url = defaultPatternAndSendable_person2.getTypeUrl();
 
       person.singular_any.value = new collections.Uint8Array(person2EncodeRes.byteLength);
       const uint8Array = new Uint8Array(person2EncodeRes);
@@ -147,16 +147,16 @@ export default function PersonTestProtobufTest() {
         expect(test[i]).assertEqual(person.singular_any.value[i]);
       }
 
-      let fileData = defaultPatternAndSendable_person.hmprotobuf.person.encode(person);
+      let fileData = defaultPatternAndSendable_person_hmprotobuf.person.encode(person);
       if (!fileData) {
         console.error('Protobuf 序列化失败:');
         expect(true).assertEqual(false);
         return;
       }
 
-      let pbjsPerson = new pbjs.hmprotobuf.person();
+      let pbjsPerson = new pbjs_hmprotobuf.person();
       try {
-        const object = pbjs.hmprotobuf.person.decode(new Uint8Array(fileData));
+        const object = pbjs_hmprotobuf.person.decode(new Uint8Array(fileData));
         if (object !== undefined) {
           pbjsPerson = object;
         } else {
@@ -175,14 +175,14 @@ export default function PersonTestProtobufTest() {
       expect(person.singular_sint64_no_default.toString()).assertEqual(pbjsPerson.singularSint64NoDefault.toString());
 
       console.log('开始比较 any 类型字段...');
-      let pbjsPerson2: pbjs.person2 | undefined;
+      let pbjsPerson2: pbjs_person2 | undefined;
       if (!pbjsPerson.singularAny) {
         console.log("decode any error");
         expect(true).assertEqual(false);
         return;
       }
       try {
-        pbjsPerson2 = pbjs.person2.decode(pbjsPerson.singularAny.value);
+        pbjsPerson2 = pbjs_person2.decode(pbjsPerson.singularAny.value);
       } catch (error) {
         console.log("decode any error", error);
         expect(true).assertEqual(false);

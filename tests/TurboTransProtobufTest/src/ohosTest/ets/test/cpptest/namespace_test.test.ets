@@ -15,12 +15,10 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import {
-  defaultPatternAndNoSendable_namespace_test_pb1,
-  defaultPatternAndNoSendable_namespace_test_pb2,
-  defaultPatternAndNoSendable_namespace_test_pb3
+  outermost_layer, test1, test3
 } from '@hadss/turbotransprotobufcommon';
 
-const arkts_namespace_test_pb1 = defaultPatternAndNoSendable_namespace_test_pb1.outermost_layer.bullet;
+const arkts_namespace_test_pb1 = outermost_layer.bullet;
 
 export default function BinaryFileProtobufTest() {
   describe('NamespaceTestPb1ProtobufTest', () => {
@@ -49,13 +47,13 @@ export default function BinaryFileProtobufTest() {
 
       // 步骤1：序列化二进制
       // 实例化嵌套的 userInfo 对象
-      let userInfoObj = new defaultPatternAndNoSendable_namespace_test_pb2.test1.test2.userInfo();
+      let userInfoObj = new test1.test2.userInfo();
       userInfoObj.nickname = "张三";
       userInfoObj.avatar_url = "http://example.com/avatar.png";
       userInfoObj.vip_level = 5;
       userInfoObj.is_admin = false;
       // 实例化嵌套的 bulletBatch 对象
-      let batchObj = new defaultPatternAndNoSendable_namespace_test_pb3.test3.bulletBatch();
+      let batchObj = new test3.bulletBatch();
       batchObj.room_id = "002";
       batchObj.batch_time = 20260225;
       batchObj.total_count = 100;

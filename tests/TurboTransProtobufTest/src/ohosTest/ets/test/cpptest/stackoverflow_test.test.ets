@@ -14,11 +14,9 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import {
-  defaultPatternAndNoSendable_stackoverflow_test
-} from '@hadss/turbotransprotobufcommon';
+import { location } from '@hadss/turbotransprotobufcommon';
 
-const arkts_stackoverflow_test = defaultPatternAndNoSendable_stackoverflow_test.location.Place;
+const arkts_stackoverflow_test = location.Place;
 
 export default function BinaryFileProtobufTest() {
   describe('StackoverflowTestProtobufTest', () => {
@@ -26,17 +24,17 @@ export default function BinaryFileProtobufTest() {
     it('StackoverflowTestReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：序列化二进制
-      let subCondition_first = new defaultPatternAndNoSendable_stackoverflow_test.location.Condition();
+      let subCondition_first = new location.Condition();
       subCondition_first.condition_name = "温度大于25摄氏度";
       subCondition_first.sub_conditions = [];
       subCondition_first.is_effective = true;
 
-      let subCondition_second = new defaultPatternAndNoSendable_stackoverflow_test.location.Condition();
+      let subCondition_second = new location.Condition();
       subCondition_second.condition_name = "湿度小于百分之六十";
       subCondition_second.sub_conditions = [];
       subCondition_second.is_effective = false;
 
-      let conditionRule = new defaultPatternAndNoSendable_stackoverflow_test.location.Condition();
+      let conditionRule = new location.Condition();
       conditionRule.condition_name = "地方生效条件";
       conditionRule.sub_conditions = [subCondition_first, subCondition_second];
       conditionRule.is_effective = true;

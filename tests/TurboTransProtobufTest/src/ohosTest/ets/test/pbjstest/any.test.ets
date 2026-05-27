@@ -15,7 +15,7 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { Any } from '@hadss/turbo-trans-protobuf';
-import { pbjs } from '@hadss/turbotransprotobufcommon';
+import { pbjs_google } from '@hadss/turbotransprotobufcommon';
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -63,11 +63,11 @@ export default function AnyTestProtobufTest() {
     it('AnyReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedAny = new pbjs.google.protobuf.Any();
+      let expectedAny = new pbjs_google.protobuf.Any();
       expectedAny.type_url = '123'
       expectedAny.value = new Uint8Array([0x34, 0x33]);
 
-      let fileData: Uint8Array = pbjs.google.protobuf.Any.encode(expectedAny).finish();
+      let fileData: Uint8Array = pbjs_google.protobuf.Any.encode(expectedAny).finish();
 
       // 步骤2：反序列化
       let deserializedAny = new Any();
@@ -105,14 +105,14 @@ export default function AnyTestProtobufTest() {
     // 功能2：根据给定数据进行序列化到二进制文件
     it('AnySerializeToBinaryTest', 0, () => {
 
-      let expectedAny = new pbjs.google.protobuf.Any();
+      let expectedAny = new pbjs_google.protobuf.Any();
       expectedAny.type_url = 'type.googleapis.com/123'
       expectedAny.value = new Uint8Array([0x34, 0x33]);
       console.log('测试数据创建完成');
 
       let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs.google.protobuf.Any.encode(expectedAny).finish();
+        pbjsSerializedData = pbjs_google.protobuf.Any.encode(expectedAny).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);

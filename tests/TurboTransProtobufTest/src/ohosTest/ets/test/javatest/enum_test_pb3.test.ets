@@ -14,13 +14,13 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_enum_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { enum_test_pb3, enum_test_pb3_enum } from '@hadss/turbotransprotobufcommon';
 import { GetEnumTestPb3EncodeRes, GetEnumTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 import { loadData } from '../../utils/convert';
 import { common } from '@kit.AbilityKit';
 import { getUint8ArrayChecksum } from '../../utils/Compare';
 
-type arkts_enum_test_pb3 = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3;
+type arkts_enum_test_pb3 = enum_test_pb3;
 
 
 export default function javaEnumTestPb3ProtobufTest() {
@@ -52,10 +52,10 @@ export default function javaEnumTestPb3ProtobufTest() {
       let fileData: ArrayBuffer = loadData(getContext() as common.UIAbilityContext, "EnumTestPb3Test.bin");
 
       // 步骤2：反序列化
-      let deserializedEnum: arkts_enum_test_pb3 = new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
+      let deserializedEnum: arkts_enum_test_pb3 = new enum_test_pb3();
 
       try {
-        const object = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.decode(fileData);
+        const object = enum_test_pb3.decode(fileData);
         if (object !== undefined) {
           deserializedEnum = object;
         } else {
@@ -68,18 +68,18 @@ export default function javaEnumTestPb3ProtobufTest() {
       }
 
       expect(deserializedEnum.singular_integer_enum!.valueOf())
-        .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE.valueOf());
+        .assertEqual(enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE.valueOf());
       expect(deserializedEnum.optional_integer_enum.valueOf())
-        .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE.valueOf());
+        .assertEqual(enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE.valueOf());
       expect(deserializedEnum.repeated_integer_enum[0].valueOf())
-        .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE.valueOf());
+        .assertEqual(enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE.valueOf());
       expect(deserializedEnum.repeated_integer_enum[1].valueOf())
-        .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE.valueOf());
+        .assertEqual(enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE.valueOf());
       expect(deserializedEnum.inner_enum_!.valueOf())
-        .assertEqual(defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.inner_enum.inner_enum_ACTIVE.valueOf());
+        .assertEqual(enum_test_pb3.inner_enum.inner_enum_ACTIVE.valueOf());
       let encodeRes: ArrayBuffer | undefined;
       try {
-        encodeRes = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.encode(deserializedEnum);
+        encodeRes = enum_test_pb3.encode(deserializedEnum);
       } catch (error) {
         console.error('Protobuf 序列化失败:', error);
         expect(true).assertEqual(false);

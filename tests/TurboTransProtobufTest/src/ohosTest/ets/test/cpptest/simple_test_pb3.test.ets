@@ -14,10 +14,10 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
 import { GetSimpleTestPb3EncodeRes, GetSimpleTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 
-const arkts_simple_test_pb3 = defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3;
+const arkts_simple_test_pb3 = simple_test_pb3;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -69,7 +69,7 @@ export default function BinaryFileProtobufTest() {
       let fileData: ArrayBuffer = GetSimpleTestPb3EncodeRes();
 
       // 步骤2：反序列化
-      let deserializedSimple = new defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3();
+      let deserializedSimple = new simple_test_pb3();
 
       try {
         const object = arkts_simple_test_pb3.decode(fileData);

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { defaultPatternAndSendable_bigdata, pbjs as protobufjs } from '@hadss/turbotransprotobufcommon';
+import { defaultPatternAndSendable_bigdata, protobufjs_com } from '@hadss/turbotransprotobufcommon';
 import { getDataByLength } from 'libturbotransprotobufmemorytest.so';
 import { hiTraceMeter } from '@kit.PerformanceAnalysisKit';
 import { lang, taskpool } from '@kit.ArkTS';
@@ -37,8 +37,8 @@ interface FunctionExecuteInfo {
 function turboTransDecode(data: ArrayBuffer): SendableFunctionExecuteInfo {
   console.log('turboTransDecode begin');
   const begin = Date.now();
-  let result: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
-  result = defaultPatternAndSendable_bigdata.com.example.Resp.decode(data);
+  let result: defaultPatternAndSendable_bigdata.example.Resp | undefined;
+  result = defaultPatternAndSendable_bigdata.example.Resp.decode(data);
   const end = Date.now();
   console.log('turboTransDecode end');
   const res = new SendableFunctionExecuteInfo();
@@ -49,12 +49,12 @@ function turboTransDecode(data: ArrayBuffer): SendableFunctionExecuteInfo {
 }
 
 @Concurrent
-function turboTransEncode(data: defaultPatternAndSendable_bigdata.com.example.Resp): FunctionExecuteInfo {
+function turboTransEncode(data: defaultPatternAndSendable_bigdata.example.Resp): FunctionExecuteInfo {
   console.log('turboTransEncode begin');
   let result: ArrayBuffer | undefined;
   const begin = Date.now();
   try {
-    result = defaultPatternAndSendable_bigdata.com.example.Resp.encode(data);
+    result = defaultPatternAndSendable_bigdata.example.Resp.encode(data);
   } catch (error) {
     console.log('encode error', JSON.stringify(error));
   }
@@ -66,17 +66,17 @@ function turboTransEncode(data: defaultPatternAndSendable_bigdata.com.example.Re
 @Concurrent
 function protobufJsDecode(data: Uint8Array): FunctionExecuteInfo {
   const begin = Date.now();
-  let result: protobufjs.com.example.Resp | undefined;
-  result = protobufjs.com.example.Resp.decode(data);
+  let result: protobufjs_com.example.Resp | undefined;
+  result = protobufjs_com.example.Resp.decode(data);
   const end = Date.now();
   return { result: result, taskPoolExecuteTime: end - begin };
 }
 
 @Concurrent
-function protobufJsEncode(data: protobufjs.com.example.Resp): FunctionExecuteInfo {
+function protobufJsEncode(data: protobufjs_com.example.Resp): FunctionExecuteInfo {
   let result: Uint8Array | undefined;
   const begin = Date.now();
-  result = protobufjs.com.example.Resp.encode(data)
+  result = protobufjs_com.example.Resp.encode(data)
     .finish();
   const end = Date.now();
   return { result: result, taskPoolExecuteTime: end - begin };
@@ -93,8 +93,8 @@ export struct Index {
   @State turboTransDataReady: boolean = false;
   @State protobufjsDataReady: boolean = false;
   uint8Array: Uint8Array | undefined;
-  turboTransData: defaultPatternAndSendable_bigdata.com.example.Resp | undefined;
-  protobufJsData: protobufjs.com.example.Resp | undefined;
+  turboTransData: defaultPatternAndSendable_bigdata.example.Resp | undefined;
+  protobufJsData: protobufjs_com.example.Resp | undefined;
   @State logString: string = '';
 
   build() {

@@ -14,13 +14,13 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_map_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { map_test_pb3_inner, map_test_pb3, map_test_pb3_enum } from '@hadss/turbotransprotobufcommon';
 import { IsDoubleEqual, IsFloatEqual } from '../../utils/Compare';
 import { Uint8ArrayToString } from '../../utils/convert';
 
-const map_test_pb3_inner = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner;
-const map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
-const ACTIVE = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE;
+const arkts_map_test_pb3_inner = map_test_pb3_inner;
+const arkts_map_test_pb3 = map_test_pb3;
+const ACTIVE = map_test_pb3_enum.ACTIVE;
 
 export default function MapTest() {
   describe('MapTest', () => {
@@ -45,7 +45,7 @@ export default function MapTest() {
     });
 
     it('ConstructorAndCreateTest', 0, () => {
-      let mapObject = new map_test_pb3();
+      let mapObject = new arkts_map_test_pb3();
       expect(mapObject.map_int32_int32 !== undefined).assertEqual(true);
       expect(mapObject.map_int64_int64 !== undefined).assertEqual(true);
       expect(mapObject.map_uint32_uint32 !== undefined).assertEqual(true);
@@ -64,7 +64,7 @@ export default function MapTest() {
       expect(mapObject.map_string_message !== undefined).assertEqual(true);
       expect(mapObject.map_string_enum !== undefined).assertEqual(true);
 
-      let mapObject1 = map_test_pb3.create();
+      let mapObject1 = arkts_map_test_pb3.create();
       expect(mapObject1.map_int32_int32 !== undefined).assertEqual(true);
       expect(mapObject1.map_int64_int64 !== undefined).assertEqual(true);
       expect(mapObject1.map_uint32_uint32 !== undefined).assertEqual(true);
@@ -129,15 +129,15 @@ export default function MapTest() {
       let stringBytesMap: Map<string, Uint8Array> = new Map();
       stringBytesMap.set("abc", uint8Array);
 
-      let innerObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = new map_test_pb3_inner();
+      let innerObject: map_test_pb3_inner = new arkts_map_test_pb3_inner();
       innerObject.content = 'abc';
-      let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
+      let stringMessageMap: Map<string, map_test_pb3_inner> = new Map();
       stringMessageMap.set('abc', innerObject);
 
-      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
-      stringEnumMap.set("abc", defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE);
+      let stringEnumMap: Map<string, map_test_pb3_enum> = new Map();
+      stringEnumMap.set("abc", map_test_pb3_enum.ACTIVE);
 
-      let mapObjectCreateWithValue = map_test_pb3.create({
+      let mapObjectCreateWithValue = arkts_map_test_pb3.create({
         map_int32_int32: int32int32Map,
         map_int64_int64: int64int64Map,
         map_uint32_uint32: uint32uint32Map,
@@ -203,7 +203,7 @@ export default function MapTest() {
         expect(Uint8ArrayToString(value)).assertEqual(Uint8ArrayToString(stringBytesMap.get(key)!));
       });
       mapObjectCreateWithValue.map_string_message.forEach((value: ESObject, key: ESObject) => {
-        let obj: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = stringMessageMap.get(key)!;
+        let obj: map_test_pb3_inner = stringMessageMap.get(key)!;
         expect(value.content).assertEqual(obj.content);
       });
       mapObjectCreateWithValue.map_string_enum.forEach((value: ESObject, key: ESObject) => {
@@ -212,12 +212,12 @@ export default function MapTest() {
     });
 
     it('EncodeAndDecodeDefaultValueTest', 0, () => {
-      let mapObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3 = new map_test_pb3();
+      let mapObject: map_test_pb3 = new arkts_map_test_pb3();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
+      let res: map_test_pb3;
 
-      buffer = map_test_pb3.encode(mapObject)!;
-      res = map_test_pb3.decode(buffer)!;
+      buffer = arkts_map_test_pb3.encode(mapObject)!;
+      res = arkts_map_test_pb3.decode(buffer)!;
 
       expect(res.map_int32_int32 !== undefined).assertEqual(true);
       expect(res.map_int64_int64 !== undefined).assertEqual(true);
@@ -239,9 +239,9 @@ export default function MapTest() {
     });
 
     it('EncodeAndDecodeChangeValueTest', 0, () => {
-      let mapObject = new map_test_pb3();
+      let mapObject = new arkts_map_test_pb3();
       let buffer: ArrayBuffer;
-      let res: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
+      let res: map_test_pb3;
 
       let int32int32Map: Map<number, number> = new Map();
       int32int32Map.set(123, 123);
@@ -289,17 +289,17 @@ export default function MapTest() {
       let stringBytesMap: Map<string, Uint8Array> = new Map();
       stringBytesMap.set("abc", uint8Array);
       mapObject.map_string_bytes = stringBytesMap;
-      let innerObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = new map_test_pb3_inner();
+      let innerObject: map_test_pb3_inner = new arkts_map_test_pb3_inner();
       innerObject.content = 'abc';
-      let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
+      let stringMessageMap: Map<string, map_test_pb3_inner> = new Map();
       stringMessageMap.set('abc', innerObject);
       mapObject.map_string_message = stringMessageMap;
-      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
-      stringEnumMap.set("abc", defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE);
+      let stringEnumMap: Map<string, map_test_pb3_enum> = new Map();
+      stringEnumMap.set("abc", map_test_pb3_enum.ACTIVE);
       mapObject.map_string_enum = stringEnumMap;
 
-      buffer = map_test_pb3.encode(mapObject)!;
-      res = map_test_pb3.decode(buffer)!;
+      buffer = arkts_map_test_pb3.encode(mapObject)!;
+      res = arkts_map_test_pb3.decode(buffer)!;
 
       res.map_int32_int32.forEach((value: ESObject, key: ESObject) => {
         expect(value).assertEqual(mapObject.map_int32_int32.get(key));
@@ -347,7 +347,7 @@ export default function MapTest() {
         expect(Uint8ArrayToString(value)).assertEqual(Uint8ArrayToString(mapObject.map_string_bytes.get(key)!));
       });
       res.map_string_message.forEach((value: ESObject, key: ESObject) => {
-        let obj: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = mapObject.map_string_message.get(key)!;
+        let obj: map_test_pb3_inner = mapObject.map_string_message.get(key)!;
         expect(value.content).assertEqual(obj.content);
       });
       res.map_string_enum.forEach((value: ESObject, key: ESObject) => {
@@ -356,8 +356,8 @@ export default function MapTest() {
     });
 
     it('toObjectTest', 0, () => {
-      let mapObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3 = new map_test_pb3();
-      let object: Record<string, ESObject> = map_test_pb3.toObject(mapObject);
+      let mapObject: map_test_pb3 = new arkts_map_test_pb3();
+      let object: Record<string, ESObject> = arkts_map_test_pb3.toObject(mapObject);
       expect(object['map_int32_int32'] !== undefined).assertEqual(true);
       expect(object['map_int64_int64'] !== undefined).assertEqual(true);
       expect(object['map_uint32_uint32'] !== undefined).assertEqual(true);
@@ -422,16 +422,16 @@ export default function MapTest() {
       let stringBytesMap: Map<string, Uint8Array> = new Map();
       stringBytesMap.set("abc", uint8Array);
       mapObject.map_string_bytes = stringBytesMap;
-      let innerObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = new map_test_pb3_inner();
+      let innerObject: map_test_pb3_inner = new arkts_map_test_pb3_inner();
       innerObject.content = 'abc';
-      let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
+      let stringMessageMap: Map<string, map_test_pb3_inner> = new Map();
       stringMessageMap.set('abc', innerObject);
       mapObject.map_string_message = stringMessageMap;
-      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      let stringEnumMap: Map<string, map_test_pb3_enum> = new Map();
       stringEnumMap.set("abc", ACTIVE);
       mapObject.map_string_enum = stringEnumMap;
 
-      object = map_test_pb3.toObject(mapObject);
+      object = arkts_map_test_pb3.toObject(mapObject);
       let mapValue1: Map<number, number> = object['map_int32_int32'];
       expect(mapValue1 !== undefined).assertEqual(true);
       mapValue1.forEach((value: ESObject, key: ESObject) => {
@@ -507,10 +507,10 @@ export default function MapTest() {
       mapValue15.forEach((value: ESObject, key: ESObject) => {
         expect(Uint8ArrayToString(value)).assertEqual(Uint8ArrayToString(stringBytesMap.get(key)!));
       });
-      let mapValue16: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = object['map_string_message'];
+      let mapValue16: Map<string, map_test_pb3_inner> = object['map_string_message'];
       expect(mapValue16 !== undefined).assertEqual(true);
       mapValue16.forEach((value: ESObject, key: ESObject) => {
-        let obj: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = stringMessageMap.get(key)!;
+        let obj: map_test_pb3_inner = stringMessageMap.get(key)!;
         expect(value.content).assertEqual(obj.content);
       });
       let mapValue17: Map<string, number> = object['map_string_enum'];
@@ -521,10 +521,10 @@ export default function MapTest() {
     });
 
     it('fromObjectTest', 0, () => {
-      let mapObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3 = new map_test_pb3();
-      let object: Record<string, ESObject> = map_test_pb3.toObject(mapObject);
+      let mapObject: map_test_pb3 = new arkts_map_test_pb3();
+      let object: Record<string, ESObject> = arkts_map_test_pb3.toObject(mapObject);
 
-      let mapObject1: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3 = map_test_pb3.fromObject(object);
+      let mapObject1: map_test_pb3 = arkts_map_test_pb3.fromObject(object);
       expect(mapObject1.map_int32_int32 !== undefined).assertEqual(true);
       expect(mapObject1.map_int64_int64 !== undefined).assertEqual(true);
       expect(mapObject1.map_bool_bool !== undefined).assertEqual(true);
@@ -557,16 +557,16 @@ export default function MapTest() {
       let stringBytesMap: Map<string, Uint8Array> = new Map();
       stringBytesMap.set("abc", uint8Array);
       object['map_string_bytes'] = stringBytesMap;
-      let innerObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = new map_test_pb3_inner();
+      let innerObject: map_test_pb3_inner = new arkts_map_test_pb3_inner();
       innerObject.content = 'abc';
-      let stringMessageMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
+      let stringMessageMap: Map<string, map_test_pb3_inner> = new Map();
       stringMessageMap.set('abc', innerObject);
       object['map_string_message'] = stringMessageMap;
-      let stringEnumMap: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      let stringEnumMap: Map<string, map_test_pb3_enum> = new Map();
       stringEnumMap.set("abc", ACTIVE);
       object['map_string_enum'] = stringEnumMap;
 
-      mapObject1 = map_test_pb3.fromObject(object);
+      mapObject1 = arkts_map_test_pb3.fromObject(object);
       expect(mapObject1.map_int32_int32 !== undefined).assertEqual(true);
       mapObject1.map_int32_int32.forEach((value: ESObject, key: ESObject) => {
         expect(value).assertEqual(int32int32Map.get(key)!);
@@ -597,7 +597,7 @@ export default function MapTest() {
       });
       expect(mapObject1.map_string_message !== undefined).assertEqual(true);
       mapObject1.map_string_message.forEach((value: ESObject, key: ESObject) => {
-        let obj: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner = stringMessageMap.get(key)!;
+        let obj: map_test_pb3_inner = stringMessageMap.get(key)!;
         expect(value.content).assertEqual(obj.content);
       });
       expect(mapObject1.map_string_enum !== undefined).assertEqual(true);
@@ -612,7 +612,7 @@ export default function MapTest() {
       fieldName = 'map_int32_int32';
       errObject[fieldName] = '123';
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -621,7 +621,7 @@ export default function MapTest() {
       errorInt32Int32Map1.set('abc', 123);
       errObject[fieldName] = errorInt32Int32Map1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key number expected');
@@ -630,7 +630,7 @@ export default function MapTest() {
       errorInt32Int32Map2.set(123, 'abc');
       errObject[fieldName] = errorInt32Int32Map2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value number expected');
@@ -640,7 +640,7 @@ export default function MapTest() {
       fieldName = 'map_int64_int64';
       errObject[fieldName] = '123';
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -649,7 +649,7 @@ export default function MapTest() {
       errorInt64Int64Map1.set('abc', 123n);
       errObject[fieldName] = errorInt64Int64Map1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key number or bigint expected');
@@ -658,7 +658,7 @@ export default function MapTest() {
       errorInt64Int64Map2.set(123n, 'abc');
       errObject[fieldName] = errorInt64Int64Map2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value number or bigint expected');
@@ -668,7 +668,7 @@ export default function MapTest() {
       fieldName = 'map_bool_bool';
       errObject[fieldName] = '123';
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -677,7 +677,7 @@ export default function MapTest() {
       errorBoolBoolMap1.set('abc', true);
       errObject[fieldName] = errorBoolBoolMap1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key boolean expected');
@@ -686,7 +686,7 @@ export default function MapTest() {
       errorBoolBoolMap2.set(false, 'abc');
       errObject[fieldName] = errorBoolBoolMap2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value boolean expected');
@@ -696,7 +696,7 @@ export default function MapTest() {
       fieldName = 'map_string_string';
       errObject[fieldName] = 123;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -705,7 +705,7 @@ export default function MapTest() {
       errorStringStringMap1.set(123, 'abc');
       errObject[fieldName] = errorStringStringMap1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
@@ -714,7 +714,7 @@ export default function MapTest() {
       errorStringStringMap2.set('abc', 123);
       errObject[fieldName] = errorStringStringMap2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value string expected');
@@ -724,7 +724,7 @@ export default function MapTest() {
       fieldName = 'map_string_float';
       errObject[fieldName] = 123;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -733,7 +733,7 @@ export default function MapTest() {
       errorStringFloatMap1.set(123n, 'abc');
       errObject[fieldName] = errorStringFloatMap1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
@@ -742,7 +742,7 @@ export default function MapTest() {
       errorStringFloatMap2.set('abc', 123n);
       errObject[fieldName] = errorStringFloatMap2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value number expected');
@@ -752,7 +752,7 @@ export default function MapTest() {
       fieldName = 'map_string_double';
       errObject[fieldName] = 123;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -761,7 +761,7 @@ export default function MapTest() {
       errorStringDoubleMap1.set(123n, 'abc');
       errObject[fieldName] = errorStringDoubleMap1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
@@ -770,7 +770,7 @@ export default function MapTest() {
       errorStringDoubleMap2.set('abc', 123n);
       errObject[fieldName] = errorStringDoubleMap2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value number expected');
@@ -780,7 +780,7 @@ export default function MapTest() {
       fieldName = 'map_string_bytes';
       errObject[fieldName] = 123;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -789,7 +789,7 @@ export default function MapTest() {
       errorStringBytesMap1.set(123, 'abc');
       errObject[fieldName] = errorStringBytesMap1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
@@ -798,7 +798,7 @@ export default function MapTest() {
       errorStringBytesMap2.set('abc', 123);
       errObject[fieldName] = errorStringBytesMap2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value Uint8Array expected');
@@ -808,25 +808,25 @@ export default function MapTest() {
       fieldName = 'map_string_enum';
       errObject[fieldName] = 123;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       }
-      let errorStringEnumMap1: Map<defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum, string> = new Map();
+      let errorStringEnumMap1: Map<map_test_pb3_enum, string> = new Map();
       errorStringEnumMap1.set(123, 'abc');
       errObject[fieldName] = errorStringEnumMap1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
       }
-      let errorStringEnumMap2: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      let errorStringEnumMap2: Map<string, map_test_pb3_enum> = new Map();
       errorStringEnumMap2.set('abc', 123);
       errObject[fieldName] = errorStringEnumMap2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value valid enum code expected');
@@ -836,7 +836,7 @@ export default function MapTest() {
       fieldName = 'map_string_message';
       errObject[fieldName] = 123;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
@@ -845,7 +845,7 @@ export default function MapTest() {
       errorStringMessageMap1.set(123, 'abc');
       errObject[fieldName] = errorStringMessageMap1;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
@@ -854,7 +854,7 @@ export default function MapTest() {
       errorStringMessageMap2.set('abc', 123);
       errObject[fieldName] = errorStringMessageMap2;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3.' + fieldName + ': map value object expected');
@@ -862,11 +862,11 @@ export default function MapTest() {
       let errorMessage: Record<string, ESObject> = {};
       let innerFieldName = 'content';
       errorMessage[innerFieldName] = 123;
-      let errorStringMessageMap3: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
+      let errorStringMessageMap3: Map<string, map_test_pb3_inner> = new Map();
       errorStringMessageMap3.set('abc', errorMessage);
       errObject[fieldName] = errorStringMessageMap3;
       try {
-        mapObject1 = map_test_pb3.fromObject(errObject);
+        mapObject1 = arkts_map_test_pb3.fromObject(errObject);
         expect(1).assertEqual(0);
       } catch (e) {
         expect(e.message).assertEqual('map_test_pb3_inner.' + innerFieldName + ': string expected');
@@ -874,12 +874,12 @@ export default function MapTest() {
     });
 
     it('verifyTest', 0, () => {
-      let mapObject: defaultPatternAndNoSendable_map_test_pb3.map_test_pb3 = new map_test_pb3();
-      let res = map_test_pb3.verify(mapObject);
+      let mapObject: map_test_pb3 = new arkts_map_test_pb3();
+      let res = arkts_map_test_pb3.verify(mapObject);
       expect(res).assertEqual(null);
 
-      let plainObject = map_test_pb3.toObject(mapObject);
-      res = map_test_pb3.verify(plainObject);
+      let plainObject = arkts_map_test_pb3.toObject(mapObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual(null);
 
       let fieldName: string = '';
@@ -887,153 +887,153 @@ export default function MapTest() {
       plainObject = {};
       fieldName = 'map_int32_int32';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorInt32Int32Map1: Map<string, number> = new Map();
       errorInt32Int32Map1.set('abc', 123);
       plainObject[fieldName] = errorInt32Int32Map1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key number expected');
       let errorInt32Int32Map2: Map<number, string> = new Map();
       errorInt32Int32Map2.set(123, 'abc');
       plainObject[fieldName] = errorInt32Int32Map2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value number expected');
 
       plainObject = {};
       fieldName = 'map_int64_int64';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorInt64Int64Map1: Map<string, bigint> = new Map();
       errorInt64Int64Map1.set('abc', 123n);
       plainObject[fieldName] = errorInt64Int64Map1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key number or bigint expected');
       let errorInt64Int64Map2: Map<bigint, string> = new Map();
       errorInt64Int64Map2.set(123n, 'abc');
       plainObject[fieldName] = errorInt64Int64Map2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value number or bigint expected');
 
       plainObject = {};
       fieldName = 'map_bool_bool';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorBoolBoolMap1: Map<string, boolean> = new Map();
       errorBoolBoolMap1.set('abc', true);
       plainObject[fieldName] = errorBoolBoolMap1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key boolean expected');
       let errorBoolBoolMap2: Map<boolean, string> = new Map();
       errorBoolBoolMap2.set(false, 'abc');
       plainObject[fieldName] = errorBoolBoolMap2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value boolean expected');
 
       plainObject = {};
       fieldName = 'map_string_string';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorStringStringMap1: Map<number, string> = new Map();
       errorStringStringMap1.set(123, 'abc');
       plainObject[fieldName] = errorStringStringMap1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
       let errorStringStringMap2: Map<string, number> = new Map();
       errorStringStringMap2.set('abc', 123);
       plainObject[fieldName] = errorStringStringMap2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value string expected');
 
       plainObject = {};
       fieldName = 'map_string_float';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorStringFloatMap1: Map<bigint, string> = new Map();
       errorStringFloatMap1.set(123n, 'abc');
       plainObject[fieldName] = errorStringFloatMap1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
       let errorStringFloatMap2: Map<string, bigint> = new Map();
       errorStringFloatMap2.set('abc', 123n);
       plainObject[fieldName] = errorStringFloatMap2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value number expected');
 
       plainObject = {};
       fieldName = 'map_string_double';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorStringDoubleMap1: Map<bigint, string> = new Map();
       errorStringDoubleMap1.set(123n, 'abc');
       plainObject[fieldName] = errorStringDoubleMap1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
       let errorStringDoubleMap2: Map<string, bigint> = new Map();
       errorStringDoubleMap2.set('abc', 123n);
       plainObject[fieldName] = errorStringDoubleMap2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value number expected');
 
       plainObject = {};
       fieldName = 'map_string_bytes';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorStringBytesMap1: Map<number, string> = new Map();
       errorStringBytesMap1.set(123, 'abc');
       plainObject[fieldName] = errorStringBytesMap1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
       let errorStringBytesMap2: Map<string, number> = new Map();
       errorStringBytesMap2.set('abc', 123);
       plainObject[fieldName] = errorStringBytesMap2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value Uint8Array expected');
 
       plainObject = {};
       fieldName = 'map_string_enum';
       plainObject[fieldName] = '123';
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
-      let errorStringEnumMap1: Map<defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum, string> = new Map();
+      let errorStringEnumMap1: Map<map_test_pb3_enum, string> = new Map();
       errorStringEnumMap1.set(123, 'abc');
       plainObject[fieldName] = errorStringEnumMap1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
-      let errorStringEnumMap2: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum> = new Map();
+      let errorStringEnumMap2: Map<string, map_test_pb3_enum> = new Map();
       errorStringEnumMap2.set('abc', 123);
       plainObject[fieldName] = errorStringEnumMap2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value valid enum code expected');
 
       plainObject = {};
       fieldName = 'map_string_message';
       plainObject[fieldName] = 123;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': Map expected');
       let errorStringMessageMap1: Map<number, string> = new Map();
       errorStringMessageMap1.set(123, 'abc');
       plainObject[fieldName] = errorStringMessageMap1;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map key string expected');
       let errorStringMessageMap2: Map<string, number> = new Map();
       errorStringMessageMap2.set('abc', 123);
       plainObject[fieldName] = errorStringMessageMap2;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.' + fieldName + ': map value object expected');
       let errorMessage: Record<string, ESObject> = {};
       let innerFieldName = 'content';
       errorMessage[innerFieldName] = 123;
-      let errorStringMessageMap3: Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner> = new Map();
+      let errorStringMessageMap3: Map<string, map_test_pb3_inner> = new Map();
       errorStringMessageMap3.set('abc', errorMessage);
       plainObject[fieldName] = errorStringMessageMap3;
-      res = map_test_pb3.verify(plainObject);
+      res = arkts_map_test_pb3.verify(plainObject);
       expect(res).assertEqual('map_test_pb3.map_test_pb3_inner.' + innerFieldName + ': string expected');
     });
   });

@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
-import { camelCaseAndNoSendable_addressbook, pbjs } from '@hadss/turbotransprotobufcommon';
+import { camelCaseAndNoSendable_addressbook, pbjs_tutorial } from '@hadss/turbotransprotobufcommon';
 import {
   getAddressBookByCount, getAddressBookDecodeStr
 } from 'libturbotransprotobuftest.so';
@@ -249,16 +249,16 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 10;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.tutorial.AddressBook | undefined;
+      let smallData: pbjs_tutorial.AddressBook | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.tutorial.AddressBook.decode(uint8Data);
+        smallData = pbjs_tutorial.AddressBook.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.tutorial.AddressBook.encode(smallData).finish();
+        smallDateArraybuffer = pbjs_tutorial.AddressBook.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'media', smallRes);
@@ -275,16 +275,16 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 1;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.tutorial.AddressBook | undefined;
+      let smallData: pbjs_tutorial.AddressBook | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.tutorial.AddressBook.decode(uint8Data);
+        smallData = pbjs_tutorial.AddressBook.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.tutorial.AddressBook.encode(smallData).finish();
+        smallDateArraybuffer = pbjs_tutorial.AddressBook.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'medium', smallRes);
@@ -301,16 +301,16 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 1;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.tutorial.AddressBook | undefined;
+      let smallData: pbjs_tutorial.AddressBook | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.tutorial.AddressBook.decode(uint8Data);
+        smallData = pbjs_tutorial.AddressBook.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.tutorial.AddressBook.encode(smallData).finish();
+        smallDateArraybuffer = pbjs_tutorial.AddressBook.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'large', smallRes);
