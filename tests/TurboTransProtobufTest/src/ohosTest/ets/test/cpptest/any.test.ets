@@ -21,7 +21,7 @@ import {
   GetAnyDecodeRes,
   GetAnyEncodeRes
 } from 'libturbotransprotobuftest.so';
-import { camelCaseAndNoSendable_addressbook } from '@hadss/turbotransprotobufcommon';
+import { camelCaseAndNoSendable_addressbook_tutorial } from '@hadss/turbotransprotobufcommon';
 
 
 export default function CppAnyTestProtobufTest() {
@@ -73,7 +73,7 @@ export default function CppAnyTestProtobufTest() {
         return;
       }
       const addressDecodeRes =
-        camelCaseAndNoSendable_addressbook.tutorial.AddressBook.decode(deserializedAny.value.buffer as ArrayBuffer);
+        camelCaseAndNoSendable_addressbook_tutorial.AddressBook.decode(deserializedAny.value.buffer as ArrayBuffer);
 
       const jsonRet = getAddressBookDecodeStr(deserializedAny.value.buffer);
       let expectedAny: ESObject = JSON.parse(jsonRet);
@@ -118,7 +118,7 @@ export default function CppAnyTestProtobufTest() {
 
       let arktsData = new Any();
 
-      arktsData.type_url = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.getTypeUrl();
+      arktsData.type_url = camelCaseAndNoSendable_addressbook_tutorial.AddressBook.getTypeUrl();
       arktsData.value = new Uint8Array(data);
       console.log("测试数据构造完成");
       const encodeRes = Any.encode(arktsData);

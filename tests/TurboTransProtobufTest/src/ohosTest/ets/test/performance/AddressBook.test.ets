@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
-import { camelCaseAndNoSendable_addressbook, pbjs_tutorial } from '@hadss/turbotransprotobufcommon';
+import { camelCaseAndNoSendable_addressbook_tutorial, pbjs_tutorial } from '@hadss/turbotransprotobufcommon';
 import {
   getAddressBookByCount, getAddressBookDecodeStr
 } from 'libturbotransprotobuftest.so';
@@ -73,9 +73,9 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 10;
       const smallRes: Array<number> = new Array();
-      let smallData: camelCaseAndNoSendable_addressbook.tutorial.AddressBook | undefined;
+      let smallData: camelCaseAndNoSendable_addressbook_tutorial.AddressBook | undefined;
       let decodeAverage = await measureBatch(() => {
-        smallData = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.decode(data);
+        smallData = camelCaseAndNoSendable_addressbook_tutorial.AddressBook.decode(data);
       }, round);
       smallRes.push(decodeAverage);
 
@@ -87,7 +87,7 @@ export default function AddressBookPerformanceTest() {
       }
       const decodeData = smallData;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.encode(decodeData);
+        smallDateArraybuffer = camelCaseAndNoSendable_addressbook_tutorial.AddressBook.encode(decodeData);
       }, round);
       if (!smallDateArraybuffer) {
         console.log("data 为空");
@@ -133,9 +133,9 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 1;
       const mediumRes: Array<number> = new Array();
-      let mediumData: camelCaseAndNoSendable_addressbook.tutorial.AddressBook | undefined;
+      let mediumData: camelCaseAndNoSendable_addressbook_tutorial.AddressBook | undefined;
       let decodeAverage = await measureBatch(() => {
-        mediumData = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.decode(data);
+        mediumData = camelCaseAndNoSendable_addressbook_tutorial.AddressBook.decode(data);
       }, round);
       mediumRes.push(decodeAverage);
 
@@ -147,7 +147,7 @@ export default function AddressBookPerformanceTest() {
       }
       const decodeData = mediumData;
       const encodeAverage = await measureBatch(() => {
-        mediumDateArraybuffer = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.encode(decodeData);
+        mediumDateArraybuffer = camelCaseAndNoSendable_addressbook_tutorial.AddressBook.encode(decodeData);
       }, round);
 
       if (!mediumDateArraybuffer) {
@@ -193,9 +193,9 @@ export default function AddressBookPerformanceTest() {
       }
       const round = 1;
       const largeRes: Array<number> = new Array();
-      let largeData: camelCaseAndNoSendable_addressbook.tutorial.AddressBook | undefined;
+      let largeData: camelCaseAndNoSendable_addressbook_tutorial.AddressBook | undefined;
       let decodeAverage = await measureBatch(() => {
-        largeData = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.decode(data);
+        largeData = camelCaseAndNoSendable_addressbook_tutorial.AddressBook.decode(data);
       }, round);
       largeRes.push(decodeAverage);
 
@@ -207,7 +207,7 @@ export default function AddressBookPerformanceTest() {
       }
       const decodeData = largeData;
       const encodeAverage = await measureBatch(() => {
-        largeDateArraybuffer = camelCaseAndNoSendable_addressbook.tutorial.AddressBook.encode(decodeData);
+        largeDateArraybuffer = camelCaseAndNoSendable_addressbook_tutorial.AddressBook.encode(decodeData);
       }, round);
       if (!largeDateArraybuffer) {
         console.log("data 为空");

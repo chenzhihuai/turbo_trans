@@ -5,6 +5,7 @@
       {
         "name": "default",
         "signingConfig": "default",
+        "bundleName": "com.hadss.hmserialization",
         "compileSdkVersion": 23,
         "targetSdkVersion": 23,
         "compatibleSdkVersion": 12,
@@ -13,7 +14,27 @@
           "strictMode": {
             "caseSensitiveCheck": true,
             "useNormalizedOHMUrl": true,
-            "disableSendableCheckRules": ["arkts-sendable-class-decorator"]
+            "disableSendableCheckRules": [
+              "arkts-sendable-class-decorator"
+            ]
+          }
+        }
+      },
+      {
+        "name": "ProtobufSample",
+        "signingConfig": "default",
+        "bundleName": "com.hadss.protobuf",
+        "compileSdkVersion": 23,
+        "targetSdkVersion": 23,
+        "compatibleSdkVersion": 12,
+        "runtimeOS": "OpenHarmony",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true,
+            "disableSendableCheckRules": [
+              "arkts-sendable-class-decorator"
+            ]
           }
         }
       }
@@ -90,7 +111,7 @@
         {
           "name": "default",
           "applyToProducts": [
-            "default"
+            "ProtobufSample"
           ]
         }
       ]

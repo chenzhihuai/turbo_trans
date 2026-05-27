@@ -89,7 +89,7 @@ export { ItemInfo }
 
 export {
   enum_test_pb2 as pbjs_enum_test_pb2, enum_test_pb2_enum as pbjs_enum_test_pb2_enum,
-  google as pbjs_google, simple_test_pb3 as pbjs_simple_test_pb3,
+  google as pbjs_g, simple_test_pb3 as pbjs_simple_test_pb3,
   oneof_test_pb3 as pbjs_oneof_test_pb3, oneof_test_pb3_enum as pbjs_oneof_test_pb3_enum,
   oneof_test_pb3_message as pbjs_oneof_test_pb3_message, com as protobufjs_com,
   map_test_pb3 as pbjs_map_test_pb3, map_test_pb3_inner as pbjs_map_test_pb3_inner,

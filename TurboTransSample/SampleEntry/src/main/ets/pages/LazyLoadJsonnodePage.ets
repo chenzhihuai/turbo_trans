@@ -84,7 +84,14 @@ export default struct LazyLoadJsonnodePage {
       label: 'at #JsonPointer查询#',
       requiresParam: true,
       paramPlaceholder: '输入JsonPointer (如: /address/city)',
-      supportedTypes: [JsonNodeType.JSON_OBJECT, JsonNodeType.JSON_ARRAY]
+      supportedTypes: [JsonNodeType.JSON_OBJECT]
+    },
+    {
+      name: 'at',
+      label: 'at #JsonPointer查询#',
+      requiresParam: true,
+      paramPlaceholder: '输入JsonPointer (如: /2/color)',
+      supportedTypes: [JsonNodeType.JSON_ARRAY]
     },
     {
       name: 'exists',
