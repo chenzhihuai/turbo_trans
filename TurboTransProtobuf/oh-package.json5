@@ -1,6 +1,6 @@
 {
   "name": "@hadss/turbo-trans-protobuf",
-  "version": "1.0.0-rc.0",
+  "version": "@param:version",
   "description": "TurboTransProtobuf为高性能序列化解决方案的Protocol Buffers实现，为开发者提供了功能完备、性能高效的Protocol Buffers序列化框架。",
   "main": "Index.ets",
   "author": "DTSE",
