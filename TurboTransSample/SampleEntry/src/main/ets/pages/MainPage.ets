@@ -99,6 +99,7 @@ export default struct MainPage {
               }
               .scrollBar(BarState.Off)
               .padding({ top: 78, bottom: 56 })
+              .edgeEffect(EdgeEffect.Spring)
               .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM]);
             };
 
