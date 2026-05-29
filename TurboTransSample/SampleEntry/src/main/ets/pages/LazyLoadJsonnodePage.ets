@@ -666,6 +666,7 @@ export default struct LazyLoadJsonnodePage {
         right: $r('app.float.vp_16'),
         bottom: $r('app.float.vp_8')
       });
-    };
+    }
+    .edgeEffect(EdgeEffect.Spring);
   }
 }

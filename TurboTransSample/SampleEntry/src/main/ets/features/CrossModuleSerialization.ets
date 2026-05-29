@@ -175,7 +175,9 @@ export default struct CrossModuleSerialization {
           });
           LogContainer({ logString: this.logString });
         };
-      }.layoutWeight(1);
+      }
+      .layoutWeight(1)
+      .edgeEffect(EdgeEffect.Spring);
     }
     .attributeModifier(this.baseContainerStyles);
   }
