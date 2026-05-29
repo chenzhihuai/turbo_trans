@@ -14,11 +14,11 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
-import { pbjs } from '@hadss/turbotransprotobufcommon';
+import { simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { pbjs_simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
 
-const arkts_simple_test_pb3 = defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3;
-const pbjs_simple_test_pb3 = pbjs.simple_test_pb3;
+const arkts_simple_test_pb3 = simple_test_pb3;
+const pbjs_simple_test_pb_3 = pbjs_simple_test_pb3;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -66,7 +66,7 @@ export default function BinaryFileProtobufTest() {
     it('SimplePb3ReadBinaryAndDeserializeTest', 0, () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedSimple = new pbjs_simple_test_pb3();
+      let expectedSimple = new pbjs_simple_test_pb_3();
       expectedSimple.singularInt32 = 1;
       expectedSimple.optionalInt32 = 2;
       expectedSimple.repeatedInt32 = [3, 2147483647];
@@ -130,10 +130,10 @@ export default function BinaryFileProtobufTest() {
         new Uint8Array([0x65, 0x66, 0x67]) // "efg"
       ];
 
-      let fileData: Uint8Array = pbjs_simple_test_pb3.encode(expectedSimple).finish();
+      let fileData: Uint8Array = pbjs_simple_test_pb_3.encode(expectedSimple).finish();
 
       // 步骤2：反序列化
-      let deserializedSimple = new defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3();
+      let deserializedSimple = new simple_test_pb3();
 
       try {
         const object = arkts_simple_test_pb3.decode(fileData.buffer as ArrayBuffer);
@@ -352,7 +352,7 @@ export default function BinaryFileProtobufTest() {
     it('SimplePb3SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsSimple = new pbjs_simple_test_pb3();
+      let pbjsSimple = new pbjs_simple_test_pb_3();
       pbjsSimple.singularInt32 = 1;
       pbjsSimple.optionalInt32 = 2;
       pbjsSimple.repeatedInt32 = [3, 2147483647];
@@ -420,7 +420,7 @@ export default function BinaryFileProtobufTest() {
 
       let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_simple_test_pb3.encode(pbjsSimple).finish();
+        pbjsSerializedData = pbjs_simple_test_pb_3.encode(pbjsSimple).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);

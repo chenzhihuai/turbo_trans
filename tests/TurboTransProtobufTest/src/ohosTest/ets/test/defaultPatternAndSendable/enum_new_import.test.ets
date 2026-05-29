@@ -14,12 +14,9 @@
  */
 
 import { describe, it, expect } from '@ohos/hypium';
-import {
-  defaultPatternAndSendable_enum_new_import1,
-  defaultPatternAndSendable_enum_new_import2
-} from '@hadss/turbotransprotobufcommon';
+import { player, Color, Age } from '@hadss/turbotransprotobufcommon';
 
-const arkts_enum_import_test = defaultPatternAndSendable_enum_new_import1.player;
+const arkts_enum_import_test = player;
 
 
 export default function BinaryFileProtobufTest() {
@@ -30,9 +27,9 @@ export default function BinaryFileProtobufTest() {
       let expectedSimple = new arkts_enum_import_test();
       expectedSimple.id = 1002;
       expectedSimple.nickname = "游戏玩家002";
-      expectedSimple.color = defaultPatternAndSendable_enum_new_import2.Color.COLOR_BLUE;
+      expectedSimple.color = Color.COLOR_BLUE;
       expectedSimple.avatar = "tiger";
-      expectedSimple.age = defaultPatternAndSendable_enum_new_import2.Age.AGE_TEEN;
+      expectedSimple.age = Age.AGE_TEEN;
 
       let fileData: ArrayBuffer = arkts_enum_import_test.encode(expectedSimple)!;
 

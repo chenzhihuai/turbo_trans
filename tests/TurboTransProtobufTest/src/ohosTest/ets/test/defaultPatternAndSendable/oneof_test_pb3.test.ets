@@ -14,17 +14,21 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndSendable_oneof_test_pb3 } from '@hadss/turbotransprotobufcommon';
-import { pbjs } from '@hadss/turbotransprotobufcommon';
+import {
+  defaultPatternAndSendable_oneof_test_pb3,
+  defaultPatternAndSendable_oneof_test_pb3_enum,
+  defaultPatternAndSendable_oneof_test_pb3_message
+} from '@hadss/turbotransprotobufcommon';
+import { pbjs_oneof_test_pb3, pbjs_oneof_test_pb3_message, pbjs_oneof_test_pb3_enum } from '@hadss/turbotransprotobufcommon';
 import { collections, taskpool, util } from '@kit.ArkTS';
 import { getDecimalString, getHexString } from '../../utils/Compare';
 
-const arkts_oneof_test_pb3 = defaultPatternAndSendable_oneof_test_pb3.oneof_test_pb3;
-const arkts_oneof_test_pb3_message = defaultPatternAndSendable_oneof_test_pb3.oneof_test_pb3_message;
-const ONEOF_TEST_PB3_ACTIVE = defaultPatternAndSendable_oneof_test_pb3.oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
-const pbjs_oneof_test_pb3 = pbjs.oneof_test_pb3;
-const pbjs_oneof_test_pb3_message = pbjs.oneof_test_pb3_message;
-const pbjs_oneof_test_pb3_enum = pbjs.oneof_test_pb3_enum;
+const arkts_oneof_test_pb3 = defaultPatternAndSendable_oneof_test_pb3;
+const arkts_oneof_test_pb3_message = defaultPatternAndSendable_oneof_test_pb3_message;
+const ONEOF_TEST_PB3_ACTIVE = defaultPatternAndSendable_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
+const pbjs_oneof_test_pb_3 = pbjs_oneof_test_pb3;
+const pbjs_oneof_test_pb_3_message = pbjs_oneof_test_pb3_message;
+const pbjs_oneof_test_pb_3_enum = pbjs_oneof_test_pb3_enum;
 
 
 @Concurrent
@@ -58,15 +62,15 @@ export default function OneofTestPb3Sendable() {
     it('OneofPb3ReadBinaryAndDeserializeTest', 0, async () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedOneof = new pbjs_oneof_test_pb3();
+      let expectedOneof = new pbjs_oneof_test_pb_3();
       expectedOneof.stringInt32_0 = "test string";
-      expectedOneof.stringEnum_1 = pbjs_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
-      let message = new pbjs_oneof_test_pb3_message();
+      expectedOneof.stringEnum_1 = pbjs_oneof_test_pb_3_enum.ONEOF_TEST_PB3_ACTIVE;
+      let message = new pbjs_oneof_test_pb_3_message();
       message.content = "message content";
       expectedOneof.stringMessage_1 = message;
       expectedOneof.onlyone_0 = "only one field";
 
-      let fileData: Uint8Array = pbjs_oneof_test_pb3.encode(expectedOneof).finish();
+      let fileData: Uint8Array = pbjs_oneof_test_pb_3.encode(expectedOneof).finish();
 
       // 步骤2：反序列化
       let deserializedOneof = new arkts_oneof_test_pb3();
@@ -114,10 +118,10 @@ export default function OneofTestPb3Sendable() {
     it('OneofPb3SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsOneof = new pbjs_oneof_test_pb3();
+      let pbjsOneof = new pbjs_oneof_test_pb_3();
       pbjsOneof.stringInt32_0 = "test string";
-      pbjsOneof.stringEnum_1 = pbjs_oneof_test_pb3_enum.ONEOF_TEST_PB3_ACTIVE;
-      let pbjsMessage = new pbjs_oneof_test_pb3_message();
+      pbjsOneof.stringEnum_1 = pbjs_oneof_test_pb_3_enum.ONEOF_TEST_PB3_ACTIVE;
+      let pbjsMessage = new pbjs_oneof_test_pb_3_message();
       pbjsMessage.content = "message content";
       pbjsOneof.stringMessage_1 = pbjsMessage;
       pbjsOneof.onlyone_0 = "only one field";
@@ -126,7 +130,7 @@ export default function OneofTestPb3Sendable() {
 
       let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_oneof_test_pb3.encode(pbjsOneof).finish();
+        pbjsSerializedData = pbjs_oneof_test_pb_3.encode(pbjsOneof).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);

@@ -14,7 +14,7 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, TestType } from '@ohos/hypium';
-import { camelCaseAndNoSendable_all_types, pbjs } from '@hadss/turbotransprotobufcommon';
+import { proto_perf_test, pbjs_proto_perf_test } from '@hadss/turbotransprotobufcommon';
 import {
   getAllTypesByCount} from 'libturbotransprotobuftest.so';
 import { measureBatch } from '../../utils/PerformanceUtil';
@@ -71,9 +71,9 @@ export default function AllTypesPerformanceTest() {
       }
       const round = 10;
       const smallRes: Array<number> = new Array();
-      let smallData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      let smallData: proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
-        smallData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        smallData = proto_perf_test.DataSet.decode(data);
       }, round);
       smallRes.push(decodeAverage);
 
@@ -85,7 +85,7 @@ export default function AllTypesPerformanceTest() {
       }
       const decodeData = smallData;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        smallDateArraybuffer = proto_perf_test.DataSet.encode(decodeData);
       }, round);
       if (!smallDateArraybuffer) {
         console.log("Data is empty");
@@ -110,9 +110,9 @@ export default function AllTypesPerformanceTest() {
       }
       const round = 3;
       const mediumRes: Array<number> = new Array();
-      let mediumData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      let mediumData: proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
-        mediumData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        mediumData = proto_perf_test.DataSet.decode(data);
       }, round);
       mediumRes.push(decodeAverage);
 
@@ -124,7 +124,7 @@ export default function AllTypesPerformanceTest() {
       }
       const decodeData = mediumData;
       const encodeAverage = await measureBatch(() => {
-        mediumDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        mediumDateArraybuffer = proto_perf_test.DataSet.encode(decodeData);
       }, round);
 
       if (!mediumDateArraybuffer) {
@@ -151,9 +151,9 @@ export default function AllTypesPerformanceTest() {
       }
       const round = 1;
       const largeRes: Array<number> = new Array();
-      let largeData: camelCaseAndNoSendable_all_types.proto_perf_test.DataSet | undefined;
+      let largeData: proto_perf_test.DataSet | undefined;
       let decodeAverage = await measureBatch(() => {
-        largeData = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.decode(data);
+        largeData = proto_perf_test.DataSet.decode(data);
       }, round);
       largeRes.push(decodeAverage);
 
@@ -165,7 +165,7 @@ export default function AllTypesPerformanceTest() {
       }
       const decodeData = largeData;
       const encodeAverage = await measureBatch(() => {
-        largeDateArraybuffer = camelCaseAndNoSendable_all_types.proto_perf_test.DataSet.encode(decodeData);
+        largeDateArraybuffer = proto_perf_test.DataSet.encode(decodeData);
       }, round);
       if (!largeDateArraybuffer) {
         console.log("Data is empty");
@@ -187,16 +187,16 @@ export default function AllTypesPerformanceTest() {
       }
       const round = 10;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.proto_perf_test.DataSet | undefined;
+      let smallData: pbjs_proto_perf_test.DataSet | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.proto_perf_test.DataSet.decode(uint8Data);
+        smallData = pbjs_proto_perf_test.DataSet.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
+        smallDateArraybuffer = pbjs_proto_perf_test.DataSet.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'media', smallRes);
@@ -213,16 +213,16 @@ export default function AllTypesPerformanceTest() {
       }
       const round = 3;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.proto_perf_test.DataSet | undefined;
+      let smallData: pbjs_proto_perf_test.DataSet | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.proto_perf_test.DataSet.decode(uint8Data);
+        smallData = pbjs_proto_perf_test.DataSet.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
+        smallDateArraybuffer = pbjs_proto_perf_test.DataSet.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'medium', smallRes);
@@ -239,16 +239,16 @@ export default function AllTypesPerformanceTest() {
       }
       const round = 1;
       const smallRes: Array<number> = new Array();
-      let smallData: pbjs.proto_perf_test.DataSet | undefined;
+      let smallData: pbjs_proto_perf_test.DataSet | undefined;
       let uint8Data = new Uint8Array(data);
       let decodeAverage = await measureBatch(() => {
-        smallData = pbjs.proto_perf_test.DataSet.decode(uint8Data);
+        smallData = pbjs_proto_perf_test.DataSet.decode(uint8Data);
       }, round);
       smallRes.push(decodeAverage);
 
       let smallDateArraybuffer: Uint8Array | undefined;
       const encodeAverage = await measureBatch(() => {
-        smallDateArraybuffer = pbjs.proto_perf_test.DataSet.encode(smallData).finish();
+        smallDateArraybuffer = pbjs_proto_perf_test.DataSet.encode(smallData).finish();
       }, round);
       smallRes.push(encodeAverage);
       PrintOnePerformanceResult('pbjs', 'large', smallRes);

@@ -14,10 +14,10 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
+import { simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
 import { GetSimpleTestPb2EncodeRes, GetSimpleTestPb2DecodeRes } from 'libturbotransprotobuftest.so';
 
-const arkts_simple_test_pb2 = defaultPatternAndNoSendable_simple_test_pb2.simple_test_pb2;
+const arkts_simple_test_pb2 = simple_test_pb2;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';

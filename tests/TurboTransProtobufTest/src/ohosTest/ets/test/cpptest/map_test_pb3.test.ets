@@ -14,12 +14,12 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_map_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { map_test_pb3_inner, map_test_pb3, map_test_pb3_enum } from '@hadss/turbotransprotobufcommon';
 import { GetMapTestPb3EncodeRes, GetMapTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 
-const arkts_map_test_pb3 = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3;
-const arkts_map_test_pb3_inner = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_inner;
-const ACTIVE = defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum.ACTIVE;
+const arkts_map_test_pb3 = map_test_pb3;
+const arkts_map_test_pb3_inner = map_test_pb3_inner;
+const ACTIVE = map_test_pb3_enum.ACTIVE;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -207,7 +207,7 @@ export default function MapTestPb3ProtobufTest() {
       // 16. 比较 mapStringEnum
       console.log('比较 mapStringEnum...');
       const deserializedMapStringEnum =
-        deserializedMap.map_string_enum as Map<string, defaultPatternAndNoSendable_map_test_pb3.map_test_pb3_enum>;
+        deserializedMap.map_string_enum as Map<string, map_test_pb3_enum>;
       expect(deserializedMapStringEnum.size).assertEqual(Object.keys(expectedMap['map_string_enum']).length);
       deserializedMapStringEnum.forEach((value, key) => {
         expect(value).assertEqual(expectedMap['map_string_enum'][key]);

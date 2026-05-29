@@ -14,13 +14,13 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { simple_test_pb3 } from '@hadss/turbotransprotobufcommon';
 import { GetSimpleTestPb3EncodeRes, GetSimpleTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 import { getUint8ArrayChecksum } from '../../utils/Compare';
 import { common } from '@kit.AbilityKit';
 import { loadData } from '../../utils/convert';
 
-const arkts_simple_test_pb3 = defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3;
+const arkts_simple_test_pb3 = simple_test_pb3;
 
 
 export default function javaSimpleTestPb3ProtobufTest() {
@@ -53,7 +53,7 @@ export default function javaSimpleTestPb3ProtobufTest() {
       let fileData: ArrayBuffer = loadData(getContext() as common.UIAbilityContext, "SimpleTestPb3Test.bin");
 
       // 步骤2：反序列化
-      let deserializedSimple = new defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3();
+      let deserializedSimple = new simple_test_pb3();
 
       try {
         const object = arkts_simple_test_pb3.decode(fileData);
@@ -79,7 +79,7 @@ export default function javaSimpleTestPb3ProtobufTest() {
 
       let encodeRes: ArrayBuffer | undefined;
       try {
-        encodeRes = defaultPatternAndNoSendable_simple_test_pb3.simple_test_pb3.encode(deserializedSimple);
+        encodeRes = simple_test_pb3.encode(deserializedSimple);
       } catch (error) {
         console.error('Protobuf 序列化失败:', error);
         expect(true).assertEqual(false);

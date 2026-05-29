@@ -14,13 +14,13 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_enum_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { enum_test_pb3, enum_test_pb3_enum } from '@hadss/turbotransprotobufcommon';
 import { GetEnumTestPb3EncodeRes, GetEnumTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 
-type arkts_enum_test_pb3 = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3;
-const ENUM_TEST_PB3_UNKNOWN = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_UNKNOWN;
-const ENUM_TEST_PB3_ACTIVE = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
-const ENUM_TEST_PB3_INACTIVE = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
+type arkts_enum_test_pb3 = enum_test_pb3;
+const ENUM_TEST_PB3_UNKNOWN = enum_test_pb3_enum.ENUM_TEST_PB3_UNKNOWN;
+const ENUM_TEST_PB3_ACTIVE = enum_test_pb3_enum.ENUM_TEST_PB3_ACTIVE;
+const ENUM_TEST_PB3_INACTIVE = enum_test_pb3_enum.ENUM_TEST_PB3_INACTIVE;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';
@@ -71,10 +71,10 @@ export default function EnumTestPb3ProtobufTest() {
       let fileData: ArrayBuffer = GetEnumTestPb3EncodeRes();
 
       // 步骤2：反序列化
-      let deserializedEnum: arkts_enum_test_pb3 = new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
+      let deserializedEnum: arkts_enum_test_pb3 = new enum_test_pb3();
 
       try {
-        const object = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.decode(fileData);
+        const object = enum_test_pb3.decode(fileData);
         if (object !== undefined) {
           deserializedEnum = object;
         } else {
@@ -119,7 +119,7 @@ export default function EnumTestPb3ProtobufTest() {
       let cppSerializedData = GetEnumTestPb3EncodeRes();
 
       // arkts序列化
-      let arktsEnum = new defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3();
+      let arktsEnum = new enum_test_pb3();
       arktsEnum.singular_integer_enum = ENUM_TEST_PB3_ACTIVE;
       arktsEnum.optional_integer_enum = ENUM_TEST_PB3_INACTIVE;
       arktsEnum.repeated_integer_enum = [
@@ -127,13 +127,13 @@ export default function EnumTestPb3ProtobufTest() {
         ENUM_TEST_PB3_ACTIVE,
         ENUM_TEST_PB3_INACTIVE
       ];
-      arktsEnum.inner_enum_ = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.inner_enum.inner_enum_ACTIVE;
+      arktsEnum.inner_enum_ = enum_test_pb3.inner_enum.inner_enum_ACTIVE;
 
       console.log('测试数据创建完成');
 
       let arktsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        const data = defaultPatternAndNoSendable_enum_test_pb3.enum_test_pb3.encode(arktsEnum);
+        const data = enum_test_pb3.encode(arktsEnum);
         if (data !== undefined) {
           arktsSerializedData = data;
         } else {

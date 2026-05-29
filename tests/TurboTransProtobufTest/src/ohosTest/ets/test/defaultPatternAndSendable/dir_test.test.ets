@@ -14,15 +14,11 @@
  */
 
 import { describe, it, expect } from '@ohos/hypium';
-import {
-  defaultPatternAndSendable_dir_test1,
-  defaultPatternAndSendable_dir_test2,
-  defaultPatternAndSendable_dir_test3
-} from '@hadss/turbotransprotobufcommon';
+import { playerProfile, GameRole, ItemInfo } from '@hadss/turbotransprotobufcommon';
 
-const arkts_dir_test1 = defaultPatternAndSendable_dir_test1.playerProfile;
-const arkts_dir_test2 = defaultPatternAndSendable_dir_test2.GameRole;
-const arkts_dir_test3 = defaultPatternAndSendable_dir_test3.ItemInfo;
+const arkts_dir_test1 = playerProfile;
+const arkts_dir_test2 = GameRole;
+const arkts_dir_test3 = ItemInfo;
 
 export default function BinaryFileProtobufTest() {
   describe('DirTestProtobufTest', () => {

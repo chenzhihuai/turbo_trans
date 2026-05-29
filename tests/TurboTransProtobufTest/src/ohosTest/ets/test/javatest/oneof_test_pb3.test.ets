@@ -14,14 +14,14 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_oneof_test_pb3 } from '@hadss/turbotransprotobufcommon';
+import { oneof_test_pb3, oneof_test_pb3_message, oneof_test_pb3_enum } from '@hadss/turbotransprotobufcommon';
 import { GetOneofTestPb3EncodeRes, GetOneofTestPb3DecodeRes } from 'libturbotransprotobuftest.so';
 import { loadData } from '../../utils/convert';
 import { common } from '@kit.AbilityKit';
 import { getUint8ArrayChecksum } from '../../utils/Compare';
 
-const arkts_oneof_test_pb3 = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3;
-const arkts_oneof_test_pb3_message = defaultPatternAndNoSendable_oneof_test_pb3.oneof_test_pb3_message;
+const arkts_oneof_test_pb3 = oneof_test_pb3;
+const arkts_oneof_test_pb3_message = oneof_test_pb3_message;
 
 
 export default function javaOneofTestPb3ProtobufTest() {

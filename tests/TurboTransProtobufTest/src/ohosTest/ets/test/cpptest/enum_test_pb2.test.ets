@@ -14,11 +14,11 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_enum_test_pb2 } from '@hadss/turbotransprotobufcommon';
+import { enum_test_pb2, enum_test_pb2_enum } from '@hadss/turbotransprotobufcommon';
 import { GetEnumTestPb2EncodeRes, GetEnumTestPb2DecodeRes } from 'libturbotransprotobuftest.so';
 
-const arkts_enum_test_pb2 = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2;
-const ENUM_TEST_PB2_ACTIVE = defaultPatternAndNoSendable_enum_test_pb2.enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+const arkts_enum_test_pb2 = enum_test_pb2;
+const ENUM_TEST_PB2_ACTIVE = enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
 
 function getHexString(data: Uint8Array): string {
   let hexOutput = '';

@@ -14,20 +14,17 @@
  */
 
 import { describe, it, expect } from '@ohos/hypium';
-import {
-  defaultPatternAndNoSendable_enum_import_test1,
-  defaultPatternAndNoSendable_enum_import_test2
-} from '@hadss/turbotransprotobufcommon';
+import { playUser, Gender, GenderMessage } from '@hadss/turbotransprotobufcommon';
 
-const arkts_enum_import_test = defaultPatternAndNoSendable_enum_import_test1.playUser;
-const GENDER_MALE = defaultPatternAndNoSendable_enum_import_test2.Gender.GENDER_MALE;
+const arkts_enum_import_test = playUser;
+const GENDER_MALE = Gender.GENDER_MALE;
 
 export default function BinaryFileProtobufTest() {
   describe('EnumImportTestProtobufTest', () => {
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('EnumImportTestReadBinaryAndDeserializeTest', 0, () => {
       // 步骤1：序列化二进制
-      let innerClass = new defaultPatternAndNoSendable_enum_import_test2.GenderMessage();
+      let innerClass = new GenderMessage();
       innerClass.age = 3;
       innerClass.pet = "cat";
       let expectedSimple = new arkts_enum_import_test();

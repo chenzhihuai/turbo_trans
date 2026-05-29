@@ -14,16 +14,20 @@
 */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndSendable_map_test_pb3 } from '@hadss/turbotransprotobufcommon';
-import { pbjs } from '@hadss/turbotransprotobufcommon';
+import {
+  defaultPatternAndSendable_map_test_pb3,
+  defaultPatternAndSendable_map_test_pb3_enum,
+  defaultPatternAndSendable_map_test_pb3_inner
+} from '@hadss/turbotransprotobufcommon';
+import { pbjs_map_test_pb3, pbjs_map_test_pb3_inner, pbjs_map_test_pb3_enum } from '@hadss/turbotransprotobufcommon';
 import { collections, taskpool, util } from '@kit.ArkTS';
 import { getHexString } from '../../utils/Compare';
 
-const arkts_map_test_pb3 = defaultPatternAndSendable_map_test_pb3.map_test_pb3;
-const arkts_map_test_pb3_inner = defaultPatternAndSendable_map_test_pb3.map_test_pb3_inner;
-const pbjs_map_test_pb3 = pbjs.map_test_pb3;
-const pbjs_map_test_pb3_inner = pbjs.map_test_pb3_inner;
-const pbjs_map_test_pb3_enum = pbjs.map_test_pb3_enum;
+const arkts_map_test_pb3 = defaultPatternAndSendable_map_test_pb3;
+const arkts_map_test_pb3_inner = defaultPatternAndSendable_map_test_pb3_inner;
+const pbjs_map_test_pb_3 = pbjs_map_test_pb3;
+const pbjs_map_test_pb_3_inner = pbjs_map_test_pb3_inner;
+const pbjs_map_test_pb_3_enum = pbjs_map_test_pb3_enum;
 
 
 @Concurrent
@@ -56,7 +60,7 @@ export default function MapTestPb3Sendable() {
     // 功能1：读取二进制文件并反序列化，然后比较是否正确
     it('MapPb3ReadBinaryAndDeserializeTest', 0, async () => {
       // 步骤1：pbjs序列化二进制
-      let expectedMap = new pbjs_map_test_pb3();
+      let expectedMap = new pbjs_map_test_pb_3();
       expectedMap.mapInt32Int32['1'] = 100;
       expectedMap.mapInt64Int64['2'] = 200;
       expectedMap.mapUint32Uint32['3'] = 300;
@@ -72,12 +76,12 @@ export default function MapTestPb3Sendable() {
       expectedMap.mapStringFloat['pi'] = 3.14;
       expectedMap.mapStringDouble['e'] = 2.718;
       expectedMap.mapStringBytes['bin'] = new Uint8Array([0x65, 0x66, 0x67]);
-      expectedMap.mapStringEnum['state'] = pbjs_map_test_pb3_enum.ACTIVE;
-      expectedMap.mapStringMessage['msg'] = pbjs_map_test_pb3_inner.create({ content: "map_test_pb3" });
+      expectedMap.mapStringEnum['state'] = pbjs_map_test_pb_3_enum.ACTIVE;
+      expectedMap.mapStringMessage['msg'] = pbjs_map_test_pb_3_inner.create({ content: "map_test_pb3" });
 
-      let fileData: Uint8Array = pbjs_map_test_pb3.encode(expectedMap).finish();
+      let fileData: Uint8Array = pbjs_map_test_pb_3.encode(expectedMap).finish();
 
-      let map_test_pb3Obj = pbjs_map_test_pb3.decode(fileData);
+      let map_test_pb3Obj = pbjs_map_test_pb_3.decode(fileData);
 
       // 步骤2：反序列化
       let deserializedMap = new arkts_map_test_pb3();
@@ -226,7 +230,7 @@ export default function MapTestPb3Sendable() {
       // 16. 比较 mapStringEnum
       console.log('比较 mapStringEnum...');
       const deserializedMapStringEnum =
-        deserializedMap.map_string_enum as Map<string, defaultPatternAndSendable_map_test_pb3.map_test_pb3_enum>;
+        deserializedMap.map_string_enum as Map<string, defaultPatternAndSendable_map_test_pb3_enum>;
       expect(deserializedMapStringEnum.size).assertEqual(Object.keys(expectedMap.mapStringEnum).length);
       deserializedMapStringEnum.forEach((value, key) => {
         expect(value).assertEqual(expectedMap.mapStringEnum[key]);
@@ -235,7 +239,7 @@ export default function MapTestPb3Sendable() {
       // 17. 比较 mapStringMessage
       console.log('比较 mapStringMessage...');
       const deserializedMapStringMessage =
-        deserializedMap.map_string_message as Map<string, defaultPatternAndSendable_map_test_pb3.map_test_pb3_inner>;
+        deserializedMap.map_string_message as Map<string, defaultPatternAndSendable_map_test_pb3_inner>;
       expect(deserializedMapStringMessage.size).assertEqual(Object.keys(expectedMap.mapStringMessage).length);
       deserializedMapStringMessage.forEach((value, key) => {
         expect(value.content).assertEqual(expectedMap.mapStringMessage[key].content);
@@ -248,7 +252,7 @@ export default function MapTestPb3Sendable() {
     it('MapPb3SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsMap = new pbjs_map_test_pb3();
+      let pbjsMap = new pbjs_map_test_pb_3();
       pbjsMap.mapInt32Int32['1'] = 100;
       pbjsMap.mapInt64Int64['2'] = 200;
       pbjsMap.mapUint32Uint32['3'] = 300;
@@ -264,14 +268,14 @@ export default function MapTestPb3Sendable() {
       pbjsMap.mapStringFloat['pi'] = 3.14;
       pbjsMap.mapStringDouble['e'] = 2.718;
       pbjsMap.mapStringBytes['bin'] = new Uint8Array([0x65, 0x66, 0x67]);
-      pbjsMap.mapStringEnum['state'] = pbjs_map_test_pb3_enum.ACTIVE;
-      pbjsMap.mapStringMessage['msg'] = pbjs_map_test_pb3_inner.create({ content: "map_test_pb3" });
+      pbjsMap.mapStringEnum['state'] = pbjs_map_test_pb_3_enum.ACTIVE;
+      pbjsMap.mapStringMessage['msg'] = pbjs_map_test_pb_3_inner.create({ content: "map_test_pb3" });
 
       console.log('测试数据创建完成');
 
       let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_map_test_pb3.encode(pbjsMap).finish();
+        pbjsSerializedData = pbjs_map_test_pb_3.encode(pbjsMap).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);

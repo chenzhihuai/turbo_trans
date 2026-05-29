@@ -14,12 +14,12 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndNoSendable_simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
+import { simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
 import { loadData } from '../../utils/convert';
 import { common } from '@kit.AbilityKit';
 import { getUint8ArrayChecksum } from '../../utils/Compare';
 
-const arkts_simple_test_pb2 = defaultPatternAndNoSendable_simple_test_pb2.simple_test_pb2;
+const arkts_simple_test_pb2 = simple_test_pb2;
 
 
 export default function javaSimpleTestPb2ProtobufTest() {
@@ -52,7 +52,7 @@ export default function javaSimpleTestPb2ProtobufTest() {
       let fileData: ArrayBuffer = loadData(getContext() as common.UIAbilityContext, "SimpleTestPb2Test.bin");
 
       // 步骤2：反序列化
-      let deserializedSimple: defaultPatternAndNoSendable_simple_test_pb2.simple_test_pb2 | undefined;
+      let deserializedSimple: simple_test_pb2 | undefined;
 
       try {
         const object = arkts_simple_test_pb2.decode(fileData);

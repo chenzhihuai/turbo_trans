@@ -14,15 +14,15 @@
  */
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
-import { defaultPatternAndSendable_enum_test_pb2 } from '@hadss/turbotransprotobufcommon';
-import { pbjs } from '@hadss/turbotransprotobufcommon';
+import { defaultPatternAndSendable_enum_test_pb2, defaultPatternAndSendable_enum_test_pb2_enum } from '@hadss/turbotransprotobufcommon';
+import { pbjs_enum_test_pb2, pbjs_enum_test_pb2_enum } from '@hadss/turbotransprotobufcommon';
 import { collections, taskpool, util } from '@kit.ArkTS';
 import { getHexString, validateUint8Array } from '../../utils/Compare';
 
-const arkts_enum_test_pb2 = defaultPatternAndSendable_enum_test_pb2.enum_test_pb2;
-const ENUM_TEST_PB2_ACTIVE = defaultPatternAndSendable_enum_test_pb2.enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
-const pbjs_enum_test_pb2 = pbjs.enum_test_pb2;
-const pbjs_enum_test_pb2_enum = pbjs.enum_test_pb2_enum;
+const arkts_enum_test_pb2 = defaultPatternAndSendable_enum_test_pb2;
+const ENUM_TEST_PB2_ACTIVE = defaultPatternAndSendable_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+const pbjs_enum_test_pb_2 = pbjs_enum_test_pb2;
+const pbjs_enum_test_pb_2_enum = pbjs_enum_test_pb2_enum;
 
 
 @Concurrent
@@ -56,10 +56,10 @@ export default function EnumTestPb2Sendable() {
     it('EnumPb2ReadBinaryAndDeserializeTest', 0, async () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedEnum = new pbjs_enum_test_pb2();
-      expectedEnum.requiredIntegerEnum = pbjs_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+      let expectedEnum = new pbjs_enum_test_pb_2();
+      expectedEnum.requiredIntegerEnum = pbjs_enum_test_pb_2_enum.ENUM_TEST_PB2_ACTIVE;
 
-      let fileData: Uint8Array = pbjs_enum_test_pb2.encode(expectedEnum).finish();
+      let fileData: Uint8Array = pbjs_enum_test_pb_2.encode(expectedEnum).finish();
 
       // 步骤2：反序列化
       let deserializedEnum = new arkts_enum_test_pb2();
@@ -92,14 +92,14 @@ export default function EnumTestPb2Sendable() {
     it('EnumPb2SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsEnum = new pbjs_enum_test_pb2();
-      pbjsEnum.requiredIntegerEnum = pbjs_enum_test_pb2_enum.ENUM_TEST_PB2_ACTIVE;
+      let pbjsEnum = new pbjs_enum_test_pb_2();
+      pbjsEnum.requiredIntegerEnum = pbjs_enum_test_pb_2_enum.ENUM_TEST_PB2_ACTIVE;
 
       console.log('测试数据创建完成');
 
       let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_enum_test_pb2.encode(pbjsEnum).finish();
+        pbjsSerializedData = pbjs_enum_test_pb_2.encode(pbjsEnum).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);

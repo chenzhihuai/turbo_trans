@@ -15,12 +15,12 @@
 
 import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
 import { defaultPatternAndSendable_simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
-import { pbjs } from '@hadss/turbotransprotobufcommon';
+import { pbjs_simple_test_pb2 } from '@hadss/turbotransprotobufcommon';
 import { collections, taskpool, util } from '@kit.ArkTS';
 import { getDecimalString, validateUint8Array } from '../../utils/Compare';
 
-const arkts_simple_test_pb2 = defaultPatternAndSendable_simple_test_pb2.simple_test_pb2;
-const pbjs_simple_test_pb2 = pbjs.simple_test_pb2;
+const arkts_simple_test_pb2 = defaultPatternAndSendable_simple_test_pb2;
+const pbjs_simple_test_pb_2 = pbjs_simple_test_pb2;
 
 function getHexString(data: Uint8Array | collections.Uint8Array): string {
   let hexOutput = '';
@@ -65,7 +65,7 @@ export default function SimpleTestPb2Sendable() {
     it('SimplePb2ReadBinaryAndDeserializeTest', 0, async () => {
 
       // 步骤1：pbjs序列化二进制
-      let expectedSimple = new pbjs_simple_test_pb2();
+      let expectedSimple = new pbjs_simple_test_pb_2();
       expectedSimple.singularInt32 = 1;
       expectedSimple.optionalInt32 = 2;
       expectedSimple.repeatedInt32 = [3, 2147483647];
@@ -129,7 +129,7 @@ export default function SimpleTestPb2Sendable() {
         new Uint8Array([0x65, 0x66, 0x67])// "efg"
       ];
 
-      let fileData: Uint8Array = pbjs_simple_test_pb2.encode(expectedSimple).finish();
+      let fileData: Uint8Array = pbjs_simple_test_pb_2.encode(expectedSimple).finish();
 
       // 步骤2：反序列化
       let deserializedSimple = new arkts_simple_test_pb2();
@@ -367,7 +367,7 @@ export default function SimpleTestPb2Sendable() {
     it('SimplePb2SerializeToBinaryTest', 0, () => {
 
       // pbjs序列化
-      let pbjsSimple = new pbjs_simple_test_pb2();
+      let pbjsSimple = new pbjs_simple_test_pb_2();
       pbjsSimple.singularInt32 = 1;
       pbjsSimple.optionalInt32 = 2;
       pbjsSimple.repeatedInt32 = [3, 2147483647];
@@ -435,7 +435,7 @@ export default function SimpleTestPb2Sendable() {
 
       let pbjsSerializedData: ArrayBuffer = new ArrayBuffer(0);
       try {
-        pbjsSerializedData = pbjs_simple_test_pb2.encode(pbjsSimple).finish();
+        pbjsSerializedData = pbjs_simple_test_pb_2.encode(pbjsSimple).finish();
         console.log(`序列化成功，数据长度: ${pbjsSerializedData.byteLength} 字节`);
       } catch (error) {
         console.error('序列化失败:', error);
