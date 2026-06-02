@@ -140,6 +140,9 @@ const obj: Ioptional_test_pb3 = optional_test_pb3.decode(arrayBuffer);
 
 开发者可以参考使用[Sample参考](./TurboTransSample/ProtobufSample)
 
+## 测试用例运行说明
+运行项目中`Protobuf`相关`XTS`测试用例时，需确保工程产品配置为`default`，同时在项目结构的签名配置中，将包名设置为`com.hadss.hmserialization`，并完成签名文件配置，否则测试用例可能无法正常编译与运行。
+
 ## 兼容性矩阵
 
 | turbo_trans_protobuf运行库<br/>[查看日志](TurboTransProtobuf/CHANGELOG.md) | 映射 | turbo_trans_protobuf插件<br/>[查看日志](TurboTransProtobufPlugin/CHANGELOG.md) |
