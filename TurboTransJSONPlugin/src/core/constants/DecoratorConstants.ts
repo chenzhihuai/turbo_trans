@@ -17,6 +17,9 @@
  * 装饰器常量定义
  */
 export class DecoratorConstants {
+  // TurboTrans 核心包名
+  static readonly TURBO_TRANS_CORE_PACKAGE = '@hadss/turbo-trans-core';
+
   // TSerialization装饰器
   static readonly SERIALIZABLE = 'Serializable';
   static readonly SERIAL_NAME = 'SerialName';

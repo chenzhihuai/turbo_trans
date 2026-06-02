@@ -14,7 +14,7 @@
  */
 
 import SerializationPathUtil from '../../../utils/SerializationPathUtil';
-import { ITaskContext, NamedImport } from '../../..';
+import { DecoratorConstants, ITaskContext, NamedImport } from '../../..';
 
 interface ImportInfo {
   modulePath: string;
@@ -32,7 +32,7 @@ export class ImportManager {
   private context: ITaskContext | null = null;
 
   registerCoreImports(interfaceNames: string[]): void {
-    const coreModule = '@hadss/turbo-trans-core';
+    const coreModule = DecoratorConstants.TURBO_TRANS_CORE_PACKAGE;
 
     for (const interfaceName of interfaceNames) {
       this.registerCustomImport(coreModule, interfaceName);

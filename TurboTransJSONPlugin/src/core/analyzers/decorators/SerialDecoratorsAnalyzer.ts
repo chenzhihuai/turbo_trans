@@ -29,7 +29,7 @@ import { ClassDecorators, DeserializationMode, PropertyDecorators, SerializableO
 import { DecoratorConstants } from '../../constants/DecoratorConstants';
 import { CustomError, ErrorCodes } from '../../utils/CustomError';
 import { Logger } from '../../logger/Logger';
-import { TsMorphUtil } from '../../utils/TsMorphUtil';
+import { TsMorphUtil, isDecoratorFromPackage } from '../../utils/TsMorphUtil';
 import { ClassAnalyzer } from '../ClassAnalyzer';
 
 /**
@@ -227,6 +227,12 @@ class SerializableClassSerialDecoratorsAnalyzer implements SerialDecoratorsAnaly
 
     decorators.forEach(decorator => {
       const name = decorator.getName();
+
+      // 关键：只处理来自 @hadss/turbo-trans-core 的装饰器
+      if (!isDecoratorFromPackage(decorator, DecoratorConstants.TURBO_TRANS_CORE_PACKAGE)) {
+        return; // 跳过来自其他包的同名装饰器
+      }
+
       switch (name) {
         case DecoratorConstants.SERIAL_NAME:
           serialName = this.parseSerialNameOptions(decorator);
@@ -623,8 +629,8 @@ function checkTransientConflicts(
   if (conflictingDecorators.length > 0) {
     throw new CustomError(
       `属性 '${propName}' 的注解冲突：@Transient 与 ${conflictingDecorators.join(', ')} 不能同时使用。\n` +
-        `@Transient 表示跳过序列化，与其他序列化配置注解互斥。\n` +
-        `请移除 @Transient 或移除其他序列化注解。`,
+      `@Transient 表示跳过序列化，与其他序列化配置注解互斥。\n` +
+      `请移除 @Transient 或移除其他序列化注解。`,
       ErrorCodes.ANNOTATION_CONFLICT
     );
   }
@@ -634,8 +640,8 @@ function checkPlainValueConflicts(propName: string, isPlainValue: boolean, hasWi
   if (isPlainValue && hasWith) {
     throw new CustomError(
       `属性 '${propName}' 的注解冲突：@PlainValue 与 @Serializable(with:) 不能同时使用。\n` +
-        `@PlainValue 跳过类型转换直接使用原始值，与自定义序列化器冲突。\n` +
-        `请移除 @PlainValue 或移除自定义序列化器。`,
+      `@PlainValue 跳过类型转换直接使用原始值，与自定义序列化器冲突。\n` +
+      `请移除 @PlainValue 或移除自定义序列化器。`,
       ErrorCodes.ANNOTATION_CONFLICT
     );
   }

@@ -14,6 +14,7 @@
  */
 
 import {
+  Decorator,
   Expression,
   IndentationText,
   Node,
@@ -25,6 +26,59 @@ import {
   TypeChecker
 } from 'ts-morph';
 import { Logger } from '../logger/Logger';
+
+/**
+ * 检查装饰器是否来自指定的包
+ * @param decorator 装饰器节点
+ * @param packageName 包名（如 '@hadss/turbo-trans-core'）
+ * @returns 是否来自指定的包
+ */
+function findMatchingImport(
+  importDeclarations: import('ts-morph').ImportDeclaration[],
+  packageName: string,
+  decoratorName: string
+): boolean {
+  return importDeclarations.some(importDecl => {
+    const moduleSpecifier = importDecl.getModuleSpecifierValue();
+    if (moduleSpecifier !== packageName) {
+      return false;
+    }
+    return importDecl.getNamedImports().some(namedImport => namedImport.getName() === decoratorName);
+  });
+}
+
+export function isDecoratorFromPackage(decorator: Decorator, packageName: string): boolean {
+  try {
+    const callExpression = decorator.getCallExpression();
+    if (!callExpression) {
+      return false;
+    }
+
+    const expression = callExpression.getExpression();
+    if (!Node.isIdentifier(expression)) {
+      return false;
+    }
+
+    const symbol = expression.getSymbol();
+    if (!symbol) {
+      return false;
+    }
+
+    const declarations = symbol.getDeclarations();
+    if (!declarations || declarations.length === 0) {
+      return false;
+    }
+
+    const declaration = declarations[0];
+    const sourceFile = declaration.getSourceFile();
+    const importDeclarations = sourceFile.getImportDeclarations();
+    
+    return findMatchingImport(importDeclarations, packageName, expression.getText());
+  } catch (error) {
+    Logger.warn(`检查装饰器来源失败: ${error}`);
+    return false;
+  }
+}
 
 export class TsMorphUtil {
   public static project: Project | null = null;
