@@ -115,7 +115,7 @@ function ensureDir(targetDir) {
 }
 
 function npmInstallExec(pluginDir){
-  execCommand(`npm install --loglevel error`, pluginDir);
+  execCommand(`${getNpm()} install --loglevel error`, pluginDir);
 }
 
 function buildPlugin(pluginDir) {
@@ -178,7 +178,7 @@ function buildProtoc(rootDir) {
   const arch = process.arch;
 
   let platformDir;
-  let buildDir = join(rootDir, '../build');;
+  let buildDir = join(rootDir, '../build');
 
   if (currentOS === 'windows') {
     platformDir = join(rootDir, '../windows');
@@ -318,7 +318,7 @@ async function generatepbjs(projectDir) {
     const jsOut = resolve(pbjsOut,'pbjs.js');
     const tsOut = resolve(pbjsOut,'pbjs.d.ts');
     const protobufPath = resolve(protobufsPath, 'protofile','*.proto');
-    execCommand(`npm install --save-dev protobufjs-cli`, pluginPBPluginDir);
+    execCommand(`${getNpm()} install --save-dev protobufjs-cli`, pluginPBPluginDir);
     const pbjsCmd = toPosixPath(`node "${js}" -t static-module -w es6 -o "${jsOut}" "${protobufPath}"`);
     const pbtsCmd = toPosixPath(`node "${ts}" "${jsOut}" -o "${tsOut}"`);
     execCommand(pbjsCmd, pluginPBPluginDir);
