@@ -53,6 +53,7 @@ import ObjectReuseTest from './arkts/ObjectReuse.test';
 import PrivatePropertySerializationTest from './arkts/PrivatePropertySerialization.test';
 import TypeSelfReferenceTest from './arkts/TypeSelfReference.test';
 import ITSendableTest from './arkts/ITSendable.test';
+import SameNamedDecoratorsTest from './other/SameNamedDecorators.test';
 
 export default function testsuite() {
   // ---- napi ----
@@ -104,5 +105,5 @@ export default function testsuite() {
   // ---- other ----
   MapClassDifferencesTest();
   SendableDemoTest();
-
+  SameNamedDecoratorsTest();
 }

@@ -17,6 +17,7 @@ import { Decorator } from 'ts-morph';
 import { ClassAnalysis, TypeStructure } from '../Types';
 import { DecoratorConstants } from '../constants';
 import { Logger } from '../logger/Logger';
+import { isDecoratorFromPackage } from '../utils/TsMorphUtil';
 
 /**
  * Sendable类合并性检查器
@@ -118,8 +119,17 @@ export class SendableMergeChecker {
    */
   private static getNonTurboTransDecorators(decorators: Decorator[]): string[] {
     return decorators
-      .map(d => d.getName())
-      .filter(name => !this.TURBO_TRANS_DECORATORS.has(name));
+      .filter(d => {
+        const name = d.getName();
+        // 检查名称是否在 TurboTrans 装饰器列表中
+        const isTurboTransName = this.TURBO_TRANS_DECORATORS.has(name);
+        if (!isTurboTransName) {
+          return true; // 名称不在列表中，肯定是非 TurboTrans 装饰器
+        }
+        // 名称在列表中，需要检查是否真的来自 TurboTrans
+        return !isDecoratorFromPackage(d, DecoratorConstants.TURBO_TRANS_CORE_PACKAGE);
+      })
+      .map(d => d.getName());
   }
 
   /**

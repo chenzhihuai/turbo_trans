@@ -16,7 +16,7 @@
 import { ClassDeclaration } from 'ts-morph';
 import { ClassAnalysis, DecoratorConstants, Logger } from '..';
 import { ClassAnalyzer } from '../analyzers/ClassAnalyzer';
-import { TsMorphUtil } from '../utils/TsMorphUtil';
+import { TsMorphUtil, isDecoratorFromPackage } from '../utils/TsMorphUtil';
 import { CustomError, ErrorCodes } from '../utils/CustomError';
 
 export class CodeAnalysisService {
@@ -61,7 +61,10 @@ export class CodeAnalysisService {
 
   private hasSerializableDecorator(classDeclaration: ClassDeclaration): boolean {
     const decorators = classDeclaration.getDecorators();
-    return decorators.some(it => it.getName() === DecoratorConstants.SERIALIZABLE);
+    return decorators.some(it => 
+      it.getName() === DecoratorConstants.SERIALIZABLE && 
+      isDecoratorFromPackage(it, DecoratorConstants.TURBO_TRANS_CORE_PACKAGE)
+    );
   }
 
   private analyzeITSendableMarkedClassWithCheck(
