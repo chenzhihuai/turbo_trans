@@ -3,7 +3,9 @@
     "name": "BigJsonFileDecode",
     "type": "shared",
     "deviceTypes": [
-      "default"
+      "default",
+      "tablet",
+      "2in1"
     ],
     "deliveryWithInstall": true
   }

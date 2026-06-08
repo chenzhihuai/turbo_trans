@@ -5,7 +5,9 @@
     "description": "PerformanceBaseline",
     "mainElement": "PerformanceBaselineAbility",
     "deviceTypes": [
-      "default"
+      "default",
+      "tablet",
+      "2in1"
     ],
     "deliveryWithInstall": true,
     "installationFree": false,
