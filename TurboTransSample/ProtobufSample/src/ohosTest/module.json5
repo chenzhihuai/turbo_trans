@@ -3,7 +3,9 @@
     "name": "ProtobufSample_test",
     "type": "feature",
     "deviceTypes": [
-      "default"
+      "default",
+      "tablet",
+      "2in1"
     ],
     "deliveryWithInstall": true,
     "installationFree": false
