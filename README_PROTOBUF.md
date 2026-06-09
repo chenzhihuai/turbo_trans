@@ -126,15 +126,15 @@ const obj: Ioptional_test_pb3 = optional_test_pb3.decode(arrayBuffer);
 
 ## API参考
 
-开发者可以参考使用[API参考](./docs/TurboTransProtobufApiReference.md)
+开发者可以参考使用[API参考](./docs/Turbo-Trans-Protobuf-API-Reference.md)
 
 ## 插件使用参考
 
-开发者可以参考使用[插件使用参考](./docs/TurboTransProtobufPlugin.md)
+开发者可以参考使用[插件使用参考](./docs/Turbo-Trans-Protobuf-Plugin.md)
 
 ## 代码生成规则参考
 
-开发者可以参考使用[代码生成规则参考](./docs/TurboTransProtobufPluginRule.md)
+开发者可以参考使用[代码生成规则参考](./docs/Turbo-Trans-Protobuf-Plugin-Rule.md)
 
 ## Sample参考
 

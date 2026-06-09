@@ -1,0 +1,56 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+// ==================== 消息定义 ====================
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+message LoginResponse {
+  int32 code = 1;
+  string token = 2;
+  string nickname = 3;
+}
+
+message UserLogRequest {
+  string user_id = 1;
+}
+message UserLogResponse {
+  string log_content = 1;
+  int64 time = 2;
+}
+
+message FileChunk {
+  bytes data = 1;
+  int32 index = 2;
+}
+message UploadResult {
+  bool success = 1;
+  string url = 2;
+}
+
+// ==================== Service 定义（核心） ====================
+service UserRpcService {
+  // 1. 一元 RPC（普通一问一答）
+  rpc Login(LoginRequest) returns (LoginResponse);
+  // 2. 服务端流式 RPC
+  rpc WatchUserLog(UserLogRequest) returns (stream UserLogResponse);
+  // 3. 客户端流式 RPC
+  rpc UploadFile(stream FileChunk) returns (UploadResult);
+  // 4. 双向流式 RPC
+  rpc Chat(stream UserLogResponse) returns (stream UserLogResponse);
+}
