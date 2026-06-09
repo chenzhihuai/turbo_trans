@@ -16,7 +16,7 @@
 import { HMRouter } from '@hadss/hmrouter';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { CoerceInputValuesModel } from 'sampleentry/ets/model/CoerceInputValuesModel';
+import { CoerceInputValuesModel } from 'sampleentry/ets/model/UnionType/CoerceInputValuesModel';
 
 @HMRouter({ pageUrl: PageRouteConstants.UNION_TYPE_PAGE })
 @Component

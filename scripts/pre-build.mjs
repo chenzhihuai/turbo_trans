@@ -138,13 +138,14 @@ function buildPlugin(pluginDir) {
 
 function getProtobufSubModulePath(pluginPBDir){
   const currentOS = getOS();
+  const arch = process.arch;
   let platformDir = '';
   if (currentOS === 'windows') {
     platformDir = resolve(pluginPBDir, '../windows');
   } else if (currentOS === 'macos') {
     platformDir = arch === 'arm64'
-      ? resolve(pluginPBDir, '../mac-arm64')
-      : resolve(pluginPBDir, '../mac-x64');
+      ? resolve(pluginPBDir, '../macos-arm64')
+      : resolve(pluginPBDir, '../macos-x64');
   } else if (currentOS === 'linux') {
     platformDir = resolve(pluginPBDir, '../linux');
   } else {
@@ -156,6 +157,7 @@ function getProtobufSubModulePath(pluginPBDir){
 
 function getPluginName(){
   const currentOS = getOS();
+  const arch = process.arch;
   let res = '';
   if (currentOS === 'windows') {
     res = 'windows';
@@ -182,8 +184,8 @@ function buildProtoc(rootDir) {
     platformDir = join(rootDir, '../windows');
   } else if (currentOS === 'macos') {
     platformDir = arch === 'arm64'
-      ? join(rootDir, '../mac-arm64')
-      : join(rootDir, '../mac-x64');
+      ? join(rootDir, '../macos-arm64')
+      : join(rootDir, '../macos-x64');
   } else if (currentOS === 'linux') {
     platformDir = join(rootDir, '../linux');
   } else {
@@ -223,15 +225,33 @@ function buildProtoc(rootDir) {
 }
 
 function replacePackageNameSync(filePath , osTag) {
+  console.log(`\n[替换配置] 目标平台标识: ${osTag}，配置文件: ${filePath}`);
   let content = readFileSync(filePath, 'utf8');
-  const regex = /(\s*"@hadss\/turbo-trans-protobuf-plugin-)os("\s*:\s*"file:[^"]+")/;
-  const newContent = content.replace(
-    /(\s*"@hadss\/turbo-trans-protobuf-plugin-)os("\s*:\s*"file:)([^"]*?)(hadss-turbo-trans-protobuf-plugin-)os(-\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?\.tgz")/g,
-    `$1${osTag}$2$3$4${osTag}$5`
-  );
 
+  // 通用正则：匹配两种位置的平台后缀
+  // 1. JSON key: "@hadss/turbo-trans-protobuf-plugin-xxx"
+  // 2. file路径: ...hadss-turbo-trans-protobuf-plugin-xxx-版本.tgz
+  const reg = /(\s*"@hadss\/turbo-trans-protobuf-plugin-)[^"]+("\s*:\s*"file:)([^"]*?hadss-turbo-trans-protobuf-plugin-)[^"]+(-\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?\.tgz")/g;
+
+  let matchCount = 0;
+  // 先统计匹配行数（调试用）
+  const tempContent = content.replace(reg, (match) => {
+    matchCount++;
+    console.log(`[匹配到原始行]: ${match.trim()}`);
+    return match;
+  });
+
+  if (matchCount === 0) {
+    console.warn(`[警告] 未匹配到任何待替换的插件配置行，请检查配置文件格式！`);
+    return;
+  }
+
+  // 执行正式替换：统一将平台后缀改为当前 osTag
+  const newContent = content.replace(reg, `$1${osTag}$2$3${osTag}$4`);
+
+  // 写入文件
   writeFileSync(filePath, newContent, 'utf8');
-  console.log(`✅ 已将 plugin-os 行完整替换为 ${osTag} 版本（包括 key 和 filename）`);
+  console.log(`✅ 成功替换 ${matchCount} 处配置为平台: ${osTag}`);
 }
 
 function getGenerateProtobufCmd(projectDir,protoc,protocGenArkTS,namePattern,sendable,outPath,packageOption) {
@@ -344,8 +364,8 @@ function getPlatformBinDir(rootDir) {
     platformDir = join(rootDir, 'windows');
   } else if (currentOS === 'macos') {
     platformDir = arch === 'arm64'
-      ? join(rootDir, 'mac-arm64')
-      : join(rootDir, 'mac-x64');
+      ? join(rootDir, 'macos-arm64')
+      : join(rootDir, 'macos-x64');
   } else if (currentOS === 'linux') {
     platformDir = join(rootDir, 'linux');
   } else {
