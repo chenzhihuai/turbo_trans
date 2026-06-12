@@ -22,6 +22,18 @@
 #include <google/protobuf/io/printer.h>
 #include <google/protobuf/io/zero_copy_stream.h>
 #include <google/protobuf/text_format.h>
+#include <iostream>
+
+// 跨平台加载动态库的头文件
+#ifdef _WIN32
+#include <windows.h>
+#elif __APPLE__
+#include <dlfcn.h>
+#include <mach-o/dyld.h>
+#else
+#include <dlfcn.h>
+#include <unistd.h>
+#endif
 
 #include <fstream>
 #include <iomanip>
@@ -1696,33 +1708,276 @@ void Generator::GenerateAllMessages(PbBaseNodeTree* parent, const FileDescriptor
 }
 
 /**
+ * 获取当前可执行文件的目录。
+ */
+static std::string GetExecutableDir()
+{
+    char path[4096] = {0};
+#ifdef _WIN32
+    GetModuleFileNameA(NULL, path, sizeof(path));
+#elif __APPLE__
+    uint32_t size = sizeof(path);
+    _NSGetExecutablePath(path, &size);
+#elif __linux__
+    ssize_t len = readlink("/proc/self/exe", path, sizeof(path) - 1);
+    if (len != -1) {
+        path[len] = '\0';
+    }
+#endif
+    std::string exePath(path);
+    size_t pos = exePath.find_last_of("/\\");
+    return (pos != std::string::npos) ? exePath.substr(0, pos) : ".";
+}
+
+/**
+ * service服务参数结构
+ */
+struct MethodInfo {
+    const char* name;
+    const char* inputType;
+    const char* outputType;
+    int clientStreaming;
+    int serverStreaming;
+};
+
+typedef char* (*GenerateImportsFunc)();
+typedef char* (*GenerateServiceDefinitionFunc)(
+    const char* serviceName,
+    const char* packageName,
+    int methodCount,
+    const MethodInfo* methods
+);
+typedef void (*FreeStringFunc)(char* str);
+
+/**
+ * 封装动态库句柄，并调用动态库函数。
+ */
+class GrpcLibHandle {
+private:
+    void* handle_;
+    FreeStringFunc freeFunc_;
+    
+public:
+    GrpcLibHandle()
+        : handle_(nullptr), freeFunc_(nullptr)
+    {
+        std::string exeDir = GetExecutableDir();
+        std::string libPath;
+#ifdef _WIN32
+        libPath = exeDir + "\\libprotoc_arkts_grpc.dll";
+#elif __linux__
+        libPath = exeDir + "/libprotoc_arkts_grpc.so";
+#elif __APPLE__
+        libPath = exeDir + "/libprotoc_arkts_grpc.dylib";
+#endif
+
+#ifdef _WIN32
+        handle_ = LoadLibraryA(libPath.c_str());
+#else
+        handle_ = dlopen(libPath.c_str(), RTLD_LAZY);
+#endif
+        if (!handle_) {
+            DebugLog("== [GrpcLibHandle] Failed to load dynamic library");
+            return;
+        }
+
+        freeFunc_ = GetSymbol<FreeStringFunc>("FreeGeneratedString");
+        if (!freeFunc_) {
+            DebugLog("== [GrpcLibHandle] FreeGeneratedString function not found");
+            Close();
+        }
+    }
+    
+    ~GrpcLibHandle()
+    {
+        Close();
+    }
+    
+    void Close()
+    {
+        if (handle_) {
+#ifdef _WIN32
+            FreeLibrary((HMODULE)handle_);
+#else
+            dlclose(handle_);
+#endif
+            handle_ = nullptr;
+        }
+    }
+    
+    bool IsLoaded() const
+    {
+        return handle_ != nullptr && freeFunc_ != nullptr;
+    }
+    
+    template<typename FuncType>
+    FuncType GetSymbol(const char* name)
+    {
+        if (!handle_) {
+            return nullptr;
+        }
+#ifdef _WIN32
+        return reinterpret_cast<FuncType>(GetProcAddress(static_cast<HMODULE>(handle_), name));
+#else
+        return reinterpret_cast<FuncType>(dlsym(handle_, name));
+#endif
+    }
+    
+    FreeStringFunc GetFreeFunc() const
+    {
+        return freeFunc_;
+    }
+};
+
+/**
+ * 根据动态库导入 grpc 相关依赖。
+ */
+static std::string CallGenerateImportsFromLib()
+{
+    GrpcLibHandle libHandle;
+    if (!libHandle.IsLoaded()) {
+        return "";
+    }
+    
+    GenerateImportsFunc generateFunc = libHandle.GetSymbol<GenerateImportsFunc>("GenerateImports");
+    if (!generateFunc) {
+        DebugLog("== [CallGenerateImportsFromLib] GenerateImports function not found");
+        return "";
+    }
+    
+    char* result = generateFunc();
+    std::string importsCode;
+    if (result) {
+        importsCode = std::string(result);
+        libHandle.GetFreeFunc()(result);
+        DebugLog("== [CallGenerateImportsFromLib] Successfully generated import code from dynamic library");
+    }
+    
+    return importsCode;
+}
+
+/**
+ * 构造grpc动态库参数
+ * @param service
+ * @param methods
+ * @param methodNames
+ * @param outputTypes
+ * @param inputTypes
+ * @param outputTypes
+ */
+static void PrepareMethodInfos(const ServiceDescriptor* service,
+                               std::vector<MethodInfo>& methods,
+                               std::vector<std::string>& methodNames,
+                               std::vector<std::string>& inputTypes,
+                               std::vector<std::string>& outputTypes)
+{
+    int methodCount = service->method_count();
+    methods.reserve(methodCount);
+    methodNames.reserve(methodCount);
+    inputTypes.reserve(methodCount);
+    outputTypes.reserve(methodCount);
+    
+    for (int i = 0; i < methodCount; ++i) {
+        const MethodDescriptor* method = service->method(i);
+        methodNames.push_back(StringViewToString(method->name()));
+        inputTypes.push_back(GetMsgFullNameWithNs(method->input_type(), false));
+        outputTypes.push_back(GetMsgFullNameWithNs(method->output_type(), false));
+        
+        MethodInfo info;
+        info.name = methodNames[i].c_str();
+        info.inputType = inputTypes[i].c_str();
+        info.outputType = outputTypes[i].c_str();
+        info.clientStreaming = method->client_streaming();
+        info.serverStreaming = method->server_streaming();
+        methods.push_back(info);
+    }
+}
+
+/**
+ * 根据动态库生成grpc服务定义
+ * @param service
+ * @return
+ */
+static std::string CallGenerateServiceDefinitionFromLib(const ServiceDescriptor* service)
+{
+    GrpcLibHandle libHandle;
+    if (!libHandle.IsLoaded()) {
+        return "";
+    }
+    
+    GenerateServiceDefinitionFunc generateFunc =
+        libHandle.GetSymbol<GenerateServiceDefinitionFunc>("GenerateServiceDefinition");
+    if (!generateFunc) {
+        DebugLog("== [CallGenerateServiceDefinitionFromLib] GenerateServiceDefinition function not found");
+        return "";
+    }
+    
+    std::string serviceName = StringViewToString(service->name());
+    std::string packageName = StringViewToString(service->file()->package());
+    
+    std::vector<MethodInfo> methods;
+    std::vector<std::string> methodNames;
+    std::vector<std::string> inputTypes;
+    std::vector<std::string> outputTypes;
+    PrepareMethodInfos(service, methods, methodNames, inputTypes, outputTypes);
+    
+    char* result = generateFunc(
+        serviceName.c_str(),
+        packageName.c_str(),
+        static_cast<int>(methods.size()),
+        methods.data()
+    );
+    
+    std::string serviceCode;
+    if (result) {
+        serviceCode = std::string(result);
+        libHandle.GetFreeFunc()(result);
+        DebugLog("== [CallGenerateServiceDefinitionFromLib] Successfully generated gRPC Service code");
+    } else {
+        DebugLog("== [CallGenerateServiceDefinitionFromLib] Failed to generate from dynamic library");
+    }
+    
+    return serviceCode;
+}
+
+/**
  * 生成 ArkTS 中的 service 接口定义。
  * @param parent
  * @param service
  */
 void Generator::GenerateService(PbBaseNodeTree* parent, const ServiceDescriptor* service) const
 {
-    PbInterfaceNode* interfaceNode = AddInterfaceSafe(parent, GetArkTSSafeIdentifier(service->name()), false);
-    if (!interfaceNode) {
-        ArkTSGeneratorError::ThrowFromCode(ERROR_TREE_NODE_ADD);
-    }
-    GenerateServiceComment(interfaceNode, StringViewToString(service->name()));
-    for (int i = 0; i < service->method_count(); ++i) {
-        const MethodDescriptor* method = service->method(i);
-        std::string reqType = GetMsgFullNameWithNs(reinterpret_cast<const Descriptor*>(method->input_type()), true);
-        std::string callBackType =
-            "(error: Error | null, response?: " +
-            GetMsgFullNameWithNs(reinterpret_cast<const Descriptor*>(method->output_type()), true) + ") => void";
-        std::string resType = GetMsgFullNameWithNs(reinterpret_cast<const Descriptor*>(method->output_type()), true);
-        PbFunNode* callBackFunc = interfaceNode->AddMethod(StringViewToString(method->name()), "void", "");
-        callBackFunc->AddParam("request", reqType, false);
-        callBackFunc->AddParam("callback", callBackType, false);
-        PbFunNode* promiseFunc =
-            interfaceNode->AddMethod(StringViewToString(method->name()), "Promise<" + resType + ">", "");
-        promiseFunc->AddParam("request", reqType, false);
-    }
-    if (service->method_count() != 0) {
-        parent->AddText("");
+    std::string serviceCode = CallGenerateServiceDefinitionFromLib(service);
+    if (!serviceCode.empty()) {
+        parent->AddText(serviceCode);
+        DebugLog("== [GenerateService] Using gRPC Service Definition code generated from dynamic library");
+    } else {
+        DebugLog("== [GenerateService] Dynamic library generation failed, using local logic");
+        PbInterfaceNode* interfaceNode = AddInterfaceSafe(parent, GetArkTSSafeIdentifier(service->name()), false);
+        if (!interfaceNode) {
+            ArkTSGeneratorError::ThrowFromCode(ERROR_TREE_NODE_ADD);
+        }
+        GenerateServiceComment(interfaceNode, StringViewToString(service->name()));
+        for (int i = 0; i < service->method_count(); ++i) {
+            const MethodDescriptor* method = service->method(i);
+            std::string reqType =
+                GetMsgFullNameWithNs(reinterpret_cast<const Descriptor*>(method->input_type()), true);
+            std::string callBackType =
+                "(error: Error | null, response?: " +
+                GetMsgFullNameWithNs(reinterpret_cast<const Descriptor*>(method->output_type()), true) +
+                ") => void";
+            std::string resType =
+                GetMsgFullNameWithNs(reinterpret_cast<const Descriptor*>(method->output_type()), true);
+            PbFunNode* callBackFunc = interfaceNode->AddMethod(StringViewToString(method->name()), "void", "");
+            callBackFunc->AddParam("request", reqType, false);
+            callBackFunc->AddParam("callback", callBackType, false);
+            PbFunNode* promiseFunc =
+                interfaceNode->AddMethod(StringViewToString(method->name()), "Promise<" + resType + ">", "");
+            promiseFunc->AddParam("request", reqType, false);
+        }
+        if (service->method_count() != 0) {
+            parent->AddText("");
+        }
     }
 }
 
@@ -2049,6 +2304,16 @@ std::string Generator::GenerateFileContent(PbFileNode* root, const FileDescripto
 
     // imports
     DebugLog("-> [File Generator] Phase 1-1: Generate import node");
+
+    // gRPC imports (should be at file level, not inside namespace)
+    if (file->service_count() > 0) {
+        std::string importsCode = CallGenerateImportsFromLib();
+        if (!importsCode.empty()) {
+            root->AddText(importsCode);
+            DebugLog("== [GenerateFileContent] Using gRPC import code generated from dynamic library");
+        }
+    }
+
     GenerateImports(root, file);
 
     DebugLog("-> [File Generator] Phase 1-2: Generate DESC global code");

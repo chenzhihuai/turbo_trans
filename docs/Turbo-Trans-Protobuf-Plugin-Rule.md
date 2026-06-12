@@ -1282,3 +1282,13 @@ export interface UserService {
     CreateUser(request: service.ICreateUserRequest): Promise<service.ICreateUserResponse>;
 }
 ```
+
+### 自定义 Service 生成规则
+
+除了默认的 Service 生成规则，插件还支持通过动态库方式自定义生成 Service 接口代码。开发者可以实现自定义的代码生成逻辑，以满足特定的业务需求。
+
+**自定义生成的优势：**
+- 可根据业务需求定制代码结构和命名规则
+- 支持生成RPC服务端实现骨架、客户端调用代码等扩展功能
+
+更多详细信息和实现指南，请参考：[PBServiceCustomGenerator 示例项目](../TurboTransSample/PBServiceCustomGenerator/README.md)

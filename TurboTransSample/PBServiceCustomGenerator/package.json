@@ -1,0 +1,15 @@
+{
+  "name": "pbservicecustomgenerator",
+  "version": "1.0.0",
+  "description": "",
+  "main": "",
+  "scripts": {
+    "build:cmake": "mkdir build && cd build && cmake -G Ninja .. && ninja",
+    "build:cmake:window": "mkdir build && cd build && cmake -G Ninja -DCMAKE_TOOLCHAIN_FILE=../../TurboTransProtobufPlugin/CI/toolchain-win64.cmake .. && ninja",
+    "copy": "cd build && cp libprotoc_arkts_grpc* ../../../.hvigor/cache/protoc-gen-ArkTS",
+    "copy:window": "cd build && copy libprotoc_arkts_grpc.dll ..\\..\\..\\.hvigor\\cache\\protoc-gen-ArkTS"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
