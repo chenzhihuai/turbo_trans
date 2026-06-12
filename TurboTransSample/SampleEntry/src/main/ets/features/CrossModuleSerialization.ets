@@ -27,8 +27,8 @@ import {
   ProductStatus,
   UserStatus
 } from 'common';
-import { CrossModuleUser } from 'sampleentry/ets/model/CrossModuleUser';
-import { OrderStatus, OrderWithProduct } from 'sampleentry/ets/model/OrderWithProduct';
+import { CrossModuleUser } from 'sampleentry/ets/model/CrossModule/CrossModuleUser';
+import { OrderStatus, OrderWithProduct } from 'sampleentry/ets/model/CrossModule/OrderWithProduct';
 
 @HMRouter({ pageUrl: PageRouteConstants.CROSS_MODULE_PAGE })
 @Component

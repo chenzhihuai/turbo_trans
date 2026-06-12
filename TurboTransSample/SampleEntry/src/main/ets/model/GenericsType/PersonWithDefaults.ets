@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 import { Serializable } from '@hadss/turbo-trans-core';
-import { Person } from './Person';
+import { Person } from '../Person';
 
 /**
  * @brief A Class nearly the same as Person class except for the constructor.

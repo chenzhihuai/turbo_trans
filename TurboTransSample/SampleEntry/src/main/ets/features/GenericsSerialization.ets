@@ -17,9 +17,9 @@ import { HMRouter } from '@hadss/hmrouter';
 import { TypeKey } from '@hadss/turbo-trans-core';
 import { TJSON } from '@hadss/turbo-trans-json';
 import { BaseContainerStyles, CaseDescriptor, CodePreviewer, LogContainer, NavBar, PageRouteConstants } from 'common';
-import { GroupModel } from 'sampleentry/ets/model/GroupModel';
+import { GroupModel } from 'sampleentry/ets/model/GenericsType/GroupModel';
 import { Person } from 'sampleentry/ets/model/Person';
-import { PersonWithDefaults } from 'sampleentry/ets/model/PersonWithDefaults';
+import { PersonWithDefaults } from 'sampleentry/ets/model/GenericsType/PersonWithDefaults';
 
 @HMRouter({ pageUrl: PageRouteConstants.GENERICS_PAGE })
 @Component

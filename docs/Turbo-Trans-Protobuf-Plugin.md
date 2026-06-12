@@ -46,6 +46,7 @@ export default {
       sendable: false, // 是否开启sendable
       debug: false, // 是否debug模式
       scanDir: ['protofile', 'src/main'], //扫描路径
+      packageOption: {}, // 指定proto文件的package名称
     }),
   ]
 }
@@ -55,16 +56,16 @@ export default {
 
 ### 3.1 基础配置
 
-| 配置项                 | 类型            | 是否必填 | 默认值                     | 说明                                                                                                               |
-|---------------------|------------------|------|-------------------------|:-----------------------------------------------------------------------------------------------------------------|
-| `saveDir`           | `string`         | 否 | `src/generated/ArkTS`   | 生成代码保存模块下的路径                                                                                                     |
-| `ignoreModuleNames` | `string[]`       | 否    | `[]`                    | 需要忽略的模块                                                                                                          |
-| `namePattern`       | `string`         | 否    | `DefaultPattern`        | 变量的命名模式，可选项有`DefaultPattern CamelCase`，CamelCase表示驼峰命名，DefaultPattern表示默认命名用下线连接                                 |
-| `debug`             | `boolean`        | 否    | `false`                 | 是否开启debug模式                                                                                                      |
-| `sendable`          | `boolean`        | 否    | `true`                  | 生成的代码是否开启sendable                                                                                                |
+| 配置项                 | 类型            | 是否必填 | 默认值                   | 说明                                                                                                               |
+|---------------------|------------------|------|-----------------------|:-----------------------------------------------------------------------------------------------------------------|
+| `saveDir`           | `string`         | 否 | `src/generated/ArkTS` | 生成代码保存模块下的路径                                                                                                     |
+| `ignoreModuleNames` | `string[]`       | 否    | `[]`                  | 需要忽略的模块                                                                                                          |
+| `namePattern`       | `string`         | 否    | `DefaultPattern`      | 变量的命名模式，可选项有`DefaultPattern CamelCase`，CamelCase表示驼峰命名，DefaultPattern表示默认命名用下线连接                                 |
+| `debug`             | `boolean`        | 否    | `false`               | 是否开启debug模式                                                                                                      |
+| `sendable`          | `boolean`        | 否    | `true`                | 生成的代码是否开启sendable                                                                                                |
 | `enableFunctions`   | `string[]`       | 否    | `['create','encode','decode','getTypeUrl','fromObject','toObject','verify']` | 默认值生成所有的函数，可选值有`create encode decode fromObject toObject verify getTypeUrl` |
-| `scanDir`           | `string[]`       | 否    | `['src/main']`          | 扫描每个模块下的路径的proto文件                                                                                               |
-
+| `scanDir`           | `string[]`       | 否    | `['src/main']`        | 扫描每个模块下的路径的proto文件                                                                                               |
+| `packageOption`     | `Record<string, string>`   | 否    | `{}`          | 指定proto文件的package名称                                                                                               |
 ### 3.3 完整选项配置示例
 
 ```typescript
@@ -76,6 +77,7 @@ turboTransJsonPlugin({
   debug: false,
   enableFunctions:[],
   scanDir: ['src/main'],
+  packageOption: {},
 })
 ```
 ## 4. ets文件生成规则

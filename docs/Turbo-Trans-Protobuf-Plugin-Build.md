@@ -27,9 +27,10 @@ brew install cmake git node ninja xcode
 通过 `git clone` 获取仓库源代码（如果使用发布版 `.tar.gz` 或 `.zip` 包，请跳过此步骤）：
 
 ```bash
-git clone https://gitcode.com/openharmony-sig/turbo_trans.git -b turbo_trans_protobuf
+git clone https://gitcode.com/openharmony-sig/turbo_trans.git
 cd turbo_trans
 git submodule update --init
+git lfs pull  // 运行ProtobufSample模块前需执行
 ```
 
 ### 执行构建
@@ -58,7 +59,7 @@ npm run build:build_plugin_mac
 通过 `git clone` 获取仓库源代码（如果使用发布版 `.tar.gz` 或 `.zip` 包，请跳过此步骤）：
 
 ```bash
-git clone https://gitcode.com/openharmony-sig/turbo_trans.git -b turbo_trans_protobuf
+git clone https://gitcode.com/openharmony-sig/turbo_trans.git
 cd turbo_trans
 git submodule update --init
 ```
@@ -68,7 +69,7 @@ git submodule update --init
 
 ```bash
 cd TurboTransProtobufPlugin/PBPlugin
-npm runbuild:build_plugin_windows
+npm run build:build_plugin_windows
 ```
 
 ### 构建结果
